@@ -23,6 +23,7 @@ question. Tasks that need no decision are in `TODO.md`. IDs such as
 | O-23 | Who verifies the answers of the evaluation set, and against what (REQ-EVAL-1)? At least 300 items each need a checked pronunciation and a note of where it was checked. | M18 |
 | O-24 | What goes in the first override list, and who checks each line? The spec requires every line to be hand-checked but names no first entries. The design notes proposed Massachusetts towns and current slang. | M12 |
 | O-25 | How much of the bulk run belongs to version 1? By the design notes' coverage figures, the lists of P-GEN-5 lack on the order of 100,000 spellings, which is about 500 chunks on the weekly limit (D-35). | M20 |
+| O-30 | Should speech come back through a service the user holds a key for? The system voice cannot speak IPA (D-70). Of the providers M23 plans: Claude has no speech output; OpenAI's speech models take no IPA and shut down on January 6, 2027; Gemini's speech model is in preview and its IPA support is unconfirmed. Google Cloud Text-to-Speech documents IPA input but needs a Google Cloud key. Checked December 12, 2026. Whatever is chosen must pass the 20-word test of REQ-UI-21. | M23 |
 
 ## Facts to check
 

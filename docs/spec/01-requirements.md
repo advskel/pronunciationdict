@@ -97,6 +97,7 @@ dated row; an old row is never rewritten.
 | D-68 | If swift-bart-g2p does not build or run on iOS 18, M1 tries a throwaway local fix to learn what a fix would take, records it, and the owner decides later with that evidence. D-9 stands until then. | Dec 12, 2026 |
 | D-69 | The audio test's words favor names that a voice reading the spelling gets wrong, so that passing shows the IPA is used. Table 6.1 replaces ten common words (Massachusetts, Des Moines, hurry, music, Paris, hero, Martha's Vineyard, Yosemite, measure, Netherlands) with Leominster, Billerica, Yarmouth, Cairo (Illinois), Saoirse, Versailles (Kentucky), Southwark, La Jolla, Mount Desert, and Baton Rouge, and gives Missouri its older local form. Every sound of `03` §2 is still covered. This amends D-64. | Dec 12, 2026 |
 | D-70 | Audio leaves version 1, as D-15 provides: IPA speech failed its test (REQ-UI-21). On the iPhone 16 simulator with iOS 18.0 and on the owner's iPhone with iOS 27.2.1, the system's default US English voice said almost all of the 20 words wrong from their IPA, both with `AVSpeechSynthesisIPANotationAttribute` and with SSML's `<phoneme>` element, which the owner asked to try as well. REQ-UI-22 is removed and the test screen deleted; nothing else changes. The test and its results are in `docs/early-checks.md` §1. | Dec 12, 2026 |
+| D-71 | Bring your own key for AI answers comes after version 1, as milestone M23 with the review R5. A user adds their own key for OpenAI, Anthropic (Claude), or Google (Gemini), chooses the model and effort, and the service answers words the dictionary lacks, checked like every other answer. Version 1's rules stand until M23 writes the changes and the owner approves them. Speech through the same key waits (O-30). | Dec 12, 2026 |
 
 ## 3. Assumptions
 
@@ -132,7 +133,8 @@ any of them, and code should keep them easy to change.
 
 - A server, and any Claude call made from the app (D-28). What was
   planned is in `08` §4. A later version may add answers from Claude
-  (D-49).
+  (D-49): answers from a service the user holds a key for are planned
+  after the release, as M23 (D-71).
 - Apple's cloud model, Private Cloud Compute (D-49), and the Settings
   switch for Apple's models (D-50). What was planned is in `08` §4.
 - "Suggest a fix" (D-34).

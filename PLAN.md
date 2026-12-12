@@ -10,14 +10,15 @@ is right.
 - **One milestone at a time, in the order of §5,** each in its own
   session. A milestone is done when the gate passes (§3) and it is
   committed. The next one does not start before that.
-- **Two kinds of milestone.** A build milestone (`M0` to `M22`) adds one
-  increment and its tests. A review milestone (`R1` to `R4`) adds no
+- **Two kinds of milestone.** A build milestone (`M0` to `M23`) adds one
+  increment and its tests. A review milestone (`R1` to `R5`) adds no
   feature: it reviews the whole codebase (§4).
 - **The order** (D-46). The core logic, the dictionary file, and a first
   dictionary from the four simple sources come first, then a first app
   on that dictionary. The remaining sources follow, so that search and
   the models are built and timed against the full dictionary. Then come
-  the evaluation, bulk AI answers, and the release.
+  the evaluation, bulk AI answers, and the release. After the release,
+  M23 adds answers from a service the user holds a key for (D-71).
 - **Milestone IDs are the "Needed by" values** in `OPEN_QUESTIONS.md`.
 - **Progress is tracked with checkboxes.** §5 has one box for each
   milestone: add "— in progress" when it starts; tick it and add
@@ -200,7 +201,7 @@ the full dictionary in M12, M13, and M22 (REQ-DEV-9).
 - **A regression test for every bug fixed,** named for the bug and the
   requirement it broke.
 
-## 4. Review milestones (`R1` to `R4`)
+## 4. Review milestones (`R1` to `R5`)
 
 A review adds no feature. It covers the **whole** codebase, not the
 last diff: every package, the app, the `Makefile` and scripts, the data
@@ -286,6 +287,8 @@ files in git, and the documents.
 - [ ] **M21** Accessibility, iPad, and the icon
 - [ ] **R4** Final review *(review)*
 - [ ] **M22** Release
+- [ ] **M23** Bring your own key for AI answers (after version 1)
+- [ ] **R5** Review: bring your own key (M23) *(review)*
 
 ## 6. Milestones in detail
 
@@ -1470,6 +1473,82 @@ pulled.
 - [ ] Committed on `main`, and pushed at the owner's word
 - [ ] Report given (§2.3)
 
+### M23 — Bring your own key for AI answers (after version 1)
+
+**Goal:** a user who has their own key for OpenAI, Anthropic (Claude),
+or Google (Gemini) can have that service answer a word the dictionary
+lacks, with the model and effort they choose (D-71).
+
+**Spec:** D-71; O-30. Not written yet: this milestone first writes and
+gets approved the rules it changes, which version 1 keeps as they are.
+They include D-28 and D-49 (no model call from the app beyond the
+phone), REQ-ARCH-4 and REQ-PRIV-3 (no network request of the app's
+own), REQ-PRIV-2 (what the user types stays on the phone), REQ-PRIV-4
+(the privacy label), REQ-SEC-1 (no secret in the app), REQ-USR-5 (no
+stored setting), and `07` §4 (the engines).
+
+- [ ] The spec for the feature written and approved by the owner:
+  - which providers, models, and efforts are offered, and the defaults;
+  - how a key is entered, checked, kept, and removed;
+  - when a lookup reaches the service, and how its answer is labeled and
+    combined with the on-phone guesses (REQ-FB-6);
+  - what the privacy policy and the App Store label say.
+- [ ] One engine for each provider in `PronounceFallback`, behind the
+  one interface of REQ-FB-1. Answers are checked by `08` §1 (REQ-ANS),
+  with a time limit and the retry rule of REQ-FB-9.
+- [ ] Settings: add, check, and remove a key for each provider, and
+  choose its model and effort.
+- [ ] The key kept only in the Keychain, never logged, and never in the
+  repository.
+- [ ] The privacy policy and the App Store label updated.
+
+**Tests:** each engine against a stub of the network layer, since the
+gate makes no network request (REQ-DEV-5):
+- a valid answer, accepted;
+- an invalid answer, discarded;
+- an error, a timeout, a refusal, and a missing key, each giving
+  nothing;
+- the key never in a log.
+
+A flow test below the screen (D-59): a word the dictionary lacks,
+answered by a stub of a key-based engine and shown with its label.
+
+**Decisions:** the providers and models offered; the default model and
+effort; whether answers are saved (REQ-SAVE); the label shown; O-30
+(speech with the same key).
+
+**Setup:** the owner's own key for each provider, to check by hand. The
+owner pays for its use.
+
+**Manual verification:** on the phone, add a real key, look up a word
+the dictionary lacks, and see the answer with its label; then remove the
+key and see the lookup fall back to the on-phone guesses.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main`, and pushed at the owner's word
+- [ ] Report given (§2.3)
+
+### R5 — Review: bring your own key (M23)
+
+Per §4, over everything M23 touched and whatever it reaches. Special
+attention: how the key is kept, that it never reaches a log or the
+repository, what leaves the phone and when, that answers from a service
+pass the same checks as every other answer, and the privacy policy
+against the code.
+
+- [ ] Whole codebase reviewed against the §4.1 checklist
+- [ ] `docs/reviews/R5.md` written and presented; spec problems added
+  to `OPEN_QUESTIONS.md`
+- [ ] Small findings fixed with regression tests after the go-ahead
+  (except any rejected)
+- [ ] Each large finding asked about; approved fixes made
+- [ ] `make check` green, each finding's outcome recorded, committed
+  (`R5: review fixes`)
+
 ## 7. Coverage map (spec → milestone)
 
 | Spec | Milestones |
@@ -1517,3 +1596,4 @@ pulled.
 | 2026-12-12 | M0 built. D-63, asked while building: the gate also runs SwiftLint's analyzer rules, on a full rebuild (§3). |
 | 2026-12-12 | M1's planning (D-64 to D-68): the audio test's words, devices, and timing; A-14's pass mark confirmed; snapshots kept in iCloud Drive, answering O-7 (M1 and M22 now cite D-66); the VOA snapshot taken now, pages only; what M1 does if swift-bart-g2p fails on iOS 18. O-28 added for M17 and M19. |
 | 2026-12-12 | M1 built. Asked while building: D-69 (the audio test's words) and D-70 (audio leaves version 1, as D-15 provides). M21 loses the speak button and "audio" from its title; M22 no longer repeats the audio test. The checks answered O-9 and O-13; the schema check found O-29, for M4. |
+| 2026-12-12 | Bring your own key for AI answers added after the release as M23, followed by the review R5 (D-71). §1 and §4 now count to M23 and R5. Speech through the same key is O-30, for M23. |
