@@ -21,7 +21,7 @@ English first.
 | `05-pipeline.md` | Sources, importers, the merge, the build | `REQ-PIPE`, `REQ-SRC`, `REQ-IMP`, `REQ-MRG`, `REQ-IDX`, `REQ-OUT` |
 | `06-app.md` | Screens, results, states, audio, accessibility | `REQ-UI`, `REQ-A11Y`, `REQ-UITEST` |
 | `07-lookup-fallback.md` | The lookup flow, typo-tolerant search, word forms, the models | `REQ-FLOW`, `REQ-SRCH`, `REQ-WF`, `REQ-FB`, `REQ-SAVE` |
-| `08-ai-answers-evaluation.md` | Valid AI answers, bulk generation, the evaluation, the server that was set aside | `REQ-ANS`, `REQ-GEN`, `REQ-EVAL` |
+| `08-ai-answers-evaluation.md` | Valid AI answers, bulk generation, the evaluation, the server and the cloud model that were set aside | `REQ-ANS`, `REQ-GEN`, `REQ-EVAL` |
 | `09-licensing-privacy.md` | Licenses, credits, privacy, security | `REQ-LIC`, `REQ-PRIV`, `REQ-SEC` |
 
 Start with `01`. Read `00` whenever a rule cites a `P-` value.
@@ -68,9 +68,9 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | Override list | Hand-written, hand-checked entries. The highest-ranked source. |
 | Record | The JSON form of an entry that tools exchange (`04` §2). |
 | Small model | The pronunciation model bundled in the app. |
-| Apple's on-phone model, Apple's cloud model | Apple's language models, on the device and on Private Cloud Compute. |
+| Apple's on-phone model | Apple's language model on the device. |
 | Guess | A pronunciation from a model on the phone. |
-| AI answer | A pronunciation from Claude (generated in bulk) or from Apple's cloud model. |
+| AI answer | A pronunciation from Claude, generated in bulk and shipped in the dictionary. |
 | Bulk generation | Answering many missing words ahead of time and shipping the answers in the dictionary. |
 | Canary | A word with a known pronunciation, hidden in a bulk chunk to check the generator. |
 | Derived | A pronunciation built by rule from known words. |
@@ -83,3 +83,4 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | 2026-12-12 | First version. The file planned as `08-server.md` became `08-ai-answers-evaluation.md` after decision D-28. |
 | 2026-12-12 | D-42 to D-45 added: the power gate, when the owner's approval is required, notifications, and when the milestone commands are set up. |
 | 2026-12-12 | D-46 to D-48 added with the milestone plan: the order of the milestones (answering O-2), the commands' efforts, and commits on `main`. `02` §3 no longer calls `PLAN.md` unwritten. |
+| 2026-12-12 | D-49 and D-50 added: version 1 has no cloud model and no Settings switch for Apple's models. REQ-FB-4, P-VER-4, P-CONF-6, and A-20 are withdrawn. Updated to match: REQ-PROD-6 and -8; P-FB-2 to -4 and P-EVAL-4; REQ-USR-5; REQ-UI-16 and -18, the Guessing state, and UI smoke test 5; REQ-FLOW-7, REQ-FB-3 and -6 to -8, and REQ-SAVE-2; REQ-EVAL-2, -4, and -5; REQ-PRIV-2; the glossary. What was dropped is recorded in `08` §4. |

@@ -16,7 +16,7 @@ the evaluation (`08` §3).
 | P-VER-1 | Minimum iOS | 18.0 |
 | P-VER-2 | Devices | iPhone and iPad |
 | P-VER-3 | Apple's on-phone model | iOS 26.0 or later, where the system reports the model available |
-| P-VER-4 | Apple's cloud model | iOS 27.0 or later, with the Private Cloud Compute entitlement |
+| P-VER-4 | Apple's cloud model | Not used in version 1 (D-49). It was iOS 27.0 or later, with the Private Cloud Compute entitlement |
 | P-VER-5 | Xcode and Swift | Xcode 27.2, Swift 6.4, Swift 6 language mode in every target |
 | P-VER-6 | Pipeline host | macOS 15 or later. Running Apple's on-phone model in the evaluation needs macOS 26 or later |
 | P-VER-7 | GRDB.swift | 7.x, at least 7.12 |
@@ -67,7 +67,7 @@ Wiktionary above CMUdict is *provisional*.
 | P-CONF-3 | One family only | `wikipedia` 0.85; `misaki_gold` 0.80; `wiktionary`, `amepd`, `cmudict` 0.75; `sayhow` 0.70; `voa`, `misaki_silver` 0.60; `moby` 0.50; `generated` 0.40 |
 | P-CONF-4 | Derived by an inflection rule | 0.9 × the base pronunciation's value |
 | P-CONF-5 | Composed from parts | 0.7 × the lowest part's value |
-| P-CONF-6 | Apple's cloud model | 0.40 |
+| P-CONF-6 | Apple's cloud model | Not used in version 1 (D-49). It was 0.40 |
 | P-CONF-7 | The small model and Apple's on-phone model agree | 0.35 |
 | P-CONF-8 | Apple's on-phone model alone; the small model alone | 0.30; 0.25 |
 
@@ -106,9 +106,9 @@ Wiktionary above CMUdict is *provisional*.
 | ID | Parameter | Value |
 |---|---|---|
 | P-FB-1 | Longest query given to a model | 64 characters |
-| P-FB-2 | Time limit | Apple's on-phone model 5 s; Apple's cloud model 10 s |
-| P-FB-3 | Order shown | the small model first, then Apple's on-phone model; an answer from Apple's cloud model goes first when it arrives |
-| P-FB-4 | Apple's models in a release build | each is off until it passes the evaluation (P-EVAL-4) |
+| P-FB-2 | Time limit | Apple's on-phone model 5 s |
+| P-FB-3 | Order shown | the small model first, then Apple's on-phone model |
+| P-FB-4 | Apple's on-phone model in a release build | off until it passes the evaluation (P-EVAL-4) |
 | P-FB-5 | Saved answers kept | 5,000; the least recently used are removed first |
 
 ## 9. Bulk generation (P-GEN)
@@ -128,7 +128,7 @@ Wiktionary above CMUdict is *provisional*.
 | P-EVAL-1 | Test set size | at least 300 items |
 | P-EVAL-2 | Smallest count per category | Massachusetts place names 60; other US place names 40; people with a stated pronunciation of their own name 50; surnames and given names 50; slang 30; loanwords with both pronunciations 40; same-spelling words 30 |
 | P-EVAL-3 | "Close" | at most one phoneme inserted, deleted, or substituted, after the comparison of `05` §4 (REQ-MRG-2) |
-| P-EVAL-4 | An Apple model is switched on when | its rate of exact or close answers is at least 5 points above the small model's, overall and on names |
+| P-EVAL-4 | Apple's on-phone model is switched on when | its rate of exact or close answers is at least 5 points above the small model's, overall and on names |
 
 ## 11. Quality gate and budgets (P-DEV)
 

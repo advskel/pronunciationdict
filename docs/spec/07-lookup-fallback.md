@@ -1,7 +1,7 @@
 # 07 — Lookup and fallback
 
 What happens between a submitted query and a result. Version 1 has no
-server (D-28): every step runs on the phone, except Apple's cloud model.
+server (D-28) and no cloud model (D-49): every step runs on the phone.
 
 ## 1. The lookup flow (REQ-FLOW)
 
@@ -13,7 +13,7 @@ server (D-28): every step runs on the phone, except Apple's cloud model.
 | 4. Typo | Fuzzy matching against every key (§2) | corrected, or "did you mean" |
 | 5. Composition | A compound of two known words, or a name of known words (§3) | derived |
 | 6. Saved answer | An earlier model answer for this query (§5) | saved |
-| 7. Models | The small model and Apple's models (§4) | guess or AI answer |
+| 7. Models | The small model and Apple's on-phone model (§4) | guess |
 
 | ID | Rule |
 |---|---|
@@ -23,7 +23,7 @@ server (D-28): every step runs on the phone, except Apple's cloud model.
 | REQ-FLOW-4 | In step 1, entries whose spelling equals the query, ignoring case, come first; the rest follow in `sort` order. |
 | REQ-FLOW-5 | Step 2 runs for a query of two or more words. Every word must match as a prefix. If nothing matches, each word is corrected by §2 and the match is tried once more; a result found that way is shown as a correction. |
 | REQ-FLOW-6 | After an automatic correction, the result names the word it shows and offers the query as typed. Choosing that continues at step 5. |
-| REQ-FLOW-7 | Steps 1 to 6 and the small model need no network. |
+| REQ-FLOW-7 | No step needs the network (D-49). |
 | REQ-FLOW-8 | Every step returns entries in the one entry model (`04` §1), so every result is shown the same way. |
 
 ## 2. Suggestions and typo correction (REQ-SRCH)
@@ -52,19 +52,19 @@ Swift, in `PronounceKit`.
 
 ## 4. Models (REQ-FB)
 
-A word the dictionary and the rules cannot answer goes to the models
-(D-33). The engines live in `PronounceFallback` (A-12).
+A word the dictionary and the rules cannot answer goes to the models on
+the phone (D-33, D-49). The engines live in `PronounceFallback` (A-12).
 
 | ID | Rule |
 |---|---|
 | REQ-FB-1 | Every engine has one interface: given a query, it returns records (`04` §2) or nothing. A failure, a refusal, a timeout, or an invalid answer is "nothing". The user never sees an engine's error. |
 | REQ-FB-2 | **Small model.** swift-bart-g2p, bundled in the app (about 3 MB), on every phone, with no network. Each word of the query is lowercased and predicted on its own. Its output is Misaki notation, read per `03` §3.2. It gives one pronunciation of kind `word`. |
-| REQ-FB-3 | **Apple's on-phone model.** Used when the phone runs P-VER-3, the system reports the model available, the setting is on (REQ-USR-5), and P-FB-4 allows it. It is asked, through guided generation, for a fixed shape: American IPA, and optionally a kind, a context, and an original language with its IPA. The instructions give the symbol set and a few examples, and fit the model's context window of about 4,000 tokens. The answer is read per `03` §3.1. |
-| REQ-FB-4 | **Apple's cloud model** (Private Cloud Compute). Used when the phone runs P-VER-4, the app has the entitlement, the system reports the model available, the setting is on, and P-FB-4 allows it. It gets the same instructions and may return up to three entries. No network, a used-up daily quota, or an unavailable service is "nothing"; the app does not show Apple's upgrade prompt. |
+| REQ-FB-3 | **Apple's on-phone model.** Used when the phone runs P-VER-3, the system reports the model available, and P-FB-4 allows it. It is asked, through guided generation, for a fixed shape: American IPA, and optionally a kind, a context, and an original language with its IPA. The instructions give the symbol set and a few examples, and fit the model's context window of about 4,000 tokens. The answer is read per `03` §3.1. |
+| REQ-FB-4 | *Removed by D-49.* Version 1 does not use Apple's cloud model (Private Cloud Compute). What was specified is in `08` §4. |
 | REQ-FB-5 | Availability is checked at each lookup. An unavailable engine is skipped silently, whatever the reason. |
-| REQ-FB-6 | **Combining.** The small model's answer is shown at once. When the on-phone Apple answer arrives: if it is the same (REQ-MRG-2), the two become one pronunciation with both as sources (P-CONF-7); if not, it is shown second (P-FB-3). When the cloud answer arrives, it goes first; a guess equal to it joins it, and the others stay below. |
-| REQ-FB-7 | The small model's and the on-phone Apple model's pronunciations are labeled `guess`. The cloud model's are labeled `ai`. |
-| REQ-FB-8 | Each Apple engine has the time limit of P-FB-2. A late answer updates the result only if that result is still on screen. |
+| REQ-FB-6 | **Combining.** The small model's answer is shown at once. When the on-phone Apple answer arrives: if it is the same (REQ-MRG-2), the two become one pronunciation with both as sources (P-CONF-7); if not, it is shown second (P-FB-3). |
+| REQ-FB-7 | The small model's and the on-phone Apple model's pronunciations are labeled `guess`. |
+| REQ-FB-8 | Apple's on-phone engine has the time limit of P-FB-2. A late answer updates the result only if that result is still on screen. |
 | REQ-FB-9 | An answer that fails validation (`08` §1) is discarded. The engine is asked at most once more. |
 | REQ-FB-10 | The evaluation runs these same engines, instructions, and checks (`08` §3), so what is measured is what ships. |
 
@@ -73,5 +73,5 @@ A word the dictionary and the rules cannot answer goes to the models
 | ID | Rule |
 |---|---|
 | REQ-SAVE-1 | After step 7, the combined result is saved under the query's search key, with the engines that answered (REQ-USR-3). |
-| REQ-SAVE-2 | Step 6 shows a saved answer with its labels. If an engine that did not answer then is available now, it is asked in the background and the saved answer is updated. This is how a guess made offline is replaced once the cloud model can be reached. |
+| REQ-SAVE-2 | Step 6 shows a saved answer with its labels. If an engine that did not answer then is available now, it is asked in the background and the saved answer is updated. This is how the small model's guess gains Apple's answer once Apple's on-phone model becomes available. |
 | REQ-SAVE-3 | A saved answer is deleted once the dictionary has an entry for its key. |

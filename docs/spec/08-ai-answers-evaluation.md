@@ -3,8 +3,8 @@
 AI reaches the dictionary in two ways: bulk answers generated ahead of
 time and shipped in the dictionary file (D-29), and answers the models
 give on the phone (`07` §4). Both obey §1. The evaluation in §3 measures
-them before they are trusted. Version 1 has no server; §4 records what
-was set aside.
+them before they are trusted. Version 1 has no server and no cloud
+model; §4 records what was set aside.
 
 This file was planned as `08-server.md`. Decision D-28 changed its
 subject.
@@ -43,13 +43,13 @@ Opus 5.5 (D-39). The project holds no API key.
 | ID | Rule |
 |---|---|
 | REQ-EVAL-1 | The test set is `data/eval/testset.jsonl`, in git: at least P-EVAL-1 items, with the category floors of P-EVAL-2. Each item has a spelling, a kind, a context, a category, one or more accepted `en-US` pronunciations, an original-language pronunciation where there is one, and where the answer was verified. |
-| REQ-EVAL-2 | These are scored: the small model; Apple's on-phone model; Apple's cloud model; the bulk generator (Claude Opus 5.5 in Claude Code); and each dictionary source on its own. A model sees only the spelling and the context, never the dictionary. |
+| REQ-EVAL-2 | These are scored: the small model; Apple's on-phone model; the bulk generator (Claude Opus 5.5 in Claude Code); and each dictionary source on its own. A model sees only the spelling and the context, never the dictionary. |
 | REQ-EVAL-3 | For each engine and category the report gives the share of items that are exact (the same, per REQ-MRG-2, as an accepted answer), that have the primary stress on the right syllable, that are close (P-EVAL-3), and that got no answer. |
-| REQ-EVAL-4 | `evaluate --engine <name>` runs an on-phone engine on the Mac and saves its answers. `evaluate --answers <file>` scores answers made elsewhere: the generator's, written by Claude Code, and the cloud model's, written by a debug screen in the app, because that model needs the app's entitlement (A-20). Answers and the report are kept under `data/eval/results/<date>/`. |
-| REQ-EVAL-5 | The evaluation settles five things. (a) Whether each Apple model is switched on (P-EVAL-4, D-33) and the order of P-FB-3. (b) Whether the small model is good enough, or DeepPhonemizer is tried in its place. (c) Whether Wiktionary stays above CMUdict (P-SRC). (d) The confidence values (P-CONF), set from each source's measured accuracy. (e) How accurate the bulk generator is, which the owner sees before a bulk run. |
+| REQ-EVAL-4 | `evaluate --engine <name>` runs an on-phone engine on the Mac and saves its answers. `evaluate --answers <file>` scores answers made elsewhere: the generator's, written by Claude Code. Answers and the report are kept under `data/eval/results/<date>/`. |
+| REQ-EVAL-5 | The evaluation settles five things. (a) Whether Apple's on-phone model is switched on (P-EVAL-4, D-33) and the order of P-FB-3. (b) Whether the small model is good enough, or DeepPhonemizer is tried in its place. (c) Whether Wiktionary stays above CMUdict (P-SRC). (d) The confidence values (P-CONF), set from each source's measured accuracy. (e) How accurate the bulk generator is, which the owner sees before a bulk run. |
 | REQ-EVAL-6 | Each value changed as a result is updated in `00`, with the date and the figure that justified it. |
 
-## 4. Set aside: the online fallback server
+## 4. Set aside: the online fallback server and Apple's cloud model
 
 The earlier plan had a small server between the app and Claude Haiku
 5.5: it held the API key, saved each answer so a word was paid for once,
@@ -70,3 +70,17 @@ usage:
 
 Anthropic has no official Swift SDK, so a Swift server calls the REST
 API directly.
+
+**Apple's cloud model.** The spec of December 12, 2026 also had Apple's
+model on Private Cloud Compute as a third engine, on iOS 27 or later,
+with an entitlement from Apple. It got the same instructions as the
+on-phone model and could return up to three entries. Its answers were
+labeled `ai`, had a confidence of 0.40 and a time limit of 10 seconds,
+and went first when they arrived; a guess equal to one joined it. No
+network, a used-up daily quota, or an unavailable service counted as no
+answer, and Apple's upgrade prompt was never shown. Because it sent the
+query to Apple, Settings had a switch, "Use Apple Intelligence for
+unknown words", that turned Apple's models off. The owner dropped the
+cloud model and the switch from version 1 the same day (D-49, D-50):
+version 1 answers on the phone only. A later version may add answers
+from Claude.

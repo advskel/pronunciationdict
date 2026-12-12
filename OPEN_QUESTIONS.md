@@ -30,10 +30,9 @@ question. Tasks that need no decision are in `TODO.md`. IDs such as
 | ID | Question | Needed by |
 |---|---|---|
 | O-9 | Does swift-bart-g2p build and run on iOS 18? Its package file declares macOS only, though nothing in its code is specific to macOS (REQ-FB-2). | M1 |
-| O-10 | Will Apple grant the Private Cloud Compute entitlement to this app, and what are its daily limits per user (REQ-FB-4)? | M1 (the request); M17 and M19 (the answer) |
 | O-11 | What are the host's Git LFS storage and bandwidth limits for a file of up to 150 MB per data release (D-30)? | M7 |
 | O-12 | Do the Claude subscription's terms allow publishing bulk-generated answers in a CC BY-SA dictionary (D-35)? | M20 |
-| O-13 | Can a command-line tool on the Mac call Apple's on-phone model, and can the cloud model be run outside the app (REQ-EVAL-4)? | M1 |
+| O-13 | Can a command-line tool on the Mac call Apple's on-phone model (REQ-EVAL-4)? | M1 |
 | O-14 | What is the 8-bit encoding of Moby's `mpron.txt`? Mac Roman is likely. | M11 |
 | O-22 | Which iPhone is "the slowest supported" for P-DEV-3 (the oldest model that runs iOS 18), and is one at hand to measure on? | M13; M22 |
 
@@ -50,8 +49,6 @@ has a suggested answer; none is settled.
 | O-18 | Where is a Wikipedia article's title kept? REQ-UI-13 and `09` §2 link a Wikipedia pronunciation to its article, but the schema holds no address for a pronunciation. The context is the title only for some entries: a `name` entry from a "(surname)" article has an empty context (P-ENT-5), and `05` §3 and P-ENT-5 differ on a `person`'s context (the article title, or the full name). | One optional text column on `pron_source` for a source's own reference, here the article title. Decide before M4 fixes the schema. | M4; M10 |
 | O-19 | The nine test lists behind the coverage table (REQ-OUT-3) are not in the repository. Three were made by hand or cut from other data (54 slang terms, 81 loanwords, 511 Massachusetts place names), and the word list behind "top 10,000" and "top 100,000" is not named. | The owner supplies the December 11 lists if they still exist. Otherwise the table is rebuilt from lists named in the manifest, and each difference from the design notes is explained. | M7 |
 | O-26 | REQ-SRCH-1 shows "plain prefix matches read from the database" until the key list is loaded, but `04` §4 offers four reads "and no others", and none finds keys by prefix. The full-text read cannot stand in: its table leaves out one-word entries without a context (REQ-DB-6). | A fifth read: the search keys that start with given text, most popular first. | M4; M13 |
-| O-27 | UI smoke test 5 turns the Apple models switch off, on the gate's iOS 18.0 simulator (P-DEV-2). But the switch is "shown only on a phone where an Apple model could run" (REQ-UI-18), and none runs before iOS 26 (P-VER-3). | Whether a model could run is asked of the engines, not of the iOS version, so that the gate's stub engines can stand in for Apple's models. | M17 |
-
 ## Settled by the evaluation
 
 The evaluation (REQ-EVAL-5) settles these in M19. Their current
@@ -61,6 +58,6 @@ defaults are in `docs/spec/00-parameters.md`.
 |---|---|
 | Does Wiktionary or CMUdict rank higher in the merge? | Wiktionary (P-SRC) |
 | What are the confidence values? | P-CONF |
-| Which on-phone answer is shown first, and is each Apple model good enough to switch on? | The small model first; Apple's models off until they pass (P-FB-3, P-FB-4) |
+| Which on-phone answer is shown first, and is Apple's on-phone model good enough to switch on? | The small model first; Apple's model off until it passes (P-FB-3, P-FB-4) |
 | Is swift-bart-g2p accurate enough? | If not, DeepPhonemizer is the second candidate |
 | How accurate is the bulk generator? | Unmeasured. The owner sees the figure before a bulk run (REQ-GEN-9) |

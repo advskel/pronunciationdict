@@ -273,7 +273,7 @@ files in git, and the documents.
 - [ ] **M14** The rest of the lookup: full-text, word forms, typo correction
 - [ ] **M15** Recent searches, favorites, settings, and credits
 - [ ] **M16** The small model and saved answers
-- [ ] **M17** Apple's models
+- [ ] **M17** Apple's on-phone model
 - [ ] **R3** Review: the app (M13–M17) *(review)*
 - [ ] **M18** The evaluation set and the scoring tool
 - [ ] **M19** The evaluation, and what it settles
@@ -351,11 +351,10 @@ for each lane and watch that lane fail.
 ### M1 — Early checks, and what cannot wait
 
 **Goal:** prove the platform assumptions before anything is built on
-them, and start the two things that time can take away.
+them, and take the one snapshot that time can take away.
 
-**Spec:** `06` §6 (REQ-UI-21); REQ-FB-2, REQ-FB-4; REQ-EVAL-4; `04` §3;
-REQ-SRC-2, -4; P-VER-3, -4, -6, -8; D-15; A-14, A-20; O-7, O-9, O-10,
-O-13.
+**Spec:** `06` §6 (REQ-UI-21); REQ-FB-2, REQ-FB-3; REQ-EVAL-4; `04` §3;
+REQ-SRC-2, -4; P-VER-3, -6, -8; D-15; A-14; O-7, O-9, O-13.
 
 - [ ] **The audio test** (REQ-UI-21, D-15): a small test screen in
   debug builds speaks 20 chosen words from their IPA with the system's
@@ -365,14 +364,12 @@ O-13.
 - [ ] **The small model on iOS** (O-9, REQ-FB-2): swift-bart-g2p
   (P-VER-8) built for iOS 18 and run on the iOS 18.0 simulator. Does it
   build, load its weights, and answer, and how long does one word take?
-- [ ] **Apple's models outside the app** (O-13, REQ-EVAL-4): can a
-  command-line tool on the Mac call the on-phone model with guided
-  generation, and can the cloud model be reached outside the app?
+- [ ] **Apple's on-phone model from the Mac** (O-13, REQ-EVAL-4,
+  REQ-FB-3): can a command-line tool on the Mac call it, with guided
+  generation?
 - [ ] **The dictionary schema on iOS 18.0** (`04` §3): the whole
   schema, the full-text table included, created and queried through
   GRDB on the iOS 18.0 simulator.
-- [ ] **The Private Cloud Compute entitlement** requested from Apple by
-  the owner (O-10). The plan does not wait for the answer; M17 uses it.
 - [ ] **Snapshots:** a dated copy of the VOA Pronunciation Guide, with
   the detail page of each entry (about 7,000), and of the Say How?
   page, saved under `data/raw/` and copied to where snapshots are kept
@@ -385,7 +382,7 @@ O-13.
   `OPEN_QUESTIONS.md`.
 
 **Tests:** no new suites. The harnesses for the small model, Apple's
-models, and the schema are thrown away: no package joins the repository
+model, and the schema are thrown away: no package joins the repository
 here. The audio test screen meets the gate, and stays only if audio
 does.
 
@@ -394,8 +391,8 @@ each iOS version; O-7 (where snapshots are kept); whether the snapshot
 is taken now as a one-off download, or waits for `fetch` in M5; if the
 small model does not run on iOS 18, what takes its place (D-9).
 
-**Setup:** the owner applies to Apple for the entitlement. The snapshot
-is a slow crawl of about 7,000 requests to VOA's site.
+**Setup:** the snapshot is a slow crawl of about 7,000 requests to
+VOA's site.
 
 **Manual verification:** the owner's listening test, as exact steps in
 the report.
@@ -693,7 +690,7 @@ with the design notes §5; query the file with `sqlite3` for *Peabody*,
 
 **Spec:** `06` §1 to §4 (REQ-UI-1, -2, -4, -5, -8 to -12, -16), §7
 (REQ-A11Y-1 to -3), §8 (smoke test 1); `07` §1, step 1 (REQ-FLOW-1, -2,
--4, -7, -8); REQ-DB-3; REQ-ARCH-4, -5; REQ-PRIV-3, -6; REQ-SEC-3, -4;
+-4, -7, -8); REQ-DB-3; REQ-ARCH-4, -5; REQ-PRIV-2, -3, -6; REQ-SEC-3, -4;
 P-FB-1; P-DEV-4; P-ENT-2; D-36; A-18; O-16.
 
 - [ ] The dictionary opened read-only from the app bundle. A missing
@@ -721,8 +718,9 @@ P-FB-1; P-DEV-4; P-ENT-2; D-36; A-18; O-16.
   label, then the respelling, with the IPA apart (REQ-A11Y-1). Text
   follows Dynamic Type (REQ-A11Y-2). A flag is words and an icon, never
   color alone (REQ-A11Y-3).
-- [ ] The app has no networking code, checked by a test (REQ-ARCH-4,
-  REQ-PRIV-3). Query text never reaches a log (REQ-PRIV-6).
+- [ ] The app has no networking code, checked by a test, so what the
+  user types stays on the phone (REQ-ARCH-4, REQ-PRIV-2, -3). Query
+  text never reaches a log (REQ-PRIV-6).
 - [ ] UI smoke test 1, on the fixture dictionary.
 
 **Tests:** step 1 on the fixture dictionary (found; several entries in
@@ -1052,9 +1050,9 @@ can help.
 **Goal:** the app remembers what its user asks it to, and says where
 its answers come from.
 
-**Spec:** `04` §5 (REQ-USR-1 to -4, -6); `06` §1, §2, §3, §5 (REQ-UI-1,
+**Spec:** `04` §5 (REQ-USR-1 to -6); `06` §1, §2, §3, §5 (REQ-UI-1,
 -7, -13, -14, -17 to -20), §8 (smoke test 4); REQ-READ-4; REQ-LIC-4;
-REQ-PRIV-5; REQ-SEC-3; P-SRCH-8; P-FB-5; D-14, D-34; A-13; O-6.
+REQ-PRIV-5; REQ-SEC-3; P-SRCH-8; P-FB-5; D-14, D-34, D-50; A-13; O-6.
 
 - [ ] `user.sqlite` in Application Support, its three tables created by
   the first numbered migration; times in ISO 8601 UTC, from an injected
@@ -1068,7 +1066,8 @@ REQ-PRIV-5; REQ-SEC-3; P-SRCH-8; P-FB-5; D-14, D-34; A-13; O-6.
   as a copy of the entry. A tap runs a fresh lookup, and a swipe
   removes one (REQ-UI-17, REQ-USR-2).
 - [ ] Settings, with Clear History after a confirmation (REQ-UI-18,
-  REQ-PRIV-5). The switch for Apple's models comes in M17.
+  REQ-PRIV-5). It has no switch and stores no setting (REQ-USR-5,
+  D-50).
 - [ ] Data sources, from the dictionary's `source` table, with the
   CC BY-SA statement and where to download the dictionary (REQ-UI-19,
   REQ-LIC-4); Licenses and About (REQ-UI-20). A source name on a card
@@ -1147,55 +1146,47 @@ the second time.
 - [ ] Committed on `main` (no push)
 - [ ] Report given (§2.3)
 
-### M17 — Apple's models
+### M17 — Apple's on-phone model
 
-**Goal:** better answers on phones that have Apple's models, and no
-difference on phones that do not.
+**Goal:** better answers on phones that have Apple's model, and no
+difference on phones that do not. Nothing leaves the phone (D-49).
 
-**Spec:** `07` §4 (REQ-FB-3 to -6, -8, -10), §5 (REQ-SAVE-2);
-REQ-ARCH-7; REQ-USR-5; `06` §4, §5 (REQ-UI-18), §8 (smoke test 5);
-REQ-PRIV-2; P-VER-3, -4; P-FB-2, -3, -4; P-CONF-6, -7, -8; P-DEV-2;
-D-33; O-10, O-27.
+**Spec:** `07` §4 (REQ-FB-3, -5, -6, -8, -10), §5 (REQ-SAVE-2);
+REQ-ARCH-7; `06` §4, §8 (smoke test 5); P-VER-3; P-FB-2, -3, -4;
+P-CONF-7, -8; D-33, D-49, D-50.
 
 - [ ] The on-phone engine, behind an availability check with a working
   path on iOS 18 (REQ-ARCH-7): guided generation for the fixed shape;
   instructions with the symbol set and a few examples, inside the
   model's context window; the answer read as General IPA; the time
   limit of P-FB-2 (REQ-FB-3, -8).
-- [ ] The cloud engine: iOS 27, the entitlement, up to three entries,
-  labeled `ai`. No network, a used-up quota, or an unavailable service
-  is "nothing", and Apple's upgrade prompt is never shown (REQ-FB-4).
 - [ ] Availability checked at each lookup. An unavailable engine is
-  skipped silently (REQ-FB-5).
+  skipped silently (REQ-FB-5). There is no switch in Settings (D-50).
 - [ ] Combining (REQ-FB-6): the small model's answer at once; an equal
   on-phone answer joins it, with both as sources (P-CONF-7), and a
-  different one is shown second; a cloud answer goes first, a guess
-  equal to it joins it, and the others stay below. A late answer
-  changes only a result still on screen (REQ-FB-8).
-- [ ] Each Apple engine off in a release build until the evaluation
-  passes it (P-FB-4).
-- [ ] The Settings switch: shown only where an Apple model could run,
-  and on by default. When it is off, only the small model answers
-  (REQ-USR-5, REQ-UI-18, REQ-PRIV-2).
-- [ ] UI smoke test 5. It runs on iOS 18.0 (P-DEV-2), where no Apple
-  model runs, so how the switch appears there is O-27.
+  different one is shown second (P-FB-3). A late answer changes only a
+  result still on screen (REQ-FB-8).
+- [ ] A saved answer that only the small model gave gains Apple's
+  answer once Apple's model is available (REQ-SAVE-2).
+- [ ] The engine off in a release build until the evaluation passes it
+  (P-FB-4).
+- [ ] UI smoke test 5: a stub of Apple's model answers, and its answer
+  joins the small model's guess.
 
-**Tests:** combining for every order of arrival, with stub engines;
-both time limits, with an injected clock; each reason an engine is
-unavailable; the switch; a late answer after the user has moved on; the
-two Apple engines' own code against stubbed sessions, since no test
-calls a real model; smoke test 5.
+**Tests:** combining for both orders of arrival, with stub engines; the
+time limit, with an injected clock; each reason the engine is
+unavailable; a late answer after the user has moved on; the engine's
+own code against a stubbed session, since no test calls a real model;
+smoke test 5.
 
-**Decisions:** the wording of the instructions, read by the owner; O-10
-(if the entitlement has not arrived, the cloud engine is built and
-tested with stubs, and stays off); O-27 (what "could run" means when
-stub engines stand in for Apple's models).
+**Decisions:** the wording of the instructions, read by the owner.
 
 **Setup:** an iPhone with Apple Intelligence, for the manual check.
 
 **Manual verification:** on that phone, in a debug build with the
-engines on: a made-up word; the small model's card, then Apple's
-answer; the switch off; airplane mode.
+engine on: a made-up word; the small model's card, then Apple's answer;
+the same with Apple Intelligence turned off in iOS Settings, and in
+airplane mode.
 
 **Exit:**
 
@@ -1270,8 +1261,8 @@ engine prints a report.
 provisional values with the figures.
 
 **Spec:** `08` §3 (REQ-EVAL-2, -5, -6); REQ-FB-10; REQ-GEN-3, -9;
-P-EVAL-4; P-GEN-1; P-FB-3, -4; P-CONF-1 to -8; P-SRC; P-VER-6; A-16,
-A-20; O-10.
+P-EVAL-4; P-GEN-1; P-FB-3, -4; P-CONF-1 to -8; P-SRC; P-VER-6; A-16;
+D-49.
 
 - [ ] `data/generated/INSTRUCTIONS.md`: the symbol set, the record
   format, and worked examples (REQ-GEN-3). It is written here, so that
@@ -1280,20 +1271,16 @@ A-20; O-10.
   as M1 found possible; the bulk generator (Claude Opus 5.5 at medium
   effort in Claude Code, P-GEN-1), which sees only the spelling and the
   context; and each dictionary source on its own (REQ-EVAL-2).
-- [ ] Apple's cloud model, through a debug screen in the app that
-  writes its answers to a file (A-20), if the entitlement has arrived.
-  If not, it stays off (P-FB-4) and is evaluated later.
 - [ ] The engines, instructions, and checks are the ones that ship
   (REQ-FB-10).
 - [ ] The five questions of REQ-EVAL-5 put to the owner with their
-  figures: each Apple model on or off, and the order shown; the small
-  model, or a trial of DeepPhonemizer; Wiktionary or CMUdict first; the
-  confidence values; the generator's accuracy.
+  figures: Apple's on-phone model on or off, and the order shown; the
+  small model, or a trial of DeepPhonemizer; Wiktionary or CMUdict
+  first; the confidence values; the generator's accuracy.
 - [ ] Each changed value updated in `00`, with the date and the figure
   behind it (REQ-EVAL-6), and the dictionary rebuilt.
 
-**Tests:** the tests of each changed value updated with it; the debug
-screen kept out of release builds.
+**Tests:** the tests of each changed value updated with it.
 
 **Decisions:** the five of REQ-EVAL-5; the wording of the generator's
 instructions, read by the owner.
@@ -1471,32 +1458,33 @@ pulled.
 | REQ-ENT-1 to -8, REQ-REC-1 | M3 |
 | REQ-DB-1 to -9 | M4 (-1 to -7), M7 (-7, -8, -9), M8 (-3), M12 (-8), M22 (-8) |
 | REQ-READ-1 to -4 | M4 |
-| REQ-USR-1 to -6 | M15 (-1 to -4, -6), M16 (-3), M17 (-5) |
+| REQ-USR-1 to -6 | M15 (-1 to -6), M16 (-3) |
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
 | REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2) |
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
 | REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6 |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M12 (-1, -2) |
-| REQ-UI-1 to -22 | M8 (-1, -2, -4, -5, -8 to -12, -16), M10 (-13), M12 (-12), M13 (-6), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M17 (-18), M21 (-3, -4, -22), M1 (-21), M22 (-21) |
+| REQ-UI-1 to -22 | M8 (-1, -2, -4, -5, -8 to -12, -16), M10 (-13), M12 (-12), M13 (-6), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -22), M1 (-21), M22 (-21) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole |
 | REQ-UITEST (`06` §8), tests 1 to 5 | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
 | REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
 | REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4) |
 | REQ-WF-1 to -6 | M14 |
-| REQ-FB-1 to -10 | M16 (-1, -2, -5, -7, -9), M17 (-3 to -6, -8, -10), M19 (-10) |
+| REQ-FB-1 to -10 | M16 (-1, -2, -5, -7, -9), M17 (-3, -5, -6, -8, -10), M19 (-10); -4 was removed by D-49 |
 | REQ-SAVE-1 to -3 | M16 (-1 to -3), M17 (-2) |
 | REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
 | REQ-GEN-1 to -9 | M19 (-3, -9), M20 (-1 to -9) |
 | REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6) |
 | REQ-LIC-1 to -5 | M0 (-1), M7 (-2), M15 (-4), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package |
-| REQ-PRIV-1 to -6 | M8 (-3, -6), M15 (-5), M17 (-2), M22 (-1, -4) |
+| REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M22 (-1, -4) |
 | REQ-SEC-1 to -5 | M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
 | `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated` |
 | `05` §3 sources | M5 `amepd`, `cmudict`, `misaki_gold`, `misaki_silver`; M7 and M12 `override`; M9 `wiktionary`; M10 `wikipedia`; M11 `sayhow`, `voa`, `moby`; M20 `generated` |
-| `07` §1 lookup steps | M8 step 1; M14 steps 2 to 5; M16 steps 6 and 7; M17 Apple's models in step 7 |
+| `07` §1 lookup steps | M8 step 1; M14 steps 2 to 5; M16 steps 6 and 7; M17 Apple's on-phone model in step 7 |
 
 ## Change log
 
 | Date | Change |
 |---|---|
 | 2026-12-12 | First version, approved by the owner: the order (D-46), the commands' efforts (D-47), and commits on `main` (D-48). Written with the `/prep`, `/go`, and `/go-review` commands (D-45). |
+| 2026-12-12 | Apple's cloud model and the Settings switch leave version 1 (D-49, D-50). M1 no longer asks Apple for the entitlement. M17 is Apple's on-phone model only, and its smoke test 5 changes. M15's Settings has no switch. M19 no longer scores a cloud model. O-10 and O-27 are gone. |

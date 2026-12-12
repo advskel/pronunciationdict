@@ -12,12 +12,6 @@ subscription's terms (M20); the licensing obligations, the privacy
 policy, the public repository, and the budgets (M22). The audio test
 runs early, in M1 (D-15).
 
-## Any time, the sooner the better
-
-- [ ] Ask Apple for the Private Cloud Compute entitlement (O-10). The
-      answer may take a while. M1 asks for it at the latest, and M17
-      uses it.
-
 ## Recurring, once the app is live
 
 - [ ] Check AI answers that shipped unreviewed, and copy the good ones
@@ -30,6 +24,7 @@ runs early, in M1 (D-15).
 ## Deferred past version 1
 
 - A server, and Claude answers at run time (`08` §4).
+- Apple's cloud model, Private Cloud Compute (D-49).
 - "Suggest a fix" (D-34).
 - Accents other than American English (D-1).
 - Android (D-2).

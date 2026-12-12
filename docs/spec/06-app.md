@@ -42,20 +42,19 @@ iPad, Swift 6 language mode (D-23). It links `PronounceKit`,
 | Typing | Suggestions |
 | Found, derived, or saved | Entry cards |
 | Corrected | The correction line, then entry cards |
-| Guessing | The small model's card at once, and a quiet progress mark while Apple's models answer. Cards update in place (REQ-FB-6) |
+| Guessing | The small model's card at once, and a quiet progress mark while Apple's on-phone model answers. Cards update in place (REQ-FB-6) |
 | Nothing | "No pronunciation found", with any "Did you mean" words. Only when no step gave a result |
 | Dictionary problem | A plain message that the dictionary is missing or too new for this version (REQ-DB-3). Search is disabled |
 
-REQ-UI-16: the app shows no error from a model, the network, or Apple's
-services (REQ-FB-1). The only error the user can see is the dictionary
-problem.
+REQ-UI-16: the app shows no error from a model or from Apple's services
+(REQ-FB-1). The only error the user can see is the dictionary problem.
 
 ## 5. Favorites, settings, and credits (REQ-UI)
 
 | ID | Rule |
 |---|---|
 | REQ-UI-17 | Favorites lists saved entries, newest first, each with its first pronunciation. Tapping one runs a lookup of its spelling. A swipe removes one (REQ-USR-2). |
-| REQ-UI-18 | Settings has one switch, "Use Apple Intelligence for unknown words" (REQ-USR-5), shown only on a phone where an Apple model could run. It also has a Clear History button, which deletes all recent searches and saved answers after a confirmation. |
+| REQ-UI-18 | Settings has a Clear History button, which deletes all recent searches and saved answers after a confirmation. It has no switch: Apple's on-phone model answers whenever it is available (D-50). |
 | REQ-UI-19 | Data sources lists every source from the dictionary's `source` table, with its license and credit and a link. It says that the dictionary is CC BY-SA 4.0 and where to download it (`09` §2). |
 | REQ-UI-20 | About shows the app version, the dictionary's data version, and links to the repository and the privacy policy. Licenses shows the license text of each bundled package and data source. |
 
@@ -86,5 +85,6 @@ dictionary and stub engines (D-40):
 2. Submit a word with one typo and see the correction line.
 3. Submit a word the dictionary lacks and see a flagged guess.
 4. Add a favorite, relaunch, and find it in Favorites.
-5. Turn the Apple models switch off and see that only the small model
-   answers.
+5. Submit a word the dictionary lacks while a stub of Apple's on-phone
+   model answers, and see its answer join the small model's guess
+   (D-50).

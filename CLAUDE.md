@@ -76,7 +76,7 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 |---|---|
 | `Packages/PronounceKit/` | Pure-Swift core with no dependencies: folding, IPA rules, notation conversions, syllables, respelling, word-form rules, the fuzzy matcher. Used by everything else. The only part that needs porting for Android. |
 | `Packages/PronounceStore/` | GRDB code: the dictionary's schema, reader, and writer, and the phone's own data. Used by the app and the pipeline. Not created yet. |
-| `Packages/PronounceFallback/` | The model engines (the small bundled model, Apple's on-phone and cloud models) and how their answers combine. Not created yet. |
+| `Packages/PronounceFallback/` | The model engines (the small bundled model and Apple's on-phone model) and how their answers combine. Not created yet. |
 | `Packages/PronouncePipeline/` | Swift command-line tool (`pronounce-pipeline`) run on a Mac: one importer per source, the merge, the dictionary build, bulk-generation checks, and the evaluation. Never linked into the app. |
 | `App/` | SwiftUI app, target `PronunciationDict`: typo-tolerant search, results grouped by context, favorites, model guesses when the dictionary has no match. |
 | `data/` | The source manifest, `overrides.jsonl`, bulk AI answers, the evaluation set, and fixtures are in git. `raw/`, `work/`, and `out/` are not. |
@@ -90,7 +90,7 @@ Rules that span components and are easy to break by accident (all from the spec)
 - **An entry is a spelling plus a context.** One spelling can have many entries, and one entry many labeled pronunciations, each with sources and a confidence. A merge discards nothing.
 - **One dictionary file,** published as a whole under CC BY-SA 4.0 (D-22) and stored through Git LFS (D-30).
 - **Swift only.** Not used: Python, Rust, MisakiSwift, eSpeak NG (GPL), GovTrack's data.
-- **No server and no API key anywhere** (D-28, D-35). The app makes no network request of its own. Bulk AI answers are generated in Claude Code on the owner's subscription.
+- **No server, no cloud model, and no API key anywhere** (D-28, D-35, D-49). The app makes no network request of its own, and every model that answers a query runs on the phone. Bulk AI answers are generated in Claude Code on the owner's subscription.
 
 ## Xcode project
 

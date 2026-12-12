@@ -14,5 +14,5 @@ paths:
 - Values from `docs/spec/00-parameters.md` live in one constants file per package, cited by ID. Never inline one (REQ-ARCH-6).
 - Never declare a type named `PronounceKit`, `PronounceStore`, `PronounceFallback`, `PronouncePipeline`, or `PronunciationDict`. A type that shares its module's name makes module-qualified references ambiguous.
 - `PronounceKit` has no package dependencies and imports only Foundation. Database code belongs in `PronounceStore`, model engines in `PronounceFallback`, and UI in `App/` (REQ-ARCH-1, REQ-ARCH-2).
-- The app's minimum is iOS 18. Guard anything newer with `#available`, with a working path for iOS 18; Apple's on-phone model needs iOS 26 and its cloud model iOS 27 (REQ-ARCH-7).
+- The app's minimum is iOS 18. Guard anything newer with `#available`, with a working path for iOS 18; Apple's on-phone model needs iOS 26 (REQ-ARCH-7).
 - Every target is to use the Swift 6 language mode (D-23). The app target keeps `MainActor` default isolation; the packages have no default isolation, so code moved between them may need isolation annotations. Until M0 changes it, the Xcode project still sets Swift 5 for the app.

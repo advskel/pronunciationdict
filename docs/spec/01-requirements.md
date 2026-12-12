@@ -12,9 +12,9 @@ notes and the owner's answers that day.
 | REQ-PROD-3 | The basic unit is a spelling in a context. One spelling can have many entries, and one entry many labeled pronunciations. A search shows every match, grouped by context. | `04` §1, `06` §3 |
 | REQ-PROD-4 | A loanword shows both its American English pronunciation and its original-language one, each labeled. Only the American one has a respelling. | REQ-ENT-7 |
 | REQ-PROD-5 | Every pronunciation records its sources and a confidence. The app shows where an answer came from and flags the weak ones. | REQ-UI-12 |
-| REQ-PROD-6 | The dictionary, suggestions, typo correction, respelling, and the small model all work with no network. | REQ-FLOW-7 |
+| REQ-PROD-6 | The whole app works with no network: the dictionary, suggestions, typo correction, respelling, and the models on the phone. | REQ-FLOW-7 |
 | REQ-PROD-7 | Search forgives typos and predicts what is being typed. | `07` §2 |
-| REQ-PROD-8 | A word the dictionary lacks is answered by a model, and the answer is labeled as a guess or an AI answer. | `07` §4 |
+| REQ-PROD-8 | A word the dictionary lacks is answered by a model on the phone, and the answer is labeled as a guess. | `07` §4 |
 | REQ-PROD-9 | Version 1 has recent searches, favorites, copy and share, and, if its test passes, audio. | `06` |
 | REQ-PROD-10 | The app has no account, no server, and no analytics. | `09` §3 |
 | REQ-PROD-11 | All sources are merged once, when the dictionary is built. | `05` §4 |
@@ -59,7 +59,7 @@ dated row; an old row is never rewritten.
 | D-30 | The built dictionary file is stored in git, through Git LFS. | Dec 12, 2026 |
 | D-31 | Search is typo-tolerant and predictive in version 1. It uses fuzzy matching in memory for typos, plus SQLite FTS5 to find a word inside a longer name or context. This replaces the earlier plan to add typo tolerance later. | Dec 12, 2026 |
 | D-32 | Suggestions are ranked by how common a word or name is. The pipeline builds a popularity score into the dictionary. | Dec 12, 2026 |
-| D-33 | A word that is not in the dictionary is answered by the small bundled model on every phone, by Apple's on-phone model on iOS 26 or later, and by Apple's cloud model (Private Cloud Compute) on iOS 27 or later if Apple grants the entitlement. Each Apple model is switched on only if it scores well enough in the evaluation. Lookups run automatically when a search is submitted, and a Settings switch turns Apple's models off. There is no consent notice, because nothing goes to our server or to Claude. This replaces D-19. | Dec 12, 2026 |
+| D-33 | A word that is not in the dictionary is answered by the small bundled model on every phone, by Apple's on-phone model on iOS 26 or later, and by Apple's cloud model (Private Cloud Compute) on iOS 27 or later if Apple grants the entitlement. Each Apple model is switched on only if it scores well enough in the evaluation. Lookups run automatically when a search is submitted, and a Settings switch turns Apple's models off. There is no consent notice, because nothing goes to our server or to Claude. This replaces D-19. *The cloud model was removed by D-49, and the Settings switch by D-50.* | Dec 12, 2026 |
 | D-34 | "Suggest a fix" is not in version 1. This amends D-14. | Dec 12, 2026 |
 | D-35 | Bulk AI answers are generated through the owner's Claude subscription (its weekly limits), not through paid API calls. The project holds no API key. | Dec 12, 2026 |
 | D-36 | The app flags only weak answers. Dictionary answers show their sources and nothing more; AI answers and on-phone guesses carry a clear warning label; hand-checked entries carry a small "Checked" mark. | Dec 12, 2026 |
@@ -75,6 +75,8 @@ dated row; an old row is never rewritten.
 | D-46 | Version 1 is built in the order of `PLAN.md`: 23 build milestones (M0 to M22) and four review milestones (R1 to R4). The core logic, the dictionary file, and a first dictionary from the four simple sources come first; then a first app; then the remaining sources; then suggestions, the rest of the lookup, history, and the models; then the evaluation, bulk AI answers, and the release. | Dec 12, 2026 |
 | D-47 | Each milestone command fixes its own effort: `/prep` runs at max, `/go` at medium, and `/go-review` at max. | Dec 12, 2026 |
 | D-48 | Milestone commits go on `main`. M0 first fast-forwards `main` to `project-setup`. | Dec 12, 2026 |
+| D-49 | Version 1 does not use Apple's cloud model (Private Cloud Compute): "on-device only for now". A word that is not in the dictionary is answered on the phone only, by the small bundled model on every phone and by Apple's on-phone model on iOS 26 or later. A later version may add answers from Claude. This amends D-33. | Dec 12, 2026 |
+| D-50 | Settings has no switch for Apple's models. With no cloud model, nothing a user types leaves the phone, and iOS's own Apple Intelligence setting still turns Apple's on-phone model off. UI smoke test 5 becomes a test that Apple's answer joins the small model's guess. This amends D-33. | Dec 12, 2026 |
 
 ## 3. Assumptions
 
@@ -103,13 +105,16 @@ any of them, and code should keep them easy to change.
 | A-17 | Keeping the dictionary in a public repository satisfies CC BY-SA's rule against restricting access, although the App Store copy is protected. | REQ-LIC-3 |
 | A-18 | The app's shape: one search screen with a single content area, the same layout on iPad, and English only. | REQ-UI-1 to REQ-UI-4 |
 | A-19 | The gate is `make check`, with parallel lanes, and its UI tests run on an iPhone 16 simulator with iOS 18.0. | REQ-DEV-1, REQ-DEV-2, P-DEV-2 |
-| A-20 | Apple's cloud model is evaluated from a debug screen in the app, because it needs the app's entitlement. | REQ-EVAL-4 |
+| A-20 | *Withdrawn by D-49.* It was: Apple's cloud model is evaluated from a debug screen in the app, because it needs the app's entitlement. | |
 | A-21 | The importers' rules of thumb: which part of a name a source pronounces, what kind a Wikipedia article is, and what kind a VOA entry is. | REQ-IMP-4, `05` §3 |
 
 ## 4. Out of scope for version 1
 
 - A server, and any Claude call made from the app (D-28). What was
-  planned is in `08` §4.
+  planned is in `08` §4. A later version may add answers from Claude
+  (D-49).
+- Apple's cloud model, Private Cloud Compute (D-49), and the Settings
+  switch for Apple's models (D-50). What was planned is in `08` §4.
 - "Suggest a fix" (D-34).
 - Accents other than American English (D-1), and Android (D-2).
 - Accounts, sync between devices, and analytics (REQ-PROD-10).

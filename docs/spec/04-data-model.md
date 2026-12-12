@@ -121,5 +121,5 @@ CREATE TABLE saved_answer (
 | REQ-USR-2 | `favorite` keeps a copy of the entry as a record (§2), so a favorite still shows after the dictionary changes. Opening a favorite runs a fresh lookup of its spelling. |
 | REQ-USR-3 | `saved_answer` keeps the records the models gave for a query, and which engines answered. It holds at most P-FB-5 rows. |
 | REQ-USR-4 | Times are ISO 8601 in UTC. |
-| REQ-USR-5 | Settings live in `UserDefaults`. There is one: whether Apple's models are used (default on). |
+| REQ-USR-5 | Version 1 has no stored setting (D-50). A setting added later lives in `UserDefaults`. |
 | REQ-USR-6 | This data never leaves the phone and is not synced. Replacing the dictionary does not touch it. |
