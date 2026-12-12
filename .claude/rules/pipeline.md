@@ -5,10 +5,13 @@ paths:
 
 # Pipeline conventions
 
-- One importer per source in `Sources/PronouncePipeline/Importers/`, named after the source: `CMUdictImporter.swift`, `MisakiImporter.swift`, `WikiPronImporter.swift`.
-- Use `PronounceKit` for key folding, IPA validation, and Misaki-to-IPA conversion. Never reimplement them here: the app must fold and validate exactly as the pipeline does.
-- Importers emit IPA only, already converted to the target symbol set in PLAN.md section 6. They never emit respellings.
-- Read inputs from `data/raw/` and write outputs to `data/out/`, relative to the repository root. Neither folder is in git.
-- This package may take package dependencies; `PronounceKit` may not. Which parsing packages to use is an open question (`OPEN_QUESTIONS.md`).
+The pipeline's spec is `docs/spec/05-pipeline.md` and `08-ai-answers-evaluation.md`. Read them before changing anything here.
+
+- One importer per source in `Sources/PronouncePipeline/Importers/`, named after the source: `CMUdictImporter.swift`, `MisakiImporter.swift`, `WikipediaImporter.swift`.
+- Use `PronounceKit` for folding, IPA validation, and notation conversion, and `PronounceStore` for the schema and SQL. Never reimplement them here: the app must fold and validate exactly as the pipeline does (REQ-PIPE-4).
+- Importers emit records whose American English IPA is already valid (`docs/spec/03-pronunciation.md` §2). They never emit respellings, and they reject a row rather than guess (REQ-IMP-1, REQ-IMP-2).
+- Only `fetch` uses the network. Inputs are read from `data/raw/`; importer output goes to `data/work/` and reports to `data/out/`. None of the three is in git.
+- The approved third-party packages are swift-argument-parser and SwiftSoup (D-26). Adding another needs the owner's approval. `PronounceKit` takes none.
 - Nothing here is ever linked into the app, and the package stays out of the Xcode project.
 - Read Misaki's `us_gold.json` and `us_silver.json` directly. Do not call the Misaki library: its fallback is eSpeak NG (GPL).
+- There is no API key in this project (D-35). Bulk AI answers are made in Claude Code and only checked here.

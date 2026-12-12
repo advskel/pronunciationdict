@@ -1,50 +1,47 @@
 # Open questions
 
-Decisions not yet made and facts not yet checked. `PLAN.md` holds what is
-decided. When a question here is answered, write the answer into the plan
-and delete the entry. Section numbers refer to `PLAN.md`.
+Decisions not yet made and facts not yet checked. The spec (`docs/spec/`)
+holds what is decided. Each question has an ID that is never reused.
+When one is answered, the answer becomes a decision in
+`docs/spec/01-requirements.md` or a value in `docs/spec/00-parameters.md`,
+and the question is deleted from this file.
 
-Tasks that need no decision are in `TODO.md`.
+Tasks that need no decision are in `TODO.md`. IDs such as `REQ-FB-2`
+refer to the spec.
 
 ## Yours to decide
 
-| Question | Context |
-|---|---|
-| What is the app called? | `PronunciationDict` is the working name for the target and module. No home-screen display name is set. |
-| How are milestones and specs defined? | The build steps (section 12) are the raw material. Which steps become milestones, and what a spec must contain, is undecided. Blocks the first spec. |
-| Is secondary stress shown in respellings? | Section 8 capitalizes the primary stress only. Blocks the respelling converter in build step 2. |
-| Where is the server hosted, and in what language is it written? | Section 7 says only "a small server". Blocks build step 9. |
-| Where does pre-generation fit in the build order? | Section 7 describes running Haiku through the Batch API for known gaps (town names, long-tail surnames). No build step schedules it. |
-| Does version 1 include audio? | Build step 10 lists it as optional. iOS's speech engine accepts IPA, but the feature has broken between OS versions. |
-| What license does this repository's own code use? | Section 2 says free and open source wherever possible. No license file exists. |
-
-## Technical choices, made when the step is built
-
-| Question | Context |
-|---|---|
-| Is the database schema final? | Section 9 marks the tables as proposed. Build step 3. |
-| Wikipedia: fetch the template pages through the API, or parse the full dump? | Section 4, source 2. Build step 5. |
-| Are the Wikipedia-to-American conversion rules complete? | Section 6 marks them as a draft. Build step 5. |
-| Original-language pronunciations: other-language Wiktionary editions, or WikiPron's per-language tables? | Section 4, source 7. Build step 5. |
-| Which parsing packages may `PronouncePipeline` depend on? | GovTrack is YAML; Say How? and VOA are web pages. `PronounceKit` stays dependency-free either way. Build step 5. |
-
-## Settled by the evaluation (section 11)
-
-| Question | Current default |
-|---|---|
-| Does Wiktionary or CMUdict rank higher in the merge? | Wiktionary, provisionally (section 4). |
-| What are the confidence values? | The proposed scale in section 4. |
-| Which offline answer is shown first? | The small pronunciation model (section 7). |
-| Is `swift-bart-g2p` accurate enough? | If not, DeepPhonemizer is the second candidate (section 7). |
-| Does Haiku win on names and slang, and is the small model steadier on ordinary but unfamiliar words? | Expected, untested (section 11). |
-| How good are Apple's built-in LLM and its Private Cloud Compute model at pronunciation? | Untested. A good Private Cloud Compute result could replace or back up Haiku (section 7). |
+| ID | Question | Needed by |
+|---|---|---|
+| O-1 | What is the app called? `PronunciationDict` is the working name for the target and module. No home-screen name is set. | App Store submission |
+| O-2 | Which milestones exist, and in what order? The process is agreed (`CLAUDE.md`, "How we work") and the spec is written. The milestone plan, `PLAN.md`, is not written yet, by instruction (December 12, 2026). | The first milestone |
+| O-3 | Is your approval always required between planning a milestone and implementing it? Assumed yes, as in the LEGO project. | The milestone protocol |
+| O-4 | Does the LEGO project's power gate carry over? It checks the battery and keeps the Mac awake with Amphetamine before long work. | The milestone protocol |
+| O-5 | Which word frequency list gives words their popularity (P-SRCH-7)? Its license must fit CC BY-SA 4.0. | The popularity importer |
+| O-6 | Where is the repository hosted, and when does it become public? The dictionary must be publicly available (REQ-LIC-3), and the host's Git LFS limits apply (O-11). | The first dictionary commit |
+| O-7 | Where are the raw source snapshots of each released dictionary kept (REQ-SRC-2)? | The first release |
+| O-8 | Which contact address goes in the pipeline's User-Agent for Wikipedia (REQ-SRC-4)? | The Wikipedia importer |
 
 ## Facts to check
 
-| Question | Why it matters |
+| ID | Question | Needed by |
+|---|---|---|
+| O-9 | Does swift-bart-g2p build and run on iOS 18? Its package file declares macOS only, though nothing in its code is specific to macOS (REQ-FB-2). | The small model |
+| O-10 | Will Apple grant the Private Cloud Compute entitlement to this app, and what are its daily limits per user (REQ-FB-4)? | Apple's cloud model |
+| O-11 | What are the host's Git LFS storage and bandwidth limits for a file of up to 150 MB per data release (D-30)? | The first dictionary commit |
+| O-12 | Do the Claude subscription's terms allow publishing bulk-generated answers in a CC BY-SA dictionary (D-35)? | The first bulk run |
+| O-13 | Can a command-line tool on the Mac call Apple's on-phone model, and can the cloud model be run outside the app (REQ-EVAL-4)? | The evaluation |
+| O-14 | What is the 8-bit encoding of Moby's `mpron.txt`? Mac Roman is likely. | The Moby importer |
+
+## Settled by the evaluation
+
+The evaluation (REQ-EVAL-5) settles these. Their current defaults are in
+`docs/spec/00-parameters.md`.
+
+| Question | Current default |
 |---|---|
-| What is GovTrack's license? | Not stated. Source 3 cannot be bundled until it is confirmed (sections 4 and 10). |
-| Is Say How? in the public domain? | Likely, but unconfirmed. Source 4 cannot be bundled until it is confirmed (sections 4 and 10). |
-| Does `swift-bart-g2p` build and run on iOS? | Its package file declares macOS only (section 7). Blocks build step 8. |
-| What are the device requirements and limits of Private Cloud Compute? | Unverified (section 7). |
-| How much English do Wikidata lexemes cover? | Unverified. Decides whether to add them as a source (section 4). |
+| Does Wiktionary or CMUdict rank higher in the merge? | Wiktionary (P-SRC) |
+| What are the confidence values? | P-CONF |
+| Which on-phone answer is shown first, and is each Apple model good enough to switch on? | The small model first; Apple's models off until they pass (P-FB-3, P-FB-4) |
+| Is swift-bart-g2p accurate enough? | If not, DeepPhonemizer is the second candidate |
+| How accurate is the bulk generator? | Unmeasured. The owner sees the figure before a bulk run (REQ-GEN-9) |

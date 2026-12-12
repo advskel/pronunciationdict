@@ -17,7 +17,6 @@
     },
   ],
   "files": [
-    { "path": "PLAN.md" },
     { "kind": "folder", "path": "App", "target-membership": [ "PronunciationDict" ] },
     {
       "kind": "group",

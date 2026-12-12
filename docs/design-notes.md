@@ -1,8 +1,15 @@
-# Pronunciation App: Plan
+# Pronunciation App: Design notes
+
+> **Background only.** This is the project plan as it stood on December
+> 12, 2026, when the spec was written from it. It is kept for its source
+> survey, measurements, and reasoning. It is no longer updated and decides
+> nothing. The spec in `docs/spec/` is the source of truth; where the two
+> differ, the spec is right. This file was `PLAN.md` until that date, so
+> "this plan" and `PLAN.md` below mean this file.
 
 Last updated: December 11, 2026
 
-This file is the working plan for the app. It replaces the earlier "Data
+This file was the working plan for the app. It replaced the earlier "Data
 Stack Design" draft. Numbers marked "measured" come from scripts run on
 December 11, 2026 against downloaded copies of the dictionaries.
 

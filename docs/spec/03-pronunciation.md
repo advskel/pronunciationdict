@@ -1,0 +1,270 @@
+# 03 — Pronunciation rules
+
+Everything here is implemented once, in `PronounceKit`, and used by the
+app, the pipeline, and the models. Section 7 lists test vectors; every
+row is a required test.
+
+## 1. Folding a spelling (REQ-KEY)
+
+There are two foldings (A-3). The **search key** is loose: it decides
+what a typed query matches. The **merge key** is strict: it decides
+whether two sources mean the same spelling.
+
+| ID | Rule |
+|---|---|
+| REQ-KEY-1 | Search key: (1) apply Unicode NFKD; (2) replace the letters of P-KEY-1; (3) remove combining marks; (4) lowercase; (5) delete the characters of P-KEY-2; (6) delete every character that is not a letter or a digit. |
+| REQ-KEY-2 | An empty search key matches nothing. |
+| REQ-KEY-3 | Alternate key: a spelling containing ä, ö, or ü also gets the key made by applying P-KEY-3 before step 1. |
+| REQ-KEY-4 | Merge key: steps 1 to 4 of REQ-KEY-1; then every apostrophe variant becomes `'`, every run of spaces or hyphens becomes one space, and spaces at either end are removed. Nothing else is deleted, so *we're* and *were* stay apart. |
+| REQ-KEY-5 | Tokens: a query is split into words at spaces, commas, hyphens, and slashes before folding. Each word's search key is a token. |
+
+## 2. American English IPA (REQ-IPA)
+
+| ID | Rule |
+|---|---|
+| REQ-IPA-1 | The symbol set. Vowels: i ɪ eɪ ɛ æ ɑ ɔ oʊ ʊ u ʌ ə aɪ aʊ ɔɪ ɝ ɚ. Consonants: p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l ɹ j w. Stress: ˈ (primary) and ˌ (secondary). The `ɡ` is U+0261. |
+| REQ-IPA-2 | A pronunciation is the phonemes of each word in order, with one space between words and a stress mark directly before the first phoneme of each stressed syllable (syllables per §4). It has no slashes, brackets, length marks, tie bars, or other characters. |
+| REQ-IPA-3 | Two-letter phonemes are read greedily: eɪ aɪ aʊ oʊ ɔɪ tʃ dʒ. |
+| REQ-IPA-4 | A dot is written between t and ʃ, d and ʒ, or ɔ and ɪ when they are separate phonemes with no stress mark between them (*courtship* ˈkɔɹt.ʃɪp, *drawing* ˈdɹɔ.ɪŋ). A dot appears nowhere else. |
+| REQ-IPA-5 | A one-word, one-syllable pronunciation has no stress mark. In a pronunciation of several words, each stressed word keeps its marks. |
+| REQ-IPA-6 | Every word has at least one vowel. A word has more than one primary stress only if its source gave more than one. |
+| REQ-IPA-7 | The sequences of table 2.1 are always written in their canonical form. A stress mark between two symbols blocks a row. |
+| REQ-IPA-8 | `normalize` turns any string of these symbols into this form (stress marks moved to syllable starts, table 2.1 and rules 4 and 5 applied) or fails. A string is valid exactly when normalizing it changes nothing. |
+
+**Table 2.1. Canonical sequences**
+
+| Written | Canonical | When | Example |
+|---|---|---|---|
+| ɜɹ, ɜ, ʌɹ | ɝ | always | *nurse* nɝs, *hurry* ˈhɝi |
+| əɹ | ɚ | the ɹ is not followed by a vowel | *letter* ˈlɛtɚ |
+| ɚ | əɹ | a vowel follows | *arrive* əˈɹaɪv, *memory* ˈmɛməɹi |
+| iɹ | ɪɹ | always | *hero* ˈhɪɹoʊ |
+| eɪɹ, æɹ | ɛɹ | always | *carry* ˈkɛɹi |
+| uɹ | ʊɹ | always | *tour* tʊɹ |
+| oʊɹ | ɔɹ | always | *story* ˈstɔɹi |
+| aɪɹ, aʊɹ, ɔɪɹ | aɪɚ, aʊɚ, ɔɪɚ | the ɹ is not followed by a vowel | *fire* ˈfaɪɚ |
+
+The rows that merge sounds (ʌɹ, æɹ, and the tense vowels before ɹ)
+follow General American (A-4).
+
+## 3. Reading other notations (REQ-CONV)
+
+Every reader below ends by normalizing (REQ-IPA-8). A reader never
+guesses: an input it cannot read is rejected.
+
+### 3.1 General IPA (REQ-CONV-1)
+
+Used for Wiktionary, for Wikipedia's `{{IPA|en|…}}` strings, and for
+model answers. These variants are accepted; any other symbol rejects the
+string. The pipeline counts rejections by symbol (`05` §6), so this
+table grows from evidence.
+
+| Input | Read as |
+|---|---|
+| `/ /` or `[ ]` around the string | removed |
+| g; r, ɻ | ɡ; ɹ |
+| ː | removed |
+| a tie bar; ʧ, ʤ | removed; tʃ, dʒ |
+| the non-syllabic mark (as in aɪ̯) | removed |
+| l̩ n̩ m̩; ɹ̩ | əl ən əm; ɝ if stressed, else ɚ |
+| ɫ; ʍ, hw | l; w |
+| ɒ | ɑ |
+| ɜ˞, ɜː | ɝ |
+| ɪɚ ɛɚ ʊɚ ɔɚ ɑɚ | ɪɹ ɛɹ ʊɹ ɔɹ ɑɹ |
+| ᵻ, ɨ; ᵿ | ɪ; ʊ |
+| x; ʔ | k; removed |
+| `'` and `,` used as stress marks | ˈ and ˌ |
+| `.` | a syllable boundary: it keeps t.ʃ, d.ʒ, and ɔ.ɪ apart, and is otherwise dropped |
+| `(x)` | two readings, with and without x; at most 4 readings per string |
+
+### 3.2 Misaki (REQ-CONV-2)
+
+Used for the Misaki dictionaries and for the small model's output.
+
+| Misaki | IPA | Misaki | IPA | Misaki | IPA |
+|---|---|---|---|---|---|
+| A | eɪ | ʤ | dʒ | ɾ, T | t |
+| I | aɪ | ʧ | tʃ | ʔn | tən |
+| O | oʊ | ᵊ | ə | ʔ | t |
+| W | aʊ | ᵻ | ɪ | ɜɹ | ɝ |
+| Y | ɔɪ | ɐ | ə | əɹ | ɚ |
+
+- A stress mark applies to the next vowel, wherever it stands. The
+  dictionaries put it directly before the vowel; the small model's
+  override table sometimes puts it before the consonants.
+- The flap is always t. In the dictionary files it never stands for d
+  (A-6).
+- The British-only symbols (a, Q, ɒ, ː) reject the string.
+
+### 3.3 ARPAbet (REQ-CONV-3)
+
+Used for CMUdict and AmEPD.
+
+- Vowels: AA ɑ, AE æ, AH ʌ (ə when its stress digit is 0), AO ɔ, AW aʊ,
+  AX ə, AXR ɚ, AY aɪ, EH ɛ, ER ɝ (ɚ when 0), EY eɪ, IH ɪ, IY i, OW oʊ,
+  OY ɔɪ, UH ʊ, UW u.
+- Consonants: B b, CH tʃ, D d, DH ð, F f, G ɡ, HH h, JH dʒ, K k, L l,
+  M m, N n, NG ŋ, P p, R ɹ, S s, SH ʃ, T t, TH θ, V v, W w, Y j, Z z,
+  ZH ʒ.
+- Stress digit 1 is ˈ, 2 is ˌ, and 0 or none is unstressed.
+
+### 3.4 Wikipedia's accent-neutral code (REQ-CONV-4)
+
+Used for `{{IPAc-en}}`. The tokens are the template's parameters, after
+the aliases in Wikipedia's own module are resolved.
+
+| Wikipedia | American |
+|---|---|
+| b d ð f ɡ h j k l m n ŋ p s ʃ t θ v w z ʒ dʒ tʃ | unchanged |
+| r; hw; x | ɹ; w; k |
+| tj dj nj lj sj zj θj | t d n l s z θ |
+| ʔ | removed |
+| iː uː ɑː ɔː; ɒ | i u ɑ ɔ; ɑ |
+| æ ɛ ɪ ʊ ʌ ə eɪ aɪ aʊ oʊ ɔɪ i u iə uə əl ən əm | unchanged |
+| ɑːr; ɔːr | ɑɹ; ɔɹ |
+| ɒr | ɔɹ; ɑɹ in *borrow*, *morrow*, *sorrow*, *sorry*, *tomorrow* |
+| ær, ɛr, ɛər | ɛɹ |
+| ɪr, ɪər; ʊr, ʊər | ɪɹ; ʊɹ |
+| ɜːr, ʌr, ɜː; ər | ɝ; ɚ |
+| aɪər aʊər ɔɪər | aɪɚ aʊɚ ɔɪɚ |
+| juː; jʊər | ju; jʊɹ |
+| ɒ̃; æ̃ | ɑn; æn |
+
+- `_` is a word space. `.` is a syllable boundary, as in §3.1. `#`, `!`,
+  and `!!` are ignored. `(` and `)` mark an optional part and give two
+  readings.
+- A template that begins with `-` or contains `...` is a partial
+  pronunciation and is skipped.
+
+### 3.5 Moby (REQ-CONV-5)
+
+- Vowels: `/&/` æ, `/(@)/` ɛ, `/A/` ɑ, `/eI/` eɪ, `/E/` ɛ, `/i/` i,
+  `/I/` ɪ, `/aI/` aɪ, `/Oi/` ɔɪ, `/AU/` aʊ, `/O/` ɔ, `/oU/` oʊ, `/u/` u,
+  `/U/` ʊ, `/-/` ə. `/@/` is ʌ in a stressed syllable and ə otherwise.
+  `/@r/` and `/[@]/r` are ɝ in a stressed syllable and ɚ otherwise.
+- Consonants: `/tS/` tʃ, `/dZ/` dʒ, `/S/` ʃ, `/Z/` ʒ, `/T/` θ, `/D/` ð,
+  `/N/` ŋ, `/hw/` w, `/j/` j. Bare b d f h k l m n p s t v w z are
+  themselves; bare g is ɡ and bare r is ɹ.
+- `'` is ˈ and `,` is ˌ. `_` is a word space. A doubled slash reads as a
+  single one.
+- Any other token rejects the row, including the foreign sounds.
+
+### 3.6 Respelling keys (REQ-CONV-6)
+
+Both sources write syllables with hyphens and put the stressed syllable
+in capitals. These are starting tables; the importer's tests fix them
+against the saved pages.
+
+- **Say How?** ā eɪ, ä ɑ, a æ, â ɛ, ē i, e ɛ, ī aɪ, i ɪ, ō oʊ, o ɑ, ô ɔ,
+  oo u, ü ʊ, u ʌ, ûr ɝ, yoo ju, ə ə, ər ɚ, ch tʃ, j dʒ, kh k, oi ɔɪ,
+  ou aʊ, sh ʃ, zh ʒ, th θ, ng ŋ, g ɡ, y j, r ɹ. Other consonant letters
+  are themselves. A row marked [D], [N], or [R] is rejected.
+- **VOA** ah ɑ, eh ɛ, ih ɪ, ay eɪ, ee i, eye aɪ, oh oʊ, yoo ju, aa æ,
+  oo u, oy ɔɪ, ow aʊ, aw ɔ, ss s, zh ʒ, sh ʃ, ch tʃ, j dʒ, th θ, ng ŋ.
+  "uh" is ʌ in a stressed syllable and ə otherwise. The key is informal,
+  so a syllable that does not parse rejects the row.
+
+## 4. Syllables (REQ-SYL)
+
+| ID | Rule |
+|---|---|
+| REQ-SYL-1 | Each vowel is the nucleus of one syllable. |
+| REQ-SYL-2 | A vowel ɑ, ɔ, ɛ, ɪ, or ʊ directly followed by ɹ takes that ɹ into its nucleus (ɑɹ ɔɹ ɛɹ ɪɹ ʊɹ), unless a stressed vowel directly follows the ɹ. |
+| REQ-SYL-3 | Consonants before the first nucleus open the first syllable, and consonants after the last nucleus close the last. Between two nuclei, the longest run of consonants that ends the cluster and is a legal onset opens the next syllable; the rest close the previous one. Legal onsets: any single consonant except ŋ; pl pɹ bl bɹ tɹ dɹ kl kɹ ɡl ɡɹ fl fɹ θɹ ʃɹ sl; tw dw kw ɡw sw θw; sp st sk sm sn sf; spl spɹ stɹ skɹ skw; and, only before u or ʊ, pj bj fj vj kj ɡj mj hj spj skj. |
+| REQ-SYL-4 | If a stressed syllable's nucleus is ɪ, ɛ, æ, ʌ, or ʊ (with no ɹ) and rule 3 left it no closing consonant, it takes the first consonant of the next syllable, unless that consonant is h, j, or w. English syllables do not end in those vowels: this gives PIT, not PIH, in *epitome*. |
+| REQ-SYL-5 | Syllables do not cross a word space. |
+
+## 5. Respelling (REQ-RSP)
+
+| ID | Rule |
+|---|---|
+| REQ-RSP-1 | A respelling is built one syllable at a time: the letters of the opening consonants, then the nucleus, then the closing consonants. Syllables of a word are joined with hyphens, and words with spaces. |
+| REQ-RSP-2 | A syllable with primary stress is in capitals, and so is the only syllable of a one-word pronunciation (D-18). Every other syllable is in lower case, including one with secondary stress (D-17). |
+| REQ-RSP-3 | Vowels are written per table 5.1. "Closed" means the syllable has a closing consonant. |
+| REQ-RSP-4 | aɪ is "eye" when the syllable has no opening consonant, or its opening consonants end in j. Otherwise it is "y". |
+| REQ-RSP-5 | Consonants are written per table 5.2. An s is "ss" when it is the syllable's only closing consonant. ŋ is "n" when k or ɡ follows it in the same syllable. |
+| REQ-RSP-6 | A respelling is made only for an American English pronunciation, and only by this converter. It is never stored and never taken from a source or a model. |
+
+**Table 5.1. Vowels**
+
+| IPA | Open | Closed | IPA | Always | IPA | Always |
+|---|---|---|---|---|---|---|
+| ɪ | ih | i | i | ee | aʊ | ow |
+| ɛ | eh | e | eɪ | ay | ɔɪ | oy |
+| ʌ | uh | u | ɑ | ah | ɝ | ur |
+| æ | a | a | ɔ | aw | ɚ | er |
+| ə | uh | uh | oʊ | oh | ɑɹ, ɔɹ | ar, or |
+| ʊ | uu | uu | u | oo | ɛɹ, ɪɹ, ʊɹ | air, eer, oor |
+
+**Table 5.2. Consonants**
+
+p b t d k f v z h m n l w are themselves. ɡ is g, θ is th, ð is dh,
+ʃ is sh, ʒ is zh, tʃ is ch, dʒ is j, ŋ is ng, ɹ is r, j is y, s is s.
+
+## 6. Original-language IPA (REQ-IPA-9)
+
+A pronunciation in another language is stored as its source gives it:
+any string of IPA letters and marks, in Unicode NFC, without slashes or
+brackets, at most 64 characters. It is not normalized, never respelled,
+and never spoken.
+
+## 7. Test vectors
+
+**Respelling.** Each row checks normalizing, syllables, and respelling.
+
+| Word | IPA | Respelling |
+|---|---|---|
+| Peabody | ˈpibədi | PEE-buh-dee |
+| epitome | ɪˈpɪtəmi | ih-PIT-uh-mee |
+| Leominster | ˈlɛmɪnstɚ | LEM-in-ster |
+| Worcester | ˈwʊstɚ | WUUSS-ter |
+| Massachusetts | ˌmæsəˈtʃusɪts | mass-uh-CHOO-sits |
+| pronunciation | pɹəˌnʌnsiˈeɪʃən | pruh-nun-see-AY-shuhn |
+| situationship | ˌsɪtʃuˈeɪʃənʃɪp | sich-oo-AY-shuhn-ship |
+| electric | ɪˈlɛktɹɪk | ih-LEK-trik |
+| Billerica | bɪlˈɹɪkə | bil-RIK-uh |
+| Koch | kɑtʃ | KAHCH |
+| price | pɹaɪs | PRYSS |
+| ice | aɪs | EYESS |
+| tiny | ˈtaɪni | TY-nee |
+| idea | aɪˈdiə | eye-DEE-uh |
+| Paris | ˈpɛɹɪs | PAIR-iss |
+| story | ˈstɔɹi | STOR-ee |
+| arrive | əˈɹaɪv | uh-RYV |
+| hurry | ˈhɝi | HUR-ee |
+| fire | ˈfaɪɚ | FY-er |
+| button | ˈbʌtən | BUT-uhn |
+| think | θɪŋk | THINK |
+| finger | ˈfɪŋɡɚ | FING-ger |
+| music | ˈmjuzɪk | MYOO-zik |
+| drawing | ˈdɹɔ.ɪŋ | DRAW-ing |
+| courtship | ˈkɔɹt.ʃɪp | KORT-ship |
+| Des Moines | dɪ ˈmɔɪn | dih MOYN |
+
+**Conversion.**
+
+| Notation | Input | American IPA |
+|---|---|---|
+| Misaki | `bˈʌʔn` | ˈbʌtən |
+| Misaki | `pˈibˌɑdi` | ˈpiˌbɑdi |
+| Misaki | `ɹˈIɾəɹ` | ˈɹaɪtɚ |
+| Misaki | `stɹˈɔŋ` | stɹɔŋ |
+| ARPAbet | `ER0 AY1 V` | əˈɹaɪv |
+| ARPAbet | `K AE1 R IY0` | ˈkɛɹi |
+| ARPAbet | `F AY1 R` | ˈfaɪɚ |
+| ARPAbet | `HH IY1 R OW0` | ˈhɪɹoʊ |
+| ARPAbet | `K AO1 CH` | kɔtʃ |
+| Wikipedia | `ˈ w ʊ s t ər` | ˈwʊstɚ |
+| Wikipedia | `k ɒ tʃ` | kɑtʃ |
+| General IPA | `/dɪˈluː.luː/` | dɪˈlulu |
+
+**Folding.**
+
+| Spelling | Search key | Merge key |
+|---|---|---|
+| Einspänner | einspanner, and einspaenner | einspanner |
+| O’Brien | obrien | o'brien |
+| Wilkes-Barre | wilkesbarre | wilkes barre |
+| St. Louis | stlouis | st. louis |
+| we're | were | we're |
+| Łódź | lodz | lodz |

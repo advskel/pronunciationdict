@@ -1,0 +1,56 @@
+# 09 — Licensing, privacy, and security
+
+None of this is legal advice.
+
+## 1. Our own work (REQ-LIC)
+
+| ID | Rule |
+|---|---|
+| REQ-LIC-1 | The repository's code is under the MIT license (D-41), stated in a `LICENSE` file at the root. |
+| REQ-LIC-2 | The dictionary file is published as a whole under CC BY-SA 4.0 (D-22). The override list and the AI answers are part of it. |
+| REQ-LIC-3 | Anyone can get the dictionary without restriction: it is in the public repository, through Git LFS, and the data sources screen says where. This keeps the share-alike data available outside the App Store's copy protection (A-17). |
+| REQ-LIC-4 | The app's Licenses screen shows the full license text of every bundled item that requires it. The data sources screen shows each source's credit line from the manifest (REQ-OUT-4). |
+| REQ-LIC-5 | A source or a package is added only with the owner's approval, a stated license, and a row in §2. Nothing is imported while its license is unconfirmed (REQ-SRC-3). |
+
+## 2. What each source and package requires
+
+| Item | License | What we must do |
+|---|---|---|
+| Wikipedia | CC BY-SA 4.0 (also GFDL) | Credit Wikipedia's contributors, link each entry to its article, say the data was changed, keep derived data under CC BY-SA |
+| Wiktionary, through kaikki.org | CC BY-SA 4.0 (also GFDL) | Credit Wiktionary's contributors and kaikki.org; keep derived data under CC BY-SA |
+| Say How? | US government work, offered by the Library of Congress under CC0 | Credit |
+| VOA Pronunciation Guide | Public domain where VOA produced it | Credit; leave out any third-party material |
+| Misaki dictionaries | Apache 2.0 | Include the license and notice |
+| AmEPD | BSD 2-clause | Include the license with its copyright lines |
+| CMUdict | BSD 2-clause | Include the license with its copyright lines |
+| Moby Pronunciator II | Public domain | Nothing; credited anyway |
+| Census surnames, Social Security names, US place names | US government data | Nothing; credited anyway |
+| Word frequency list | Not chosen | Must be compatible with CC BY-SA 4.0 |
+| AI answers | The owner's outputs under the Claude subscription's terms | Confirm that the terms allow publishing them |
+| swift-bart-g2p (in the app) | Apache 2.0 | Include the license and notice |
+| GRDB (in the app) | MIT | Include the license |
+| swift-argument-parser, SwiftSoup (pipeline only) | Apache 2.0, MIT | Not shipped in the app; licenses kept in the repository |
+
+Not used: GovTrack (D-25), WikiPron's tables, eSpeak NG (GPL), and
+MisakiSwift.
+
+## 3. Privacy (REQ-PRIV)
+
+| ID | Rule |
+|---|---|
+| REQ-PRIV-1 | The app has no account, no analytics, no advertising, and no server (D-28). |
+| REQ-PRIV-2 | What the user types stays on the phone, with one exception: when Apple's cloud model is used (REQ-FB-4), the query goes to Apple's Private Cloud Compute, under Apple's terms. The Settings switch turns that off (REQ-USR-5). |
+| REQ-PRIV-3 | The app makes no network request of its own. Links to a Wikipedia article, the repository, or the privacy policy open in the browser. |
+| REQ-PRIV-4 | The App Store privacy label is "Data Not Collected". A short privacy policy that says the above is published with the repository and linked from About. |
+| REQ-PRIV-5 | The user can delete what the app keeps: recent searches (REQ-UI-7), favorites (REQ-UI-17), and, from Settings, all history and saved answers at once (REQ-UI-18). |
+| REQ-PRIV-6 | Query text is not written to logs. |
+
+## 4. Security (REQ-SEC)
+
+| ID | Rule |
+|---|---|
+| REQ-SEC-1 | The repository and the app hold no secret: no API key and no token (D-35). |
+| REQ-SEC-2 | Package versions are pinned and the resolved-versions files are in git. |
+| REQ-SEC-3 | The dictionary is opened read-only. The phone's own data stays in the app's sandbox. |
+| REQ-SEC-4 | Text from a source or a model is data. It is validated (REQ-REC-1, REQ-ANS-2), passed to SQL only as a bound value, and shown only as plain text. |
+| REQ-SEC-5 | The pipeline checks each download against the manifest's hash (REQ-SRC-1) and never runs downloaded content. |

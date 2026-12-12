@@ -1,0 +1,102 @@
+# 05 — The data pipeline
+
+`PronouncePipeline` is a Swift command-line tool, `pronounce-pipeline`,
+run on a Mac from the repository root. It turns the sources into the
+dictionary file. It is never linked into the app. Its only third-party
+packages are GRDB (through `PronounceStore`), swift-argument-parser, and
+SwiftSoup (D-26).
+
+## 1. Commands (REQ-PIPE)
+
+| Command | What it does |
+|---|---|
+| `fetch [source]` | Downloads each source into `data/raw/<source>/` and checks it against the manifest. A file that already matches is not downloaded again. |
+| `import <source>` | Converts one source into records (`04` §2) in `data/work/<source>.jsonl`, with a log of rejected rows. |
+| `build` | Imports every source, merges, writes `App/Resources/dictionary.sqlite`, and writes the report. |
+| `fixture` | Builds the fixture dictionary from the fixture records in git. |
+| `report` | Prints the report of the last build. |
+| `gaps` | Lists the words the dictionary lacks, for bulk generation (`08` §2). |
+| `check-generated <file>` | Checks one chunk of AI answers (`08` §2). |
+| `evaluate` | Scores answers against the test set (`08` §3). |
+
+| ID | Rule |
+|---|---|
+| REQ-PIPE-1 | Only `fetch` uses the network. Every other command works offline from `data/raw/` and git. |
+| REQ-PIPE-2 | A build is deterministic: the same inputs give the same dictionary bytes (REQ-DB-7). |
+| REQ-PIPE-3 | A command exits with a non-zero status and a plain message when it fails. It never writes a partial dictionary: the file is built beside the target and moved into place at the end. |
+| REQ-PIPE-4 | Shared logic comes from `PronounceKit` and `PronounceStore`. The pipeline has no folding, IPA, or schema code of its own. |
+
+## 2. Sources and the manifest (REQ-SRC)
+
+| ID | Rule |
+|---|---|
+| REQ-SRC-1 | `data/sources.json`, in git, lists every source: its code (P-SRC), URLs, version (a commit, a dump date, or a retrieval date), the SHA-256 of each file, its license, and its credit line. |
+| REQ-SRC-2 | `data/raw/` is not in git. For a web source, the saved snapshot is the pinned input, so the owner keeps the snapshots of every released dictionary. |
+| REQ-SRC-3 | A source whose license is unconfirmed is not imported. GovTrack is not a source (D-25). WikiPron is not a source: its tables carry no stress marks. Wikidata is not a source: it has under a thousand English pronunciations. |
+| REQ-SRC-4 | Web requests identify the tool. The Wikipedia fetch sends one request at a time, in batches of 50 titles, with `maxlag=5`, gzip, and a User-Agent that names the tool and gives the owner's contact address, as Wikimedia's policy requires. |
+
+Besides the pronunciation sources, the pipeline fetches four lists that
+carry no pronunciations: Census surnames and Social Security given names
+(to tell names from words, and for popularity), a word frequency list
+(for popularity; which list is open), and a list of US place names (for
+`gaps`).
+
+## 3. Importers (REQ-IMP)
+
+One importer per source, in `Sources/PronouncePipeline/Importers/`.
+
+| ID | Rule |
+|---|---|
+| REQ-IMP-1 | An importer emits records whose `en-US` pronunciations are already valid (`03` §2), converted with the reader for its notation (`03` §3). It never emits a respelling. |
+| REQ-IMP-2 | A row an importer cannot convert is rejected, logged with its reason, and counted. An importer never guesses. An invalid line in the override list fails the build instead. |
+| REQ-IMP-3 | An importer reads only its own folder under `data/raw/`. |
+| REQ-IMP-4 | **Which part is pronounced.** When a source pronounces only part of a name, the importer finds the part. The candidates are the whole name and each single word of it. A candidate fits when its first letters can spell the pronunciation's first sound, and its count of vowel-letter groups is within one of the pronunciation's syllable count. The whole name wins if it fits; otherwise the last word that fits. If nothing fits, the row is rejected. |
+| REQ-IMP-5 | **Words and names.** A source that is not case-aware (P-SRC) cannot tell *polish* from *Polish*. Its row becomes a `name` if a case-aware source has that spelling only as a name, or if the spelling is in the surname or given-name list and no case-aware source has it as a word. Otherwise it becomes a `word`. When both a `word` and a `name` entry exist, the row's pronunciation joins each one that already has an equal pronunciation (REQ-MRG-2), or the `word` entry if neither has. |
+
+| Source | Input | Rules |
+|---|---|---|
+| `override` | `data/overrides.jsonl` | Records as written. Every line is hand-checked. |
+| `wikipedia` | The lead section of each article that uses `{{IPAc-en}}` (about 51,000), through the API (D-24) | Reads each `{{IPAc-en}}` (`03` §3.4) and each `{{IPA\|en\|…}}` (`03` §3.1) in the lead. A "locally" label gives the label `local`; a template marked British only is skipped. The spelling is the bolded term before the template, narrowed by REQ-IMP-4. The kind comes from the lead's infobox (places, people, organizations); a title of the form "X, Y" is a `place`; a title ending "(surname)" or "(given name)" is a `name`; anything else is a `topic`. The context is the article title and the detail is its short description. |
+| `sayhow` | One web page of about 11,600 lines, each "Last, First (respelling)" | Key of `03` §3.6. Kind `person`, context "First Last", spelling by REQ-IMP-4. |
+| `voa` | About 7,000 entries with a respelling, a region, and sometimes a note | Key of `03` §3.6. A name written "SURNAME, GIVEN" is a `person`; anything else is a `topic`. The region is the detail. |
+| `misaki_gold`, `misaki_silver` | `us_gold.json` (90,201 keys) and `us_silver.json` (93,361 keys) | A value is a string or an object keyed by tag. Null values are skipped. Tags map to P-ENT-3: NOUN, VERB, ADJ, ADV as named; VBD `past`; VBN `past participle`; VBP `present`; DT `determiner`; None `stressed`; DEFAULT no tag. In gold, a key that starts with a capital is a `name`. |
+| `wiktionary` | The kaikki.org extract of the English Wiktionary (one JSON object per line, about 2.9 GB compressed), entries with `lang_code` "en" | Reads `sounds[].ipa` written between slashes (`03` §3.1). Takes pronunciations tagged US or General American; where an entry has none, takes its untagged ones; never takes one tagged only for another accent (A-7). Part of speech gives the tag, and "name" gives the kind `name`. For a borrowed word, the source word's own entry in the same file gives the original-language pronunciation (A-8). |
+| `amepd` | The file `cmudict` (129,030 entries) | ARPAbet with AX and AXR (`03` §3.3). A tag in parentheses on the headword, such as `LEAD(noun)`, gives the tag; a `usage` value in the trailing comment gives `usage:<text>`. `(2)` marks a variant. |
+| `cmudict` | `cmudict.dict` (135,166 lines) | ARPAbet (`03` §3.3). `(2)` marks a variant; text after `#` is a comment. |
+| `moby` | `mpron.txt` (177,267 lines) | Key of `03` §3.5. `_` in a headword is a space; `/n`, `/v`, `/aj`, `/av` on a headword give the tag. The file's 8-bit encoding must be confirmed before import. |
+| `generated` | `data/generated/*.jsonl` | Records made by bulk generation (`08` §2). Each pronunciation has `reviewed` false. |
+
+## 4. Merge (REQ-MRG)
+
+The merge runs once, at build time, over all records. The app never
+checks layers at run time.
+
+| ID | Rule |
+|---|---|
+| REQ-MRG-1 | Records with the same merge key (REQ-KEY-4), kind, and context are one entry. |
+| REQ-MRG-2 | Within an entry, two `en-US` pronunciations are the same if they are equal after secondary stress marks are removed and every ɪ in an unstressed syllable is read as ə (D-27). The stored form is the one from the highest-ranked source. All their sources and tags are kept. |
+| REQ-MRG-3 | Pronunciations are ordered by their best source rank, then by the number of source families, then by IPA text. Nothing is discarded. |
+| REQ-MRG-4 | Labels. A label set by an importer or the override list is kept. A pronunciation whose only source is `generated` is labeled `ai`. Otherwise, in an entry with an original-language pronunciation, the `en-US` ones are labeled `american`; in any other entry the first is `common` and the rest `also`. |
+| REQ-MRG-5 | Confidence is the highest value that applies in P-CONF-1 to P-CONF-3. Sources in one family count once. |
+| REQ-MRG-6 | The note is the pronunciation's tags joined in a fixed order, with a `usage` text after its part of speech ("noun: metal"). |
+| REQ-MRG-7 | Original-language pronunciations are compared by exact text within a language, labeled `original`, and placed after the `en-US` ones. |
+| REQ-MRG-8 | The entry's spelling comes from its highest-ranked case-aware source, and its detail from the highest-ranked source that has one. A `name` entry with no detail gets one from the name lists (REQ-ENT-6). |
+| REQ-MRG-9 | `reviewed` is false only when every source of the pronunciation is `generated`. |
+
+## 5. Keys, popularity, and order (REQ-IDX)
+
+| ID | Rule |
+|---|---|
+| REQ-IDX-1 | An entry's keys are the search key of its spelling (REQ-KEY-1) and its alternate key (REQ-KEY-3). A `place`, `person`, `organization`, or `topic` entry also has the search key of its context. A US place also has the key made with its state's postal abbreviation (P-KEY-4), so "peabody ma" finds Peabody, Massachusetts. |
+| REQ-IDX-2 | A key's popularity (P-SRCH-7) is the highest figure among its entries: the word-frequency rank for a `word`, the surname or given-name rank for a `name`, and the fixed figure for a specific entry. |
+| REQ-IDX-3 | `entry.sort` orders all entries by kind (P-ENT-1), then spelling, then context. |
+| REQ-IDX-4 | A key's display text is the spelling of its first entry in that order, or that entry's context when the key came from the context. |
+
+## 6. Output and report (REQ-OUT)
+
+| ID | Rule |
+|---|---|
+| REQ-OUT-1 | `build` writes the dictionary (`04` §3), then reopens it and checks it: the schema version, every `en-US` pronunciation valid, every entry with at least one pronunciation and one key, and the size within P-DEV-5. A failed check fails the build. |
+| REQ-OUT-2 | `build` writes `data/out/report.md`: for each source, rows read, records written, and rejections by reason and by unreadable symbol; for the merge, entries by kind, pronunciations by label and by number of source families, and the disagreements between sources. |
+| REQ-OUT-3 | The report includes the coverage table of the design notes (§5 there): the share of each of the nine test lists whose spelling has an entry, for each source alone and for all together. The first build of the five measured dictionaries must reproduce those figures or explain the difference. |
+| REQ-OUT-4 | The licenses and credits in the `source` table come from the manifest, so the data sources screen always matches the build (`09` §2). |

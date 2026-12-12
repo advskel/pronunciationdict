@@ -6,17 +6,37 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 An iOS app: the user types a word or name and sees how to say it, as IPA (/ˈpibədi/) and as a plain-letter respelling (PEE-buh-dee). American English first.
 
-Three documents steer the work:
+These documents steer the work:
 
-- `PLAN.md` is the source of truth for scope, settled decisions, data sources, the database schema, and build order. Read the relevant section before designing or changing anything. If work has to depart from the plan, say so and update `PLAN.md` in the same change; do not diverge silently.
-- `OPEN_QUESTIONS.md` lists what is still undecided or unverified. Do not settle those on your own. When one is answered, write the answer into `PLAN.md` and delete the entry.
+- `docs/spec/` is the source of truth for what version 1 is. Start with `docs/spec/README.md` (reading order, ID rules, glossary), then `01-requirements.md` (requirements, the decision log, assumptions). Read the file for an area before designing or changing anything in it. Only the owner changes the spec: if work has to depart from it, stop and ask.
+- `OPEN_QUESTIONS.md` lists what is still undecided or unverified. Do not settle those on your own. When one is answered, record the answer in the spec and delete the entry.
 - `TODO.md` lists tasks that are not build steps. Delete a task when it is done.
+- `docs/design-notes.md` is the archived plan the spec was written from: the source survey, measurements, and reasoning. It is background only. Where it differs from the spec, the spec is right.
+- `PLAN.md` will be the milestone plan. It does not exist yet.
+
+## How we work: spec-driven development
+
+Agreed with the owner on December 12, 2026. The milestone plan will hold the full protocol once it is written; until then this section is the record.
+
+- **Documents.** The spec is the source of truth for what gets built. The milestone plan only orders the work: it holds the protocol, the quality gate, a checklist of all milestones (ticked with date and commit), and one entry per milestone (goal, spec sections covered, scope checkboxes, tests, decisions needed, manual verification, exit checkboxes). `OPEN_QUESTIONS.md` is the living list of what is undecided.
+- **Requirement IDs are the definition of done.** Cite them (`REQ-…`, `D-…`, `P-…`) in a code comment where a rule is enforced, in test names, and in commit messages. Values come from `docs/spec/00-parameters.md`, never from an inline literal.
+- **Ask, do not guess.** A gap, a contradiction, or an open choice is recorded in `OPEN_QUESTIONS.md` and put to the owner with a recommended option. Say in plain words what the thing is for before asking about it. This applies above all to the tech stack: a row in a plan or spec that the owner never confirmed is not settled. The spec marks its own unconfirmed defaults as assumptions (`A-…`).
+- **Two kinds of milestone.** A build milestone (`M<n>`) adds one increment and its tests. A review milestone (`R<n>`) follows each group of related build milestones and adds no features: it reviews the whole codebase, not the last diff, for bugs, drift from the spec, inconsistency, weak tests, style, doc comments, and security. Its findings go into a report first (location, actual, expected, how it was shown, severity, small or large). The owner approves before anything is fixed, and every fix gets a regression test.
+- **Each milestone runs in this order:**
+  1. Plan, at high effort: read the entry and the spec it cites, collect open decisions and any setup the owner must do, ask, and record the answers.
+  2. The owner approves.
+  3. Implement, at lower effort (a review stays at high effort): build with tests, run targeted checks on what changed, then the full gate.
+  4. Finish: tick the boxes, update the documents, and commit only if the gate is green.
+  5. Report, with a notification: what was done and the gate output, open questions, manual checks as exact steps the owner can follow, and the next milestone.
+- **The gate** is one command, `make check`, and the only definition of "green" (`docs/spec/02-architecture.md` §4): format, lint, complete doc comments, strict compile checks, and all tests with a coverage floor, run in parallel.
+- **Commits.** Commit automatically when the gate is green. Never push until the owner confirms.
+- **Subagents.** Use the latest Opus at medium effort for clearly specified work, a higher effort where planning is needed, and Fable for the hardest problems.
 
 ## Current state
 
-Scaffolding only. The app is the Xcode template, `PronounceKit` and `PronouncePipeline` are empty packages, and `data/`, `server/`, and `specs/` are placeholders. No feature code exists.
+The spec is written (December 12, 2026). Nothing is built. The app is the Xcode template, `PronounceKit` and `PronouncePipeline` are empty packages, and `PronounceStore` and `PronounceFallback` do not exist yet. `make check` does not exist yet. The app target still uses the Swift 5 language mode; the spec calls for Swift 6 (D-23).
 
-The app will be built in milestones, each from a written spec in `specs/`. The milestones and the spec format are not defined yet. Do not start a milestone, write a spec, or add feature code until asked.
+The milestone plan is not written. Do not start a milestone or add feature code until asked.
 
 ## Commands
 
@@ -42,33 +62,33 @@ To build for a specific simulator, use `-destination 'platform=iOS Simulator,nam
 
 ## Architecture
 
-Data flows one way:
+Data flows one way (`docs/spec/02-architecture.md`):
 
 ```
-data/raw  ->  PronouncePipeline  ->  data/out  ->  App/  ->  PronounceKit  ->  screen
-downloads     import, convert,       SQLite        lookup    IPA to
-              merge                  files         (GRDB)    respelling
+sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
+ (fetch)               import, merge,       in the app bundle    lookup,
+                       build                (Git LFS)            respelling
 ```
 
 | Path | Role |
 |---|---|
-| `Packages/PronounceKit/` | Pure-Swift core with no dependencies: search-key folding, IPA validation, syllable splitting, respelling, Misaki-to-IPA conversion. Used by both the app and the pipeline. The only part that needs porting for Android. |
-| `Packages/PronouncePipeline/` | Swift command-line tool (`pronounce-pipeline`) run on a Mac: one importer per source, then the merge, the database build, and the evaluation. Never linked into the app. |
-| `App/` | SwiftUI app, target `PronunciationDict`: search, results grouped by context, fallback when the database has no match. |
-| `data/` | `overrides.jsonl` is hand-written and in git. `raw/` (downloads) and `out/` (built databases) are not. |
-| `server/` | Online fallback: holds the API key and calls Claude Haiku. Stack undecided. |
-| `specs/` | One folder per milestone. |
+| `Packages/PronounceKit/` | Pure-Swift core with no dependencies: folding, IPA rules, notation conversions, syllables, respelling, word-form rules, the fuzzy matcher. Used by everything else. The only part that needs porting for Android. |
+| `Packages/PronounceStore/` | GRDB code: the dictionary's schema, reader, and writer, and the phone's own data. Used by the app and the pipeline. Not created yet. |
+| `Packages/PronounceFallback/` | The model engines (the small bundled model, Apple's on-phone and cloud models) and how their answers combine. Not created yet. |
+| `Packages/PronouncePipeline/` | Swift command-line tool (`pronounce-pipeline`) run on a Mac: one importer per source, the merge, the dictionary build, bulk-generation checks, and the evaluation. Never linked into the app. |
+| `App/` | SwiftUI app, target `PronunciationDict`: typo-tolerant search, results grouped by context, favorites, model guesses when the dictionary has no match. |
+| `data/` | The source manifest, `overrides.jsonl`, bulk AI answers, the evaluation set, and fixtures are in git. `raw/`, `work/`, and `out/` are not. |
 
-Rules that span components and are easy to break by accident (all from `PLAN.md`):
+Rules that span components and are easy to break by accident (all from the spec):
 
-- **Shared logic lives in PronounceKit, once.** The pipeline writes the folded search key that the app later looks up, and both convert Misaki notation and validate IPA. Never reimplement any of that in the app or the pipeline.
-- **Only IPA is stored.** Respellings are generated by PronounceKit at display time. The pipeline, the databases, and the LLM never produce them.
-- **One IPA symbol set.** Every importer and every fallback answer is converted to the American English set in section 6, and PronounceKit validates against it. Original-language pronunciations are exempt.
-- **Merging happens once, at database build time,** in the fixed source order of section 4. The app never checks layers at run time.
-- **An entry is a spelling plus a context.** One spelling can have many entries, and one entry can have many labeled pronunciations, each with sources and a confidence. A merge discards nothing.
-- **CC BY-SA rows (Wikipedia, Wiktionary) go in a separate database file.**
-- **Swift only.** Not used: Python, Rust, MisakiSwift, eSpeak NG (GPL). Misaki's dictionaries are read as plain JSON.
-- **The API key never ships in the app.** Only the server calls Claude.
+- **Shared logic lives once.** Folding, IPA validation, conversions, syllables, respelling, and matching are only in `PronounceKit`; schema and SQL only in `PronounceStore`; engines only in `PronounceFallback`. Never reimplement any of it in the app or the pipeline (REQ-ARCH-2).
+- **Only IPA is stored.** Respellings are generated by `PronounceKit` at display time. No source, database, or model produces them (REQ-ENT-8).
+- **One IPA symbol set.** Every importer and every model answer is converted to the American English form of `03` §2 and validated against it. Original-language pronunciations are exempt.
+- **Merging happens once, at dictionary build time,** in the fixed source order of `00` §3. The app never checks layers at run time.
+- **An entry is a spelling plus a context.** One spelling can have many entries, and one entry many labeled pronunciations, each with sources and a confidence. A merge discards nothing.
+- **One dictionary file,** published as a whole under CC BY-SA 4.0 (D-22) and stored through Git LFS (D-30).
+- **Swift only.** Not used: Python, Rust, MisakiSwift, eSpeak NG (GPL), GovTrack's data.
+- **No server and no API key anywhere** (D-28, D-35). The app makes no network request of its own. Bulk AI answers are generated in Claude Code on the owner's subscription.
 
 ## Xcode project
 
@@ -76,7 +96,6 @@ Rules that span components and are easy to break by accident (all from `PLAN.md`
 - `PronunciationDict.xcodeproj/project.xcproj` is Xcode 27's JSON project format, which is meant to be read and edited directly. Keep its trailing commas and key order, and run the app build command after any edit. Schema: https://github.com/apple/xcode-project-format
 - When the `xcode` MCP server is connected, use its tools to change target build settings or add targets instead of editing the file.
 - `App/` is a synchronized folder: a file created on disk joins the app target automatically. Do not edit the project file to add sources.
-- `PLAN.md` appears in the Xcode navigator with no target membership. Keep it that way so it is not copied into the app bundle.
 - `PronounceKit` is linked into the app as a local package. Run its tests with `swift test`, not through the app scheme.
 - `PronouncePipeline` is not part of the Xcode project. Keep it out, so its dependencies never reach the app.
 
@@ -84,6 +103,6 @@ Rules that span components and are easy to break by accident (all from `PLAN.md`
 
 - Top-level folders that hold Swift are UpperCamelCase (`App/`, `Packages/`). All others are lowercase.
 - The app target and module are `PronunciationDict`. The repository and its folder stay `pronunciation-dict`.
-- The pipeline's package and module are `PronouncePipeline`; its executable is `pronounce-pipeline`.
-- Spec folders are `NN-kebab-case-name/` (see `specs/README.md`).
+- Packages and their modules are `PronounceKit`, `PronounceStore`, `PronounceFallback`, and `PronouncePipeline`. The pipeline's executable is `pronounce-pipeline`.
+- Spec files are `NN-kebab-case.md` in `docs/spec/`. IDs are never reused or renumbered.
 - Swift naming rules and pipeline rules are in `.claude/rules/` and load when matching files are touched.

@@ -1,0 +1,83 @@
+# The pronunciation app: spec
+
+This folder is the source of truth for what version 1 is (D-12). It was
+written on December 12, 2026 from the design notes
+(`docs/design-notes.md`) and the owner's decisions that day. Where the
+design notes differ, this spec is right.
+
+The app: the user types a word or a name and sees how to say it, as IPA
+(/ˈpibədi/) and as a plain-letter respelling (PEE-buh-dee). American
+English first.
+
+## How to read it
+
+| File | What it holds | IDs defined there |
+|---|---|---|
+| `00-parameters.md` | Every chosen value: versions, ranks, limits, thresholds | `P-*` |
+| `01-requirements.md` | Product requirements, the decision log, assumptions, what is out of scope | `REQ-PROD`, `D-*`, `A-*` |
+| `02-architecture.md` | Components, repository layout, the quality gate | `REQ-ARCH`, `REQ-DEV` |
+| `03-pronunciation.md` | Folding, the IPA symbol set, conversions, syllables, respelling | `REQ-KEY`, `REQ-IPA`, `REQ-CONV`, `REQ-SYL`, `REQ-RSP` |
+| `04-data-model.md` | Entries, the record format, the dictionary file, the phone's own data | `REQ-ENT`, `REQ-REC`, `REQ-DB`, `REQ-READ`, `REQ-USR` |
+| `05-pipeline.md` | Sources, importers, the merge, the build | `REQ-PIPE`, `REQ-SRC`, `REQ-IMP`, `REQ-MRG`, `REQ-IDX`, `REQ-OUT` |
+| `06-app.md` | Screens, results, states, audio, accessibility | `REQ-UI`, `REQ-A11Y`, `REQ-UITEST` |
+| `07-lookup-fallback.md` | The lookup flow, typo-tolerant search, word forms, the models | `REQ-FLOW`, `REQ-SRCH`, `REQ-WF`, `REQ-FB`, `REQ-SAVE` |
+| `08-ai-answers-evaluation.md` | Valid AI answers, bulk generation, the evaluation, the server that was set aside | `REQ-ANS`, `REQ-GEN`, `REQ-EVAL` |
+| `09-licensing-privacy.md` | Licenses, credits, privacy, security | `REQ-LIC`, `REQ-PRIV`, `REQ-SEC` |
+
+Start with `01`. Read `00` whenever a rule cites a `P-` value.
+
+## Conventions (binding)
+
+- **IDs.** `REQ-<AREA>-<n>` is a requirement. `D-<n>` is a decision the
+  owner made. `A-<n>` is an assumption the spec's author made. `P-<AREA>-<n>`
+  is a parameter. `O-<n>` is an open question in `OPEN_QUESTIONS.md`. An
+  ID is never reused or renumbered.
+- **Requirement IDs are the definition of done.** Cite them in a code
+  comment where a rule is enforced, in test names, and in commit
+  messages.
+- **Parameters.** `00` wins over every other file for a value. Code
+  never inlines one.
+- **Assumptions are provisional.** Keep what depends on one easy to
+  change.
+- **Changing the spec.** Only the owner decides. A change adds a dated
+  `D` row, updates the rule it affects, and adds a line to the change
+  log below.
+- **Gaps.** If the spec is silent, wrong, or contradicts itself: stop,
+  add an `O` entry, and ask the owner. Do not fill the gap from general
+  practice or from the design notes.
+- **Spelling.** U.S. English in code, comments, and documents.
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| Spelling | A word or name as written and displayed, such as "Peabody". |
+| Search key | A spelling folded loosely, so that what is typed finds it (`03` §1). |
+| Merge key | A spelling folded strictly, to decide whether two sources mean the same spelling. |
+| Entry | A spelling in a context: one thing the spelling can name. |
+| Kind | What sort of thing an entry is: a word, a name, a place, a person, an organization, or a topic. |
+| Context | What an entry refers to, such as "Peabody, Massachusetts". Empty for a plain word or name. |
+| Pronunciation | One way of saying an entry, stored as IPA with a label, sources, and a confidence. |
+| American English IPA | The symbol set and writing rules of `03` §2. |
+| Original-language pronunciation | How a loanword or foreign name is said in its own language. IPA only. |
+| Respelling | The plain-letter form, such as PEE-buh-dee. Made from the IPA when shown, never stored. |
+| Label | What a pronunciation is: common, also heard, local, a person's own, original, derived, an AI answer, or a guess. |
+| Source | Where a pronunciation came from. Sources are ranked. |
+| Source family | Sources that are not independent, such as CMUdict and AmEPD. |
+| Dictionary | The one database file shipped in the app. |
+| Override list | Hand-written, hand-checked entries. The highest-ranked source. |
+| Record | The JSON form of an entry that tools exchange (`04` §2). |
+| Small model | The pronunciation model bundled in the app. |
+| Apple's on-phone model, Apple's cloud model | Apple's language models, on the device and on Private Cloud Compute. |
+| Guess | A pronunciation from a model on the phone. |
+| AI answer | A pronunciation from Claude (generated in bulk) or from Apple's cloud model. |
+| Bulk generation | Answering many missing words ahead of time and shipping the answers in the dictionary. |
+| Canary | A word with a known pronunciation, hidden in a bulk chunk to check the generator. |
+| Derived | A pronunciation built by rule from known words. |
+| The gate | The one command, `make check`, that defines "green". |
+
+## Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-12 | First version. The file planned as `08-server.md` became `08-ai-answers-evaluation.md` after decision D-28. |

@@ -16,7 +16,7 @@ let package = Package(
     ],
     dependencies: [
         // Shared with the app so key folding, IPA validation, and notation
-        // conversion each have exactly one implementation (PLAN.md section 9).
+        // conversion each have exactly one implementation (REQ-ARCH-2).
         .package(path: "../PronounceKit"),
     ],
     targets: [

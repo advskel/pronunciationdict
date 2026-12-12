@@ -1,0 +1,142 @@
+# 00 — Parameters
+
+Every chosen value in the spec: versions, codes, ranks, limits, and
+thresholds. If another file repeats a value and disagrees, this file is
+right. Code reads each value from one constants file per package, never
+from an inline literal, and cites the ID in a comment.
+
+The tables of sounds (the symbol set, the conversions, the respelling)
+are in `03`. Values marked *provisional* are expected to change after
+the evaluation (`08` §3).
+
+## 1. Platform and versions (P-VER)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-VER-1 | Minimum iOS | 18.0 |
+| P-VER-2 | Devices | iPhone and iPad |
+| P-VER-3 | Apple's on-phone model | iOS 26.0 or later, where the system reports the model available |
+| P-VER-4 | Apple's cloud model | iOS 27.0 or later, with the Private Cloud Compute entitlement |
+| P-VER-5 | Xcode and Swift | Xcode 27.2, Swift 6.4, Swift 6 language mode in every target |
+| P-VER-6 | Pipeline host | macOS 15 or later. Running Apple's on-phone model in the evaluation needs macOS 26 or later |
+| P-VER-7 | GRDB.swift | 7.x, at least 7.12 |
+| P-VER-8 | swift-bart-g2p | 0.4.0 |
+| P-VER-9 | swift-argument-parser, SwiftSoup, SwiftLint | latest stable release when first used |
+| P-VER-10 | Bundle identifier | `io.github.advskel.pronunciationdict` |
+
+Exact versions are pinned in the milestone that first uses each package,
+and this table is updated in the same change.
+
+## 2. Entries (P-ENT)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-ENT-1 | Kinds, in display order | `word`, `name`, `place`, `person`, `organization`, `topic` |
+| P-ENT-2 | Labels, as code and text shown | `common` "Common US"; `also` "Also heard"; `local` "Local"; `self` "Own pronunciation"; `american` "American English"; `original` "<Language> (original)"; `derived` "From its parts"; `ai` "AI answer"; `guess` "On-phone guess" |
+| P-ENT-3 | Tags on a pronunciation | `noun`, `verb`, `adjective`, `adverb`, `past`, `past participle`, `present`, `determiner`, `stressed`, and `usage:<text>` |
+| P-ENT-4 | Language code for American English | `en-US` |
+| P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name. `organization`, `topic`: the title. `word`, `name`: empty |
+
+## 3. Sources (P-SRC)
+
+Rank 1 is highest. A "family" groups sources that are not independent of
+each other. A source that is not case-aware gives no capital letters.
+
+| Rank | Code | Name | Family | Case-aware | Pinned by |
+|---|---|---|---|---|---|
+| 1 | `override` | Override list | override | yes | git |
+| 2 | `wikipedia` | Wikipedia | wikipedia | yes | snapshot date |
+| 3 | `sayhow` | Say How? (Library of Congress) | sayhow | yes | retrieval date |
+| 4 | `voa` | VOA Pronunciation Guide | voa | yes | retrieval date |
+| 5 | `misaki_gold` | Misaki (gold) | misaki | yes | commit `fba1236` |
+| 6 | `misaki_silver` | Misaki (silver) | misaki | no | commit `fba1236` |
+| 7 | `wiktionary` | Wiktionary | wiktionary | yes | dump date |
+| 8 | `amepd` | AmEPD | cmu | no | commit `8e056b5` |
+| 9 | `cmudict` | CMUdict | cmu | no | commit `7479086` |
+| 10 | `moby` | Moby Pronunciator II | moby | yes | Project Gutenberg ebook 3205 |
+| 11 | `generated` | AI answers | generated | yes | git |
+
+Wiktionary above CMUdict is *provisional*.
+
+## 4. Confidence (P-CONF), provisional
+
+| ID | Case | Value |
+|---|---|---|
+| P-CONF-1 | The override list is among the sources | 1.00 |
+| P-CONF-2 | Two or more source families agree | 0.90 |
+| P-CONF-3 | One family only | `wikipedia` 0.85; `misaki_gold` 0.80; `wiktionary`, `amepd`, `cmudict` 0.75; `sayhow` 0.70; `voa`, `misaki_silver` 0.60; `moby` 0.50; `generated` 0.40 |
+| P-CONF-4 | Derived by an inflection rule | 0.9 × the base pronunciation's value |
+| P-CONF-5 | Composed from parts | 0.7 × the lowest part's value |
+| P-CONF-6 | Apple's cloud model | 0.40 |
+| P-CONF-7 | The small model and Apple's on-phone model agree | 0.35 |
+| P-CONF-8 | Apple's on-phone model alone; the small model alone | 0.30; 0.25 |
+
+## 5. Key folding (P-KEY)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-KEY-1 | Letters replaced before marks are stripped | ß→ss, æ→ae, œ→oe, ø→o, đ→d, ð→d, þ→th, ł→l, ı→i |
+| P-KEY-2 | Characters deleted | apostrophes (`'` `’` `‘` `ʼ` `` ` `` `´`) and periods |
+| P-KEY-3 | Alternate spelling key | ä→ae, ö→oe, ü→ue |
+| P-KEY-4 | Place alias | the postal abbreviation of each US state and of the District of Columbia |
+
+## 6. Search (P-SRCH), provisional
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-SRCH-1 | Pause after the last keystroke before suggestions are computed | 100 ms |
+| P-SRCH-2 | Suggestions shown | up to 8 |
+| P-SRCH-3 | Edits allowed, by query length in letters | 1–2: none; 3–4: one; 5 or more: two |
+| P-SRCH-4 | Cost of an edit | 1.0. It is 0.5 for a swap of two neighboring letters, a substitution between neighboring keys on a QWERTY keyboard, or a doubled or undoubled letter. Add 0.5 when the first letter changes |
+| P-SRCH-5 | Automatic correction | exactly one match has the lowest cost, that cost is at most 1.0, and every other match costs at least 0.5 more or is less popular by 32 or more |
+| P-SRCH-6 | "Did you mean" entries | up to 3 |
+| P-SRCH-7 | Popularity | 1–255. From a rank r in a frequency list: 255 − 42 × log10(r), rounded, at least 1. A `place`, `person`, `organization`, or `topic` entry with no better figure: 64. No data: 1 |
+| P-SRCH-8 | Recent searches kept | 50 |
+
+## 7. Word forms (P-WF)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-WF-1 | Shortest base word | 3 letters |
+| P-WF-2 | Shortest part of a compound | 3 letters |
+| P-WF-3 | Pronunciations carried over from a base | the first 2 |
+
+## 8. Models (P-FB), provisional
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-FB-1 | Longest query given to a model | 64 characters |
+| P-FB-2 | Time limit | Apple's on-phone model 5 s; Apple's cloud model 10 s |
+| P-FB-3 | Order shown | the small model first, then Apple's on-phone model; an answer from Apple's cloud model goes first when it arrives |
+| P-FB-4 | Apple's models in a release build | each is off until it passes the evaluation (P-EVAL-4) |
+| P-FB-5 | Saved answers kept | 5,000; the least recently used are removed first |
+
+## 9. Bulk generation (P-GEN)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-GEN-1 | Model | Claude Opus 5.5 at medium effort, as Claude Code subagents on the owner's subscription |
+| P-GEN-2 | Words per chunk | 200 |
+| P-GEN-3 | Canary words per chunk | 5 |
+| P-GEN-4 | A chunk is rejected when | fewer than 4 canaries are close matches (P-EVAL-3), or more than 10% of its lines fail validation |
+| P-GEN-5 | Word lists, in order | US place names, surnames, given names, then frequent words the dictionary lacks |
+
+## 10. Evaluation (P-EVAL)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-EVAL-1 | Test set size | at least 300 items |
+| P-EVAL-2 | Smallest count per category | Massachusetts place names 60; other US place names 40; people with a stated pronunciation of their own name 50; surnames and given names 50; slang 30; loanwords with both pronunciations 40; same-spelling words 30 |
+| P-EVAL-3 | "Close" | at most one phoneme inserted, deleted, or substituted, after the comparison of `05` §4 (REQ-MRG-2) |
+| P-EVAL-4 | An Apple model is switched on when | its rate of exact or close answers is at least 5 points above the small model's, overall and on names |
+
+## 11. Quality gate and budgets (P-DEV)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-DEV-1 | Line coverage floor, each package | 90% |
+| P-DEV-2 | UI smoke tests run on | one simulator: iPhone 16, iOS 18.0 |
+| P-DEV-3 | Suggestions | 95% within 50 ms on the slowest supported iPhone, with the full dictionary |
+| P-DEV-4 | Exact lookup to results on screen | within 100 ms |
+| P-DEV-5 | Dictionary file | at most 150 MB |
+| P-DEV-6 | Key list held in memory | at most 30 MB |

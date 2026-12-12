@@ -1,0 +1,125 @@
+# 04 — Data model
+
+The entry model, the record format that carries it between tools, the
+dictionary file, and the phone's own data. All database code lives in
+`PronounceStore` (D-21) and uses GRDB (D-20).
+
+## 1. Entries (REQ-ENT)
+
+| ID | Rule |
+|---|---|
+| REQ-ENT-1 | An entry is a spelling in a context. It has a `spelling` (as displayed), a `kind` (P-ENT-1), a `context` (P-ENT-5), and an optional one-line `detail`. |
+| REQ-ENT-2 | One spelling can have many entries. `word` and `name` entries have an empty context, so a spelling has at most one of each. A `place`, `person`, `organization`, or `topic` entry is one specific thing, named by its context. A specific entry sits beside the generic one and never replaces it. |
+| REQ-ENT-3 | An entry has one or more pronunciations, in display order. Each has `ipa`; `lang` (`en-US`, or the BCP 47 code of the original language); a `label` (P-ENT-2); an optional `note`; its sources; a confidence (P-CONF); and `reviewed`, which is false only for an AI answer that nobody has checked. |
+| REQ-ENT-4 | An `en-US` pronunciation is valid American English IPA (`03` §2). Any other is original-language IPA (`03` §6). |
+| REQ-ENT-5 | Part of speech and meaning are notes on a pronunciation, not separate entries (A-2). *lead* is one `word` entry with two pronunciations: one noted "verb" and one noted "noun: metal". |
+| REQ-ENT-6 | A `name` entry's detail says "surname", "given name", or both, when the name lists know it (A-1). |
+| REQ-ENT-7 | An entry with an original-language pronunciation shows both forms: its `en-US` pronunciations are labeled `american` and the other is labeled `original`. Any kind of entry can have one; there is no loanword kind (A-1). |
+| REQ-ENT-8 | Only IPA is stored. A respelling is stored nowhere. |
+
+## 2. The record format (REQ-REC)
+
+One JSON object per line. The override list, importer output, bulk AI
+answers, model answers, and test fixtures all use it.
+
+```json
+{"spelling": "Peabody", "kind": "place", "context": "Peabody, Massachusetts",
+ "detail": "city in Essex County",
+ "prons": [{"ipa": "ˈpibədi", "lang": "en-US", "label": "local", "tags": []}]}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `spelling`, `kind` | yes | REQ-ENT-1 |
+| `context` | for a specific kind | REQ-ENT-2; absent or empty otherwise |
+| `detail` | no | one line shown under the context |
+| `prons[].ipa` | yes | REQ-ENT-4 |
+| `prons[].lang` | no | default `en-US` |
+| `prons[].label` | no | only `local`, `self`, or `original`. The merge assigns every other label |
+| `prons[].tags` | no | P-ENT-3; the merge turns them into the note |
+| `prons[].reviewed` | no | default true |
+
+REQ-REC-1: a record that breaks any rule of §1 is rejected, not repaired.
+
+## 3. The dictionary file (REQ-DB)
+
+```sql
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
+CREATE TABLE source (
+  id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
+  rank INTEGER NOT NULL, license TEXT NOT NULL, url TEXT NOT NULL,
+  version TEXT NOT NULL, credit TEXT NOT NULL);
+CREATE TABLE entry (
+  id INTEGER PRIMARY KEY, spelling TEXT NOT NULL, kind TEXT NOT NULL,
+  context TEXT NOT NULL DEFAULT '', detail TEXT, sort INTEGER NOT NULL);
+CREATE TABLE entry_key (
+  key TEXT NOT NULL, entry_id INTEGER NOT NULL REFERENCES entry(id),
+  PRIMARY KEY (key, entry_id)) WITHOUT ROWID;
+CREATE TABLE pron (
+  id INTEGER PRIMARY KEY, entry_id INTEGER NOT NULL REFERENCES entry(id),
+  position INTEGER NOT NULL, ipa TEXT NOT NULL, lang TEXT NOT NULL,
+  label TEXT NOT NULL, note TEXT, confidence REAL NOT NULL,
+  reviewed INTEGER NOT NULL DEFAULT 1);
+CREATE INDEX pron_entry ON pron(entry_id, position);
+CREATE TABLE pron_source (
+  pron_id INTEGER NOT NULL REFERENCES pron(id),
+  source_id INTEGER NOT NULL REFERENCES source(id),
+  PRIMARY KEY (pron_id, source_id)) WITHOUT ROWID;
+CREATE TABLE search_key (
+  key TEXT PRIMARY KEY, popularity INTEGER NOT NULL, display TEXT NOT NULL
+) WITHOUT ROWID;
+CREATE VIRTUAL TABLE entry_fts USING fts5(
+  spelling, context, content='',
+  tokenize='unicode61 remove_diacritics 2', prefix='2 3');
+```
+
+| ID | Rule |
+|---|---|
+| REQ-DB-1 | The dictionary is one file, `dictionary.sqlite`, with the schema above. The app opens it read-only. |
+| REQ-DB-2 | `meta` holds `schema_version` (1), `data_version` (the date of the source manifest), `license` (`CC-BY-SA-4.0`), `entry_count`, and `pron_count`. |
+| REQ-DB-3 | The app refuses a file whose `schema_version` it does not support, and says so in plain words (`06` §4). |
+| REQ-DB-4 | `entry_key` holds every search key of every entry (`05` §5). `entry.sort` orders the entries that share a key. `pron.position` orders the pronunciations of an entry. |
+| REQ-DB-5 | `search_key` has one row for each distinct key, with its popularity (P-SRCH-7) and the text a suggestion shows for it. |
+| REQ-DB-6 | `entry_fts` indexes the spelling and context of every entry that has a context or a spelling of more than one word. Its rowid is the entry's id. |
+| REQ-DB-7 | The file is deterministic: the same inputs give the same bytes. It holds no timestamps, rows are written in a fixed order, and it is vacuumed last. |
+| REQ-DB-8 | The file is at most P-DEV-5. |
+| REQ-DB-9 | The file is stored in git through Git LFS at `App/Resources/dictionary.sqlite` (D-30). A small fixture dictionary with the same schema, built from fixture records in plain git, serves tests and previews. |
+
+## 4. Reading the dictionary (REQ-READ)
+
+`PronounceStore` offers these reads and no others. None writes.
+
+| ID | Read | Returns |
+|---|---|---|
+| REQ-READ-1 | Entries for a search key | each entry with its pronunciations and their sources, in `sort` and `position` order |
+| REQ-READ-2 | All search keys | every `search_key` row, for the in-memory key list (`07` §2) |
+| REQ-READ-3 | Full-text match | entries whose spelling and context together contain every query word as a prefix, most popular first |
+| REQ-READ-4 | Sources | every `source` row, for the data sources screen |
+
+## 5. The phone's own data (REQ-USR)
+
+A second, writable file, `user.sqlite`, in the app's Application Support
+folder. Its schema changes only through numbered GRDB migrations.
+
+```sql
+CREATE TABLE recent (
+  key TEXT PRIMARY KEY, query TEXT NOT NULL, used_at TEXT NOT NULL
+) WITHOUT ROWID;
+CREATE TABLE favorite (
+  id INTEGER PRIMARY KEY, spelling TEXT NOT NULL, kind TEXT NOT NULL,
+  context TEXT NOT NULL, record TEXT NOT NULL, added_at TEXT NOT NULL,
+  UNIQUE (spelling, kind, context));
+CREATE TABLE saved_answer (
+  key TEXT PRIMARY KEY, query TEXT NOT NULL, records TEXT NOT NULL,
+  engines TEXT NOT NULL, updated_at TEXT NOT NULL, used_at TEXT NOT NULL
+) WITHOUT ROWID;
+```
+
+| ID | Rule |
+|---|---|
+| REQ-USR-1 | `recent` keeps the last P-SRCH-8 submitted queries that gave a result, newest first. Searching again moves a query to the top. |
+| REQ-USR-2 | `favorite` keeps a copy of the entry as a record (§2), so a favorite still shows after the dictionary changes. Opening a favorite runs a fresh lookup of its spelling. |
+| REQ-USR-3 | `saved_answer` keeps the records the models gave for a query, and which engines answered. It holds at most P-FB-5 rows. |
+| REQ-USR-4 | Times are ISO 8601 in UTC. |
+| REQ-USR-5 | Settings live in `UserDefaults`. There is one: whether Apple's models are used (default on). |
+| REQ-USR-6 | This data never leaves the phone and is not synced. Replacing the dictionary does not touch it. |

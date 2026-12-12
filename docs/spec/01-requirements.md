@@ -1,0 +1,122 @@
+# 01 — Requirements, decisions, assumptions
+
+Status: **version 1 baseline**, written December 12, 2026 from the design
+notes and the owner's answers that day.
+
+## 1. Product requirements (REQ-PROD)
+
+| ID | Requirement | Detail |
+|---|---|---|
+| REQ-PROD-1 | The user types a word or a name and sees how to say it in two forms: IPA, such as /ˈpibədi/, and a plain-letter respelling with the stressed syllable in capitals, such as PEE-buh-dee. | `03` |
+| REQ-PROD-2 | The app covers ordinary English words, including words whose pronunciation depends on meaning; slang; place names in their context; people's names in their context; and loanwords. | `05` |
+| REQ-PROD-3 | The basic unit is a spelling in a context. One spelling can have many entries, and one entry many labeled pronunciations. A search shows every match, grouped by context. | `04` §1, `06` §3 |
+| REQ-PROD-4 | A loanword shows both its American English pronunciation and its original-language one, each labeled. Only the American one has a respelling. | REQ-ENT-7 |
+| REQ-PROD-5 | Every pronunciation records its sources and a confidence. The app shows where an answer came from and flags the weak ones. | REQ-UI-12 |
+| REQ-PROD-6 | The dictionary, suggestions, typo correction, respelling, and the small model all work with no network. | REQ-FLOW-7 |
+| REQ-PROD-7 | Search forgives typos and predicts what is being typed. | `07` §2 |
+| REQ-PROD-8 | A word the dictionary lacks is answered by a model, and the answer is labeled as a guess or an AI answer. | `07` §4 |
+| REQ-PROD-9 | Version 1 has recent searches, favorites, copy and share, and, if its test passes, audio. | `06` |
+| REQ-PROD-10 | The app has no account, no server, and no analytics. | `09` §3 |
+| REQ-PROD-11 | All sources are merged once, when the dictionary is built. | `05` §4 |
+| REQ-PROD-12 | The app credits every source, and the dictionary is published under CC BY-SA 4.0. | `09` |
+
+## 2. Decision log
+
+Decisions made by the owner. Only the owner changes one, with a new
+dated row; an old row is never rewritten.
+
+| ID | Decision | Date |
+|---|---|---|
+| D-1 | American English first. Other accents come later. | before Dec 12, 2026 |
+| D-2 | iOS now, on iPhone and iPad. Android possibly later. | before Dec 12, 2026 |
+| D-3 | Minimum iOS 18. The Apple LLM path is active only on iOS 26 and later. | Dec 11, 2026 |
+| D-4 | Free and open source wherever possible. | before Dec 12, 2026 |
+| D-5 | Swift only, for the app and the data pipeline. Not used: Python, Rust, MisakiSwift, eSpeak NG. | Dec 11, 2026 |
+| D-6 | A respelling uses plain letters only, writes schwa as "uh", and puts the syllable with primary stress in capitals. | before Dec 12, 2026 |
+| D-7 | All dictionary sources are kept and merged in a fixed order. A merge discards nothing. | before Dec 12, 2026 |
+| D-8 | The online fallback is Claude Haiku 5.5 behind a small server. *Replaced for version 1 by D-28.* | before Dec 12, 2026 |
+| D-9 | The offline fallback is a small pronunciation model on every phone, plus Apple's built-in LLM when the phone has it. | before Dec 12, 2026 |
+| D-10 | An LLM fallback is part of version 1. | before Dec 12, 2026 |
+| D-11 | The bundle identifier is `io.github.advskel.pronunciationdict`. | Dec 11, 2026 |
+| D-12 | The spec in `docs/spec/` is the source of truth. The old plan is archived as `docs/design-notes.md`. The name `PLAN.md` is reserved for the milestone plan. | Dec 12, 2026 |
+| D-13 | The spec is ten short numbered files with requirement IDs. | Dec 12, 2026 |
+| D-14 | Version 1 includes recent searches, favorites, copy and share, and "suggest a fix". *"Suggest a fix" removed by D-34.* | Dec 12, 2026 |
+| D-15 | Version 1 speaks pronunciations aloud, on condition that an early test shows IPA speech works on iOS 18 and on the current iOS. If the test fails, audio leaves version 1 and nothing else changes. | Dec 12, 2026 |
+| D-16 | The respelling style is "Readable": short vowels are i, e, u in closed syllables and ih, eh, uh in open ones; the "eye" sound is "y" after a consonant and "eye" alone; an s that ends a syllable right after a vowel is "ss". | Dec 12, 2026 |
+| D-17 | A respelling shows primary stress only. Secondary stress looks like an unstressed syllable. The IPA shows both. | Dec 12, 2026 |
+| D-18 | A one-syllable word is respelled in capitals (KAHCH). | Dec 12, 2026 |
+| D-19 | The app asks the server only on submit, after a one-time consent notice, with a Settings switch. *Replaced by D-33.* | Dec 12, 2026 |
+| D-20 | GRDB is the SQLite library everywhere: the bundled dictionary, the pipeline, and the phone's own data. | Dec 12, 2026 |
+| D-21 | Database code lives in a new package, `PronounceStore`, linked by the app and the pipeline. `PronounceKit` stays free of dependencies. | Dec 12, 2026 |
+| D-22 | The dictionary is one database file, published as a whole under CC BY-SA 4.0. This replaces the earlier plan of a separate file for CC BY-SA rows. | Dec 12, 2026 |
+| D-23 | The app target uses the Swift 6 language mode, with main-actor isolation by default. | Dec 12, 2026 |
+| D-24 | Wikipedia's lead pronunciations are fetched through the Wikipedia API, and the raw responses are kept as a dated snapshot. The full dump is not used. | Dec 12, 2026 |
+| D-25 | GovTrack is not a source. Its repository has no license and its site terms restrict reuse. | Dec 12, 2026 |
+| D-26 | `PronouncePipeline` may depend on swift-argument-parser and SwiftSoup. No other third-party package is approved for it. | Dec 12, 2026 |
+| D-27 | In the merge, two pronunciations count as the same if they differ only in secondary stress or in an unstressed ɪ versus ə. The higher-ranked source's form is kept and both sources are credited. | Dec 12, 2026 |
+| D-28 | Version 1 has no server and makes no Claude call from the app: "if using Claude Haiku requires a server, then drop this feature for v1." This replaces D-8 for version 1. | Dec 12, 2026 |
+| D-29 | AI answers for known gaps are still generated in bulk on the Mac and shipped inside the dictionary. | Dec 12, 2026 |
+| D-30 | The built dictionary file is stored in git, through Git LFS. | Dec 12, 2026 |
+| D-31 | Search is typo-tolerant and predictive in version 1. It uses fuzzy matching in memory for typos, plus SQLite FTS5 to find a word inside a longer name or context. This replaces the earlier plan to add typo tolerance later. | Dec 12, 2026 |
+| D-32 | Suggestions are ranked by how common a word or name is. The pipeline builds a popularity score into the dictionary. | Dec 12, 2026 |
+| D-33 | A word that is not in the dictionary is answered by the small bundled model on every phone, by Apple's on-phone model on iOS 26 or later, and by Apple's cloud model (Private Cloud Compute) on iOS 27 or later if Apple grants the entitlement. Each Apple model is switched on only if it scores well enough in the evaluation. Lookups run automatically when a search is submitted, and a Settings switch turns Apple's models off. There is no consent notice, because nothing goes to our server or to Claude. This replaces D-19. | Dec 12, 2026 |
+| D-34 | "Suggest a fix" is not in version 1. This amends D-14. | Dec 12, 2026 |
+| D-35 | Bulk AI answers are generated through the owner's Claude subscription (its weekly limits), not through paid API calls. The project holds no API key. | Dec 12, 2026 |
+| D-36 | The app flags only weak answers. Dictionary answers show their sources and nothing more; AI answers and on-phone guesses carry a clear warning label; hand-checked entries carry a small "Checked" mark. | Dec 12, 2026 |
+| D-37 | The quality gate checks Swift style with swift-format and SwiftLint. | Dec 12, 2026 |
+| D-38 | The quality gate is as strict as the LEGO project's. Every declaration has a doc comment giving its parameters, return value, and thrown errors, including private ones and test helpers; a test named for a requirement is exempt. Tests cover at least 90% of the lines in the packages. | Dec 12, 2026 |
+| D-39 | Bulk generation runs in Claude Code, always with Claude Opus 5.5 at medium effort as subagents, in chunks that are checked and committed. | Dec 12, 2026 |
+| D-40 | The quality gate runs a small set of UI smoke tests on one simulator. | Dec 12, 2026 |
+| D-41 | The repository's code is under the MIT license. | Dec 12, 2026 |
+
+## 3. Assumptions
+
+Defaults the spec's author chose where the design notes were silent and
+the owner was not asked. They are provisional: the owner can overturn
+any of them, and code should keep them easy to change.
+
+| ID | Assumption | Where |
+|---|---|---|
+| A-1 | The kinds are `word`, `name`, `place`, `person`, `organization`, and `topic`. There is no loanword kind: any entry can carry an original-language pronunciation. Surname and given name are a detail of a `name` entry, not kinds. `topic` is new: a specific thing that is not a place, person, or organization. This changes the design notes' list. | P-ENT-1, REQ-ENT-6, REQ-ENT-7 |
+| A-2 | Part of speech and meaning are notes on a pronunciation, not separate entries, so sources that word a meaning differently still merge. | REQ-ENT-5, REQ-MRG-6 |
+| A-3 | There are two foldings: a loose search key that ignores apostrophes, hyphens, spaces, and periods, and a strict merge key that keeps them. | `03` §1 |
+| A-4 | The stored IPA follows General American: *hurry* rhymes with *furry*, *marry* with *merry*, and tense vowels before r are written with their short partners. A one-syllable word has no stress mark, and a dot keeps apart the three sound pairs that would otherwise read as one. | REQ-IPA-4, REQ-IPA-5, table 2.1 |
+| A-5 | The syllable and respelling rules beyond D-16: the list of legal onsets, the r-colored nuclei, "n" for ŋ before k or ɡ, and "eye" after a y sound. | REQ-SYL-2, REQ-SYL-3, REQ-RSP-4, REQ-RSP-5 |
+| A-6 | Misaki's flap is always read as t, because in the dictionary files it never stands for d. | `03` §3.2 |
+| A-7 | From Wiktionary, pronunciations tagged US or General American are taken; untagged ones only where an entry has none tagged; ones tagged for another accent never. | `05` §3 |
+| A-8 | Original-language pronunciations come from the same Wiktionary extract, by following a word's borrowing link. They are added only to entries the dictionary already has. | `05` §3 |
+| A-9 | Census surnames and Social Security given names tell names from words in sources without capitals, and give names their popularity. | REQ-IMP-5, REQ-IDX-2 |
+| A-10 | The order of the lookup steps: inflection before typo correction, composition after it, and full-text matching for queries of several words. | REQ-FLOW-3 |
+| A-11 | The search numbers: allowed edits, edit costs, the automatic-correction rule, and the popularity formula. | P-SRCH |
+| A-12 | The model engines live in a fourth package, `PronounceFallback`, so the app and the evaluation run the same code and the engines are tested without a simulator. | `02` §1, REQ-FB-10 |
+| A-13 | A favorite keeps a copy of its entry. The caps on recent searches and saved answers. | REQ-USR-2, P-SRCH-8, P-FB-5 |
+| A-14 | Audio passes its test if 18 of 20 words are right by ear on both iOS versions. It uses the system's US English voice. | REQ-UI-21, REQ-UI-22 |
+| A-15 | Bulk generation is checked with hidden canary words, in chunks of 200, with the rejection rule of P-GEN-4. | REQ-GEN-2, REQ-GEN-4 |
+| A-16 | The confidence values. | P-CONF |
+| A-17 | Keeping the dictionary in a public repository satisfies CC BY-SA's rule against restricting access, although the App Store copy is protected. | REQ-LIC-3 |
+| A-18 | The app's shape: one search screen with a single content area, the same layout on iPad, and English only. | REQ-UI-1 to REQ-UI-4 |
+| A-19 | The gate is `make check`, with parallel lanes, and its UI tests run on an iPhone 16 simulator with iOS 18.0. | REQ-DEV-1, REQ-DEV-2, P-DEV-2 |
+| A-20 | Apple's cloud model is evaluated from a debug screen in the app, because it needs the app's entitlement. | REQ-EVAL-4 |
+| A-21 | The importers' rules of thumb: which part of a name a source pronounces, what kind a Wikipedia article is, and what kind a VOA entry is. | REQ-IMP-4, `05` §3 |
+
+## 4. Out of scope for version 1
+
+- A server, and any Claude call made from the app (D-28). What was
+  planned is in `08` §4.
+- "Suggest a fix" (D-34).
+- Accents other than American English (D-1), and Android (D-2).
+- Accounts, sync between devices, and analytics (REQ-PROD-10).
+- Searching by sound ("wooster" finding Worcester).
+- Speaking an original-language pronunciation.
+- Editing or adding entries in the app.
+- Languages other than English for the app's own text.
+- GovTrack (D-25), WikiPron's tables, and Wikidata as sources
+  (REQ-SRC-3).
+- Widgets, a share extension, and an Apple Watch app.
+
+## 5. Open questions
+
+Open questions live in `OPEN_QUESTIONS.md` at the repository root, each
+with an ID (`O-n`) and what it is needed by. When one is answered, the
+answer becomes a decision here or a value in `00`, and the question is
+deleted.
