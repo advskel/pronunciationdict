@@ -12,33 +12,33 @@ These documents steer the work:
 - `OPEN_QUESTIONS.md` lists what is still undecided or unverified. Do not settle those on your own. When one is answered, record the answer in the spec and delete the entry.
 - `TODO.md` lists tasks that are not build steps. Delete a task when it is done.
 - `docs/design-notes.md` is the archived plan the spec was written from: the source survey, measurements, and reasoning. It is background only. Where it differs from the spec, the spec is right.
-- `PLAN.md` will be the milestone plan. It does not exist yet.
+- `PLAN.md` is the milestone plan: the order of the work (M0 to M22, R1 to R4), the full protocol, the gate, and one entry per milestone. It orders the work and overrides nothing in the spec.
 
 ## How we work: spec-driven development
 
-Agreed with the owner on December 12, 2026. The milestone plan will hold the full protocol once it is written; until then this section is the record.
+Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full protocol; this section is its summary.
 
 - **Documents.** The spec is the source of truth for what gets built. The milestone plan only orders the work: it holds the protocol, the quality gate, a checklist of all milestones (ticked with date and commit), and one entry per milestone (goal, spec sections covered, scope checkboxes, tests, decisions needed, manual verification, exit checkboxes). `OPEN_QUESTIONS.md` is the living list of what is undecided.
 - **Requirement IDs are the definition of done.** Cite them (`REQ-…`, `D-…`, `P-…`) in a code comment where a rule is enforced, in test names, and in commit messages. Values come from `docs/spec/00-parameters.md`, never from an inline literal.
 - **Ask, do not guess.** A gap, a contradiction, or an open choice is recorded in `OPEN_QUESTIONS.md` and put to the owner with a recommended option. Say in plain words what the thing is for before asking about it. This applies above all to the tech stack: a row in a plan or spec that the owner never confirmed is not settled. The spec marks its own unconfirmed defaults as assumptions (`A-…`).
 - **Two kinds of milestone.** A build milestone (`M<n>`) adds one increment and its tests. A review milestone (`R<n>`) follows each group of related build milestones and adds no features: it reviews the whole codebase, not the last diff, for bugs, drift from the spec, inconsistency, weak tests, style, doc comments, and security. Its findings go into a report first (location, actual, expected, how it was shown, severity, small or large). The owner approves before anything is fixed, and every fix gets a regression test.
 - **Each milestone runs in this order:**
-  1. Plan, at high effort: read the entry and the spec it cites, collect open decisions and any setup the owner must do, ask, and record the answers.
+  1. Plan (`/prep`, at max effort): read the entry and the spec it cites, collect open decisions and any setup the owner must do, ask, and record the answers.
   2. The owner approves, if planning found a decision to make or setup for the owner to do. Otherwise implementation starts on its own (D-43).
-  3. Implement, at lower effort (a review stays at high effort): build with tests, run targeted checks on what changed, then the full gate.
+  3. Implement (`/go`, at medium effort; a review runs through `/go-review` at max, D-47): build with tests, run targeted checks on what changed, then the full gate.
   4. Finish: tick the boxes, update the documents, and commit only if the gate is green.
   5. Report, with a notification: what was done and the gate output, open questions, manual checks as exact steps the owner can follow, and the next milestone.
 - **The gate** is one command, `make check`, and the only definition of "green" (`docs/spec/02-architecture.md` §4): format, lint, complete doc comments, strict compile checks, and all tests with a coverage floor, run in parallel.
-- **Commits.** Commit automatically when the gate is green. Never push until the owner confirms.
+- **Commits.** Commit automatically when the gate is green, on `main` (D-48). Never push until the owner confirms.
 - **Subagents.** Use the latest Opus at medium effort for clearly specified work, a higher effort where planning is needed, and Fable for the hardest problems.
-- **Commands.** `/prep`, `/go`, and `/go-review` will run these steps, as in the LEGO project. They do not exist yet: they are written together with the milestone plan, not before it (D-45). Each will start with a power gate: it does not start under 25% battery when the Mac is not charging, and otherwise keeps the Mac awake with Amphetamine until the work ends (D-42).
+- **Commands.** `/prep`, `/go`, and `/go-review` run these steps, as in the LEGO project. They are skills in `.claude/skills/`, written with the milestone plan (D-45). Each starts with a power gate (`.claude/scripts/power-gate.sh`): it does not start under 25% battery when the Mac is not charging, and otherwise keeps the Mac awake with Amphetamine until the work ends (D-42). Planning notes go to `docs/prep/`, which git ignores, and a hook (`.claude/hooks/reinject-prep.sh`) puts the planning output back after a compaction.
 - **Notifications.** A push notification goes out before each pause for questions and with a milestone's final report (D-44).
 
 ## Current state
 
-The spec is written (December 12, 2026). Nothing is built. The app is the Xcode template, `PronounceKit` and `PronouncePipeline` are empty packages, and `PronounceStore` and `PronounceFallback` do not exist yet. `make check` does not exist yet. The app target still uses the Swift 5 language mode; the spec calls for Swift 6 (D-23).
+The spec and the milestone plan are written (December 12, 2026). No milestone has started, and nothing is built. The app is the Xcode template, `PronounceKit` and `PronouncePipeline` are empty packages, and `PronounceStore` and `PronounceFallback` do not exist yet. `make check` does not exist yet, and the app target still uses the Swift 5 language mode: M0 builds the gate and moves the target to Swift 6 (D-23). The work is on branch `project-setup`; M0 fast-forwards `main` to it (D-48).
 
-The milestone plan is not written. Do not start a milestone or add feature code until asked.
+The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5. Do not start a milestone or add feature code until asked.
 
 ## Commands
 

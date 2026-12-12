@@ -1,0 +1,1502 @@
+# PLAN — version 1 milestones
+
+Status: **approved** on December 12, 2026 (D-46). This plan orders the
+work and holds the protocol for doing it. It overrides nothing: what
+version 1 is lives in `docs/spec/`, and where the two differ, the spec
+is right.
+
+## 1. How this plan works
+
+- **One milestone at a time, in the order of §5,** each in its own
+  session. A milestone is done when the gate passes (§3) and it is
+  committed. The next one does not start before that.
+- **Two kinds of milestone.** A build milestone (`M0` to `M22`) adds one
+  increment and its tests. A review milestone (`R1` to `R4`) adds no
+  feature: it reviews the whole codebase (§4).
+- **The order** (D-46). The core logic, the dictionary file, and a first
+  dictionary from the four simple sources come first, then a first app
+  on that dictionary. The remaining sources follow, so that search and
+  the models are built and timed against the full dictionary. Then come
+  the evaluation, bulk AI answers, and the release.
+- **Milestone IDs are the "Needed by" values** in `OPEN_QUESTIONS.md`.
+- **Progress is tracked with checkboxes.** §5 has one box for each
+  milestone: add "— in progress" when it starts; tick it and add
+  "— done <date> (<commit>)" when it is committed. In §6, a scope box is
+  ticked when that item is built and tested, and an exit box when that
+  finishing step is complete. No box is ticked in advance.
+- **Changing the plan.** The owner decides, and the change gets a line
+  in the change log at the end. If planning shows that a milestone is
+  too large for one session, say so and propose a split.
+- **The plan never changes the spec.** If a milestone cannot be built as
+  the spec says, that is an open question (§2.2), not a plan edit.
+
+## 2. The protocol
+
+### 2.0 The flow
+
+| Step | Who | How | Effort |
+|---|---|---|---|
+| 1. Plan | Agent | `/prep <ID>`: §2.1 | `max` |
+| 2. Approve | Owner | Answers the questions and confirms the setup. Skipped when planning found neither (D-43) | |
+| 3. Implement | Agent | `/go <ID>`: §2.2; for a review, §4 | `medium`; `max` for a review |
+| 4. Finish | Agent | §2.3: checks, boxes, documents, commit | |
+| 5. Report | Agent | The report of §2.3, with a notification | |
+
+The commands are skills in `.claude/skills/` (D-45), and each sets its
+own effort (D-47). A skill's effort is fixed, so `/go R<n>` hands a
+review to `go-review`, which is `go` at `max`. The effort lasts for the
+current turn: an answer given through a question keeps it, and a typed
+reply ends it. After a typed reply, `/go <ID>` picks the work up again
+at the item's effort.
+
+- **Power gate first** (D-42). `/prep` and `/go` start with
+  `.claude/scripts/power-gate.sh`. Under 25% battery and not charging,
+  the step does not start: it sends a notification and ends the turn.
+  Otherwise an Amphetamine session keeps the Mac awake. The gate starts
+  one only if none is active, and `--release` at the end of the work
+  ends only a session the gate started. AC power counts as charging.
+- **Questions use `AskUserQuestion`,** never plain text. Each one first
+  says in plain words what the thing is and what it is for. Each option
+  is a real choice with its trade-off, the recommended one first and
+  marked "(Recommended)". The tool takes four questions a call, so a
+  larger set goes in several calls. Each question names its ID (`O-n`,
+  or a finding) and says enough to be answered on a phone.
+- **The tech stack is always the owner's choice.** A package, a tool, a
+  version, or a source that the owner never confirmed is not settled,
+  whatever a row in a plan or the spec says (REQ-LIC-5). The spec marks
+  its own unconfirmed defaults as assumptions (`A-n`).
+- **Notify with `PushNotification`** (D-44) right before the first
+  question of each pause and right before the final report: under 200
+  characters, leading with what is needed or what happened. Send it
+  even if the owner seems to be present; the tool itself skips it when
+  they are at the terminal.
+- **Write notes to disk as the work goes,** because a long read can
+  fill the context window. Planning appends to
+  `docs/prep/<ID>-notes.md` after each spec section or code area, and a
+  review adds to `docs/reviews/R<n>.md` as it goes (§4.2). `docs/prep/`
+  is ignored by git and deleted after the item's commit.
+- **Compaction.** `docs/prep/<ID>.md` holds the final planning output
+  and every decision word for word. A hook
+  (`.claude/hooks/reinject-prep.sh`) puts that file back after any
+  compaction. When planning paused for decisions, the owner may choose
+  **Compact first** before the work begins.
+- **Subagents.** The latest Opus at medium effort for clearly specified
+  work, a higher effort where planning is needed, and Fable for the
+  hardest problems.
+
+### 2.1 Planning a milestone
+
+1. Read this plan's entry, every spec section it cites, and `00` for
+   every `P-` value those sections use.
+2. Collect what needs a decision:
+   - entries in `OPEN_QUESTIONS.md` needed by this milestone, or by an
+     earlier one and still open;
+   - assumptions (`A-n`) this milestone builds on, named so that the
+     owner can overturn one before code depends on it;
+   - every package, tool, version pin, or source this milestone adds;
+   - every gap, contradiction, or ambiguity found while reading. Add it
+     to `OPEN_QUESTIONS.md` first, with the next free `O-n`.
+3. List the setup: anything the owner must do or provide before work
+   starts (an account, a device, an install, a request to Apple), with
+   who does each step and what it costs, and anything the agent will do
+   outside the repository on the owner's behalf (a large download, a
+   crawl). Nothing on the list starts without the owner's confirmation.
+   A milestone with no setup says so.
+4. Ask the questions of step 2 together, each with a recommended
+   option, and have the setup list confirmed, all by the rules of §2.0.
+   Show the setup list in text first.
+5. Record each answer: a dated `D` row in `01` §2, the rule or value it
+   changes updated where it lives, a line in the change log of
+   `docs/spec/README.md`, and the entry deleted from
+   `OPEN_QUESTIONS.md`.
+6. If steps 2 and 3 found nothing, implementation starts on its own
+   (D-43). Work that a still-open question blocks is not started. Work
+   it does not block may go ahead, and the report says what is waiting.
+
+### 2.2 During a milestone
+
+- Cite requirement IDs (`REQ-…`, `D-…`, `P-…`) in a code comment where
+  a rule is enforced, in test names, and in the commit message.
+- A value from `00` goes into the package's constants file in the
+  milestone that first uses it, cited by ID (REQ-ARCH-6). No inline
+  literals. A version pinned here is written into `00` §1 in the same
+  change.
+- If the spec is wrong, silent, or contradicts itself: stop, add an
+  `O-n` entry, and ask by the rules of §2.0. Do not fill the gap from
+  general practice or from the design notes.
+- Keep `CLAUDE.md` ("Commands", "Architecture", "Current state")
+  current as things are created.
+
+### 2.3 Finishing a milestone
+
+1. **Targeted checks first.** Format and lint the changed files, and
+   run the tests of what changed (`swift test --package-path … --filter
+   …`). Fix until they pass.
+2. **Then the full gate:** `make check` (§3), with its output shown.
+   All of it must pass. If it fails, fix the failure, re-run that piece
+   alone until it passes, then run the full gate again.
+3. Tick this plan's boxes (§6 scope and exit, §5). Update `CLAUDE.md`,
+   `README.md`, `OPEN_QUESTIONS.md`, and `TODO.md`.
+4. **Commit only when the gate is green,** on `main` (D-48). The
+   message is `M<n>: <title>`, its body lists the requirement IDs
+   covered, and it ends with the attribution trailer. **Never push**
+   until the owner confirms. If the gate cannot be made green, do not
+   commit: report what fails.
+5. **Report** to the owner, with the notification of §2.0, in this
+   order:
+   1. **Done:** what was built, the requirement IDs covered, and the
+      gate's output (test counts, coverage for each package, lint).
+   2. **Open questions:** every entry added or changed in this
+      milestone, and anything still open that blocks the next one.
+   3. **Manual verification:** exact steps the owner can follow
+      (commands, what to tap, what to look for).
+   4. **Next milestone:** its goal and scope in a few lines, the
+      decisions it will ask for, and any setup with a lead time.
+
+## 3. The quality gate
+
+`make check` is the only definition of "green" (REQ-DEV-1). The rules
+are in `02` §4; this section says what the gate runs. M0 builds it, and
+it grows as packages are added. Until M0 is committed there is no gate:
+M0's own exit is its first green run.
+
+| Check | Rule |
+|---|---|
+| Format | swift-format, checking only (REQ-DEV-3, D-37) |
+| Lint | SwiftLint with no warning left. An exception is one line with its reason; nothing is switched off wholesale (REQ-DEV-3) |
+| Doc comments | Every declaration, private ones and test helpers included: a summary, each parameter, the return value, each thrown error. A test named for a requirement ID is exempt (REQ-DEV-4, D-38) |
+| Compile | Swift 6 language mode, and warnings are errors, in every target (REQ-ARCH-5, REQ-DEV-7) |
+| Package tests | Swift Testing, in parallel. Each package's tests cover at least P-DEV-1 of its lines (REQ-DEV-5, REQ-DEV-6) |
+| App | The app builds, and the UI smoke tests of `06` §8 pass on the simulator of P-DEV-2, against the fixture dictionary and stub engines (REQ-DEV-2, D-40) |
+| Data | The fixture dictionary matches its records. Once a dictionary is committed, it is a real database of the supported schema version (REQ-DEV-8) |
+
+The checks run in parallel lanes (REQ-DEV-2). The speed and size
+budgets (P-DEV-3 to -6) are not part of the gate: they are measured on
+the full dictionary in M12, M13, and M22 (REQ-DEV-9).
+
+### 3.1 What good tests mean here
+
+- **One test for each requirement where possible, named for its ID**
+  (REQ-DEV-5).
+- **The spec's tables are tests.** Every row of `03` §7, of table 2.1,
+  and of each conversion table is a required test.
+- **Deterministic:** no network, no real clock, no waiting, no
+  dependence on test order, and stub engines in place of models.
+- **Edges, not only the expected path:** each limit at, below, and
+  above its boundary; each input that must be rejected, rejected for
+  the stated reason.
+- **Real data in small pieces.** An importer is tested on a fixture cut
+  from its real file, a few lines for each row form, never on the
+  download itself.
+- **Invariant tests that grow with the code:** `PronounceKit` imports
+  only Foundation; dependencies point only as `02` §1 shows; the app
+  has no networking code; the same inputs build the same dictionary
+  bytes; nothing stores a respelling.
+- **A regression test for every bug fixed,** named for the bug and the
+  requirement it broke.
+
+## 4. Review milestones (`R1` to `R4`)
+
+A review adds no feature. It covers the **whole** codebase, not the
+last diff: every package, the app, the `Makefile` and scripts, the data
+files in git, and the documents.
+
+### 4.1 Checklist
+
+1. **Drift from the spec.** Every requirement claimed done is enforced
+   and tested; IDs are cited correctly; values come only from the
+   constants files.
+2. **One implementation.** No folding, IPA, conversion, syllable,
+   respelling, or matching code outside `PronounceKit`; no SQL outside
+   `PronounceStore`; no engine outside `PronounceFallback`; dependencies
+   point only as `02` §1 shows (REQ-ARCH-2, REQ-ARCH-3).
+3. **The data rules.** Only IPA is stored (REQ-ENT-8). Every `en-US`
+   pronunciation is valid. An importer rejects rather than guesses
+   (REQ-IMP-2). The merge discards nothing (D-7). The build is
+   deterministic (REQ-DB-7).
+4. **Privacy and security.** No network request of the app's own
+   (REQ-PRIV-3); no query text in logs (REQ-PRIV-6); no secret in the
+   repository (REQ-SEC-1); pinned versions (REQ-SEC-2); values bound in
+   SQL, and source and model text shown only as plain text (REQ-SEC-4);
+   downloads checked against the manifest (REQ-SEC-5).
+5. **Bugs.** Error paths, edge cases, concurrency (isolation, work off
+   the main actor, cancellation, late answers), and newer APIs behind
+   an availability check with a working path on iOS 18 (REQ-ARCH-7).
+6. **Inconsistency and style.** Naming, duplicated logic, dead code,
+   and doc comments that no longer match the code.
+7. **Weak tests.** Assertions that prove little, missing edges, flaky
+   patterns, and uncovered lines in the coverage reports.
+8. **Licensing.** `09` §2, row by row, for everything added so far.
+9. **Documents.** `CLAUDE.md`, `README.md`, this plan,
+   `OPEN_QUESTIONS.md`, and `TODO.md` match the code.
+
+### 4.2 Report first, then fixes
+
+1. **Report first.** Write `docs/reviews/R<n>.md` as the review goes,
+   adding each finding once it is confirmed. A finding has an ID
+   (`R<n>-<k>`), its location (file and line), the spec ID involved, a
+   severity (high, medium, or low), a size, and:
+   - **Actual:** what the code does.
+   - **Expected:** what it should do.
+   - **Shown by:** the test, command, or reading that showed it.
+
+   The sizes are **small** (a local defect with an obvious fix that
+   changes no design, schema, record format, or reading of the spec)
+   and **large** (anything else). A problem in the spec also goes into
+   `OPEN_QUESTIONS.md`.
+2. **The owner approves before anything is fixed.** Present the report,
+   then ask by the rules of §2.0: whether to go ahead on the small
+   findings, with any to reject, and each large finding on its own.
+3. **Every fix gets a regression test,** unless it changes only
+   documents, comments, or names.
+4. Then the normal finish (§2.3): the gate green, each finding's
+   outcome recorded in the report, and the commit `R<n>: review fixes`.
+
+## 5. Milestones at a glance
+
+- [ ] **M0** Repository, tooling, and the gate
+- [ ] **M1** Early checks, and what cannot wait
+- [ ] **M2** PronounceKit: folding, the IPA form, syllables, respelling
+- [ ] **M3** PronounceKit: notation readers, entries, records
+- [ ] **M4** PronounceStore: the dictionary file
+- [ ] **M5** Pipeline: the tool, the manifest, and the first importers
+- [ ] **M6** Pipeline: the merge and the keys
+- [ ] **M7** Pipeline: build, report, fixture, and the first dictionary
+- [ ] **M8** App: search and results
+- [ ] **R1** Review: from sources to screen (M0–M8) *(review)*
+- [ ] **M9** Wiktionary
+- [ ] **M10** Wikipedia
+- [ ] **M11** Say How?, VOA, and Moby
+- [ ] **M12** The override list and the full dictionary
+- [ ] **R2** Review: the pipeline and the data (M9–M12) *(review)*
+- [ ] **M13** Suggestions while typing
+- [ ] **M14** The rest of the lookup: full-text, word forms, typo correction
+- [ ] **M15** Recent searches, favorites, settings, and credits
+- [ ] **M16** The small model and saved answers
+- [ ] **M17** Apple's models
+- [ ] **R3** Review: the app (M13–M17) *(review)*
+- [ ] **M18** The evaluation set and the scoring tool
+- [ ] **M19** The evaluation, and what it settles
+- [ ] **M20** Bulk AI answers
+- [ ] **M21** Accessibility, iPad, audio, and the icon
+- [ ] **R4** Final review *(review)*
+- [ ] **M22** Release
+
+## 6. Milestones in detail
+
+Every build milestone ends with its **Exit** boxes, the finishing steps
+of §2.3. A **Decisions** line names what is known today; planning
+(§2.1) may find more. "On the phone" in a manual check means the
+owner's iPhone, or a simulator if they prefer.
+
+### M0 — Repository, tooling, and the gate
+
+**Goal:** an almost empty codebase with every rule enforced, so that
+each later line meets the rules from the start.
+
+**Spec:** `02` §2 (REQ-ARCH-1, -3, -5), §4 (REQ-DEV-1 to -7, -10);
+REQ-LIC-1; P-VER-5, -9; P-DEV-1, -2; D-23, D-30, D-37, D-38, D-40,
+D-41, D-48; A-19.
+
+- [ ] `main` fast-forwarded to `project-setup`; milestones commit on
+  `main` from here on (D-48).
+- [ ] `LICENSE`: MIT (D-41, REQ-LIC-1).
+- [ ] The app target in the Swift 6 language mode, keeping main-actor
+  isolation (D-23, REQ-ARCH-5). Warnings are errors in every target
+  (REQ-DEV-7). The template's placeholder code brought under the rules.
+- [ ] swift-format and SwiftLint configured so that they agree
+  (REQ-DEV-3, D-37); SwiftLint's version written into `00` (P-VER-9).
+- [ ] Doc comments enforced on every declaration (REQ-DEV-4, D-38): the
+  linters' rules, plus a small tested checker for what they cannot see,
+  including the exemption for a test named for a requirement ID.
+- [ ] `Makefile`: `make check` runs the lanes of §3 at once and fails
+  if one fails, with each lane's output kept whole and timed; one
+  target for each lane, and `make fmt` (REQ-DEV-1, -2).
+- [ ] The coverage floor: each package's line coverage, over its own
+  sources, at least P-DEV-1 (REQ-DEV-6).
+- [ ] A UI test target with one launch test, on the simulator of
+  P-DEV-2 (REQ-DEV-2, D-40).
+- [ ] The dependency rules as a test: `PronounceKit` has no
+  dependencies and imports only Foundation; `PronouncePipeline` is not
+  in the Xcode project (REQ-ARCH-1, -3).
+- [ ] `.gitattributes`: `App/Resources/dictionary.sqlite` goes through
+  Git LFS (D-30).
+- [ ] `CLAUDE.md`, `README.md`, and `.claude/rules/swift.md` brought up
+  to date.
+
+**Tests:** the doc-comment checker's own tests (no comment; a missing
+parameter, return value, or thrown error; a requirement-named test
+exempt); each lane shown to fail on a planted fault (a badly formatted
+file, a lint error, a missing doc comment, a warning, a failing test,
+coverage under the floor).
+
+**Decisions:** how a test is named for a requirement ID; what the
+doc-comment checker is written with (it may need a package, REQ-LIC-5);
+the rule sets of the two linters.
+
+**Setup:** none. Xcode 27.2, SwiftLint, and Git LFS are installed
+(checked December 12, 2026).
+
+**Manual verification:** `make check` in a fresh clone; plant one fault
+for each lane and watch that lane fail.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M1 — Early checks, and what cannot wait
+
+**Goal:** prove the platform assumptions before anything is built on
+them, and start the two things that time can take away.
+
+**Spec:** `06` §6 (REQ-UI-21); REQ-FB-2, REQ-FB-4; REQ-EVAL-4; `04` §3;
+REQ-SRC-2, -4; P-VER-3, -4, -6, -8; D-15; A-14, A-20; O-7, O-9, O-10,
+O-13.
+
+- [ ] **The audio test** (REQ-UI-21, D-15): a small test screen in
+  debug builds speaks 20 chosen words from their IPA with the system's
+  US English voice, and the owner judges each by ear on iOS 18.0 and on
+  the current iOS. The result is recorded as a decision: audio stays in
+  version 1 (REQ-UI-22) or leaves it.
+- [ ] **The small model on iOS** (O-9, REQ-FB-2): swift-bart-g2p
+  (P-VER-8) built for iOS 18 and run on the iOS 18.0 simulator. Does it
+  build, load its weights, and answer, and how long does one word take?
+- [ ] **Apple's models outside the app** (O-13, REQ-EVAL-4): can a
+  command-line tool on the Mac call the on-phone model with guided
+  generation, and can the cloud model be reached outside the app?
+- [ ] **The dictionary schema on iOS 18.0** (`04` §3): the whole
+  schema, the full-text table included, created and queried through
+  GRDB on the iOS 18.0 simulator.
+- [ ] **The Private Cloud Compute entitlement** requested from Apple by
+  the owner (O-10). The plan does not wait for the answer; M17 uses it.
+- [ ] **Snapshots:** a dated copy of the VOA Pronunciation Guide, with
+  the detail page of each entry (about 7,000), and of the Say How?
+  page, saved under `data/raw/` and copied to where snapshots are kept
+  (O-7, REQ-SRC-2). VOA's site may go away. `fetch` does not exist yet,
+  so this is a one-off download that names the project in its
+  User-Agent (REQ-SRC-4); M11 enters it in the manifest with its
+  hashes.
+- [ ] The results written to `docs/early-checks.md`. Each question
+  answered is recorded in the spec and deleted from
+  `OPEN_QUESTIONS.md`.
+
+**Tests:** no new suites. The harnesses for the small model, Apple's
+models, and the schema are thrown away: no package joins the repository
+here. The audio test screen meets the gate, and stays only if audio
+does.
+
+**Decisions:** the 20 words; which devices or simulators count for
+each iOS version; O-7 (where snapshots are kept); whether the snapshot
+is taken now as a one-off download, or waits for `fetch` in M5; if the
+small model does not run on iOS 18, what takes its place (D-9).
+
+**Setup:** the owner applies to Apple for the entitlement. The snapshot
+is a slow crawl of about 7,000 requests to VOA's site.
+
+**Manual verification:** the owner's listening test, as exact steps in
+the report.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M2 — PronounceKit: folding, the IPA form, syllables, respelling
+
+**Goal:** from an IPA string to PEE-buh-dee: the rules that everything
+else stands on.
+
+**Spec:** `03` §1, §2, §4, §5, §6, and the respelling and folding
+tables of §7 (REQ-KEY-1 to -5, REQ-IPA-1 to -9, REQ-SYL-1 to -5,
+REQ-RSP-1 to -6); REQ-ARCH-1, -6; P-KEY-1 to -3; D-6, D-16, D-17, D-18;
+A-3, A-4, A-5.
+
+- [ ] The search key, the alternate key, the merge key, and tokens
+  (REQ-KEY-1 to -5).
+- [ ] The symbol set and the phoneme reader, with two-letter phonemes
+  read greedily (REQ-IPA-1 to -3).
+- [ ] Syllables (REQ-SYL-1 to -5).
+- [ ] `normalize` and validity: stress marks at syllable starts, the
+  canonical sequences of table 2.1, the dot rule, and the one-syllable
+  rule. A string is valid exactly when normalizing it changes nothing
+  (REQ-IPA-4 to -8).
+- [ ] The check for original-language IPA (REQ-IPA-9).
+- [ ] The respelling converter (REQ-RSP-1 to -6, tables 5.1 and 5.2).
+- [ ] `PronounceKit`'s constants file (REQ-ARCH-6).
+
+**Tests:** every row of the respelling and folding tables of `03` §7;
+each row of table 2.1, with and without a stress mark that blocks it;
+every legal onset, and clusters that are not; each vowel in an open and
+a closed syllable; REQ-SYL-4 before h, j, and w; `normalize` applied
+twice changes nothing; each kind of invalid string rejected.
+
+**Decisions:** none known. Gaps found while reading `03` are asked
+first.
+
+**Manual verification:** run the suite and read the table of `03` §7
+in its output. The owner's own words wait for the app (M8).
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M3 — PronounceKit: notation readers, entries, records
+
+**Goal:** everything an importer or a model needs to hand over a
+pronunciation: readers for the first three notations, the entry model,
+and the record format.
+
+**Spec:** `03` §3.1 to §3.3 (REQ-CONV-1 to -3) and the conversion table
+of §7; `04` §1, §2 (REQ-ENT-1 to -8, REQ-REC-1); P-ENT-1 to -5; A-1,
+A-2, A-6; O-15.
+
+- [ ] The General IPA reader: the accepted variants, optional parts
+  with at most four readings, and the symbol that made it reject a
+  string, which `05` §6 counts (REQ-CONV-1).
+- [ ] The Misaki reader (REQ-CONV-2) and the ARPAbet reader with AX and
+  AXR (REQ-CONV-3). A reader never guesses.
+- [ ] The entry model: entries, kinds, contexts, and pronunciations
+  with language, label, note, tags, sources, confidence, and `reviewed`
+  (REQ-ENT-1 to -7). Nothing holds a respelling (REQ-ENT-8).
+- [ ] The record format: one JSON object on each line, read and
+  written. A record that breaks a rule is rejected with its reason,
+  never repaired (REQ-REC-1).
+
+**Tests:** every Misaki, ARPAbet, and General IPA row of `03` §7; each
+row of the three reader tables; inputs that must be rejected
+(British-only Misaki symbols, an unknown symbol, more optional parts
+than four readings allow); the example record of `04` §2 read and
+written back unchanged; each way a record can break a rule.
+
+**Decisions:** O-15 (where the entry model and the record format live:
+`02` §1 gives `04` to `PronounceStore`, but the models and the
+word-form rules need them without a database).
+
+**Manual verification:** the suite's output for the conversion table
+of `03` §7.
+
+The readers for Wikipedia's code, Moby, and the two respelling keys
+(REQ-CONV-4 to -6) are built with their importers, in M10 and M11,
+where the saved pages can fix their tables.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M4 — PronounceStore: the dictionary file
+
+**Goal:** the one database file, written the same way every time and
+read only through its four reads.
+
+**Spec:** `04` §3, §4 (REQ-DB-1 to -7, REQ-READ-1 to -4); REQ-ARCH-2,
+-6; REQ-SEC-2, -3, -4; P-VER-7; D-20, D-21; O-17, O-18, O-26.
+
+- [ ] The `PronounceStore` package: GRDB pinned, with the
+  resolved-versions file in git (P-VER-7, REQ-SEC-2); added to the
+  gate, and linked into the app.
+- [ ] The schema of `04` §3 and the `meta` rows (REQ-DB-1, -2).
+- [ ] The writer: entries, pronunciations, sources, keys, `search_key`,
+  and the full-text rows, in a fixed order, with no timestamps,
+  vacuumed last (REQ-DB-4 to -7).
+- [ ] The reader, read-only: entries for a search key, all search keys,
+  full-text match, and sources (REQ-READ-1 to -4). A file of another
+  schema version, a missing file, or a file that is not a database is
+  refused with a clear error (REQ-DB-3, REQ-SEC-3).
+- [ ] Every value reaches SQL as a bound value (REQ-SEC-4).
+
+**Tests:** the schema as `04` writes it; each read after a write, in
+`sort` and `position` order; full-text matching by word prefix; the
+same input written twice gives the same bytes; each refusal; a write
+through the reader fails; quotes, SQL, and full-text syntax inside a
+spelling stay data.
+
+**Decisions:** O-17 (what "most popular first" means for an entry,
+REQ-READ-3); O-18 (where a Wikipedia article's title is kept, which
+may add a column); O-26 (the read of keys by prefix that REQ-SRCH-1
+needs, which `04` §4 does not list).
+
+**Manual verification:** open a test-built file with `sqlite3`: its
+`.schema`, and one query for each read.
+
+`04` §5, the phone's own data, is built in M15.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M5 — Pipeline: the tool, the manifest, and the first importers
+
+**Goal:** the four simple sources downloaded, checked, and turned into
+records.
+
+**Spec:** `05` §1 (`fetch`, `import`), §2 (REQ-SRC-1 to -4), §3
+(REQ-IMP-1 to -3; the rows `amepd`, `cmudict`, `misaki_gold`,
+`misaki_silver`); REQ-PIPE-1, -3, -4; REQ-SEC-5; REQ-LIC-5; P-SRC;
+P-ENT-3; P-VER-9; D-26; A-9.
+
+- [ ] `pronounce-pipeline` on swift-argument-parser, pinned (P-VER-9),
+  with the commands of `05` §1; a command not built yet says so. A
+  failure exits non-zero with a plain message (REQ-PIPE-3).
+- [ ] `data/sources.json` for these sources and the two name lists
+  (REQ-SRC-1).
+- [ ] `fetch`: downloads into `data/raw/<source>/`, checks each file's
+  SHA-256 against the manifest, skips a file that already matches,
+  names the tool in its requests, and never runs what it downloads
+  (REQ-PIPE-1, REQ-SRC-4, REQ-SEC-5).
+- [ ] `import <source>`: records in `data/work/<source>.jsonl`, and a
+  log of rejected rows with their reasons (REQ-IMP-1 to -3).
+  `data/work/` is ignored by git.
+- [ ] The importers `cmudict`, `amepd`, `misaki_gold`, and
+  `misaki_silver`, with their tags, variants, and comments.
+- [ ] The Census surname list and the Social Security given-name list
+  fetched and read (A-9).
+
+**Tests:** each importer on a fixture cut from its real file, with
+every row form and a row that must be rejected; `fetch` against a stub
+transport (a match, a mismatch, a skip). No test uses the network.
+
+**Decisions:** which files the two name lists come from (the official
+downloads, or the copies the design notes used); the exact pins.
+
+**Setup:** the downloads, about 30 MB.
+
+**Manual verification:** `fetch`, then `import` for each source;
+compare the counts with `05` §3 (129,030 entries; 135,166 lines; 90,201
+and 93,361 keys); read the reject logs.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M6 — Pipeline: the merge and the keys
+
+**Goal:** many records become one set of entries, the same way every
+time, with nothing discarded.
+
+**Spec:** `05` §3 (REQ-IMP-5), §4 (REQ-MRG-1 to -9), §5 (REQ-IDX-1 to
+-4); REQ-FB-6; P-CONF-1 to -3; P-SRCH-7; P-KEY-4; P-ENT-2, -5; D-7,
+D-27, D-32; A-2, A-9, A-16.
+
+- [ ] The comparison of REQ-MRG-2, placed beside the entry model
+  (M3 settles where that is), because the models use it too
+  (REQ-FB-6).
+- [ ] Words and names, for sources without capitals (REQ-IMP-5).
+- [ ] The merge: one entry for each merge key, kind, and context; equal
+  pronunciations joined, with all their sources and tags; order;
+  labels; confidence, with a family counted once; notes;
+  original-language pronunciations; spelling and detail; `reviewed`
+  (REQ-MRG-1 to -9).
+- [ ] Keys, popularity, order, and display text (REQ-IDX-1 to -4), with
+  the postal abbreviations of P-KEY-4.
+
+**Tests:** each REQ-MRG rule on hand-written records; *lead*, *polish*
+and *Polish*, *Koch*; pairs that D-27 makes the same, and pairs it does
+not; one family, two families, and two sources of one family; the
+result does not depend on the order records arrive in; a US place found
+by its name and postal abbreviation; the popularity formula at ranks 1,
+10, and 1,000, and past its floor.
+
+**Decisions:** none known.
+
+**Manual verification:** none beyond the tests. The first build, in
+M7, shows the merge on real data.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M7 — Pipeline: build, report, fixture, and the first dictionary
+
+**Goal:** one command turns the sources into `dictionary.sqlite`, and a
+first real dictionary is in the app bundle.
+
+**Spec:** `05` §1 (`build`, `fixture`, `report`), §3 (the row
+`override`; REQ-IMP-2), §6 (REQ-OUT-1 to -4); REQ-PIPE-2, -3; REQ-DB-7,
+-8, -9; REQ-DEV-8; REQ-IDX-2; REQ-SRC-1; REQ-LIC-2; P-DEV-5; P-SRCH-7;
+D-22, D-30; O-5, O-6, O-11, O-19, O-20.
+
+- [ ] `build`: imports every source, merges, writes the file beside its
+  target, reopens it and checks it, then moves it into place. A failed
+  check leaves the old file where it was (REQ-OUT-1, REQ-PIPE-3). The
+  same inputs give the same bytes (REQ-PIPE-2).
+- [ ] The `override` importer: records as written. An invalid line
+  fails the build (REQ-IMP-2). The list itself is filled in M12.
+- [ ] `report`, and `data/out/report.md`: for each source, rows read,
+  records written, and rejections by reason and by symbol; for the
+  merge, entries by kind, pronunciations by label and by number of
+  families, and the disagreements (REQ-OUT-2); the coverage table for
+  the test lists (REQ-OUT-3).
+- [ ] The `source` table filled from the manifest (REQ-OUT-4).
+- [ ] The word frequency list added to the manifest and fetched
+  (REQ-SRC-1). Popularity for words comes from it (O-5, REQ-IDX-2).
+- [ ] `fixture`: the fixture records in `data/fixtures/` become the
+  fixture dictionary, committed beside them. The gate checks that it is
+  up to date (REQ-DB-9, REQ-DEV-8).
+- [ ] The first dictionary, from the four sources, committed at
+  `App/Resources/dictionary.sqlite` through Git LFS. The gate checks
+  that the committed file is a real database of the supported version
+  (REQ-DEV-8).
+
+**Tests:** two builds give the same bytes; a failed check leaves the
+old file and exits non-zero; an invalid override line fails the build;
+the report's numbers on a small fixture set; the fixture dictionary
+read back through each of the four reads.
+
+**Decisions:** O-5 (the word frequency list); O-6 and O-11 (where the
+repository is hosted, and its Git LFS limits); O-19 (the test lists
+behind the coverage table); O-20 (how often a rebuilt dictionary is
+committed).
+
+**Manual verification:** `swift run … pronounce-pipeline build`; read
+the report, and compare its "Misaki only" and "CMUdict only" columns
+with the design notes §5; query the file with `sqlite3` for *Peabody*,
+*lead*, and *Koch*.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M8 — App: search and results
+
+**Goal:** type a word on a phone and see how to say it.
+
+**Spec:** `06` §1 to §4 (REQ-UI-1, -2, -4, -5, -8 to -12, -16), §7
+(REQ-A11Y-1 to -3), §8 (smoke test 1); `07` §1, step 1 (REQ-FLOW-1, -2,
+-4, -7, -8); REQ-DB-3; REQ-ARCH-4, -5; REQ-PRIV-3, -6; REQ-SEC-3, -4;
+P-FB-1; P-DEV-4; P-ENT-2; D-36; A-18; O-16.
+
+- [ ] The dictionary opened read-only from the app bundle. A missing
+  file, or one too new, gives the dictionary-problem message, with
+  search disabled (REQ-DB-3, REQ-UI-16).
+- [ ] The Search screen: the field (REQ-UI-5), at most P-FB-1
+  characters (REQ-FLOW-2), and one content area (REQ-UI-2). A lookup
+  starts only on a submit (REQ-FLOW-1). An empty field shows the
+  one-line hint; recent searches join it in M15, and suggestions in
+  M13.
+- [ ] Step 1 of the lookup flow, off the main actor: the entries for
+  the query's key, those spelled as typed first (REQ-FLOW-4,
+  REQ-ARCH-5), within P-DEV-4 (REQ-UI-8).
+- [ ] Entry cards (REQ-UI-9 to -11): the spelling; the kind, context,
+  and detail; each pronunciation with its label, IPA between slashes,
+  respelling, and note; an original-language one with its label and IPA
+  only. A `word` and a `name` with the same pronunciations share a
+  card.
+- [ ] Flags (REQ-UI-12, D-36): the warning on `ai` and `guess`, the
+  "Checked" mark, and source names otherwise. What a source name leads
+  to comes later: the link to a Wikipedia article with the Wikipedia
+  data in M10, and the data sources screen in M15.
+- [ ] "No pronunciation found" when nothing matches.
+- [ ] Every string in the String Catalog (REQ-UI-4). VoiceOver reads a
+  label, then the respelling, with the IPA apart (REQ-A11Y-1). Text
+  follows Dynamic Type (REQ-A11Y-2). A flag is words and an icon, never
+  color alone (REQ-A11Y-3).
+- [ ] The app has no networking code, checked by a test (REQ-ARCH-4,
+  REQ-PRIV-3). Query text never reaches a log (REQ-PRIV-6).
+- [ ] UI smoke test 1, on the fixture dictionary.
+
+**Tests:** step 1 on the fixture dictionary (found; several entries in
+order; nothing); the content of a card for each kind and label, with an
+entry that has an original-language pronunciation and one that is
+flagged; the dictionary-problem state for a missing file and for a
+newer schema version; smoke test 1.
+
+**Decisions:** O-16 (where the lookup flow lives, and how it is
+unit-tested); how the app under test is given the fixture dictionary.
+
+**Setup:** an iPhone to run the app on, if the owner wants more than
+the simulator.
+
+**Manual verification:** on the phone: search *Peabody*, *lead*,
+*Koch*, and a nonsense word; rotate; VoiceOver over one card; the
+largest text size.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### R1 — Review: from sources to screen (M0–M8)
+
+Per §4. Special attention: the rules of `03` against its tables, since
+every later milestone inherits a mistake there; the merge; whether the
+build is deterministic; that nothing outside `PronounceKit` folds,
+validates, or converts; and whether each lane of the gate really fails
+on a fault.
+
+- [ ] Whole codebase reviewed against the §4.1 checklist
+- [ ] `docs/reviews/R1.md` written and presented; spec problems added
+  to `OPEN_QUESTIONS.md`
+- [ ] Small findings fixed with regression tests after the go-ahead
+  (except any rejected)
+- [ ] Each large finding asked about; approved fixes made
+- [ ] `make check` green, each finding's outcome recorded, committed
+  (`R1: review fixes`)
+
+### M9 — Wiktionary
+
+**Goal:** slang, rare words, and loanwords with both of their
+pronunciations.
+
+**Spec:** `05` §3 (the row `wiktionary`); REQ-SRC-1; REQ-CONV-1;
+REQ-ENT-7; REQ-MRG-4, -7; REQ-OUT-3; REQ-PROD-4; P-SRC; A-7, A-8; `09`
+§2.
+
+- [ ] `fetch wiktionary`: the kaikki.org extract, pinned in the
+  manifest by its dump date and hash (REQ-SRC-1). It is read as a
+  stream and never held whole in memory.
+- [ ] The importer: entries with `lang_code` "en"; `sounds[].ipa`
+  written between slashes; pronunciations tagged US or General
+  American, else the untagged ones, never one tagged only for another
+  accent (A-7); the part of speech as the tag; "name" as the kind
+  `name`.
+- [ ] Original-language pronunciations, found by following a borrowed
+  word to its source word's entry in the same file, and added only to
+  entries the dictionary already has (A-8).
+- [ ] The General IPA reader's table extended from the report's counts
+  of rejected symbols. Each addition is a row in `03` §3.1, approved by
+  the owner.
+- [ ] The build with all five measured dictionaries: the coverage
+  figures of the design notes §5 reproduced, or each difference
+  explained (REQ-OUT-3).
+
+**Tests:** on lines cut from the extract: each tag case of A-7; a
+borrowed word with and without a source entry; an entry tagged only for
+another accent; *delulu*, *rizz*, and *gnocchi*; after the merge, a
+loanword's pronunciations labeled `american` and `original`.
+
+**Decisions:** each symbol added to `03` §3.1. Whether the dictionary
+is committed again here follows the rule M7 set.
+
+**Setup:** a download of about 2.9 GB, and the disk space to work on
+it.
+
+**Manual verification:** the Wiktionary section of the report; in the
+app, a slang word, and a loanword showing both pronunciations.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M10 — Wikipedia
+
+**Goal:** places, people, and organizations, each in its context.
+
+**Spec:** `05` §3 (the row `wikipedia`; REQ-IMP-4); REQ-SRC-1, -2, -4;
+`03` §3.4 (REQ-CONV-4), §3.1 (REQ-CONV-1); REQ-UI-13; `09` §2; P-SRC;
+P-CONF-3; D-24, D-26; A-21; O-8, O-18.
+
+- [ ] `fetch wikipedia`: the list of articles that use `{{IPAc-en}}`
+  (about 51,000), then each lead section through the API: one request
+  at a time, 50 titles in a batch, `maxlag=5`, gzip, and the User-Agent
+  with the contact address (REQ-SRC-4, D-24). The raw responses are
+  kept as the dated snapshot, with their hashes in the manifest
+  (REQ-SRC-1, -2), and an interrupted fetch resumes.
+- [ ] The reader for Wikipedia's code (REQ-CONV-4), with the aliases of
+  Wikipedia's own module.
+- [ ] The importer: every `{{IPAc-en}}` and `{{IPA|en|…}}` in the lead;
+  "locally" gives the label `local`; British-only and partial templates
+  are skipped; the spelling is the bolded term, narrowed to the part
+  that is pronounced (REQ-IMP-4); the kind comes from the infobox and
+  the title; then the context and the detail (A-21).
+- [ ] The link from a Wikipedia pronunciation to its article, for every
+  kind of entry (REQ-UI-13, `09` §2, O-18).
+
+**Tests:** every Wikipedia row of `03` §7, and each row of the table in
+§3.4; on saved responses cut down to fixtures: Worcester, Peabody (a
+`local` label), and Ed Koch; each template form; each case of REQ-IMP-4
+(the whole name fits; only the last word fits; nothing fits); each kind
+rule of A-21.
+
+**Decisions:** O-8 (the contact address); whether SwiftSoup is needed
+here; O-18, if it is still open.
+
+**Setup:** the fetch, about 1,000 slow requests to Wikipedia.
+
+**Manual verification:** the Wikipedia section of the report; 20
+entries of the owner's choice compared with their live articles; in the
+app, *Peabody* shows the city beside the generic entry.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M11 — Say How?, VOA, and Moby
+
+**Goal:** the three remaining outside sources.
+
+**Spec:** `05` §3 (the rows `sayhow`, `voa`, `moby`; REQ-IMP-4); `03`
+§3.5, §3.6 (REQ-CONV-5, -6); REQ-SRC-1, -2; REQ-PIPE-1; REQ-SEC-5; `09`
+§2; P-SRC; P-VER-9; D-26; A-21; O-14.
+
+- [ ] The manifest rows and `fetch` for the three sources: the Say How?
+  page, Moby's file, and the VOA guide. M1's snapshot is entered as the
+  pinned input, with its hashes (REQ-SRC-1, -2, REQ-PIPE-1, REQ-SEC-5).
+- [ ] Say How?: the reader for its key; `person` entries with the
+  context "First Last"; a row marked [D], [N], or [R] rejected.
+- [ ] VOA, from M1's snapshot: the reader for its informal key, where a
+  syllable that does not parse rejects the row; `person` or `topic`;
+  the region as the detail; third-party material left out (`09` §2).
+- [ ] Moby: the file's encoding confirmed (O-14); the reader of
+  REQ-CONV-5; headword spaces and part-of-speech marks.
+- [ ] The two key tables of `03` §3.6 fixed against the saved pages.
+  Each change is approved by the owner.
+- [ ] SwiftSoup pinned, if a page needs it (P-VER-9, D-26).
+
+**Tests:** each row of the three reader tables; fixtures cut from each
+saved source, with rows that must be rejected (a foreign sound in Moby,
+a VOA syllable that does not parse, a marked Say How? row); "uh" and
+`/@/`, stressed and unstressed.
+
+**Decisions:** O-14; each change to the tables of `03` §3.6.
+
+**Manual verification:** each source's section of the report, with its
+rejection counts; in the app, a public figure from Say How? and a name
+from VOA.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M12 — The override list and the full dictionary
+
+**Goal:** the dictionary from every source, with a first hand-checked
+list on top, measured against its size budget.
+
+**Spec:** `05` §3 (the row `override`), §6 (REQ-OUT-1, -2); REQ-UI-12;
+REQ-DB-8; REQ-DEV-9; P-CONF-1; P-DEV-5; P-SRC; O-24.
+
+- [ ] The first entries of `data/overrides.jsonl`, each one checked by
+  hand (O-24).
+- [ ] The full build, from all ten dictionary sources. The report is
+  read with the owner: what each source rejects and why, and where the
+  sources disagree.
+- [ ] The file's size measured against P-DEV-5 (REQ-DB-8, REQ-DEV-9),
+  and the number of keys recorded for M13.
+- [ ] The full dictionary committed through Git LFS.
+
+**Tests:** an override entry outranks every other source, has the
+confidence of P-CONF-1, and carries what the "Checked" mark needs; the
+build's own checks pass on the full data (REQ-OUT-1).
+
+**Decisions:** O-24 (what goes in the list, and who checks each line);
+anything the report shows that the spec does not cover.
+
+**Manual verification:** in the app: *Peabody*, *Worcester*,
+*Leominster*, *Billerica*, *Koch*, *lead*, *gnocchi*, and *rizz*; the
+report's totals.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### R2 — Review: the pipeline and the data (M9–M12)
+
+Per §4. Special attention: importers that guess where they should
+reject (REQ-IMP-2); the reader tables against the saved pages; what the
+report's rejection counts and disagreements show; licenses and credits
+against `09` §2, row by row; the manifest's pins and hashes.
+
+- [ ] Whole codebase reviewed against the §4.1 checklist
+- [ ] `docs/reviews/R2.md` written and presented; spec problems added
+  to `OPEN_QUESTIONS.md`
+- [ ] Small findings fixed with regression tests after the go-ahead
+  (except any rejected)
+- [ ] Each large finding asked about; approved fixes made
+- [ ] `make check` green, each finding's outcome recorded, committed
+  (`R2: review fixes`)
+
+### M13 — Suggestions while typing
+
+**Goal:** search that predicts and forgives, inside its time budget on
+the full dictionary.
+
+**Spec:** `07` §2 (REQ-SRCH-1, -2, -3, -5); `06` §2 (REQ-UI-6);
+REQ-READ-2, -3; P-SRCH-1 to -4, -7; P-DEV-3, -6; D-31, D-32; A-11;
+O-22, O-26.
+
+- [ ] The matcher, in `PronounceKit`: edit distance over folded
+  letters, with swaps (REQ-SRCH-3); the costs of P-SRCH-4; the edits
+  that P-SRCH-3 allows; keys that start with the text, and keys whose
+  beginning is within the allowed edits of it; ranked by cost, then
+  popularity, then length (REQ-SRCH-2).
+- [ ] The key list loaded at launch, off the main thread, within
+  P-DEV-6. Until it is ready, suggestions are plain prefix matches read
+  from the database, through the read O-26 settled (REQ-SRCH-1).
+- [ ] Suggestions in the content area after the pause of P-SRCH-1, up
+  to P-SRCH-2, each as its display text. A new keystroke cancels the
+  search in progress, and a tap submits (REQ-UI-6, REQ-SRCH-5).
+- [ ] For two or more words, full-text matches among the suggestions
+  (REQ-SRCH-2).
+- [ ] The time for suggestions, and the memory of the key list,
+  measured on the full dictionary and recorded (P-DEV-3, -6,
+  REQ-DEV-9).
+
+**Tests:** each kind of edit and its cost (a swap, a neighboring key, a
+doubled letter, a changed first letter); queries of 2, 3, 4, and 5
+letters against P-SRCH-3; ties in the ranking; cancellation; the
+matcher on a key list as large as the full dictionary's, as a benchmark
+outside the gate.
+
+**Decisions:** O-22 (which iPhone is the slowest supported, and whether
+one is at hand); O-26, if M4 left it open.
+
+**Manual verification:** on the phone: type *worc*, *peabody ma*, and a
+misspelling, slowly; watch the suggestions and the measured times.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M14 — The rest of the lookup: full-text, word forms, typo correction
+
+**Goal:** a submitted query with no exact entry still gets the best
+answer the dictionary can give.
+
+**Spec:** `07` §1, steps 2 to 5 (REQ-FLOW-3, -5, -6), §2 (REQ-SRCH-4),
+§3 (REQ-WF-1 to -6); `06` §3 (REQ-UI-15), §4, §8 (smoke test 2);
+REQ-READ-3; REQ-KEY-5; P-SRCH-3, -5, -6; P-WF-1 to -3; P-CONF-4, -5;
+A-10.
+
+- [ ] Step 2: full-text match for a query of two or more words. If
+  nothing matches, each word is corrected and the match is tried once
+  more (REQ-FLOW-5).
+- [ ] Step 3: inflection. Bases in the order of REQ-WF-1, the ending's
+  sound added and normalized, and one `derived` entry (REQ-WF-1 to -3).
+- [ ] Step 4: typo correction on whole keys (REQ-SRCH-4). P-SRCH-5
+  decides an automatic correction. Otherwise up to P-SRCH-6 "Did you
+  mean" words are shown above whatever a later step gives (REQ-FLOW-3).
+- [ ] Step 5: a compound of two words, or a name made of known words
+  (REQ-WF-4 to -6).
+- [ ] The correction line with "search instead", which continues at
+  step 5 (REQ-FLOW-6); "from *base*" and "from *part* + *part*" on a
+  derived card; "Did you mean" words as buttons (REQ-UI-15).
+- [ ] UI smoke test 2.
+
+**Tests:** one word for each base rule of REQ-WF-1, in its order, and
+both doubled-consonant cases; each sound class of REQ-WF-2; P-WF-1 and
+P-WF-2 at their boundaries; the split whose shorter part is longest;
+the second part's stress; each clause of P-SRCH-5 at and beside its
+limit; the order of the steps, and which step ends the lookup; smoke
+test 2.
+
+**Decisions:** none known.
+
+**Manual verification:** on the phone: *worcseter*, *peabodys*,
+*running*, a compound, "ed koch", and a query that only "Did you mean"
+can help.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M15 — Recent searches, favorites, settings, and credits
+
+**Goal:** the app remembers what its user asks it to, and says where
+its answers come from.
+
+**Spec:** `04` §5 (REQ-USR-1 to -4, -6); `06` §1, §2, §3, §5 (REQ-UI-1,
+-7, -13, -14, -17 to -20), §8 (smoke test 4); REQ-READ-4; REQ-LIC-4;
+REQ-PRIV-5; REQ-SEC-3; P-SRCH-8; P-FB-5; D-14, D-34; A-13; O-6.
+
+- [ ] `user.sqlite` in Application Support, its three tables created by
+  the first numbered migration; times in ISO 8601 UTC, from an injected
+  clock (REQ-USR-1 to -4, -6).
+- [ ] Recent searches in the empty state: a tap submits, a swipe
+  deletes one, and Clear deletes all. M8's hint still shows when there
+  are none (REQ-UI-7, REQ-USR-1).
+- [ ] On each card: the favorite button, Copy, and Share, with the
+  copied line as `06` writes it (REQ-UI-14).
+- [ ] Favorites: newest first, each with its first pronunciation, kept
+  as a copy of the entry. A tap runs a fresh lookup, and a swipe
+  removes one (REQ-UI-17, REQ-USR-2).
+- [ ] Settings, with Clear History after a confirmation (REQ-UI-18,
+  REQ-PRIV-5). The switch for Apple's models comes in M17.
+- [ ] Data sources, from the dictionary's `source` table, with the
+  CC BY-SA statement and where to download the dictionary (REQ-UI-19,
+  REQ-LIC-4); Licenses and About (REQ-UI-20). A source name on a card
+  opens Data sources (REQ-UI-13).
+- [ ] UI smoke test 4.
+
+**Tests:** P-SRCH-8 at, below, and above its limit; a repeated search
+moves to the top; a favorite still shows after the dictionary changes;
+Clear History empties the recent searches and the saved answers; the
+migration on an empty file and on an existing one; the copied line for
+an entry with and without a context; smoke test 4.
+
+**Decisions:** the addresses of the repository and the privacy policy
+that About links to (O-6).
+
+**Manual verification:** on the phone: search, favorite, quit, and
+reopen; clear the history; read Data sources against `09` §2.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M16 — The small model and saved answers
+
+**Goal:** a word the dictionary lacks still gets an answer, with no
+network, labeled as a guess.
+
+**Spec:** `07` §1, steps 6 and 7 (REQ-FLOW-7), §4 (REQ-FB-1, -2, -5,
+-7, -9), §5 (REQ-SAVE-1 to -3); `08` §1 (REQ-ANS-1 to -5); REQ-USR-3;
+`06` §3 (REQ-UI-12), §4 (REQ-UI-16), §8 (smoke test 3); REQ-PROD-6, -8;
+P-FB-1,
+-5; P-CONF-8; P-VER-8; D-9, D-10, D-33; A-12.
+
+- [ ] The `PronounceFallback` package: swift-bart-g2p pinned (P-VER-8);
+  added to the gate, and linked into the app.
+- [ ] The engine interface: a query in, records or nothing out. A
+  failure, a refusal, a timeout, or an invalid answer is "nothing"
+  (REQ-FB-1). Stub engines for tests (REQ-DEV-5).
+- [ ] Answer validation (REQ-ANS-1 to -5). An answer that fails is
+  discarded, and the engine is asked at most once more (REQ-FB-9).
+- [ ] The small-model engine: each word lowercased and predicted on its
+  own, its Misaki output read by the Misaki reader, and one `word`
+  pronunciation labeled `guess` (REQ-FB-2, -7).
+- [ ] Steps 6 and 7 of the lookup flow. Saved answers are written after
+  step 7, shown with their labels, refreshed in the background when an
+  engine that did not answer becomes available, deleted once the
+  dictionary has the key, and kept to P-FB-5 (REQ-SAVE-1 to -3,
+  REQ-USR-3).
+- [ ] The Guessing state and the flagged guess card (REQ-UI-12). No
+  engine's error is ever shown (REQ-UI-16).
+- [ ] UI smoke test 3, with a stub engine.
+
+**Tests:** each way an engine can fail gives "nothing"; each rule of
+REQ-ANS, on an answer that breaks it; one retry and no more; a stress
+mark placed before the consonants, as the small model's override table
+does, read correctly; saved answers at P-FB-5, the least recently used
+removed first; a saved answer deleted when the dictionary gains its
+key; smoke test 3.
+
+**Decisions:** none known, unless M1 found that the small model needs
+changes to run on iOS.
+
+**Manual verification:** on the phone, in airplane mode: a made-up word
+and a rare surname; the guess, its warning, and the same answer at once
+the second time.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M17 — Apple's models
+
+**Goal:** better answers on phones that have Apple's models, and no
+difference on phones that do not.
+
+**Spec:** `07` §4 (REQ-FB-3 to -6, -8, -10), §5 (REQ-SAVE-2);
+REQ-ARCH-7; REQ-USR-5; `06` §4, §5 (REQ-UI-18), §8 (smoke test 5);
+REQ-PRIV-2; P-VER-3, -4; P-FB-2, -3, -4; P-CONF-6, -7, -8; P-DEV-2;
+D-33; O-10, O-27.
+
+- [ ] The on-phone engine, behind an availability check with a working
+  path on iOS 18 (REQ-ARCH-7): guided generation for the fixed shape;
+  instructions with the symbol set and a few examples, inside the
+  model's context window; the answer read as General IPA; the time
+  limit of P-FB-2 (REQ-FB-3, -8).
+- [ ] The cloud engine: iOS 27, the entitlement, up to three entries,
+  labeled `ai`. No network, a used-up quota, or an unavailable service
+  is "nothing", and Apple's upgrade prompt is never shown (REQ-FB-4).
+- [ ] Availability checked at each lookup. An unavailable engine is
+  skipped silently (REQ-FB-5).
+- [ ] Combining (REQ-FB-6): the small model's answer at once; an equal
+  on-phone answer joins it, with both as sources (P-CONF-7), and a
+  different one is shown second; a cloud answer goes first, a guess
+  equal to it joins it, and the others stay below. A late answer
+  changes only a result still on screen (REQ-FB-8).
+- [ ] Each Apple engine off in a release build until the evaluation
+  passes it (P-FB-4).
+- [ ] The Settings switch: shown only where an Apple model could run,
+  and on by default. When it is off, only the small model answers
+  (REQ-USR-5, REQ-UI-18, REQ-PRIV-2).
+- [ ] UI smoke test 5. It runs on iOS 18.0 (P-DEV-2), where no Apple
+  model runs, so how the switch appears there is O-27.
+
+**Tests:** combining for every order of arrival, with stub engines;
+both time limits, with an injected clock; each reason an engine is
+unavailable; the switch; a late answer after the user has moved on; the
+two Apple engines' own code against stubbed sessions, since no test
+calls a real model; smoke test 5.
+
+**Decisions:** the wording of the instructions, read by the owner; O-10
+(if the entitlement has not arrived, the cloud engine is built and
+tested with stubs, and stays off); O-27 (what "could run" means when
+stub engines stand in for Apple's models).
+
+**Setup:** an iPhone with Apple Intelligence, for the manual check.
+
+**Manual verification:** on that phone, in a debug build with the
+engines on: a made-up word; the small model's card, then Apple's
+answer; the switch off; airplane mode.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### R3 — Review: the app (M13–M17)
+
+Per §4. Special attention: concurrency (work off the main actor,
+cancellation, late answers); the order of the lookup steps against `07`
+§1; every state of `06` §4; that no engine's error reaches the screen;
+privacy (no network code, no query text in logs); and the matcher's
+time on the full dictionary.
+
+- [ ] Whole codebase reviewed against the §4.1 checklist
+- [ ] `docs/reviews/R3.md` written and presented; spec problems added
+  to `OPEN_QUESTIONS.md`
+- [ ] Small findings fixed with regression tests after the go-ahead
+  (except any rejected)
+- [ ] Each large finding asked about; approved fixes made
+- [ ] `make check` green, each finding's outcome recorded, committed
+  (`R3: review fixes`)
+
+### M18 — The evaluation set and the scoring tool
+
+**Goal:** a trusted set of answers, and a tool that scores anything
+against it.
+
+**Spec:** `08` §3 (REQ-EVAL-1, -3, -4); REQ-MRG-2; P-EVAL-1, -2, -3;
+O-23.
+
+- [ ] `data/eval/testset.jsonl`: at least P-EVAL-1 items, with the
+  floor of P-EVAL-2 in each category. Each item has its accepted
+  pronunciations, and where its answer was verified (REQ-EVAL-1).
+- [ ] The scores, beside the comparison of REQ-MRG-2: exact, primary
+  stress on the right syllable, close (P-EVAL-3), and no answer
+  (REQ-EVAL-3).
+- [ ] `evaluate --engine <name>` runs an engine and saves its answers;
+  `evaluate --answers <file>` scores answers made elsewhere. The
+  answers and the report are kept under `data/eval/results/<date>/`
+  (REQ-EVAL-4).
+- [ ] The report: for each engine and category, the four shares
+  (REQ-EVAL-3).
+
+**Tests:** each score on pairs made to sit at its edge (one phoneme
+inserted, deleted, or substituted; two; the stress moved); an item with
+several accepted answers; the test set checked against P-EVAL-1 and
+P-EVAL-2 and against the record rules; `evaluate`, end to end, with a
+stub engine.
+
+**Decisions:** O-23 (who verifies each answer, and against what).
+
+**Setup:** the owner's time, to check the set.
+
+**Manual verification:** the owner reads the set; `evaluate` on a stub
+engine prints a report.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M19 — The evaluation, and what it settles
+
+**Goal:** measure every engine and every source, and settle the
+provisional values with the figures.
+
+**Spec:** `08` §3 (REQ-EVAL-2, -5, -6); REQ-FB-10; REQ-GEN-3, -9;
+P-EVAL-4; P-GEN-1; P-FB-3, -4; P-CONF-1 to -8; P-SRC; P-VER-6; A-16,
+A-20; O-10.
+
+- [ ] `data/generated/INSTRUCTIONS.md`: the symbol set, the record
+  format, and worked examples (REQ-GEN-3). It is written here, so that
+  the generator is scored with the instructions the bulk run will use.
+- [ ] Scored: the small model; Apple's on-phone model, run on the Mac
+  as M1 found possible; the bulk generator (Claude Opus 5.5 at medium
+  effort in Claude Code, P-GEN-1), which sees only the spelling and the
+  context; and each dictionary source on its own (REQ-EVAL-2).
+- [ ] Apple's cloud model, through a debug screen in the app that
+  writes its answers to a file (A-20), if the entitlement has arrived.
+  If not, it stays off (P-FB-4) and is evaluated later.
+- [ ] The engines, instructions, and checks are the ones that ship
+  (REQ-FB-10).
+- [ ] The five questions of REQ-EVAL-5 put to the owner with their
+  figures: each Apple model on or off, and the order shown; the small
+  model, or a trial of DeepPhonemizer; Wiktionary or CMUdict first; the
+  confidence values; the generator's accuracy.
+- [ ] Each changed value updated in `00`, with the date and the figure
+  behind it (REQ-EVAL-6), and the dictionary rebuilt.
+
+**Tests:** the tests of each changed value updated with it; the debug
+screen kept out of release builds.
+
+**Decisions:** the five of REQ-EVAL-5; the wording of the generator's
+instructions, read by the owner.
+
+**Manual verification:** the owner reads the report under
+`data/eval/results/`.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M20 — Bulk AI answers
+
+**Goal:** the words the dictionaries lack, answered ahead of time,
+checked, and shipped as flagged AI answers.
+
+**Spec:** `08` §1 (REQ-ANS-6), §2 (REQ-GEN-1 to -9); `05` §1 (`gaps`,
+`check-generated`), §2, §3 (the row `generated`); REQ-MRG-4, -9;
+P-GEN-1 to -5; P-CONF-3; P-EVAL-3; D-29, D-35, D-39; A-15; O-12, O-25.
+
+- [ ] The list of US place names added to the manifest and fetched
+  (`05` §2, REQ-SRC-1).
+- [ ] `gaps`: the spellings in the lists of P-GEN-5 that have no entry
+  in the last build, most popular first, in chunk files of P-GEN-2
+  words, each with P-GEN-3 hidden canaries. A place line carries its
+  state. A word that an accepted chunk answers is skipped (REQ-GEN-1,
+  -2, -6).
+- [ ] `check-generated`: every line a valid record, every word answered
+  once and no other word, and the canaries compared. P-GEN-4 decides. A
+  rejected chunk is discarded and generated again. An accepted chunk
+  loses its invalid lines, whose words go back to `gaps`, and its
+  canaries (REQ-GEN-4).
+- [ ] An accepted chunk saved, committed, and logged in
+  `data/generated/log.jsonl` (REQ-GEN-5).
+- [ ] The `generated` importer: the lowest rank, labeled `ai`, not
+  reviewed (REQ-GEN-7, REQ-MRG-9).
+- [ ] The first chunks generated, one Claude Code subagent for each
+  chunk (P-GEN-1), given the chunk and the instructions written in M19
+  (REQ-GEN-3), after the owner has seen the generator's accuracy from
+  M19 (REQ-GEN-9). The run then continues between milestones, one chunk
+  at a time.
+
+**Tests:** `check-generated` at each edge of P-GEN-4 (three and four
+close canaries; 10% of lines failing, and just over); a chunk with a
+missing word, an extra word, and a word answered twice; `gaps` skipping
+answered words when it resumes; a generated answer in the merge, alone
+and beside other sources.
+
+**Decisions:** O-12 (whether the subscription's terms allow publishing
+the answers); O-25 (how much of the run belongs to version 1).
+
+**Setup:** the run uses the owner's weekly Claude limit.
+
+**Manual verification:** the owner reads one accepted chunk and one
+rejected chunk; in the app, a generated answer shows its warning.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### M21 — Accessibility, iPad, audio, and the icon
+
+**Goal:** the whole app works for everyone it should, on every device
+it supports.
+
+**Spec:** `06` §1 (REQ-UI-3, -4), §6 (REQ-UI-22), §7 (REQ-A11Y-1 to
+-4); P-VER-2; D-15; A-18; O-1, O-21.
+
+- [ ] VoiceOver over every screen and control (REQ-A11Y-1).
+- [ ] Dynamic Type through the largest accessibility sizes, with
+  nothing cut off (REQ-A11Y-2). Light and dark appearance both meet
+  system contrast, and no meaning rests on color alone (REQ-A11Y-3).
+  Reduce Motion is honored (REQ-A11Y-4).
+- [ ] iPad: the same screens at a readable width, in every orientation
+  (REQ-UI-3).
+- [ ] No string outside the String Catalog (REQ-UI-4).
+- [ ] The speak button, if audio passed its test in M1: one American
+  English pronunciation at a time, in the system's US English voice
+  (REQ-UI-22).
+- [ ] The app's name and icon (O-1, O-21).
+
+**Tests:** UI checks at the largest text size and in both appearances;
+a check that every string the user sees comes from the catalog; the
+speak button stops one pronunciation when another starts, with a stub
+speaker.
+
+**Decisions:** O-1 (the name); O-21 (the icon, and any design beyond
+the system's look).
+
+**Manual verification:** the owner's pass with VoiceOver, the largest
+text size, dark mode, and an iPad in both orientations.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main` (no push)
+- [ ] Report given (§2.3)
+
+### R4 — Final review
+
+Per §4, over everything, before the app meets the public. Special
+attention: security and privacy (`09` §3, §4); the licensing table of
+`09` §2, row by row; accessibility; the checks on bulk AI answers; and
+every document against the code.
+
+- [ ] Whole codebase reviewed against the §4.1 checklist
+- [ ] `docs/reviews/R4.md` written and presented; spec problems added
+  to `OPEN_QUESTIONS.md`
+- [ ] Small findings fixed with regression tests after the go-ahead
+  (except any rejected)
+- [ ] Each large finding asked about; approved fixes made
+- [ ] `make check` green, each finding's outcome recorded, committed
+  (`R4: review fixes`)
+
+### M22 — Release
+
+**Goal:** version 1 in the App Store, and the dictionary public.
+
+**Spec:** `09` §1 to §4 (REQ-LIC-2, -3, -4; REQ-PRIV-1, -4; REQ-SEC-1);
+REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-UI-21; REQ-PROD-10, -12; P-DEV-3 to
+-6; P-FB-4; A-17; O-1, O-6, O-7, O-22.
+
+- [ ] Every row of `09` §2 met: the license and notice texts on the
+  Licenses screen, and the credits on Data sources (REQ-LIC-4).
+- [ ] The privacy policy written, published with the repository, and
+  linked from About (REQ-PRIV-4).
+- [ ] The final build, with every chunk accepted so far, committed. The
+  raw snapshots behind it are kept (REQ-SRC-2, O-7).
+- [ ] The budgets measured on the final dictionary, the time budgets on
+  the slowest supported iPhone (REQ-DEV-9, P-DEV-3 to -6).
+- [ ] The audio test repeated, if audio ships and iOS has moved on
+  since M1 (REQ-UI-21).
+- [ ] The repository made public, with the dictionary through Git LFS
+  (REQ-LIC-2, -3).
+- [ ] The App Store: the listing, the privacy label "Data Not
+  Collected" (REQ-PRIV-4), and the build uploaded and submitted.
+
+**Decisions:** O-1, O-6, O-7, and O-22, if any is still open.
+
+**Setup:** most of this milestone is the owner's: the App Store
+listing, the repository's host, and the submission.
+
+**Manual verification:** the release build on the owner's phone, from
+TestFlight; the public repository cloned fresh, with the dictionary
+pulled.
+
+**Exit:**
+
+- [ ] Decisions asked and recorded (§2.1)
+- [ ] `make check` green, output shown (§3)
+- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [ ] Committed on `main`, and pushed at the owner's word
+- [ ] Report given (§2.3)
+
+## 7. Coverage map (spec → milestone)
+
+| Spec | Milestones |
+|---|---|
+| `00` parameters | each in the milestone that first uses it; the provisional ones settled in M19 |
+| REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15 and M21 (-9), M8 and M22 (-10), M15 and M22 (-12) |
+| REQ-ARCH-1 to -7 | M0 (-1, -3, -5), M2 (-1, -6), M4 (-6, as does each new package), M8 (-4, -5), M17 (-7); -2 in every milestone and review |
+| REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9) |
+| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2 |
+| REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
+| REQ-ENT-1 to -8, REQ-REC-1 | M3 |
+| REQ-DB-1 to -9 | M4 (-1 to -7), M7 (-7, -8, -9), M8 (-3), M12 (-8), M22 (-8) |
+| REQ-READ-1 to -4 | M4 |
+| REQ-USR-1 to -6 | M15 (-1 to -4, -6), M16 (-3), M17 (-5) |
+| REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
+| REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2) |
+| REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
+| REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6 |
+| REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M12 (-1, -2) |
+| REQ-UI-1 to -22 | M8 (-1, -2, -4, -5, -8 to -12, -16), M10 (-13), M12 (-12), M13 (-6), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M17 (-18), M21 (-3, -4, -22), M1 (-21), M22 (-21) |
+| REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole |
+| REQ-UITEST (`06` §8), tests 1 to 5 | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
+| REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
+| REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4) |
+| REQ-WF-1 to -6 | M14 |
+| REQ-FB-1 to -10 | M16 (-1, -2, -5, -7, -9), M17 (-3 to -6, -8, -10), M19 (-10) |
+| REQ-SAVE-1 to -3 | M16 (-1 to -3), M17 (-2) |
+| REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
+| REQ-GEN-1 to -9 | M19 (-3, -9), M20 (-1 to -9) |
+| REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6) |
+| REQ-LIC-1 to -5 | M0 (-1), M7 (-2), M15 (-4), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package |
+| REQ-PRIV-1 to -6 | M8 (-3, -6), M15 (-5), M17 (-2), M22 (-1, -4) |
+| REQ-SEC-1 to -5 | M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
+| `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated` |
+| `05` §3 sources | M5 `amepd`, `cmudict`, `misaki_gold`, `misaki_silver`; M7 and M12 `override`; M9 `wiktionary`; M10 `wikipedia`; M11 `sayhow`, `voa`, `moby`; M20 `generated` |
+| `07` §1 lookup steps | M8 step 1; M14 steps 2 to 5; M16 steps 6 and 7; M17 Apple's models in step 7 |
+
+## Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-12 | First version, approved by the owner: the order (D-46), the commands' efforts (D-47), and commits on `main` (D-48). Written with the `/prep`, `/go`, and `/go-review` commands (D-45). |

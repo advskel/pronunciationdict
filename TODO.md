@@ -4,36 +4,19 @@ Tasks that are not build steps and need no decision. Anything undecided
 is in `OPEN_QUESTIONS.md`. Delete a task when it is done. IDs refer to
 the spec in `docs/spec/`.
 
-## Setup on the Mac, before the first milestone
+Tasks that belong to a build step moved into `PLAN.md` on December 12,
+2026, where each milestone's planning lists them: the `LICENSE` file and
+the Swift 6 language mode (M0); the VOA snapshot (M1); the contact
+address for Wikipedia (M10); the generation instructions (M19) and the
+subscription's terms (M20); the licensing obligations, the privacy
+policy, the public repository, and the budgets (M22). The audio test
+runs early, in M1 (D-15).
 
-- [ ] Install Git LFS and SwiftLint: `brew install git-lfs swiftlint`,
-      then `git lfs install` (REQ-DEV-10). Neither is installed today.
+## Any time, the sooner the better
 
-## With a build step
-
-- [ ] Before the VOA importer: take a snapshot of the VOA Pronunciation
-      Guide. The site has not changed since about March 2025 and may
-      go away.
-- [ ] Before the Wikipedia importer: set the contact address for the
-      User-Agent (O-8).
-- [ ] Before Apple's cloud model: request the Private Cloud Compute
-      entitlement from Apple (O-10).
-- [ ] Before the first bulk run: write `data/generated/INSTRUCTIONS.md`
-      (REQ-GEN-3) and confirm the subscription's terms (O-12).
-- [ ] With the first milestone: add the MIT `LICENSE` file (D-41) and
-      move the app target to the Swift 6 language mode (D-23).
-
-## Before launch
-
-- [ ] Meet every obligation in the licensing table (`09` §2): license
-      and notice files for Misaki, AmEPD, CMUdict, swift-bart-g2p, and
-      GRDB; credits for Wikipedia, Wiktionary, kaikki.org, Say How?, and
-      VOA.
-- [ ] Publish the privacy policy and make the repository public
-      (REQ-PRIV-4, REQ-LIC-3).
-- [ ] Run the audio test (REQ-UI-21).
-- [ ] Measure the speed and size budgets against the full dictionary
-      (REQ-DEV-9).
+- [ ] Ask Apple for the Private Cloud Compute entitlement (O-10). The
+      answer may take a while. M1 asks for it at the latest, and M17
+      uses it.
 
 ## Recurring, once the app is live
 

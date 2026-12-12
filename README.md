@@ -4,9 +4,10 @@ An iOS app that shows how to say a word or name, as IPA and as a
 plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** the spec is written; nothing is built yet. What version 1 is
-lives in [docs/spec/](docs/spec/README.md). What is still undecided is in
-[OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
+**Status:** the spec and the milestone plan are written; nothing is
+built yet. What version 1 is lives in [docs/spec/](docs/spec/README.md).
+The order of the work is in [PLAN.md](PLAN.md). What is still undecided
+is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 [TODO.md](TODO.md).
 
 ## Layout
@@ -14,6 +15,7 @@ lives in [docs/spec/](docs/spec/README.md). What is still undecided is in
 | Path | What it holds |
 |---|---|
 | `docs/spec/` | The spec: the source of truth for version 1 |
+| `PLAN.md` | The milestone plan: the order of the work and how each milestone runs |
 | `docs/design-notes.md` | The archived plan the spec was written from; background only |
 | `App/` | SwiftUI app (target `PronunciationDict`), iOS 18 and later |
 | `Packages/PronounceKit/` | Core logic, as a pure-Swift package with no dependencies |

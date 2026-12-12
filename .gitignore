@@ -15,6 +15,9 @@ DerivedData/
 /data/out/*
 !/data/out/.gitkeep
 
+# Milestone planning notes: kept only until the milestone's commit (PLAN.md section 2.0)
+/docs/prep/
+
 # Secrets
 .env
 .env.*

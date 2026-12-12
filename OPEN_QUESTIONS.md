@@ -6,35 +6,56 @@ When one is answered, the answer becomes a decision in
 `docs/spec/01-requirements.md` or a value in `docs/spec/00-parameters.md`,
 and the question is deleted from this file.
 
-Tasks that need no decision are in `TODO.md`. IDs such as `REQ-FB-2`
-refer to the spec.
+"Needed by" names the milestone in `PLAN.md` whose planning asks the
+question. Tasks that need no decision are in `TODO.md`. IDs such as
+`REQ-FB-2` refer to the spec.
 
 ## Yours to decide
 
 | ID | Question | Needed by |
 |---|---|---|
-| O-1 | What is the app called? `PronunciationDict` is the working name for the target and module. No home-screen name is set. | App Store submission |
-| O-2 | Which milestones exist, and in what order? The process is agreed (`CLAUDE.md`, "How we work") and the spec is written. The milestone plan, `PLAN.md`, is not written yet, by instruction (December 12, 2026). The `/prep`, `/go`, and `/go-review` commands are written with it (D-45). | The first milestone |
-| O-5 | Which word frequency list gives words their popularity (P-SRCH-7)? Its license must fit CC BY-SA 4.0. | The popularity importer |
-| O-6 | Where is the repository hosted, and when does it become public? The dictionary must be publicly available (REQ-LIC-3), and the host's Git LFS limits apply (O-11). | The first dictionary commit |
-| O-7 | Where are the raw source snapshots of each released dictionary kept (REQ-SRC-2)? | The first release |
-| O-8 | Which contact address goes in the pipeline's User-Agent for Wikipedia (REQ-SRC-4)? | The Wikipedia importer |
+| O-1 | What is the app called? `PronunciationDict` is the working name for the target and module. No home-screen name is set. | M21 (the name with the icon); the App Store listing in M22 |
+| O-5 | Which word frequency list gives words their popularity (P-SRCH-7)? Its license must fit CC BY-SA 4.0. | M7 |
+| O-6 | Where is the repository hosted, and when does it become public? The dictionary must be publicly available (REQ-LIC-3), and the host's Git LFS limits apply (O-11). | M7 (the host, before the first dictionary commit); M15 (the address About links to); M22 (public) |
+| O-7 | Where are the raw source snapshots of each released dictionary kept (REQ-SRC-2)? `data/raw/` is not in git, and a snapshot of a site that later disappears cannot be made again. | M1 (the VOA snapshot); M22 |
+| O-8 | Which contact address goes in the pipeline's User-Agent for Wikipedia (REQ-SRC-4)? | M10 |
+| O-20 | How often is a rebuilt dictionary committed? Every changed copy adds its full size, up to 150 MB, to Git LFS storage (D-30, O-11). The plan commits one in M7 and M12, after M19's rebuild, and in M22. | M7 |
+| O-21 | What is the app's icon, and does the app get a visual design beyond the system's look (an accent color, the type used for IPA and respellings)? The spec gives structure only. | M21 |
+| O-23 | Who verifies the answers of the evaluation set, and against what (REQ-EVAL-1)? At least 300 items each need a checked pronunciation and a note of where it was checked. | M18 |
+| O-24 | What goes in the first override list, and who checks each line? The spec requires every line to be hand-checked but names no first entries. The design notes proposed Massachusetts towns and current slang. | M12 |
+| O-25 | How much of the bulk run belongs to version 1? By the design notes' coverage figures, the lists of P-GEN-5 lack on the order of 100,000 spellings, which is about 500 chunks on the weekly limit (D-35). | M20 |
 
 ## Facts to check
 
 | ID | Question | Needed by |
 |---|---|---|
-| O-9 | Does swift-bart-g2p build and run on iOS 18? Its package file declares macOS only, though nothing in its code is specific to macOS (REQ-FB-2). | The small model |
-| O-10 | Will Apple grant the Private Cloud Compute entitlement to this app, and what are its daily limits per user (REQ-FB-4)? | Apple's cloud model |
-| O-11 | What are the host's Git LFS storage and bandwidth limits for a file of up to 150 MB per data release (D-30)? | The first dictionary commit |
-| O-12 | Do the Claude subscription's terms allow publishing bulk-generated answers in a CC BY-SA dictionary (D-35)? | The first bulk run |
-| O-13 | Can a command-line tool on the Mac call Apple's on-phone model, and can the cloud model be run outside the app (REQ-EVAL-4)? | The evaluation |
-| O-14 | What is the 8-bit encoding of Moby's `mpron.txt`? Mac Roman is likely. | The Moby importer |
+| O-9 | Does swift-bart-g2p build and run on iOS 18? Its package file declares macOS only, though nothing in its code is specific to macOS (REQ-FB-2). | M1 |
+| O-10 | Will Apple grant the Private Cloud Compute entitlement to this app, and what are its daily limits per user (REQ-FB-4)? | M1 (the request); M17 and M19 (the answer) |
+| O-11 | What are the host's Git LFS storage and bandwidth limits for a file of up to 150 MB per data release (D-30)? | M7 |
+| O-12 | Do the Claude subscription's terms allow publishing bulk-generated answers in a CC BY-SA dictionary (D-35)? | M20 |
+| O-13 | Can a command-line tool on the Mac call Apple's on-phone model, and can the cloud model be run outside the app (REQ-EVAL-4)? | M1 |
+| O-14 | What is the 8-bit encoding of Moby's `mpron.txt`? Mac Roman is likely. | M11 |
+| O-22 | Which iPhone is "the slowest supported" for P-DEV-3 (the oldest model that runs iOS 18), and is one at hand to measure on? | M13; M22 |
+
+## Gaps in the spec
+
+Found on December 12, 2026, while the milestone plan was written. Each
+has a suggested answer; none is settled.
+
+| ID | Gap | Suggested answer | Needed by |
+|---|---|---|---|
+| O-15 | Where do the entry model, the record format, answer validation, and the comparison of REQ-MRG-2 live? `02` §1 gives all of `04` to `PronounceStore`. But `PronounceFallback` returns records and compares answers (REQ-FB-1, REQ-FB-6) while depending only on `PronounceKit`, and `PronounceKit`'s word-form rules return entries (REQ-WF-3). | `PronounceKit`: they need only Foundation. `PronounceStore` keeps the schema and the SQL. | M3 |
+| O-16 | Where does the lookup flow live (`07` §1 and §5), and how is it unit-tested? `02` §1 assigns it to no component. It needs the reader, the matcher, the engines, and the saved answers, and the coverage floor covers packages only (REQ-DEV-6). | In `PronounceKit`, written against small protocols that `PronounceStore` and `PronounceFallback` fulfill, so that it is tested on the Mac with stubs. The other choices are a fifth package, or the app target with unit tests of its own on the simulator. | M8 |
+| O-17 | REQ-READ-3 returns full-text matches "most popular first", but popularity belongs to a key, not to an entry (REQ-DB-5). | An entry takes the highest popularity among its keys. | M4 |
+| O-18 | Where is a Wikipedia article's title kept? REQ-UI-13 and `09` §2 link a Wikipedia pronunciation to its article, but the schema holds no address for a pronunciation. The context is the title only for some entries: a `name` entry from a "(surname)" article has an empty context (P-ENT-5), and `05` §3 and P-ENT-5 differ on a `person`'s context (the article title, or the full name). | One optional text column on `pron_source` for a source's own reference, here the article title. Decide before M4 fixes the schema. | M4; M10 |
+| O-19 | The nine test lists behind the coverage table (REQ-OUT-3) are not in the repository. Three were made by hand or cut from other data (54 slang terms, 81 loanwords, 511 Massachusetts place names), and the word list behind "top 10,000" and "top 100,000" is not named. | The owner supplies the December 11 lists if they still exist. Otherwise the table is rebuilt from lists named in the manifest, and each difference from the design notes is explained. | M7 |
+| O-26 | REQ-SRCH-1 shows "plain prefix matches read from the database" until the key list is loaded, but `04` §4 offers four reads "and no others", and none finds keys by prefix. The full-text read cannot stand in: its table leaves out one-word entries without a context (REQ-DB-6). | A fifth read: the search keys that start with given text, most popular first. | M4; M13 |
+| O-27 | UI smoke test 5 turns the Apple models switch off, on the gate's iOS 18.0 simulator (P-DEV-2). But the switch is "shown only on a phone where an Apple model could run" (REQ-UI-18), and none runs before iOS 26 (P-VER-3). | Whether a model could run is asked of the engines, not of the iOS version, so that the gate's stub engines can stand in for Apple's models. | M17 |
 
 ## Settled by the evaluation
 
-The evaluation (REQ-EVAL-5) settles these. Their current defaults are in
-`docs/spec/00-parameters.md`.
+The evaluation (REQ-EVAL-5) settles these in M19. Their current
+defaults are in `docs/spec/00-parameters.md`.
 
 | Question | Current default |
 |---|---|

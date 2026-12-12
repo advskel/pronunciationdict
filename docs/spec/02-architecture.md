@@ -36,7 +36,7 @@ Version 1 has no server (D-28).
 
 ```
 CLAUDE.md, README.md, TODO.md, OPEN_QUESTIONS.md, LICENSE
-PLAN.md                      the milestone plan (not written yet)
+PLAN.md                      the milestone plan
 docs/spec/                   this spec
 docs/design-notes.md         the archived plan: background only
 PronunciationDict.xcodeproj

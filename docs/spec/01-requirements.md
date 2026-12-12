@@ -72,6 +72,9 @@ dated row; an old row is never rewritten.
 | D-43 | The owner's approval between planning a milestone and implementing it is required only when planning found a decision to make or setup for the owner to do. Otherwise implementation starts on its own. | Dec 12, 2026 |
 | D-44 | A push notification is sent before each pause for questions and with a milestone's final report. | Dec 12, 2026 |
 | D-45 | The `/prep`, `/go`, and `/go-review` commands are set up together with the milestone plan, not before it. | Dec 12, 2026 |
+| D-46 | Version 1 is built in the order of `PLAN.md`: 23 build milestones (M0 to M22) and four review milestones (R1 to R4). The core logic, the dictionary file, and a first dictionary from the four simple sources come first; then a first app; then the remaining sources; then suggestions, the rest of the lookup, history, and the models; then the evaluation, bulk AI answers, and the release. | Dec 12, 2026 |
+| D-47 | Each milestone command fixes its own effort: `/prep` runs at max, `/go` at medium, and `/go-review` at max. | Dec 12, 2026 |
+| D-48 | Milestone commits go on `main`. M0 first fast-forwards `main` to `project-setup`. | Dec 12, 2026 |
 
 ## 3. Assumptions
 
