@@ -24,13 +24,15 @@ Agreed with the owner on December 12, 2026. The milestone plan will hold the ful
 - **Two kinds of milestone.** A build milestone (`M<n>`) adds one increment and its tests. A review milestone (`R<n>`) follows each group of related build milestones and adds no features: it reviews the whole codebase, not the last diff, for bugs, drift from the spec, inconsistency, weak tests, style, doc comments, and security. Its findings go into a report first (location, actual, expected, how it was shown, severity, small or large). The owner approves before anything is fixed, and every fix gets a regression test.
 - **Each milestone runs in this order:**
   1. Plan, at high effort: read the entry and the spec it cites, collect open decisions and any setup the owner must do, ask, and record the answers.
-  2. The owner approves.
+  2. The owner approves, if planning found a decision to make or setup for the owner to do. Otherwise implementation starts on its own (D-43).
   3. Implement, at lower effort (a review stays at high effort): build with tests, run targeted checks on what changed, then the full gate.
   4. Finish: tick the boxes, update the documents, and commit only if the gate is green.
   5. Report, with a notification: what was done and the gate output, open questions, manual checks as exact steps the owner can follow, and the next milestone.
 - **The gate** is one command, `make check`, and the only definition of "green" (`docs/spec/02-architecture.md` §4): format, lint, complete doc comments, strict compile checks, and all tests with a coverage floor, run in parallel.
 - **Commits.** Commit automatically when the gate is green. Never push until the owner confirms.
 - **Subagents.** Use the latest Opus at medium effort for clearly specified work, a higher effort where planning is needed, and Fable for the hardest problems.
+- **Commands.** `/prep`, `/go`, and `/go-review` will run these steps, as in the LEGO project. They do not exist yet: they are written together with the milestone plan, not before it (D-45). Each will start with a power gate: it does not start under 25% battery when the Mac is not charging, and otherwise keeps the Mac awake with Amphetamine until the work ends (D-42).
+- **Notifications.** A push notification goes out before each pause for questions and with a milestone's final report (D-44).
 
 ## Current state
 

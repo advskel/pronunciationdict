@@ -14,9 +14,7 @@ refer to the spec.
 | ID | Question | Needed by |
 |---|---|---|
 | O-1 | What is the app called? `PronunciationDict` is the working name for the target and module. No home-screen name is set. | App Store submission |
-| O-2 | Which milestones exist, and in what order? The process is agreed (`CLAUDE.md`, "How we work") and the spec is written. The milestone plan, `PLAN.md`, is not written yet, by instruction (December 12, 2026). | The first milestone |
-| O-3 | Is your approval always required between planning a milestone and implementing it? Assumed yes, as in the LEGO project. | The milestone protocol |
-| O-4 | Does the LEGO project's power gate carry over? It checks the battery and keeps the Mac awake with Amphetamine before long work. | The milestone protocol |
+| O-2 | Which milestones exist, and in what order? The process is agreed (`CLAUDE.md`, "How we work") and the spec is written. The milestone plan, `PLAN.md`, is not written yet, by instruction (December 12, 2026). The `/prep`, `/go`, and `/go-review` commands are written with it (D-45). | The first milestone |
 | O-5 | Which word frequency list gives words their popularity (P-SRCH-7)? Its license must fit CC BY-SA 4.0. | The popularity importer |
 | O-6 | Where is the repository hosted, and when does it become public? The dictionary must be publicly available (REQ-LIC-3), and the host's Git LFS limits apply (O-11). | The first dictionary commit |
 | O-7 | Where are the raw source snapshots of each released dictionary kept (REQ-SRC-2)? | The first release |

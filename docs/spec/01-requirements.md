@@ -68,6 +68,10 @@ dated row; an old row is never rewritten.
 | D-39 | Bulk generation runs in Claude Code, always with Claude Opus 5.5 at medium effort as subagents, in chunks that are checked and committed. | Dec 12, 2026 |
 | D-40 | The quality gate runs a small set of UI smoke tests on one simulator. | Dec 12, 2026 |
 | D-41 | The repository's code is under the MIT license. | Dec 12, 2026 |
+| D-42 | Each milestone command starts with a power gate, as in the LEGO project: it does not start under 25% battery when the Mac is not charging, and otherwise keeps the Mac awake with Amphetamine until the work ends. | Dec 12, 2026 |
+| D-43 | The owner's approval between planning a milestone and implementing it is required only when planning found a decision to make or setup for the owner to do. Otherwise implementation starts on its own. | Dec 12, 2026 |
+| D-44 | A push notification is sent before each pause for questions and with a milestone's final report. | Dec 12, 2026 |
+| D-45 | The `/prep`, `/go`, and `/go-review` commands are set up together with the milestone plan, not before it. | Dec 12, 2026 |
 
 ## 3. Assumptions
 

@@ -81,3 +81,4 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | Date | Change |
 |---|---|
 | 2026-12-12 | First version. The file planned as `08-server.md` became `08-ai-answers-evaluation.md` after decision D-28. |
+| 2026-12-12 | D-42 to D-45 added: the power gate, when the owner's approval is required, notifications, and when the milestone commands are set up. |
