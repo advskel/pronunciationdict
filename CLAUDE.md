@@ -28,7 +28,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
   3. Implement (`/go`, at medium effort; a review runs through `/go-review` at max, D-47): build with tests, run targeted checks on what changed, then the full gate.
   4. Finish: tick the boxes, update the documents, and commit only if the gate is green.
   5. Report, with a notification: what was done and the gate output, open questions, manual checks as exact steps the owner can follow, and the next milestone.
-- **The gate** is one command, `make check`, and the only definition of "green" (`docs/spec/02-architecture.md` §4): format, lint, complete doc comments, strict compile checks, and all tests with a coverage floor, run in parallel.
+- **The gate** is one command, `make check`, and the only definition of "green" (`docs/spec/02-architecture.md` §4). It first checks the versions of Xcode and SwiftLint (D-58), then runs its lanes in parallel: format, lint with complete doc comments, each package's tests with a coverage floor, the app build with warnings as errors, and SwiftLint's analyzer rules on a full rebuild (D-63). It runs no UI tests and needs no simulator (D-56).
 - **Commits.** Commit automatically when the gate is green, on `main` (D-48). Never push until the owner confirms.
 - **Subagents.** Use the latest Opus at medium effort for clearly specified work, a higher effort where planning is needed, and Fable for the hardest problems.
 - **Commands.** `/prep`, `/go`, and `/go-review` run these steps, as in the LEGO project. They are skills in `.claude/skills/`, written with the milestone plan (D-45). Each starts with a power gate (`.claude/scripts/power-gate.sh`): it does not start under 25% battery when the Mac is not charging, and otherwise keeps the Mac awake with Amphetamine until the work ends (D-42). Planning notes go to `docs/prep/`, which git ignores, and a hook (`.claude/hooks/reinject-prep.sh`) puts the planning output back after a compaction.
@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-The spec and the milestone plan are written (December 12, 2026). No milestone has started, and nothing is built. The app is the Xcode template, `PronounceKit` and `PronouncePipeline` are empty packages, and `PronounceStore` and `PronounceFallback` do not exist yet. `make check` does not exist yet, and the app target still uses the Swift 5 language mode: M0 builds the gate and moves the target to Swift 6 (D-23). The work is on branch `project-setup`; M0 fast-forwards `main` to it (D-48).
+M0 is done (December 12, 2026): the gate exists, and every later line has to pass it. The app is still the Xcode template, `PronounceKit` and `PronouncePipeline` hold no feature code, and `PronounceStore` and `PronounceFallback` do not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
 The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5. Do not start a milestone or add feature code until asked.
 
@@ -45,6 +45,12 @@ The owner starts a milestone with `/prep <ID>`. The next one is the first untick
 Run all of these from the repository root.
 
 ```sh
+# The gate, and its parts
+make check          # the versions, then every lane at once; the only definition of "green"
+make fmt            # format every Swift file in place
+make help           # every target: one for each lane (format, lint, test-<Package>, app, analyze-<Package>, analyze-app)
+make check-faults   # plant a fault for each check and see its lane fail; not part of the gate
+
 # PronounceKit (runs on the Mac; no simulator needed)
 swift build --package-path Packages/PronounceKit
 swift test  --package-path Packages/PronounceKit
@@ -55,10 +61,17 @@ swift test --package-path Packages/PronouncePipeline
 swift test --package-path Packages/PronouncePipeline --filter <SuiteOrTestName>
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline
 
+# PronounceGate (the gate's own tool; `make` builds it into .gate/pronounce-gate)
+swift test --package-path Packages/PronounceGate
+swift test --package-path Packages/PronounceGate --filter <SuiteOrTestName>
+.gate/pronounce-gate docs App Packages    # the doc-comment checker
+
 # App (also builds PronounceKit)
 xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict \
   -destination 'generic/platform=iOS Simulator' build
 ```
+
+A test is named for a requirement ID in backticks (D-52), so `--filter REQ-KEY-1` runs the tests of that requirement.
 
 To build for a specific simulator, use `-destination 'platform=iOS Simulator,name=<device>'`; `xcrun simctl list devices available` lists the device names.
 
@@ -78,6 +91,7 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 | `Packages/PronounceStore/` | GRDB code: the dictionary's schema, reader, and writer, and the phone's own data. Used by the app and the pipeline. Not created yet. |
 | `Packages/PronounceFallback/` | The model engines (the small bundled model and Apple's on-phone model) and how their answers combine. Not created yet. |
 | `Packages/PronouncePipeline/` | Swift command-line tool (`pronounce-pipeline`) run on a Mac: one importer per source, the merge, the dictionary build, bulk-generation checks, and the evaluation. Never linked into the app. |
+| `Packages/PronounceGate/` | The gate's own tools, as the command-line tool `pronounce-gate`: the doc-comment checker (on swift-syntax), the coverage check, the version check, and tests of the repository's rules (D-57). Never linked into the app. |
 | `App/` | SwiftUI app, target `PronunciationDict`: typo-tolerant search, results grouped by context, favorites, model guesses when the dictionary has no match. |
 | `data/` | The source manifest, `overrides.jsonl`, bulk AI answers, the evaluation set, and fixtures are in git. `raw/`, `work/`, and `out/` are not. |
 
@@ -89,6 +103,7 @@ Rules that span components and are easy to break by accident (all from the spec)
 - **Merging happens once, at dictionary build time,** in the fixed source order of `00` §3. The app never checks layers at run time.
 - **An entry is a spelling plus a context.** One spelling can have many entries, and one entry many labeled pronunciations, each with sources and a confidence. A merge discards nothing.
 - **One dictionary file,** published as a whole under CC BY-SA 4.0 (D-22) and stored through Git LFS (D-30).
+- **The gate's rules are part of the code.** Every rule of swift-format and SwiftLint is on unless `.swiftlint.yml` lists it as off with its reason (D-53). An exception is one line with its reason. Every declaration outside a function body has a full doc comment; a test named for a requirement ID is exempt (REQ-DEV-4). All tests use Swift Testing; there is no XCTest and no UI test target (D-56). A new package needs a `Tests/.swiftlint.yml` like the others, and a place in the `Makefile`'s `PACKAGES`.
 - **Swift only.** Not used: Python, Rust, MisakiSwift, eSpeak NG (GPL), GovTrack's data.
 - **No server, no cloud model, and no API key anywhere** (D-28, D-35, D-49). The app makes no network request of its own, and every model that answers a query runs on the phone. Bulk AI answers are generated in Claude Code on the owner's subscription.
 
@@ -99,12 +114,15 @@ Rules that span components and are easy to break by accident (all from the spec)
 - When the `xcode` MCP server is connected, use its tools to change target build settings or add targets instead of editing the file.
 - `App/` is a synchronized folder: a file created on disk joins the app target automatically. Do not edit the project file to add sources.
 - `PronounceKit` is linked into the app as a local package. Run its tests with `swift test`, not through the app scheme.
-- `PronouncePipeline` is not part of the Xcode project. Keep it out, so its dependencies never reach the app.
+- `PronouncePipeline` and `PronounceGate` are not part of the Xcode project. Keep them out, so their dependencies never reach the app (REQ-ARCH-3; a test in `PronounceGate` checks it).
+- The app target uses the Swift 6 language mode with main-actor isolation by default, and warnings are errors (D-23, REQ-DEV-7).
 
 ## Naming
 
 - Top-level folders that hold Swift are UpperCamelCase (`App/`, `Packages/`). All others are lowercase.
 - The app target and module are `PronunciationDict`. The repository and its folder stay `pronunciation-dict`.
-- Packages and their modules are `PronounceKit`, `PronounceStore`, `PronounceFallback`, and `PronouncePipeline`. The pipeline's executable is `pronounce-pipeline`.
+- Packages and their modules are `PronounceKit`, `PronounceStore`, `PronounceFallback`, `PronouncePipeline`, and `PronounceGate`. The executables are `pronounce-pipeline` and `pronounce-gate`.
+- A test is named for the requirement it checks: a name in backticks that starts with the ID, such as `` `REQ-KEY-1 the search key ignores case` `` (D-52).
+- Third-party license texts are in `licenses/`, one file for each package or source (D-62).
 - Spec files are `NN-kebab-case.md` in `docs/spec/`. IDs are never reused or renumbered.
 - Swift naming rules and pipeline rules are in `.claude/rules/` and load when matching files are touched.

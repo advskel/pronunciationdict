@@ -76,10 +76,13 @@ Audio ships only if the test of REQ-UI-21 passes (D-15).
 | REQ-A11Y-3 | No meaning is carried by color alone: a weak-answer flag has words and an icon. Light and dark appearance both meet system contrast. |
 | REQ-A11Y-4 | Reduce Motion is honored. |
 
-## 8. UI smoke tests (REQ-UITEST)
+## 8. Flow tests (REQ-UITEST)
 
-The gate runs these on the simulator of P-DEV-2, against the fixture
-dictionary and stub engines (D-40):
+The gate runs no UI tests (D-56). Each flow below is tested one level
+below the screen instead: a Swift Testing test of the logic behind the
+screen, run on the Mac against the fixture dictionary and stub engines
+(D-59). The screen itself is checked by hand, as exact steps in the
+report of the milestone that builds the flow.
 
 1. Type a word, submit, and see its card with IPA and respelling.
 2. Submit a word with one typo and see the correction line.

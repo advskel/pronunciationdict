@@ -66,7 +66,7 @@ dated row; an old row is never rewritten.
 | D-37 | The quality gate checks Swift style with swift-format and SwiftLint. | Dec 12, 2026 |
 | D-38 | The quality gate is as strict as the LEGO project's. Every declaration has a doc comment giving its parameters, return value, and thrown errors, including private ones and test helpers; a test named for a requirement is exempt. Tests cover at least 90% of the lines in the packages. | Dec 12, 2026 |
 | D-39 | Bulk generation runs in Claude Code, always with Claude Opus 5.5 at medium effort as subagents, in chunks that are checked and committed. | Dec 12, 2026 |
-| D-40 | The quality gate runs a small set of UI smoke tests on one simulator. | Dec 12, 2026 |
+| D-40 | The quality gate runs a small set of UI smoke tests on one simulator. *Overturned by D-56.* | Dec 12, 2026 |
 | D-41 | The repository's code is under the MIT license. | Dec 12, 2026 |
 | D-42 | Each milestone command starts with a power gate, as in the LEGO project: it does not start under 25% battery when the Mac is not charging, and otherwise keeps the Mac awake with Amphetamine until the work ends. | Dec 12, 2026 |
 | D-43 | The owner's approval between planning a milestone and implementing it is required only when planning found a decision to make or setup for the owner to do. Otherwise implementation starts on its own. | Dec 12, 2026 |
@@ -76,7 +76,20 @@ dated row; an old row is never rewritten.
 | D-47 | Each milestone command fixes its own effort: `/prep` runs at max, `/go` at medium, and `/go-review` at max. | Dec 12, 2026 |
 | D-48 | Milestone commits go on `main`. M0 first fast-forwards `main` to `project-setup`. | Dec 12, 2026 |
 | D-49 | Version 1 does not use Apple's cloud model (Private Cloud Compute): "on-device only for now". A word that is not in the dictionary is answered on the phone only, by the small bundled model on every phone and by Apple's on-phone model on iOS 26 or later. A later version may add answers from Claude. This amends D-33. | Dec 12, 2026 |
-| D-50 | Settings has no switch for Apple's models. With no cloud model, nothing a user types leaves the phone, and iOS's own Apple Intelligence setting still turns Apple's on-phone model off. UI smoke test 5 becomes a test that Apple's answer joins the small model's guess. This amends D-33. | Dec 12, 2026 |
+| D-50 | Settings has no switch for Apple's models. With no cloud model, nothing a user types leaves the phone, and iOS's own Apple Intelligence setting still turns Apple's on-phone model off. UI smoke test 5 becomes a test that Apple's answer joins the small model's guess. This amends D-33. *The UI smoke tests became flow tests below the screen by D-56 and D-59.* | Dec 12, 2026 |
+| D-51 | The doc-comment checker (REQ-DEV-4) reads Swift with swift-syntax, Apple's official Swift parser. It is added as a pinned package to the gate's tools only, and never to the app. | Dec 12, 2026 |
+| D-52 | A test is named for a requirement ID by a name in backticks that starts with the ID as the spec writes it, such as `` `REQ-KEY-1 the search key ignores case` ``. An ID of any kind counts: `REQ-`, `D-`, `P-`, or `A-`. | Dec 12, 2026 |
+| D-53 | Every rule of swift-format and of SwiftLint is on unless it contradicts the other tool, the spec, or another rule. Each rule left off is listed in the configuration with its reason. Layout is swift-format's job. | Dec 12, 2026 |
+| D-54 | Swift code is indented by 4 spaces, and a line has at most 100 columns. | Dec 12, 2026 |
+| D-55 | In the doc-comment rule, "every declaration" means every declaration outside a function body: every type, extension, protocol requirement, function, initializer, property, enum case, and type alias, including overrides and a SwiftUI view's `body`. Nothing declared inside a function body needs a doc comment. | Dec 12, 2026 |
+| D-56 | The gate runs no UI tests, and every test uses Swift Testing, with no exception for XCTest, the only framework Apple's UI automation runs in. The gate still builds the app, and it needs no simulator. This overturns D-40. | Dec 12, 2026 |
+| D-57 | The gate's own tools (the doc-comment checker, the coverage check, and tests of the repository's rules) live in a fifth package, `Packages/PronounceGate/`. Its tool is `pronounce-gate`. The gate holds it to every rule it holds the other packages to. | Dec 12, 2026 |
+| D-58 | SwiftLint is pinned at 0.65.1, and swift-format is the one inside Xcode. `make check` first checks the versions of Xcode and SwiftLint against `00`, and stops on a mismatch. | Dec 12, 2026 |
+| D-59 | Each of the five flows of `06` §8 is tested one level below the screen: a Swift Testing test of the logic behind the screen, run on the Mac against the fixture dictionary and stub engines. The screen itself is checked by hand, as exact steps in the milestone's report. This amends D-50: its test 5 is such a test. | Dec 12, 2026 |
+| D-60 | The gate is one command, `make check`, that runs its checks in parallel lanes, as the LEGO project's does. This settles A-19. | Dec 12, 2026 |
+| D-61 | The copyright line of the `LICENSE` file is "Copyright (c) 2026 Adam Xu". | Dec 12, 2026 |
+| D-62 | Third-party license texts are kept in a `licenses/` folder at the root, one plain text file for each package or source. | Dec 12, 2026 |
+| D-63 | SwiftLint's analyzer rules, which need the log of a full rebuild, run in the gate, in lanes of their own: each run of `make check` rebuilds every package and the app from nothing for them. | Dec 12, 2026 |
 
 ## 3. Assumptions
 
@@ -104,7 +117,7 @@ any of them, and code should keep them easy to change.
 | A-16 | The confidence values. | P-CONF |
 | A-17 | Keeping the dictionary in a public repository satisfies CC BY-SA's rule against restricting access, although the App Store copy is protected. | REQ-LIC-3 |
 | A-18 | The app's shape: one search screen with a single content area, the same layout on iPad, and English only. | REQ-UI-1 to REQ-UI-4 |
-| A-19 | The gate is `make check`, with parallel lanes, and its UI tests run on an iPhone 16 simulator with iOS 18.0. | REQ-DEV-1, REQ-DEV-2, P-DEV-2 |
+| A-19 | *Settled by D-60, which keeps `make check` with parallel lanes, and by D-56, which removes the UI tests.* It was: the gate is `make check`, with parallel lanes, and its UI tests run on an iPhone 16 simulator with iOS 18.0. | REQ-DEV-1, REQ-DEV-2 |
 | A-20 | *Withdrawn by D-49.* It was: Apple's cloud model is evaluated from a debug screen in the app, because it needs the app's entitlement. | |
 | A-21 | The importers' rules of thumb: which part of a name a source pronounces, what kind a Wikipedia article is, and what kind a VOA entry is. | REQ-IMP-4, `05` §3 |
 

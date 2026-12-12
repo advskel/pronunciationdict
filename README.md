@@ -4,8 +4,8 @@ An iOS app that shows how to say a word or name, as IPA and as a
 plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** the spec and the milestone plan are written; nothing is
-built yet. What version 1 is lives in [docs/spec/](docs/spec/README.md).
+**Status:** the spec and the milestone plan are written, and the quality
+gate is built (M0). No feature is built yet. What version 1 is lives in [docs/spec/](docs/spec/README.md).
 The order of the work is in [PLAN.md](PLAN.md). What is still undecided
 is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 [TODO.md](TODO.md).
@@ -20,6 +20,9 @@ is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 | `App/` | SwiftUI app (target `PronunciationDict`), iOS 18 and later |
 | `Packages/PronounceKit/` | Core logic, as a pure-Swift package with no dependencies |
 | `Packages/PronouncePipeline/` | Swift command-line tool that builds the dictionary |
+| `Packages/PronounceGate/` | The gate's own tool: the doc-comment, coverage, and version checks |
+| `Makefile` | `make check`, the gate; `make help` lists the rest |
+| `licenses/` | Third-party license texts |
 | `data/` | The override list and other inputs; downloads and build output are not in git |
 
 Two more packages are specified and not created yet: `PronounceStore`
@@ -27,7 +30,12 @@ Two more packages are specified and not created yet: `PronounceStore`
 
 ## Tools
 
-Xcode 27.2 (Swift 6.4). The spec also calls for SwiftLint and Git LFS.
-The project file uses Xcode 27's JSON format.
+Xcode 27.2 (Swift 6.4, with swift-format inside), SwiftLint 0.65.1, and
+Git LFS. Nothing else. `make check` refuses to run with another Xcode or
+SwiftLint. Its first run downloads one package, swift-syntax, for the
+gate's tool. Run it from a folder that is not under `/tmp` or `/var`:
+the analyzer lane cannot read the app's build log there, and fails. The project file uses Xcode 27's JSON format.
+
+The code is under the MIT license ([LICENSE](LICENSE)).
 
 Build and test commands are in [CLAUDE.md](CLAUDE.md).

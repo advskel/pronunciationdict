@@ -21,11 +21,14 @@ the evaluation (`08` §3).
 | P-VER-6 | Pipeline host | macOS 15 or later. Running Apple's on-phone model in the evaluation needs macOS 26 or later |
 | P-VER-7 | GRDB.swift | 7.x, at least 7.12 |
 | P-VER-8 | swift-bart-g2p | 0.4.0 |
-| P-VER-9 | swift-argument-parser, SwiftSoup, SwiftLint | latest stable release when first used |
+| P-VER-9 | swift-argument-parser, SwiftSoup, SwiftLint | SwiftLint: 0.65.1 (D-58). The other two: the latest stable release when first used |
 | P-VER-10 | Bundle identifier | `io.github.advskel.pronunciationdict` |
+| P-VER-11 | swift-syntax, for `PronounceGate` only | 604.0.0 (D-51) |
+| P-VER-12 | swift-format | the version inside Xcode (P-VER-5): 6.4.4 with Xcode 27.2 |
 
 Exact versions are pinned in the milestone that first uses each package,
-and this table is updated in the same change.
+and this table is updated in the same change. The gate checks Xcode and
+SwiftLint against this table before it runs anything else (D-58).
 
 ## 2. Entries (P-ENT)
 
@@ -135,8 +138,9 @@ Wiktionary above CMUdict is *provisional*.
 | ID | Parameter | Value |
 |---|---|---|
 | P-DEV-1 | Line coverage floor, each package | 90% |
-| P-DEV-2 | UI smoke tests run on | one simulator: iPhone 16, iOS 18.0 |
+| P-DEV-2 | UI smoke tests run on | Withdrawn: the gate runs no UI tests (D-56). It was one simulator: iPhone 16, iOS 18.0 |
 | P-DEV-3 | Suggestions | 95% within 50 ms on the slowest supported iPhone, with the full dictionary |
 | P-DEV-4 | Exact lookup to results on screen | within 100 ms |
 | P-DEV-5 | Dictionary file | at most 150 MB |
 | P-DEV-6 | Key list held in memory | at most 30 MB |
+| P-DEV-7 | Swift code layout | 4 spaces of indentation; at most 100 columns in a line (D-54) |

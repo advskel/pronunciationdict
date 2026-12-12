@@ -162,12 +162,13 @@ M0's own exit is its first green run.
 
 | Check | Rule |
 |---|---|
-| Format | swift-format, checking only (REQ-DEV-3, D-37) |
-| Lint | SwiftLint with no warning left. An exception is one line with its reason; nothing is switched off wholesale (REQ-DEV-3) |
-| Doc comments | Every declaration, private ones and test helpers included: a summary, each parameter, the return value, each thrown error. A test named for a requirement ID is exempt (REQ-DEV-4, D-38) |
+| Versions | Xcode and SwiftLint are the versions `00` names, checked before anything else runs (REQ-DEV-10, D-58) |
+| Format | swift-format, checking only, at P-DEV-7 (REQ-DEV-3, D-37) |
+| Lint | SwiftLint with no warning left. Every rule is on that contradicts nothing (D-53). Its analyzer rules run on a full rebuild of every package and of the app, in lanes of their own (D-63). An exception is one line with its reason; nothing is switched off wholesale (REQ-DEV-3) |
+| Doc comments | Every declaration outside a function body, private ones and test helpers included: a summary, each parameter, the return value, each thrown error. A test named for a requirement ID is exempt (REQ-DEV-4, D-38, D-52, D-55) |
 | Compile | Swift 6 language mode, and warnings are errors, in every target (REQ-ARCH-5, REQ-DEV-7) |
 | Package tests | Swift Testing, in parallel. Each package's tests cover at least P-DEV-1 of its lines (REQ-DEV-5, REQ-DEV-6) |
-| App | The app builds, and the UI smoke tests of `06` §8 pass on the simulator of P-DEV-2, against the fixture dictionary and stub engines (REQ-DEV-2, D-40) |
+| App | The app builds. The gate runs no UI tests and needs no simulator (REQ-DEV-2, D-56) |
 | Data | The fixture dictionary matches its records. Once a dictionary is committed, it is a real database of the supported schema version (REQ-DEV-8) |
 
 The checks run in parallel lanes (REQ-DEV-2). The speed and size
@@ -177,7 +178,11 @@ the full dictionary in M12, M13, and M22 (REQ-DEV-9).
 ### 3.1 What good tests mean here
 
 - **One test for each requirement where possible, named for its ID**
-  (REQ-DEV-5).
+  (REQ-DEV-5): a name in backticks that starts with the ID, such as
+  `` `REQ-KEY-1 the search key ignores case` `` (D-52).
+- **The flows of `06` §8 are tested below the screen** (D-59): a test
+  of the logic behind the screen, on the Mac, against the fixture
+  dictionary and stub engines. The screen itself is checked by hand.
 - **The spec's tables are tests.** Every row of `03` §7, of table 2.1,
   and of each conversion table is a required test.
 - **Deterministic:** no network, no real clock, no waiting, no
@@ -254,7 +259,7 @@ files in git, and the documents.
 
 ## 5. Milestones at a glance
 
-- [ ] **M0** Repository, tooling, and the gate
+- [x] **M0** Repository, tooling, and the gate — 2026-12-12, commit "M0: Repository, tooling, and the gate"
 - [ ] **M1** Early checks, and what cannot wait
 - [ ] **M2** PronounceKit: folding, the IPA form, syllables, respelling
 - [ ] **M3** PronounceKit: notation readers, entries, records
@@ -294,59 +299,74 @@ owner's iPhone, or a simulator if they prefer.
 **Goal:** an almost empty codebase with every rule enforced, so that
 each later line meets the rules from the start.
 
-**Spec:** `02` §2 (REQ-ARCH-1, -3, -5), §4 (REQ-DEV-1 to -7, -10);
-REQ-LIC-1; P-VER-5, -9; P-DEV-1, -2; D-23, D-30, D-37, D-38, D-40,
-D-41, D-48; A-19.
+**Spec:** `02` §1 (the row `PronounceGate`), §2 (REQ-ARCH-1, -3, -5),
+§3, §4 (REQ-DEV-1 to -7, -10); REQ-LIC-1, -5; REQ-SEC-2; `09` §2;
+P-VER-5, -9, -11, -12; P-DEV-1, -7; D-23, D-30, D-37, D-38, D-41, D-48,
+D-51 to D-63.
 
-- [ ] `main` fast-forwarded to `project-setup`; milestones commit on
+- [x] `main` fast-forwarded to `project-setup`; milestones commit on
   `main` from here on (D-48).
-- [ ] `LICENSE`: MIT (D-41, REQ-LIC-1).
-- [ ] The app target in the Swift 6 language mode, keeping main-actor
+- [x] `LICENSE`: MIT, with the copyright line of D-61 (D-41,
+  REQ-LIC-1).
+- [x] The app target in the Swift 6 language mode, keeping main-actor
   isolation (D-23, REQ-ARCH-5). Warnings are errors in every target
   (REQ-DEV-7). The template's placeholder code brought under the rules.
-- [ ] swift-format and SwiftLint configured so that they agree
-  (REQ-DEV-3, D-37); SwiftLint's version written into `00` (P-VER-9).
-- [ ] Doc comments enforced on every declaration (REQ-DEV-4, D-38): the
-  linters' rules, plus a small tested checker for what they cannot see,
-  including the exemption for a test named for a requirement ID.
-- [ ] `Makefile`: `make check` runs the lanes of §3 at once and fails
-  if one fails, with each lane's output kept whole and timed; one
-  target for each lane, and `make fmt` (REQ-DEV-1, -2).
-- [ ] The coverage floor: each package's line coverage, over its own
+- [x] swift-format and SwiftLint configured so that they agree
+  (REQ-DEV-3, D-37): every rule on that contradicts nothing, and each
+  rule left off listed with its reason (D-53); 4 spaces and 100 columns
+  (P-DEV-7). SwiftLint's version written into `00` (P-VER-9).
+- [x] The `PronounceGate` package and its tool `pronounce-gate` (D-57):
+  swift-syntax pinned, with the resolved-versions file in git and its
+  license text in `licenses/` (P-VER-11, REQ-SEC-2, REQ-LIC-5, D-62).
+- [x] Doc comments enforced on every declaration outside a function
+  body (REQ-DEV-4, D-38, D-55): the linters' rules, plus
+  `pronounce-gate`'s checker, built on swift-syntax (D-51), for what
+  they cannot see, including the exemption for a test named for a
+  requirement ID (D-52).
+- [x] `Makefile`: `make check` checks the tools' versions (D-58), then
+  runs the lanes of §3 at once and fails if one fails, with each lane's
+  output kept whole and timed; one target for each lane, and `make fmt`
+  (REQ-DEV-1, -2, D-60).
+- [x] The coverage floor: each package's line coverage, over its own
   sources, at least P-DEV-1 (REQ-DEV-6).
-- [ ] A UI test target with one launch test, on the simulator of
-  P-DEV-2 (REQ-DEV-2, D-40).
-- [ ] The dependency rules as a test: `PronounceKit` has no
-  dependencies and imports only Foundation; `PronouncePipeline` is not
-  in the Xcode project (REQ-ARCH-1, -3).
-- [ ] `.gitattributes`: `App/Resources/dictionary.sqlite` goes through
+- [x] The app lane: the app builds for the simulator SDK, with no
+  simulator running and no UI test target (REQ-DEV-2, D-56).
+- [x] The analyzer lanes: every package and the app rebuilt from
+  nothing, then SwiftLint's analyzer rules on the build logs (D-63).
+- [x] The dependency rules as a test: `PronounceKit` has no
+  dependencies and imports only Foundation; neither `PronouncePipeline`
+  nor `PronounceGate` is in the Xcode project (REQ-ARCH-1, -3).
+- [x] `.gitattributes`: `App/Resources/dictionary.sqlite` goes through
   Git LFS (D-30).
-- [ ] `CLAUDE.md`, `README.md`, and `.claude/rules/swift.md` brought up
+- [x] `CLAUDE.md`, `README.md`, and `.claude/rules/swift.md` brought up
   to date.
 
 **Tests:** the doc-comment checker's own tests (no comment; a missing
 parameter, return value, or thrown error; a requirement-named test
-exempt); each lane shown to fail on a planted fault (a badly formatted
-file, a lint error, a missing doc comment, a warning, a failing test,
-coverage under the floor).
+exempt; a declaration inside a function body left alone); the coverage
+check's own tests; each lane shown to fail on a planted fault (a badly
+formatted file, a lint error, a missing doc comment, a warning, a
+failing test, coverage under the floor, an unused import), and the
+version check shown to stop on a wrong version: `make check-faults`.
 
-**Decisions:** how a test is named for a requirement ID; what the
-doc-comment checker is written with (it may need a package, REQ-LIC-5);
-the rule sets of the two linters.
+**Decisions:** settled in planning on December 12, 2026: D-51 to D-62.
+Asked while building: D-63.
 
-**Setup:** none. Xcode 27.2, SwiftLint, and Git LFS are installed
-(checked December 12, 2026).
+**Setup:** none for the owner. Xcode 27.2, SwiftLint 0.65.1, and Git
+LFS are installed (checked December 12, 2026). The first build
+downloads swift-syntax, about 32 MB.
 
-**Manual verification:** `make check` in a fresh clone; plant one fault
-for each lane and watch that lane fail.
+**Manual verification:** `make check` in a fresh clone, in a folder that
+is not under `/tmp` or `/var`; `make check-faults`, which plants one
+fault for each check and shows its lane failing.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M1 — Early checks, and what cannot wait
 
@@ -689,9 +709,9 @@ with the design notes §5; query the file with `sqlite3` for *Peabody*,
 **Goal:** type a word on a phone and see how to say it.
 
 **Spec:** `06` §1 to §4 (REQ-UI-1, -2, -4, -5, -8 to -12, -16), §7
-(REQ-A11Y-1 to -3), §8 (smoke test 1); `07` §1, step 1 (REQ-FLOW-1, -2,
+(REQ-A11Y-1 to -3), §8 (flow test 1); `07` §1, step 1 (REQ-FLOW-1, -2,
 -4, -7, -8); REQ-DB-3; REQ-ARCH-4, -5; REQ-PRIV-2, -3, -6; REQ-SEC-3, -4;
-P-FB-1; P-DEV-4; P-ENT-2; D-36; A-18; O-16.
+P-FB-1; P-DEV-4; P-ENT-2; D-36, D-59; A-18; O-16.
 
 - [ ] The dictionary opened read-only from the app bundle. A missing
   file, or one too new, gives the dictionary-problem message, with
@@ -721,16 +741,17 @@ P-FB-1; P-DEV-4; P-ENT-2; D-36; A-18; O-16.
 - [ ] The app has no networking code, checked by a test, so what the
   user types stays on the phone (REQ-ARCH-4, REQ-PRIV-2, -3). Query
   text never reaches a log (REQ-PRIV-6).
-- [ ] UI smoke test 1, on the fixture dictionary.
+- [ ] Flow test 1 of `06` §8: below the screen, on the fixture
+  dictionary (D-59).
 
 **Tests:** step 1 on the fixture dictionary (found; several entries in
 order; nothing); the content of a card for each kind and label, with an
 entry that has an original-language pronunciation and one that is
 flagged; the dictionary-problem state for a missing file and for a
-newer schema version; smoke test 1.
+newer schema version; flow test 1.
 
-**Decisions:** O-16 (where the lookup flow lives, and how it is
-unit-tested); how the app under test is given the fixture dictionary.
+**Decisions:** O-16 (where the lookup flow and the logic behind the
+screen live, so that the flow tests run on the Mac, D-59).
 
 **Setup:** an iPhone to run the app on, if the owner wants more than
 the simulator.
@@ -1005,7 +1026,7 @@ misspelling, slowly; watch the suggestions and the measured times.
 answer the dictionary can give.
 
 **Spec:** `07` §1, steps 2 to 5 (REQ-FLOW-3, -5, -6), §2 (REQ-SRCH-4),
-§3 (REQ-WF-1 to -6); `06` §3 (REQ-UI-15), §4, §8 (smoke test 2);
+§3 (REQ-WF-1 to -6); `06` §3 (REQ-UI-15), §4, §8 (flow test 2);
 REQ-READ-3; REQ-KEY-5; P-SRCH-3, -5, -6; P-WF-1 to -3; P-CONF-4, -5;
 A-10.
 
@@ -1022,13 +1043,13 @@ A-10.
 - [ ] The correction line with "search instead", which continues at
   step 5 (REQ-FLOW-6); "from *base*" and "from *part* + *part*" on a
   derived card; "Did you mean" words as buttons (REQ-UI-15).
-- [ ] UI smoke test 2.
+- [ ] Flow test 2 of `06` §8 (D-59).
 
 **Tests:** one word for each base rule of REQ-WF-1, in its order, and
 both doubled-consonant cases; each sound class of REQ-WF-2; P-WF-1 and
 P-WF-2 at their boundaries; the split whose shorter part is longest;
 the second part's stress; each clause of P-SRCH-5 at and beside its
-limit; the order of the steps, and which step ends the lookup; smoke
+limit; the order of the steps, and which step ends the lookup; flow
 test 2.
 
 **Decisions:** none known.
@@ -1051,7 +1072,7 @@ can help.
 its answers come from.
 
 **Spec:** `04` §5 (REQ-USR-1 to -6); `06` §1, §2, §3, §5 (REQ-UI-1,
--7, -13, -14, -17 to -20), §8 (smoke test 4); REQ-READ-4; REQ-LIC-4;
+-7, -13, -14, -17 to -20), §8 (flow test 4); REQ-READ-4; REQ-LIC-4;
 REQ-PRIV-5; REQ-SEC-3; P-SRCH-8; P-FB-5; D-14, D-34, D-50; A-13; O-6.
 
 - [ ] `user.sqlite` in Application Support, its three tables created by
@@ -1072,13 +1093,13 @@ REQ-PRIV-5; REQ-SEC-3; P-SRCH-8; P-FB-5; D-14, D-34, D-50; A-13; O-6.
   CC BY-SA statement and where to download the dictionary (REQ-UI-19,
   REQ-LIC-4); Licenses and About (REQ-UI-20). A source name on a card
   opens Data sources (REQ-UI-13).
-- [ ] UI smoke test 4.
+- [ ] Flow test 4 of `06` §8 (D-59).
 
 **Tests:** P-SRCH-8 at, below, and above its limit; a repeated search
 moves to the top; a favorite still shows after the dictionary changes;
 Clear History empties the recent searches and the saved answers; the
 migration on an empty file and on an existing one; the copied line for
-an entry with and without a context; smoke test 4.
+an entry with and without a context; flow test 4.
 
 **Decisions:** the addresses of the repository and the privacy policy
 that About links to (O-6).
@@ -1101,7 +1122,7 @@ network, labeled as a guess.
 
 **Spec:** `07` §1, steps 6 and 7 (REQ-FLOW-7), §4 (REQ-FB-1, -2, -5,
 -7, -9), §5 (REQ-SAVE-1 to -3); `08` §1 (REQ-ANS-1 to -5); REQ-USR-3;
-`06` §3 (REQ-UI-12), §4 (REQ-UI-16), §8 (smoke test 3); REQ-PROD-6, -8;
+`06` §3 (REQ-UI-12), §4 (REQ-UI-16), §8 (flow test 3); REQ-PROD-6, -8;
 P-FB-1,
 -5; P-CONF-8; P-VER-8; D-9, D-10, D-33; A-12.
 
@@ -1122,14 +1143,14 @@ P-FB-1,
   REQ-USR-3).
 - [ ] The Guessing state and the flagged guess card (REQ-UI-12). No
   engine's error is ever shown (REQ-UI-16).
-- [ ] UI smoke test 3, with a stub engine.
+- [ ] Flow test 3 of `06` §8, with a stub engine (D-59).
 
 **Tests:** each way an engine can fail gives "nothing"; each rule of
 REQ-ANS, on an answer that breaks it; one retry and no more; a stress
 mark placed before the consonants, as the small model's override table
 does, read correctly; saved answers at P-FB-5, the least recently used
 removed first; a saved answer deleted when the dictionary gains its
-key; smoke test 3.
+key; flow test 3.
 
 **Decisions:** none known, unless M1 found that the small model needs
 changes to run on iOS.
@@ -1152,7 +1173,7 @@ the second time.
 difference on phones that do not. Nothing leaves the phone (D-49).
 
 **Spec:** `07` §4 (REQ-FB-3, -5, -6, -8, -10), §5 (REQ-SAVE-2);
-REQ-ARCH-7; `06` §4, §8 (smoke test 5); P-VER-3; P-FB-2, -3, -4;
+REQ-ARCH-7; `06` §4, §8 (flow test 5); P-VER-3; P-FB-2, -3, -4;
 P-CONF-7, -8; D-33, D-49, D-50.
 
 - [ ] The on-phone engine, behind an availability check with a working
@@ -1170,14 +1191,14 @@ P-CONF-7, -8; D-33, D-49, D-50.
   answer once Apple's model is available (REQ-SAVE-2).
 - [ ] The engine off in a release build until the evaluation passes it
   (P-FB-4).
-- [ ] UI smoke test 5: a stub of Apple's model answers, and its answer
-  joins the small model's guess.
+- [ ] Flow test 5 of `06` §8: a stub of Apple's model answers, and its
+  answer joins the small model's guess (D-59).
 
 **Tests:** combining for both orders of arrival, with stub engines; the
 time limit, with an injected clock; each reason the engine is
 unavailable; a late answer after the user has moved on; the engine's
 own code against a stubbed session, since no test calls a real model;
-smoke test 5.
+flow test 5.
 
 **Decisions:** the wording of the instructions, read by the owner.
 
@@ -1370,10 +1391,10 @@ it supports.
   (REQ-UI-22).
 - [ ] The app's name and icon (O-1, O-21).
 
-**Tests:** UI checks at the largest text size and in both appearances;
-a check that every string the user sees comes from the catalog; the
-speak button stops one pronunciation when another starts, with a stub
-speaker.
+**Tests:** a check that every string the user sees comes from the
+catalog; the speak button stops one pronunciation when another starts,
+with a stub speaker. The largest text size and both appearances are
+checked by hand, since the gate runs no UI tests (D-56).
 
 **Decisions:** O-1 (the name); O-21 (the icon, and any design beyond
 the system's look).
@@ -1466,7 +1487,7 @@ pulled.
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M12 (-1, -2) |
 | REQ-UI-1 to -22 | M8 (-1, -2, -4, -5, -8 to -12, -16), M10 (-13), M12 (-12), M13 (-6), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -22), M1 (-21), M22 (-21) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole |
-| REQ-UITEST (`06` §8), tests 1 to 5 | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
+| REQ-UITEST (`06` §8), flow tests 1 to 5 | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
 | REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
 | REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4) |
 | REQ-WF-1 to -6 | M14 |
@@ -1477,7 +1498,7 @@ pulled.
 | REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6) |
 | REQ-LIC-1 to -5 | M0 (-1), M7 (-2), M15 (-4), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package |
 | REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M22 (-1, -4) |
-| REQ-SEC-1 to -5 | M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
+| REQ-SEC-1 to -5 | M0 (-2), M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
 | `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated` |
 | `05` §3 sources | M5 `amepd`, `cmudict`, `misaki_gold`, `misaki_silver`; M7 and M12 `override`; M9 `wiktionary`; M10 `wikipedia`; M11 `sayhow`, `voa`, `moby`; M20 `generated` |
 | `07` §1 lookup steps | M8 step 1; M14 steps 2 to 5; M16 steps 6 and 7; M17 Apple's on-phone model in step 7 |
@@ -1488,3 +1509,5 @@ pulled.
 |---|---|
 | 2026-12-12 | First version, approved by the owner: the order (D-46), the commands' efforts (D-47), and commits on `main` (D-48). Written with the `/prep`, `/go`, and `/go-review` commands (D-45). |
 | 2026-12-12 | Apple's cloud model and the Settings switch leave version 1 (D-49, D-50). M1 no longer asks Apple for the entitlement. M17 is Apple's on-phone model only, and its smoke test 5 changes. M15's Settings has no switch. M19 no longer scores a cloud model. O-10 and O-27 are gone. |
+| 2026-12-12 | M0's planning (D-51 to D-62). The gate runs no UI tests (D-56): M0 builds no UI test target, and its app lane only builds the app; the UI smoke tests of M8, M14, M15, M16, and M17 become flow tests below the screen (D-59), and M21's checks of text size and appearance are done by hand. M0 gains the `PronounceGate` package with swift-syntax (D-51, D-57), the gate's version check (D-58), and the `licenses/` folder (D-62). §3 and §3.1 updated to match. M8 no longer asks how the app under test is given the fixture dictionary. |
+| 2026-12-12 | M0 built. D-63, asked while building: the gate also runs SwiftLint's analyzer rules, on a full rebuild (§3). |

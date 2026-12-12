@@ -29,7 +29,8 @@ None of this is legal advice.
 | AI answers | The owner's outputs under the Claude subscription's terms | Confirm that the terms allow publishing them |
 | swift-bart-g2p (in the app) | Apache 2.0 | Include the license and notice |
 | GRDB (in the app) | MIT | Include the license |
-| swift-argument-parser, SwiftSoup (pipeline only) | Apache 2.0, MIT | Not shipped in the app; licenses kept in the repository |
+| swift-argument-parser, SwiftSoup (pipeline only) | Apache 2.0, MIT | Not shipped in the app; licenses kept in `licenses/` (D-62) |
+| swift-syntax (the gate's tools only, D-51) | Apache 2.0 | Not shipped in the app; license kept in `licenses/` (D-62) |
 
 Not used: GovTrack (D-25), WikiPron's tables, eSpeak NG (GPL), and
 MisakiSwift.

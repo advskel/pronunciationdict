@@ -1,0 +1,2 @@
+# The dictionary is stored through Git LFS (D-30).
+App/Resources/dictionary.sqlite filter=lfs diff=lfs merge=lfs -text

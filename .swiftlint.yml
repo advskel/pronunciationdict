@@ -1,0 +1,55 @@
+# SwiftLint's rules (REQ-DEV-3, D-53). The version is pinned in docs/spec/00-parameters.md
+# (P-VER-9), and `make check` refuses to run with another one (D-58).
+#
+# Every rule is on unless it contradicts swift-format, the spec, or another rule. Each rule left
+# off is listed below with its reason. swift-format's own rules are all on (`.swift-format`, a JSON
+# file that cannot hold comments); none of them is left off.
+
+opt_in_rules:
+  - all
+strict: true
+excluded:
+  - ".build"
+  - "**/.build"
+
+disabled_rules:
+  # --- Layout is swift-format's job (D-53). These contradict what it writes.
+  # swift-format takes the comma off a one-element list and puts it on every longer one.
+  - trailing_comma
+  # The opposite of `opening_brace`, which matches swift-format.
+  - contrasted_opening_brace
+  # swift-format alone decides where `{` stands: when only the brace would pass column 100, it puts
+  # the brace on a line of its own, which this rule forbids.
+  - opening_brace
+  # swift-format leaves `(` and `)` on the lines of the first and last argument when it wraps.
+  - multiline_arguments_brackets
+
+  # --- These contradict another rule that stays on.
+  # Contradicts `redundant_type_annotation`.
+  - explicit_type_interface
+  # An analyzer rule. Contradicts `redundant_self`.
+  - explicit_self
+  # A private type's members cannot be written at all with this rule: `explicit_acl` wants an
+  # access level on each, `strict_fileprivate` forbids `fileprivate`, and `private` would hide
+  # them from the enclosing type.
+  - lower_acl_than_parent
+
+# P-DEV-7 (D-54): at most 100 columns in a line.
+line_length: 100
+
+# A test named for a requirement ID starts with the ID as the spec writes it (D-52).
+identifier_name:
+  excluded:
+    - "^.?(REQ-[A-Z0-9]+-[0-9]+|[DA]-[0-9]+|P-[A-Z]+-[0-9]+).*$"
+
+# Every declaration has a doc comment, whatever its access level (REQ-DEV-4, D-55).
+# `pronounce-gate docs` checks what this rule cannot see.
+missing_docs:
+  warning: [open, public, package, internal, fileprivate, private]
+  excludes_extensions: false
+  excludes_inherited_types: false
+  excludes_trivial_init: false
+
+# The analyzer rules run on the log of a full rebuild, in lanes of their own (D-63).
+analyzer_rules:
+  - all

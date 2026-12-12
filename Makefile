@@ -1,0 +1,178 @@
+# Developer commands. `make check` is the gate, the only definition of "green" (REQ-DEV-1).
+# The rules are in docs/spec/02-architecture.md section 4; PLAN.md section 3 says what runs.
+#
+# Needs Xcode, SwiftLint, and Git LFS, and nothing else (REQ-DEV-10). Written for the GNU Make 3.81
+# that comes with Xcode.
+
+# Everything that holds Swift code.
+SWIFT_PATHS := App Packages
+# Every package. Each gets a lane of its own: its tests, then its coverage floor (REQ-DEV-6).
+PACKAGES := PronounceGate PronounceKit PronouncePipeline
+# Each lane of `make check` writes its log here (REQ-DEV-2, D-60).
+GATE_LOGS := .gate
+# The gate's own tool (D-57), built apart from the package's tests, so that the lanes can run it
+# while the test lane rebuilds the package.
+GATE_PACKAGE := Packages/PronounceGate
+GATE_SCRATCH := $(GATE_PACKAGE)/.build/tool
+GATE_TOOL ?= $(GATE_LOGS)/pronounce-gate
+# Where the app lane builds, so that it never touches Xcode's own build folder.
+APP_BUILD := .build/DerivedData
+# Where the analyzer lane rebuilds the app from nothing (D-63).
+APP_ANALYZE_BUILD := .build/AnalyzeDerivedData
+
+LANES := format lint $(addprefix test-,$(PACKAGES)) app $(addprefix analyze-,$(PACKAGES)) analyze-app
+
+.PHONY: help check fmt versions $(LANES) $(addprefix lane-,$(LANES)) check-faults clean
+
+help: ## List the targets
+	@grep -hE '^[a-z$$][^#]*:.*## ' $(MAKEFILE_LIST) | sed -E 's/^[^#]*: ([a-z]+-%): /\1: /' | \
+		awk 'BEGIN {FS = ":.*## "}; {printf "  %-14s %s\n", $$1, $$2}'
+
+# `check-faults` runs the lanes of a copy with this repository's tool, already built. Only then is
+# GATE_TOOL set from outside, and there is nothing to build.
+ifeq ($(origin GATE_TOOL),file)
+$(GATE_TOOL): $(GATE_PACKAGE)/Package.swift $(GATE_PACKAGE)/Package.resolved \
+		$(shell find $(GATE_PACKAGE)/Sources -name '*.swift')
+	@mkdir -p $(GATE_LOGS)
+	swift build --package-path $(GATE_PACKAGE) --scratch-path $(GATE_SCRATCH)
+	@cp "$$(swift build --package-path $(GATE_PACKAGE) --scratch-path $(GATE_SCRATCH) \
+		--show-bin-path)/pronounce-gate" $(GATE_TOOL)
+endif
+
+fmt: ## Format every Swift file in place (swift-format, P-DEV-7)
+	swift format --in-place --recursive $(SWIFT_PATHS)
+
+versions: $(GATE_TOOL) ## Check Xcode and SwiftLint against 00-parameters.md (REQ-DEV-10, D-58)
+	$(GATE_TOOL) versions
+
+format: ## Lane: swift-format, checking only (REQ-DEV-3)
+	swift format lint --strict --recursive $(SWIFT_PATHS)
+
+lint: $(GATE_TOOL) ## Lane: SwiftLint, then the doc-comment checker (REQ-DEV-3, REQ-DEV-4)
+	swiftlint lint --strict
+	$(GATE_TOOL) docs $(SWIFT_PATHS)
+
+$(addprefix test-,$(PACKAGES)): test-%: $(GATE_TOOL) ## Lane: one package's tests, in parallel, then its coverage floor (REQ-DEV-5, -6)
+	swift test --package-path Packages/$* --parallel --enable-code-coverage
+	$(GATE_TOOL) coverage "$$(swift test --package-path Packages/$* --show-codecov-path)" Packages/$*
+
+app: ## Lane: the app builds, warnings as errors, with no simulator (REQ-DEV-2, -7, D-56)
+	xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict \
+		-destination 'generic/platform=iOS Simulator' -derivedDataPath $(APP_BUILD) -quiet build
+
+# SwiftLint's analyzer rules on one build log. $(1) is the log, $(2) the folder of the code. A run
+# that read no file checked nothing, and fails. That happens to the app when the repository is
+# under a symbolic link such as /tmp or /var: Xcode writes such a path in its own way, and the
+# analyzer then finds none of the app's files in the log.
+define analyze
+	@out=$$(swiftlint analyze --strict --compiler-log-path $(1) $(2) 2>&1); \
+	status=$$?; echo "$$out"; \
+	if echo "$$out" | grep -q 'in 0 files'; then \
+		echo "error: the analyzer read no file of $(2) (D-63). Is the repository under /tmp or /var?"; \
+		exit 1; fi; exit $$status
+endef
+
+# SwiftLint's analyzer rules read the log of a full build, so each of these lanes first builds
+# from nothing, in a build folder of its own (D-63).
+$(addprefix analyze-,$(PACKAGES)): analyze-%: ## Lane: a full rebuild of one package, then SwiftLint's analyzer rules (D-63)
+	@mkdir -p $(GATE_LOGS) && rm -rf Packages/$*/.build/analyze
+	swift build --package-path Packages/$* --scratch-path Packages/$*/.build/analyze \
+		--build-tests -v > $(GATE_LOGS)/analyze-$*.build.txt 2>&1 \
+		|| { tail -n 40 $(GATE_LOGS)/analyze-$*.build.txt; exit 1; }
+	$(call analyze,$(GATE_LOGS)/analyze-$*.build.txt,Packages/$*)
+
+analyze-app: ## Lane: a full rebuild of the app, then SwiftLint's analyzer rules (D-63)
+	@mkdir -p $(GATE_LOGS)
+	xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict \
+		-destination 'generic/platform=iOS Simulator' -derivedDataPath $(APP_ANALYZE_BUILD) \
+		clean build > $(GATE_LOGS)/analyze-app.build.txt 2>&1 \
+		|| { tail -n 40 $(GATE_LOGS)/analyze-app.build.txt; exit 1; }
+	$(call analyze,$(GATE_LOGS)/analyze-app.build.txt,App)
+
+# One lane of `make check`: the lane's output goes to its own log, which is printed whole when the
+# lane ends, with its time (REQ-DEV-2, D-60). $(1) is the lane.
+define lane
+	@start=$$(date +%s); $(MAKE) --no-print-directory $(1) > $(GATE_LOGS)/$(1).log 2>&1; \
+	status=$$?; elapsed=$$(( $$(date +%s) - start )); \
+	echo "===== lane $(1) ====="; cat $(GATE_LOGS)/$(1).log; \
+	if [ $$status = 0 ]; then echo "===== lane $(1): passed in $${elapsed} s ====="; \
+	else echo "===== lane $(1): FAILED in $${elapsed} s ====="; fi; exit $$status
+endef
+
+$(addprefix lane-,$(LANES)): lane-%:
+	$(call lane,$*)
+
+check: ## The gate: the versions, then every lane at once (REQ-DEV-1, -2)
+	@mkdir -p $(GATE_LOGS) && rm -f $(GATE_LOGS)/*.log
+	@start=$$(date +%s); \
+	$(MAKE) --no-print-directory versions && \
+	$(MAKE) --no-print-directory --keep-going -j$(words $(LANES)) $(addprefix lane-,$(LANES)); \
+	status=$$?; \
+	echo "===== make check: $$( [ $$status = 0 ] && echo passed || echo FAILED ) in $$(( $$(date +%s) - start )) s ====="; \
+	exit $$status
+
+# One planted fault: a copy of the repository gets the fault, and the lane must fail on it, for the
+# fault's own reason. $(1) is the fault's name, $(2) the lane, $(3) the text the lane's output must
+# hold, and $(4) the commands that plant the fault, run inside the copy. A folder `fault-bin` in
+# the copy comes first in the search path, for a stand-in tool.
+define fault
+	@copy=$$(mktemp -d) && \
+	rsync -a --exclude .git --exclude .build --exclude .gate --exclude .swiftpm ./ "$$copy/" && \
+	(cd "$$copy" && $(4)) && \
+	if PATH="$$copy/fault-bin:$$PATH" $(MAKE) --no-print-directory -C "$$copy" \
+		GATE_TOOL="$(abspath $(GATE_TOOL))" $(2) > "$$copy/fault.log" 2>&1; then \
+		echo "fault $(1): NOT CAUGHT by 'make $(2)'"; rm -rf "$$copy"; exit 1; \
+	elif found=$$(grep -m1 -E $(3) "$$copy/fault.log"); then \
+		echo "fault $(1): caught by 'make $(2)': $$(echo "$$found" | sed "s|/private$$copy/||; s|$$copy/||" | cut -c1-150)"; \
+		rm -rf "$$copy"; \
+	else \
+		echo "fault $(1): 'make $(2)' failed, but not on the fault:"; cat "$$copy/fault.log"; \
+		rm -rf "$$copy"; exit 1; \
+	fi
+endef
+
+# The faults are written with printf, one line of Swift for each argument.
+FAULT_SOURCES := Packages/PronouncePipeline/Sources/PronouncePipeline
+FAULT_TESTS := Packages/PronouncePipeline/Tests/PronouncePipelineTests
+FAULT_KIT := Packages/PronounceKit/Sources/PronounceKit
+FAULT_UNUSED := '/// A fault.' 'internal enum Fault {' '    /// Does nothing.' \
+	'    internal static func run() {' '        let unused = 1' '    }' '}'
+
+check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail (PLAN.md M0); slow
+	$(call fault,a badly formatted file,format,'Fault.swift.*Spacing', \
+		printf '%s\n' '/// A fault.' 'internal let kFault=1' > App/Fault.swift)
+	$(call fault,a lint error,lint,'Fault.swift.*empty_count', \
+		printf '%s\n' '/// A fault.' 'internal let kFault = [1].count == 0' > App/Fault.swift)
+	$(call fault,a doc comment without its parameter,lint,"Fault.swift.*no entry for the parameter 'value'", \
+		printf '%s\n' '/// A fault.' 'internal enum Fault {' '    /// Does nothing.' \
+		'    internal static func twice(value: Int) -> Int { value + value }' '}' > $(FAULT_SOURCES)/Fault.swift)
+	$(call fault,a compiler warning in a package,test-PronounceKit,'Fault.swift.*error:.*never used', \
+		printf '%s\n' $(FAULT_UNUSED) > $(FAULT_KIT)/Fault.swift)
+	$(call fault,a compiler warning in the app,app,'Fault.swift.*error:.*never used', \
+		printf '%s\n' $(FAULT_UNUSED) > App/Fault.swift)
+	$(call fault,a compiler warning in a package the app links,app,'Fault.swift.*error:.*never used', \
+		printf '%s\n' $(FAULT_UNUSED) > $(FAULT_KIT)/Fault.swift)
+	$(call fault,an unused import,analyze-PronouncePipeline,'Fault.swift.*unused_import', \
+		printf '%s\n' 'import Foundation' '' '/// A fault.' 'internal enum Fault {}' \
+		> $(FAULT_SOURCES)/Fault.swift)
+	$(call fault,a failing test,test-PronouncePipeline,'REQ-DEV-5 a fault.*(failed|recorded an issue)', \
+		printf '%s\n' 'import Testing' '' '/// A fault.' 'internal struct FaultTests {' '    @Test' \
+		'    internal func `REQ-DEV-5 a fault`() {' '        $(HASH)expect(Bool(false))' '    }' '}' \
+		> $(FAULT_TESTS)/FaultTests.swift)
+	$(call fault,coverage under the floor,test-PronouncePipeline,'coverage: error: under the floor', \
+		printf '%s\n' '/// A fault.' 'internal enum Fault {' '    /// Does nothing.' \
+		'    internal static func run() {' '        print(1)' '        print(2)' '    }' '}' \
+		> $(FAULT_SOURCES)/Fault.swift)
+	$(call fault,another SwiftLint version,versions,'SwiftLint \(P-VER-9\) is "0.0.0"', \
+		mkdir fault-bin && printf '%s\n' '$(HASH)!/bin/sh' 'echo 0.0.0' > fault-bin/swiftlint && \
+		chmod +x fault-bin/swiftlint)
+	$(call fault,another Xcode version,check,'Xcode \(P-VER-5\) is "Xcode 0.0"', \
+		mkdir fault-bin && printf '%s\n' '$(HASH)!/bin/sh' 'echo Xcode 0.0' > fault-bin/xcodebuild && \
+		chmod +x fault-bin/xcodebuild)
+	@echo "check-faults: every planted fault was caught"
+
+# A `#` that a recipe can hold.
+HASH := \#
+
+clean: ## Remove build output and the gate's logs
+	rm -rf $(GATE_LOGS) .build $(addsuffix /.build,$(addprefix Packages/,$(PACKAGES)))

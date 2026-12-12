@@ -9,11 +9,14 @@ DerivedData/
 .build/
 .swiftpm/
 
-# Data: downloaded sources and built databases stay out of git (PLAN.md section 9)
+# Data: downloaded sources and built databases stay out of git (docs/spec/02-architecture.md section 3)
 /data/raw/*
 !/data/raw/.gitkeep
 /data/out/*
 !/data/out/.gitkeep
+
+# The gate: each lane of `make check` writes its log here (docs/spec/02-architecture.md section 3)
+/.gate/
 
 # Milestone planning notes: kept only until the milestone's commit (PLAN.md section 2.0)
 /docs/prep/
@@ -26,3 +29,6 @@ DerivedData/
 # Claude Code: personal, per-machine files
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Coverage data that an instrumented tool leaves where it ran
+*.profraw
