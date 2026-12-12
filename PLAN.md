@@ -260,7 +260,7 @@ files in git, and the documents.
 ## 5. Milestones at a glance
 
 - [x] **M0** Repository, tooling, and the gate — 2026-12-12, commit "M0: Repository, tooling, and the gate"
-- [ ] **M1** Early checks, and what cannot wait
+- [x] **M1** Early checks, and what cannot wait — 2026-12-12, commit "M1: Early checks, and what cannot wait"
 - [ ] **M2** PronounceKit: folding, the IPA form, syllables, respelling
 - [ ] **M3** PronounceKit: notation readers, entries, records
 - [ ] **M4** PronounceStore: the dictionary file
@@ -283,7 +283,7 @@ files in git, and the documents.
 - [ ] **M18** The evaluation set and the scoring tool
 - [ ] **M19** The evaluation, and what it settles
 - [ ] **M20** Bulk AI answers
-- [ ] **M21** Accessibility, iPad, audio, and the icon
+- [ ] **M21** Accessibility, iPad, and the icon
 - [ ] **R4** Final review *(review)*
 - [ ] **M22** Release
 
@@ -373,31 +373,33 @@ fault for each check and shows its lane failing.
 **Goal:** prove the platform assumptions before anything is built on
 them, and take the one snapshot that time can take away.
 
-**Spec:** `06` §6 (REQ-UI-21); REQ-FB-2, REQ-FB-3; REQ-EVAL-4; `04` §3;
-REQ-SRC-2, -4; P-VER-3, -6, -8; D-15; A-14; O-7, O-9, O-13.
+**Spec:** `06` §6 (REQ-UI-21, table 6.1); REQ-FB-2, REQ-FB-3;
+REQ-EVAL-4; `04` §3; REQ-SRC-2, -4; P-VER-3, -6, -8; D-15, D-64 to
+D-70; A-14; O-9, O-13.
 
-- [ ] **The audio test** (REQ-UI-21, D-15): a small test screen in
+- [x] **The audio test** (REQ-UI-21, D-15): a small test screen in
   debug builds speaks 20 chosen words from their IPA with the system's
   US English voice, and the owner judges each by ear on iOS 18.0 and on
   the current iOS. The result is recorded as a decision: audio stays in
-  version 1 (REQ-UI-22) or leaves it.
-- [ ] **The small model on iOS** (O-9, REQ-FB-2): swift-bart-g2p
+  version 1 (REQ-UI-22) or leaves it. *Result: audio leaves version 1
+  (D-70); the screen is deleted.*
+- [x] **The small model on iOS** (O-9, REQ-FB-2): swift-bart-g2p
   (P-VER-8) built for iOS 18 and run on the iOS 18.0 simulator. Does it
   build, load its weights, and answer, and how long does one word take?
-- [ ] **Apple's on-phone model from the Mac** (O-13, REQ-EVAL-4,
+- [x] **Apple's on-phone model from the Mac** (O-13, REQ-EVAL-4,
   REQ-FB-3): can a command-line tool on the Mac call it, with guided
   generation?
-- [ ] **The dictionary schema on iOS 18.0** (`04` §3): the whole
+- [x] **The dictionary schema on iOS 18.0** (`04` §3): the whole
   schema, the full-text table included, created and queried through
   GRDB on the iOS 18.0 simulator.
-- [ ] **Snapshots:** a dated copy of the VOA Pronunciation Guide, with
+- [x] **Snapshots:** a dated copy of the VOA Pronunciation Guide, with
   the detail page of each entry (about 7,000), and of the Say How?
   page, saved under `data/raw/` and copied to where snapshots are kept
-  (O-7, REQ-SRC-2). VOA's site may go away. `fetch` does not exist yet,
+  (D-66, REQ-SRC-2). VOA's site may go away. `fetch` does not exist yet,
   so this is a one-off download that names the project in its
   User-Agent (REQ-SRC-4); M11 enters it in the manifest with its
   hashes.
-- [ ] The results written to `docs/early-checks.md`. Each question
+- [x] The results written to `docs/early-checks.md`. Each question
   answered is recorded in the spec and deleted from
   `OPEN_QUESTIONS.md`.
 
@@ -406,24 +408,31 @@ model, and the schema are thrown away: no package joins the repository
 here. The audio test screen meets the gate, and stays only if audio
 does.
 
-**Decisions:** the 20 words; which devices or simulators count for
-each iOS version; O-7 (where snapshots are kept); whether the snapshot
-is taken now as a one-off download, or waits for `fetch` in M5; if the
-small model does not run on iOS 18, what takes its place (D-9).
+**Decisions:** settled in planning on December 12, 2026: D-64 to D-68
+(the 20 words, the devices, and when the owner listens; A-14's pass
+mark confirmed; O-7, where snapshots are kept; the snapshot now, pages
+only; what M1 does if the small model fails on iOS 18). Asked while
+building: D-69 (the audio test's words favor names the spelling gets
+wrong) and D-70 (audio leaves version 1).
 
-**Setup:** the snapshot is a slow crawl of about 7,000 requests to
-VOA's site.
+**Setup:** confirmed on December 12, 2026. The owner: the iPhone
+connected to the Mac with Developer Mode on, and the listening test,
+about 20 to 30 minutes (D-64). The agent: the VOA download, about 7,100
+requests at one a second, about 2 hours and 20 MB, and one request for
+Say How? (D-67). Nothing to install: both simulator runtimes are
+installed, and Apple Intelligence reports available on the Mac (checked
+December 12, 2026).
 
 **Manual verification:** the owner's listening test, as exact steps in
 the report.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M2 — PronounceKit: folding, the IPA form, syllables, respelling
 
@@ -1370,13 +1379,14 @@ rejected chunk; in the app, a generated answer shows its warning.
 - [ ] Committed on `main` (no push)
 - [ ] Report given (§2.3)
 
-### M21 — Accessibility, iPad, audio, and the icon
+### M21 — Accessibility, iPad, and the icon
 
 **Goal:** the whole app works for everyone it should, on every device
 it supports.
 
-**Spec:** `06` §1 (REQ-UI-3, -4), §6 (REQ-UI-22), §7 (REQ-A11Y-1 to
--4); P-VER-2; D-15; A-18; O-1, O-21.
+**Spec:** `06` §1 (REQ-UI-3, -4), §7 (REQ-A11Y-1 to -4); P-VER-2; A-18;
+O-1, O-21. Audio left version 1 in M1 (D-70), so there is no speak
+button (REQ-UI-22 is removed).
 
 - [ ] VoiceOver over every screen and control (REQ-A11Y-1).
 - [ ] Dynamic Type through the largest accessibility sizes, with
@@ -1386,14 +1396,10 @@ it supports.
 - [ ] iPad: the same screens at a readable width, in every orientation
   (REQ-UI-3).
 - [ ] No string outside the String Catalog (REQ-UI-4).
-- [ ] The speak button, if audio passed its test in M1: one American
-  English pronunciation at a time, in the system's US English voice
-  (REQ-UI-22).
 - [ ] The app's name and icon (O-1, O-21).
 
 **Tests:** a check that every string the user sees comes from the
-catalog; the speak button stops one pronunciation when another starts,
-with a stub speaker. The largest text size and both appearances are
+catalog. The largest text size and both appearances are
 checked by hand, since the gate runs no UI tests (D-56).
 
 **Decisions:** O-1 (the name); O-21 (the icon, and any design beyond
@@ -1431,25 +1437,23 @@ every document against the code.
 **Goal:** version 1 in the App Store, and the dictionary public.
 
 **Spec:** `09` §1 to §4 (REQ-LIC-2, -3, -4; REQ-PRIV-1, -4; REQ-SEC-1);
-REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-UI-21; REQ-PROD-10, -12; P-DEV-3 to
--6; P-FB-4; A-17; O-1, O-6, O-7, O-22.
+REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-PROD-10, -12; P-DEV-3 to
+-6; P-FB-4; A-17; D-66; O-1, O-6, O-22.
 
 - [ ] Every row of `09` §2 met: the license and notice texts on the
   Licenses screen, and the credits on Data sources (REQ-LIC-4).
 - [ ] The privacy policy written, published with the repository, and
   linked from About (REQ-PRIV-4).
 - [ ] The final build, with every chunk accepted so far, committed. The
-  raw snapshots behind it are kept (REQ-SRC-2, O-7).
+  raw snapshots behind it are kept (REQ-SRC-2, D-66).
 - [ ] The budgets measured on the final dictionary, the time budgets on
   the slowest supported iPhone (REQ-DEV-9, P-DEV-3 to -6).
-- [ ] The audio test repeated, if audio ships and iOS has moved on
-  since M1 (REQ-UI-21).
 - [ ] The repository made public, with the dictionary through Git LFS
   (REQ-LIC-2, -3).
 - [ ] The App Store: the listing, the privacy label "Data Not
   Collected" (REQ-PRIV-4), and the build uploaded and submitted.
 
-**Decisions:** O-1, O-6, O-7, and O-22, if any is still open.
+**Decisions:** O-1, O-6, and O-22, if any is still open.
 
 **Setup:** most of this milestone is the owner's: the App Store
 listing, the repository's host, and the submission.
@@ -1485,7 +1489,7 @@ pulled.
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
 | REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6 |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M12 (-1, -2) |
-| REQ-UI-1 to -22 | M8 (-1, -2, -4, -5, -8 to -12, -16), M10 (-13), M12 (-12), M13 (-6), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -22), M1 (-21), M22 (-21) |
+| REQ-UI-1 to -22 | M8 (-1, -2, -4, -5, -8 to -12, -16), M10 (-13), M12 (-12), M13 (-6), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4), M1 (-21; -22 removed by D-70) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole |
 | REQ-UITEST (`06` §8), flow tests 1 to 5 | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
 | REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
@@ -1511,3 +1515,5 @@ pulled.
 | 2026-12-12 | Apple's cloud model and the Settings switch leave version 1 (D-49, D-50). M1 no longer asks Apple for the entitlement. M17 is Apple's on-phone model only, and its smoke test 5 changes. M15's Settings has no switch. M19 no longer scores a cloud model. O-10 and O-27 are gone. |
 | 2026-12-12 | M0's planning (D-51 to D-62). The gate runs no UI tests (D-56): M0 builds no UI test target, and its app lane only builds the app; the UI smoke tests of M8, M14, M15, M16, and M17 become flow tests below the screen (D-59), and M21's checks of text size and appearance are done by hand. M0 gains the `PronounceGate` package with swift-syntax (D-51, D-57), the gate's version check (D-58), and the `licenses/` folder (D-62). §3 and §3.1 updated to match. M8 no longer asks how the app under test is given the fixture dictionary. |
 | 2026-12-12 | M0 built. D-63, asked while building: the gate also runs SwiftLint's analyzer rules, on a full rebuild (§3). |
+| 2026-12-12 | M1's planning (D-64 to D-68): the audio test's words, devices, and timing; A-14's pass mark confirmed; snapshots kept in iCloud Drive, answering O-7 (M1 and M22 now cite D-66); the VOA snapshot taken now, pages only; what M1 does if swift-bart-g2p fails on iOS 18. O-28 added for M17 and M19. |
+| 2026-12-12 | M1 built. Asked while building: D-69 (the audio test's words) and D-70 (audio leaves version 1, as D-15 provides). M21 loses the speak button and "audio" from its title; M22 no longer repeats the audio test. The checks answered O-9 and O-13; the schema check found O-29, for M4. |

@@ -31,7 +31,7 @@ SwiftSoup (D-26).
 | ID | Rule |
 |---|---|
 | REQ-SRC-1 | `data/sources.json`, in git, lists every source: its code (P-SRC), URLs, version (a commit, a dump date, or a retrieval date), the SHA-256 of each file, its license, and its credit line. |
-| REQ-SRC-2 | `data/raw/` is not in git. For a web source, the saved snapshot is the pinned input, so the owner keeps the snapshots of every released dictionary. |
+| REQ-SRC-2 | `data/raw/` is not in git. For a web source, the saved snapshot is the pinned input, so the owner keeps the snapshots of every released dictionary. They are kept in iCloud Drive, in the folder `pronunciation-dict/snapshots`, one compressed archive for each snapshot (D-66). |
 | REQ-SRC-3 | A source whose license is unconfirmed is not imported. GovTrack is not a source (D-25). WikiPron is not a source: its tables carry no stress marks. Wikidata is not a source: it has under a thousand English pronunciations. |
 | REQ-SRC-4 | Web requests identify the tool. The Wikipedia fetch sends one request at a time, in batches of 50 titles, with `maxlag=5`, gzip, and a User-Agent that names the tool and gives the owner's contact address, as Wikimedia's policy requires. |
 

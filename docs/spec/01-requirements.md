@@ -15,7 +15,7 @@ notes and the owner's answers that day.
 | REQ-PROD-6 | The whole app works with no network: the dictionary, suggestions, typo correction, respelling, and the models on the phone. | REQ-FLOW-7 |
 | REQ-PROD-7 | Search forgives typos and predicts what is being typed. | `07` §2 |
 | REQ-PROD-8 | A word the dictionary lacks is answered by a model on the phone, and the answer is labeled as a guess. | `07` §4 |
-| REQ-PROD-9 | Version 1 has recent searches, favorites, copy and share, and, if its test passes, audio. | `06` |
+| REQ-PROD-9 | Version 1 has recent searches, favorites, and copy and share. It has no audio: audio failed its test (D-70). | `06` |
 | REQ-PROD-10 | The app has no account, no server, and no analytics. | `09` §3 |
 | REQ-PROD-11 | All sources are merged once, when the dictionary is built. | `05` §4 |
 | REQ-PROD-12 | The app credits every source, and the dictionary is published under CC BY-SA 4.0. | `09` |
@@ -90,6 +90,13 @@ dated row; an old row is never rewritten.
 | D-61 | The copyright line of the `LICENSE` file is "Copyright (c) 2026 Adam Xu". | Dec 12, 2026 |
 | D-62 | Third-party license texts are kept in a `licenses/` folder at the root, one plain text file for each package or source. | Dec 12, 2026 |
 | D-63 | SwiftLint's analyzer rules, which need the log of a full rebuild, run in the gate, in lanes of their own: each run of `make check` rebuilds every package and the app from nothing for them. | Dec 12, 2026 |
+| D-64 | The audio test (REQ-UI-21) speaks the 20 words of `06` table 6.1, chosen to cover every sound of `03` §2. iOS 18.0 is judged on the iPhone 16 simulator, and the current iOS on the owner's iPhone. The owner listens during M1's build, before its commit. | Dec 12, 2026 |
+| D-65 | A-14 is confirmed: audio passes its test if at least 18 of the 20 words are right by ear on both iOS versions, spoken with the system's default US English voice. | Dec 12, 2026 |
+| D-66 | Raw source snapshots are kept in iCloud Drive, in the folder `pronunciation-dict/snapshots`, one compressed archive for each snapshot. This answers O-7. | Dec 12, 2026 |
+| D-67 | The VOA Pronunciation Guide and Say How? are saved now, in M1, as a one-off download: web pages only, no audio, one request a second, with the User-Agent `pronunciation-dict snapshot (one-off)` and no name or email. M11 enters the snapshot in the manifest. | Dec 12, 2026 |
+| D-68 | If swift-bart-g2p does not build or run on iOS 18, M1 tries a throwaway local fix to learn what a fix would take, records it, and the owner decides later with that evidence. D-9 stands until then. | Dec 12, 2026 |
+| D-69 | The audio test's words favor names that a voice reading the spelling gets wrong, so that passing shows the IPA is used. Table 6.1 replaces ten common words (Massachusetts, Des Moines, hurry, music, Paris, hero, Martha's Vineyard, Yosemite, measure, Netherlands) with Leominster, Billerica, Yarmouth, Cairo (Illinois), Saoirse, Versailles (Kentucky), Southwark, La Jolla, Mount Desert, and Baton Rouge, and gives Missouri its older local form. Every sound of `03` §2 is still covered. This amends D-64. | Dec 12, 2026 |
+| D-70 | Audio leaves version 1, as D-15 provides: IPA speech failed its test (REQ-UI-21). On the iPhone 16 simulator with iOS 18.0 and on the owner's iPhone with iOS 27.2.1, the system's default US English voice said almost all of the 20 words wrong from their IPA, both with `AVSpeechSynthesisIPANotationAttribute` and with SSML's `<phoneme>` element, which the owner asked to try as well. REQ-UI-22 is removed and the test screen deleted; nothing else changes. The test and its results are in `docs/early-checks.md` §1. | Dec 12, 2026 |
 
 ## 3. Assumptions
 
@@ -112,7 +119,7 @@ any of them, and code should keep them easy to change.
 | A-11 | The search numbers: allowed edits, edit costs, the automatic-correction rule, and the popularity formula. | P-SRCH |
 | A-12 | The model engines live in a fourth package, `PronounceFallback`, so the app and the evaluation run the same code and the engines are tested without a simulator. | `02` §1, REQ-FB-10 |
 | A-13 | A favorite keeps a copy of its entry. The caps on recent searches and saved answers. | REQ-USR-2, P-SRCH-8, P-FB-5 |
-| A-14 | Audio passes its test if 18 of 20 words are right by ear on both iOS versions. It uses the system's US English voice. | REQ-UI-21, REQ-UI-22 |
+| A-14 | *Confirmed by D-65.* Audio passes its test if 18 of 20 words are right by ear on both iOS versions. It uses the system's US English voice. | REQ-UI-21, REQ-UI-22 |
 | A-15 | Bulk generation is checked with hidden canary words, in chunks of 200, with the rejection rule of P-GEN-4. | REQ-GEN-2, REQ-GEN-4 |
 | A-16 | The confidence values. | P-CONF |
 | A-17 | Keeping the dictionary in a public repository satisfies CC BY-SA's rule against restricting access, although the App Store copy is protected. | REQ-LIC-3 |
@@ -132,7 +139,8 @@ any of them, and code should keep them easy to change.
 - Accents other than American English (D-1), and Android (D-2).
 - Accounts, sync between devices, and analytics (REQ-PROD-10).
 - Searching by sound ("wooster" finding Worcester).
-- Speaking an original-language pronunciation.
+- Speaking any pronunciation aloud. The system voice could not speak IPA
+  in M1's test (D-70).
 - Editing or adding entries in the app.
 - Languages other than English for the app's own text.
 - GovTrack (D-25), WikiPron's tables, and Wikidata as sources

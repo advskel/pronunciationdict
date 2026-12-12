@@ -6,11 +6,10 @@ the spec in `docs/spec/`.
 
 Tasks that belong to a build step moved into `PLAN.md` on December 12,
 2026, where each milestone's planning lists them: the `LICENSE` file and
-the Swift 6 language mode (M0); the VOA snapshot (M1); the contact
-address for Wikipedia (M10); the generation instructions (M19) and the
-subscription's terms (M20); the licensing obligations, the privacy
-policy, the public repository, and the budgets (M22). The audio test
-runs early, in M1 (D-15).
+the Swift 6 language mode (M0); the contact address for Wikipedia
+(M10); the generation instructions (M19) and the subscription's terms
+(M20); the licensing obligations, the privacy policy, the public
+repository, and the budgets (M22).
 
 ## Recurring, once the app is live
 
@@ -18,14 +17,17 @@ runs early, in M1 (D-15).
       into the override list (REQ-GEN-8).
 - [ ] Refresh the Wikipedia and Wiktionary snapshots and rebuild the
       dictionary.
-- [ ] If audio ships, repeat the audio test on each new iOS release
-      (REQ-UI-21).
+- [ ] Save each new snapshot as a compressed archive in iCloud Drive,
+      `pronunciation-dict/snapshots` (D-66). The owner copies it there in
+      Finder: macOS does not let the terminal write to iCloud Drive.
 
 ## Deferred past version 1
 
 - A server, and Claude answers at run time (`08` §4).
 - Apple's cloud model, Private Cloud Compute (D-49).
 - "Suggest a fix" (D-34).
+- Speaking pronunciations aloud: the system voice could not speak IPA in
+  M1's test (D-70). Try again when iOS changes.
 - Accents other than American English (D-1).
 - Android (D-2).
 - Searching by sound.

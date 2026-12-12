@@ -17,7 +17,6 @@ question. Tasks that need no decision are in `TODO.md`. IDs such as
 | O-1 | What is the app called? `PronunciationDict` is the working name for the target and module. No home-screen name is set. | M21 (the name with the icon); the App Store listing in M22 |
 | O-5 | Which word frequency list gives words their popularity (P-SRCH-7)? Its license must fit CC BY-SA 4.0. | M7 |
 | O-6 | Where is the repository hosted, and when does it become public? The dictionary must be publicly available (REQ-LIC-3), and the host's Git LFS limits apply (O-11). | M7 (the host, before the first dictionary commit); M15 (the address About links to); M22 (public) |
-| O-7 | Where are the raw source snapshots of each released dictionary kept (REQ-SRC-2)? `data/raw/` is not in git, and a snapshot of a site that later disappears cannot be made again. | M1 (the VOA snapshot); M22 |
 | O-8 | Which contact address goes in the pipeline's User-Agent for Wikipedia (REQ-SRC-4)? | M10 |
 | O-20 | How often is a rebuilt dictionary committed? Every changed copy adds its full size, up to 150 MB, to Git LFS storage (D-30, O-11). The plan commits one in M7 and M12, after M19's rebuild, and in M22. | M7 |
 | O-21 | What is the app's icon, and does the app get a visual design beyond the system's look (an accent color, the type used for IPA and respellings)? The spec gives structure only. | M21 |
@@ -29,12 +28,11 @@ question. Tasks that need no decision are in `TODO.md`. IDs such as
 
 | ID | Question | Needed by |
 |---|---|---|
-| O-9 | Does swift-bart-g2p build and run on iOS 18? Its package file declares macOS only, though nothing in its code is specific to macOS (REQ-FB-2). | M1 |
 | O-11 | What are the host's Git LFS storage and bandwidth limits for a file of up to 150 MB per data release (D-30)? | M7 |
 | O-12 | Do the Claude subscription's terms allow publishing bulk-generated answers in a CC BY-SA dictionary (D-35)? | M20 |
-| O-13 | Can a command-line tool on the Mac call Apple's on-phone model (REQ-EVAL-4)? | M1 |
 | O-14 | What is the 8-bit encoding of Moby's `mpron.txt`? Mac Roman is likely. | M11 |
 | O-22 | Which iPhone is "the slowest supported" for P-DEV-3 (the oldest model that runs iOS 18), and is one at hand to measure on? | M13; M22 |
+| O-28 | Does a Mac run the same version of Apple's on-phone model as an iPhone on the same OS release? The evaluation runs the model on the Mac (REQ-EVAL-4), but what is measured must be what ships (REQ-FB-10). Found in M1's planning. One way to check: ask the Mac and an iPhone the same questions in M17 and compare. | M17; M19 |
 
 ## Gaps in the spec
 
@@ -48,6 +46,7 @@ has a suggested answer; none is settled.
 | O-17 | REQ-READ-3 returns full-text matches "most popular first", but popularity belongs to a key, not to an entry (REQ-DB-5). | An entry takes the highest popularity among its keys. | M4 |
 | O-18 | Where is a Wikipedia article's title kept? REQ-UI-13 and `09` §2 link a Wikipedia pronunciation to its article, but the schema holds no address for a pronunciation. The context is the title only for some entries: a `name` entry from a "(surname)" article has an empty context (P-ENT-5), and `05` §3 and P-ENT-5 differ on a `person`'s context (the article title, or the full name). | One optional text column on `pron_source` for a source's own reference, here the article title. Decide before M4 fixes the schema. | M4; M10 |
 | O-19 | The nine test lists behind the coverage table (REQ-OUT-3) are not in the repository. Three were made by hand or cut from other data (54 slang terms, 81 loanwords, 511 Massachusetts place names), and the word list behind "top 10,000" and "top 100,000" is not named. | The owner supplies the December 11 lists if they still exist. Otherwise the table is rebuilt from lists named in the manifest, and each difference from the design notes is explained. | M7 |
+| O-29 | The full-text table (`04` §3) cannot find a spelling or context by the letters of P-KEY-1. Its tokenizer, `unicode61 remove_diacritics 2`, removes accents but keeps ł, ø, ß, æ, đ, ð, þ, and ı, so "lod" finds no "Łódź" (shown in M1 on iOS 18.0 and 27.2; `docs/early-checks.md`). The search key (REQ-KEY-1) folds them, so the two disagree. | Because the table is contentless, it can index text folded by REQ-KEY-1 word by word, and the query is folded the same way (REQ-KEY-5). The column then holds folded words, not the display text. | M4 |
 | O-26 | REQ-SRCH-1 shows "plain prefix matches read from the database" until the key list is loaded, but `04` §4 offers four reads "and no others", and none finds keys by prefix. The full-text read cannot stand in: its table leaves out one-word entries without a context (REQ-DB-6). | A fifth read: the search keys that start with given text, most popular first. | M4; M13 |
 
 ## Settled by the evaluation

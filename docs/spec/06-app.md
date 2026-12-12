@@ -58,14 +58,46 @@ REQ-UI-16: the app shows no error from a model or from Apple's services
 | REQ-UI-19 | Data sources lists every source from the dictionary's `source` table, with its license and credit and a link. It says that the dictionary is CC BY-SA 4.0 and where to download it (`09` §2). |
 | REQ-UI-20 | About shows the app version, the dictionary's data version, and links to the repository and the privacy policy. Licenses shows the license text of each bundled package and data source. |
 
-## 6. Audio (REQ-UI), conditional
+## 6. Audio (REQ-UI): not in version 1
 
-Audio ships only if the test of REQ-UI-21 passes (D-15).
+Audio ships only if the test of REQ-UI-21 passes (D-15). It failed on
+December 12, 2026, so version 1 has no audio (D-70). The test and its
+words stay here as the record, for a later version that tries again.
 
 | ID | Rule |
 |---|---|
-| REQ-UI-21 | **The test.** On iOS 18.0 and on the current iOS, the system speech engine speaks 20 chosen words from their IPA, and the owner judges each by ear against the IPA. Audio ships if at least 18 are right on both. Otherwise REQ-UI-22 is removed and nothing else changes. |
-| REQ-UI-22 | Each American English pronunciation has a speak button. It speaks that pronunciation's IPA with the system's US English voice. Original-language pronunciations are not spoken. The button respects the silent switch only as the system does, and stops when another starts. |
+| REQ-UI-21 | **The test.** On iOS 18.0, on the iPhone 16 simulator, and on the current iOS, on the owner's iPhone (D-64), the system speech engine speaks the 20 words of table 6.1 from their IPA with the system's default US English voice, and the owner judges each by ear against the IPA. Audio ships if at least 18 are right on both (D-65). Otherwise REQ-UI-22 is removed and nothing else changes. |
+| REQ-UI-22 | *Removed by D-70.* It was: each American English pronunciation has a speak button that speaks its IPA with the system's US English voice; original-language pronunciations are not spoken; the button respects the silent switch only as the system does, and stops when another starts. |
+
+**Table 6.1. The audio test's words** (D-64, D-69)
+
+Together they cover every sound of `03` §2, both stress marks, both
+uses of the dot, and three pronunciations of several words. Most are
+names that a voice reading the spelling would get wrong, so a right
+answer shows that the IPA was used. Rows 1 to 7 are from `03` §7.
+
+| # | Word | IPA |
+|---|---|---|
+| 1 | Peabody | ˈpibədi |
+| 2 | Worcester | ˈwʊstɚ |
+| 3 | Leominster | ˈlɛmɪnstɚ |
+| 4 | Billerica | bɪlˈɹɪkə |
+| 5 | Koch | kɑtʃ |
+| 6 | drawing | ˈdɹɔ.ɪŋ |
+| 7 | courtship | ˈkɔɹt.ʃɪp |
+| 8 | pho | fʌ |
+| 9 | Houston (the street in New York) | ˈhaʊstən |
+| 10 | Yarmouth | ˈjɑɹməθ |
+| 11 | Cairo (Illinois) | ˈkɛɹoʊ |
+| 12 | Saoirse | ˈsɪɹʃə |
+| 13 | Missouri (the older local form) | mɪˈzʊɹə |
+| 14 | Versailles (Kentucky) | vɚˈseɪlz |
+| 15 | Southwark | ˈsʌðɚk |
+| 16 | La Jolla | lə ˈhɔɪə |
+| 17 | Mount Desert | ˌmaʊnt dɪˈzɝt |
+| 18 | Baton Rouge | ˌbætən ˈɹuʒ |
+| 19 | Guyana | ɡaɪˈænə |
+| 20 | Beijing | beɪˈdʒɪŋ |
 
 ## 7. Accessibility (REQ-A11Y)
 
