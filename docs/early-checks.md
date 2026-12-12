@@ -53,8 +53,11 @@ spelling was closer than the IPA reading, though not always right.
 - **Also seen:** nothing plays when the iPhone's silent switch is on.
   The utterances used the app's default audio session, which obeys the
   switch.
-- **For a later version:** run the test again when iOS changes
-  (`TODO.md`). Table 6.1 stays in the spec for that.
+- **Not yet tried:** IPA rewritten in the style Apple's voice expects. Our
+  symbols may be what it misreads, since both methods failed alike and
+  the IPA renderings ran long. That check is O-31. A voice from a
+  service the user holds a key for is O-30. Table 6.1 stays in the spec
+  for either rerun.
 
 ## 2. The small model on iOS 18 (O-9, REQ-FB-2)
 

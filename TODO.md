@@ -27,7 +27,8 @@ repository, and the budgets (M22).
 - Apple's cloud model, Private Cloud Compute (D-49).
 - "Suggest a fix" (D-34).
 - Speaking pronunciations aloud: the system voice could not speak IPA in
-  M1's test (D-70). Try again when iOS changes.
+  M1's test (D-70). Whether IPA in Apple's own style fixes it is O-31;
+  a voice from a service the user holds a key for is O-30.
 - Accents other than American English (D-1).
 - Android (D-2).
 - Searching by sound.

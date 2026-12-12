@@ -34,6 +34,7 @@ question. Tasks that need no decision are in `TODO.md`. IDs such as
 | O-14 | What is the 8-bit encoding of Moby's `mpron.txt`? Mac Roman is likely. | M11 |
 | O-22 | Which iPhone is "the slowest supported" for P-DEV-3 (the oldest model that runs iOS 18), and is one at hand to measure on? | M13; M22 |
 | O-28 | Does a Mac run the same version of Apple's on-phone model as an iPhone on the same OS release? The evaluation runs the model on the Mac (REQ-EVAL-4), but what is measured must be what ships (REQ-FB-10). Found in M1's planning. One way to check: ask the Mac and an iPhone the same questions in M17 and compare. | M17; M19 |
+| O-31 | Would Apple's voice speak our IPA correctly if it were written in Apple's own style? Audio failed its test (D-70), but the voice did read our IPA: words came out worse than the plain spelling, and both methods (the IPA attribute and SSML) failed alike. So a few symbols in the form of `03` §2 may be what it misreads: perhaps ɹ, ɡ (U+0261), where stress marks stand, ɚ and ɝ, tʃ and dʒ, or the dot. One way to check: the owner says a few words under Settings › Accessibility › Spoken Content › Pronunciations on the iPhone, which may show the system's own phonetic spellings. From those, write the symbol mapping, then rerun the 20-word test of REQ-UI-21 with the converted IPA on both devices. If it passes, a new decision reverses D-70, and the converter lives in `PronounceKit` (REQ-ARCH-2). Raised after M1, December 12, 2026. | M21 |
 
 ## Gaps in the spec
 
