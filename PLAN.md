@@ -31,9 +31,10 @@ Coverage targets:
 |---|---|
 | Accent | American English first; other accents later |
 | Platform | iOS now; Android possibly later |
+| Minimum iOS | iOS 18. The Apple LLM path is active only on iOS 26 and later |
 | Cost | Free and open source wherever possible |
 | Paid piece | Only the online LLM fallback |
-| App language | Swift only. No Rust, no MisakiSwift, no eSpeak NG |
+| Language | Swift only, for the app and the data pipeline. No Python, no Rust, no MisakiSwift, no eSpeak NG |
 | Respelling | All plain letters; schwa is "uh"; stress in capitals |
 | Dictionaries | Keep all sources; fixed merge order (section 4) |
 | Fallback, online | Claude Haiku 5.5 through a small server |
@@ -442,19 +443,29 @@ always come from this converter.
 
 | Piece | Choice |
 |---|---|
-| App | Swift and SwiftUI, iOS only for now |
+| App | Swift and SwiftUI; iOS 18 or later; iOS only for now |
 | Dictionary storage | Read-only SQLite file shipped in the app, read with GRDB |
 | Saved fallback answers | Small writable SQLite file on the phone |
 | Core logic | `PronounceKit`, a pure-Swift package with no dependencies |
-| Data pipeline | Python scripts run on a Mac; output is IPA only |
+| Data pipeline | `PronouncePipeline`, a Swift command-line package run on a Mac. It uses `PronounceKit`; output is IPA only |
 | Online fallback | Claude Haiku 5.5 behind a small server |
 | Offline fallback | Small pronunciation model, plus Apple's built-in LLM when available |
-| Not used | Rust, MisakiSwift, eSpeak NG |
+| Not used | Python, Rust, MisakiSwift, eSpeak NG |
 
 Why Swift only: the hot path is one indexed SQLite read, and SQLite is
 already C and already on the phone. Rust would add a second toolchain and
 bindings for no speed gain. For Android later, the database file and the
 test cases carry over unchanged; only `PronounceKit` needs porting.
+
+Why the pipeline is Swift too: the pipeline writes the folded search key
+that the app later looks up, and both sides convert Misaki notation and
+validate IPA. Sharing `PronounceKit` gives each of those one
+implementation; a second one in another language would have to match it
+exactly. The evaluation (section 11) also has to call the small
+pronunciation model and Apple's built-in LLM, which are reachable only
+from Swift. The cost: the messier importers (YAML, web pages) take more
+work and may need a parsing package or two. Those dependencies belong to
+`PronouncePipeline`, never to `PronounceKit`.
 
 Why not MisakiSwift: it needs iOS 18 and MLX, cannot run its model in the
 Simulator, and is Apple-only. Its dictionaries are plain JSON we import
@@ -466,25 +477,34 @@ directly.
 - IPA validation against the target symbol set
 - Syllable splitting
 - Respelling converter
-- Misaki-notation-to-IPA conversion (needed for offline model output)
+- Misaki-notation-to-IPA conversion (needed for the Misaki importer and
+  for offline model output)
 
-### Repository layout (proposed)
+### Repository layout
+
+Set up on December 11, 2026. Inside `PronouncePipeline`, the importers,
+the merge, the database build, and the evaluation are planned and not
+yet written.
 
 ```
 PLAN.md
-App/                 SwiftUI app target
+TODO.md              tasks that are not build steps
+OPEN_QUESTIONS.md    decisions and facts still open
+CLAUDE.md            guidance for Claude Code (rules in .claude/rules/)
+PronunciationDict.xcodeproj
+App/                 SwiftUI app target (PronunciationDict)
 Packages/
-  PronounceKit/      core logic + tests
-pipeline/
-  importers/         one script per source
-  merge.py           applies the merge order
-  build_db.py        writes the SQLite files
-  eval/              coverage and accuracy scripts
+  PronounceKit/      core logic + tests; no dependencies
+  PronouncePipeline/ command-line tool that builds the databases
+    Sources/PronouncePipeline/
+      Importers/     one file per source
+      Evaluation/    coverage and accuracy checks
 data/
   overrides.jsonl    hand-written entries
   raw/               downloaded sources (not in git)
   out/               built databases (not in git)
 server/              fallback server
+specs/               one spec per milestone
 ```
 
 ### Database tables (proposed)
@@ -567,7 +587,8 @@ steadier on ordinary but unfamiliar words.
 
 ## 12. Build steps
 
-1. **Project setup.** Repo, Xcode project, `PronounceKit` package.
+1. **Project setup.** Repo, Xcode project, `PronounceKit` and
+   `PronouncePipeline` packages. Done December 11, 2026.
 2. **`PronounceKit`.** Key folding, IPA validation, syllable splitting,
    respelling, with tests.
 3. **Pipeline, first pass.** Importers for the five measured
@@ -583,20 +604,15 @@ steadier on ordinary but unfamiliar words.
    fixes.
 10. **Finish.** Data sources screen; optional audio.
 
-## 13. Open questions
+## 13. Open questions and tasks
 
-- Minimum iOS version. Proposed: iOS 18, with the Apple LLM path active
-  only on iOS 26 and later.
-- Where to host the server.
-- Whether to show secondary stress in respellings.
-- Whether Wiktionary or CMUdict ranks higher (section 4).
-- GovTrack license; Say How? public-domain status.
-- Whether `swift-bart-g2p` builds and runs on iOS.
-- Quality of Apple's built-in LLM and Private Cloud Compute model for
-  pronunciation.
-- English coverage of Wikidata lexemes.
-- Audio. iOS's speech engine accepts IPA, but the feature has broken
-  between OS versions; test per release.
+These are tracked outside this plan:
+
+- `OPEN_QUESTIONS.md`: decisions not yet made and facts not yet checked.
+- `TODO.md`: tasks that are not build steps.
+
+When a question is answered, write the answer into this plan and delete
+it from `OPEN_QUESTIONS.md`.
 
 ## Sources
 
