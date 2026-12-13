@@ -22,14 +22,15 @@ is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 | `docs/early-checks.md` | What M1 checked before code depended on it, and the results |
 | `App/` | SwiftUI app (target `PronunciationDict`), iOS 18 and later |
 | `Packages/PronounceKit/` | Core logic, as a pure-Swift package with no dependencies |
+| `Packages/PronounceStore/` | The dictionary file: its schema, writer, and read-only reader, on GRDB |
 | `Packages/PronouncePipeline/` | Swift command-line tool that builds the dictionary |
 | `Packages/PronounceGate/` | The gate's own tool: the doc-comment, coverage, and version checks |
 | `Makefile` | `make check`, the gate; `make help` lists the rest |
 | `licenses/` | Third-party license texts |
 | `data/` | The override list and other inputs; downloads and build output are not in git |
 
-Two more packages are specified and not created yet: `PronounceStore`
-(database code) and `PronounceFallback` (the on-phone models).
+One more package is specified and not created yet: `PronounceFallback`
+(the on-phone models).
 
 ## Tools
 

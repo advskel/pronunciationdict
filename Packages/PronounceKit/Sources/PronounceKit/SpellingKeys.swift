@@ -70,9 +70,35 @@ public enum SpellingKeys {
     /// - Parameter query: What the user typed.
     /// - Returns: The search key of each word, in order.
     public static func tokens(_ query: String) -> [String] {
-        query.split { isSpaceOrHyphen($0) || $0 == "," || $0 == "/" }
-            .map { searchKey(String($0)) }
-            .filter { !$0.isEmpty }
+        words(query).map { searchKey($0) }.filter { !$0.isEmpty }
+    }
+
+    /// The words the full-text table holds for a spelling or a context: each word's token, then
+    /// its alternate key when it has one (REQ-DB-6, D-90).
+    ///
+    /// Words are split as a query's are (REQ-KEY-5), so a query's tokens match them.
+    ///
+    /// - Parameter text: A spelling or a context.
+    /// - Returns: The folded words, in order.
+    public static func fullTextWords(_ text: String) -> [String] {
+        words(text).flatMap { word -> [String] in
+            let token = searchKey(word)
+            guard !token.isEmpty else {
+                return []
+            }
+            guard let alternate = alternateKey(word), alternate != token, !alternate.isEmpty else {
+                return [token]
+            }
+            return [token, alternate]
+        }
+    }
+
+    /// Splits text into words at spaces, commas, hyphens, and slashes (REQ-KEY-5, D-73).
+    ///
+    /// - Parameter text: A query, a spelling, or a context.
+    /// - Returns: The words, unfolded.
+    private static func words(_ text: String) -> [String] {
+        text.split { isSpaceOrHyphen($0) || $0 == "," || $0 == "/" }.map(String.init)
     }
 
     /// Steps 1 to 4 of REQ-KEY-1: NFKD, the letters of P-KEY-1 in either case, no combining

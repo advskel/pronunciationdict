@@ -17,6 +17,10 @@ public struct Pronunciation: Sendable, Hashable {
     /// Where it came from, at least one.
     public let sources: [SourceCode]
 
+    /// The sources' own references, such as Wikipedia article titles, in order (REQ-ENT-3,
+    /// REQ-DB-10, D-92).
+    public let references: [SourceReference]
+
     /// How far it can be trusted, from 0 to 1 (P-CONF).
     public let confidence: Double
 
@@ -37,9 +41,10 @@ public struct Pronunciation: Sendable, Hashable {
     ///   - confidence: Its confidence.
     ///   - note: Its note, if any.
     ///   - reviewed: Whether a person has checked it.
+    ///   - references: The sources' own references, each of a source it has (REQ-DB-10).
     /// - Throws: `EntryError` when it breaks a rule: IPA not valid in its form (REQ-ENT-4,
-    ///   REQ-IPA-10), a label that contradicts its language (REQ-ENT-7), no source, or a
-    ///   confidence outside 0 to 1.
+    ///   REQ-IPA-10), a label that contradicts its language (REQ-ENT-7), no source, a
+    ///   confidence outside 0 to 1, or a reference that is empty, repeated, or of another source.
     public init(
         ipa: String,
         language: LanguageTag,
@@ -47,7 +52,8 @@ public struct Pronunciation: Sendable, Hashable {
         sources: [SourceCode],
         confidence: Double,
         note: String? = nil,
-        reviewed: Bool = true
+        reviewed: Bool = true,
+        references: [SourceReference] = []
     ) throws(EntryError) {
         try PronunciationCheck.label(label, language: language)
         guard !sources.isEmpty else {
@@ -56,6 +62,7 @@ public struct Pronunciation: Sendable, Hashable {
         guard (0...1).contains(confidence) else {
             throw .confidenceOutOfRange(confidence)
         }
+        try PronunciationCheck.references(references, sources: sources)
         let keepsVowels = label.keepsVowelsBeforeR || sources.contains(.override)
         self.americanIPA = try PronunciationCheck.ipa(
             ipa, language: language, keepsVowelsBeforeR: keepsVowels)
@@ -66,5 +73,6 @@ public struct Pronunciation: Sendable, Hashable {
         self.sources = sources
         self.confidence = confidence
         self.reviewed = reviewed
+        self.references = references.sorted()
     }
 }

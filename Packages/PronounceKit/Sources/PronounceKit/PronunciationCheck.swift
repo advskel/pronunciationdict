@@ -54,4 +54,24 @@ internal enum PronunciationCheck {
             throw .labelContradictsLanguage
         }
     }
+
+    /// Checks a pronunciation's references: each names one of its sources, is not empty, and is
+    /// given once (REQ-DB-10, D-92).
+    ///
+    /// - Parameters:
+    ///   - references: The references.
+    ///   - sources: The pronunciation's sources.
+    /// - Throws: `EntryError.invalidReference` for the first reference that breaks a rule.
+    internal static func references(_ references: [SourceReference], sources: [SourceCode])
+        throws(EntryError)
+    {
+        var seen: Set<SourceReference> = []
+        for reference in references {
+            guard !reference.text.isEmpty, sources.contains(reference.source),
+                seen.insert(reference).inserted
+            else {
+                throw .invalidReference(reference)
+            }
+        }
+    }
 }

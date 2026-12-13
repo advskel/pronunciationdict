@@ -15,6 +15,10 @@ public enum EntryError: Error, Sendable, Hashable {
     /// An original-language pronunciation that breaks REQ-IPA-9 (REQ-ENT-4).
     case invalidOriginalIPA(OriginalIPAError)
 
+    /// A reference that is empty, given twice, or of a source the pronunciation does not have
+    /// (REQ-DB-10).
+    case invalidReference(SourceReference)
+
     /// `original` on an `en-US` pronunciation, or another label on another language (REQ-ENT-7).
     case labelContradictsLanguage
 

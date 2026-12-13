@@ -264,7 +264,7 @@ files in git, and the documents.
 - [x] **M1** Early checks, and what cannot wait — 2026-12-12, commit "M1: Early checks, and what cannot wait"
 - [x] **M2** PronounceKit: folding, the IPA form, syllables, respelling — 2026-12-12, commit "M2: PronounceKit: folding, the IPA form, syllables, respelling"
 - [x] **M3** PronounceKit: notation readers, entries, records — 2026-12-12, commit "M3: PronounceKit: notation readers, entries, records"
-- [ ] **M4** PronounceStore: the dictionary file
+- [x] **M4** PronounceStore: the dictionary file — 2026-12-13, commit "M4: PronounceStore: the dictionary file"
 - [ ] **M5** Pipeline: the tool, the manifest, and the first importers
 - [ ] **M6** Pipeline: the merge and the keys
 - [ ] **M7** Pipeline: build, report, fixture, and the first dictionary
@@ -546,34 +546,54 @@ where the saved pages can fix their tables.
 ### M4 — PronounceStore: the dictionary file
 
 **Goal:** the one database file, written the same way every time and
-read only through its four reads.
+read only through its reads.
 
-**Spec:** `04` §3, §4 (REQ-DB-1 to -7, REQ-READ-1 to -4); REQ-ARCH-2,
--6; REQ-SEC-2, -3, -4; P-VER-7; D-20, D-21; O-17, O-18, O-26.
+**Spec:** `04` §3, §4 (REQ-DB-1 to -7, -10, REQ-READ-1 to -5); REQ-ENT-3
+(the references of D-92); REQ-KEY-3, -5 (the folded words of the
+full-text table); REQ-ARCH-2, -3, -6; REQ-SEC-2, -3, -4; REQ-LIC-5;
+P-VER-7; P-SRCH-7; D-20, D-21, D-89 to D-94.
 
-- [ ] The `PronounceStore` package: GRDB pinned, with the
-  resolved-versions file in git (P-VER-7, REQ-SEC-2); added to the
-  gate, and linked into the app.
-- [ ] The schema of `04` §3 and the `meta` rows (REQ-DB-1, -2).
-- [ ] The writer: entries, pronunciations, sources, keys, `search_key`,
-  and the full-text rows, in a fixed order, with no timestamps,
-  vacuumed last (REQ-DB-4 to -7).
-- [ ] The reader, read-only: entries for a search key, all search keys,
-  full-text match, and sources (REQ-READ-1 to -4). A file of another
-  schema version, a missing file, or a file that is not a database is
-  refused with a clear error (REQ-DB-3, REQ-SEC-3).
-- [ ] Every value reaches SQL as a bound value (REQ-SEC-4).
+- [x] The `PronounceStore` package: GRDB on its 7.12 line, with the
+  resolved-versions files in git (P-VER-7, D-89, REQ-SEC-2) and its
+  license text in `licenses/` (D-62); added to the gate, and linked
+  into the app.
+- [x] The schema of `04` §3, with `pron_source.ref` (REQ-DB-10, D-92),
+  and the `meta` rows (REQ-DB-1, -2).
+- [x] The entry model, in `PronounceKit`, carries each source's
+  references (REQ-ENT-3, D-92).
+- [x] The writer: entries, pronunciations, sources with their
+  references, keys, `search_key`, and the full-text rows of folded words
+  (REQ-DB-6, D-90), in a fixed order, with no timestamps, vacuumed last:
+  the same bytes for the same inputs and the same SQLite (REQ-DB-4 to
+  -7, D-94).
+- [x] The reader, read-only: entries for a search key, all search keys,
+  full-text match in `sort` order (D-91), and sources (REQ-READ-1 to
+  -4), with `meta` read once at opening (REQ-READ-5, D-93). A file of
+  another schema version, a missing file, or a file that is not a
+  database is refused with a clear error (REQ-DB-3, REQ-SEC-3).
+- [x] Every value reaches SQL as a bound value, and full-text syntax in
+  a query stays data (REQ-SEC-4).
 
 **Tests:** the schema as `04` writes it; each read after a write, in
-`sort` and `position` order; full-text matching by word prefix; the
-same input written twice gives the same bytes; each refusal; a write
-through the reader fails; quotes, SQL, and full-text syntax inside a
-spelling stay data.
+`sort` and `position` order; full-text matching by word prefix, with
+"lod pol", "obrien", and "marthas vin" found (D-90); references written
+and read back, with two articles behind one pronunciation (D-92); the
+data version kept at opening (REQ-READ-5); the same input written
+twice, and in another order, gives the same bytes; each refusal; a
+write through the reader fails; quotes, SQL, and full-text syntax
+inside a spelling stay data.
 
-**Decisions:** O-17 (what "most popular first" means for an entry,
-REQ-READ-3); O-18 (where a Wikipedia article's title is kept, which
-may add a column); O-26 (the read of keys by prefix that REQ-SRCH-1
-needs, which `04` §4 does not list).
+**Decisions:** settled in planning on December 13, 2026: D-89 to D-94.
+GRDB on its 7.12 line, the owner choosing a patch range over an exact
+pin (D-89); the full-text table holds folded words, answering O-29
+(D-90); full-text matches in `sort` order, answering O-17 (D-91);
+`pron_source.ref`, answering O-18 (D-92); `meta` read at opening,
+answering O-50 (D-93); the same bytes for the same SQLite version,
+answering O-49 (D-94). O-26 waits for M13, at the owner's choice. Found
+for later: O-51 for M5, O-52 for M13, O-53 and O-54 for M10.
+
+**Setup:** none. GRDB 7.12.1 is in SwiftPM's cache on this Mac since
+M1; a fresh Mac downloads about 230 MB on its first build.
 
 **Manual verification:** open a test-built file with `sqlite3`: its
 `.schema`, and one query for each read.
@@ -582,11 +602,11 @@ needs, which `04` §4 does not list).
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M5 — Pipeline: the tool, the manifest, and the first importers
 
@@ -623,7 +643,8 @@ every row form and a row that must be rejected; `fetch` against a stub
 transport (a match, a mismatch, a skip). No test uses the network.
 
 **Decisions:** which files the two name lists come from (the official
-downloads, or the copies the design notes used); the exact pins.
+downloads, or the copies the design notes used); the exact pins; O-51
+(the manifest's date, which `meta.data_version` copies).
 
 **Setup:** the downloads, about 30 MB.
 
@@ -705,7 +726,8 @@ D-22, D-30; O-5, O-6, O-11, O-19, O-20.
   (REQ-SRC-1). Popularity for words comes from it (O-5, REQ-IDX-2).
 - [ ] `fixture`: the fixture records in `data/fixtures/` become the
   fixture dictionary, committed beside them. The gate checks that it is
-  up to date (REQ-DB-9, REQ-DEV-8).
+  up to date by its schema and rows, not its bytes (REQ-DB-7, REQ-DB-9,
+  REQ-DEV-8, D-94).
 - [ ] The first dictionary, from the four sources, committed at
   `App/Resources/dictionary.sqlite` through Git LFS. The gate checks
   that the committed file is a real database of the supported version
@@ -870,7 +892,7 @@ app, a slang word, and a loanword showing both pronunciations.
 
 **Spec:** `05` §3 (the row `wikipedia`; REQ-IMP-4); REQ-SRC-1, -2, -4;
 `03` §3.4 (REQ-CONV-4), §3.1 (REQ-CONV-1); REQ-UI-13; `09` §2; P-SRC;
-P-CONF-3; D-24, D-26; A-21; O-8, O-18.
+P-CONF-3; REQ-DB-10; D-24, D-26, D-92; A-21; O-8, O-53, O-54.
 
 - [ ] `fetch wikipedia`: the list of articles that use `{{IPAc-en}}`
   (about 51,000), then each lead section through the API: one request
@@ -886,7 +908,8 @@ P-CONF-3; D-24, D-26; A-21; O-8, O-18.
   that is pronounced (REQ-IMP-4); the kind comes from the infobox and
   the title; then the context and the detail (A-21).
 - [ ] The link from a Wikipedia pronunciation to its article, for every
-  kind of entry (REQ-UI-13, `09` §2, O-18).
+  kind of entry: the importer fills `pron_source.ref` with the article's
+  title (REQ-DB-10, D-92), and the app links to it (REQ-UI-13, `09` §2).
 
 **Tests:** every Wikipedia row of `03` §7, and each row of the table in
 §3.4; on saved responses cut down to fixtures: Worcester, Peabody (a
@@ -895,7 +918,8 @@ P-CONF-3; D-24, D-26; A-21; O-8, O-18.
 rule of A-21.
 
 **Decisions:** O-8 (the contact address); whether SwiftSoup is needed
-here; O-18, if it is still open.
+here; O-53 (a person's context: the article title or the full name);
+O-54 (how a record carries the article's title).
 
 **Setup:** the fetch, about 1,000 slow requests to Wikipedia.
 
@@ -1011,7 +1035,7 @@ the full dictionary.
 
 **Spec:** `07` §2 (REQ-SRCH-1, -2, -3, -5); `06` §2 (REQ-UI-6);
 REQ-READ-2, -3; P-SRCH-1 to -4, -7; P-DEV-3, -6; D-31, D-32; A-11;
-O-22, O-26.
+O-22, O-26, O-52.
 
 - [ ] The matcher, in `PronounceKit`: edit distance over folded
   letters, with swaps (REQ-SRCH-3); the costs of P-SRCH-4; the edits
@@ -1037,7 +1061,8 @@ matcher on a key list as large as the full dictionary's, as a benchmark
 outside the gate.
 
 **Decisions:** O-22 (which iPhone is the slowest supported, and whether
-one is at hand); O-26, if M4 left it open.
+one is at hand); O-26, which M4 left open (the prefix read); O-52 (how
+full-text suggestions rank, since a full-text match has no popularity).
 
 **Manual verification:** on the phone: type *worc*, *peabody ma*, and a
 misspelling, slowly; watch the suggestions and the measured times.
@@ -1577,9 +1602,9 @@ against the code.
 | REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9) |
 | REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2 |
 | REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
-| REQ-ENT-1 to -8, REQ-REC-1 to -3 | M3 |
-| REQ-DB-1 to -9 | M4 (-1 to -7), M7 (-7, -8, -9), M8 (-3), M12 (-8), M22 (-8) |
-| REQ-READ-1 to -4 | M4 |
+| REQ-ENT-1 to -8, REQ-REC-1 to -3 | M3; M4 (-3, the references of D-92) |
+| REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8) |
+| REQ-READ-1 to -5 | M4 |
 | REQ-USR-1 to -6 | M15 (-1 to -6), M16 (-3) |
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
 | REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2) |
@@ -1617,3 +1642,4 @@ against the code.
 | 2026-12-12 | Bring your own key for AI answers added after the release as M23, followed by the review R5 (D-71). §1 and §4 now count to M23 and R5. Speech through the same key is O-30, for M23. |
 | 2026-12-12 | M2's planning (D-72 to D-83): twelve gaps in `03` answered, A-3 and A-5 confirmed, and A-4 confirmed except for local, own, and override pronunciations (REQ-IPA-10). M2's entry now cites REQ-IPA-10, P-KEY-5, and P-ENT-6, and its tests cover the new rules. O-41 added for M3, O-45 for M10, and O-46 for M14. |
 | 2026-12-12 | M3's planning (D-84 to D-88): the entry model and the record format live in `PronounceKit`, answering O-15; P-CONV-1 answers O-41; the record writer's layout (REQ-REC-2) and the reader's strict checks (REQ-REC-3) answer O-47 and O-48, found while reading `04` §2; A-1, A-2, and A-6 confirmed. M3's entry cites the new IDs and gains a setup line. M5 gains the check of A-6 on the Misaki files. M6's comparison now names `PronounceKit`. |
+| 2026-12-13 | M4's planning (D-89 to D-94): GRDB on its 7.12 line; the full-text table holds folded words (O-29); full-text matches in `sort` order (O-17); `pron_source.ref` for a Wikipedia article's title (O-18); `meta` read at opening (O-50, found while reading); the same bytes for the same SQLite version (O-49, from a note the owner forwarded). M4's entry cites the new IDs and gains the entry model's references and the new tests. O-26 moves to M13, at the owner's choice. O-51 added for M5, O-52 for M13, and O-53 and O-54 for M10; M5, M7, M10, and M13 updated to match. The coverage map counts REQ-DB-10 and REQ-READ-5. |

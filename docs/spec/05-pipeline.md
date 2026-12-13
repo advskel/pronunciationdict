@@ -22,7 +22,7 @@ SwiftSoup (D-26).
 | ID | Rule |
 |---|---|
 | REQ-PIPE-1 | Only `fetch` uses the network. Every other command works offline from `data/raw/` and git. |
-| REQ-PIPE-2 | A build is deterministic: the same inputs give the same dictionary bytes (REQ-DB-7). |
+| REQ-PIPE-2 | A build is deterministic: the same inputs give the same dictionary bytes with the same SQLite version (REQ-DB-7, D-94). |
 | REQ-PIPE-3 | A command exits with a non-zero status and a plain message when it fails. It never writes a partial dictionary: the file is built beside the target and moved into place at the end. |
 | REQ-PIPE-4 | Shared logic comes from `PronounceKit` and `PronounceStore`. The pipeline has no folding, IPA, or schema code of its own. |
 

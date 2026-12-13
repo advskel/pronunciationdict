@@ -1,0 +1,5 @@
+# Test code only. SwiftLint reads this file on top of the one at the repository's root.
+disabled_rules:
+  # A test named for a requirement ID needs no doc comment (REQ-DEV-4, D-52), and this rule cannot
+  # exempt a declaration by its name. `pronounce-gate docs` checks test code in its place.
+  - missing_docs

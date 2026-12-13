@@ -77,4 +77,36 @@ internal struct RepositoryRulesTests {
         #expect(!project.contains("PronouncePipeline"))
         #expect(!project.contains("PronounceGate"))
     }
+
+    @Test
+    internal func `REQ-ARCH-3 PronounceStore depends only on PronounceKit and GRDB`() throws {
+        let manifest = try Self.text(of: "Packages/PronounceStore/Package.swift")
+        let packages = manifest.components(separatedBy: ".package(").dropFirst()
+        #expect(packages.count == 2)
+        #expect(packages.contains { $0.hasPrefix("path: \"../PronounceKit\")") })
+        #expect(
+            packages.contains { $0.hasPrefix("url: \"https://github.com/groue/GRDB.swift.git\"") })
+    }
+
+    @Test
+    internal func `REQ-ARCH-2 only PronounceStore imports GRDB`() throws {
+        let packages = Self.root.appendingPathComponent("Packages")
+        let others = try FileManager.default.contentsOfDirectory(atPath: packages.path)
+            .filter { $0.hasPrefix("Pronounce") && $0 != "PronounceStore" }
+            .map { packages.appendingPathComponent($0).appendingPathComponent("Sources").path }
+        let files = try SourceFiles.swiftFiles(
+            under: others + [Self.root.appendingPathComponent("App").path])
+        #expect(!files.isEmpty)
+        for file in files {
+            let tree = Parser.parse(source: try String(contentsOfFile: file, encoding: .utf8))
+            #expect(!Self.imports(in: Syntax(tree)).contains("GRDB"), "\(file) imports GRDB")
+        }
+    }
+
+    @Test
+    internal func `REQ-ARCH-3 the app links PronounceStore`() throws {
+        let project = try Self.text(of: "PronunciationDict.xcodeproj/project.xcproj")
+        #expect(project.contains("\"path\": \"Packages/PronounceStore\""))
+        #expect(project.contains("\"product-name\": \"PronounceStore\""))
+    }
 }

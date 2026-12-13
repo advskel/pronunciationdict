@@ -15,6 +15,10 @@
       "kind": "local",
       "path": "Packages/PronounceKit",
     },
+    {
+      "kind": "local",
+      "path": "Packages/PronounceStore",
+    },
   ],
   "files": [
     { "kind": "folder", "path": "App", "target-membership": [ "PronunciationDict" ] },
@@ -40,6 +44,10 @@
       "package-product-members": [
         {
           "product-name": "PronounceKit",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+        {
+          "product-name": "PronounceStore",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],

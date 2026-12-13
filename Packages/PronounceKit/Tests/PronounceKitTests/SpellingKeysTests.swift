@@ -114,4 +114,16 @@ internal struct SpellingKeysTests {
         #expect(SpellingKeys.tokens("Wilkes–Barre\u{00A0}— PA") == ["wilkes", "barre", "pa"])
         #expect(SpellingKeys.tokens(" , / - ").isEmpty)
     }
+
+    @Test
+    internal func `D-90 full-text words are the tokens, with the alternate key after its word`() {
+        #expect(SpellingKeys.fullTextWords("Łódź, Poland") == ["lodz", "poland"])
+        #expect(SpellingKeys.fullTextWords("Martha's Vineyard") == ["marthas", "vineyard"])
+        #expect(
+            SpellingKeys.fullTextWords("Düsseldorf, Germany") == [
+                "dusseldorf", "duesseldorf", "germany",
+            ])
+        #expect(SpellingKeys.fullTextWords("Jean-Luc / ''") == ["jean", "luc"])
+        #expect(SpellingKeys.fullTextWords("").isEmpty)
+    }
 }

@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M3 are done (December 12, 2026). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M4 are done (M0 to M3 on December 12, 2026; M4 on December 13). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -48,7 +48,9 @@ M2 built `PronounceKit`'s pronunciation rules (`03` §1, §2, §4 to §6): `Spel
 
 M3 added the notation readers (`03` §3.1 to §3.3): `GeneralIPAReader` (up to P-CONV-1 readings), `MisakiReader`, and `ARPAbetReader`, each rejecting with a `NotationError` that names the symbol. It also added the entry model (`Entry`, `Pronunciation`, `EntryKind`, `PronunciationLabel`, `PronunciationTag`, `SourceCode`, `LanguageTag`) and the record format (`Record`, `RecordReader`, `RecordWriter`, `RecordFile`), all in `PronounceKit` (D-84). The record reader is strict (REQ-REC-3, D-87) and is told when a line comes from the override list. The writer's layout is fixed byte for byte (REQ-REC-2, D-86).
 
-The app is still the Xcode template, `PronouncePipeline` holds no feature code, and `PronounceStore` and `PronounceFallback` do not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
+M4 added `PronounceStore` (`04` §3, §4), on GRDB's 7.12 line (D-89), linked into the app. `DictionaryWriter` writes `DictionaryContents` (sources, `IndexedEntry`s with `sort` and keys, `SearchKeyRow`s) to a new file in a fixed order, in rollback-journal mode, optimized and vacuumed last: the same bytes for the same inputs and SQLite version (REQ-DB-7, D-94). `DictionaryReader` opens read-only, reads `meta` once into `DictionaryFacts` (REQ-READ-5, D-93), refuses a missing file, a non-dictionary, or another schema version (REQ-DB-3), and offers four async reads: entries for a key, all search keys, full-text matches in `sort` order (D-91), and sources. The full-text table holds folded words, `SpellingKeys.fullTextWords` (D-90). `pron_source.ref` keeps a source's own references, such as Wikipedia article titles, which `Pronunciation.references` carries (REQ-DB-10, D-92). There is no prefix read yet (O-26, M13).
+
+The app is still the Xcode template, `PronouncePipeline` holds no feature code, and `PronounceFallback` does not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
 The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5. Do not start a milestone or add feature code until asked.
 
@@ -67,6 +69,10 @@ make check-faults   # plant a fault for each check and see its lane fail; not pa
 swift build --package-path Packages/PronounceKit
 swift test  --package-path Packages/PronounceKit
 swift test  --package-path Packages/PronounceKit --filter <SuiteOrTestName>
+
+# PronounceStore (GRDB; runs on the Mac)
+swift test --package-path Packages/PronounceStore
+PRONOUNCE_STORE_SAMPLE=/path/to/sample.sqlite swift test --package-path Packages/PronounceStore --filter 'kept for a look'   # keep a sample file for sqlite3
 
 # PronouncePipeline (command-line tool; also builds PronounceKit)
 swift test --package-path Packages/PronouncePipeline
@@ -100,7 +106,7 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 | Path | Role |
 |---|---|
 | `Packages/PronounceKit/` | Pure-Swift core with no dependencies: folding, IPA rules, notation readers, syllables, respelling, the entry model and the record format (D-84), word-form rules, the fuzzy matcher. Used by everything else. The only part that needs porting for Android. |
-| `Packages/PronounceStore/` | GRDB code: schema and SQL for the dictionary's reader and writer, and the phone's own data. Used by the app and the pipeline. Not created yet. |
+| `Packages/PronounceStore/` | GRDB code: schema and SQL for the dictionary's reader and writer (built in M4), and the phone's own data (M15). Used by the app and the pipeline. |
 | `Packages/PronounceFallback/` | The model engines (the small bundled model and Apple's on-phone model) and how their answers combine. Not created yet. |
 | `Packages/PronouncePipeline/` | Swift command-line tool (`pronounce-pipeline`) run on a Mac: one importer per source, the merge, the dictionary build, bulk-generation checks, and the evaluation. Never linked into the app. |
 | `Packages/PronounceGate/` | The gate's own tools, as the command-line tool `pronounce-gate`: the doc-comment checker (on swift-syntax), the coverage check, the version check, and tests of the repository's rules (D-57). Never linked into the app. |

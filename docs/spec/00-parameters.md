@@ -19,7 +19,7 @@ the evaluation (`08` §3).
 | P-VER-4 | Apple's cloud model | Not used in version 1 (D-49). It was iOS 27.0 or later, with the Private Cloud Compute entitlement |
 | P-VER-5 | Xcode and Swift | Xcode 27.2, Swift 6.4, Swift 6 language mode in every target |
 | P-VER-6 | Pipeline host | macOS 15 or later. Running Apple's on-phone model in the evaluation needs macOS 26 or later. Checked in M1: a command-line tool on macOS 27.2 calls the model, with guided generation (`docs/early-checks.md` §3) |
-| P-VER-7 | GRDB.swift | 7.x, at least 7.12. Checked in M1: 7.12.1 creates and reads the whole schema of `04` §3 on iOS 18.0 (`docs/early-checks.md` §4) |
+| P-VER-7 | GRDB.swift | 7.12.x: 7.12.1 or a later 7.12 release, with the resolved-versions files in git fixing the one in use, 7.12.1 (D-89). Checked in M1: 7.12.1 creates and reads the whole schema of `04` §3 on iOS 18.0 (`docs/early-checks.md` §4) |
 | P-VER-8 | swift-bart-g2p | 0.4.0. Checked in M1: it builds for iOS 18 without change and answers on the iOS 18.0 simulator, about 3 ms a word there (`docs/early-checks.md` §2) |
 | P-VER-9 | swift-argument-parser, SwiftSoup, SwiftLint | SwiftLint: 0.65.1 (D-58). The other two: the latest stable release when first used |
 | P-VER-10 | Bundle identifier | `io.github.advskel.pronunciationdict` |

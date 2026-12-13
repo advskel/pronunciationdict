@@ -71,6 +71,56 @@ internal struct PronunciationTests {
     }
 
     @Test
+    internal func `REQ-DB-10 a pronunciation keeps its sources' references in order`() throws {
+        let wikipedia = SourceCode(rawValue: "wikipedia")
+        let surname = SourceReference(source: wikipedia, text: "Jordan (surname)")
+        let given = SourceReference(source: wikipedia, text: "Jordan (given name)")
+        let pron = try Pronunciation(
+            ipa: "ˈdʒɔɹdən",
+            language: .americanEnglish,
+            label: .common,
+            sources: [wikipedia],
+            confidence: 0.85,
+            references: [surname, given]
+        )
+        #expect(pron.references == [given, surname])
+        #expect(
+            try Pronunciation(
+                ipa: "ˈdʒɔɹdən",
+                language: .americanEnglish,
+                label: .common,
+                sources: [wikipedia],
+                confidence: 0.85
+            )
+            .references.isEmpty)
+    }
+
+    @Test
+    internal func `REQ-DB-10 a reference is not empty, repeated, or of another source`() {
+        let wikipedia = SourceCode(rawValue: "wikipedia")
+        let cases = [
+            [SourceReference(source: wikipedia, text: "")],
+            [
+                SourceReference(source: wikipedia, text: "A"),
+                SourceReference(source: wikipedia, text: "A"),
+            ],
+            [SourceReference(source: SourceCode(rawValue: "voa"), text: "A")],
+        ]
+        for references in cases {
+            #expect(throws: EntryError.invalidReference(references[references.count - 1])) {
+                try Pronunciation(
+                    ipa: "ˈdʒɔɹdən",
+                    language: .americanEnglish,
+                    label: .common,
+                    sources: [wikipedia],
+                    confidence: 0.85,
+                    references: references
+                )
+            }
+        }
+    }
+
+    @Test
     internal func `REQ-ENT-4 an American pronunciation is valid American IPA`() {
         #expect(Self.error("ˈpibədi") == nil)
         #expect(Self.error("pˈibədi") == .notStoredForm("ˈpibədi"))
