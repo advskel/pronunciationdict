@@ -39,6 +39,7 @@ SwiftLint against this table before it runs anything else (D-58).
 | P-ENT-3 | Tags on a pronunciation | `noun`, `verb`, `adjective`, `adverb`, `past`, `past participle`, `present`, `determiner`, `stressed`, and `usage:<text>` |
 | P-ENT-4 | Language code for American English | `en-US` |
 | P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name. `organization`, `topic`: the title. `word`, `name`: empty |
+| P-ENT-6 | Longest original-language pronunciation (`03` §6) | 64 characters, counted as a reader sees them: a letter with its marks counts once (D-83) |
 
 ## 3. Sources (P-SRC)
 
@@ -78,10 +79,11 @@ Wiktionary above CMUdict is *provisional*.
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-KEY-1 | Letters replaced before marks are stripped | ß→ss, æ→ae, œ→oe, ø→o, đ→d, ð→d, þ→th, ł→l, ı→i |
+| P-KEY-1 | Letters replaced before marks are stripped | ß→ss, æ→ae, œ→oe, ø→o, đ→d, ð→d, þ→th, ł→l, ı→i, each letter in either case (D-72) |
 | P-KEY-2 | Characters deleted | apostrophes (`'` `’` `‘` `ʼ` `` ` `` `´`) and periods |
-| P-KEY-3 | Alternate spelling key | ä→ae, ö→oe, ü→ue |
+| P-KEY-3 | Alternate spelling key | ä→ae, ö→oe, ü→ue, each letter in either case (D-72) |
 | P-KEY-4 | Place alias | the postal abbreviation of each US state and of the District of Columbia |
+| P-KEY-5 | Spaces and hyphens, in a merge key and in a query's tokens (D-73) | spaces: every Unicode space character. Hyphens: the hyphen-minus `-`, the Unicode hyphens and dashes `‐` `‑` `‒` `–` `—` `―`, and the minus sign `−` |
 
 ## 6. Search (P-SRCH), provisional
 

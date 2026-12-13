@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 and M1 are done (December 12, 2026). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0, M1, and M2 are done (December 12, 2026). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -44,7 +44,9 @@ M0 and M1 are done (December 12, 2026). M0 built the gate, and every later line 
 
 The VOA and Say How? snapshots are in `data/raw/` and in iCloud Drive (D-66, D-67).
 
-The app is still the Xcode template, `PronounceKit` and `PronouncePipeline` hold no feature code, and `PronounceStore` and `PronounceFallback` do not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
+M2 built `PronounceKit`'s pronunciation rules (`03` §1, §2, §4 to §6): `SpellingKeys` (search, alternate, and merge keys, and tokens), `AmericanIPA` (`normalize` and validity, in General American or, for local, own, and override pronunciations, keeping the vowel before r: `IPAForm`, REQ-IPA-10), `RespellingConverter`, and `OriginalIPA`. Readers hand `AmericanIPA(tokens:)` phonemes already split, never joined strings.
+
+The app is still the Xcode template, `PronouncePipeline` holds no feature code, and `PronounceStore` and `PronounceFallback` do not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
 The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5. Do not start a milestone or add feature code until asked.
 

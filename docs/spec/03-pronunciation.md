@@ -12,24 +12,25 @@ whether two sources mean the same spelling.
 
 | ID | Rule |
 |---|---|
-| REQ-KEY-1 | Search key: (1) apply Unicode NFKD; (2) replace the letters of P-KEY-1; (3) remove combining marks; (4) lowercase; (5) delete the characters of P-KEY-2; (6) delete every character that is not a letter or a digit. |
+| REQ-KEY-1 | Search key: (1) apply Unicode NFKD; (2) replace the letters of P-KEY-1, in either case (D-72); (3) remove combining marks; (4) lowercase; (5) delete the characters of P-KEY-2; (6) delete every character that is not a letter or a digit. |
 | REQ-KEY-2 | An empty search key matches nothing. |
-| REQ-KEY-3 | Alternate key: a spelling containing ä, ö, or ü also gets the key made by applying P-KEY-3 before step 1. |
-| REQ-KEY-4 | Merge key: steps 1 to 4 of REQ-KEY-1; then every apostrophe variant becomes `'`, every run of spaces or hyphens becomes one space, and spaces at either end are removed. Nothing else is deleted, so *we're* and *were* stay apart. |
-| REQ-KEY-5 | Tokens: a query is split into words at spaces, commas, hyphens, and slashes before folding. Each word's search key is a token. |
+| REQ-KEY-3 | Alternate key: a spelling containing ä, ö, or ü, in either case, also gets the key made by applying P-KEY-3 before step 1 (D-72). |
+| REQ-KEY-4 | Merge key: every apostrophe of P-KEY-2 first becomes `'` (D-72); then steps 1 to 4 of REQ-KEY-1; then every run of spaces or hyphens (P-KEY-5) becomes one space, and spaces at either end are removed. Nothing else is deleted, so *we're* and *were* stay apart. |
+| REQ-KEY-5 | Tokens: a query is split into words at spaces, commas, hyphens, and slashes before folding, with spaces and hyphens as in P-KEY-5. Each word's search key is a token; a word whose search key is empty is dropped (D-73). |
 
 ## 2. American English IPA (REQ-IPA)
 
 | ID | Rule |
 |---|---|
 | REQ-IPA-1 | The symbol set. Vowels: i ɪ eɪ ɛ æ ɑ ɔ oʊ ʊ u ʌ ə aɪ aʊ ɔɪ ɝ ɚ. Consonants: p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l ɹ j w. Stress: ˈ (primary) and ˌ (secondary). The `ɡ` is U+0261. |
-| REQ-IPA-2 | A pronunciation is the phonemes of each word in order, with one space between words and a stress mark directly before the first phoneme of each stressed syllable (syllables per §4). It has no slashes, brackets, length marks, tie bars, or other characters. |
+| REQ-IPA-2 | A pronunciation is the phonemes of each word in order, with one space between words and a stress mark directly before the first phoneme of each stressed syllable (syllables per REQ-SYL-1 to -3 and -5; REQ-SYL-4 changes only the respelling, D-77). It has no slashes, brackets, length marks, tie bars, or other characters. |
 | REQ-IPA-3 | Two-letter phonemes are read greedily: eɪ aɪ aʊ oʊ ɔɪ tʃ dʒ. |
 | REQ-IPA-4 | A dot is written between t and ʃ, d and ʒ, or ɔ and ɪ when they are separate phonemes with no stress mark between them (*courtship* ˈkɔɹt.ʃɪp, *drawing* ˈdɹɔ.ɪŋ). A dot appears nowhere else. |
 | REQ-IPA-5 | A one-word, one-syllable pronunciation has no stress mark. In a pronunciation of several words, each stressed word keeps its marks. |
-| REQ-IPA-6 | Every word has at least one vowel. A word has more than one primary stress only if its source gave more than one. |
-| REQ-IPA-7 | The sequences of table 2.1 are always written in their canonical form. A stress mark between two symbols blocks a row. |
-| REQ-IPA-8 | `normalize` turns any string of these symbols into this form (stress marks moved to syllable starts, table 2.1 and rules 4 and 5 applied) or fails. A string is valid exactly when normalizing it changes nothing. |
+| REQ-IPA-6 | Every word has at least one vowel. A pronunciation of two or more syllables has at least one primary stress (D-78). A word has more than one primary stress only if its source gave more than one. |
+| REQ-IPA-7 | The sequences of table 2.1 are always written in their canonical form. A stress mark between two symbols blocks a row, judged where the mark stands after normalizing: a row is blocked exactly when its ɹ directly precedes a stressed vowel (D-76). |
+| REQ-IPA-8 | `normalize` turns any string of these symbols into this form (stress marks moved to syllable starts, table 2.1 and rules 4 and 5 applied) or fails. A string is valid exactly when normalizing it changes nothing. It fails on a stress mark with no vowel after it in its word, on two stress marks before one vowel, and on an empty string; it trims and collapses extra spaces and drops a dot that rule 4 does not call for (D-79). |
+| REQ-IPA-10 | A pronunciation labeled `local` or `self`, and every pronunciation the override list gives, keeps the vowel its source gives before ɹ: the rows of table 2.1 that merge sounds do not apply to it, and it is normalized and checked without them (D-75). *marry* ˈmæɹi and *hurry* ˈhʌɹi stay as given. Every other rule applies. |
 
 **Table 2.1. Canonical sequences**
 
@@ -45,7 +46,8 @@ whether two sources mean the same spelling.
 | aɪɹ, aʊɹ, ɔɪɹ | aɪɚ, aʊɚ, ɔɪɚ | the ɹ is not followed by a vowel | *fire* ˈfaɪɚ |
 
 The rows that merge sounds (ʌɹ, æɹ, and the tense vowels before ɹ)
-follow General American (A-4).
+follow General American (A-4). They do not apply to a pronunciation of
+REQ-IPA-10, which keeps its source's vowel before ɹ (D-75).
 
 ## 3. Reading other notations (REQ-CONV)
 
@@ -171,7 +173,7 @@ against the saved pages.
 | REQ-SYL-1 | Each vowel is the nucleus of one syllable. |
 | REQ-SYL-2 | A vowel ɑ, ɔ, ɛ, ɪ, or ʊ directly followed by ɹ takes that ɹ into its nucleus (ɑɹ ɔɹ ɛɹ ɪɹ ʊɹ), unless a stressed vowel directly follows the ɹ. |
 | REQ-SYL-3 | Consonants before the first nucleus open the first syllable, and consonants after the last nucleus close the last. Between two nuclei, the longest run of consonants that ends the cluster and is a legal onset opens the next syllable; the rest close the previous one. Legal onsets: any single consonant except ŋ; pl pɹ bl bɹ tɹ dɹ kl kɹ ɡl ɡɹ fl fɹ θɹ ʃɹ sl; tw dw kw ɡw sw θw; sp st sk sm sn sf; spl spɹ stɹ skɹ skw; and, only before u or ʊ, pj bj fj vj kj ɡj mj hj spj skj. |
-| REQ-SYL-4 | If a stressed syllable's nucleus is ɪ, ɛ, æ, ʌ, or ʊ (with no ɹ) and rule 3 left it no closing consonant, it takes the first consonant of the next syllable, unless that consonant is h, j, or w. English syllables do not end in those vowels: this gives PIT, not PIH, in *epitome*. |
+| REQ-SYL-4 | If a stressed syllable's nucleus is ɪ, ɛ, æ, ʌ, or ʊ (with no ɹ) and rule 3 left it no closing consonant, it takes the first consonant of the next syllable, unless that consonant is h, j, w, or ɹ (D-80). English syllables do not end in those vowels: this gives PIT, not PIH, in *epitome*. This rule changes only the respelling, not where stress marks stand (D-77). |
 | REQ-SYL-5 | Syllables do not cross a word space. |
 
 ## 5. Respelling (REQ-RSP)
@@ -182,7 +184,7 @@ against the saved pages.
 | REQ-RSP-2 | A syllable with primary stress is in capitals, and so is the only syllable of a one-word pronunciation (D-18). Every other syllable is in lower case, including one with secondary stress (D-17). |
 | REQ-RSP-3 | Vowels are written per table 5.1. "Closed" means the syllable has a closing consonant. |
 | REQ-RSP-4 | aɪ is "eye" when the syllable has no opening consonant, or its opening consonants end in j. Otherwise it is "y". |
-| REQ-RSP-5 | Consonants are written per table 5.2. An s is "ss" when it is the syllable's only closing consonant. ŋ is "n" when k or ɡ follows it in the same syllable. |
+| REQ-RSP-5 | Consonants are written per table 5.2. An s is "ss" when it is the syllable's only closing consonant. ŋ is "n" when k or ɡ follows it in the same syllable. A stressed æ or ʌ directly followed by an ɹ that starts an unstressed syllable takes that ɹ as its closing consonant, written "rr": *marry* ˈmæɹi is MARR-ee, *hurry* ˈhʌɹi is HURR-ee (D-81). Only a pronunciation of REQ-IPA-10 can meet this case. |
 | REQ-RSP-6 | A respelling is made only for an American English pronunciation, and only by this converter. It is never stored and never taken from a source or a model. |
 
 **Table 5.1. Vowels**
@@ -204,9 +206,12 @@ p b t d k f v z h m n l w are themselves. ɡ is g, θ is th, ð is dh,
 ## 6. Original-language IPA (REQ-IPA-9)
 
 A pronunciation in another language is stored as its source gives it:
-any string of IPA letters and marks, in Unicode NFC, without slashes or
-brackets, at most 64 characters. It is not normalized, never respelled,
-and never spoken.
+the IPA chart's letters and diacritics, its marks for stress, length,
+and tone, the syllable dot, and the linking mark, with one space between
+words (D-82); in Unicode NFC, without slashes or brackets, and at most
+P-ENT-6 characters (D-83). Any other character rejects it, and the
+pipeline counts rejections by symbol (`05` §6), so this list grows from
+evidence. It is not normalized, never respelled, and never spoken.
 
 ## 7. Test vectors
 

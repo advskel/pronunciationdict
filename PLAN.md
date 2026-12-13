@@ -262,7 +262,7 @@ files in git, and the documents.
 
 - [x] **M0** Repository, tooling, and the gate — 2026-12-12, commit "M0: Repository, tooling, and the gate"
 - [x] **M1** Early checks, and what cannot wait — 2026-12-12, commit "M1: Early checks, and what cannot wait"
-- [ ] **M2** PronounceKit: folding, the IPA form, syllables, respelling
+- [x] **M2** PronounceKit: folding, the IPA form, syllables, respelling — 2026-12-12, commit "M2: PronounceKit: folding, the IPA form, syllables, respelling"
 - [ ] **M3** PronounceKit: notation readers, entries, records
 - [ ] **M4** PronounceStore: the dictionary file
 - [ ] **M5** Pipeline: the tool, the manifest, and the first importers
@@ -443,42 +443,51 @@ the report.
 else stands on.
 
 **Spec:** `03` §1, §2, §4, §5, §6, and the respelling and folding
-tables of §7 (REQ-KEY-1 to -5, REQ-IPA-1 to -9, REQ-SYL-1 to -5,
-REQ-RSP-1 to -6); REQ-ARCH-1, -6; P-KEY-1 to -3; D-6, D-16, D-17, D-18;
-A-3, A-4, A-5.
+tables of §7 (REQ-KEY-1 to -5, REQ-IPA-1 to -10, REQ-SYL-1 to -5,
+REQ-RSP-1 to -6); REQ-ARCH-1, -6; P-KEY-1 to -3, -5; P-ENT-6; D-6, D-16,
+D-17, D-18, D-72 to D-83; A-3, A-4, A-5.
 
-- [ ] The search key, the alternate key, the merge key, and tokens
+- [x] The search key, the alternate key, the merge key, and tokens
   (REQ-KEY-1 to -5).
-- [ ] The symbol set and the phoneme reader, with two-letter phonemes
+- [x] The symbol set and the phoneme reader, with two-letter phonemes
   read greedily (REQ-IPA-1 to -3).
-- [ ] Syllables (REQ-SYL-1 to -5).
-- [ ] `normalize` and validity: stress marks at syllable starts, the
+- [x] Syllables (REQ-SYL-1 to -5).
+- [x] `normalize` and validity: stress marks at syllable starts, the
   canonical sequences of table 2.1, the dot rule, and the one-syllable
   rule. A string is valid exactly when normalizing it changes nothing
-  (REQ-IPA-4 to -8).
-- [ ] The check for original-language IPA (REQ-IPA-9).
-- [ ] The respelling converter (REQ-RSP-1 to -6, tables 5.1 and 5.2).
-- [ ] `PronounceKit`'s constants file (REQ-ARCH-6).
+  (REQ-IPA-4 to -8). Local, own, and override pronunciations keep the
+  vowel their source gives before ɹ (REQ-IPA-10).
+- [x] The check for original-language IPA (REQ-IPA-9).
+- [x] The respelling converter (REQ-RSP-1 to -6, tables 5.1 and 5.2).
+- [x] `PronounceKit`'s constants file (REQ-ARCH-6).
 
 **Tests:** every row of the respelling and folding tables of `03` §7;
-each row of table 2.1, with and without a stress mark that blocks it;
-every legal onset, and clusters that are not; each vowel in an open and
-a closed syllable; REQ-SYL-4 before h, j, and w; `normalize` applied
-twice changes nothing; each kind of invalid string rejected.
+each row of table 2.1, with and without a stress mark that blocks it,
+and each merging row left alone in a pronunciation of REQ-IPA-10; every
+legal onset, and clusters that are not; each vowel in an open and a
+closed syllable; REQ-SYL-4 before h, j, w, and ɹ, and "rr" (D-81);
+`normalize` applied twice changes nothing; each kind of invalid string
+rejected.
 
-**Decisions:** none known. Gaps found while reading `03` are asked
-first.
+**Decisions:** settled in planning on December 12, 2026: D-72 to D-83
+(O-32 to O-40 and O-42 to O-44, gaps found while reading `03`: folding,
+`normalize`, syllables, respelling, and original-language IPA; A-3 and
+A-5 confirmed; A-4 confirmed except for local, own, and override
+pronunciations, after the owner read a note on it). O-41 was found for
+M3, O-45 for M10, and O-46 for M14.
+
+**Setup:** none. No package, tool, or source is added.
 
 **Manual verification:** run the suite and read the table of `03` §7
 in its output. The owner's own words wait for the app (M8).
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M3 — PronounceKit: notation readers, entries, records
 
@@ -1597,3 +1606,4 @@ against the code.
 | 2026-12-12 | M1's planning (D-64 to D-68): the audio test's words, devices, and timing; A-14's pass mark confirmed; snapshots kept in iCloud Drive, answering O-7 (M1 and M22 now cite D-66); the VOA snapshot taken now, pages only; what M1 does if swift-bart-g2p fails on iOS 18. O-28 added for M17 and M19. |
 | 2026-12-12 | M1 built. Asked while building: D-69 (the audio test's words) and D-70 (audio leaves version 1, as D-15 provides). M21 loses the speak button and "audio" from its title; M22 no longer repeats the audio test. The checks answered O-9 and O-13; the schema check found O-29, for M4. |
 | 2026-12-12 | Bring your own key for AI answers added after the release as M23, followed by the review R5 (D-71). §1 and §4 now count to M23 and R5. Speech through the same key is O-30, for M23. |
+| 2026-12-12 | M2's planning (D-72 to D-83): twelve gaps in `03` answered, A-3 and A-5 confirmed, and A-4 confirmed except for local, own, and override pronunciations (REQ-IPA-10). M2's entry now cites REQ-IPA-10, P-KEY-5, and P-ENT-6, and its tests cover the new rules. O-41 added for M3, O-45 for M10, and O-46 for M14. |

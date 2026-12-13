@@ -1,0 +1,145 @@
+/// A pronunciation in American English IPA, in the one stored form (`03` §2).
+///
+/// The only way to make one is to normalize (REQ-IPA-8), so every value is valid, and only a
+/// valid pronunciation reaches the respelling (REQ-RSP-6).
+public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
+    /// The pronunciation as stored and shown.
+    public let text: String
+
+    /// The syllables of each word, which the respelling builds on.
+    internal let words: [[Syllable]]
+
+    /// The pronunciation as stored and shown.
+    public var description: String { text }
+
+    /// Normalizes a string (REQ-IPA-8): stress marks moved to syllable starts, table 2.1 and the
+    /// rules for dots and one-syllable words applied, extra spaces dropped (D-79).
+    ///
+    /// - Parameters:
+    ///   - text: A string of the symbols of REQ-IPA-1, with stress marks, dots, and spaces.
+    ///   - form: Whether the rows of table 2.1 that merge sounds apply (A-4, REQ-IPA-10).
+    /// - Throws: `IPAError` when the string cannot be put into the form.
+    public init(_ text: String, form: IPAForm = .generalAmerican) throws(IPAError) {
+        try self.init(tokens: IPAReader.words(of: text), form: form)
+    }
+
+    /// Normalizes a pronunciation that a reader has already split into phonemes and stress
+    /// marks, one list for each word, so that no two phonemes are joined by accident.
+    ///
+    /// - Parameters:
+    ///   - tokens: The tokens of each word.
+    ///   - form: Whether the rows of table 2.1 that merge sounds apply (A-4, REQ-IPA-10).
+    /// - Throws: `IPAError` when the pronunciation cannot be put into the form.
+    public init(tokens: [[IPAToken]], form: IPAForm = .generalAmerican) throws(IPAError) {
+        guard !tokens.isEmpty else {
+            throw .empty
+        }
+        var syllablesByWord: [[Syllable]] = []
+        for word in tokens {
+            let segments = try Self.segments(of: word)
+            syllablesByWord.append(
+                Syllabifier.syllables(of: CanonicalSequences.apply(to: segments, form: form)))
+        }
+        // A pronunciation of two or more syllables has a primary stress (D-78).
+        let syllables = syllablesByWord.joined()
+        if syllables.count > 1, !syllables.contains(where: { $0.stress == .primary }) {
+            throw .noPrimaryStress
+        }
+        self.words = syllablesByWord
+        self.text = Self.write(syllablesByWord)
+    }
+
+    /// Whether a string is valid: normalizing it changes nothing (REQ-IPA-8).
+    ///
+    /// - Parameters:
+    ///   - text: The string.
+    ///   - form: The form it must be valid in (A-4, REQ-IPA-10).
+    /// - Returns: True when the string is already in the stored form.
+    public static func isValid(_ text: String, form: IPAForm = .generalAmerican) -> Bool {
+        (try? Self(text, form: form))?.text == text
+    }
+
+    /// Gives each stress mark to the next vowel of its word and checks the phonemes.
+    ///
+    /// - Parameter tokens: One word's tokens.
+    /// - Returns: The word's phonemes, each vowel with its stress.
+    /// - Throws: `IPAError` for an unknown phoneme, a mark with no vowel after it, two marks
+    ///   before one vowel (D-79), or a word with no vowel (REQ-IPA-6).
+    private static func segments(of tokens: [IPAToken]) throws(IPAError) -> [IPASegment] {
+        var segments: [IPASegment] = []
+        var pending: Stress?
+        for token in tokens {
+            switch token {
+            case .stress(let stress):
+                guard pending == nil else {
+                    throw .twoMarksBeforeOneVowel
+                }
+                pending = stress
+
+            case .phoneme(let symbol):
+                var segment = IPASegment(symbol: symbol)
+                if segment.isVowel {
+                    segment.stress = pending ?? .unstressed
+                    pending = nil
+                } else if !IPASymbols.consonants.contains(symbol) {
+                    throw .unknownSymbol(symbol)
+                }
+                segments.append(segment)
+            }
+        }
+        guard pending == nil else {
+            throw .markWithoutVowel
+        }
+        guard segments.contains(where: \.isVowel) else {
+            throw .wordWithoutVowel
+        }
+        return segments
+    }
+
+    /// Writes syllables in the stored form: marks at syllable starts (REQ-IPA-2), none in a
+    /// one-word, one-syllable pronunciation (REQ-IPA-5), and a dot between two phonemes that
+    /// would otherwise read as one (REQ-IPA-4).
+    ///
+    /// - Parameter words: The syllables of each word.
+    /// - Returns: The text.
+    private static func write(_ words: [[Syllable]]) -> String {
+        let unmarked = words.count == 1 && words[0].count == 1
+        return words.map { syllables in
+            var written = ""
+            var previous: String?
+            for syllable in syllables {
+                let mark = unmarked ? nil : Self.mark(for: syllable.stress)
+                if let mark {
+                    written.append(mark)
+                    previous = nil
+                }
+                for phoneme in syllable.phonemes {
+                    if let previous, IPASymbols.twoLetterPhonemes.contains(previous + phoneme) {
+                        written.append(IPASymbols.dot)
+                    }
+                    written += phoneme
+                    previous = phoneme
+                }
+            }
+            return written
+        }
+        .joined(separator: String(IPASymbols.space))
+    }
+
+    /// The mark written for a stress.
+    ///
+    /// - Parameter stress: A syllable's stress.
+    /// - Returns: The mark, or nil for an unstressed syllable.
+    private static func mark(for stress: Stress) -> Character? {
+        switch stress {
+        case .unstressed:
+            nil
+
+        case .primary:
+            IPASymbols.primaryMark
+
+        case .secondary:
+            IPASymbols.secondaryMark
+        }
+    }
+}
