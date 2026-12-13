@@ -1,7 +1,8 @@
 # 04 — Data model
 
 The entry model, the record format that carries it between tools, the
-dictionary file, and the phone's own data. All database code lives in
+dictionary file, and the phone's own data. The entry model and the
+record format live in `PronounceKit` (D-84). All database code lives in
 `PronounceStore` (D-21) and uses GRDB (D-20).
 
 ## 1. Entries (REQ-ENT)
@@ -40,6 +41,25 @@ answers, model answers, and test fixtures all use it.
 | `prons[].reviewed` | no | default true |
 
 REQ-REC-1: a record that breaks any rule of §1 is rejected, not repaired.
+
+REQ-REC-2: a record is written as one line in the layout of the example
+above, which is wrapped here only to fit the page: the fields in the
+order of the table, `, ` and `: ` between items, `lang` and `tags`
+always written, `context`, `detail`, and `label` only when set, and
+`reviewed` only when false. Text is UTF-8, with only the escapes JSON
+requires (D-86).
+
+REQ-REC-3: beyond the rules of §1, a record is rejected for a field the
+table does not list; a null, or a value of the wrong type; a blank line
+within a file, or a line that is not one JSON object; text that is
+empty (an empty `context` on a `word` or `name` excepted), has a space
+at either end, or holds a line break or another control character; a
+spelling whose search key is empty (REQ-KEY-2); the same pronunciation
+twice in one record (the same `ipa` and `lang`); the same tag twice on
+one pronunciation; a `lang` that is not a well-formed BCP 47 tag in its
+canonical case; and the label `original` on an `en-US` pronunciation,
+or `local` or `self` on another language. A key written twice keeps its
+first value (D-87).
 
 ## 3. The dictionary file (REQ-DB)
 

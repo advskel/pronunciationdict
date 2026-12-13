@@ -1,0 +1,139 @@
+import Testing
+
+@testable import PronounceKit
+
+/// Tests of the entry (`04` §1).
+internal struct EntryTests {
+    /// A pronunciation from one dictionary source.
+    ///
+    /// - Parameters:
+    ///   - ipa: The pronunciation.
+    ///   - label: Its label.
+    ///   - note: Its note, if any.
+    /// - Returns: The pronunciation.
+    /// - Throws: `EntryError` if it were invalid.
+    private static func pron(
+        _ ipa: String = "ˈpibədi",
+        label: PronunciationLabel = .local,
+        note: String? = nil
+    ) throws -> Pronunciation {
+        try Pronunciation(
+            ipa: ipa,
+            language: .americanEnglish,
+            label: label,
+            sources: [SourceCode(rawValue: "wikipedia")],
+            confidence: 0.85,
+            note: note
+        )
+    }
+
+    /// The error making an entry throws.
+    ///
+    /// - Parameters:
+    ///   - kind: The kind.
+    ///   - context: The context.
+    ///   - pronunciations: The pronunciations.
+    /// - Returns: The error, or nil when the entry is valid.
+    private static func error(
+        kind: EntryKind,
+        context: String,
+        pronunciations: [Pronunciation]
+    ) -> EntryError? {
+        do {
+            _ = try Entry(
+                spelling: "Peabody",
+                kind: kind,
+                pronunciations: pronunciations,
+                context: context
+            )
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    @Test
+    internal func `REQ-ENT-1 an entry is a spelling in a context`() throws {
+        let entry = try Entry(
+            spelling: "Peabody",
+            kind: .place,
+            pronunciations: [Self.pron()],
+            context: "Peabody, Massachusetts",
+            detail: "city in Essex County"
+        )
+        #expect(entry.spelling == "Peabody")
+        #expect(entry.kind == .place)
+        #expect(entry.context == "Peabody, Massachusetts")
+        #expect(entry.detail == "city in Essex County")
+        #expect(entry.pronunciations.map(\.ipa) == ["ˈpibədi"])
+    }
+
+    @Test
+    internal func `REQ-ENT-2 a word or name has no context and a specific entry needs one`() throws
+    {
+        let prons = [try Self.pron()]
+        #expect(Self.error(kind: .name, context: "", pronunciations: prons) == nil)
+        #expect(Self.error(kind: .word, context: "x", pronunciations: prons) == .contextNotAllowed)
+        #expect(Self.error(kind: .name, context: "x", pronunciations: prons) == .contextNotAllowed)
+        for kind in [EntryKind.place, .person, .organization, .topic] {
+            #expect(Self.error(kind: kind, context: "", pronunciations: prons) == .contextRequired)
+            #expect(Self.error(kind: kind, context: "Peabody", pronunciations: prons) == nil)
+        }
+    }
+
+    @Test
+    internal func `REQ-ENT-2 a specific entry sits beside the generic one`() throws {
+        let prons = [try Self.pron()]
+        let name = try Entry(spelling: "Peabody", kind: .name, pronunciations: prons)
+        let place = try Entry(
+            spelling: "Peabody",
+            kind: .place,
+            pronunciations: prons,
+            context: "Peabody, Massachusetts"
+        )
+        #expect(name != place)
+        #expect(name.spelling == place.spelling)
+    }
+
+    @Test
+    internal func `REQ-ENT-3 an entry has at least one pronunciation, in display order`() throws {
+        #expect(Self.error(kind: .word, context: "", pronunciations: []) == .noPronunciations)
+        let first = try Self.pron()
+        let second = try Self.pron("ˈpibɑdi", label: .also)
+        let entry = try Entry(spelling: "Peabody", kind: .name, pronunciations: [second, first])
+        #expect(entry.pronunciations.map(\.ipa) == ["ˈpibɑdi", "ˈpibədi"])
+    }
+
+    @Test
+    internal func `REQ-ENT-5 lead is one word entry with two pronunciations noted`() throws {
+        let verb = try Self.pron("lid", label: .common, note: "verb")
+        let noun = try Self.pron("lɛd", label: .also, note: "noun: metal")
+        let lead = try Entry(spelling: "lead", kind: .word, pronunciations: [verb, noun])
+        #expect(lead.pronunciations.compactMap(\.note) == ["verb", "noun: metal"])
+    }
+
+    @Test
+    internal func `REQ-ENT-6 a name's detail says surname or given name`() throws {
+        let entry = try Entry(
+            spelling: "Peabody",
+            kind: .name,
+            pronunciations: [Self.pron()],
+            detail: "surname"
+        )
+        #expect(entry.kind == .name)
+        #expect(entry.detail == "surname")
+    }
+
+    @Test
+    internal func `REQ-ENT-8 nothing holds a respelling`() throws {
+        let entry = try Entry(spelling: "Peabody", kind: .name, pronunciations: [Self.pron()])
+        let recordPron = RecordPronunciation(ipa: "ˈpibədi")
+        let record = try Record(spelling: "Peabody", kind: .name, pronunciations: [recordPron])
+        let values: [Any] = [entry, try Self.pron(), record, recordPron]
+        for value in values {
+            let labels = Mirror(reflecting: value).children.compactMap(\.label)
+            #expect(!labels.isEmpty)
+            #expect(!labels.contains { $0.lowercased().contains("respell") }, "\(labels)")
+        }
+    }
+}

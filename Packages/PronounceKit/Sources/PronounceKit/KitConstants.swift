@@ -31,4 +31,42 @@ internal enum KitConstants {
     /// P-ENT-6: the longest original-language pronunciation, in characters as a reader sees them
     /// (D-83).
     internal static let longestOriginalIPA = 64
+
+    /// P-ENT-1: the code of each kind, in display order.
+    internal static let kindCodes: [EntryKind: String] = [
+        .word: "word", .name: "name", .place: "place", .person: "person",
+        .organization: "organization", .topic: "topic",
+    ]
+
+    /// P-ENT-1: the kinds in display order.
+    internal static let kindOrder: [EntryKind] = [
+        .word, .name, .place, .person, .organization, .topic,
+    ]
+
+    /// P-ENT-2: the code of each label.
+    internal static let labelCodes: [PronunciationLabel: String] = [
+        .common: "common", .also: "also", .local: "local", .own: "self", .american: "american",
+        .original: "original", .derived: "derived", .aiAnswer: "ai", .guess: "guess",
+    ]
+
+    /// P-ENT-3: the code of each tag that carries no text.
+    internal static let tagCodes: [PronunciationTag: String] = [
+        .noun: "noun", .verb: "verb", .adjective: "adjective", .adverb: "adverb", .past: "past",
+        .pastParticiple: "past participle", .present: "present", .determiner: "determiner",
+        .stressed: "stressed",
+    ]
+
+    /// P-ENT-3: the prefix of a usage tag, which the usage text follows.
+    internal static let usageTagPrefix = "usage:"
+
+    /// P-ENT-4: the language code of American English.
+    internal static let americanEnglish = "en-US"
+
+    /// P-SRC: the code of the override list, whose pronunciations keep the vowel before ɹ
+    /// (REQ-IPA-10).
+    internal static let overrideSource = "override"
+
+    /// P-CONV-1: the most readings one General IPA string gives through its optional parts
+    /// (D-85).
+    internal static let mostReadings = 4
 }

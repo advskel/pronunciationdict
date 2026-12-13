@@ -17,7 +17,7 @@ subject.
 | REQ-ANS-2 | Each `en-US` pronunciation must read under `03` §3.1 and normalize. A record with one that does not is discarded. Its spelling must fold to the same key as the word that was asked. |
 | REQ-ANS-3 | An answer may add an original-language pronunciation with its language code. It must pass `03` §6. |
 | REQ-ANS-4 | An answer may use the label `local` or `self` only for a fact it states, such as a person's own pronunciation. Every other label is assigned by the merge or by the app. |
-| REQ-ANS-5 | An answer carries no respelling. One that is present is ignored. |
+| REQ-ANS-5 | An answer carries no respelling. One that is present is ignored: its `respelling` field is removed before the record is read (REQ-REC-3, D-87). |
 | REQ-ANS-6 | An AI pronunciation is not marked reviewed until a person checks it and copies it into the override list. |
 
 ## 2. Bulk generation (REQ-GEN)

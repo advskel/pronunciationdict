@@ -1,0 +1,70 @@
+/// One way of saying an entry, as the dictionary and the lookup give it (REQ-ENT-3).
+///
+/// It holds IPA only, never a respelling (REQ-ENT-8).
+public struct Pronunciation: Sendable, Hashable {
+    /// The pronunciation in its stored form (REQ-ENT-4).
+    public let ipa: String
+
+    /// `en-US`, or the language of an original-language pronunciation.
+    public let language: LanguageTag
+
+    /// What the pronunciation is (P-ENT-2).
+    public let label: PronunciationLabel
+
+    /// A part of speech or a meaning, made from the tags (REQ-ENT-5, REQ-MRG-6).
+    public let note: String?
+
+    /// Where it came from, at least one.
+    public let sources: [SourceCode]
+
+    /// How far it can be trusted, from 0 to 1 (P-CONF).
+    public let confidence: Double
+
+    /// False only for an AI answer that nobody has checked.
+    public let reviewed: Bool
+
+    /// The American English pronunciation, which the respelling is made from; nil for another
+    /// language.
+    public let americanIPA: AmericanIPA?
+
+    /// Makes a pronunciation, checking the rules of `04` §1.
+    ///
+    /// - Parameters:
+    ///   - ipa: The pronunciation in its stored form.
+    ///   - language: Its language.
+    ///   - label: Its label.
+    ///   - sources: Its sources.
+    ///   - confidence: Its confidence.
+    ///   - note: Its note, if any.
+    ///   - reviewed: Whether a person has checked it.
+    /// - Throws: `EntryError` when it breaks a rule: IPA not valid in its form (REQ-ENT-4,
+    ///   REQ-IPA-10), a label that contradicts its language (REQ-ENT-7), no source, or a
+    ///   confidence outside 0 to 1.
+    public init(
+        ipa: String,
+        language: LanguageTag,
+        label: PronunciationLabel,
+        sources: [SourceCode],
+        confidence: Double,
+        note: String? = nil,
+        reviewed: Bool = true
+    ) throws(EntryError) {
+        try PronunciationCheck.label(label, language: language)
+        guard !sources.isEmpty else {
+            throw .noSources
+        }
+        guard (0...1).contains(confidence) else {
+            throw .confidenceOutOfRange(confidence)
+        }
+        let keepsVowels = label.keepsVowelsBeforeR || sources.contains(.override)
+        self.americanIPA = try PronunciationCheck.ipa(
+            ipa, language: language, keepsVowelsBeforeR: keepsVowels)
+        self.ipa = ipa
+        self.language = language
+        self.label = label
+        self.note = note
+        self.sources = sources
+        self.confidence = confidence
+        self.reviewed = reviewed
+    }
+}

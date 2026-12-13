@@ -12,8 +12,8 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 
 | Component | Path | Depends on | What it holds |
 |---|---|---|---|
-| `PronounceKit` | `Packages/PronounceKit/` | Foundation only | Folding, IPA rules, conversions, syllables, respelling (`03`); word-form rules and the fuzzy matcher (`07` §2–3). The only part a later Android port must rewrite |
-| `PronounceStore` | `Packages/PronounceStore/` | `PronounceKit`, GRDB | The dictionary's schema, reader, and writer; the phone's own data (`04`) |
+| `PronounceKit` | `Packages/PronounceKit/` | Foundation only | Folding, IPA rules, conversions, syllables, respelling (`03`); the entry model and the record format (`04` §1, §2), the comparison of REQ-MRG-2, and the checks of a valid answer (`08` §1) (D-84); word-form rules and the fuzzy matcher (`07` §2–3). The only part a later Android port must rewrite |
+| `PronounceStore` | `Packages/PronounceStore/` | `PronounceKit`, GRDB | The dictionary's schema, reader, and writer; the phone's own data (`04` §3 to §5) |
 | `PronounceFallback` | `Packages/PronounceFallback/` | `PronounceKit`, swift-bart-g2p, Apple's Foundation Models framework where the system has it | The model engines and how their answers combine (`07` §4) |
 | `PronouncePipeline` | `Packages/PronouncePipeline/` | the three packages above, swift-argument-parser, SwiftSoup | The command-line tool `pronounce-pipeline` (`05`, `08`) |
 | `PronounceGate` | `Packages/PronounceGate/` | swift-syntax | The gate's own tools (§4), as the command-line tool `pronounce-gate`: the doc-comment checker, the coverage check, and tests of the repository's rules (D-57) |

@@ -77,7 +77,7 @@ table grows from evidence.
 | x; ʔ | k; removed |
 | `'` and `,` used as stress marks | ˈ and ˌ |
 | `.` | a syllable boundary: it keeps t.ʃ, d.ʒ, and ɔ.ɪ apart, and is otherwise dropped |
-| `(x)` | two readings, with and without x; at most 4 readings per string |
+| `(x)` | two readings, with and without x; at most P-CONV-1 readings per string (D-85) |
 
 ### 3.2 Misaki (REQ-CONV-2)
 

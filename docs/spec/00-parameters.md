@@ -146,3 +146,9 @@ Wiktionary above CMUdict is *provisional*.
 | P-DEV-5 | Dictionary file | at most 150 MB |
 | P-DEV-6 | Key list held in memory | at most 30 MB |
 | P-DEV-7 | Swift code layout | 4 spaces of indentation; at most 100 columns in a line (D-54) |
+
+## 12. Notation readers (P-CONV)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-CONV-1 | Most readings one General IPA string gives through its optional parts (`03` §3.1, D-85) | 4 |

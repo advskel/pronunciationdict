@@ -263,7 +263,7 @@ files in git, and the documents.
 - [x] **M0** Repository, tooling, and the gate — 2026-12-12, commit "M0: Repository, tooling, and the gate"
 - [x] **M1** Early checks, and what cannot wait — 2026-12-12, commit "M1: Early checks, and what cannot wait"
 - [x] **M2** PronounceKit: folding, the IPA form, syllables, respelling — 2026-12-12, commit "M2: PronounceKit: folding, the IPA form, syllables, respelling"
-- [ ] **M3** PronounceKit: notation readers, entries, records
+- [x] **M3** PronounceKit: notation readers, entries, records — 2026-12-12, commit "M3: PronounceKit: notation readers, entries, records"
 - [ ] **M4** PronounceStore: the dictionary file
 - [ ] **M5** Pipeline: the tool, the manifest, and the first importers
 - [ ] **M6** Pipeline: the merge and the keys
@@ -496,30 +496,37 @@ pronunciation: readers for the first three notations, the entry model,
 and the record format.
 
 **Spec:** `03` §3.1 to §3.3 (REQ-CONV-1 to -3) and the conversion table
-of §7; `04` §1, §2 (REQ-ENT-1 to -8, REQ-REC-1); P-ENT-1 to -5; A-1,
-A-2, A-6; O-15.
+of §7; `04` §1, §2 (REQ-ENT-1 to -8, REQ-REC-1 to -3); P-ENT-1 to -5;
+P-CONV-1; D-84 to D-88; A-1, A-2, A-6.
 
-- [ ] The General IPA reader: the accepted variants, optional parts
-  with at most four readings, and the symbol that made it reject a
+- [x] The General IPA reader: the accepted variants, optional parts
+  with at most P-CONV-1 readings, and the symbol that made it reject a
   string, which `05` §6 counts (REQ-CONV-1).
-- [ ] The Misaki reader (REQ-CONV-2) and the ARPAbet reader with AX and
+- [x] The Misaki reader (REQ-CONV-2) and the ARPAbet reader with AX and
   AXR (REQ-CONV-3). A reader never guesses.
-- [ ] The entry model: entries, kinds, contexts, and pronunciations
+- [x] The entry model: entries, kinds, contexts, and pronunciations
   with language, label, note, tags, sources, confidence, and `reviewed`
   (REQ-ENT-1 to -7). Nothing holds a respelling (REQ-ENT-8).
-- [ ] The record format: one JSON object on each line, read and
-  written. A record that breaks a rule is rejected with its reason,
-  never repaired (REQ-REC-1).
+- [x] The record format: one JSON object on each line, read and
+  written in the layout of REQ-REC-2. A record that breaks a rule of
+  §1 or of REQ-REC-3 is rejected with its reason, never repaired
+  (REQ-REC-1, REQ-REC-3).
 
 **Tests:** every Misaki, ARPAbet, and General IPA row of `03` §7; each
 row of the three reader tables; inputs that must be rejected
 (British-only Misaki symbols, an unknown symbol, more optional parts
-than four readings allow); the example record of `04` §2 read and
-written back unchanged; each way a record can break a rule.
+than P-CONV-1 readings allow); the example record of `04` §2 read and
+written back byte for byte (REQ-REC-2); each way a record can break a
+rule of §1 or of REQ-REC-3.
 
-**Decisions:** O-15 (where the entry model and the record format live:
-`02` §1 gives `04` to `PronounceStore`, but the models and the
-word-form rules need them without a database).
+**Decisions:** settled in planning on December 12, 2026: D-84 to D-88.
+The entry model and the record format live in `PronounceKit`, answering
+O-15 (D-84); P-CONV-1 holds the four readings, answering O-41 (D-85);
+the writer's layout (D-86, O-47) and the reader's strict checks (D-87,
+O-48), both gaps found while reading `04` §2; A-1, A-2, and A-6
+confirmed, with A-6 checked in M5 (D-88).
+
+**Setup:** none. No package, tool, or source is added.
 
 **Manual verification:** the suite's output for the conversion table
 of `03` §7.
@@ -530,11 +537,11 @@ where the saved pages can fix their tables.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M4 — PronounceStore: the dictionary file
 
@@ -607,6 +614,9 @@ P-ENT-3; P-VER-9; D-26; A-9.
   `misaki_silver`, with their tags, variants, and comments.
 - [ ] The Census surname list and the Social Security given-name list
   fetched and read (A-9).
+- [ ] A-6 checked on the real Misaki files (D-88): list the entries
+  that have a flap and no t in their spelling. A flap that stands for d
+  goes back to the owner before the commit.
 
 **Tests:** each importer on a fixture cut from its real file, with
 every row form and a row that must be rejected; `fetch` against a stub
@@ -638,9 +648,8 @@ time, with nothing discarded.
 -4); REQ-FB-6; P-CONF-1 to -3; P-SRCH-7; P-KEY-4; P-ENT-2, -5; D-7,
 D-27, D-32; A-2, A-9, A-16.
 
-- [ ] The comparison of REQ-MRG-2, placed beside the entry model
-  (M3 settles where that is), because the models use it too
-  (REQ-FB-6).
+- [ ] The comparison of REQ-MRG-2, in `PronounceKit` beside the entry
+  model (D-84), because the models use it too (REQ-FB-6).
 - [ ] Words and names, for sources without capitals (REQ-IMP-5).
 - [ ] The merge: one entry for each merge key, kind, and context; equal
   pronunciations joined, with all their sources and tags; order;
@@ -1568,7 +1577,7 @@ against the code.
 | REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9) |
 | REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2 |
 | REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
-| REQ-ENT-1 to -8, REQ-REC-1 | M3 |
+| REQ-ENT-1 to -8, REQ-REC-1 to -3 | M3 |
 | REQ-DB-1 to -9 | M4 (-1 to -7), M7 (-7, -8, -9), M8 (-3), M12 (-8), M22 (-8) |
 | REQ-READ-1 to -4 | M4 |
 | REQ-USR-1 to -6 | M15 (-1 to -6), M16 (-3) |
@@ -1607,3 +1616,4 @@ against the code.
 | 2026-12-12 | M1 built. Asked while building: D-69 (the audio test's words) and D-70 (audio leaves version 1, as D-15 provides). M21 loses the speak button and "audio" from its title; M22 no longer repeats the audio test. The checks answered O-9 and O-13; the schema check found O-29, for M4. |
 | 2026-12-12 | Bring your own key for AI answers added after the release as M23, followed by the review R5 (D-71). §1 and §4 now count to M23 and R5. Speech through the same key is O-30, for M23. |
 | 2026-12-12 | M2's planning (D-72 to D-83): twelve gaps in `03` answered, A-3 and A-5 confirmed, and A-4 confirmed except for local, own, and override pronunciations (REQ-IPA-10). M2's entry now cites REQ-IPA-10, P-KEY-5, and P-ENT-6, and its tests cover the new rules. O-41 added for M3, O-45 for M10, and O-46 for M14. |
+| 2026-12-12 | M3's planning (D-84 to D-88): the entry model and the record format live in `PronounceKit`, answering O-15; P-CONV-1 answers O-41; the record writer's layout (REQ-REC-2) and the reader's strict checks (REQ-REC-3) answer O-47 and O-48, found while reading `04` §2; A-1, A-2, and A-6 confirmed. M3's entry cites the new IDs and gains a setup line. M5 gains the check of A-6 on the Misaki files. M6's comparison now names `PronounceKit`. |

@@ -1,0 +1,20 @@
+/// Where a pronunciation came from: a dictionary source of P-SRC, or a model engine.
+///
+/// The set is open, because a guess's sources are the engines that gave it (REQ-FB-6).
+public struct SourceCode: Sendable, Hashable, RawRepresentable, CustomStringConvertible {
+    /// The override list (P-SRC), whose pronunciations keep the vowel before ɹ (REQ-IPA-10).
+    public static let override = Self(rawValue: KitConstants.overrideSource)
+
+    /// The code.
+    public let rawValue: String
+
+    /// The code.
+    public var description: String { rawValue }
+
+    /// Wraps a code.
+    ///
+    /// - Parameter rawValue: The code.
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+}

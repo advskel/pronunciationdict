@@ -1,0 +1,57 @@
+/// The checks a pronunciation passes in an entry and in a record (REQ-ENT-4, REQ-ENT-7).
+internal enum PronunciationCheck {
+    /// Checks that a pronunciation is already in its stored form (REQ-ENT-4).
+    ///
+    /// - Parameters:
+    ///   - ipa: The pronunciation.
+    ///   - language: Its language.
+    ///   - keepsVowelsBeforeR: Whether it keeps the vowel its source gives before ɹ
+    ///     (REQ-IPA-10).
+    /// - Returns: The American English pronunciation, or nil for another language.
+    /// - Throws: `EntryError` when it cannot be read or is not in its stored form.
+    internal static func ipa(_ ipa: String, language: LanguageTag, keepsVowelsBeforeR: Bool)
+        throws(EntryError) -> AmericanIPA?
+    {
+        guard language.isAmericanEnglish else {
+            let original: OriginalIPA
+            do {
+                original = try OriginalIPA(ipa)
+            } catch {
+                throw .invalidOriginalIPA(error)
+            }
+            // Scalar by scalar: Swift's `==` would call a decomposed string equal to its NFC form.
+            guard original.text.unicodeScalars.elementsEqual(ipa.unicodeScalars) else {
+                throw .notStoredForm(original.text)
+            }
+            return nil
+        }
+        let american: AmericanIPA
+        do {
+            american = try AmericanIPA(
+                ipa, form: keepsVowelsBeforeR ? .keepingVowelsBeforeR : .generalAmerican)
+        } catch {
+            throw .invalidAmericanIPA(error)
+        }
+        guard american.text == ipa else {
+            throw .notStoredForm(american.text)
+        }
+        return american
+    }
+
+    /// Checks that a label fits its language: `original` exactly for another language
+    /// (REQ-ENT-7).
+    ///
+    /// - Parameters:
+    ///   - label: The label, or nil when a record leaves it to the merge.
+    ///   - language: The pronunciation's language.
+    /// - Throws: `EntryError.labelContradictsLanguage` when they disagree.
+    internal static func label(_ label: PronunciationLabel?, language: LanguageTag)
+        throws(EntryError)
+    {
+        let contradicts =
+            language.isAmericanEnglish ? label == .original : label.map { $0 != .original } ?? false
+        if contradicts {
+            throw .labelContradictsLanguage
+        }
+    }
+}
