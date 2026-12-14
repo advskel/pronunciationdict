@@ -1,0 +1,92 @@
+import Foundation
+import Testing
+
+@testable import PronouncePipeline
+
+/// Tests of the source manifest (REQ-SRC-1, D-97).
+internal struct ManifestTests {
+    /// The repository's folder, found from this file's place in it.
+    private static let repository = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+
+    /// A manifest with one source and one file, with parts that a test may change.
+    ///
+    /// - Parameters:
+    ///   - date: The date.
+    ///   - name: The file's name.
+    ///   - hash: The file's SHA-256.
+    ///   - twice: Whether the source appears twice.
+    ///   - files: The files' JSON in place of the one file.
+    /// - Returns: The manifest's bytes.
+    private static func manifest(
+        date: String = "2026-12-13",
+        name: String = "f.txt",
+        hash: String = String(repeating: "a", count: 64),
+        twice: Bool = false,
+        files: String? = nil
+    ) -> Data {
+        let file = #"{"name": "\#(name)", "url": "u", "sha256": "\#(hash)"}"#
+        let source =
+            #"{"code": "cmudict", "name": "CMUdict", "url": "u", "version": "v", "#
+            + #""license": "l", "credit": "c", "files": [\#(files ?? file)]}"#
+        let sources = twice ? "\(source), \(source)" : source
+        return Data(#"{"date": "\#(date)", "sources": [\#(sources)]}"#.utf8)
+    }
+
+    @Test
+    internal func `REQ-SRC-1 the repository's manifest lists every source of M5 with its date`()
+        throws
+    {
+        let manifest = try Manifest.read(root: Self.repository)
+        #expect(
+            manifest.sources.map(\.code) == [
+                "misaki_gold", "misaki_silver", "amepd", "cmudict", "census_last_names",
+                "census_first_names",
+            ])
+        #expect(manifest.date.count == "YYYY-MM-DD".count)
+        #expect(manifest.sources.allSatisfy { !$0.license.isEmpty && !$0.credit.isEmpty })
+        #expect(manifest.sources.allSatisfy { $0.url.hasPrefix("https://") && !$0.version.isEmpty })
+    }
+
+    @Test
+    internal func `D-97 the manifest's date must be a real YYYY-MM-DD date`() {
+        #expect(throws: Never.self) { try Manifest.read(Self.manifest()) }
+        for date in ["2026-13-01", "2026-02-30", "13 December 2026", "2026-1-5"] {
+            #expect(throws: PipelineError.self) { try Manifest.read(Self.manifest(date: date)) }
+        }
+    }
+
+    @Test
+    internal func `REQ-SRC-1 a hash, a file name, or a code that breaks the rules is refused`() {
+        let bad = [
+            Self.manifest(hash: "abc"), Self.manifest(hash: String(repeating: "A", count: 64)),
+            Self.manifest(name: "../x"), Self.manifest(name: ".hidden"), Self.manifest(name: ""),
+            Self.manifest(twice: true), Data("[]".utf8),
+            Self.manifest(files: ""),
+        ]
+        for data in bad {
+            #expect(throws: PipelineError.self) { try Manifest.read(data) }
+        }
+    }
+
+    @Test
+    internal func `REQ-PIPE-3 an unknown source is named with the sources there are`() throws {
+        let manifest = try Manifest.read(Self.manifest())
+        #expect(throws: PipelineError.unknownSource(code: "moby", known: ["cmudict"])) {
+            try manifest.source("moby")
+        }
+        #expect(try manifest.source("cmudict").name == "CMUdict")
+    }
+
+    @Test
+    internal func `REQ-PIPE-3 a missing manifest says so`() throws {
+        let root = try TemporaryRoot()
+        #expect(throws: PipelineError.missingInput("data/sources.json")) {
+            try Manifest.read(root: root.url)
+        }
+    }
+}

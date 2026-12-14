@@ -8,12 +8,25 @@ internal struct PronunciationTagTests {
     internal func `P-ENT-3 the tag codes`() {
         let codes = [
             "noun", "verb", "adjective", "adverb", "past", "past participle", "present",
-            "determiner", "stressed",
+            "determiner", "pronoun", "preposition", "interjection", "conjunction", "numeral",
+            "stressed",
         ]
         let tags = codes.compactMap(PronunciationTag.init(code:))
         #expect(tags.map(\.code) == codes)
         #expect(tags.count == codes.count)
-        #expect(PronunciationTag(code: "pronoun") == nil)
+        #expect(PronunciationTag(code: "pron") == nil)
+    }
+
+    @Test
+    internal func `D-98 the five parts of speech added for AmEPD`() {
+        let added: [PronunciationTag] = [
+            .pronoun, .preposition, .interjection, .conjunction, .numeral,
+        ]
+        #expect(
+            added.map(\.code) == [
+                "pronoun", "preposition", "interjection", "conjunction", "numeral",
+            ])
+        #expect(added.allSatisfy { PronunciationTag(code: $0.code) == $0 })
     }
 
     @Test

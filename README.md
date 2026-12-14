@@ -23,11 +23,11 @@ is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 | `App/` | SwiftUI app (target `PronunciationDict`), iOS 18 and later |
 | `Packages/PronounceKit/` | Core logic, as a pure-Swift package with no dependencies |
 | `Packages/PronounceStore/` | The dictionary file: its schema, writer, and read-only reader, on GRDB |
-| `Packages/PronouncePipeline/` | Swift command-line tool that builds the dictionary |
+| `Packages/PronouncePipeline/` | Swift command-line tool that builds the dictionary: `fetch` and `import` so far |
 | `Packages/PronounceGate/` | The gate's own tool: the doc-comment, coverage, and version checks |
 | `Makefile` | `make check`, the gate; `make help` lists the rest |
 | `licenses/` | Third-party license texts |
-| `data/` | The override list and other inputs; downloads and build output are not in git |
+| `data/` | The source manifest (`sources.json`), the override list, and other inputs; downloads, importer output, and build output are not in git |
 
 One more package is specified and not created yet: `PronounceFallback`
 (the on-phone models).

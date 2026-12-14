@@ -105,8 +105,8 @@ internal struct RecordReaderTests {
             Self.error(Self.line(pron: #""ipa": "kɑtʃ", "label": "checked""#))
                 == RecordError(field: "prons[0].label", problem: .labelNotAllowed("checked")))
         #expect(
-            Self.error(Self.line(pron: #""ipa": "kɑtʃ", "tags": ["noun", "pronoun"]"#))
-                == RecordError(field: "prons[0].tags[1]", problem: .unknownTag("pronoun")))
+            Self.error(Self.line(pron: #""ipa": "kɑtʃ", "tags": ["noun", "pron"]"#))
+                == RecordError(field: "prons[0].tags[1]", problem: .unknownTag("pron")))
     }
 
     @Test

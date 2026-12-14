@@ -30,16 +30,16 @@ SwiftSoup (D-26).
 
 | ID | Rule |
 |---|---|
-| REQ-SRC-1 | `data/sources.json`, in git, lists every source: its code (P-SRC), URLs, version (a commit, a dump date, or a retrieval date), the SHA-256 of each file, its license, and its credit line. |
+| REQ-SRC-1 | `data/sources.json`, in git, lists every source: its code (P-SRC), URLs, version (a commit, a dump date, or a retrieval date), the SHA-256 of each file, its license, and its credit line. At its top is the manifest's `date` (YYYY-MM-DD), changed whenever the manifest changes, which the dictionary's `data_version` copies (D-97). |
 | REQ-SRC-2 | `data/raw/` is not in git. For a web source, the saved snapshot is the pinned input, so the owner keeps the snapshots of every released dictionary. They are kept in iCloud Drive, in the folder `pronunciation-dict/snapshots`, one compressed archive for each snapshot (D-66). |
 | REQ-SRC-3 | A source whose license is unconfirmed is not imported. GovTrack is not a source (D-25). WikiPron is not a source: its tables carry no stress marks. Wikidata is not a source: it has under a thousand English pronunciations. |
 | REQ-SRC-4 | Web requests identify the tool. The Wikipedia fetch sends one request at a time, in batches of 50 titles, with `maxlag=5`, gzip, and a User-Agent that names the tool and gives the owner's contact address, as Wikimedia's policy requires. |
 
 Besides the pronunciation sources, the pipeline fetches four lists that
-carry no pronunciations: Census surnames and Social Security given names
-(to tell names from words, and for popularity), a word frequency list
-(for popularity; which list is open), and a list of US place names (for
-`gaps`).
+carry no pronunciations: the 2020 Census's last names and first names
+(to tell names from words, and for popularity; D-96), a word frequency
+list (for popularity; which list is open), and a list of US place names
+(for `gaps`).
 
 ## 3. Importers (REQ-IMP)
 
@@ -51,7 +51,7 @@ One importer per source, in `Sources/PronouncePipeline/Importers/`.
 | REQ-IMP-2 | A row an importer cannot convert is rejected, logged with its reason, and counted. An importer never guesses. An invalid line in the override list fails the build instead. |
 | REQ-IMP-3 | An importer reads only its own folder under `data/raw/`. |
 | REQ-IMP-4 | **Which part is pronounced.** When a source pronounces only part of a name, the importer finds the part. The candidates are the whole name and each single word of it. A candidate fits when its first letters can spell the pronunciation's first sound, and its count of vowel-letter groups is within one of the pronunciation's syllable count. The whole name wins if it fits; otherwise the last word that fits. If nothing fits, the row is rejected. |
-| REQ-IMP-5 | **Words and names.** A source that is not case-aware (P-SRC) cannot tell *polish* from *Polish*. Its row becomes a `name` if a case-aware source has that spelling only as a name, or if the spelling is in the surname or given-name list and no case-aware source has it as a word. Otherwise it becomes a `word`. When both a `word` and a `name` entry exist, the row's pronunciation joins each one that already has an equal pronunciation (REQ-MRG-2), or the `word` entry if neither has. |
+| REQ-IMP-5 | **Words and names.** A source that is not case-aware (P-SRC) cannot tell *polish* from *Polish*. Its row becomes a `name` if a case-aware source has that spelling only as a name, or if the spelling is in the surname or given-name list and no case-aware source has it as a word. Otherwise it becomes a `word`. When both a `word` and a `name` entry exist, the row's pronunciation joins each one that already has an equal pronunciation (REQ-MRG-2), or the `word` entry if neither has. The importer of such a source writes the kind `word` and the spelling in small letters, and the merge decides again (D-101). A row that AmEPD marks as a person's name is a `name` and is not decided again (D-99). |
 
 | Source | Input | Rules |
 |---|---|---|
@@ -59,9 +59,9 @@ One importer per source, in `Sources/PronouncePipeline/Importers/`.
 | `wikipedia` | The lead section of each article that uses `{{IPAc-en}}` (about 51,000), through the API (D-24) | Reads each `{{IPAc-en}}` (`03` §3.4) and each `{{IPA\|en\|…}}` (`03` §3.1) in the lead. A "locally" label gives the label `local`; a template marked British only is skipped. The spelling is the bolded term before the template, narrowed by REQ-IMP-4. The kind comes from the lead's infobox (places, people, organizations); a title of the form "X, Y" is a `place`; a title ending "(surname)" or "(given name)" is a `name`; anything else is a `topic`. The context is the article title and the detail is its short description. |
 | `sayhow` | One web page of about 11,600 lines, each "Last, First (respelling)" | Key of `03` §3.6. Kind `person`, context "First Last", spelling by REQ-IMP-4. |
 | `voa` | About 7,000 entries with a respelling, a region, and sometimes a note | Key of `03` §3.6. A name written "SURNAME, GIVEN" is a `person`; anything else is a `topic`. The region is the detail. |
-| `misaki_gold`, `misaki_silver` | `us_gold.json` (90,201 keys) and `us_silver.json` (93,361 keys) | A value is a string or an object keyed by tag. Null values are skipped. Tags map to P-ENT-3: NOUN, VERB, ADJ, ADV as named; VBD `past`; VBN `past participle`; VBP `present`; DT `determiner`; None `stressed`; DEFAULT no tag. In gold, a key that starts with a capital is a `name`. |
+| `misaki_gold`, `misaki_silver` | `us_gold.json` (90,201 keys) and `us_silver.json` (93,361 keys) | A value is a string or an object keyed by tag. Null values are skipped. Tags map to P-ENT-3: NOUN, VERB, ADJ, ADV as named; VBD `past`; VBN `past participle`; VBP `present`; DT `determiner`; None `stressed`; DEFAULT no tag. A tagged value that reads as the same pronunciation as the `DEFAULT` value adds no tag (D-103). In gold, a key that starts with a capital and has a small letter is a `name`; a key in capitals only, or a single capital letter, is a `word` (D-102). |
 | `wiktionary` | The kaikki.org extract of the English Wiktionary (one JSON object per line, about 2.9 GB compressed), entries with `lang_code` "en" | Reads `sounds[].ipa` written between slashes (`03` §3.1). Takes pronunciations tagged US or General American; where an entry has none, takes its untagged ones; never takes one tagged only for another accent (A-7). Part of speech gives the tag, and "name" gives the kind `name`. For a borrowed word, the source word's own entry in the same file gives the original-language pronunciation (A-8). |
-| `amepd` | The file `cmudict` (129,030 entries) | ARPAbet with AX and AXR (`03` §3.3). A tag in parentheses on the headword, such as `LEAD(noun)`, gives the tag; a `usage` value in the trailing comment gives `usage:<text>`. `(2)` marks a variant. |
+| `amepd` | The file `cmudict` (129,030 entries) | ARPAbet with AX and AXR (`03` §3.3). A tag in parentheses on the headword, such as `LEAD(noun)`, gives the tag: `noun` and `verb` as named, `adj` (also `adj@attr` and `adj@pred`) `adjective`, `adv` `adverb`, `det` `determiner`, `verb@past` `past`, `pron` `pronoun`, `prep` `preposition`, `intj` `interjection`, `conj` `conjunction`, `num` `numeral` (D-98). A `usage` value in the trailing comment gives `usage:<text>`. A `name` mark for a person makes the row a `name`, and one for a place or a company rejects it (D-99). A row whose every language mark is a variety of English other than American is skipped; other language marks are ignored (D-100). `(2)` marks a variant. |
 | `cmudict` | `cmudict.dict` (135,166 lines) | ARPAbet (`03` §3.3). `(2)` marks a variant; text after `#` is a comment. |
 | `moby` | `mpron.txt` (177,267 lines) | Key of `03` §3.5. `_` in a headword is a space; `/n`, `/v`, `/aj`, `/av` on a headword give the tag. The file's 8-bit encoding must be confirmed before import. |
 | `generated` | `data/generated/*.jsonl` | Records made by bulk generation (`08` §2). Each pronunciation has `reviewed` false. |

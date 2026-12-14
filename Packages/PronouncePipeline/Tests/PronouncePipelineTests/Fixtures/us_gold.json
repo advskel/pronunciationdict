@@ -1,0 +1,41 @@
+{
+  "A": "ˈA",
+  "ACT": {
+    "DEFAULT": "ˈækt",
+    "NOUN": null
+  },
+  "ASAP": "ˈAsæp",
+  "McDonald": "məkdˈɑnəld",
+  "Peabody": "pˈibˌɑdi",
+  "Polish": "pˈOlɪʃ",
+  "ally": {
+    "DEFAULT": "ˈælˌI",
+    "VERB": "ˈælˌI"
+  },
+  "be": {
+    "DEFAULT": "bi",
+    "None": "bˈi"
+  },
+  "compact": {
+    "ADJ": "kˈɑmpˌækt",
+    "DEFAULT": "kˈɑmpˌækt",
+    "VERB": "kəmpˈækt"
+  },
+  "couldn't": {
+    "DEFAULT": "kˌʊdᵊnt",
+    "None": "kˈʊdᵊnt"
+  },
+  "hmm": "hmm",
+  "polish": "pˈɑlɪʃ",
+  "read": {
+    "ADJ": "ɹˈɛd",
+    "DEFAULT": "ɹˈid",
+    "VBD": "ɹˈɛd",
+    "VBN": "ɹˈɛd",
+    "VBP": "ɹˈɛd"
+  },
+  "used": {
+    "DEFAULT": "jˈuzd",
+    "VBD": "jˈust"
+  }
+}

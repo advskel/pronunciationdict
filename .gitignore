@@ -9,9 +9,11 @@ DerivedData/
 .build/
 .swiftpm/
 
-# Data: downloaded sources and built databases stay out of git (docs/spec/02-architecture.md section 3)
+# Data: downloaded sources, importer output, and built databases stay out of git (docs/spec/02-architecture.md section 3)
 /data/raw/*
 !/data/raw/.gitkeep
+/data/work/*
+!/data/work/.gitkeep
 /data/out/*
 !/data/out/.gitkeep
 

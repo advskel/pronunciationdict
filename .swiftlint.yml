@@ -23,6 +23,9 @@ disabled_rules:
   - opening_brace
   # swift-format leaves `(` and `)` on the lines of the first and last argument when it wraps.
   - multiline_arguments_brackets
+  # swift-format's `UseLetInEveryBoundCaseVariable` writes `.case(let a, let b)`, which this rule
+  # forbids. Found in M5, the first code to bind two associated values.
+  - pattern_matching_keywords
 
   # --- These contradict another rule that stays on.
   # Contradicts `redundant_type_annotation`.

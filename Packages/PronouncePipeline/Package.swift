@@ -23,13 +23,17 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
     dependencies: [
         // Shared with the app so key folding, IPA validation, and notation
         // conversion each have exactly one implementation (REQ-ARCH-2).
-        .package(path: "../PronounceKit")
+        .package(path: "../PronounceKit"),
+        // The command line (D-26), on its 1.8 line with 1.8.2 locked in Package.resolved (P-VER-9,
+        // D-95).
+        .package(url: "https://github.com/apple/swift-argument-parser.git", "1.8.2"..<"1.9.0"),
     ],
     targets: [
         .executableTarget(
             name: "PronouncePipeline",
             dependencies: [
-                .product(name: "PronounceKit", package: "PronounceKit")
+                .product(name: "PronounceKit", package: "PronounceKit"),
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),

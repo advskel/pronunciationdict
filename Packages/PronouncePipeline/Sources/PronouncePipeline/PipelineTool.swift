@@ -1,19 +1,23 @@
+import ArgumentParser
+
 /// The entry point of `pronounce-pipeline`, the command-line tool that builds the pronunciation
-/// dictionary (`docs/spec/05-pipeline.md`).
+/// dictionary (`docs/spec/05-pipeline.md`), with the commands of `05` §1.
 ///
-/// Planned contents of the package: one importer per source in `Importers/`, the merge, the
-/// dictionary build, the bulk-generation checks, and the evaluation. Nothing is implemented yet.
+/// A command that fails prints a plain message and exits with a non-zero status (REQ-PIPE-3).
 ///
 /// Do not declare a type named `PronouncePipeline`: a type that shares its module's name makes
 /// module-qualified references ambiguous.
 @main
-internal enum PipelineTool {
-    /// What the tool prints until its first milestone is built.
-    internal static let notice =
-        "pronounce-pipeline: nothing is implemented yet. See docs/spec/05-pipeline.md."
-
-    /// Prints the notice.
-    internal static func main() {
-        print(notice)
-    }
+internal struct PipelineTool: AsyncParsableCommand {
+    /// The tool's name, summary, and commands (`05` §1).
+    internal static let configuration = CommandConfiguration(
+        commandName: "pronounce-pipeline",
+        abstract:
+            "Builds the pronunciation dictionary from its sources (docs/spec/05-pipeline.md).",
+        subcommands: [
+            FetchCommand.self, ImportCommand.self, BuildCommand.self, FixtureCommand.self,
+            ReportCommand.self, GapsCommand.self, CheckGeneratedCommand.self,
+            EvaluateCommand.self,
+        ]
+    )
 }

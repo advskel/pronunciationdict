@@ -265,7 +265,7 @@ files in git, and the documents.
 - [x] **M2** PronounceKit: folding, the IPA form, syllables, respelling — 2026-12-12, commit "M2: PronounceKit: folding, the IPA form, syllables, respelling"
 - [x] **M3** PronounceKit: notation readers, entries, records — 2026-12-12, commit "M3: PronounceKit: notation readers, entries, records"
 - [x] **M4** PronounceStore: the dictionary file — 2026-12-13, commit "M4: PronounceStore: the dictionary file"
-- [ ] **M5** Pipeline: the tool, the manifest, and the first importers
+- [x] **M5** Pipeline: the tool, the manifest, and the first importers — 2026-12-13, commit "M5: Pipeline: the tool, the manifest, and the first importers"
 - [ ] **M6** Pipeline: the merge and the keys
 - [ ] **M7** Pipeline: build, report, fixture, and the first dictionary
 - [ ] **M8** App: search and results
@@ -615,50 +615,70 @@ records.
 
 **Spec:** `05` §1 (`fetch`, `import`), §2 (REQ-SRC-1 to -4), §3
 (REQ-IMP-1 to -3; the rows `amepd`, `cmudict`, `misaki_gold`,
-`misaki_silver`); REQ-PIPE-1, -3, -4; REQ-SEC-5; REQ-LIC-5; P-SRC;
-P-ENT-3; P-VER-9; D-26; A-9.
+`misaki_silver`; REQ-IMP-5's last two sentences, D-99 and D-101);
+REQ-PIPE-1, -3, -4; REQ-SEC-5; REQ-LIC-5; P-SRC; P-ENT-3; P-VER-9;
+D-26; D-95 to D-103; A-9.
 
-- [ ] `pronounce-pipeline` on swift-argument-parser, pinned (P-VER-9),
-  with the commands of `05` §1; a command not built yet says so. A
-  failure exits non-zero with a plain message (REQ-PIPE-3).
-- [ ] `data/sources.json` for these sources and the two name lists
-  (REQ-SRC-1).
-- [ ] `fetch`: downloads into `data/raw/<source>/`, checks each file's
+- [x] `pronounce-pipeline` on swift-argument-parser, on its 1.8 line
+  with 1.8.2 locked (P-VER-9, D-95), with the commands of `05` §1; a
+  command not built yet says so. A failure exits non-zero with a plain
+  message (REQ-PIPE-3).
+- [x] `data/sources.json` for these sources and the two name lists,
+  with its `date` (REQ-SRC-1, D-97).
+- [x] `fetch`: downloads into `data/raw/<source>/`, checks each file's
   SHA-256 against the manifest, skips a file that already matches,
   names the tool in its requests, and never runs what it downloads
   (REQ-PIPE-1, REQ-SRC-4, REQ-SEC-5).
-- [ ] `import <source>`: records in `data/work/<source>.jsonl`, and a
+- [x] `import <source>`: records in `data/work/<source>.jsonl`, and a
   log of rejected rows with their reasons (REQ-IMP-1 to -3).
   `data/work/` is ignored by git.
-- [ ] The importers `cmudict`, `amepd`, `misaki_gold`, and
-  `misaki_silver`, with their tags, variants, and comments.
-- [ ] The Census surname list and the Social Security given-name list
-  fetched and read (A-9).
-- [ ] A-6 checked on the real Misaki files (D-88): list the entries
+- [x] The importers `cmudict`, `amepd`, `misaki_gold`, and
+  `misaki_silver`, with their tags, variants, and comments: words in
+  small letters from the sources that are not case-aware (D-101);
+  AmEPD's tags, name marks, and language marks (D-98 to D-100); Misaki
+  gold's names and `DEFAULT` values (D-102, D-103).
+- [x] P-ENT-3's five new tags in `PronounceKit` (D-98).
+- [x] The 2020 Census's last-name and first-name lists fetched and
+  read, with their ranks (A-9, D-96).
+- [x] A-6 checked on the real Misaki files (D-88): list the entries
   that have a flap and no t in their spelling. A flap that stands for d
   goes back to the owner before the commit.
 
 **Tests:** each importer on a fixture cut from its real file, with
-every row form and a row that must be rejected; `fetch` against a stub
-transport (a match, a mismatch, a skip). No test uses the network.
+every row form and a row that must be rejected; each tag of D-98, a
+person's-name mark and a place mark (D-99), a row for another variety
+of English (D-100), an AmEPD headword lowered (D-101), a key in
+capitals and a single letter in gold (D-102), and a tagged value equal
+to `DEFAULT` (D-103); each name list on a fixture cut from its
+workbook; `fetch` against a stub transport (a match, a mismatch, a
+skip). No test uses the network.
 
-**Decisions:** which files the two name lists come from (the official
-downloads, or the copies the design notes used); the exact pins; O-51
-(the manifest's date, which `meta.data_version` copies).
+**Decisions:** settled in planning on December 13, 2026: D-95 to
+D-103. swift-argument-parser on its 1.8 line (D-95); the name lists
+from the 2020 Census, answering O-55 (D-96); the manifest's `date`,
+answering O-51 (D-97). Found by reading the real files, and answered:
+AmEPD's tags (O-57, D-98), name marks (O-58, D-99), and language marks
+(O-59, D-100); the kind and spelling of records from sources that are
+not case-aware (O-56, D-101); Misaki gold's capitals (O-60, D-102) and
+`DEFAULT` values (O-61, D-103). The A-6 check previewed in planning
+found no flap without a t in either file.
 
-**Setup:** the downloads, about 30 MB.
+**Setup:** the downloads, about 27 MB: the four pronunciation files at
+their pinned commits, with their license files, and the two Census
+workbooks (11 MB and 3 MB).
 
 **Manual verification:** `fetch`, then `import` for each source;
 compare the counts with `05` §3 (129,030 entries; 135,166 lines; 90,201
-and 93,361 keys); read the reject logs.
+and 93,361 keys); read the reject logs; `import` each name list and
+check its count of names.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M6 — Pipeline: the merge and the keys
 
@@ -1643,3 +1663,4 @@ against the code.
 | 2026-12-12 | M2's planning (D-72 to D-83): twelve gaps in `03` answered, A-3 and A-5 confirmed, and A-4 confirmed except for local, own, and override pronunciations (REQ-IPA-10). M2's entry now cites REQ-IPA-10, P-KEY-5, and P-ENT-6, and its tests cover the new rules. O-41 added for M3, O-45 for M10, and O-46 for M14. |
 | 2026-12-12 | M3's planning (D-84 to D-88): the entry model and the record format live in `PronounceKit`, answering O-15; P-CONV-1 answers O-41; the record writer's layout (REQ-REC-2) and the reader's strict checks (REQ-REC-3) answer O-47 and O-48, found while reading `04` §2; A-1, A-2, and A-6 confirmed. M3's entry cites the new IDs and gains a setup line. M5 gains the check of A-6 on the Misaki files. M6's comparison now names `PronounceKit`. |
 | 2026-12-13 | M4's planning (D-89 to D-94): GRDB on its 7.12 line; the full-text table holds folded words (O-29); full-text matches in `sort` order (O-17); `pron_source.ref` for a Wikipedia article's title (O-18); `meta` read at opening (O-50, found while reading); the same bytes for the same SQLite version (O-49, from a note the owner forwarded). M4's entry cites the new IDs and gains the entry model's references and the new tests. O-26 moves to M13, at the owner's choice. O-51 added for M5, O-52 for M13, and O-53 and O-54 for M10; M5, M7, M10, and M13 updated to match. The coverage map counts REQ-DB-10 and REQ-READ-5. |
+| 2026-12-13 | M5's planning (D-95 to D-103): swift-argument-parser on its 1.8 line; the name lists from the 2020 Census, last names and first names (O-55); the manifest's `date` (O-51). Reading the real AmEPD and Misaki files found six gaps, answered as D-98 to D-103 (O-56 to O-61). M5's entry cites the new IDs and gains P-ENT-3's new tags in `PronounceKit`, the Census lists, the new tests, and a smaller setup. |

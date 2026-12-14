@@ -49,11 +49,13 @@ internal enum KitConstants {
         .original: "original", .derived: "derived", .aiAnswer: "ai", .guess: "guess",
     ]
 
-    /// P-ENT-3: the code of each tag that carries no text.
+    /// P-ENT-3: the code of each tag that carries no text, with the five parts of speech of
+    /// D-98.
     internal static let tagCodes: [PronunciationTag: String] = [
         .noun: "noun", .verb: "verb", .adjective: "adjective", .adverb: "adverb", .past: "past",
         .pastParticiple: "past participle", .present: "present", .determiner: "determiner",
-        .stressed: "stressed",
+        .pronoun: "pronoun", .preposition: "preposition", .interjection: "interjection",
+        .conjunction: "conjunction", .numeral: "numeral", .stressed: "stressed",
     ]
 
     /// P-ENT-3: the prefix of a usage tag, which the usage text follows.

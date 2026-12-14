@@ -1,0 +1,57 @@
+;;;@@ accent=en-US encoding=utf-8 format=cmudict order-from=1 phoneset=arpabet sorting=air @@
+;;; American English Pronunciation Dictionary
+;;;
+A(det)  AX #@@{ "usage": "unstressed" }@@
+A(det)  EY1 #@@{ "usage": "stressed" }@@
+A(noun)  EY1
+AGED(prep)  EY1 JH D
+AGED(verb)  EY1 JH D
+AGED(adj)  EY1 JH IH0 D
+AGED(noun)  EY1 JH IH0 D
+ALUMINIUM  AE2 L UW0 M IH1 N IY0 AX M #@@{ "lang": "en-GB" }@@
+ANGELICA  AE0 N JH EH1 L IH0 K AX #@@{ "name": "female" }@@ Angelica Mandy
+ANGELICA(2)  AE1 N JH AX L IY2 K AX
+ANTIGONE  AE0 N T IH1 G AX N IY0 # Daughter of Oedipus and Jocasta (Greek Mythology)
+AOIFE  IY1 F AX #@@{ "name": "female", "lang": "ga" }@@ Aoife O'Donovan
+BASS(noun)  B EY1 S #@@{ "usage": "sound" }@@
+BASS(adj)  B EY1 S #@@{ "usage": "sound" }@@
+BASS(noun)  B AE1 S #@@{ "usage": "fish" }@@
+BATHED(verb@past)  B EY1 DH D #@@{ "root": "BATHE" }@@
+BATHED(verb@past)  B AE1 TH D #@@{ "root": "BATH" }@@
+BELOVED(noun)  B IH0 L AH1 V D
+BELOVED(adj@attr)  B IH0 L AH1 V IH0 D
+BELOVED(adj@pred)  B IH0 L AH1 V D
+BELOVED(verb)  B IH0 L AH1 V D
+CAITRÍONA  K AE0 T R IY1 N AX #@@{ "name": "female", "lang": "ga" }@@ Caitríona O'Leary
+COLOR  K AH1 L AXR #@@{ "lang": "en-US" }@@
+CONSULT(verb)  K AX N S AH1 L T
+CONSULT(noun)  K AA1 N S AH0 L T #@@{ "lang": ["en-US", "en-emodeng"] }@@
+DE(det)  D AX #@@{ "lang": ["fr", "en"] }@@ "De Grave"@fr
+DE(prep)  D AX #@@{ "lang": "fr" }@@
+DE(verb)  D IY1 #@@{ "lang": ["en-GB-x-nhumber", "en-GB-x-geordie"], "root": "DO(verb)" }@@
+LEAD(noun)  L EH1 D #@@{ "usage": "metal" }@@
+LEAD(noun)  L IY1 D #@@{ "root": "LEAD(verb)" }@@ e.g. "a dog lead"
+LEAD(verb)  L IY1 D
+MARIA(noun)  M AXR IY1 AX #@@{ "name": "female" }@@ Maria Elena Bello
+MARIA(noun)  M AA1 R IY0 AX #@@{ "lang": "la", "usage": ["sea", "planets"] }@@
+ME(pron)  M IY1 #@@{ "lang": "en" }@@
+ME(pron)  M EY1 #@@{ "lang": "la" }@@ "Nemo me impune lacessit"@la : Order of the Thistle motto.
+ME(det)  M IY1
+MHM  AX M HH AX M #@@{ "disable-warnings": ["missing-primary-stress"] }@@
+NESTLE(verb)  N EH1 S AX L
+NESTLE(noun)  N EH1 S L EY0 #@@{ "name": "company" }@@
+NICE(verb)  N AY1 S
+NICE(adj)  N AY1 S
+NICE(adv)  N AY1 S
+NICE(intj)  N AY1 S
+NICE(noun)  N IY1 S #@@{ "name": "place" }@@
+SPOOF(noun)  S P UW1 F #@@{ "usage": ["hoax", "parody", "satire", "game"] }@@
+SPOOF(verb)  S P UW1 F #@@{ "usage": ["hoax", "parody", "satire", "game"] }@@
+SPOOF(noun)  S P UH1 F #@@{ "lang": ["en-AU", "en-NZ"], "usage": "semen" }@@
+SPOOF(verb)  S P UH1 F #@@{ "lang": ["en-AU", "en-NZ"], "usage": "ejaculate" }@@
+THE(det)  DH IY1 #@@{ "usage": ["prevocalic", "stressed"] }@@
+THE(det)  DH AX #@@{ "usage": "unstressed" }@@
+THRENOS  TH R IY1 - N AA0 S
+WOUND(noun)  W UW1 N D
+WOUND(verb)  W UW1 N D
+WOUND(verb@past)  W AW1 N D #@@{ "root": "WIND(verb)" }@@

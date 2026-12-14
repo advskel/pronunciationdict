@@ -24,7 +24,7 @@ None of this is legal advice.
 | AmEPD | BSD 2-clause | Include the license with its copyright lines |
 | CMUdict | BSD 2-clause | Include the license with its copyright lines |
 | Moby Pronunciator II | Public domain | Nothing; credited anyway |
-| Census surnames, Social Security names, US place names | US government data | Nothing; credited anyway |
+| The 2020 Census's last names and first names (D-96), US place names | US government data | Nothing; credited anyway |
 | Word frequency list | Not chosen | Must be compatible with CC BY-SA 4.0 |
 | AI answers | The owner's outputs under the Claude subscription's terms | Confirm that the terms allow publishing them |
 | swift-bart-g2p (in the app) | Apache 2.0 | Include the license and notice |

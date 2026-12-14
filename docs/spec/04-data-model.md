@@ -97,7 +97,7 @@ CREATE VIRTUAL TABLE entry_fts USING fts5(
 | ID | Rule |
 |---|---|
 | REQ-DB-1 | The dictionary is one file, `dictionary.sqlite`, with the schema above. The app opens it read-only. |
-| REQ-DB-2 | `meta` holds `schema_version` (1), `data_version` (the date of the source manifest), `license` (`CC-BY-SA-4.0`), `entry_count`, and `pron_count`. |
+| REQ-DB-2 | `meta` holds `schema_version` (1), `data_version` (the `date` of the source manifest, D-97), `license` (`CC-BY-SA-4.0`), `entry_count`, and `pron_count`. |
 | REQ-DB-3 | The app refuses a file whose `schema_version` it does not support, and says so in plain words (`06` §4). |
 | REQ-DB-4 | `entry_key` holds every search key of every entry (`05` §5). `entry.sort` orders the entries that share a key. `pron.position` orders the pronunciations of an entry. |
 | REQ-DB-5 | `search_key` has one row for each distinct key, with its popularity (P-SRCH-7) and the text a suggestion shows for it. |

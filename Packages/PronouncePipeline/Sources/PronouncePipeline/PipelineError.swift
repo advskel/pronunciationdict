@@ -1,0 +1,65 @@
+/// Why a command failed, in plain words (REQ-PIPE-3).
+///
+/// The tool prints the description and exits with a non-zero status.
+internal enum PipelineError: Error, Equatable, CustomStringConvertible {
+    /// The manifest cannot be read or breaks a rule of REQ-SRC-1: why.
+    case badManifest(String)
+
+    /// A download failed: the address and why.
+    case downloadFailed(url: String, reason: String)
+
+    /// A downloaded file's SHA-256 is not the manifest's (REQ-SEC-5): the file, the hash
+    /// expected, and the hash found.
+    case hashMismatch(file: String, expected: String, found: String)
+
+    /// A file the command needs is missing: its path.
+    case missingInput(String)
+
+    /// A source that has no importer: its code.
+    case noImporter(String)
+
+    /// A command whose milestone has not been built yet: the command and the milestone.
+    case notBuilt(command: String, milestone: String)
+
+    /// No source of the manifest has this code: the code and the codes there are.
+    case unknownSource(code: String, known: [String])
+
+    /// A source file cannot be read as its format says: the file and why.
+    case unreadableFile(file: String, reason: String)
+
+    /// A file could not be written: its path and why.
+    case writeFailed(path: String, reason: String)
+
+    /// The message the tool prints.
+    internal var description: String {
+        switch self {
+        case .badManifest(let reason):
+            "the manifest is not valid: \(reason)"
+
+        case .downloadFailed(let url, let reason):
+            "could not download \(url): \(reason)"
+
+        case .hashMismatch(let file, let expected, let found):
+            "\(file) does not match the manifest: SHA-256 \(found), expected \(expected). "
+                + "Nothing was saved."
+
+        case .missingInput(let path):
+            "\(path) is missing. Run `pronounce-pipeline fetch` first."
+
+        case .noImporter(let code):
+            "\(code) has no importer yet."
+
+        case .notBuilt(let command, let milestone):
+            "`\(command)` is not built yet; it comes in \(milestone) (PLAN.md)."
+
+        case .unknownSource(let code, let known):
+            "no source is called \(code). The manifest has: \(known.joined(separator: ", "))."
+
+        case .unreadableFile(let file, let reason):
+            "cannot read \(file): \(reason)"
+
+        case .writeFailed(let path, let reason):
+            "could not write \(path): \(reason)"
+        }
+    }
+}

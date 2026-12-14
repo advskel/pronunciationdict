@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M4 are done (M0 to M3 on December 12, 2026; M4 on December 13). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M5 are done (M0 to M3 on December 12, 2026; M4 and M5 on December 13). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -50,7 +50,9 @@ M3 added the notation readers (`03` §3.1 to §3.3): `GeneralIPAReader` (up to P
 
 M4 added `PronounceStore` (`04` §3, §4), on GRDB's 7.12 line (D-89), linked into the app. `DictionaryWriter` writes `DictionaryContents` (sources, `IndexedEntry`s with `sort` and keys, `SearchKeyRow`s) to a new file in a fixed order, in rollback-journal mode, optimized and vacuumed last: the same bytes for the same inputs and SQLite version (REQ-DB-7, D-94). `DictionaryReader` opens read-only, reads `meta` once into `DictionaryFacts` (REQ-READ-5, D-93), refuses a missing file, a non-dictionary, or another schema version (REQ-DB-3), and offers four async reads: entries for a key, all search keys, full-text matches in `sort` order (D-91), and sources. The full-text table holds folded words, `SpellingKeys.fullTextWords` (D-90). `pron_source.ref` keeps a source's own references, such as Wikipedia article titles, which `Pronunciation.references` carries (REQ-DB-10, D-92). There is no prefix read yet (O-26, M13).
 
-The app is still the Xcode template, `PronouncePipeline` holds no feature code, and `PronounceFallback` does not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
+M5 built `pronounce-pipeline` on swift-argument-parser's 1.8 line (D-95), with `fetch` and `import`; the other commands of `05` §1 say which milestone builds them. `data/sources.json` is the manifest, with its `date` (D-97): the four simple sources at their pinned commits and the 2020 Census's last-name and first-name lists (D-96). `fetch` checks each file's SHA-256 and skips a file that already matches; it is the only network code, behind the `Transport` protocol. `import <source>` writes `data/work/<source>.jsonl` and a reject log `data/work/<source>.rejects.tsv` (location, reason, symbol, row); for a name list it writes only the log, and for Misaki also A-6's list (`.flaps.tsv`, empty: no flap without a t). The importers follow `05` §3 with D-98 to D-103: sources that are not case-aware write words in small letters for the merge to decide again (D-101); AmEPD's tags map to P-ENT-3, which gained five parts of speech in `PronounceKit` (D-98), its person's-name marks make names and its place or company rows are rejected (D-99), and its rows only for other varieties of English are skipped (D-100); a Misaki gold key is a name only with a capital first and a small letter (D-102), and a tagged value that reads as `DEFAULT` adds no tag (D-103). The Census lists are Excel workbooks, read by a small zip reader on Apple's Compression framework and `XMLParser` (`Workbook/`), and become `NameList`s of names with ranks; the merge uses them in M6.
+
+The app is still the Xcode template, and `PronounceFallback` does not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
 The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5. Do not start a milestone or add feature code until asked.
 
@@ -77,7 +79,8 @@ PRONOUNCE_STORE_SAMPLE=/path/to/sample.sqlite swift test --package-path Packages
 # PronouncePipeline (command-line tool; also builds PronounceKit)
 swift test --package-path Packages/PronouncePipeline
 swift test --package-path Packages/PronouncePipeline --filter <SuiteOrTestName>
-swift run  --package-path Packages/PronouncePipeline pronounce-pipeline
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline fetch [source]     # downloads into data/raw/, checked against data/sources.json
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline import <source>    # data/work/<source>.jsonl and .rejects.tsv
 
 # PronounceGate (the gate's own tool; `make` builds it into .gate/pronounce-gate)
 swift test --package-path Packages/PronounceGate

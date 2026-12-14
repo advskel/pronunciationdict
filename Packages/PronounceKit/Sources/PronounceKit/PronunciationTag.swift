@@ -8,11 +8,20 @@ public enum PronunciationTag: Sendable, Hashable {
     /// An adverb.
     case adverb
 
+    /// A conjunction (D-98).
+    case conjunction
+
     /// A determiner.
     case determiner
 
+    /// An interjection (D-98).
+    case interjection
+
     /// A noun.
     case noun
+
+    /// A numeral (D-98).
+    case numeral
 
     /// A past tense.
     case past
@@ -20,8 +29,14 @@ public enum PronunciationTag: Sendable, Hashable {
     /// A past participle.
     case pastParticiple
 
+    /// A preposition (D-98).
+    case preposition
+
     /// A present tense.
     case present
+
+    /// A pronoun (D-98).
+    case pronoun
 
     /// The stressed form of a word that is usually unstressed.
     case stressed
@@ -35,7 +50,7 @@ public enum PronunciationTag: Sendable, Hashable {
     /// The tags that carry no text.
     private static let plainTags: [Self] = [
         .noun, .verb, .adjective, .adverb, .past, .pastParticiple, .present, .determiner,
-        .stressed,
+        .pronoun, .preposition, .interjection, .conjunction, .numeral, .stressed,
     ]
 
     /// The code written in records (P-ENT-3).
