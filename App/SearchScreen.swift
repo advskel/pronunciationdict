@@ -1,0 +1,65 @@
+import PronounceFlow
+import SwiftUI
+
+/// The search screen: the field, and one content area below it (REQ-UI-1, REQ-UI-2).
+internal struct SearchScreen: View {
+    /// The state behind the screen (D-124).
+    @Bindable internal var model: SearchModel
+
+    /// The field and the content area.
+    internal var body: some View {
+        NavigationStack {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                // REQ-UI-5: the system's search field has a clear button and a Search key.
+                .searchable(
+                    text: $model.query,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: Text(DisplayTexts.placeholder)
+                )
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                // REQ-FLOW-1: a lookup starts only on a submit.
+                .onSubmit(of: .search) {
+                    Task { await model.submit() }
+                }
+                // `06` §4: search is disabled while the dictionary cannot be used.
+                .disabled(!model.isSearchEnabled)
+        }
+        .task { await model.start() }
+    }
+
+    /// What the content area shows (REQ-UI-2, `06` §4).
+    @ViewBuilder private var content: some View {
+        switch model.content {
+        case .opening:
+            ProgressView()
+                .padding()
+
+        case .problem(let problem):
+            message(DisplayTexts.message(for: problem))
+
+        case .hint:
+            message(DisplayTexts.hint)
+
+        case .nothingFound:
+            message(DisplayTexts.nothingFound)
+
+        case .cards(let cards):
+            List(cards, id: \.position) { card in
+                EntryCardView(card: card)
+            }
+        }
+    }
+
+    /// A one-line message in the content area.
+    ///
+    /// - Parameter text: The message.
+    /// - Returns: The message's view.
+    private func message(_ text: LocalizedStringResource) -> some View {
+        Text(text)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .padding()
+    }
+}

@@ -195,6 +195,14 @@ internal struct DictionaryReaderTests {
     }
 
     @Test
+    internal func `REQ-DB-3 only a higher schema version counts as newer`() {
+        #expect(DictionaryReadError.unsupportedSchemaVersion("2").isNewerSchemaVersion)
+        #expect(!DictionaryReadError.unsupportedSchemaVersion("0").isNewerSchemaVersion)
+        #expect(!DictionaryReadError.unsupportedSchemaVersion("x").isNewerSchemaVersion)
+        #expect(!DictionaryReadError.missing("/nowhere").isNewerSchemaVersion)
+    }
+
+    @Test
     internal func `REQ-SEC-3 a write through the reader fails`() throws {
         let reader = try Self.sample()
         #expect(throws: (any Error).self) {

@@ -126,4 +126,13 @@ internal struct SpellingKeysTests {
         #expect(SpellingKeys.fullTextWords("Jean-Luc / ''") == ["jean", "luc"])
         #expect(SpellingKeys.fullTextWords("").isEmpty)
     }
+
+    @Test
+    internal func `REQ-FLOW-4 spellings that differ only in case are the same`() {
+        #expect(SpellingKeys.sameIgnoringCase("Peabody", "peabody"))
+        #expect(SpellingKeys.sameIgnoringCase("ŁÓDŹ", "Łódź"))
+        #expect(!SpellingKeys.sameIgnoringCase("Lodz", "Łódź"))
+        #expect(!SpellingKeys.sameIgnoringCase("al's", "Als"))
+        #expect(!SpellingKeys.sameIgnoringCase("New York", "new-york"))
+    }
 }

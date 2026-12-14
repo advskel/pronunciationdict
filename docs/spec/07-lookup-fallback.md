@@ -2,6 +2,8 @@
 
 What happens between a submitted query and a result. Version 1 has no
 server (D-28) and no cloud model (D-49): every step runs on the phone.
+The lookup flow and the saved answers' logic live in `PronounceFlow`
+(D-124).
 
 ## 1. The lookup flow (REQ-FLOW)
 
@@ -20,7 +22,7 @@ server (D-28) and no cloud model (D-49): every step runs on the phone.
 | REQ-FLOW-1 | A lookup starts only when the user submits: the return key, or a tap on a suggestion or a recent search. Typing only updates suggestions (D-33). |
 | REQ-FLOW-2 | The search field takes at most P-FB-1 characters. A query with an empty search key does nothing. |
 | REQ-FLOW-3 | Steps run in order, and the first one that gives a result ends the lookup. Step 4 ends it only when it corrects automatically; otherwise its "did you mean" list is shown above whatever a later step gives. |
-| REQ-FLOW-4 | In step 1, entries whose spelling equals the query, ignoring case, come first; the rest follow in `sort` order. |
+| REQ-FLOW-4 | In step 1, entries whose spelling equals the query, ignoring case, come first; the rest follow. Each group is in `sort` order, so generic entries come before specific ones within each group (D-127). |
 | REQ-FLOW-5 | Step 2 runs for a query of two or more words. Every word must match as a prefix. If nothing matches, each word is corrected by §2 and the match is tried once more; a result found that way is shown as a correction. |
 | REQ-FLOW-6 | After an automatic correction, the result names the word it shows and offers the query as typed. Choosing that continues at step 5. |
 | REQ-FLOW-7 | No step needs the network (D-49). |

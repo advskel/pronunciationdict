@@ -39,6 +39,12 @@ public struct LanguageTag: Sendable, Hashable, CustomStringConvertible {
     /// Whether this is American English (P-ENT-4).
     public var isAmericanEnglish: Bool { code == KitConstants.americanEnglish }
 
+    /// The language subtag alone, without script, region, or variant: `pt` for `pt-BR`
+    /// (D-129).
+    public var languageSubtag: String {
+        String(code.prefix { $0 != Self.separator })
+    }
+
     /// Checks a code; fails when it is not well-formed or not in canonical case.
     ///
     /// - Parameter code: The code, such as `fr` or `zh-Hans`.

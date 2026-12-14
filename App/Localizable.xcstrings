@@ -1,0 +1,306 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ (original)" : {
+      "comment" : "P-ENT-2: the label original, after the language's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (original)"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "comment" : "REQ-UI-10: between kind and context",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
+    "/%@/" : {
+      "comment" : "REQ-UI-11: IPA between slashes",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/%@/"
+          }
+        }
+      }
+    },
+    "AI answer" : {
+      "comment" : "P-ENT-2: the label ai",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI answer"
+          }
+        }
+      }
+    },
+    "Also heard" : {
+      "comment" : "P-ENT-2: the label also",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also heard"
+          }
+        }
+      }
+    },
+    "American English" : {
+      "comment" : "P-ENT-2: the label american",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American English"
+          }
+        }
+      }
+    },
+    "Checked" : {
+      "comment" : "REQ-UI-12: the mark on a hand-checked pronunciation",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked"
+          }
+        }
+      }
+    },
+    "Common US" : {
+      "comment" : "P-ENT-2: the label common",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Common US"
+          }
+        }
+      }
+    },
+    "From its parts" : {
+      "comment" : "P-ENT-2: the label derived",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From its parts"
+          }
+        }
+      }
+    },
+    "Local" : {
+      "comment" : "P-ENT-2: the label local",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local"
+          }
+        }
+      }
+    },
+    "May be wrong" : {
+      "comment" : "D-130: the warning on an AI answer or a guess",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "May be wrong"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "comment" : "D-130: the kind name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "No pronunciation found" : {
+      "comment" : "06 section 4: nothing matched",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pronunciation found"
+          }
+        }
+      }
+    },
+    "On-phone guess" : {
+      "comment" : "P-ENT-2: the label guess",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-phone guess"
+          }
+        }
+      }
+    },
+    "Organization" : {
+      "comment" : "D-130: the kind organization",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization"
+          }
+        }
+      }
+    },
+    "Original" : {
+      "comment" : "P-ENT-2: original, language unknown",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original"
+          }
+        }
+      }
+    },
+    "Own pronunciation" : {
+      "comment" : "P-ENT-2: the label self",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Own pronunciation"
+          }
+        }
+      }
+    },
+    "Person" : {
+      "comment" : "D-130: the kind person",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person"
+          }
+        }
+      }
+    },
+    "Place" : {
+      "comment" : "D-130: the kind place",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place"
+          }
+        }
+      }
+    },
+    "The dictionary is missing or damaged. Reinstall the app." : {
+      "comment" : "D-130: the dictionary is missing or unreadable",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dictionary is missing or damaged. Reinstall the app."
+          }
+        }
+      }
+    },
+    "This dictionary is too new for this version of the app. Update the app." : {
+      "comment" : "D-130: the dictionary's schema is newer than the app's",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This dictionary is too new for this version of the app. Update the app."
+          }
+        }
+      }
+    },
+    "Topic" : {
+      "comment" : "D-130: the kind topic",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topic"
+          }
+        }
+      }
+    },
+    "Type a word or a name, then tap Search." : {
+      "comment" : "D-130: the hint of an empty field",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a word or a name, then tap Search."
+          }
+        }
+      }
+    },
+    "Word" : {
+      "comment" : "D-130: the kind word",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word"
+          }
+        }
+      }
+    },
+    "Word or name" : {
+      "comment" : "D-130: the search field's placeholder",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word or name"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

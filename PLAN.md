@@ -231,8 +231,9 @@ files in git, and the documents.
    constants files.
 2. **One implementation.** No folding, IPA, conversion, syllable,
    respelling, or matching code outside `PronounceKit`; no SQL outside
-   `PronounceStore`; no engine outside `PronounceFallback`; dependencies
-   point only as `02` §1 shows (REQ-ARCH-2, REQ-ARCH-3).
+   `PronounceStore`; no engine outside `PronounceFallback`; no lookup
+   or screen logic outside `PronounceFlow` (D-124); dependencies point
+   only as `02` §1 shows (REQ-ARCH-2, REQ-ARCH-3).
 3. **The data rules.** Only IPA is stored (REQ-ENT-8). Every `en-US`
    pronunciation is valid. An importer rejects rather than guesses
    (REQ-IMP-2). The merge discards nothing (D-7). The build is
@@ -285,7 +286,7 @@ files in git, and the documents.
 - [x] **M5** Pipeline: the tool, the manifest, and the first importers — 2026-12-13, commit "M5: Pipeline: the tool, the manifest, and the first importers"
 - [x] **M6** Pipeline: the merge and the keys — 2026-12-13, commit "M6: Pipeline: the merge and the keys"
 - [x] **M7** Pipeline: build, report, fixture, and the first dictionary — 2026-12-13, commit "M7: Pipeline: build, report, fixture, and the first dictionary"
-- [ ] **M8** App: search and results
+- [x] **M8** App: search and results — 2026-12-13, commit "M8: App: search and results"
 - [ ] **R1** Review: from sources to screen (M0–M8) *(review)*
 - [ ] **M9** Wiktionary
 - [ ] **M10** Wikipedia
@@ -831,63 +832,80 @@ with the design notes §5; query the file with `sqlite3` for *Peabody*,
 
 **Spec:** `06` §1 to §4 (REQ-UI-1, -2, -4, -5, -8 to -12, -16), §7
 (REQ-A11Y-1 to -3), §8 (flow test 1); `07` §1, step 1 (REQ-FLOW-1, -2,
--4, -7, -8); REQ-DB-3; REQ-ARCH-4, -5; REQ-PRIV-2, -3, -6; REQ-SEC-3, -4;
-P-FB-1; P-DEV-4; P-ENT-2; D-36, D-59; A-18; O-16.
+-4, -7, -8); REQ-DB-3; REQ-ARCH-2 to -5; REQ-DEV-6; REQ-PRIV-2, -3, -6;
+REQ-SEC-3, -4; P-FB-1; P-DEV-4; P-ENT-1, -2; P-SRC; D-36, D-59, D-124
+to D-130; A-18 (confirmed by D-128).
 
-- [ ] The dictionary opened read-only from the app bundle. A missing
+- [x] The package `PronounceFlow` (D-124), on `PronounceKit` and
+  `PronounceStore`: its manifest, `Tests/.swiftlint.yml`, a place in
+  the `Makefile`'s `PACKAGES` (its test and analyzer lanes), linked
+  into the app in the Xcode project, and its dependency rules tested in
+  `PronounceGate` (REQ-ARCH-2, -3). It holds the lookup, the screen's
+  state, and the cards; the app keeps its views and String Catalog.
+- [x] The dictionary opened read-only from the app bundle. A missing
   file, or one too new, gives the dictionary-problem message, with
-  search disabled (REQ-DB-3, REQ-UI-16).
-- [ ] The Search screen: the field (REQ-UI-5), at most P-FB-1
-  characters (REQ-FLOW-2), and one content area (REQ-UI-2). A lookup
-  starts only on a submit (REQ-FLOW-1). An empty field shows the
-  one-line hint; recent searches join it in M15, and suggestions in
-  M13.
-- [ ] Step 1 of the lookup flow, off the main actor: the entries for
-  the query's key, those spelled as typed first (REQ-FLOW-4,
-  REQ-ARCH-5), within P-DEV-4 (REQ-UI-8).
-- [ ] Entry cards (REQ-UI-9 to -11): the spelling; the kind, context,
-  and detail; each pronunciation with its label, IPA between slashes,
-  respelling, and note; an original-language one with its label and IPA
-  only. A `word` and a `name` with the same pronunciations share a
-  card.
-- [ ] Flags (REQ-UI-12, D-36): the warning on `ai` and `guess`, the
-  "Checked" mark, and source names otherwise. What a source name leads
-  to comes later: the link to a Wikipedia article with the Wikipedia
-  data in M10, and the data sources screen in M15.
-- [ ] "No pronunciation found" when nothing matches.
-- [ ] Every string in the String Catalog (REQ-UI-4). VoiceOver reads a
+  search disabled (REQ-DB-3, REQ-UI-16), in the texts of D-130.
+- [x] The Search screen: the field (REQ-UI-5) with its placeholder
+  (D-130), at most P-FB-1 characters (REQ-FLOW-2), and one content area
+  (REQ-UI-2). A lookup starts only on a submit (REQ-FLOW-1). An empty
+  field shows the one-line hint (D-130); recent searches join it in
+  M15, and suggestions in M13. Until then, editing the field keeps the
+  last result until the next submit or until the field is emptied
+  (D-128).
+- [x] Step 1 of the lookup flow, off the main actor: the entries for
+  the query's key, those spelled as typed first, each group in `sort`
+  order (REQ-FLOW-4, D-127, REQ-ARCH-5), within P-DEV-4 (REQ-UI-8).
+- [x] Entry cards (REQ-UI-9 to -11): the spelling; the kind (D-130),
+  context, and detail; each pronunciation with its label, IPA between
+  slashes, respelling, and note; an original-language one with its
+  label, naming its language as D-129 says, and its IPA. A `word` and a
+  `name` share a card as D-125 says.
+- [x] Flags (REQ-UI-12, D-36, D-126): every pronunciation shows its
+  source names in rank order; the warning "May be wrong" with an icon
+  on `ai` and `guess` (D-130), and the "Checked" mark on the override
+  list's, are added to them. What a source name leads to comes later:
+  the link to a Wikipedia article with the Wikipedia data in M10, and
+  the data sources screen in M15.
+- [x] "No pronunciation found" when nothing matches.
+- [x] Every string in the String Catalog (REQ-UI-4). VoiceOver reads a
   label, then the respelling, with the IPA apart (REQ-A11Y-1). Text
   follows Dynamic Type (REQ-A11Y-2). A flag is words and an icon, never
   color alone (REQ-A11Y-3).
-- [ ] The app has no networking code, checked by a test, so what the
+- [x] The app has no networking code, checked by a test, so what the
   user types stays on the phone (REQ-ARCH-4, REQ-PRIV-2, -3). Query
   text never reaches a log (REQ-PRIV-6).
-- [ ] Flow test 1 of `06` §8: below the screen, on the fixture
+- [x] Flow test 1 of `06` §8: below the screen, on the fixture
   dictionary (D-59).
 
 **Tests:** step 1 on the fixture dictionary (found; several entries in
-order; nothing); the content of a card for each kind and label, with an
-entry that has an original-language pronunciation and one that is
-flagged; the dictionary-problem state for a missing file and for a
-newer schema version; flow test 1.
+order; nothing); the order when an entry spelled as typed is specific
+(D-127); the content of a card for each kind and label, with an entry
+that has an original-language pronunciation (*gnocchi*: "Italian
+(original)") and one that is flagged (*rizz*) or checked (*Worcester*);
+a shared card for a word and a name, and a possessive and a surname
+that stay two cards (D-125); the dictionary-problem state for a missing
+file and for a newer schema version; the field's limit, an empty key,
+and the last result kept while typing (D-128); flow test 1; the app's
+lack of networking code and logging.
 
-**Decisions:** O-16 (where the lookup flow and the logic behind the
-screen live, so that the flow tests run on the Mac, D-59).
+**Decisions:** settled in planning on December 13, 2026: D-124 to D-130
+(O-16, O-77 to O-82), with A-18 confirmed (D-128).
 
-**Setup:** an iPhone to run the app on, if the owner wants more than
-the simulator.
+**Setup:** none. The iOS 18.0 and 27.2 simulators are installed; the
+owner's iPhone, which ran M1's audio test, is optional.
 
-**Manual verification:** on the phone: search *Peabody*, *lead*,
-*Koch*, and a nonsense word; rotate; VoiceOver over one card; the
-largest text size.
+**Manual verification:** on the phone or a simulator, and once on the
+iOS 18.0 simulator: search *Peabody*, *lead*, *Koch*, *bill* (one card
+for the word and the name), and a nonsense word; rotate; VoiceOver over
+one card; the largest text size.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### R1 — Review: from sources to screen (M0–M8)
 
@@ -1717,3 +1735,4 @@ against the code.
 | 2026-12-13 | M5's planning (D-95 to D-103): swift-argument-parser on its 1.8 line; the name lists from the 2020 Census, last names and first names (O-55); the manifest's `date` (O-51). Reading the real AmEPD and Misaki files found six gaps, answered as D-98 to D-103 (O-56 to O-61). M5's entry cites the new IDs and gains P-ENT-3's new tags in `PronounceKit`, the Census lists, the new tests, and a smaller setup. |
 | 2026-12-13 | After M5, at the owner's request: questions stand on their own, with plain context, the technical facts, and every ID explained (D-105, §2.0); `/go` and `/go-review` no longer hand an item to each other but stop and name the right command (D-104). |
 | 2026-12-13 | M7's planning (D-115 to D-123): the word frequency list is wordfreq's (O-5); the coverage table uses the design notes' own lists, which planning traced (O-19); the `source` table credits the lists the merge uses (O-72), a disagreement is defined (O-73), the fixture's inputs are set, with a small manifest of its own (O-74, O-76), and `PronounceStore` gains a whole-file check (O-75), all four found while reading; the repository goes on GitHub, private until M22 (O-6, O-11); a rebuilt dictionary is committed by every milestone that rebuilds it (O-20), so §2.3 says so and M9 no longer defers to M7. M7's entry cites the new IDs and gains the test lists, the whole-file check, the new tests, and its setup. M15 and M22 cite D-121 in place of O-6. |
+| 2026-12-13 | M8's planning (D-124 to D-130): the lookup, the screen's state, and the cards live in a new package, `PronounceFlow` (O-16), which M8 sets up; when a word and a name share a card (O-77); sources shown on every pronunciation (O-78); REQ-FLOW-4's order (O-79); A-18 confirmed, with the content area kept while typing until M13 (O-81); how the label `original` names its language (O-80); the screen texts the spec did not give (O-82). M8's entry cites them, gains the package's setup, and tests the new rules. |

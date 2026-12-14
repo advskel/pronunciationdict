@@ -93,6 +93,20 @@ public enum SpellingKeys {
         }
     }
 
+    /// Whether two spellings are the same apart from capital letters.
+    ///
+    /// Step 1 of the lookup puts the entries spelled as typed first (REQ-FLOW-4, D-127), and a
+    /// word and a name share a card only when their spellings match this way (REQ-UI-9, D-125).
+    /// Nothing else is folded: accents, apostrophes, spaces, and hyphens still count.
+    ///
+    /// - Parameters:
+    ///   - lhs: One spelling.
+    ///   - rhs: Another spelling.
+    /// - Returns: True when they differ at most in case.
+    public static func sameIgnoringCase(_ lhs: String, _ rhs: String) -> Bool {
+        lhs.lowercased() == rhs.lowercased()
+    }
+
     /// Splits text into words at spaces, commas, hyphens, and slashes (REQ-KEY-5, D-73).
     ///
     /// - Parameter text: A query, a spelling, or a context.

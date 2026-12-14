@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M7 are done (M0 to M3 on December 12, 2026; M4 to M7 on December 13). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M8 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -56,9 +56,11 @@ M6 built the merge (`05` §4, §5), in `PronouncePipeline`'s `Merge/`, with D-10
 
 M7 built `build`, `fixture`, and `report` (`05` §1, §6), with D-115 to D-123 from its planning. `build` imports every manifest source that has an importer and the override list (`Importers/OverrideImporter.swift`; an invalid line fails the build, REQ-IMP-2), reads the Census lists and wordfreq's English list (`Lists/`: gzip and MessagePack readers; word popularity, D-115), merges, and writes `App/Resources/dictionary.sqlite` beside its target, checks it with `PronounceStore`'s `DictionaryCheck` (the whole-file check used only by the pipeline and tests, D-120) and P-DEV-5, then moves it into place (`Build/DictionaryBuilder.swift`, REQ-OUT-1, REQ-PIPE-3). The `source` table holds the manifest's pronunciation sources at their P-SRC ranks, then the lists the merge uses from rank 12 (D-117). It writes `data/out/report.md` (sources, merge counts, disagreements as D-118 defines them, and the coverage table on the design notes' own test lists, D-116) and `data/out/disagreements.tsv`. The manifest names three report-only test lists. `fixture` builds `data/fixtures/dictionary.sqlite` from `data/fixtures/<source>.jsonl`, three TSV lists, and its own `sources.json` (D-119, D-123). The first dictionary (256,439 entries, 41 MB) is committed through Git LFS; every milestone that rebuilds it commits it (D-122). The gate checks both dictionaries in `PronouncePipeline`'s tests (REQ-DEV-8), and `make check-faults` plants a stale fixture and a non-database dictionary. The repository goes on GitHub, private until M22; nothing is pushed until the owner says so (D-121).
 
-The app is still the Xcode template, and `PronounceFallback` does not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
+M8 built the first app (`06` §1 to §4, `07` §1 step 1), with D-124 to D-130 from its planning. The logic behind the screen lives in a new package, `PronounceFlow` (D-124), linked into the app: `OpenedDictionary` opens the bundled dictionary off the main actor and reads its sources; `ExactLookup` is step 1, with the entries spelled as typed first (REQ-FLOW-4, D-127); `CardBuilder` makes `EntryCard`s, where a word and a name with the same letters and pronunciations share a card (D-125), every pronunciation shows its source names, and weak or checked ones add a `PronunciationFlag` (D-126); `SearchModel` is the screen's observable state (hint, cards, nothing found, `DictionaryProblem`), capping the field at P-FB-1 and keeping the last result while typing (D-128). The app (`App/`) holds only SwiftUI views and `Localizable.xcstrings`, whose texts come from P-ENT-2 and D-130; dictionary text is shown with `Text(verbatim:)` (REQ-SEC-4). `PronounceGate` tests that the app has no networking or logging code. Flow test 1 runs in `PronounceFlow` on the fixture dictionary.
 
-The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (M8). Do not start a milestone or add feature code until asked.
+`PronounceFallback` does not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
+
+The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (R1, a review: `/prep R1`, then `/go-review R1`). Do not start a milestone or add feature code until asked.
 
 ## Commands
 
@@ -79,6 +81,9 @@ swift test  --package-path Packages/PronounceKit --filter <SuiteOrTestName>
 # PronounceStore (GRDB; runs on the Mac)
 swift test --package-path Packages/PronounceStore
 PRONOUNCE_STORE_SAMPLE=/path/to/sample.sqlite swift test --package-path Packages/PronounceStore --filter 'kept for a look'   # keep a sample file for sqlite3
+
+# PronounceFlow (the logic behind the screens; runs on the Mac against data/fixtures/dictionary.sqlite)
+swift test --package-path Packages/PronounceFlow
 
 # PronouncePipeline (command-line tool; also builds PronounceKit)
 swift test --package-path Packages/PronouncePipeline
@@ -117,6 +122,7 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 |---|---|
 | `Packages/PronounceKit/` | Pure-Swift core with no dependencies: folding, IPA rules, notation readers, syllables, respelling, the entry model and the record format (D-84), word-form rules, the fuzzy matcher. Used by everything else. The only part that needs porting for Android. |
 | `Packages/PronounceStore/` | GRDB code: schema and SQL for the dictionary's reader and writer (built in M4), and the phone's own data (M15). Used by the app and the pipeline. |
+| `Packages/PronounceFlow/` | The lookup flow, the state behind each screen, and the result cards (D-124). Tested on the Mac against the fixture dictionary, where the flows of `06` §8 are tested below the screen (D-59). Never imports GRDB. |
 | `Packages/PronounceFallback/` | The model engines (the small bundled model and Apple's on-phone model) and how their answers combine. Not created yet. |
 | `Packages/PronouncePipeline/` | Swift command-line tool (`pronounce-pipeline`) run on a Mac: one importer per source, the merge, the dictionary build, bulk-generation checks, and the evaluation. Never linked into the app. |
 | `Packages/PronounceGate/` | The gate's own tools, as the command-line tool `pronounce-gate`: the doc-comment checker (on swift-syntax), the coverage check, the version check, and tests of the repository's rules (D-57). Never linked into the app. |
@@ -125,7 +131,7 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 
 Rules that span components and are easy to break by accident (all from the spec):
 
-- **Shared logic lives once.** Folding, IPA validation, conversions, syllables, respelling, matching, the entry model, and the record format are only in `PronounceKit`; schema and SQL only in `PronounceStore`; engines only in `PronounceFallback`. Never reimplement any of it in the app or the pipeline (REQ-ARCH-2).
+- **Shared logic lives once.** Folding, IPA validation, conversions, syllables, respelling, matching, the entry model, and the record format are only in `PronounceKit`; schema and SQL only in `PronounceStore`; engines only in `PronounceFallback`; the lookup and screen logic only in `PronounceFlow`. Never reimplement any of it in the app or the pipeline (REQ-ARCH-2).
 - **Only IPA is stored.** Respellings are generated by `PronounceKit` at display time. No source, database, or model produces them (REQ-ENT-8).
 - **One IPA symbol set.** Every importer and every model answer is converted to the American English form of `03` §2 and validated against it. Original-language pronunciations are exempt.
 - **Merging happens once, at dictionary build time,** in the fixed source order of `00` §3. The app never checks layers at run time.
@@ -149,7 +155,7 @@ Rules that span components and are easy to break by accident (all from the spec)
 
 - Top-level folders that hold Swift are UpperCamelCase (`App/`, `Packages/`). All others are lowercase.
 - The app target and module are `PronunciationDict`. The repository and its folder stay `pronunciation-dict`.
-- Packages and their modules are `PronounceKit`, `PronounceStore`, `PronounceFallback`, `PronouncePipeline`, and `PronounceGate`. The executables are `pronounce-pipeline` and `pronounce-gate`.
+- Packages and their modules are `PronounceKit`, `PronounceStore`, `PronounceFlow`, `PronounceFallback`, `PronouncePipeline`, and `PronounceGate`. The executables are `pronounce-pipeline` and `pronounce-gate`.
 - A test is named for the requirement it checks: a name in backticks that starts with the ID, such as `` `REQ-KEY-1 the search key ignores case` `` (D-52).
 - Third-party license texts are in `licenses/`, one file for each package or source (D-62).
 - Spec files are `NN-kebab-case.md` in `docs/spec/`. IDs are never reused or renumbered.

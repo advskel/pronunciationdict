@@ -35,7 +35,7 @@ SwiftLint against this table before it runs anything else (D-58).
 | ID | Parameter | Value |
 |---|---|---|
 | P-ENT-1 | Kinds, in display order | `word`, `name`, `place`, `person`, `organization`, `topic` |
-| P-ENT-2 | Labels, as code and text shown | `common` "Common US"; `also` "Also heard"; `local` "Local"; `self` "Own pronunciation"; `american` "American English"; `original` "<Language> (original)"; `derived` "From its parts"; `ai` "AI answer"; `guess` "On-phone guess" |
+| P-ENT-2 | Labels, as code and text shown | `common` "Common US"; `also` "Also heard"; `local` "Local"; `self` "Own pronunciation"; `american` "American English"; `original` "<Language> (original)", with the language named in English without region or script (D-129); `derived` "From its parts"; `ai` "AI answer"; `guess` "On-phone guess" |
 | P-ENT-3 | Tags on a pronunciation | `noun`, `verb`, `adjective`, `adverb`, `past`, `past participle`, `present`, `determiner`, `pronoun`, `preposition`, `interjection`, `conjunction`, `numeral`, `stressed`, and `usage:<text>`. The five after `determiner` were added by D-98 |
 | P-ENT-4 | Language code for American English | `en-US` |
 | P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name. `organization`, `topic`: the title. `word`, `name`: empty |

@@ -19,6 +19,10 @@
       "kind": "local",
       "path": "Packages/PronounceStore",
     },
+    {
+      "kind": "local",
+      "path": "Packages/PronounceFlow",
+    },
   ],
   "files": [
     { "kind": "folder", "path": "App", "target-membership": [ "PronunciationDict" ] },
@@ -48,6 +52,10 @@
         },
         {
           "product-name": "PronounceStore",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+        {
+          "product-name": "PronounceFlow",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],

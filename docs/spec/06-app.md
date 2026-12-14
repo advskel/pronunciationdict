@@ -1,7 +1,8 @@
 # 06 — The app
 
 The SwiftUI app, target `PronunciationDict`: iOS 18 or later, iPhone and
-iPad, Swift 6 language mode (D-23). It links `PronounceKit`,
+iPad, Swift 6 language mode (D-23). It links `PronounceFlow`, which
+holds the logic behind its screens (D-124), and `PronounceKit`,
 `PronounceStore`, and `PronounceFallback`.
 
 ## 1. Screens (REQ-UI)
@@ -17,7 +18,7 @@ iPad, Swift 6 language mode (D-23). It links `PronounceKit`,
 
 | ID | Rule |
 |---|---|
-| REQ-UI-5 | The search field has autocorrection and autocapitalization off, a clear button, and a return key labeled Search. |
+| REQ-UI-5 | The search field has autocorrection and autocapitalization off, a clear button, and a return key labeled Search. Its placeholder is "Word or name" (D-130). |
 | REQ-UI-6 | While the user types, the area shows suggestions (REQ-SRCH-2), computed after the pause of P-SRCH-1. Tapping one submits it. |
 | REQ-UI-7 | With an empty field, the area shows recent searches (REQ-USR-1). Tapping one submits it. A swipe deletes one, and a Clear button deletes all. |
 | REQ-UI-8 | A submit runs the lookup flow (`07` §1) and meets P-DEV-4 when the dictionary has the word. |
@@ -26,10 +27,10 @@ iPad, Swift 6 language mode (D-23). It links `PronounceKit`,
 
 | ID | Rule |
 |---|---|
-| REQ-UI-9 | A result is a list of entry cards. Every matching entry is shown, in the order of REQ-FLOW-4: generic entries (`word`, `name`) before specific ones. A `word` and a `name` entry with the same pronunciations are shown as one card. |
-| REQ-UI-10 | A card shows the spelling; a line with the kind and the context ("Place · Peabody, Massachusetts") and the detail if there is one; then each pronunciation in order. |
-| REQ-UI-11 | An American English pronunciation shows its label (P-ENT-2), its IPA between slashes, its respelling (`03` §5), and its note. An original-language pronunciation shows its label and its IPA only. |
-| REQ-UI-12 | **Weak answers are flagged, and only they are** (D-36). A pronunciation labeled `ai` or `guess` carries a clear warning in words, with an icon. A pronunciation that has the override list among its sources carries a small "Checked" mark. Every other pronunciation shows its source names and nothing more. |
+| REQ-UI-9 | A result is a list of entry cards. Every matching entry is shown, in the order of REQ-FLOW-4: the entries spelled as typed first, then the rest, each group with generic entries (`word`, `name`) before specific ones (D-127). A `word` and a `name` entry share one card when their spellings are the same apart from capital letters and they have the same pronunciations: as many, and at each position the same IPA, language, label, and note. The card stands where the `word` would; it shows the name's spelling, the kinds "Word · Name", and the name's detail, and lists on each pronunciation the sources of both entries (D-125). |
+| REQ-UI-10 | A card shows the spelling; a line with the kind and the context ("Place · Peabody, Massachusetts") and the detail if there is one; then each pronunciation in order. The kinds are shown as "Word", "Name", "Place", "Person", "Organization", and "Topic" (D-130). |
+| REQ-UI-11 | An American English pronunciation shows its label (P-ENT-2), its IPA between slashes, its respelling (`03` §5), and its note. An original-language pronunciation shows its label and its IPA, with no respelling and no note. Its label names the language in English, from the system's locale data, without region or script ("Italian (original)"); a code the system cannot name is shown as the code (D-129). |
+| REQ-UI-12 | **Weak answers are flagged, and only they are** (D-36). Every pronunciation, an original-language one included, shows its source names, in rank order (P-SRC), joined by commas (D-126, D-130). A pronunciation labeled `ai` or `guess` adds a clear warning in words, with an icon: "May be wrong" (D-130). A pronunciation that has the override list among its sources adds a small "Checked" mark. Nothing else is added. |
 | REQ-UI-13 | Tapping a source name opens the data sources screen. A pronunciation from Wikipedia links to its article. |
 | REQ-UI-14 | Each card has a favorite button, and Copy and Share actions (D-14). The copied text is one line: `Peabody (Peabody, Massachusetts): /ˈpibədi/, PEE-buh-dee`. |
 | REQ-UI-15 | A derived result names what it was built from ("from *delulu*"). A corrected result has a line above it: "Showing results for *Worcester*. Search instead for *worcseter*." A "Did you mean" list shows its words as buttons. |
@@ -38,13 +39,13 @@ iPad, Swift 6 language mode (D-23). It links `PronounceKit`,
 
 | State | The area shows |
 |---|---|
-| Empty field | Recent searches, or a one-line hint when there are none |
+| Empty field | Recent searches, or a one-line hint when there are none: "Type a word or a name, then tap Search." (D-130) |
 | Typing | Suggestions |
 | Found, derived, or saved | Entry cards |
 | Corrected | The correction line, then entry cards |
 | Guessing | The small model's card at once, and a quiet progress mark while Apple's on-phone model answers. Cards update in place (REQ-FB-6) |
 | Nothing | "No pronunciation found", with any "Did you mean" words. Only when no step gave a result |
-| Dictionary problem | A plain message that the dictionary is missing or too new for this version (REQ-DB-3). Search is disabled |
+| Dictionary problem | A plain message that the dictionary is missing or too new for this version (REQ-DB-3): "This dictionary is too new for this version of the app. Update the app." when its schema version is newer than the app's, and otherwise "The dictionary is missing or damaged. Reinstall the app." (D-130). Search is disabled |
 
 REQ-UI-16: the app shows no error from a model or from Apple's services
 (REQ-FB-1). The only error the user can see is the dictionary problem.
@@ -112,8 +113,8 @@ answer shows that the IPA was used. Rows 1 to 7 are from `03` §7.
 
 The gate runs no UI tests (D-56). Each flow below is tested one level
 below the screen instead: a Swift Testing test of the logic behind the
-screen, run on the Mac against the fixture dictionary and stub engines
-(D-59). The screen itself is checked by hand, as exact steps in the
+screen, in `PronounceFlow`, run on the Mac against the fixture
+dictionary and stub engines (D-59, D-124). The screen itself is checked by hand, as exact steps in the
 report of the milestone that builds the flow.
 
 1. Type a word, submit, and see its card with IPA and respelling.

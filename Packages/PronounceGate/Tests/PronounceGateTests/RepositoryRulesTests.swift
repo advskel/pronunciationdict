@@ -36,6 +36,32 @@ internal struct RepositoryRulesTests {
         return node.children(viewMode: .sourceAccurate).flatMap { imports(in: $0) }
     }
 
+    /// The Swift files of the app and of the packages it links.
+    ///
+    /// - Returns: Each file's path.
+    /// - Throws: An error if a folder cannot be read.
+    private static func appFiles() throws -> [String] {
+        let folders =
+            ["App"]
+            + ["PronounceFlow", "PronounceKit", "PronounceStore"].map { name in
+                "Packages/\(name)/Sources"
+            }
+        return try SourceFiles.swiftFiles(
+            under: folders.map { root.appendingPathComponent($0).path })
+    }
+
+    /// The files among the app's whose code matches a pattern.
+    ///
+    /// - Parameter pattern: A regular expression.
+    /// - Returns: Each matching file's path.
+    /// - Throws: An error if a file cannot be read or the pattern is not valid.
+    private static func appFiles(matching pattern: String) throws -> [String] {
+        let expression = try Regex(pattern)
+        return try appFiles().filter { file in
+            try String(contentsOfFile: file, encoding: .utf8).contains(expression)
+        }
+    }
+
     @Test
     internal func `REQ-ARCH-1 PronounceKit has no package dependency`() throws {
         let manifest = try Self.text(of: "Packages/PronounceKit/Package.swift")
@@ -121,5 +147,60 @@ internal struct RepositoryRulesTests {
         let project = try Self.text(of: "PronunciationDict.xcodeproj/project.xcproj")
         #expect(project.contains("\"path\": \"Packages/PronounceStore\""))
         #expect(project.contains("\"product-name\": \"PronounceStore\""))
+    }
+
+    @Test
+    internal func `REQ-ARCH-3 PronounceFlow depends only on PronounceKit and PronounceStore`()
+        throws
+    {
+        let manifest = try Self.text(of: "Packages/PronounceFlow/Package.swift")
+        let packages = manifest.components(separatedBy: ".package(").dropFirst()
+        #expect(packages.count == 2)
+        #expect(packages.contains { $0.hasPrefix("path: \"../PronounceKit\")") })
+        #expect(packages.contains { $0.hasPrefix("path: \"../PronounceStore\")") })
+    }
+
+    @Test
+    internal func `REQ-ARCH-3 the app links PronounceFlow`() throws {
+        let project = try Self.text(of: "PronunciationDict.xcodeproj/project.xcproj")
+        #expect(project.contains("\"path\": \"Packages/PronounceFlow\""))
+        #expect(project.contains("\"product-name\": \"PronounceFlow\""))
+    }
+
+    @Test
+    internal func `REQ-ARCH-4 the app has no networking code`() throws {
+        #expect(try Self.appFiles().count > 1)
+        let networking =
+            #"URLSession|URLRequest|NSURLConnection|NWConnection|CFNetwork|import\s+Network\b"#
+        #expect(try Self.appFiles(matching: networking).isEmpty)
+    }
+
+    @Test
+    internal func `REQ-PRIV-6 the app writes nothing to a log`() throws {
+        let logging = #"\b(print|debugPrint|NSLog|os_log|dump)\(|\bLogger\b|import\s+os\b|OSLog"#
+        #expect(try Self.appFiles(matching: logging).isEmpty)
+    }
+
+    @Test
+    internal func `REQ-ARCH-4 the scans see what they look for`() throws {
+        let networking = try Regex(#"URLSession|import\s+Network\b"#)
+        let logging = try Regex(#"\b(print|NSLog)\(|\bLogger\b"#)
+        #expect("let s = URLSession.shared".contains(networking))
+        #expect("import  Network".contains(networking))
+        #expect(!"import NetworkStatus".contains(networking))
+        #expect("print(query)".contains(logging))
+        #expect(!"fingerprint(x)".contains(logging))
+    }
+
+    @Test
+    internal func `P-ENT-2 the String Catalog holds each label's text`() throws {
+        let catalog = try Self.text(of: "App/Localizable.xcstrings")
+        let texts = [
+            "Common US", "Also heard", "Local", "Own pronunciation", "American English",
+            "%@ (original)", "From its parts", "AI answer", "On-phone guess",
+        ]
+        for text in texts {
+            #expect(catalog.contains("\"\(text)\" : {"), "no \(text)")
+        }
     }
 }

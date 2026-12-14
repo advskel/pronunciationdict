@@ -30,4 +30,12 @@ internal struct LanguageTagTests {
     internal func `REQ-REC-3 a malformed tag or one in another case is rejected`(_ code: String) {
         #expect(LanguageTag(code) == nil)
     }
+
+    @Test
+    internal func `D-129 the language subtag leaves out script, region, and variant`() {
+        #expect(LanguageTag("it")?.languageSubtag == "it")
+        #expect(LanguageTag("pt-BR")?.languageSubtag == "pt")
+        #expect(LanguageTag("zh-Hant-TW")?.languageSubtag == "zh")
+        #expect(LanguageTag("haw")?.languageSubtag == "haw")
+    }
 }

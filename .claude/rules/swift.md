@@ -15,7 +15,7 @@ paths:
 - Layout is swift-format's: 4 spaces, at most 100 columns (P-DEV-7). Run `make fmt`. Every SwiftLint rule is on unless `.swiftlint.yml` lists it with a reason (D-53), so write the access level on every declaration (`internal`, `private`), keep one type to a file, and name numbers other than 0 and 1. An exception is one `// swiftlint:disable:this <rule>` line with its reason in a comment.
 - Warnings are errors in every target (REQ-DEV-7). A new package sets `.treatAllWarnings(as: .error)` on each target.
 - Values from `docs/spec/00-parameters.md` live in one constants file per package, cited by ID. Never inline one (REQ-ARCH-6).
-- Never declare a type named `PronounceKit`, `PronounceStore`, `PronounceFallback`, `PronouncePipeline`, or `PronunciationDict`. A type that shares its module's name makes module-qualified references ambiguous.
-- `PronounceKit` has no package dependencies and imports only Foundation. Database code belongs in `PronounceStore`, model engines in `PronounceFallback`, and UI in `App/` (REQ-ARCH-1, REQ-ARCH-2).
+- Never declare a type named `PronounceKit`, `PronounceStore`, `PronounceFallback`, `PronounceFlow`, `PronouncePipeline`, or `PronunciationDict`. A type that shares its module's name makes module-qualified references ambiguous.
+- `PronounceKit` has no package dependencies and imports only Foundation. Database code belongs in `PronounceStore`, model engines in `PronounceFallback`, the lookup and the state behind each screen in `PronounceFlow` (D-124), and SwiftUI views in `App/` (REQ-ARCH-1, REQ-ARCH-2).
 - The app's minimum is iOS 18. Guard anything newer with `#available`, with a working path for iOS 18; Apple's on-phone model needs iOS 26 (REQ-ARCH-7).
 - Every target is to use the Swift 6 language mode (D-23). The app target keeps `MainActor` default isolation; the packages have no default isolation, so code moved between them may need isolation annotations.

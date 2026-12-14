@@ -14,4 +14,13 @@ public enum DictionaryReadError: Error, Sendable, Hashable {
 
     /// The file's schema version is not the one this code supports; it carries that version.
     case unsupportedSchemaVersion(String)
+
+    /// Whether the file is of a schema version newer than this code supports, so that the app can
+    /// say the dictionary is too new rather than missing or damaged (REQ-DB-3, D-130).
+    public var isNewerSchemaVersion: Bool {
+        guard case .unsupportedSchemaVersion(let version) = self, let number = Int(version) else {
+            return false
+        }
+        return number > StoreConstants.schemaVersion
+    }
 }
