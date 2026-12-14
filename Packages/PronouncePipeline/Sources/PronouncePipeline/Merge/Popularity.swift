@@ -22,7 +22,7 @@ internal enum Popularity {
     /// - Parameters:
     ///   - entry: The entry.
     ///   - names: The name lists.
-    ///   - wordRanks: The word frequency ranks, by search key; empty until M7 (O-5).
+    ///   - wordRanks: The word frequency ranks, by search key, from wordfreq's list (D-115).
     /// - Returns: The figure.
     internal static func figure(
         of entry: Entry, names: NameLists, wordRanks: [String: Int]

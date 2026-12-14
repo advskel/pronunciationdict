@@ -1,4 +1,3 @@
-import Compression
 import Foundation
 
 /// Reads the members of a zip file, as an Excel workbook is one (D-96).
@@ -148,35 +147,6 @@ internal struct ZipArchive {
         return nil
     }
 
-    /// Inflates raw deflate data.
-    ///
-    /// - Parameters:
-    ///   - packed: The compressed bytes.
-    ///   - size: The size once inflated, from the directory.
-    /// - Returns: The inflated bytes.
-    /// - Throws: `ZipError.damaged` when they do not inflate to that size.
-    private static func inflate(_ packed: [UInt8], size: Int) throws(ZipError) -> Data {
-        guard size > 0 else {
-            return Data()
-        }
-        var output = [UInt8](repeating: 0, count: size)
-        let written = output.withUnsafeMutableBufferPointer { target -> Int in
-            packed.withUnsafeBufferPointer { source -> Int in
-                guard let targetStart = target.baseAddress, let sourceStart = source.baseAddress
-                else {
-                    return 0
-                }
-                // COMPRESSION_ZLIB is raw deflate, as a zip member holds it.
-                return compression_decode_buffer(
-                    targetStart, size, sourceStart, packed.count, nil, COMPRESSION_ZLIB)
-            }
-        }
-        guard written == size else {
-            throw .damaged
-        }
-        return Data(output)
-    }
-
     /// Reads a little-endian 16-bit number.
     ///
     /// - Parameters:
@@ -230,7 +200,10 @@ internal struct ZipArchive {
             return Data(packed)
 
         case Self.deflated:
-            return try Self.inflate(packed, size: entry.size)
+            guard let inflated = Inflater.inflate(packed, size: entry.size) else {
+                throw .damaged
+            }
+            return inflated
 
         default:
             throw .unsupported("compression method \(entry.method)")

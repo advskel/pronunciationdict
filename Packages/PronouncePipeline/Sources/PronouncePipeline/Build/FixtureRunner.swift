@@ -1,0 +1,78 @@
+import Foundation
+import PronounceKit
+import PronounceStore
+
+/// Runs `fixture` (`05` §1): builds the fixture dictionary from the fixture's records, lists,
+/// and manifest, all in `data/fixtures/` (D-119, D-123), through the same merge and checked
+/// write as `build`.
+internal struct FixtureRunner {
+    /// The fixture's folder.
+    internal let folder: URL
+
+    /// Builds the fixture dictionary.
+    ///
+    /// - Parameter output: Where to write it.
+    /// - Returns: The number of entries.
+    /// - Throws: `PipelineError` when an input is missing or invalid, the merge fails, or the
+    ///   built file fails its check.
+    internal func build(to output: URL) throws(PipelineError) -> Int {
+        let manifestPath = folder.appendingPathComponent(PipelineConstants.fixtureManifest)
+        guard let manifestData = FileManager.default.contents(atPath: manifestPath.path) else {
+            throw .missingInput(manifestPath.path)
+        }
+        let manifest = try Manifest.read(manifestData)
+        var records: [SourcedRecord] = []
+        for source in manifest.sources {
+            let code = SourceCode(rawValue: source.code)
+            guard PipelineConstants.sourceProfiles[code] != nil else {
+                continue
+            }
+            let name = "\(source.code).\(PipelineConstants.recordsExtension)"
+            let read = try RecordFileReader.records(
+                from: text(name),
+                file: name,
+                isFromOverrideList: code == PipelineConstants.override
+            )
+            records += read.map { SourcedRecord(source: code, record: $0) }
+        }
+        let names = NameLists(
+            surnames: try list(PipelineConstants.censusLastNames.rawValue),
+            givenNames: try list(PipelineConstants.censusFirstNames.rawValue))
+        let wordRanks = WordFrequencyList.ranks(of: try list(PipelineConstants.wordFrequency))
+        let merged = try Merger(names: names, wordRanks: wordRanks).merge(records)
+        let contents = DictionaryContents(
+            dataVersion: manifest.date,
+            sources: SourceRows.rows(of: manifest),
+            entries: merged.entries,
+            searchKeys: merged.searchKeys
+        )
+        _ = try DictionaryBuilder(sizeLimit: PipelineConstants.largestDictionary)
+            .build(contents, to: output)
+        return merged.entries.count
+    }
+
+    /// Reads one of the fixture's ranked lists (D-119).
+    ///
+    /// - Parameter code: The manifest code of the list it stands in for.
+    /// - Returns: Its spellings with their ranks.
+    /// - Throws: `PipelineError` when it is missing or unreadable.
+    private func list(_ code: String) throws(PipelineError) -> [NameListEntry] {
+        let name = "\(code).\(PipelineConstants.rankedListExtension)"
+        return try RankedListFile.read(text(name), file: name)
+    }
+
+    /// Reads a file of the fixture's folder as text.
+    ///
+    /// - Parameter name: The file's name.
+    /// - Returns: Its text.
+    /// - Throws: `PipelineError.missingInput` when it is missing or not UTF-8.
+    private func text(_ name: String) throws(PipelineError) -> String {
+        let url = folder.appendingPathComponent(name)
+        guard let data = FileManager.default.contents(atPath: url.path),
+            let text = String(data: data, encoding: .utf8)
+        else {
+            throw .missingInput("\(PipelineConstants.fixturesFolder)/\(name)")
+        }
+        return text
+    }
+}

@@ -58,7 +58,7 @@ data/
   overrides.jsonl            hand-written entries
   generated/                 bulk AI answers and their instructions
   eval/                      the test set and results
-  fixtures/                  fixture records and the fixture dictionary
+  fixtures/                  fixture records, lists, and manifest, and the fixture dictionary (D-119, D-123)
   raw/, work/, out/          downloads, importer output, reports (not in git)
 .gate/                       each lane's log from the last gate run (not in git)
 ```

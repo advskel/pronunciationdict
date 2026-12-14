@@ -90,6 +90,66 @@
           "sha256": "b763374b9b0ea4a9496f8563721312e8572e5a45136d34244db9ffba666c3326"
         }
       ]
+    },
+    {
+      "code": "word_frequency",
+      "name": "wordfreq",
+      "url": "https://github.com/rspeer/wordfreq",
+      "version": "commit 912caf64b657478d1dff1138efdc078947d54bb1",
+      "license": "CC-BY-SA-4.0",
+      "credit": "wordfreq by Robyn Speer, under CC BY-SA 4.0, with data from Wikipedia, OpenSubtitles (opensubtitles.org), the SUBTLEX word lists by Marc Brysbaert et al. (SUBTLEX is freely available data), Google Books Ngrams (books.google.com/ngrams), the Leeds Internet Corpus, ParaCrawl, NewsCrawl, GlobalVoices, OSCAR, Twitter, and Reddit",
+      "files": [
+        {
+          "name": "large_en.msgpack.gz",
+          "url": "https://raw.githubusercontent.com/rspeer/wordfreq/912caf64b657478d1dff1138efdc078947d54bb1/wordfreq/data/large_en.msgpack.gz",
+          "sha256": "dffae8066b78dce0a6667cf5f58e567054f902674667090a7ac8a8a44628b05c"
+        }
+      ]
+    },
+    {
+      "code": "test_surnames",
+      "name": "2000 Census surnames (FiveThirtyEight)",
+      "url": "https://github.com/fivethirtyeight/data/tree/master/most-common-name",
+      "version": "commit 6d880e939ad3d11d94c137c911681b3cf718fd74",
+      "license": "CC-BY-4.0",
+      "credit": "Surnames of the 2000 Census, U.S. Census Bureau, as published by FiveThirtyEight; a test list for the build report only",
+      "files": [
+        {
+          "name": "surnames.csv",
+          "url": "https://raw.githubusercontent.com/fivethirtyeight/data/6d880e939ad3d11d94c137c911681b3cf718fd74/most-common-name/surnames.csv",
+          "sha256": "1498e6a40db61e5edcbd93d9dded9e5249e1a2e9db7571ecc8468c6d6e6acdf7"
+        }
+      ]
+    },
+    {
+      "code": "test_given_names",
+      "name": "Social Security baby names 1880-2008 (Hadley Wickham)",
+      "url": "https://github.com/hadley/data-baby-names",
+      "version": "commit f4ffea097aaf8aac5d56aa34440827c9a1874ff9",
+      "license": "Public domain (US government work)",
+      "credit": "Baby names of the Social Security Administration, 1880-2008, as collected by Hadley Wickham; a test list for the build report only",
+      "files": [
+        {
+          "name": "baby-names.csv",
+          "url": "https://raw.githubusercontent.com/hadley/data-baby-names/f4ffea097aaf8aac5d56aa34440827c9a1874ff9/baby-names.csv",
+          "sha256": "1259523fa76e5c18151a4c7612b854b22605d07127c596126940e2941ba15d3c"
+        }
+      ]
+    },
+    {
+      "code": "test_cities",
+      "name": "US Cities Database (kelvins)",
+      "url": "https://github.com/kelvins/US-Cities-Database",
+      "version": "commit 894e5af1436b7222c024c8c6d1565a3a7557bdec",
+      "license": "MIT",
+      "credit": "US Cities Database by Kelvin S. do Prado, under the MIT license; a test list for the build report only",
+      "files": [
+        {
+          "name": "us_cities.csv",
+          "url": "https://raw.githubusercontent.com/kelvins/US-Cities-Database/894e5af1436b7222c024c8c6d1565a3a7557bdec/csv/us_cities.csv",
+          "sha256": "5d048592002dc4d6f4f6d3c4b8130251a00b25d2c49426bb095e3862dc5bdf55"
+        }
+      ]
     }
   ]
 }

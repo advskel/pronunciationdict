@@ -1,0 +1,110 @@
+import Foundation
+import PronounceKit
+import PronounceStore
+
+/// Runs `build` (`05` §1): imports every source, merges, writes the dictionary through the
+/// checked, safe write of REQ-OUT-1, and writes the report (REQ-OUT-2, REQ-OUT-3).
+///
+/// It works offline, from `data/raw/`, the override list, and the manifest (REQ-PIPE-1).
+internal struct BuildRunner {
+    /// The repository's folder.
+    internal let root: URL
+
+    /// The largest dictionary file the check accepts (P-DEV-5).
+    internal var sizeLimit = PipelineConstants.largestDictionary
+
+    /// Builds the dictionary and the report.
+    ///
+    /// - Returns: The lines to print.
+    /// - Throws: `PipelineError` when an input is missing or unreadable, an override line is
+    ///   invalid, the merge fails, or the built file fails its check; the old dictionary is then
+    ///   left in place.
+    internal func run() throws(PipelineError) -> [String] {
+        let manifest = try Manifest.read(root: root)
+        let (stats, records) = try importEverySource(manifest: manifest)
+        let importer = ImportRunner(root: root)
+        let surnames = try importer.nameList(
+            PipelineConstants.censusLastNames.rawValue, manifest: manifest)
+        let givenNames = try importer.nameList(
+            PipelineConstants.censusFirstNames.rawValue, manifest: manifest)
+        let names = NameLists(surnames: surnames.names, givenNames: givenNames.names)
+        let wordFile = try RawFile.read(
+            PipelineConstants.wordFrequency, root: root, manifest: manifest)
+        let words = try WordFrequencyList.read(wordFile.bytes, file: wordFile.path)
+        let lists = try TestLists.read(words: words, root: root, manifest: manifest)
+        let merged = try Merger(names: names, wordRanks: words.ranks).merge(records)
+        let contents = DictionaryContents(
+            dataVersion: manifest.date,
+            sources: SourceRows.rows(of: manifest),
+            entries: merged.entries,
+            searchKeys: merged.searchKeys
+        )
+        let target = root.appendingPathComponent(PipelineConstants.dictionaryPath)
+        let size = try DictionaryBuilder(sizeLimit: sizeLimit).build(contents, to: target)
+        let report = BuildReport(
+            dataVersion: manifest.date,
+            sources: stats,
+            merged: merged,
+            disagreements: Disagreements(entries: merged.entries),
+            coverage: CoverageTable(records: records, entries: merged.entries),
+            lists: lists
+        )
+        try write(report)
+        return [
+            "\(PipelineConstants.dictionaryPath): \(merged.entries.count) entries, "
+                + "\(size) bytes, data version \(manifest.date)",
+            "report: \(PipelineConstants.reportPath); disagreements: "
+                + "\(PipelineConstants.disagreementsPath)",
+        ]
+    }
+
+    /// Imports every pronunciation source of the manifest that has an importer, then the override
+    /// list.
+    ///
+    /// - Parameter manifest: The manifest.
+    /// - Returns: What each source gave, and every record with its source.
+    /// - Throws: `PipelineError` when a source cannot be imported or an override line is invalid.
+    private func importEverySource(manifest: Manifest) throws(PipelineError)
+        -> (stats: [SourceStats], records: [SourcedRecord])
+    {
+        let importer = ImportRunner(root: root)
+        var stats: [SourceStats] = []
+        var records: [SourcedRecord] = []
+        for source in manifest.sources where ImportRunner.importer(for: source.code) != nil {
+            let result = try importer.importSource(source.code, manifest: manifest)
+            stats.append(
+                SourceStats(
+                    code: source.code,
+                    rowsRead: result.rowsRead,
+                    recordsWritten: result.records.count,
+                    rejects: result.rejects
+                ))
+            let code = SourceCode(rawValue: source.code)
+            records += result.records.map { SourcedRecord(source: code, record: $0) }
+        }
+        let overrides = try OverrideImporter.records(root: root)
+        stats.append(
+            SourceStats(
+                code: PipelineConstants.override.rawValue,
+                rowsRead: overrides.count,
+                recordsWritten: overrides.count,
+                rejects: []
+            ))
+        records += overrides.map { SourcedRecord(source: PipelineConstants.override, record: $0) }
+        return (stats, records)
+    }
+
+    /// Writes the report and the full list of disagreements to `data/out/` (REQ-OUT-2, D-118).
+    ///
+    /// - Parameter report: The report.
+    /// - Throws: `PipelineError.writeFailed`.
+    private func write(_ report: BuildReport) throws(PipelineError) {
+        try SafeFile.write(
+            Data(report.markdown.utf8),
+            to: root.appendingPathComponent(PipelineConstants.reportPath))
+        let lines = report.disagreements.items.map { Disagreements.line($0) + "\n" }
+        try SafeFile.write(
+            Data(lines.joined().utf8),
+            to: root.appendingPathComponent(PipelineConstants.disagreementsPath))
+    }
+}

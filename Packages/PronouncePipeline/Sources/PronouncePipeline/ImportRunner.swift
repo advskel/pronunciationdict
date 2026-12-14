@@ -33,6 +33,15 @@ internal struct ImportRunner {
         }
     }
 
+    /// Whether a source gets the list of A-6's check (D-88): Misaki's two dictionaries.
+    ///
+    /// - Parameter code: The source's code.
+    /// - Returns: True for Misaki.
+    private static func hasFlapCheck(_ code: String) -> Bool {
+        [PipelineConstants.misakiGold, PipelineConstants.misakiSilver]
+            .contains(SourceCode(rawValue: code))
+    }
+
     /// Imports one source or reads one name list.
     ///
     /// - Parameter code: The source's code, as the manifest has it.
@@ -40,47 +49,72 @@ internal struct ImportRunner {
     /// - Throws: `PipelineError` when the source is unknown or has no importer, its file is
     ///   missing or unreadable, or an output cannot be written.
     internal func run(_ code: String) throws(PipelineError) -> [String] {
-        let source = try Manifest.read(root: root).source(code)
-        let file = source.files[0].name
-        let path = "\(PipelineConstants.rawFolder)/\(code)/\(file)"
+        let manifest = try Manifest.read(root: root)
+        let work = "\(PipelineConstants.workFolder)/\(code)"
         let isList = [PipelineConstants.censusLastNames, PipelineConstants.censusFirstNames]
             .contains(SourceCode(rawValue: code))
-        let importer = Self.importer(for: code)
-        guard isList || importer != nil else {
-            throw .noImporter(code)
-        }
-        guard let data = FileManager.default.contents(atPath: url(path).path) else {
-            throw .missingInput(path)
-        }
-        let work = "\(PipelineConstants.workFolder)/\(code)"
-        guard let importer else {
-            let list = try NameList(rows: Workbook.rows(of: data, file: path), file: path)
-            try writeLog(list.rejects, to: work + PipelineConstants.rejectsSuffix)
-            return [
-                "\(code): \(list.names.count) names read, \(list.rejects.count) rows rejected "
+        guard isList else {
+            let result = try importSource(code, manifest: manifest)
+            var lines = [
+                "\(code): \(result.rowsRead) rows read, \(result.records.count) records written "
+                    + "(\(work).\(PipelineConstants.recordsExtension)), "
+                    + "\(result.rejects.count) rows rejected or skipped "
                     + "(\(work)\(PipelineConstants.rejectsSuffix))"
             ]
+            if Self.hasFlapCheck(code) {
+                lines.append(
+                    "A-6: \(result.flapsWithoutT.count) values have a flap and no t in the "
+                        + "spelling (\(work)\(PipelineConstants.flapCheckSuffix))")
+            }
+            return lines
         }
-        let result = try importer.importRows(from: data, file: path)
+        let list = try nameList(code, manifest: manifest)
+        try writeLog(list.rejects, to: work + PipelineConstants.rejectsSuffix)
+        return [
+            "\(code): \(list.names.count) names read, \(list.rejects.count) rows rejected "
+                + "(\(work)\(PipelineConstants.rejectsSuffix))"
+        ]
+    }
+
+    /// Imports one pronunciation source: reads its file, writes its records, its log of rejected
+    /// rows, and for Misaki the list of A-6's check, and returns what the importer made.
+    ///
+    /// - Parameters:
+    ///   - code: The source's code.
+    ///   - manifest: The manifest.
+    /// - Returns: The importer's result.
+    /// - Throws: `PipelineError` when the source is unknown or has no importer, its file is
+    ///   missing or unreadable, or an output cannot be written.
+    internal func importSource(_ code: String, manifest: Manifest) throws(PipelineError)
+        -> ImportResult
+    {
+        _ = try manifest.source(code)
+        guard let importer = Self.importer(for: code) else {
+            throw .noImporter(code)
+        }
+        let file = try RawFile.read(code, root: root, manifest: manifest)
+        let result = try importer.importRows(from: file.bytes, file: file.path)
+        let work = "\(PipelineConstants.workFolder)/\(code)"
         let records = "\(work).\(PipelineConstants.recordsExtension)"
         try SafeFile.write(Data(RecordFile.write(result.records).utf8), to: url(records))
         try writeLog(result.rejects, to: work + PipelineConstants.rejectsSuffix)
-        var lines = [
-            "\(code): \(result.rowsRead) rows read, \(result.records.count) records written "
-                + "(\(records)), \(result.rejects.count) rows rejected or skipped "
-                + "(\(work)\(PipelineConstants.rejectsSuffix))"
-        ]
-        if code == PipelineConstants.misakiGold.rawValue
-            || code == PipelineConstants.misakiSilver.rawValue
-        {
-            let flaps = work + PipelineConstants.flapCheckSuffix
+        if Self.hasFlapCheck(code) {
             let text = result.flapsWithoutT.map { $0 + "\n" }.joined()
-            try SafeFile.write(Data(text.utf8), to: url(flaps))
-            lines.append(
-                "A-6: \(result.flapsWithoutT.count) values have a flap and no t in the spelling "
-                    + "(\(flaps))")
+            try SafeFile.write(Data(text.utf8), to: url(work + PipelineConstants.flapCheckSuffix))
         }
-        return lines
+        return result
+    }
+
+    /// Reads a Census name list from its workbook (D-96).
+    ///
+    /// - Parameters:
+    ///   - code: The list's code.
+    ///   - manifest: The manifest.
+    /// - Returns: The list.
+    /// - Throws: `PipelineError` when the file is missing or unreadable.
+    internal func nameList(_ code: String, manifest: Manifest) throws(PipelineError) -> NameList {
+        let file = try RawFile.read(code, root: root, manifest: manifest)
+        return try NameList(rows: Workbook.rows(of: file.bytes, file: file.path), file: file.path)
     }
 
     /// Resolves a path from the repository's folder.

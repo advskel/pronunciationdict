@@ -5,12 +5,19 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
     /// The manifest cannot be read or breaks a rule of REQ-SRC-1: why.
     case badManifest(String)
 
+    /// A built dictionary failed its check (REQ-OUT-1): the problems found.
+    case checkFailed([String])
+
     /// A download failed: the address and why.
     case downloadFailed(url: String, reason: String)
 
     /// A downloaded file's SHA-256 is not the manifest's (REQ-SEC-5): the file, the hash
     /// expected, and the hash found.
     case hashMismatch(file: String, expected: String, found: String)
+
+    /// A line of a file of records breaks a rule (REQ-REC-1, REQ-IMP-2): the file, the line's
+    /// number, and why.
+    case invalidRecord(file: String, line: Int, reason: String)
 
     /// The merge met a record or an entry that breaks a rule: its spelling and why.
     case mergeFailed(spelling: String, reason: String)
@@ -20,6 +27,9 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
 
     /// A source that has no importer: its code.
     case noImporter(String)
+
+    /// No build has written a report yet.
+    case noReport
 
     /// A command whose milestone has not been built yet: the command and the milestone.
     case notBuilt(command: String, milestone: String)
@@ -32,6 +42,9 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
 
     /// A file could not be written: its path and why.
     case writeFailed(path: String, reason: String)
+
+    /// How many problems of a failed check the message names.
+    private static let problemsShown = 10
 
     /// The message the tool prints.
     internal var description: String {
@@ -46,8 +59,21 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
             "\(file) does not match the manifest: SHA-256 \(found), expected \(expected). "
                 + "Nothing was saved."
 
+        case .checkFailed(let problems):
+            "the built dictionary failed its check, so the old one was kept: "
+                + problems.prefix(Self.problemsShown).joined(separator: "; ")
+                + (problems.count > Self.problemsShown ? " (\(problems.count) problems)" : "")
+
+        case .invalidRecord(let file, let line, let reason):
+            "\(file), line \(line): \(reason)"
+
+        case .noReport:
+            "there is no report yet. Run `pronounce-pipeline build` first."
+
         case .missingInput(let path):
-            "\(path) is missing. Run `pronounce-pipeline fetch` first."
+            path.hasPrefix(PipelineConstants.rawFolder)
+                ? "\(path) is missing. Run `pronounce-pipeline fetch` first."
+                : "\(path) is missing."
 
         case .noImporter(let code):
             "\(code) has no importer yet."

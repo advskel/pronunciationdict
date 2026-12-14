@@ -7,7 +7,7 @@ internal struct Merger: Sendable {
     /// The name lists (A-9, D-96).
     internal let names: NameLists
 
-    /// The word frequency ranks, by search key; empty until M7 brings the list (O-5).
+    /// The word frequency ranks, by search key; wordfreq's English list (D-115).
     internal let wordRanks: [String: Int]
 
     /// Orders entries by kind (P-ENT-1), then spelling, then context, in code-point order

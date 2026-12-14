@@ -156,7 +156,8 @@ keeps it, and a typed reply ends it. After a typed reply, `/go <ID>`
    `README.md`, `OPEN_QUESTIONS.md`, and `TODO.md`.
 4. **Commit only when the gate is green,** on `main` (D-48). The
    message is `M<n>: <title>`, its body lists the requirement IDs
-   covered, and it ends with the attribution trailer. **Never push**
+   covered, and it ends with the attribution trailer. A milestone that
+   rebuilt the dictionary commits it too (D-122). **Never push**
    until the owner confirms. If the gate cannot be made green, do not
    commit: report what fails.
 5. **Report** to the owner, with the notification of §2.0, in this
@@ -283,7 +284,7 @@ files in git, and the documents.
 - [x] **M4** PronounceStore: the dictionary file — 2026-12-13, commit "M4: PronounceStore: the dictionary file"
 - [x] **M5** Pipeline: the tool, the manifest, and the first importers — 2026-12-13, commit "M5: Pipeline: the tool, the manifest, and the first importers"
 - [x] **M6** Pipeline: the merge and the keys — 2026-12-13, commit "M6: Pipeline: the merge and the keys"
-- [ ] **M7** Pipeline: build, report, fixture, and the first dictionary
+- [x] **M7** Pipeline: build, report, fixture, and the first dictionary — 2026-12-13, commit "M7: Pipeline: build, report, fixture, and the first dictionary"
 - [ ] **M8** App: search and results
 - [ ] **R1** Review: from sources to screen (M0–M8) *(review)*
 - [ ] **M9** Wiktionary
@@ -742,42 +743,74 @@ M7, shows the merge on real data.
 first real dictionary is in the app bundle.
 
 **Spec:** `05` §1 (`build`, `fixture`, `report`), §3 (the row
-`override`; REQ-IMP-2), §6 (REQ-OUT-1 to -4); REQ-PIPE-2, -3; REQ-DB-7,
--8, -9; REQ-DEV-8; REQ-IDX-2; REQ-SRC-1; REQ-LIC-2; P-DEV-5; P-SRCH-7;
-D-22, D-30; O-5, O-6, O-11, O-19, O-20.
+`override`; REQ-IMP-2), §6 (REQ-OUT-1 to -4); `04` §4 (the whole-file
+check); REQ-PIPE-2, -3; REQ-DB-7, -8, -9; REQ-DEV-8; REQ-IDX-2;
+REQ-SRC-1; REQ-LIC-2, -5; P-DEV-5; P-SRC; P-SRCH-7; D-22, D-30, D-94;
+D-115 to D-123.
 
-- [ ] `build`: imports every source, merges, writes the file beside its
-  target, reopens it and checks it, then moves it into place. A failed
-  check leaves the old file where it was (REQ-OUT-1, REQ-PIPE-3). The
-  same inputs give the same bytes (REQ-PIPE-2).
-- [ ] The `override` importer: records as written. An invalid line
+- [x] `build`: imports every source, merges, writes the file beside its
+  target, reopens it and checks it with `PronounceStore`'s whole-file
+  check (D-120), then moves it into place. A failed check leaves the old
+  file where it was (REQ-OUT-1, REQ-PIPE-3). The same inputs give the
+  same bytes (REQ-PIPE-2). The size is checked against P-DEV-5.
+- [x] The `override` importer: records as written. An invalid line
   fails the build (REQ-IMP-2). The list itself is filled in M12.
-- [ ] `report`, and `data/out/report.md`: for each source, rows read,
+- [x] `report`, and `data/out/report.md`: for each source, rows read,
   records written, and rejections by reason and by symbol; for the
   merge, entries by kind, pronunciations by label and by number of
-  families, and the disagreements (REQ-OUT-2); the coverage table for
-  the test lists (REQ-OUT-3).
-- [ ] The `source` table filled from the manifest (REQ-OUT-4).
-- [ ] The word frequency list added to the manifest and fetched
-  (REQ-SRC-1). Popularity for words comes from it (O-5, REQ-IDX-2).
-- [ ] `fixture`: the fixture records in `data/fixtures/` become the
-  fixture dictionary, committed beside them. The gate checks that it is
-  up to date by its schema and rows, not its bytes (REQ-DB-7, REQ-DB-9,
-  REQ-DEV-8, D-94).
-- [ ] The first dictionary, from the four sources, committed at
+  families, and the disagreements, as D-118 defines them, with all of
+  them in `data/out/disagreements.tsv` (REQ-OUT-2); the coverage table
+  for the test lists, measured as D-116 says, with a column for each
+  source, each family of two, and all together, beside the design
+  notes' figures (REQ-OUT-3).
+- [x] The `source` table filled from the manifest: the pronunciation
+  sources at their P-SRC ranks, then the lists the merge uses, from
+  rank 12 (REQ-OUT-4, D-117).
+- [x] The word frequency list, wordfreq's English list (D-115), added
+  to the manifest and fetched (REQ-SRC-1), with its license text in
+  `licenses/` and its row in `09` §2 (REQ-LIC-5, D-62). Popularity for
+  words comes from it (REQ-IDX-2).
+- [x] The report's test lists named in the manifest with their hashes
+  and fetched (D-116): never in the dictionary or its `source` table.
+- [x] `PronounceStore`'s whole-file check (D-120): the build's checks
+  of REQ-OUT-1, and the schema and rows of a file, compared with
+  another's for REQ-DB-7.
+- [x] `fixture`: the fixture records, lists, and manifest in
+  `data/fixtures/` (D-119, D-123) become the fixture dictionary,
+  committed beside them. The gate checks that it is up to date by its
+  schema and rows, not its bytes (REQ-DB-7, REQ-DB-9, REQ-DEV-8, D-94).
+- [x] The first dictionary, from the four sources, committed at
   `App/Resources/dictionary.sqlite` through Git LFS. The gate checks
   that the committed file is a real database of the supported version
   (REQ-DEV-8).
 
 **Tests:** two builds give the same bytes; a failed check leaves the
 old file and exits non-zero; an invalid override line fails the build;
-the report's numbers on a small fixture set; the fixture dictionary
-read back through each of the four reads.
+the report's numbers on a small fixture set, a disagreement and an
+agreement as D-118 tells them apart, and a covered place of several
+words (D-116); the word list's reader on a fixture cut from its file,
+and a key with two words that fold to it taking the better rank
+(D-115); the `source` table's rows and ranks (D-117); the whole-file
+check finding an entry without a pronunciation, one without a key, and
+an invalid American pronunciation; the fixture dictionary read back
+through each of the four reads.
 
-**Decisions:** O-5 (the word frequency list); O-6 and O-11 (where the
-repository is hosted, and its Git LFS limits); O-19 (the test lists
-behind the coverage table); O-20 (how often a rebuilt dictionary is
-committed).
+**Decisions:** settled in planning on December 13, 2026: D-115 to
+D-123. The word frequency list is wordfreq's (O-5, D-115); the coverage
+table uses the design notes' own lists, traced in planning (O-19,
+D-116); the `source` table credits the lists the merge uses (O-72,
+D-117); what a disagreement is (O-73, D-118); what the fixture is built
+from (O-74, D-119), with a small manifest of its own (O-76, D-123);
+the whole-file check (O-75, D-120); the repository
+on GitHub, private until M22, with its Git LFS limits (O-6, O-11,
+D-121); a rebuilt dictionary committed by every milestone that rebuilds
+it (O-20, D-122).
+
+**Setup:** confirmed on December 13, 2026; nothing for the owner. The
+agent fetches about 19 MB: wordfreq's English list (1.5 MB) and the
+three test lists (8.6, 7.4, and 1.8 MB), each pinned and checked
+against its hash. The first dictionary, about 40 to 60 MB, is committed
+locally through Git LFS; nothing is pushed (D-121).
 
 **Manual verification:** `swift run … pronounce-pipeline build`; read
 the report, and compare its "Misaki only" and "CMUdict only" columns
@@ -786,11 +819,11 @@ with the design notes §5; query the file with `sqlite3` for *Peabody*,
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M8 — App: search and results
 
@@ -905,8 +938,8 @@ borrowed word with and without a source entry; an entry tagged only for
 another accent; *delulu*, *rizz*, and *gnocchi*; after the merge, a
 loanword's pronunciations labeled `american` and `original`.
 
-**Decisions:** each symbol added to `03` §3.1. Whether the dictionary
-is committed again here follows the rule M7 set.
+**Decisions:** each symbol added to `03` §3.1. The rebuilt dictionary
+is committed (D-122).
 
 **Setup:** a download of about 2.9 GB, and the disk space to work on
 it.
@@ -1164,7 +1197,8 @@ its answers come from.
 
 **Spec:** `04` §5 (REQ-USR-1 to -6); `06` §1, §2, §3, §5 (REQ-UI-1,
 -7, -13, -14, -17 to -20), §8 (flow test 4); REQ-READ-4; REQ-LIC-4;
-REQ-PRIV-5; REQ-SEC-3; P-SRCH-8; P-FB-5; D-14, D-34, D-50; A-13; O-6.
+REQ-PRIV-5; REQ-SEC-3; P-SRCH-8; P-FB-5; D-14, D-34, D-50, D-117,
+D-121; A-13.
 
 - [ ] `user.sqlite` in Application Support, its three tables created by
   the first numbered migration; times in ISO 8601 UTC, from an injected
@@ -1192,8 +1226,8 @@ Clear History empties the recent searches and the saved answers; the
 migration on an empty file and on an existing one; the copied line for
 an entry with and without a context; flow test 4.
 
-**Decisions:** the addresses of the repository and the privacy policy
-that About links to (O-6).
+**Decisions:** the addresses of the repository on GitHub (D-121) and
+of the privacy policy that About links to.
 
 **Manual verification:** on the phone: search, favorite, quit, and
 reopen; clear the history; read Data sources against `09` §2.
@@ -1520,7 +1554,7 @@ every document against the code.
 
 **Spec:** `09` §1 to §4 (REQ-LIC-2, -3, -4; REQ-PRIV-1, -4; REQ-SEC-1);
 REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-PROD-10, -12; P-DEV-3 to
--6; P-FB-4; A-17; D-66; O-1, O-6, O-22.
+-6; P-FB-4; A-17; D-66, D-121; O-1, O-22.
 
 - [ ] Every row of `09` §2 met: the license and notice texts on the
   Licenses screen, and the credits on Data sources (REQ-LIC-4).
@@ -1535,10 +1569,11 @@ REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-PROD-10, -12; P-DEV-3 to
 - [ ] The App Store: the listing, the privacy label "Data Not
   Collected" (REQ-PRIV-4), and the build uploaded and submitted.
 
-**Decisions:** O-1, O-6, and O-22, if any is still open.
+**Decisions:** O-1 and O-22, if either is still open.
 
 **Setup:** most of this milestone is the owner's: the App Store
-listing, the repository's host, and the submission.
+listing, making the GitHub repository public (D-121), and the
+submission.
 
 **Manual verification:** the release build on the owner's phone, from
 TestFlight; the public repository cloned fresh, with the dictionary
@@ -1681,3 +1716,4 @@ against the code.
 | 2026-12-13 | M4's planning (D-89 to D-94): GRDB on its 7.12 line; the full-text table holds folded words (O-29); full-text matches in `sort` order (O-17); `pron_source.ref` for a Wikipedia article's title (O-18); `meta` read at opening (O-50, found while reading); the same bytes for the same SQLite version (O-49, from a note the owner forwarded). M4's entry cites the new IDs and gains the entry model's references and the new tests. O-26 moves to M13, at the owner's choice. O-51 added for M5, O-52 for M13, and O-53 and O-54 for M10; M5, M7, M10, and M13 updated to match. The coverage map counts REQ-DB-10 and REQ-READ-5. |
 | 2026-12-13 | M5's planning (D-95 to D-103): swift-argument-parser on its 1.8 line; the name lists from the 2020 Census, last names and first names (O-55); the manifest's `date` (O-51). Reading the real AmEPD and Misaki files found six gaps, answered as D-98 to D-103 (O-56 to O-61). M5's entry cites the new IDs and gains P-ENT-3's new tags in `PronounceKit`, the Census lists, the new tests, and a smaller setup. |
 | 2026-12-13 | After M5, at the owner's request: questions stand on their own, with plain context, the technical facts, and every ID explained (D-105, §2.0); `/go` and `/go-review` no longer hand an item to each other but stop and name the right command (D-104). |
+| 2026-12-13 | M7's planning (D-115 to D-123): the word frequency list is wordfreq's (O-5); the coverage table uses the design notes' own lists, which planning traced (O-19); the `source` table credits the lists the merge uses (O-72), a disagreement is defined (O-73), the fixture's inputs are set, with a small manifest of its own (O-74, O-76), and `PronounceStore` gains a whole-file check (O-75), all four found while reading; the repository goes on GitHub, private until M22 (O-6, O-11); a rebuilt dictionary is committed by every milestone that rebuilds it (O-20), so §2.3 says so and M9 no longer defers to M7. M7's entry cites the new IDs and gains the test lists, the whole-file check, the new tests, and its setup. M15 and M22 cite D-121 in place of O-6. |

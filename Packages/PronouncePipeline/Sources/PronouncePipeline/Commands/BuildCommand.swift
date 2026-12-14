@@ -1,15 +1,25 @@
 import ArgumentParser
+import Foundation
 
-/// `build`: imports, merges, and writes the dictionary and the report (`05` §1).
-///
-/// Not built yet (M7).
-internal struct BuildCommand: UnbuiltCommand {
+/// `build`: imports every source, merges, writes `App/Resources/dictionary.sqlite`, and writes
+/// the report (`05` §1, REQ-OUT-1 to -4).
+internal struct BuildCommand: ParsableCommand {
     /// The command's name and summary.
     internal static let configuration = CommandConfiguration(
         commandName: "build",
-        abstract: "Build the dictionary and the report (not built yet)"
+        abstract: "Build the dictionary and the report from data/raw/ and the override list."
     )
 
-    /// The milestone that builds it.
-    internal static let milestone = "M7"
+    /// The repository's folder.
+    @Option(help: "The repository's folder.")
+    internal var root = "."
+
+    /// Builds and prints what was written.
+    ///
+    /// - Throws: `PipelineError` when the build fails; the old dictionary stays in place.
+    internal func run() throws {
+        for line in try BuildRunner(root: URL(fileURLWithPath: root)).run() {
+            print(line)
+        }
+    }
 }

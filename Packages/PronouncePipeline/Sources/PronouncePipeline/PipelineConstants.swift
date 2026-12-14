@@ -25,6 +25,68 @@ internal enum PipelineConstants {
     /// A manifest code, not a P-SRC code.
     internal static let censusFirstNames = SourceCode(rawValue: "census_first_names")
 
+    /// The word frequency list, wordfreq's English list (D-115).
+    ///
+    /// A manifest code, not a P-SRC code: the list carries no pronunciations.
+    internal static let wordFrequency = "word_frequency"
+
+    /// The report's test list of 2000 Census surnames (D-116); never in the dictionary.
+    internal static let testSurnames = "test_surnames"
+
+    /// The report's test list of Social Security given names (D-116); never in the dictionary.
+    internal static let testGivenNames = "test_given_names"
+
+    /// The report's test lists of US cities and Massachusetts places (D-116); never in the
+    /// dictionary.
+    internal static let testCities = "test_cities"
+
+    /// The lists the merge uses, which get rows in the `source` table after the pronunciation
+    /// sources (D-117).
+    internal static let mergeLists = [
+        censusLastNames.rawValue, censusFirstNames.rawValue, wordFrequency,
+    ]
+
+    /// D-117: the rank of the first list the merge uses in the `source` table, after P-SRC's
+    /// last.
+    internal static let firstListRank = 12
+
+    /// P-DEV-5: the largest dictionary file, 150 MB.
+    internal static let largestDictionary = 150_000_000
+
+    /// The design notes' coverage figures (§5 there), as the notes write them (REQ-OUT-3, D-116).
+    ///
+    /// For each of the nine test lists in order: Misaki only, CMUdict only, and all five, in
+    /// percent. They are shown beside the build's own figures and never computed with.
+    internal static let notesCoverage = [
+        ["88.0", "98.7", "99.1"], ["54.5", "66.8", "80.4"], ["27.0", "99.5", "99.6"],
+        ["8.4", "37.4", "39.8"], ["24.1", "63.3", "66.0"], ["38.2", "61.7", "65.7"],
+        ["53.0", "73.8", "80.2"], ["55.6", "33.3", "87.0"], ["84.0", "45.7", "97.5"],
+    ]
+
+    /// The override list, from the repository's root (`05` §3).
+    internal static let overridesPath = "data/overrides.jsonl"
+
+    /// The dictionary the build writes, from the repository's root (REQ-DB-9).
+    internal static let dictionaryPath = "App/Resources/dictionary.sqlite"
+
+    /// The build's report, from the repository's root (REQ-OUT-2).
+    internal static let reportPath = "data/out/report.md"
+
+    /// The full list of disagreements, from the repository's root (D-118).
+    internal static let disagreementsPath = "data/out/disagreements.tsv"
+
+    /// The fixture's folder, from the repository's root (D-119).
+    internal static let fixturesFolder = "data/fixtures"
+
+    /// The fixture's own manifest, in its folder (D-123).
+    internal static let fixtureManifest = "sources.json"
+
+    /// The fixture dictionary, in its folder (D-119).
+    internal static let fixtureDictionary = "dictionary.sqlite"
+
+    /// The extension of a fixture's ranked list (D-119).
+    internal static let rankedListExtension = "tsv"
+
     /// The source manifest, from the repository's root (REQ-SRC-1).
     internal static let manifestPath = "data/sources.json"
 

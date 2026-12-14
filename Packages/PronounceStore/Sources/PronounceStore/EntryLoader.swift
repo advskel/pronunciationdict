@@ -34,7 +34,7 @@ internal enum EntryLoader {
     ///   - row: The entry's row.
     /// - Returns: The entry.
     /// - Throws: `DictionaryReadError.damaged` or an error of SQLite.
-    private static func entry(_ database: Database, row: Row) throws -> Entry {
+    internal static func entry(_ database: Database, row: Row) throws -> Entry {
         let rowID: Int = row["id"]
         let kindCode: String = row["kind"]
         guard let kind = EntryKind(code: kindCode) else {

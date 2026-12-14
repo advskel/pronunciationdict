@@ -11,6 +11,13 @@ the Swift 6 language mode (M0); the contact address for Wikipedia
 (M20); the licensing obligations, the privacy policy, the public
 repository, and the budgets (M22).
 
+## When the owner chooses
+
+- [ ] Create the GitHub repository under the owner's account, private
+      until the release (D-121), add it as the remote, and approve the
+      first push, which uploads the dictionary through Git LFS. M15's
+      About screen needs its address.
+
 ## Recurring, once the app is live
 
 - [ ] Check AI answers that shipped unreviewed, and copy the good ones

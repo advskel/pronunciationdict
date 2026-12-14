@@ -38,14 +38,15 @@ internal struct ManifestTests {
     }
 
     @Test
-    internal func `REQ-SRC-1 the repository's manifest lists every source of M5 with its date`()
+    internal func `REQ-SRC-1 the repository's manifest lists every source of M7 with its date`()
         throws
     {
         let manifest = try Manifest.read(root: Self.repository)
         #expect(
             manifest.sources.map(\.code) == [
                 "misaki_gold", "misaki_silver", "amepd", "cmudict", "census_last_names",
-                "census_first_names",
+                "census_first_names", "word_frequency", "test_surnames", "test_given_names",
+                "test_cities",
             ])
         #expect(manifest.date.count == "YYYY-MM-DD".count)
         #expect(manifest.sources.allSatisfy { !$0.license.isEmpty && !$0.credit.isEmpty })
@@ -66,11 +67,16 @@ internal struct ManifestTests {
             Self.manifest(hash: "abc"), Self.manifest(hash: String(repeating: "A", count: 64)),
             Self.manifest(name: "../x"), Self.manifest(name: ".hidden"), Self.manifest(name: ""),
             Self.manifest(twice: true), Data("[]".utf8),
-            Self.manifest(files: ""),
         ]
         for data in bad {
             #expect(throws: PipelineError.self) { try Manifest.read(data) }
         }
+    }
+
+    @Test
+    internal func `D-117 a source kept in git lists no file`() throws {
+        let manifest = try Manifest.read(Self.manifest(files: ""))
+        #expect(manifest.sources.first?.files.isEmpty == true)
     }
 
     @Test

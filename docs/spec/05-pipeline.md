@@ -13,7 +13,7 @@ SwiftSoup (D-26).
 | `fetch [source]` | Downloads each source into `data/raw/<source>/` and checks it against the manifest. A file that already matches is not downloaded again. |
 | `import <source>` | Converts one source into records (`04` §2) in `data/work/<source>.jsonl`, with a log of rejected rows. |
 | `build` | Imports every source, merges, writes `App/Resources/dictionary.sqlite`, and writes the report. |
-| `fixture` | Builds the fixture dictionary from the fixture records in git. |
+| `fixture` | Builds the fixture dictionary from the fixture records, lists, and manifest in git (D-119, D-123). |
 | `report` | Prints the report of the last build. |
 | `gaps` | Lists the words the dictionary lacks, for bulk generation (`08` §2). |
 | `check-generated <file>` | Checks one chunk of AI answers (`08` §2). |
@@ -30,7 +30,7 @@ SwiftSoup (D-26).
 
 | ID | Rule |
 |---|---|
-| REQ-SRC-1 | `data/sources.json`, in git, lists every source: its code (P-SRC), URLs, version (a commit, a dump date, or a retrieval date), the SHA-256 of each file, its license, and its credit line. At its top is the manifest's `date` (YYYY-MM-DD), changed whenever the manifest changes, which the dictionary's `data_version` copies (D-97). |
+| REQ-SRC-1 | `data/sources.json`, in git, lists every source: its code (P-SRC), URLs, version (a commit, a dump date, or a retrieval date), the SHA-256 of each file, its license, and its credit line. It also lists each list the pipeline reads (the name lists, the word frequency list, and the report's test lists, D-116), and, once they have lines, the override list and the AI answers, which are kept in git and have no files to fetch (D-117). At its top is the manifest's `date` (YYYY-MM-DD), changed whenever the manifest changes, which the dictionary's `data_version` copies (D-97). |
 | REQ-SRC-2 | `data/raw/` is not in git. For a web source, the saved snapshot is the pinned input, so the owner keeps the snapshots of every released dictionary. They are kept in iCloud Drive, in the folder `pronunciation-dict/snapshots`, one compressed archive for each snapshot (D-66). |
 | REQ-SRC-3 | A source whose license is unconfirmed is not imported. GovTrack is not a source (D-25). WikiPron is not a source: its tables carry no stress marks. Wikidata is not a source: it has under a thousand English pronunciations. |
 | REQ-SRC-4 | Web requests identify the tool. The Wikipedia fetch sends one request at a time, in batches of 50 titles, with `maxlag=5`, gzip, and a User-Agent that names the tool and gives the owner's contact address, as Wikimedia's policy requires. |
@@ -38,8 +38,9 @@ SwiftSoup (D-26).
 Besides the pronunciation sources, the pipeline fetches four lists that
 carry no pronunciations: the 2020 Census's last names and first names
 (to tell names from words, and for popularity; D-96), a word frequency
-list (for popularity; which list is open), and a list of US place names
-(for `gaps`).
+list, wordfreq's English list (for popularity; D-115), and a list of US
+place names (for `gaps`). It also fetches the report's test lists, used
+only for the coverage table (D-116).
 
 ## 3. Importers (REQ-IMP)
 
@@ -97,6 +98,6 @@ checks layers at run time.
 | ID | Rule |
 |---|---|
 | REQ-OUT-1 | `build` writes the dictionary (`04` §3), then reopens it and checks it: the schema version, every `en-US` pronunciation valid, every entry with at least one pronunciation and one key, and the size within P-DEV-5. A failed check fails the build. |
-| REQ-OUT-2 | `build` writes `data/out/report.md`: for each source, rows read, records written, and rejections by reason and by unreadable symbol; for the merge, entries by kind, pronunciations by label and by number of source families, and the disagreements between sources. |
-| REQ-OUT-3 | The report includes the coverage table of the design notes (§5 there): the share of each of the nine test lists whose spelling has an entry, for each source alone and for all together. The first build of the five measured dictionaries must reproduce those figures or explain the difference. |
-| REQ-OUT-4 | The licenses and credits in the `source` table come from the manifest, so the data sources screen always matches the build (`09` §2). |
+| REQ-OUT-2 | `build` writes `data/out/report.md`: for each source, rows read, records written, and rejections by reason and by unreadable symbol; for the merge, entries by kind, pronunciations by label and by number of source families, and the disagreements between sources. A disagreement is an entry whose first `en-US` pronunciation does not come from every source family that gives the entry an `en-US` pronunciation; the report counts them by pair of families and lists the 100 whose spelling's key is most popular, and `data/out/disagreements.tsv` lists them all (D-118). |
+| REQ-OUT-3 | The report includes the coverage table of the design notes (§5 there): the share of each of the nine test lists whose spelling has an entry, for each source alone, for each family of two sources, and for all together. The lists are the notes' own, named in the manifest (D-116). A spelling is covered when an entry has it in small letters; a place of several words, split at spaces and hyphens, is also covered when each word is. The slang and loanword rows come from the evaluation set (M18) and are marked missing until then. The first build of the five measured dictionaries must reproduce those figures or explain the difference. |
+| REQ-OUT-4 | The licenses and credits in the `source` table come from the manifest, so the data sources screen always matches the build (`09` §2). The table has a row for each pronunciation source in the manifest, at its P-SRC rank, then one for each list the merge uses, ranked from 12 in manifest order; the report's test lists have none (D-117). |

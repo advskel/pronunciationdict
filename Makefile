@@ -135,6 +135,9 @@ endef
 FAULT_SOURCES := Packages/PronouncePipeline/Sources/PronouncePipeline
 FAULT_TESTS := Packages/PronouncePipeline/Tests/PronouncePipelineTests
 FAULT_KIT := Packages/PronounceKit/Sources/PronounceKit
+# Enough untested lines to pull a whole package's coverage under the floor (REQ-DEV-6): the floor
+# is measured over the package, which has thousands of lines.
+FAULT_UNTESTED_LINES := 1000
 FAULT_UNUSED := '/// A fault.' 'internal enum Fault {' '    /// Does nothing.' \
 	'    internal static func run() {' '        let unused = 1' '    }' '}'
 
@@ -160,9 +163,13 @@ check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail
 		'    internal func `REQ-DEV-5 a fault`() {' '        $(HASH)expect(Bool(false))' '    }' '}' \
 		> $(FAULT_TESTS)/FaultTests.swift)
 	$(call fault,coverage under the floor,test-PronouncePipeline,'coverage: error: under the floor', \
-		printf '%s\n' '/// A fault.' 'internal enum Fault {' '    /// Does nothing.' \
-		'    internal static func run() {' '        print(1)' '        print(2)' '    }' '}' \
-		> $(FAULT_SOURCES)/Fault.swift)
+		{ printf '%s\n' '/// A fault.' 'internal enum Fault {' '    /// Does nothing.' \
+		'    internal static func run() {'; seq 1 $(FAULT_UNTESTED_LINES) | sed 's/.*/        print(&)/'; \
+		printf '%s\n' '    }' '}'; } > $(FAULT_SOURCES)/Fault.swift)
+	$(call fault,a stale fixture dictionary,test-PronouncePipeline,'REQ-DEV-8 the fixture dictionary matches its records.*(failed|recorded an issue)', \
+		sed -i '' 's/ˈpibədi/ˈpibɑdi/' data/fixtures/wikipedia.jsonl)
+	$(call fault,a committed dictionary that is not a database,test-PronouncePipeline,'REQ-DEV-8 the committed dictionary.*(failed|recorded an issue)', \
+		printf '%s\n' 'version https://git-lfs.github.com/spec/v1' > App/Resources/dictionary.sqlite)
 	$(call fault,another SwiftLint version,versions,'SwiftLint \(P-VER-9\) is "0.0.0"', \
 		mkdir fault-bin && printf '%s\n' '$(HASH)!/bin/sh' 'echo 0.0.0' > fault-bin/swiftlint && \
 		chmod +x fault-bin/swiftlint)

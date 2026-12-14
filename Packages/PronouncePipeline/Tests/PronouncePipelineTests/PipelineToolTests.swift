@@ -21,18 +21,15 @@ internal struct PipelineToolTests {
 
     @Test
     internal func `REQ-PIPE-3 a command not built yet says so and fails`() async {
-        let unbuilt = [
-            ("build", "M7"), ("fixture", "M7"), ("report", "M7"), ("gaps", "M20"),
-            ("check-generated", "M20"), ("evaluate", "M18"),
-        ]
+        let unbuilt = [("gaps", "M20"), ("check-generated", "M20"), ("evaluate", "M18")]
         for (command, milestone) in unbuilt {
             await #expect(throws: PipelineError.notBuilt(command: command, milestone: milestone)) {
                 try await Self.run([command])
             }
         }
         #expect(
-            PipelineError.notBuilt(command: "build", milestone: "M7").description
-                == "`build` is not built yet; it comes in M7 (PLAN.md).")
+            PipelineError.notBuilt(command: "gaps", milestone: "M20").description
+                == "`gaps` is not built yet; it comes in M20 (PLAN.md).")
     }
 
     @Test
@@ -81,14 +78,15 @@ internal struct PipelineToolTests {
     internal func `REQ-PIPE-3 every failure has a plain message`() {
         let errors: [PipelineError] = [
             .hashMismatch(file: "f", expected: "e", found: "x"),
-            .downloadFailed(url: "u", reason: "r"), .missingInput("p"), .badManifest("r"),
+            .downloadFailed(url: "u", reason: "r"), .missingInput("data/raw/p"), .badManifest("r"),
             .unreadableFile(file: "f", reason: "r"), .unknownSource(code: "c", known: ["a", "b"]),
             .noImporter("c"), .writeFailed(path: "p", reason: "r"),
         ]
         #expect(
             errors.map(\.description) == [
                 "f does not match the manifest: SHA-256 x, expected e. Nothing was saved.",
-                "could not download u: r", "p is missing. Run `pronounce-pipeline fetch` first.",
+                "could not download u: r",
+                "data/raw/p is missing. Run `pronounce-pipeline fetch` first.",
                 "the manifest is not valid: r", "cannot read f: r",
                 "no source is called c. The manifest has: a, b.", "c has no importer yet.",
                 "could not write p: r",

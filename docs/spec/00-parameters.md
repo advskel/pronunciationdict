@@ -63,6 +63,10 @@ each other. A source that is not case-aware gives no capital letters.
 
 Wiktionary above CMUdict is *provisional*.
 
+In the dictionary's `source` table, the lists the merge uses (the name
+lists and the word frequency list) follow these sources, ranked from 12
+in manifest order (D-117).
+
 ## 4. Confidence (P-CONF), provisional
 
 | ID | Case | Value |

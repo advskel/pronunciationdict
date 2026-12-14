@@ -78,8 +78,8 @@ internal struct Manifest: Decodable, Equatable {
         return source
     }
 
-    /// Checks the rules a decoder cannot: the date's form, unique codes, at least one file each,
-    /// plain file names, and well-formed hashes.
+    /// Checks the rules a decoder cannot: the date's form, unique codes, plain file names, and
+    /// well-formed hashes.
     ///
     /// - Throws: `PipelineError.badManifest`, naming the rule broken.
     private func check() throws(PipelineError) {
@@ -89,10 +89,8 @@ internal struct Manifest: Decodable, Equatable {
         guard Set(sources.map(\.code)).count == sources.count else {
             throw .badManifest("a source code appears twice")
         }
+        // A source kept in git, such as the override list, lists no file (D-117, D-123).
         for source in sources {
-            guard !source.files.isEmpty else {
-                throw .badManifest("\(source.code) lists no file")
-            }
             for file in source.files {
                 guard !file.name.isEmpty, !file.name.contains("/"), !file.name.hasPrefix(".") else {
                     throw .badManifest("\(source.code) has a file name that is not plain")

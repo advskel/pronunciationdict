@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-13",
+  "sources": [
+    {
+      "code": "override",
+      "name": "Override list",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Fixture: hand-written override entries",
+      "files": []
+    },
+    {
+      "code": "wikipedia",
+      "name": "Wikipedia",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Fixture: hand-written Wikipedia entries",
+      "files": []
+    },
+    {
+      "code": "misaki_gold",
+      "name": "Misaki (gold)",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "Apache-2.0",
+      "credit": "Fixture: cut from Misaki's gold dictionary",
+      "files": []
+    },
+    {
+      "code": "misaki_silver",
+      "name": "Misaki (silver)",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "Apache-2.0",
+      "credit": "Fixture: cut from Misaki's silver dictionary",
+      "files": []
+    },
+    {
+      "code": "amepd",
+      "name": "AmEPD",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "BSD-2-Clause",
+      "credit": "Fixture: cut from AmEPD",
+      "files": []
+    },
+    {
+      "code": "cmudict",
+      "name": "CMUdict",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "BSD-2-Clause",
+      "credit": "Fixture: cut from CMUdict",
+      "files": []
+    },
+    {
+      "code": "generated",
+      "name": "AI answers",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Fixture: a hand-written AI answer",
+      "files": []
+    },
+    {
+      "code": "census_last_names",
+      "name": "2020 Census last names",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "Public domain (US government work)",
+      "credit": "Fixture: cut from the 2020 Census last names",
+      "files": []
+    },
+    {
+      "code": "census_first_names",
+      "name": "2020 Census first names",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "Public domain (US government work)",
+      "credit": "Fixture: cut from the 2020 Census first names",
+      "files": []
+    },
+    {
+      "code": "word_frequency",
+      "name": "wordfreq",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Fixture: cut from wordfreq",
+      "files": []
+    }
+  ]
+}

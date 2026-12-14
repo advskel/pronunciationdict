@@ -104,12 +104,15 @@ CREATE VIRTUAL TABLE entry_fts USING fts5(
 | REQ-DB-6 | `entry_fts` indexes the spelling and context of every entry that has a context or a spelling of more than one word. Its columns hold folded words, not the text as displayed: each word of the spelling or the context, split and folded as a query's tokens are (REQ-KEY-5), followed by its alternate key when it has one (REQ-KEY-3), separated by spaces. A word is one such token (D-90). Its rowid is the entry's id. |
 | REQ-DB-7 | The file is deterministic: the same inputs give the same bytes with the same SQLite version (D-94). It holds no timestamps, rows are written in a fixed order, and it is vacuumed last. A check that a built file is up to date compares its schema and rows, not its bytes. |
 | REQ-DB-8 | The file is at most P-DEV-5. |
-| REQ-DB-9 | The file is stored in git through Git LFS at `App/Resources/dictionary.sqlite` (D-30). A small fixture dictionary with the same schema, built from fixture records in plain git, serves tests and previews. |
+| REQ-DB-9 | The file is stored in git through Git LFS at `App/Resources/dictionary.sqlite` (D-30), committed by every milestone that rebuilds it (D-122). A small fixture dictionary with the same schema, `data/fixtures/dictionary.sqlite`, built from fixture records and lists in plain git, serves tests and previews: one records file for each source, three small lists that stand in for the name lists and the word frequency list (D-119), and a small manifest of its own for its `source` rows and data version (D-123). |
 | REQ-DB-10 | `pron_source.ref` holds a source's own reference for a pronunciation, and is empty when the source gives none. For Wikipedia it is the article's title, which the app links to (REQ-UI-13, `09` §2). A pronunciation that one source gives through several references has a row for each (D-7, D-92). |
 
 ## 4. Reading the dictionary (REQ-READ)
 
-`PronounceStore` offers these reads and no others. None writes.
+`PronounceStore` offers these reads and no others. None writes. Besides
+them it has one whole-file check, which the pipeline uses for the
+build's check (REQ-OUT-1) and the tests for the fixture's up-to-date
+check (REQ-DB-7); the app never uses it (D-120).
 
 | ID | Read | Returns |
 |---|---|---|

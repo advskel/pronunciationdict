@@ -39,7 +39,8 @@ internal final class TemporaryRoot {
             .flatMap { String(bytes: $0, encoding: .utf8) }
     }
 
-    /// Writes a manifest with one file for each source, in the order of their codes.
+    /// Writes a manifest with one file for each source, in the order of their codes; a source
+    /// whose file has no name lists none.
     ///
     /// - Parameter files: Each source's file name and bytes, by the source's code.
     /// - Throws: An error when the manifest cannot be written.
@@ -47,9 +48,12 @@ internal final class TemporaryRoot {
         let sources = files.keys.sorted().map { code in
             let file = files[code] ?? ("", Data())
             let hash = Fetcher.sha256(of: file.data)
+            // A source with no file name is kept in git and lists no file (D-117).
             let entry =
-                #"{"name": "\#(file.name)", "url": "https://example.org/\#(file.name)", "#
-                + #""sha256": "\#(hash)"}"#
+                file.name.isEmpty
+                ? ""
+                : #"{"name": "\#(file.name)", "url": "https://example.org/\#(file.name)", "#
+                    + #""sha256": "\#(hash)"}"#
             return #"{"code": "\#(code)", "name": "\#(code)", "url": "https://example.org", "#
                 + #""version": "1", "license": "MIT", "credit": "credit", "files": [\#(entry)]}"#
         }

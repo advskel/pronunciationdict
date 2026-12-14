@@ -1,0 +1,171 @@
+import Foundation
+import GRDB
+
+/// The whole-file check of a dictionary file, used by the pipeline and the tests, never by the
+/// app (D-120): the build's checks (REQ-OUT-1) and the comparison of two files by their schema
+/// and rows (REQ-DB-7, D-94).
+public enum DictionaryCheck {
+    /// The tables compared, each with the columns that order its rows.
+    ///
+    /// The full-text table is compared through `entry_fts_docsize`, which holds each indexed row
+    /// and its token counts, and not through its segments, whose bytes may change with the SQLite
+    /// version (D-94).
+    private static let comparedTables: [(table: String, order: String)] = [
+        ("meta", "key"),
+        ("source", "id"),
+        ("entry", "id"),
+        ("entry_key", "key, entry_id"),
+        ("pron", "id"),
+        ("pron_source", "pron_id, source_id, ref"),
+        ("search_key", "key"),
+        ("entry_fts_docsize", "id"),
+    ]
+
+    /// Finds what breaks the rules of REQ-OUT-1 in a file: an entry without a pronunciation or a
+    /// key, a row the entry model refuses (an `en-US` pronunciation that is not valid among
+    /// them), and counts in `meta` that differ from the rows.
+    ///
+    /// - Parameter url: The file.
+    /// - Returns: Each problem in plain words, in row order; empty when the file passes.
+    /// - Throws: `DictionaryReadError` when the file is missing, is not a dictionary, or has
+    ///   another schema version (REQ-DB-3), or for an error of SQLite.
+    public static func problems(in url: URL) throws(DictionaryReadError) -> [String] {
+        let reader = try DictionaryReader(url: url)
+        let facts = reader.facts
+        do {
+            return try reader.queue.read { database in
+                var found = try spellings(database, without: "pron").map { spelling in
+                    "\(spelling) has no pronunciation"
+                }
+                found += try spellings(database, without: "entry_key").map { "\($0) has no key" }
+                found += try damagedEntries(database)
+                let entries = try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM entry") ?? 0
+                let prons = try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM pron") ?? 0
+                if entries != facts.entryCount || prons != facts.pronCount {
+                    found.append(
+                        "meta counts \(facts.entryCount) entries and \(facts.pronCount) "
+                            + "pronunciations, but the file has \(entries) and \(prons)")
+                }
+                return found
+            }
+        } catch {
+            throw .database(String(describing: error))
+        }
+    }
+
+    /// The spellings of the entries that no row of a table refers to (REQ-OUT-1).
+    ///
+    /// - Parameters:
+    ///   - database: The connection.
+    ///   - table: `pron` or `entry_key`, whose `entry_id` column refers to entries.
+    /// - Returns: The spellings, in row order.
+    /// - Throws: An error of SQLite.
+    private static func spellings(_ database: Database, without table: String) throws -> [String] {
+        // NOT IN builds one temporary index; a correlated NOT EXISTS would scan `entry_key`, which
+        // has no index on `entry_id`, once for every entry.
+        try String.fetchAll(
+            database,
+            sql: "SELECT spelling FROM entry WHERE id NOT IN (SELECT entry_id FROM \(table))"
+                + " ORDER BY id"
+        )
+    }
+
+    /// The entries the entry model refuses, an `en-US` pronunciation that is not valid among
+    /// them (REQ-OUT-1, REQ-ENT-4).
+    ///
+    /// - Parameter database: The connection.
+    /// - Returns: Why each is refused, in row order.
+    /// - Throws: An error of SQLite.
+    private static func damagedEntries(_ database: Database) throws -> [String] {
+        let rows = try Row.fetchAll(
+            database, sql: "SELECT \(EntryLoader.entryColumns) FROM entry ORDER BY id")
+        var found: [String] = []
+        for row in rows {
+            do {
+                _ = try EntryLoader.entry(database, row: row)
+            } catch let error as DictionaryReadError {
+                found.append("\(error)")
+            }
+        }
+        return found
+    }
+
+    /// A file's schema and rows, one line each, in a fixed order, so that two files compare by
+    /// their contents and not their bytes (REQ-DB-7, D-94).
+    ///
+    /// - Parameter url: The file.
+    /// - Returns: The lines.
+    /// - Throws: `DictionaryReadError` when the file cannot be opened as a dictionary, or for an
+    ///   error of SQLite.
+    public static func contents(of url: URL) throws(DictionaryReadError) -> [String] {
+        let reader = try DictionaryReader(url: url)
+        do {
+            return try reader.queue.read { database in
+                var lines: [String] = []
+                let schema = try Row.fetchAll(
+                    database,
+                    sql: "SELECT type, name, sql FROM sqlite_master ORDER BY type, name")
+                for row in schema {
+                    lines.append("schema: " + line(of: row))
+                }
+                for (table, order) in comparedTables {
+                    let rows = try Row.fetchAll(
+                        database, sql: "SELECT * FROM \(table) ORDER BY \(order)")
+                    lines += rows.map { "\(table): " + line(of: $0) }
+                }
+                return lines
+            }
+        } catch {
+            throw .database(String(describing: error))
+        }
+    }
+
+    /// Compares two files by their schema and rows (REQ-DB-7).
+    ///
+    /// - Parameters:
+    ///   - first: One file.
+    ///   - second: The other.
+    /// - Returns: The first line that differs, in plain words, or nil when they are the same.
+    /// - Throws: `DictionaryReadError` when either cannot be read.
+    public static func firstDifference(between first: URL, and second: URL)
+        throws(DictionaryReadError) -> String?
+    {
+        let one = try contents(of: first)
+        let two = try contents(of: second)
+        for (left, right) in zip(one, two) where left != right {
+            return "\(first.lastPathComponent) has \(left) where "
+                + "\(second.lastPathComponent) has \(right)"
+        }
+        guard one.count == two.count else {
+            return "\(first.lastPathComponent) has \(one.count) lines of schema and rows, "
+                + "\(second.lastPathComponent) has \(two.count)"
+        }
+        return nil
+    }
+
+    /// Writes one row as text: each value by its storage, a blob in hexadecimal.
+    ///
+    /// - Parameter row: The row.
+    /// - Returns: The values, separated by " | ".
+    private static func line(of row: Row) -> String {
+        row.databaseValues.map { value in
+            switch value.storage {
+            case .null:
+                "NULL"
+
+            case .int64(let number):
+                String(number)
+
+            case .double(let number):
+                String(number)
+
+            case .string(let text):
+                "'\(text)'"
+
+            case .blob(let data):
+                "x'" + data.map { String(format: "%02x", $0) }.joined() + "'"
+            }
+        }
+        .joined(separator: " | ")
+    }
+}

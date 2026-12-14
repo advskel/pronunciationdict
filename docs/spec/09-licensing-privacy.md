@@ -25,7 +25,8 @@ None of this is legal advice.
 | CMUdict | BSD 2-clause | Include the license with its copyright lines |
 | Moby Pronunciator II | Public domain | Nothing; credited anyway |
 | The 2020 Census's last names and first names (D-96), US place names | US government data | Nothing; credited anyway |
-| Word frequency list | Not chosen | Must be compatible with CC BY-SA 4.0 |
+| wordfreq's English list, the word frequency list (D-115) | CC BY-SA 4.0 for its data; its code, which is not used, is Apache 2.0 | Credit wordfreq (Robyn Speer), the SUBTLEX authors (Brysbaert et al.), saying that SUBTLEX is freely available data, and OpenSubtitles; acknowledge Google Books Ngrams; keep derived data under CC BY-SA |
+| The report's test lists (D-116): FiveThirtyEight's copy of the 2000 Census surnames, Hadley Wickham's copy of the Social Security baby names, and the US Cities Database by kelvins | CC BY 4.0; public domain (US government data); MIT | Nothing: they are used only for the coverage table of the report, which is not published, and never reach the dictionary or the app |
 | AI answers | The owner's outputs under the Claude subscription's terms | Confirm that the terms allow publishing them |
 | swift-bart-g2p (in the app) | Apache 2.0 | Include the license and notice |
 | GRDB (in the app) | MIT | Include the license |
