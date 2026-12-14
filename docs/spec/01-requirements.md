@@ -130,6 +130,8 @@ dated row; an old row is never rewritten.
 | D-101 | An importer of a source that is not case-aware (P-SRC) writes the kind `word` and the spelling in small letters, lowering AmEPD's capitals. The merge decides word or name again for each such record by REQ-IMP-5, except a row that AmEPD marks as a person's name (D-99). The record format is unchanged. This answers O-56. | Dec 13, 2026 |
 | D-102 | In Misaki gold, a key is a `name` only when it starts with a capital letter and has a small letter (*Peabody*, *McDonald*, *O'Brien*). A key in capitals only, such as the acronym ASAP, or a single capital letter is a `word`. This answers O-60. | Dec 13, 2026 |
 | D-103 | Within one Misaki key, a tagged value that reads as the same pronunciation as the `DEFAULT` value adds no tag: `DEFAULT` covers every other use, so the pronunciation stays untagged. A tag is kept only on a pronunciation that differs from `DEFAULT`'s, so *be* /bi/ is not noted "stressed". This answers O-61. | Dec 13, 2026 |
+| D-104 | `/go` and `/go-review` no longer hand an item to each other. Each checks the item it is given: `/go` with a review, or `/go-review` with a build milestone, stops before the power gate and tells the owner which command to type. The efforts of D-47 stand. | Dec 13, 2026 |
+| D-105 | Every question to the owner stands on its own, because the owner often reads it on a phone without the spec or the code at hand. It says in plain words what the thing is, what it is for, and why it needs deciding now; gives the technical facts and a concrete example; explains every ID it cites; and has each option say what happens and what it costs. A short paragraph of background comes before each batch (`PLAN.md` §2.0). | Dec 13, 2026 |
 
 ## 3. Assumptions
 

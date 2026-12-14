@@ -17,9 +17,25 @@ flow in `PLAN.md` §2.0. Build nothing in this step.
 2. If step 1 found a decision to make or setup for the owner, follow §2.1 steps 4 and 5, with
    the rules of §2.0 for questions and notifications. Keep asking until every question is
    answered, and record each answer in the notes as it arrives.
+
+   **Every question stands on its own (D-105).** The owner is often on a phone, away from the
+   work, and may not remember the spec, the code, or what was said earlier. Before each batch,
+   give its background in a short paragraph in the conversation. Then, in each question:
+   - say what the thing is in plain words, what it does in the app or the pipeline, and why it
+     needs deciding now;
+   - give the technical facts the choice turns on (the file, format, tool, package, or numbers,
+     and what you found while reading), with a concrete example: a real word, row, or file, and
+     what each option would do to it;
+   - explain every ID in a few words, such as "A-9 (name lists tell names from words)". An ID
+     alone is never the explanation;
+   - make each option say what happens and what it costs or risks.
+
+   Check each question before sending it: could someone who has not read the spec answer it
+   from the question alone? If not, add the missing context.
 3. Write the final planning output and every decision, word for word, to `docs/prep/<ID>.md`,
    and show that output in the conversation.
-4. Begin the work:
+4. Begin the work with the command that matches the item: `go` for a build milestone (`M<n>`),
+   `go-review` for a review (`R<n>`) (D-104).
    - **Nothing was asked and there is no setup (D-43):** invoke the `go` skill with the same ID
      (`go-review` for a review) through the Skill tool, without asking. That sets the rest of
      the turn to its effort. Do not begin the work any other way.

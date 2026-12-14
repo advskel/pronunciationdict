@@ -44,11 +44,13 @@ is right.
 | 5. Report | Agent | The report of §2.3, with a notification | |
 
 The commands are skills in `.claude/skills/` (D-45), and each sets its
-own effort (D-47). A skill's effort is fixed, so `/go R<n>` hands a
-review to `go-review`, which is `go` at `max`. The effort lasts for the
-current turn: an answer given through a question keeps it, and a typed
-reply ends it. After a typed reply, `/go <ID>` picks the work up again
-at the item's effort.
+own effort (D-47). A skill's effort is fixed, so a review runs through
+`/go-review`, which is `go` at `max`. Each command checks the item it is
+given: `/go` with a review, or `/go-review` with a build milestone,
+stops without starting and says which command to type (D-104). The
+effort lasts for the current turn: an answer given through a question
+keeps it, and a typed reply ends it. After a typed reply, `/go <ID>`
+(or `/go-review <ID>`) picks the work up again at the item's effort.
 
 - **Power gate first** (D-42). `/prep` and `/go` start with
   `.claude/scripts/power-gate.sh`. Under 25% battery and not charging,
@@ -56,12 +58,26 @@ at the item's effort.
   Otherwise an Amphetamine session keeps the Mac awake. The gate starts
   one only if none is active, and `--release` at the end of the work
   ends only a session the gate started. AC power counts as charging.
-- **Questions use `AskUserQuestion`,** never plain text. Each one first
-  says in plain words what the thing is and what it is for. Each option
-  is a real choice with its trade-off, the recommended one first and
-  marked "(Recommended)". The tool takes four questions a call, so a
-  larger set goes in several calls. Each question names its ID (`O-n`,
-  or a finding) and says enough to be answered on a phone.
+- **Questions use `AskUserQuestion`,** never plain text, and each one
+  stands on its own (D-105). The owner may read it on a phone, away
+  from the work, without the spec or the code open, so never assume
+  they remember the codebase, the spec, or the conversation so far.
+  Each question:
+  - says in plain words what the thing is, what it is for in the app
+    or the pipeline, and why it needs deciding now;
+  - gives the technical facts the choice turns on: the file, format,
+    tool, package, or numbers involved, with a concrete example (a real
+    word or row, and what each option would do to it);
+  - explains every ID it cites (`O-n`, `D-n`, `REQ-…`, `P-…`, `A-n`) in
+    a few words, such as "D-47 (the commands' effort levels)". An ID is
+    never the only explanation;
+  - offers real choices, each saying what happens and what it costs or
+    risks, the recommended one first and marked "(Recommended)".
+
+  Before a batch of questions, the conversation gives its background in
+  a short paragraph. The tool takes four questions a call, so a larger
+  set goes in several calls. Each question names its ID (`O-n`, or a
+  finding).
 - **The tech stack is always the owner's choice.** A package, a tool, a
   version, or a source that the owner never confirmed is not settled,
   whatever a row in a plan or the spec says (REQ-LIC-5). The spec marks
@@ -1664,3 +1680,4 @@ against the code.
 | 2026-12-12 | M3's planning (D-84 to D-88): the entry model and the record format live in `PronounceKit`, answering O-15; P-CONV-1 answers O-41; the record writer's layout (REQ-REC-2) and the reader's strict checks (REQ-REC-3) answer O-47 and O-48, found while reading `04` §2; A-1, A-2, and A-6 confirmed. M3's entry cites the new IDs and gains a setup line. M5 gains the check of A-6 on the Misaki files. M6's comparison now names `PronounceKit`. |
 | 2026-12-13 | M4's planning (D-89 to D-94): GRDB on its 7.12 line; the full-text table holds folded words (O-29); full-text matches in `sort` order (O-17); `pron_source.ref` for a Wikipedia article's title (O-18); `meta` read at opening (O-50, found while reading); the same bytes for the same SQLite version (O-49, from a note the owner forwarded). M4's entry cites the new IDs and gains the entry model's references and the new tests. O-26 moves to M13, at the owner's choice. O-51 added for M5, O-52 for M13, and O-53 and O-54 for M10; M5, M7, M10, and M13 updated to match. The coverage map counts REQ-DB-10 and REQ-READ-5. |
 | 2026-12-13 | M5's planning (D-95 to D-103): swift-argument-parser on its 1.8 line; the name lists from the 2020 Census, last names and first names (O-55); the manifest's `date` (O-51). Reading the real AmEPD and Misaki files found six gaps, answered as D-98 to D-103 (O-56 to O-61). M5's entry cites the new IDs and gains P-ENT-3's new tags in `PronounceKit`, the Census lists, the new tests, and a smaller setup. |
+| 2026-12-13 | After M5, at the owner's request: questions stand on their own, with plain context, the technical facts, and every ID explained (D-105, §2.0); `/go` and `/go-review` no longer hand an item to each other but stop and name the right command (D-104). |

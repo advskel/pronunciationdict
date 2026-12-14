@@ -9,9 +9,11 @@ Do **$ARGUMENTS** (if blank, the item planned in this session). This is step 3 o
 `PLAN.md` §2.0. Either planning found nothing for the owner to decide or set up (D-43), or the
 owner has approved.
 
-If the item is a review (`R<n>`) and `go-review` did not send you here, invoke the `go-review`
-skill with the same ID through the Skill tool and do nothing else: a review runs at `max` effort
-(D-47).
+**Right command first (D-104).** If you were invoked as `/go` and the item is a review (`R<n>`),
+do nothing else: say in one line that reviews run at `max` effort through `/go-review` (D-47) and
+that the owner should type `/go-review <ID>`, then end the turn. Do not hand the item over, and
+do not run the power gate. (When `go-review` sends you here to follow these instructions, the
+item is a review and this check does not apply.)
 
 Otherwise, before anything else, run `.claude/scripts/power-gate.sh` (§2.0). If it exits
 non-zero, send a `PushNotification` such as `M3 not started: battery 20%, not charging`, say so
@@ -31,7 +33,8 @@ and say so.
   run only the checks and tests for what you changed. Run `make check` only once those pass. If
   `make check` fails, fix it, re-run that piece on its own until it passes, then run the full
   gate again.
-- **Decisions along the way:** use the rules of §2.0, then keep working in this turn.
+- **Decisions along the way:** use the rules of §2.0, then keep working in this turn. Every
+  question stands on its own, with plain context and the technical facts (§2.0, D-105).
 - **Last step:** after the commit, delete `docs/prep/<ID>*`. Then run
   `.claude/scripts/power-gate.sh --release` and send the report (§2.3), with its
   `PushNotification` first, for example `M3 done: gate green, committed` or
