@@ -35,4 +35,17 @@ internal struct PronunciationTagTests {
         #expect(PronunciationTag.usage("metal").code == "usage:metal")
         #expect(PronunciationTag(code: "usage:") == .usage(""))
     }
+
+    @Test
+    internal func `D-110 tags sort in P-ENT-3's order with usages last by text`() {
+        let tags: [PronunciationTag] = [
+            .usage("sound"), .adjective, .usage("metal"), .stressed, .noun, .numeral, .verb,
+        ]
+        #expect(
+            tags.sorted() == [
+                .noun, .verb, .adjective, .numeral, .stressed, .usage("metal"), .usage("sound"),
+            ])
+        #expect(PronunciationTag.usage("Zed") < .usage("apple"))
+        #expect(!(PronunciationTag.noun < .noun))
+    }
 }

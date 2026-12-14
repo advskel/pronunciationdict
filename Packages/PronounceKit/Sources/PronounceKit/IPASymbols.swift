@@ -29,6 +29,9 @@ internal enum IPASymbols {
     /// The ɹ of REQ-IPA-1.
     internal static let rhotic = "ɹ"
 
+    /// The vowel that the comparison of REQ-MRG-2 reads as ə where it is unstressed (D-27).
+    internal static let reducibleVowel = "ɪ"
+
     /// The schwa of REQ-IPA-1.
     internal static let schwa = "ə"
 

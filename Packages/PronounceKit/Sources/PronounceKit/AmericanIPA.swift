@@ -142,4 +142,13 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
             IPASymbols.secondaryMark
         }
     }
+
+    /// Whether this pronunciation counts as the same as another: equal after secondary stress is
+    /// removed and every unstressed ɪ is read as ə (REQ-MRG-2, REQ-FB-6, D-27, D-84, D-112).
+    ///
+    /// - Parameter other: Another pronunciation.
+    /// - Returns: True when the two count as the same.
+    public func isSameSound(as other: Self) -> Bool {
+        SameSoundKey(self) == SameSoundKey(other)
+    }
 }

@@ -1,0 +1,92 @@
+import PronounceKit
+import PronounceStore
+import Testing
+
+@testable import PronouncePipeline
+
+/// Tests of entries' keys, order, and display text (REQ-IDX-1, -3, -4, P-KEY-4).
+internal struct EntryKeyTests {
+    @Test
+    internal func `REQ-IDX-1 a word's keys are its search key and alternate key`() throws {
+        let result = try MergeFixture.merge([
+            try MergeFixture.word("misaki_gold", "Einspänner", ["ˈaɪnˌspɛnɚ"])
+        ])
+        #expect(result.entries.map(\.keys) == [["einspanner", "einspaenner"]])
+    }
+
+    @Test
+    internal func `REQ-IDX-1 a US place is found by its name and postal abbreviation`() throws {
+        let result = try MergeFixture.merge([
+            try MergeFixture.specific(
+                "wikipedia", "Peabody", .place, ["ˈpibədi"], context: "Peabody, Massachusetts"),
+            try MergeFixture.specific(
+                "wikipedia",
+                "Washington",
+                .place,
+                ["ˈwɑʃɪŋtən"],
+                context: "Washington, District of Columbia"
+            ),
+            try MergeFixture.specific(
+                "wikipedia", "Paris", .place, ["ˈpɛɹɪs"], context: "Paris, France"),
+            try MergeFixture.specific(
+                "wikipedia", "Ed Koch", .person, ["ɛd ˈkɑtʃ"], context: "Ed Koch"),
+            try MergeFixture.specific("wikipedia", "Koch", .topic, ["kɑtʃ"], context: "Koch"),
+        ])
+        #expect(
+            result.entries.map(\.keys) == [
+                ["paris", "parisfrance"], ["peabody", "peabodymassachusetts", "peabodyma"],
+                ["washington", "washingtondistrictofcolumbia", "washingtondc"],
+                ["edkoch"], ["koch"],
+            ])
+        #expect(EntryKey.placeAlias(of: "Peabody") == nil)
+        #expect(EntryKey.placeAlias(of: "Springfield, Ohio") == "springfieldoh")
+    }
+
+    @Test
+    internal func `P-KEY-4 every state and the District of Columbia has its code`() {
+        let codes = PipelineConstants.postalAbbreviations
+        #expect(codes.count == 51)
+        #expect(Set(codes.values).count == 51)
+        #expect(codes.values.allSatisfy { $0.count == 2 && $0 == $0.uppercased() })
+    }
+
+    @Test
+    internal func `REQ-IDX-3 entries sort by kind, then spelling, then context`() throws {
+        let result = try MergeFixture.merge([
+            try MergeFixture.specific("wikipedia", "Koch", .topic, ["kɑtʃ"], context: "Koch"),
+            try MergeFixture.specific(
+                "wikipedia", "Peabody", .place, ["ˈpibədi"], context: "Peabody, Kansas"),
+            try MergeFixture.specific(
+                "wikipedia", "Peabody", .place, ["ˈpibədi"], context: "Peabody, Massachusetts"),
+            try MergeFixture.name("misaki_gold", "Peabody", ["ˈpibədi"]),
+            try MergeFixture.word("misaki_gold", "zebra", ["ˈzibɹə"]),
+            try MergeFixture.word("misaki_gold", "Zulu", ["ˈzulu"]),
+        ])
+        #expect(
+            result.entries.map { "\($0.entry.spelling)|\($0.entry.context)" } == [
+                "Zulu|", "zebra|", "Peabody|", "Peabody|Peabody, Kansas",
+                "Peabody|Peabody, Massachusetts", "Koch|Koch",
+            ])
+        #expect(result.entries.map(\.sort) == Array(0..<6))
+    }
+
+    @Test
+    internal func `REQ-IDX-4 a key shows its first entry's spelling, or the context it came from`()
+        throws
+    {
+        let result = try MergeFixture.merge([
+            try MergeFixture.specific(
+                "wikipedia", "Peabody", .place, ["ˈpibədi"], context: "Peabody, Massachusetts"),
+            try MergeFixture.name("misaki_gold", "Peabody", ["ˈpiˌbɑdi"]),
+            try MergeFixture.word("misaki_gold", "we're", ["wɪɹ"]),
+            try MergeFixture.word("misaki_gold", "were", ["wɝ"]),
+        ])
+        let display = Dictionary(
+            uniqueKeysWithValues: result.searchKeys.map { ($0.key, $0.display) })
+        #expect(display["peabody"] == "Peabody")
+        #expect(display["peabodyma"] == "Peabody, Massachusetts")
+        #expect(display["peabodymassachusetts"] == "Peabody, Massachusetts")
+        #expect(display["were"] == "we're")
+        #expect(result.searchKeys.map(\.key) == result.searchKeys.map(\.key).sorted())
+    }
+}

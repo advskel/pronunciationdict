@@ -40,6 +40,7 @@ SwiftLint against this table before it runs anything else (D-58).
 | P-ENT-4 | Language code for American English | `en-US` |
 | P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name. `organization`, `topic`: the title. `word`, `name`: empty |
 | P-ENT-6 | Longest original-language pronunciation (`03` §6) | 64 characters, counted as a reader sees them: a letter with its marks counts once (D-83) |
+| P-ENT-7 | Prefixes followed by a capital, in a `name` that no case-aware source spells (REQ-MRG-8, D-107) | O' and D' at the start of a word, and Mc |
 
 ## 3. Sources (P-SRC)
 

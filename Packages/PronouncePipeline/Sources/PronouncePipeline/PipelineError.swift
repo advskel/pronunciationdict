@@ -12,6 +12,9 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
     /// expected, and the hash found.
     case hashMismatch(file: String, expected: String, found: String)
 
+    /// The merge met a record or an entry that breaks a rule: its spelling and why.
+    case mergeFailed(spelling: String, reason: String)
+
     /// A file the command needs is missing: its path.
     case missingInput(String)
 
@@ -57,6 +60,9 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
 
         case .unreadableFile(let file, let reason):
             "cannot read \(file): \(reason)"
+
+        case .mergeFailed(let spelling, let reason):
+            "could not merge \(spelling): \(reason)"
 
         case .writeFailed(let path, let reason):
             "could not write \(path): \(reason)"

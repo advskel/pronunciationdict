@@ -1,0 +1,160 @@
+import PronounceKit
+import PronounceStore
+
+@testable import PronouncePipeline
+
+/// Hand-written records and name lists for the merge's tests (`05` §4, §5).
+internal enum MergeFixture {
+    /// Name lists, ranked in order: JORDAN, ONEAL, RIVERS, KOCH, PEABODY, ALLS as surnames; MARY
+    /// and JORDAN as given names.
+    internal static let names = NameLists(
+        surnames: ranked(["JORDAN", "ONEAL", "RIVERS", "KOCH", "PEABODY", "ALLS"]),
+        givenNames: ranked(["MARY", "JORDAN"])
+    )
+
+    /// Gives names ranks in their order, from 1.
+    ///
+    /// - Parameter names: The names.
+    /// - Returns: The list's entries.
+    internal static func ranked(_ names: [String]) -> [NameListEntry] {
+        names.enumerated().map { NameListEntry(name: $1, rank: $0 + 1, count: 1) }
+    }
+
+    /// Gives a record its source.
+    ///
+    /// - Parameters:
+    ///   - source: The source's code.
+    ///   - record: The record.
+    /// - Returns: The sourced record.
+    internal static func make(_ source: String, _ record: Record) -> SourcedRecord {
+        SourcedRecord(source: SourceCode(rawValue: source), record: record)
+    }
+
+    /// Makes a `word` record of untagged pronunciations.
+    ///
+    /// - Parameters:
+    ///   - source: The source's code.
+    ///   - spelling: The spelling.
+    ///   - ipa: The pronunciations.
+    /// - Returns: The record.
+    /// - Throws: `RecordError` for a record that breaks a rule.
+    internal static func word(
+        _ source: String, _ spelling: String, _ ipa: [String]
+    ) throws -> SourcedRecord {
+        try specific(source, spelling, .word, ipa, context: "")
+    }
+
+    /// Makes a `name` record of untagged pronunciations.
+    ///
+    /// - Parameters:
+    ///   - source: The source's code.
+    ///   - spelling: The spelling.
+    ///   - ipa: The pronunciations.
+    /// - Returns: The record.
+    /// - Throws: `RecordError` for a record that breaks a rule.
+    internal static func name(
+        _ source: String, _ spelling: String, _ ipa: [String]
+    ) throws -> SourcedRecord {
+        try specific(source, spelling, .name, ipa, context: "")
+    }
+
+    /// Makes a record of a specific kind, with its context.
+    ///
+    /// - Parameters:
+    ///   - source: The source's code.
+    ///   - spelling: The spelling.
+    ///   - kind: The kind.
+    ///   - ipa: The pronunciations.
+    ///   - context: The context.
+    /// - Returns: The record.
+    /// - Throws: `RecordError` for a record that breaks a rule.
+    internal static func specific(
+        _ source: String, _ spelling: String, _ kind: EntryKind, _ ipa: [String], context: String
+    ) throws -> SourcedRecord {
+        let pronunciations = ipa.map { RecordPronunciation(ipa: $0) }
+        let record = try Record(
+            spelling: spelling,
+            kind: kind,
+            pronunciations: pronunciations,
+            context: context,
+            detail: nil,
+            isFromOverrideList: source == SourceCode.override.rawValue
+        )
+        return make(source, record)
+    }
+
+    /// Gives every pronunciation of a record a label.
+    ///
+    /// - Parameters:
+    ///   - sourced: The record, with untagged pronunciations.
+    ///   - label: The label.
+    /// - Returns: The record with the label.
+    /// - Throws: `RecordError` for a record that breaks a rule.
+    internal static func labeled(
+        _ sourced: SourcedRecord, _ label: PronunciationLabel
+    ) throws -> SourcedRecord {
+        let old = sourced.record
+        let record = try Record(
+            spelling: old.spelling,
+            kind: old.kind,
+            pronunciations: old.pronunciations.map { pronunciation in
+                RecordPronunciation(ipa: pronunciation.ipa, label: label)
+            },
+            context: old.context,
+            detail: old.detail,
+            isFromOverrideList: sourced.source == .override
+        )
+        return SourcedRecord(source: sourced.source, record: record)
+    }
+
+    /// Makes a `word` record of tagged pronunciations.
+    ///
+    /// - Parameters:
+    ///   - source: The source's code.
+    ///   - spelling: The spelling.
+    ///   - ipa: The pronunciations, each with its tags.
+    /// - Returns: The record.
+    /// - Throws: `RecordError` for a record that breaks a rule.
+    internal static func tagged(
+        _ source: String, _ spelling: String, _ ipa: [(String, [PronunciationTag])]
+    ) throws -> SourcedRecord {
+        let pronunciations = ipa.map { RecordPronunciation(ipa: $0.0, tags: $0.1) }
+        return make(
+            source, try Record(spelling: spelling, kind: .word, pronunciations: pronunciations))
+    }
+
+    /// Merges records with the fixture's name lists and no word ranks.
+    ///
+    /// - Parameter records: The records.
+    /// - Returns: The result.
+    /// - Throws: `PipelineError` when the merge fails.
+    internal static func merge(_ records: [SourcedRecord]) throws(PipelineError) -> MergeResult {
+        try merge(records, wordRanks: [:])
+    }
+
+    /// Merges records with the fixture's name lists.
+    ///
+    /// - Parameters:
+    ///   - records: The records.
+    ///   - wordRanks: Word frequency ranks by search key.
+    /// - Returns: The result.
+    /// - Throws: `PipelineError` when the merge fails.
+    internal static func merge(
+        _ records: [SourcedRecord], wordRanks: [String: Int]
+    ) throws(PipelineError) -> MergeResult {
+        try Merger(names: names, wordRanks: wordRanks).merge(records)
+    }
+
+    /// The entry of a kind with a spelling.
+    ///
+    /// - Parameters:
+    ///   - result: The merge's result.
+    ///   - spelling: The spelling.
+    ///   - kind: The kind.
+    /// - Returns: The entry, or nil.
+    internal static func entry(
+        _ result: MergeResult, _ spelling: String, _ kind: EntryKind
+    ) -> Entry? {
+        result.entries.first { $0.entry.spelling == spelling && $0.entry.kind == kind }?.entry
+    }
+}

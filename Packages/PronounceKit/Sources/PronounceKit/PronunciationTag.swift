@@ -1,7 +1,7 @@
 /// A tag on a pronunciation: a part of speech, a form, or a usage (P-ENT-3, REQ-ENT-5).
 ///
 /// The merge turns a pronunciation's tags into its note (REQ-MRG-6).
-public enum PronunciationTag: Sendable, Hashable {
+public enum PronunciationTag: Sendable, Hashable, Comparable {
     /// An adjective.
     case adjective
 
@@ -64,6 +64,9 @@ public enum PronunciationTag: Sendable, Hashable {
         }
     }
 
+    /// The tag's place in the order of P-ENT-3, with every usage after the other tags.
+    private var order: Int { Self.plainTags.firstIndex(of: self) ?? Self.plainTags.count }
+
     /// Reads a tag from its code.
     ///
     /// - Parameter code: A code of P-ENT-3, or `usage:` followed by its text.
@@ -76,5 +79,20 @@ public enum PronunciationTag: Sendable, Hashable {
             return nil
         }
         self = tag
+    }
+
+    /// Orders tags as P-ENT-3 lists them, then usages by their text in code-point order, the
+    /// order a note is written in (REQ-MRG-6, D-110).
+    ///
+    /// - Parameters:
+    ///   - lhs: One tag.
+    ///   - rhs: Another tag.
+    /// - Returns: True when `lhs` comes first.
+    public static func < (lhs: Self, rhs: Self) -> Bool {
+        if case .usage(let left) = lhs, case .usage(let right) = rhs {
+            return Array(left.unicodeScalars.map(\.value)).lexicographicallyPrecedes(
+                right.unicodeScalars.map(\.value))
+        }
+        return lhs.order < rhs.order
     }
 }

@@ -1,0 +1,22 @@
+import PronounceKit
+
+/// One pronunciation of one record, placed in the entry it joins.
+internal struct MergeUnit: Sendable {
+    /// The record's source.
+    internal let source: SourceCode
+
+    /// The source's profile.
+    internal let profile: SourceProfile
+
+    /// The record's spelling.
+    internal let spelling: String
+
+    /// The record's detail, if any.
+    internal let detail: String?
+
+    /// The pronunciation.
+    internal let pronunciation: RecordPronunciation
+
+    /// What it must share with another to be joined (REQ-MRG-2, REQ-MRG-7).
+    internal let identity: PronunciationIdentity
+}

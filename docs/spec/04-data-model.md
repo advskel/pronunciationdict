@@ -14,7 +14,7 @@ record format live in `PronounceKit` (D-84). All database code lives in
 | REQ-ENT-3 | An entry has one or more pronunciations, in display order. Each has `ipa`; `lang` (`en-US`, or the BCP 47 code of the original language); a `label` (P-ENT-2); an optional `note`; its sources, each with any references of its own (REQ-DB-10); a confidence (P-CONF); and `reviewed`, which is false only for an AI answer that nobody has checked. |
 | REQ-ENT-4 | An `en-US` pronunciation is valid American English IPA (`03` §2). Any other is original-language IPA (`03` §6). |
 | REQ-ENT-5 | Part of speech and meaning are notes on a pronunciation, not separate entries (A-2). *lead* is one `word` entry with two pronunciations: one noted "verb" and one noted "noun: metal". |
-| REQ-ENT-6 | A `name` entry's detail says "surname", "given name", or both, when the name lists know it (A-1). |
+| REQ-ENT-6 | A `name` entry's detail says "surname", "given name", or, when both lists know it, "surname and given name" (D-113), when the name lists know it (A-1). A spelling is looked up in the lists as REQ-IMP-5 says (D-108). |
 | REQ-ENT-7 | An entry with an original-language pronunciation shows both forms: its `en-US` pronunciations are labeled `american` and the other is labeled `original`. Any kind of entry can have one; there is no loanword kind (A-1). |
 | REQ-ENT-8 | Only IPA is stored. A respelling is stored nowhere. |
 

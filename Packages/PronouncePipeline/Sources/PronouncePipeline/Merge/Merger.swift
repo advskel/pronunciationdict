@@ -1,0 +1,140 @@
+import PronounceKit
+import PronounceStore
+
+/// Merges every source's records into one set of entries, the same way whatever order they
+/// arrive in, discarding nothing (`05` §4, §5, D-7, REQ-PIPE-2).
+internal struct Merger: Sendable {
+    /// The name lists (A-9, D-96).
+    internal let names: NameLists
+
+    /// The word frequency ranks, by search key; empty until M7 brings the list (O-5).
+    internal let wordRanks: [String: Int]
+
+    /// Orders entries by kind (P-ENT-1), then spelling, then context, in code-point order
+    /// (REQ-IDX-3, D-114).
+    ///
+    /// - Parameters:
+    ///   - first: One entry.
+    ///   - second: Another.
+    /// - Returns: True when `first` comes first.
+    internal static func sorts(_ first: Entry, _ second: Entry) -> Bool {
+        if first.kind != second.kind {
+            return first.kind < second.kind
+        }
+        if first.spelling != second.spelling {
+            return first.spelling.precedesInCodePoints(second.spelling)
+        }
+        return first.context.precedesInCodePoints(second.context)
+    }
+
+    /// The profile of a source (P-SRC).
+    ///
+    /// - Parameter source: The source.
+    /// - Returns: Its profile.
+    /// - Throws: `PipelineError.unknownSource` for a source P-SRC does not list.
+    private static func profile(of source: SourceCode) throws(PipelineError) -> SourceProfile {
+        guard let profile = PipelineConstants.sourceProfiles[source] else {
+            let known = PipelineConstants.sourceProfiles.keys.map(\.rawValue).sorted()
+            throw .unknownSource(code: source.rawValue, known: known)
+        }
+        return profile
+    }
+
+    /// Each pronunciation of a record as a unit, with its identity.
+    ///
+    /// - Parameter sourced: The record with its source.
+    /// - Returns: One unit for each pronunciation, in order.
+    /// - Throws: `PipelineError.unknownSource` for a source P-SRC does not list, and
+    ///   `.mergeFailed` for an American pronunciation that is not valid.
+    private static func units(of sourced: SourcedRecord) throws(PipelineError) -> [MergeUnit] {
+        let profile = try profile(of: sourced.source)
+        let record = sourced.record
+        do {
+            return try record.pronunciations.map { pronunciation throws(IPAError) in
+                MergeUnit(
+                    source: sourced.source,
+                    profile: profile,
+                    spelling: record.spelling,
+                    detail: record.detail,
+                    pronunciation: pronunciation,
+                    identity: try PronunciationIdentity.of(pronunciation, source: sourced.source)
+                )
+            }
+        } catch {
+            throw .mergeFailed(spelling: record.spelling, reason: "\(error)")
+        }
+    }
+
+    /// Merges records.
+    ///
+    /// - Parameter records: Every source's records, in any order.
+    /// - Returns: The entries and the search-key rows.
+    /// - Throws: `PipelineError.unknownSource` for a source P-SRC does not list, and
+    ///   `.mergeFailed` for a record or entry that breaks a rule.
+    internal func merge(_ records: [SourcedRecord]) throws(PipelineError) -> MergeResult {
+        var entries: [Entry] = []
+        for (entryID, units) in try place(records) {
+            entries.append(try EntryBuilder.entry(entryID: entryID, units: units, names: names))
+        }
+        entries.sort(by: Self.sorts)
+        return index(entries)
+    }
+
+    /// Places each pronunciation of each record in the entry it joins (REQ-MRG-1, REQ-IMP-5).
+    ///
+    /// - Parameter records: The records.
+    /// - Returns: The pronunciations of each entry.
+    /// - Throws: `PipelineError` for an unknown source or an invalid pronunciation.
+    private func place(_ records: [SourcedRecord]) throws(PipelineError) -> [EntryID: [MergeUnit]] {
+        var decider = WordOrName(names: names)
+        var decided: [(record: Record, units: [MergeUnit])] = []
+        var placed: [EntryID: [MergeUnit]] = [:]
+        for sourced in records {
+            let units = try Self.units(of: sourced)
+            let record = sourced.record
+            let profile = try Self.profile(of: sourced.source)
+            if WordOrName.decides(record, profile: profile) {
+                decided.append((record, units))
+                continue
+            }
+            decider.learn(from: record, profile: profile, identities: units.map(\.identity))
+            let mergeKey = SpellingKeys.mergeKey(record.spelling)
+            let entryID = EntryID(mergeKey: mergeKey, kind: record.kind, context: record.context)
+            placed[entryID, default: []] += units
+        }
+        for (record, units) in decided {
+            let kinds = decider.kinds(spelling: record.spelling, identities: units.map(\.identity))
+            let mergeKey = SpellingKeys.mergeKey(record.spelling)
+            for (unit, unitKinds) in zip(units, kinds) {
+                for kind in unitKinds {
+                    placed[EntryID(mergeKey: mergeKey, kind: kind, context: ""), default: []]
+                        .append(unit)
+                }
+            }
+        }
+        return placed
+    }
+
+    /// Gives sorted entries their places, keys, and search-key rows (REQ-IDX-1 to -4).
+    ///
+    /// - Parameter entries: The entries, in `sort` order.
+    /// - Returns: The merge's result.
+    private func index(_ entries: [Entry]) -> MergeResult {
+        var indexed: [IndexedEntry] = []
+        var rows: [String: SearchKeyRow] = [:]
+        for (sort, entry) in entries.enumerated() {
+            let keys = EntryKey.keys(of: entry)
+            indexed.append(IndexedEntry(entry: entry, sort: sort, keys: keys.map(\.key)))
+            let figure = Popularity.figure(of: entry, names: names, wordRanks: wordRanks)
+            for key in keys {
+                // REQ-IDX-4: the first entry in sort order gives the display text.
+                let own = key.isFromSpelling ? entry.spelling : entry.context
+                let display = rows[key.key]?.display ?? own
+                let popularity = max(rows[key.key]?.popularity ?? figure, figure)
+                rows[key.key] = SearchKeyRow(key: key.key, popularity: popularity, display: display)
+            }
+        }
+        let searchKeys = rows.values.sorted { $0.key.precedesInCodePoints($1.key) }
+        return MergeResult(entries: indexed, searchKeys: searchKeys)
+    }
+}

@@ -24,6 +24,9 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
         // Shared with the app so key folding, IPA validation, and notation
         // conversion each have exactly one implementation (REQ-ARCH-2).
         .package(path: "../PronounceKit"),
+        // The dictionary writer's types, which the merge fills (`02` §1); GRDB comes with
+        // it, on the line D-89 fixes.
+        .package(path: "../PronounceStore"),
         // The command line (D-26), on its 1.8 line with 1.8.2 locked in Package.resolved (P-VER-9,
         // D-95).
         .package(url: "https://github.com/apple/swift-argument-parser.git", "1.8.2"..<"1.9.0"),
@@ -33,6 +36,7 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
             name: "PronouncePipeline",
             dependencies: [
                 .product(name: "PronounceKit", package: "PronounceKit"),
+                .product(name: "PronounceStore", package: "PronounceStore"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ],
             swiftSettings: [

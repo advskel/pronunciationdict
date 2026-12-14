@@ -282,7 +282,7 @@ files in git, and the documents.
 - [x] **M3** PronounceKit: notation readers, entries, records — 2026-12-12, commit "M3: PronounceKit: notation readers, entries, records"
 - [x] **M4** PronounceStore: the dictionary file — 2026-12-13, commit "M4: PronounceStore: the dictionary file"
 - [x] **M5** Pipeline: the tool, the manifest, and the first importers — 2026-12-13, commit "M5: Pipeline: the tool, the manifest, and the first importers"
-- [ ] **M6** Pipeline: the merge and the keys
+- [x] **M6** Pipeline: the merge and the keys — 2026-12-13, commit "M6: Pipeline: the merge and the keys"
 - [ ] **M7** Pipeline: build, report, fixture, and the first dictionary
 - [ ] **M8** App: search and results
 - [ ] **R1** Review: from sources to screen (M0–M8) *(review)*
@@ -705,15 +705,15 @@ time, with nothing discarded.
 -4); REQ-FB-6; P-CONF-1 to -3; P-SRCH-7; P-KEY-4; P-ENT-2, -5; D-7,
 D-27, D-32; A-2, A-9, A-16.
 
-- [ ] The comparison of REQ-MRG-2, in `PronounceKit` beside the entry
+- [x] The comparison of REQ-MRG-2, in `PronounceKit` beside the entry
   model (D-84), because the models use it too (REQ-FB-6).
-- [ ] Words and names, for sources without capitals (REQ-IMP-5).
-- [ ] The merge: one entry for each merge key, kind, and context; equal
+- [x] Words and names, for sources without capitals (REQ-IMP-5).
+- [x] The merge: one entry for each merge key, kind, and context; equal
   pronunciations joined, with all their sources and tags; order;
   labels; confidence, with a family counted once; notes;
   original-language pronunciations; spelling and detail; `reviewed`
   (REQ-MRG-1 to -9).
-- [ ] Keys, popularity, order, and display text (REQ-IDX-1 to -4), with
+- [x] Keys, popularity, order, and display text (REQ-IDX-1 to -4), with
   the postal abbreviations of P-KEY-4.
 
 **Tests:** each REQ-MRG rule on hand-written records; *lead*, *polish*
@@ -723,18 +723,18 @@ result does not depend on the order records arrive in; a US place found
 by its name and postal abbreviation; the popularity formula at ranks 1,
 10, and 1,000, and past its floor.
 
-**Decisions:** none known.
+**Decisions:** settled in planning on December 13, 2026: D-106 to D-114 (O-62 to O-69, A-9 with O-71 for M9).
 
 **Manual verification:** none beyond the tests. The first build, in
 M7, shows the merge on real data.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M7 — Pipeline: build, report, fixture, and the first dictionary
 
