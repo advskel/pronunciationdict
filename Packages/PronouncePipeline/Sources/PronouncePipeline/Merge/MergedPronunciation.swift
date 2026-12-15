@@ -43,6 +43,16 @@ internal struct MergedPronunciation: Sendable {
         return units.map(\.profile.confidence).max() ?? stored.profile.confidence
     }
 
+    /// Each source's references from the records joined, each once, in order (REQ-MRG-2,
+    /// REQ-DB-10, D-158).
+    internal var references: [SourceReference] {
+        Set(
+            units.compactMap { unit in
+                unit.reference.map { SourceReference(source: unit.source, text: $0) }
+            }
+        ).sorted()
+    }
+
     /// False only when every source is the AI answers; a record's own flag is not used
     /// (REQ-MRG-9, D-114).
     internal var reviewed: Bool { !isOnlyGenerated }
@@ -137,7 +147,8 @@ internal struct MergedPronunciation: Sendable {
             sources: sources,
             confidence: confidence,
             note: PronunciationNote.text(of: noted),
-            reviewed: reviewed
+            reviewed: reviewed,
+            references: references
         )
     }
 }

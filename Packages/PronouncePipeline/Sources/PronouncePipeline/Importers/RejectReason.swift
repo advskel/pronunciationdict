@@ -6,8 +6,20 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// Wiktionary gives the entry as an affix, which is skipped (D-142).
     case affix
 
+    /// A bold term holds markup that cannot be read as plain text (D-156).
+    case boldMarkup
+
+    /// A Wikipedia template is marked British only (`05` §3).
+    case britishOnly
+
     /// The pronunciation is written for British English (D-141).
     case britishTranscription
+
+    /// The page is a disambiguation page, which is skipped (D-167).
+    case disambiguationPage
+
+    /// An `{{IPA}}` template has a free-text label other than "locally" (D-162).
+    case freeTextLabel(String)
 
     /// The row does not have the shape its format requires.
     case malformedRow
@@ -15,11 +27,20 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// AmEPD marks the row as a place or a company (D-99).
     case namesPlaceOrCompany
 
+    /// No bold term comes before the template (`05` §3).
+    case noBoldTerm
+
     /// The notation reader refused the pronunciation (`03` §3).
     case notation(NotationError)
 
     /// An untagged pronunciation carries a note, so it is not untagged (D-140).
     case notedUntagged
+
+    /// The lead holds no pronunciation template.
+    case noTemplate
+
+    /// No candidate of the bold terms fits the pronunciation (REQ-IMP-4).
+    case nothingFits
 
     /// The original-language pronunciation breaks `03` §6 (D-151).
     case originalIPA(OriginalIPAError)
@@ -29,6 +50,12 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
 
     /// Every pronunciation of the entry is tagged only for another accent (A-7, D-140).
     case otherAccentOnly
+
+    /// An `{{IPA}}` template is for another English region without a local label (D-162).
+    case otherEnglishRegion(String)
+
+    /// An `{{IPA}}` template is for another language, which is not read (D-162).
+    case otherLanguage(String)
 
     /// AmEPD marks the row only for varieties of English other than American (D-100).
     case otherVarietyOfEnglish
@@ -47,6 +74,33 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
         switch self {
         case .affix:
             "affix (D-142)"
+
+        case .boldMarkup:
+            "bold term with markup (D-156)"
+
+        case .britishOnly:
+            "British only (`05` §3)"
+
+        case .disambiguationPage:
+            "disambiguation page (D-167)"
+
+        case .freeTextLabel(let label):
+            "free-text label \(label) (D-162)"
+
+        case .noBoldTerm:
+            "no bold term before the template"
+
+        case .noTemplate:
+            "no pronunciation template in the lead"
+
+        case .nothingFits:
+            "no part of the name fits (REQ-IMP-4)"
+
+        case .otherEnglishRegion(let region):
+            "another English region, \(region) (D-162)"
+
+        case .otherLanguage(let language):
+            "another language, \(language) (D-162)"
 
         case .britishTranscription:
             "British transcription (D-141)"
@@ -110,6 +164,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
 
         case .britishOnlySymbol:
             "British-only symbol"
+
+        case .partialPronunciation:
+            "partial pronunciation (D-161)"
 
         case .invalid(let ipaError):
             "invalid pronunciation: \(ipaError)"

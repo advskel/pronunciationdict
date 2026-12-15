@@ -16,6 +16,18 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
     /// The pronunciation as stored and shown.
     public var description: String { text }
 
+    /// The phonemes of each word, in order, without stress marks: what a reader of the
+    /// pronunciation hears first, and how many syllables each word has, for the importers'
+    /// REQ-IMP-4.
+    public var phonemesByWord: [[String]] {
+        words.map { $0.flatMap(\.phonemes) }
+    }
+
+    /// The number of syllables of each word (REQ-SYL-1), for REQ-IMP-4.
+    public var syllableCounts: [Int] {
+        words.map(\.count)
+    }
+
     /// Whether the pronunciation is one word of one syllable, which is written without a stress
     /// mark (REQ-IPA-5) and respelled in capitals (D-18).
     internal var isOneSyllable: Bool { words.count == 1 && words[0].count == 1 }
@@ -68,6 +80,14 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
         }
         self.words = syllablesByWord
         self.text = Self.write(syllablesByWord)
+    }
+
+    /// Whether a phoneme of REQ-IPA-1 is a vowel, for REQ-IMP-4.
+    ///
+    /// - Parameter phoneme: The phoneme.
+    /// - Returns: True for a vowel.
+    public static func isVowel(_ phoneme: String) -> Bool {
+        IPASymbols.isVowel(phoneme)
     }
 
     /// Whether a string is valid: normalizing it changes nothing (REQ-IPA-8).

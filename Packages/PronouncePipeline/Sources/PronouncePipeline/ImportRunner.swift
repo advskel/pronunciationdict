@@ -42,13 +42,15 @@ internal struct ImportRunner {
         }
     }
 
-    /// Whether a source has an importer: one of `importer(for:)`, or Wiktionary, which reads its
-    /// file as a stream (D-139).
+    /// Whether a source has an importer: one of `importer(for:)`, or Wiktionary or Wikipedia,
+    /// which read their files as streams (D-139, D-155).
     ///
     /// - Parameter code: The source's code.
     /// - Returns: True when `import` and `build` import it.
     internal static func hasImporter(_ code: String) -> Bool {
-        importer(for: code) != nil || SourceCode(rawValue: code) == PipelineConstants.wiktionary
+        importer(for: code) != nil
+            || [PipelineConstants.wiktionary, PipelineConstants.wikipedia]
+                .contains(SourceCode(rawValue: code))
     }
 
     /// Whether a source gets the list of A-6's check (D-88): Misaki's two dictionaries.
@@ -160,6 +162,10 @@ internal struct ImportRunner {
             // D-139: the extract is read as a stream, never whole.
             let file = try RawFile.checked(code, root: root, manifest: manifest)
             result = try WiktionaryImporter().importRows(at: file.url, file: file.path)
+        } else if SourceCode(rawValue: code) == PipelineConstants.wikipedia {
+            // D-155: the snapshot is read as a stream, one response a line.
+            let file = try RawFile.checked(code, root: root, manifest: manifest)
+            result = try WikipediaImporter().importRows(at: file.url, file: file.path)
         } else {
             guard let importer = Self.importer(for: code) else {
                 throw .noImporter(code)

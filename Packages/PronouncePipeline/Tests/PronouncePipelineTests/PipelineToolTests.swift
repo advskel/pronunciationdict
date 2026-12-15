@@ -71,11 +71,15 @@ internal struct PipelineToolTests {
             try PipelineTool.parseAsRoot(["fetch", "cmudict", "--root", root.url.path])
                 as? FetchCommand)
         try await fetch.run(
-            transport: StubTransport(answers: ["https://example.org/cmudict.dict": body]))
+            transport: StubTransport(answers: ["https://example.org/cmudict.dict": body]),
+            pause: RecordedPause(),
+            date: "2026-12-16"
+        )
         #expect(root.text("data/raw/cmudict/cmudict.dict") == String(bytes: body, encoding: .utf8))
         let all = try #require(
             try PipelineTool.parseAsRoot(["fetch", "--root", root.url.path]) as? FetchCommand)
-        try await all.run(transport: StubTransport(answers: [:]))
+        try await all.run(
+            transport: StubTransport(answers: [:]), pause: RecordedPause(), date: "2026-12-16")
         try await Self.run(["import", "cmudict", "--root", root.url.path])
         #expect(root.text("data/work/cmudict.jsonl") != nil)
     }

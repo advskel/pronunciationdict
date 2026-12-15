@@ -1,7 +1,9 @@
 /// The fields of one record line as JSON gives them, before the rules are checked (`04` §2).
 internal struct RecordLine: Decodable {
     /// The keys the table of `04` §2 lists for a record.
-    private static let known: Set<String> = ["spelling", "kind", "context", "detail", "prons"]
+    private static let known: Set<String> = [
+        "spelling", "kind", "context", "detail", "ref", "prons",
+    ]
 
     /// The spelling.
     internal let spelling: String
@@ -14,6 +16,9 @@ internal struct RecordLine: Decodable {
 
     /// The detail, if present.
     internal let detail: String?
+
+    /// The source's own reference, if present (D-158).
+    internal let ref: String?
 
     /// The pronunciations.
     internal let prons: [RecordLinePronunciation]
@@ -29,6 +34,7 @@ internal struct RecordLine: Decodable {
         kind = try fields.value(String.self, "kind", isRequired: true) ?? ""
         context = try fields.value(String.self, "context", isRequired: false)
         detail = try fields.value(String.self, "detail", isRequired: false)
+        ref = try fields.value(String.self, "ref", isRequired: false)
         prons = try fields.objects(RecordLinePronunciation.self, "prons")
     }
 }

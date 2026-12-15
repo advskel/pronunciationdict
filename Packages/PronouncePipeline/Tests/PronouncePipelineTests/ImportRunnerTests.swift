@@ -21,7 +21,7 @@ internal struct ImportRunnerTests {
             "census_last_names": ("l.xlsx", Fixture.data("last-names.xlsx")),
             "word_frequency": ("large_en.msgpack.gz", Fixture.data("large_en.msgpack.gz")),
             "test_cities": ("us_cities.csv", Data("CITY,STATE_CODE\nPeabody,MA\nSalem,OR\n".utf8)),
-            "wikipedia": ("w.json", Data("{}".utf8)),
+            "sayhow": ("s.html", Data("{}".utf8)),
         ]
         try root.writeManifest(files)
         for (code, file) in files where code != "misaki_silver" {
@@ -72,7 +72,7 @@ internal struct ImportRunnerTests {
         #expect(throws: PipelineError.missingInput("data/raw/misaki_silver/us_silver.json")) {
             try runner.run("misaki_silver")
         }
-        #expect(throws: PipelineError.noImporter("wikipedia")) { try runner.run("wikipedia") }
+        #expect(throws: PipelineError.noImporter("sayhow")) { try runner.run("sayhow") }
         #expect(throws: PipelineError.self) { try runner.run("moby") }
     }
 

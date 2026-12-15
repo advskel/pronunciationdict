@@ -59,6 +59,7 @@ public enum RecordReader {
             pronunciations: pronunciations,
             context: fields.context ?? "",
             detail: fields.detail,
+            reference: fields.ref,
             isFromOverrideList: isFromOverrideList
         )
     }

@@ -4,12 +4,14 @@ An iOS app that shows how to say a word or name, as IPA and as a
 plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** M0 to M9 and the first review (R1) are done: the quality
+**Status:** M0 to M10 and the first review (R1) are done: the quality
 gate, the early checks (results in
 [docs/early-checks.md](docs/early-checks.md)), the core logic, the
-dictionary file, the pipeline with a dictionary from five sources
+dictionary file, the pipeline with a dictionary from six sources
 (Wiktionary among them, with the original pronunciations of
-loanwords), and a first app that looks a word up and shows its cards.
+loanwords, and Wikipedia, with places, people, and organizations in
+their contexts), and a first app that looks a word up, shows its cards,
+and links each Wikipedia pronunciation to its article.
 What version 1 is lives in [docs/spec/](docs/spec/README.md).
 The order of the work is in [PLAN.md](PLAN.md). What is still undecided
 is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in

@@ -32,6 +32,14 @@ public struct CardPronunciation: Sendable, Hashable {
     /// The sources' own references, such as Wikipedia article titles (REQ-DB-10).
     public let references: [SourceReference]
 
+    /// The Wikipedia articles that give the pronunciation, by title, for the card's links
+    /// (REQ-UI-13, D-159).
+    public var wikipediaArticles: [WikipediaArticle] {
+        references.filter { $0.source == FlowConstants.wikipedia }.map { reference in
+            WikipediaArticle(title: reference.text)
+        }
+    }
+
     /// The marks added to the source names (REQ-UI-12, D-126).
     public let flags: [PronunciationFlag]
 

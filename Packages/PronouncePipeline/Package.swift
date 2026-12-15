@@ -30,6 +30,9 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
         // The command line (D-26), on its 1.8 line with 1.8.2 locked in Package.resolved (P-VER-9,
         // D-95).
         .package(url: "https://github.com/apple/swift-argument-parser.git", "1.8.2"..<"1.9.0"),
+        // Cleans the HTML inside Wikipedia's wikitext (D-26, D-156), on its 2.15 line with 2.15.0
+        // locked in Package.resolved (P-VER-9).
+        .package(url: "https://github.com/scinfu/SwiftSoup.git", "2.15.0"..<"2.16.0"),
     ],
     targets: [
         .executableTarget(
@@ -38,6 +41,7 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
                 .product(name: "PronounceKit", package: "PronounceKit"),
                 .product(name: "PronounceStore", package: "PronounceStore"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "SwiftSoup", package: "SwiftSoup"),
             ],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),

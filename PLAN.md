@@ -289,7 +289,7 @@ files in git, and the documents.
 - [x] **M8** App: search and results — 2026-12-13, commit "M8: App: search and results"
 - [x] **R1** Review: from sources to screen (M0–M8) *(review)* — 2026-12-15, commit "R1: review fixes"
 - [x] **M9** Wiktionary — 2026-12-15, commit "M9: Wiktionary"
-- [ ] **M10** Wikipedia
+- [x] **M10** Wikipedia — 2026-12-15, commit "M10: Wikipedia"
 - [ ] **M11** Say How?, VOA, and Moby
 - [ ] **M12** The override list and the full dictionary
 - [ ] **R2** Review: the pipeline and the data (M9–M12) *(review)*
@@ -985,50 +985,76 @@ app, a slang word, and a loanword showing both pronunciations.
 
 **Goal:** places, people, and organizations, each in its context.
 
-**Spec:** `05` §3 (the row `wikipedia`; REQ-IMP-4); REQ-SRC-1, -2, -4;
-`03` §3.4 (REQ-CONV-4), §3.1 (REQ-CONV-1); REQ-UI-13; `09` §2; P-SRC;
-P-CONF-3; REQ-DB-10; D-24, D-26, D-92; A-21; O-8, O-53, O-54.
+**Spec:** `05` §3 (the row `wikipedia`, tables 3.1 and 3.2; REQ-IMP-4);
+REQ-SRC-1, -2, -4; `03` §3.4 (REQ-CONV-4), §3.1 (REQ-CONV-1), §7;
+REQ-REC-2, -3; REQ-MRG-2; REQ-OUT-2; REQ-UI-11, -13; `09` §2; P-SRC;
+P-CONF-3; P-VER-9; P-KEY-2; P-CONV-1; REQ-DB-10; D-24, D-26, D-92,
+D-154 to D-168; A-21.
 
-- [ ] `fetch wikipedia`: the list of articles that use `{{IPAc-en}}`
-  (about 51,000), then each lead section through the API: one request
-  at a time, 50 titles in a batch, `maxlag=5`, gzip, and the User-Agent
-  with the contact address (REQ-SRC-4, D-24). The raw responses are
-  kept as the dated snapshot, with their hashes in the manifest
-  (REQ-SRC-1, -2), and an interrupted fetch resumes.
-- [ ] The reader for Wikipedia's code (REQ-CONV-4), with the aliases of
-  Wikipedia's own module.
-- [ ] The importer: every `{{IPAc-en}}` and `{{IPA|en|…}}` in the lead;
-  "locally" gives the label `local`; British-only and partial templates
-  are skipped; the spelling is the bolded term, narrowed to the part
-  that is pronounced (REQ-IMP-4); the kind comes from the infobox and
-  the title; then the context and the detail (A-21).
-- [ ] The link from a Wikipedia pronunciation to its article, for every
+- [x] `fetch wikipedia`: the list of articles that use `{{IPAc-en}}`
+  (51,212 on December 15, 2026), then each lead section through the
+  API: one request at a time, 50 titles in a batch, `maxlag=5`, gzip,
+  and the User-Agent with the contact address (REQ-SRC-4, D-24, D-154).
+  The raw responses are kept as one dated, compressed snapshot, pinned
+  in the manifest by its hash (REQ-SRC-1, -2, D-155); an interrupted
+  fetch resumes, and a new crawl starts only when asked for.
+- [x] SwiftSoup pinned on its 2.15 line, with its license in
+  `licenses/`, to clean the HTML inside wikitext (P-VER-9, D-156).
+- [x] The reader for Wikipedia's code (REQ-CONV-4), with the aliases of
+  Wikipedia's own module, variants, partial forms, the six stress
+  tokens, and a local pronunciation's ær and ʌr (D-161, D-163).
+- [x] The record field `ref`, read, written, and checked (REQ-REC-2,
+  -3), and given by the merge to every pronunciation of its record
+  (REQ-MRG-2, D-158).
+- [x] The importer: every `{{IPAc-en}}` and English `{{IPA}}` in the
+  lead (D-162); "locally" gives the label `local`; British-only and
+  partial templates are skipped; the spelling is the bolded term,
+  narrowed to the part that is pronounced by REQ-IMP-4 with table 3.1
+  (D-165, D-166); the kind by table 3.2 and the title (A-21, D-167);
+  then the context, the detail, and the reference (D-157, D-158,
+  D-160).
+- [x] The ʻokina folded as an apostrophe, and text with an invisible
+  format character refused (P-KEY-2, REQ-REC-3, D-164).
+- [x] The link from a Wikipedia pronunciation to its article, for every
   kind of entry: the importer fills `pron_source.ref` with the article's
-  title (REQ-DB-10, D-92), and the app links to it (REQ-UI-13, `09` §2).
+  title (REQ-DB-10, D-92), and the card shows a line for each article
+  that opens it (REQ-UI-13, `09` §2, D-159). Original-language IPA is
+  shown without slashes (REQ-UI-11, D-168).
+- [x] The report's Wikipedia section, with every infobox name, its
+  count, and its kind (REQ-OUT-2, D-167).
 
-**Tests:** every Wikipedia row of `03` §7, and each row of the table in
-§3.4; on saved responses cut down to fixtures: Worcester, Peabody (a
-`local` label), and Ed Koch; each template form; each case of REQ-IMP-4
-(the whole name fits; only the last word fits; nothing fits); each kind
-rule of A-21.
+**Tests:** every Wikipedia row of `03` §7, the new folding row
+(*Kauaʻi*), and each row of the table in §3.4, with the local ær and
+ʌr; on saved responses cut down to fixtures: Worcester (a `local` label
+from `{{IPA}}`), Boise (a local `{{IPAc-en}}`), Peabody, and Ed Koch;
+each template form: variants, partials, labels, regions, and named
+parameters; each case of REQ-IMP-4 (the whole name fits; only the last
+word fits; several words fit in order; a part of a hyphenated word; an
+earlier bold term; a template in an infobox field; nothing fits); each
+row of table 3.1; each kind rule of table 3.2 and of the titles; a
+disambiguation page; a record's `ref` read, written, and merged.
 
-**Decisions:** O-8 (the contact address); whether SwiftSoup is needed
-here; O-53 (a person's context: the article title or the full name);
-O-54 (how a record carries the article's title).
+**Decisions:** asked and recorded in planning on December 15, 2026:
+D-154 to D-168, answering O-8, O-45, O-53, O-54, O-87, O-91, and O-103
+to O-110.
 
-**Setup:** the fetch, about 1,000 slow requests to Wikipedia.
+**Setup:** the fetch, about 1,130 requests to Wikipedia, about an hour
+(D-155); afterwards the owner copies the snapshot into iCloud Drive
+(D-66).
 
-**Manual verification:** the Wikipedia section of the report; 20
-entries of the owner's choice compared with their live articles; in the
-app, *Peabody* shows the city beside the generic entry.
+**Manual verification:** the Wikipedia section of the report, with its
+infobox kinds; 20 entries of the owner's choice compared with their
+live articles; in the app, *Peabody* shows the city beside the generic
+entry, *Worcester* shows its local form, and a pronunciation's
+Wikipedia line opens its article.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M11 — Say How?, VOA, and Moby
 
@@ -1697,18 +1723,18 @@ against the code.
 | REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15 and M21 (-9), M8 and M22 (-10), M15 and M22 (-12) |
 | REQ-ARCH-1 to -7 | M0 (-1, -3, -5), M2 (-1, -6), M4 (-6, as does each new package), M8 (-4, -5), M17 (-7); -2 in every milestone and review |
 | REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9) |
-| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2 |
+| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164) |
 | REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
-| REQ-ENT-1 to -8, REQ-REC-1 to -3 | M3; M4 (-3, the references of D-92) |
+| REQ-ENT-1 to -8, REQ-REC-1 to -3 | M3; M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164) |
 | REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8) |
 | REQ-READ-1 to -5 | M4 |
 | REQ-USR-1 to -6 | M15 (-1 to -6), M16 (-3) |
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
 | REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2) |
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
-| REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6 |
-| REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M12 (-1, -2) |
-| REQ-UI-1 to -22 | M8 (-1, -2, -4, -5, -8 to -12, -16), M10 (-13), M12 (-12), M13 (-6), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4), M1 (-21; -22 removed by D-70) |
+| REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6; M10 (REQ-MRG-2, references, D-158) |
+| REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2) |
+| REQ-UI-1 to -22 | M8 (-1, -2, -4, -5, -8 to -12, -16), M10 (-11, -13), M12 (-12), M13 (-6), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4), M1 (-21; -22 removed by D-70) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole |
 | REQ-UITEST (`06` §8), flow tests 1 to 5 | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
 | REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
@@ -1746,3 +1772,4 @@ against the code.
 | 2026-12-13 | M8's planning (D-124 to D-130): the lookup, the screen's state, and the cards live in a new package, `PronounceFlow` (O-16), which M8 sets up; when a word and a name share a card (O-77); sources shown on every pronunciation (O-78); REQ-FLOW-4's order (O-79); A-18 confirmed, with the content area kept while typing until M13 (O-81); how the label `original` names its language (O-80); the screen texts the spec did not give (O-82). M8's entry cites them, gains the package's setup, and tests the new rules. |
 | 2026-12-15 | R1's planning (D-131, D-132): Misaki gold's names are checked against the Census name lists (O-70), so R1's entry gains that change, made with the approved fixes, and M9's entry names the same test for Wiktionary's proper nouns; R1 runs as six reviewers at once (D-132). O-83 added for M13. |
 | 2026-12-15 | R1 done: its findings fixed (`docs/reviews/R1.md`), D-133 to D-138 from its answers, O-83 to O-94 for later milestones. M8's box no longer claims P-DEV-4, which M22 measures (R1-29). M9's Decisions name D-131's test for Wiktionary. |
+| 2026-12-15 | M10's planning (D-154 to D-168), after a sample of 2,035 Wikipedia leads was fetched and measured: the User-Agent's contact (O-8); one compressed snapshot (O-103); SwiftSoup on its 2.15 line for the HTML inside wikitext; a person's context is the article's title (O-53); the record field `ref` (O-54); the card's article line (O-105); names without context or detail (O-104); variants, partial forms, and six tokens of `{{IPAc-en}}` (O-106); the English `{{IPA}}` templates read (O-107); a local ær and ʌr kept (O-45); the ʻokina and format characters (O-87); REQ-IMP-4's table and additions (O-108); templates in infobox fields (O-109); the kinds of table 3.2 (O-110, A-21); no slashes on originals and US places unchanged (O-91). M10's entry cites them and gains boxes for SwiftSoup, the record field, the folding and text checks, the originals' display, and the report's infobox list. Its `local` fixture becomes Worcester, with Boise, since Peabody's article has no local label, and its count of articles is the measured 51,212. |

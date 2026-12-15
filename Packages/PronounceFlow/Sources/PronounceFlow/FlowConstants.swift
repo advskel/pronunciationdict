@@ -1,7 +1,15 @@
+import PronounceKit
+
 /// The values of `docs/spec/00-parameters.md` that PronounceFlow uses, each cited by its ID
-/// (REQ-ARCH-6).
+/// (REQ-ARCH-6), and the fixed names of `06` it needs.
 internal enum FlowConstants {
     /// P-FB-1: the longest query, in characters, which is also the most the search field takes
     /// (REQ-FLOW-2).
     internal static let longestQuery = 64
+
+    /// P-SRC: Wikipedia, whose references are articles' titles (REQ-DB-10).
+    internal static let wikipedia = SourceCode(rawValue: "wikipedia")
+
+    /// REQ-UI-13, D-159: the address an article's title follows.
+    internal static let wikipediaArticleBase = "https://en.wikipedia.org/wiki/"
 }

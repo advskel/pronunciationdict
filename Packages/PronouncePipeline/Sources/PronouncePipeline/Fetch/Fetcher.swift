@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import PronounceKit
 
 /// Downloads a source's files into `data/raw/<source>/` and checks each against the manifest's
 /// SHA-256 (`05` §1, REQ-SRC-1, REQ-SEC-5).
@@ -37,6 +38,11 @@ internal struct Fetcher {
             let path = "\(PipelineConstants.rawFolder)/\(source.code)/\(file.name)"
             if FileHash.sha256(of: target) == file.sha256 {
                 outcomes.append(.skipped(path))
+                continue
+            }
+            if SourceCode(rawValue: source.code) == PipelineConstants.wikipedia {
+                // D-155: a crawl cannot be downloaded again; only `--crawl` makes a new one.
+                outcomes.append(.missingSnapshot(path))
                 continue
             }
             guard let url = URL(string: file.url) else {

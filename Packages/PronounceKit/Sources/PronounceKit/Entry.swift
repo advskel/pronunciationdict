@@ -2,9 +2,10 @@
 ///
 /// Every step of the lookup returns entries in this one model (REQ-FLOW-8).
 public struct Entry: Sendable, Hashable {
-    /// The general categories that count as line breaks or control characters (REQ-REC-3).
+    /// The general categories that count as line breaks or control characters (REQ-REC-3), with
+    /// the invisible format characters, such as U+200B, that D-164 refuses alike.
     private static let controlCategories: Set<Unicode.GeneralCategory> = [
-        .control, .lineSeparator, .paragraphSeparator,
+        .control, .lineSeparator, .paragraphSeparator, .format,
     ]
 
     /// The spelling as displayed.

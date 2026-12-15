@@ -14,6 +14,9 @@ internal struct MergeUnit: Sendable {
     /// The record's detail, if any.
     internal let detail: String?
 
+    /// The record's reference, such as a Wikipedia article's title, if any (D-158).
+    internal var reference: String?
+
     /// The pronunciation.
     internal let pronunciation: RecordPronunciation
 

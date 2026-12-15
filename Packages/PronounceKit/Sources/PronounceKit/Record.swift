@@ -16,6 +16,10 @@ public struct Record: Sendable, Hashable {
     /// One line shown under the context, if any.
     public let detail: String?
 
+    /// The source's own reference for every pronunciation of the record, such as a Wikipedia
+    /// article's title, if any (REQ-DB-10, D-158).
+    public let reference: String?
+
     /// The pronunciations, at least one (REQ-ENT-3).
     public let pronunciations: [RecordPronunciation]
 
@@ -27,6 +31,7 @@ public struct Record: Sendable, Hashable {
     ///   - pronunciations: The pronunciations.
     ///   - context: The context, empty for a `word` or `name`.
     ///   - detail: The detail, if any.
+    ///   - reference: The source's own reference for every pronunciation, if any (D-158).
     ///   - isFromOverrideList: Whether the record is a line of the override list, whose
     ///     pronunciations keep the vowel before ɹ (REQ-IPA-10) and are all reviewed (REQ-ENT-3).
     /// - Throws: `RecordError`, naming the field and the rule it breaks.
@@ -36,6 +41,7 @@ public struct Record: Sendable, Hashable {
         pronunciations: [RecordPronunciation],
         context: String = "",
         detail: String? = nil,
+        reference: String? = nil,
         isFromOverrideList: Bool = false
     ) throws(RecordError) {
         do {
@@ -53,6 +59,9 @@ public struct Record: Sendable, Hashable {
         }
         if let detail {
             try Self.checkText(detail, field: "detail")
+        }
+        if let reference {
+            try Self.checkText(reference, field: "ref")
         }
         guard !pronunciations.isEmpty else {
             throw RecordError(field: "prons", problem: .entry(.noPronunciations))
@@ -72,6 +81,7 @@ public struct Record: Sendable, Hashable {
         self.kind = kind
         self.context = context
         self.detail = detail
+        self.reference = reference
         self.pronunciations = pronunciations
     }
 

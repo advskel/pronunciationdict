@@ -24,6 +24,11 @@ repository, and the budgets (M22).
       the only way to rebuild the dictionary (D-66). The terminal cannot
       write to iCloud Drive; copy it in Finder.
 
+- [ ] Copy `data/raw/wikipedia/wikipedia-2026-12-15.jsonl.gz` (66 MB, the Wikipedia crawl of
+      December 15, 2026, D-155) into iCloud Drive, `pronunciation-dict/snapshots`, in Finder.
+      A crawl cannot be fetched again, so this copy is the only way to rebuild the dictionary
+      (D-66).
+
 ## Recurring, once the app is live
 
 - [ ] Check AI answers that shipped unreviewed, and copy the good ones

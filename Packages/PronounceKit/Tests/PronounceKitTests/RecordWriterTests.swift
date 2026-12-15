@@ -43,6 +43,40 @@ internal struct RecordWriterTests {
     }
 
     @Test
+    internal func `D-158 a reference is written after the detail and read back`() throws {
+        let record = try Record(
+            spelling: "Koch",
+            kind: .person,
+            pronunciations: [RecordPronunciation(ipa: "kɑtʃ")],
+            context: "Ed Koch",
+            detail: "Mayor of New York City",
+            reference: "Ed Koch"
+        )
+        let expected =
+            #"{"spelling": "Koch", "kind": "person", "context": "Ed Koch", "#
+            + #""detail": "Mayor of New York City", "ref": "Ed Koch", "prons": ["#
+            + #"{"ipa": "kɑtʃ", "lang": "en-US", "tags": []}]}"#
+        #expect(RecordWriter.line(for: record) == expected)
+        #expect(try RecordReader.read(expected) == record)
+        #expect(try RecordReader.read(expected).reference == "Ed Koch")
+    }
+
+    @Test
+    internal func `D-158 a reference is checked as other text is`() {
+        let pron = [RecordPronunciation(ipa: "kɑtʃ")]
+        #expect(throws: RecordError(field: "ref", problem: .emptyText)) {
+            try Record(spelling: "Koch", kind: .name, pronunciations: pron, reference: "")
+        }
+        #expect(throws: RecordError(field: "ref", problem: .paddedText)) {
+            try Record(spelling: "Koch", kind: .name, pronunciations: pron, reference: "Koch ")
+        }
+        #expect(throws: RecordError(field: "ref", problem: .wrongType)) {
+            try RecordReader.read(
+                #"{"spelling": "Koch", "kind": "name", "ref": 1, "prons": [{"ipa": "kɑtʃ"}]}"#)
+        }
+    }
+
+    @Test
     internal func `REQ-REC-2 text has only the escapes JSON requires`() throws {
         let record = try Record(
             spelling: #"Say "Ah"\"#,

@@ -34,6 +34,10 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
     /// A command whose milestone has not been built yet: the command and the milestone.
     case notBuilt(command: String, milestone: String)
 
+    /// The server asked to wait (HTTP 429 or 503): the address, and the seconds its
+    /// `Retry-After` asked for, if it gave them (D-155).
+    case serverBusy(url: String, retryAfter: Int?)
+
     /// No source of the manifest has this code: the code and the codes there are.
     case unknownSource(code: String, known: [String])
 
@@ -62,6 +66,9 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
         case .hashMismatch(let file, let expected, let found):
             "\(file) does not match the manifest: SHA-256 \(found), expected \(expected). "
                 + "Nothing was saved."
+
+        case .serverBusy(let url, _):
+            "the server at \(url) asked to wait, and kept asking"
 
         case .checkFailed(let problems):
             "the built dictionary failed its check, so the old one was kept: "

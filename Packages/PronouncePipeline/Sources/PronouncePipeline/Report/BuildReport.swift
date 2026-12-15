@@ -97,7 +97,27 @@ internal struct BuildReport {
                 lines.append("- \(source.code): \(symbol): \(count)")
             }
         }
-        return lines + [""]
+        return lines + infoboxSection() + [""]
+    }
+
+    /// Every infobox name of Wikipedia's articles, with its count and the kind it gave, most
+    /// used first, for review (REQ-OUT-2, D-167).
+    ///
+    /// - Returns: The section's lines, none when no source gave infoboxes.
+    private func infoboxSection() -> [String] {
+        var lines: [String] = []
+        for source in sources where !source.infoboxes.isEmpty {
+            lines += [
+                "", "### \(source.code): kinds by infobox (D-167)", "",
+                "| Infobox | Articles | Kind |", "|---|---|---|",
+            ]
+            let ordered = source.infoboxes.sorted { lhs, rhs in
+                lhs.value.count != rhs.value.count
+                    ? lhs.value.count > rhs.value.count : lhs.key.precedesInCodePoints(rhs.key)
+            }
+            lines += ordered.map { "| \($0.key) | \($0.value.count) | \($0.value.kind.code) |" }
+        }
+        return lines
     }
 
     /// The merge's section: entries by kind, in the order of P-ENT-1 (R1-54), pronunciations by

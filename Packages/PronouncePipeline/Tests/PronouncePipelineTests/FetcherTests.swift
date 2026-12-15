@@ -43,7 +43,8 @@ internal struct FetcherTests {
         _ = try await Fetcher(transport: stub, root: root.url).fetch(Self.source())
         #expect(stub.made.map(\.userAgent) == [PipelineConstants.userAgent])
         #expect(PipelineConstants.userAgent.hasPrefix("pronounce-pipeline"))
-        #expect(!PipelineConstants.userAgent.contains("@"))
+        // D-154: the contact is the owner's GitHub no-reply address.
+        #expect(PipelineConstants.userAgent.contains("@users.noreply.github.com)"))
     }
 
     @Test

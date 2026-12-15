@@ -1,9 +1,11 @@
-{"spelling": "Peabody", "kind": "place", "context": "Peabody, Massachusetts", "detail": "city in Essex County", "prons": [{"ipa": "ˈpibədi", "lang": "en-US", "label": "local", "tags": []}]}
-{"spelling": "Łódź", "kind": "place", "context": "Łódź, Poland", "prons": [{"ipa": "wutʃ", "lang": "en-US", "tags": []}, {"ipa": "wutɕ", "lang": "pl", "label": "original", "tags": []}]}
-{"spelling": "Conan O'Brien", "kind": "person", "context": "Conan O'Brien", "detail": "American television host", "prons": [{"ipa": "ˈkoʊnən oʊˈbɹaɪən", "lang": "en-US", "label": "self", "tags": []}]}
-{"spelling": "gnocchi", "kind": "word", "prons": [{"ipa": "ˈnɑki", "lang": "en-US", "tags": []}, {"ipa": "ˈɲɔkki", "lang": "it", "label": "original", "tags": []}]}
-{"spelling": "Des Moines", "kind": "place", "context": "Des Moines, Iowa", "detail": "capital of Iowa", "prons": [{"ipa": "dɪ ˈmɔɪn", "lang": "en-US", "tags": []}]}
-{"spelling": "Cairo", "kind": "place", "context": "Cairo, Illinois", "detail": "city in Alexander County", "prons": [{"ipa": "ˈkɛɹoʊ", "lang": "en-US", "label": "local", "tags": []}]}
-{"spelling": "Cairo", "kind": "place", "context": "Cairo", "detail": "capital of Egypt", "prons": [{"ipa": "ˈkaɪɹoʊ", "lang": "en-US", "tags": []}]}
-{"spelling": "Nike", "kind": "organization", "context": "Nike, Inc.", "detail": "American athletic footwear and apparel company", "prons": [{"ipa": "ˈnaɪki", "lang": "en-US", "tags": []}]}
-{"spelling": "Quinoa", "kind": "topic", "context": "Quinoa", "detail": "plant grown for its edible seeds", "prons": [{"ipa": "ˈkinwɑ", "lang": "en-US", "tags": []}, {"ipa": "kiˈnoʊə", "lang": "en-US", "tags": []}]}
+{"spelling": "Cairo", "kind": "place", "context": "Cairo", "detail": "Capital and largest city of Egypt", "ref": "Cairo", "prons": [{"ipa": "ˈkaɪɹoʊ", "lang": "en-US", "tags": []}]}
+{"spelling": "Des Moines", "kind": "place", "context": "Des Moines, Iowa", "detail": "Capital and most populous city of Iowa, US", "ref": "Des Moines, Iowa", "prons": [{"ipa": "də ˈmɔɪn", "lang": "en-US", "tags": []}]}
+{"spelling": "Łódź", "kind": "place", "context": "Łódź", "detail": "City in central Poland", "ref": "Łódź", "prons": [{"ipa": "ludʒ", "lang": "en-US", "tags": []}]}
+{"spelling": "quinoa", "kind": "topic", "context": "Quinoa", "detail": "Edible plant in the family Amaranthaceae", "ref": "Quinoa", "prons": [{"ipa": "ˈkinwɑ", "lang": "en-US", "tags": []}, {"ipa": "kiˈnoʊə", "lang": "en-US", "tags": []}]}
+{"spelling": "Toronto", "kind": "place", "context": "Toronto", "detail": "Most populous city in Canada", "ref": "Toronto", "prons": [{"ipa": "təˈɹɑntoʊ", "lang": "en-US", "tags": []}, {"ipa": "təˈɹɑnoʊ", "lang": "en-US", "label": "local", "tags": []}]}
+{"spelling": "Worcester", "kind": "place", "context": "Worcester, Massachusetts", "detail": "City in Massachusetts, United States", "ref": "Worcester, Massachusetts", "prons": [{"ipa": "ˈwʊstɚ", "lang": "en-US", "tags": []}, {"ipa": "ˈwɪstə", "lang": "en-US", "label": "local", "tags": []}]}
+{"spelling": "Cairo", "kind": "place", "context": "Cairo, Illinois", "detail": "City in the United States", "ref": "Cairo, Illinois", "prons": [{"ipa": "ˈkɛɹoʊ", "lang": "en-US", "tags": []}]}
+{"spelling": "Peabody", "kind": "place", "context": "Peabody, Massachusetts", "detail": "City in Massachusetts, United States", "ref": "Peabody, Massachusetts", "prons": [{"ipa": "ˈpibədi", "lang": "en-US", "tags": []}]}
+{"spelling": "Koch", "kind": "person", "context": "Ed Koch", "detail": "Mayor of New York City from 1978 to 1989", "ref": "Ed Koch", "prons": [{"ipa": "kɑtʃ", "lang": "en-US", "tags": []}]}
+{"spelling": "Koch", "kind": "name", "ref": "Koch (surname)", "prons": [{"ipa": "koʊk", "lang": "en-US", "tags": []}, {"ipa": "kɑtʃ", "lang": "en-US", "tags": []}, {"ipa": "kɑk", "lang": "en-US", "tags": []}, {"ipa": "kʊk", "lang": "en-US", "tags": []}, {"ipa": "kɔk", "lang": "en-US", "tags": []}]}
+{"spelling": "Nike, Inc.", "kind": "organization", "context": "Nike, Inc.", "detail": "American athletic equipment company", "ref": "Nike, Inc.", "prons": [{"ipa": "ˈnaɪki", "lang": "en-US", "tags": []}, {"ipa": "naɪk", "lang": "en-US", "tags": []}]}

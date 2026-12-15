@@ -109,6 +109,19 @@ internal struct RecordTests {
     }
 
     @Test
+    internal func `D-164 text with an invisible format character is rejected`() {
+        #expect(
+            Self.error(Self.line(kind: "word", spelling: #"Ko\u200Bch"#))
+                == RecordError(field: "spelling", problem: .controlCharacter))
+        #expect(
+            Self.error(Self.line(extra: #", "detail": "a\uFEFFb""#))
+                == RecordError(field: "detail", problem: .controlCharacter))
+        #expect(
+            Self.error(Self.line(extra: #", "detail": "soft\u00ADhyphen""#))
+                == RecordError(field: "detail", problem: .controlCharacter))
+    }
+
+    @Test
     internal func `REQ-REC-3 a spelling that folds to nothing is rejected`() {
         #expect(
             Self.error(Self.line(kind: "word", spelling: "..."))

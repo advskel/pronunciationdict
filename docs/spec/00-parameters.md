@@ -21,7 +21,7 @@ the evaluation (`08` §3).
 | P-VER-6 | Pipeline host | macOS 15 or later. Running Apple's on-phone model in the evaluation needs macOS 26 or later. Checked in M1: a command-line tool on macOS 27.2 calls the model, with guided generation (`docs/early-checks.md` §3) |
 | P-VER-7 | GRDB.swift | 7.12.x: 7.12.1 or a later 7.12 release, with the resolved-versions files in git fixing the one in use, 7.12.1 (D-89). Checked in M1: 7.12.1 creates and reads the whole schema of `04` §3 on iOS 18.0 (`docs/early-checks.md` §4) |
 | P-VER-8 | swift-bart-g2p | 0.4.0. Checked in M1: it builds for iOS 18 without change and answers on the iOS 18.0 simulator, about 3 ms a word there (`docs/early-checks.md` §2) |
-| P-VER-9 | swift-argument-parser, SwiftSoup, SwiftLint | SwiftLint: 0.65.1 (D-58). swift-argument-parser: 1.8.x: 1.8.2 or a later 1.8 release, with the resolved-versions files in git fixing the one in use, 1.8.2 (D-95). SwiftSoup: the latest stable release when first used |
+| P-VER-9 | swift-argument-parser, SwiftSoup, SwiftLint | SwiftLint: 0.65.1 (D-58). swift-argument-parser: 1.8.x: 1.8.2 or a later 1.8 release, with the resolved-versions files in git fixing the one in use, 1.8.2 (D-95). SwiftSoup: 2.15.x: 2.15.0 or a later 2.15 release, with the resolved-versions files in git fixing the one in use, 2.15.0 (D-156) |
 | P-VER-10 | Bundle identifier | `io.github.advskel.pronunciationdict` |
 | P-VER-11 | swift-syntax, for `PronounceGate` only | 604.0.0 (D-51) |
 | P-VER-12 | swift-format | the version inside Xcode (P-VER-5): 6.4.4 with Xcode 27.3 |
@@ -38,7 +38,7 @@ SwiftLint against this table before it runs anything else (D-58).
 | P-ENT-2 | Labels, as code and text shown | `common` "Common US"; `also` "Also heard"; `local` "Local"; `self` "Own pronunciation"; `american` "American English"; `original` "<Language> (original)", with the language named in English without region or script (D-129); `derived` "From its parts"; `ai` "AI answer"; `guess` "On-phone guess" |
 | P-ENT-3 | Tags on a pronunciation | `noun`, `verb`, `adjective`, `adverb`, `past`, `past participle`, `present`, `determiner`, `pronoun`, `preposition`, `interjection`, `conjunction`, `numeral`, `stressed`, and `usage:<text>`. The five after `determiner` were added by D-98 |
 | P-ENT-4 | Language code for American English | `en-US` |
-| P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name. `organization`, `topic`: the title. `word`, `name`: empty |
+| P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name, or from Wikipedia the article's title (D-157). `organization`, `topic`: the title. `word`, `name`: empty |
 | P-ENT-6 | Longest original-language pronunciation (`03` §6) | 64 characters, counted as a reader sees them: a letter with its marks counts once (D-83), and a spacing mark such as ʰ or ː counts as one of its own (D-151) |
 | P-ENT-7 | Prefixes followed by a capital, in a `name` that no case-aware source spells (REQ-MRG-8, D-107) | O' and D' at the start of a word, and Mc |
 
@@ -85,7 +85,7 @@ in manifest order (D-117).
 | ID | Parameter | Value |
 |---|---|---|
 | P-KEY-1 | Letters replaced before marks are stripped | ß→ss, æ→ae, œ→oe, ø→o, đ→d, ð→d, þ→th, ł→l, ı→i, each letter in either case (D-72) |
-| P-KEY-2 | Characters deleted | apostrophes (`'` `’` `‘` `ʼ` `` ` `` `´`) and periods |
+| P-KEY-2 | Characters deleted | apostrophes (`'` `’` `‘` `ʼ` `` ` `` `´`, and the ʻokina `ʻ`, D-164) and periods |
 | P-KEY-3 | Alternate spelling key | ä→ae, ö→oe, ü→ue, each letter in either case (D-72) |
 | P-KEY-4 | Place alias | the postal abbreviation of each US state and of the District of Columbia |
 | P-KEY-5 | Spaces and hyphens, in a merge key and in a query's tokens (D-73) | spaces: every Unicode space character. Hyphens: the hyphen-minus `-`, the Unicode hyphens and dashes `‐` `‑` `‒` `–` `—` `―`, and the minus sign `−` |
@@ -156,4 +156,4 @@ in manifest order (D-117).
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-CONV-1 | Most distinct readings one General IPA string gives through its optional parts (`03` §3.1, D-85, D-153) | 4 |
+| P-CONV-1 | Most distinct readings one General IPA string, or one variant of a Wikipedia template, gives through its optional parts (`03` §3.1, §3.4, D-85, D-153, D-161) | 4 |

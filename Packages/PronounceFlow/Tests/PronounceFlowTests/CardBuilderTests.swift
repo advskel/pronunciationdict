@@ -34,14 +34,16 @@ internal struct CardBuilderTests {
         #expect(place.spelling == "Peabody")
         #expect(place.kinds == [.place])
         #expect(place.context == "Peabody, Massachusetts")
-        #expect(place.detail == "city in Essex County")
-        let local = try #require(place.pronunciations.first)
-        #expect(local.label == .local)
-        #expect(local.ipa == "ˈpibədi")
-        #expect(local.respelling == "PEE-buh-dee")
-        #expect(local.languageName == nil)
-        #expect(local.sourceNames == ["Wikipedia"])
-        #expect(local.flags.isEmpty)
+        #expect(place.detail == "City in Massachusetts, United States")
+        let common = try #require(place.pronunciations.first)
+        #expect(common.label == .common)
+        #expect(common.ipa == "ˈpibədi")
+        #expect(common.respelling == "PEE-buh-dee")
+        #expect(common.languageName == nil)
+        #expect(common.sourceNames == ["Wikipedia"])
+        #expect(common.flags.isEmpty)
+        // D-159: the pronunciation links to its article.
+        #expect(common.wikipediaArticles.map(\.title) == ["Peabody, Massachusetts"])
     }
 
     @Test
@@ -81,15 +83,14 @@ internal struct CardBuilderTests {
         let american = try #require(gnocchi.pronunciations.first)
         #expect(american.label == .american)
         #expect(american.respelling != nil)
-        // Wikipedia outranks Wiktionary, whose original (M9) comes after it.
         let original = try #require(gnocchi.pronunciations.first { $0.label == .original })
-        #expect(gnocchi.pronunciations.last?.sourceNames == ["Wiktionary"])
-        #expect(original.ipa == "ˈɲɔkki")
+        #expect(gnocchi.pronunciations.last == original)
+        #expect(original.ipa == "ˈɲɔk.ki")
         #expect(original.languageName == "Italian")
         #expect(original.respelling == nil)
         #expect(original.note == nil)
         // D-126: an original-language pronunciation shows its sources too.
-        #expect(original.sourceNames == ["Wikipedia"])
+        #expect(original.sourceNames == ["Wiktionary"])
         let lodz = try #require(try await Self.fixtureCards("lodz").first)
         #expect(lodz.pronunciations.last?.languageName == "Polish")
     }
@@ -109,7 +110,8 @@ internal struct CardBuilderTests {
         let worcester = try #require(try await Self.fixtureCards("worcester").first)
         let local = try #require(worcester.pronunciations.first)
         #expect(local.flags == [.checked])
-        #expect(local.sourceNames == ["Override list"])
+        #expect(local.sourceNames == ["Override list", "Wikipedia"])
+        #expect(local.wikipediaArticles.map(\.title) == ["Worcester, Massachusetts"])
         #expect(local.respelling == "WUUSS-ter")
     }
 

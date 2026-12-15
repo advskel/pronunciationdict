@@ -10,19 +10,10 @@ internal struct PronunciationRow: View {
     /// The pronunciation's lines.
     internal var body: some View {
         VStack(alignment: .leading) {
-            // REQ-A11Y-1: VoiceOver reads the label, then the respelling, as one element.
-            VStack(alignment: .leading) {
-                Text(verbatim: DisplayTexts.label(of: pronunciation))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if let respelling = pronunciation.respelling {
-                    Text(verbatim: respelling)
-                        .font(.title3.weight(.semibold))
-                }
-            }
-            .accessibilityElement(children: .combine)
+            heading
             // REQ-A11Y-1: the IPA is an element of its own.
-            Text(verbatim: DisplayTexts.slashed(pronunciation.ipa))
+            // D-168: an original-language IPA stands without slashes.
+            Text(verbatim: DisplayTexts.ipa(of: pronunciation))
             if let note = pronunciation.note {
                 Text(verbatim: note)
                     .font(.footnote)
@@ -35,7 +26,30 @@ internal struct PronunciationRow: View {
             Text(verbatim: DisplayTexts.sourceLine(of: pronunciation))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+            // REQ-UI-13, D-159: each Wikipedia article opens in the browser (REQ-PRIV-3).
+            ForEach(pronunciation.wikipediaArticles, id: \.self) { article in
+                if let url = article.url {
+                    Link(destination: url) {
+                        Text(verbatim: DisplayTexts.articleLine(of: article))
+                    }
+                    .font(.footnote)
+                }
+            }
         }
+    }
+
+    /// The label, then the respelling, which VoiceOver reads as one element (REQ-A11Y-1).
+    private var heading: some View {
+        VStack(alignment: .leading) {
+            Text(verbatim: DisplayTexts.label(of: pronunciation))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if let respelling = pronunciation.respelling {
+                Text(verbatim: respelling)
+                    .font(.title3.weight(.semibold))
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// A mark in words with an icon, never color alone (REQ-UI-12, REQ-A11Y-3).

@@ -23,4 +23,8 @@ internal struct ImportResult {
     /// The spellings the source gives as a given name or a surname, which confirm its proper
     /// nouns as names in the merge (D-144); empty for every source but Wiktionary.
     internal var personalNames: Set<String> = []
+
+    /// The infobox names of Wikipedia's articles, with their counts and kinds, for the report
+    /// (D-167); empty for every source but Wikipedia.
+    internal var infoboxes: [String: InfoboxTally] = [:]
 }

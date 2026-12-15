@@ -15,4 +15,8 @@ internal struct SourceStats {
     /// How many null values the source holds, which its rules skip (`05` §3, R1-37); 0 for a
     /// source without nulls and for a list.
     internal let nullsSkipped: Int
+
+    /// The infobox names of Wikipedia's articles, with their counts and kinds (D-167); empty for
+    /// every other source.
+    internal var infoboxes: [String: InfoboxTally] = [:]
 }

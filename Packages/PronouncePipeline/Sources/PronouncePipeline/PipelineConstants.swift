@@ -104,10 +104,125 @@ internal enum PipelineConstants {
     /// The ending of the list of A-6's check (D-88).
     internal static let flapCheckSuffix = ".flaps.tsv"
 
-    /// The User-Agent of every request (REQ-SRC-4).
-    ///
-    /// It names the tool and gives no name or email, as D-67's did.
-    internal static let userAgent = "pronounce-pipeline (pronunciation-dict data pipeline)"
+    /// The User-Agent of every request (REQ-SRC-4): the tool and its version, and as contact the
+    /// owner's GitHub no-reply address, which every commit carries already (D-154).
+    internal static let userAgent =
+        "pronounce-pipeline/1.0 (70663321+advskel@users.noreply.github.com)"
+
+    /// D-24: Wikipedia's API, which the crawl asks one request at a time.
+    internal static let wikipediaAPI = "https://en.wikipedia.org/w/api.php"
+
+    /// REQ-SRC-4: the template whose articles are crawled.
+    internal static let wikipediaTemplate = "Template:IPAc-en"
+
+    /// The titles of one list request: the most a client without higher limits may ask for.
+    internal static let wikipediaListBatch = 500
+
+    /// REQ-SRC-4: the titles of one lead request.
+    internal static let wikipediaLeadBatch = 50
+
+    /// REQ-SRC-4: the most seconds of replication lag a request accepts (`maxlag`).
+    internal static let wikipediaMaxLag = 5
+
+    /// D-155: the fewest seconds to wait when the server reports lag or a rate limit.
+    internal static let wikipediaPauseSeconds = 5
+
+    /// D-155: how many times one request is tried while the server asks to wait.
+    internal static let wikipediaAttempts = 30
+
+    /// D-155: the crawl's work folder, in Wikipedia's folder under `data/raw/`.
+    internal static let wikipediaWorkFolder = "work"
+
+    /// D-155: the start of the snapshot's name, which its date and extension follow.
+    internal static let wikipediaSnapshotPrefix = "wikipedia-"
+
+    /// D-155: the snapshot's extension.
+    internal static let wikipediaSnapshotExtension = ".jsonl.gz"
+
+    /// `05` table 3.1 (REQ-IMP-4, D-165): the letters that can begin each first sound, matched on
+    /// a candidate's search key.
+    internal static let firstLetters: [String: [String]] = [
+        "p": ["p"], "b": ["b"], "t": ["t", "pt"], "d": ["d"], "k": ["k", "c", "q"], "ɡ": ["g"],
+        "f": ["f", "ph"], "v": ["v", "w"], "θ": ["th"], "ð": ["th"],
+        "s": ["s", "ce", "ci", "cy", "ps", "ts"], "z": ["z", "x", "cz"], "ʃ": ["s", "ch", "x"],
+        "ʒ": ["z", "j", "g"], "h": ["h", "j", "g", "x", "wh"],
+        "tʃ": ["ch", "ce", "ci", "cz", "tch", "q"], "dʒ": ["j", "g", "dj", "dzh"], "m": ["m"],
+        "n": ["n", "kn", "gn", "mn", "pn"], "ŋ": ["n"], "l": ["l"], "ɹ": ["r", "wr"],
+        "j": ["y", "j", "u", "eu", "ew"], "w": ["w", "o", "u"], "i": ["e", "i", "y", "ae", "oe"],
+        "ɪ": ["i", "e", "y"], "eɪ": ["a", "e"], "ɛ": ["e", "a"], "æ": ["a"], "ɑ": ["a", "o"],
+        "ɔ": ["o", "a"], "oʊ": ["o", "au", "eau"], "ʊ": ["u", "o"], "u": ["u", "o"],
+        "ʌ": ["u", "o"], "ə": ["a", "e", "i", "o", "u", "y"], "ɚ": ["a", "e", "i", "o", "u", "y"],
+        "aɪ": ["i", "y", "e", "a"], "aʊ": ["a", "o"], "ɔɪ": ["o"], "ɝ": ["e", "i", "u", "o", "y"],
+    ]
+
+    /// `05` table 3.1: the letter that may stand before a vowel's letters (*honest*, *heir*).
+    internal static let silentLetterBeforeVowel = "h"
+
+    /// REQ-IMP-4: the vowel letters, whose runs are counted (D-165).
+    internal static let vowelLetters: Set<Character> = ["a", "e", "i", "o", "u", "y"]
+
+    /// REQ-IMP-4: how far a candidate's count of vowel-letter groups may be from the syllables.
+    internal static let vowelGroupTolerance = 1
+
+    /// `05` table 3.2 (D-167): the words of an infobox's name that give each kind, in the order
+    /// the rows are tried; a musical artist that is a group is decided before them.
+    internal static let infoboxKinds: [(kind: EntryKind, words: [String])] = [
+        (.name, ["given name", "surname"]),
+        (
+            .person,
+            [
+                "person", "biography", "officeholder", "musical artist", "artist", "writer", "poet",
+                "philosopher", "scientist", "academic", "royalty", "monarch", "noble",
+                "sportsperson", "athlete", "player", "coach", "military person", "criminal",
+                "saint", "clergy", "christian leader", "pope", "pharaoh", "economist", "actor",
+                "comedian", "presenter", "model", "astronaut", "architect", "engineer",
+                "theologian", "scholar", "composer", "creator", "designer", "journalist", "chef",
+                "spy", "cricketer", "golfer", "boxer", "wrestler", "martial artist", "judoka",
+                "swimmer", "cyclist", "skater", "curler", "racing driver", "politician",
+                "pageant titleholder", "personality",
+            ]
+        ),
+        (
+            .organization,
+            [
+                "company", "organization", "organisation", "political party", "university",
+                "college", "school", "club", "team", "military unit", "airline", "agency",
+                "legislature", "parliament", "broadcasting", "newspaper", "record label",
+                "hospital", "union",
+            ]
+        ),
+        (
+            .place,
+            [
+                "settlement", "place", "country", "county", "state", "province", "region",
+                "district", "municipality", "commune", "comune", "dimos", "subdivision", "city",
+                "town", "village", "neighborhood", "neighbourhood", "island", "islands", "river",
+                "body of water", "lake", "mountain", "hill", "valley", "forest", "glacier",
+                "peninsula", "peninsulas", "protected area", "park", "ecoregion", "street", "road",
+                "bridge", "station", "building", "historic site", "castle", "church", "lighthouse",
+                "venue", "stadium", "airport", "constituency", "electorate", "dependency", "nrhp",
+                "world heritage site", "military installation",
+            ]
+        ),
+    ]
+
+    /// `05` table 3.2: an infobox named "name" alone gives `name` (D-167).
+    internal static let nameInfobox = "name"
+
+    /// D-167: the infobox that gives `organization` for a group and `person` otherwise.
+    internal static let musicalArtistInfobox = "musical artist"
+
+    /// D-167: the `background` value of a musical group.
+    internal static let groupBackground = "group_or_band"
+
+    /// D-167: the endings of a title that give `name`.
+    internal static let nameTitleEndings = [" (surname)", " (given name)", " (name)"]
+
+    /// D-167: the words of a peerage, which make a title "X, Y" a person's.
+    internal static let peerageWords: Set<String> = [
+        "lord", "lady", "baron", "baroness", "viscount", "viscountess", "earl", "countess",
+        "marquess", "duke", "duchess",
+    ]
 
     /// P-SRC: the override list (rank 1).
     internal static let override = SourceCode.override

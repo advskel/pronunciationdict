@@ -123,7 +123,9 @@ Used for CMUdict and AmEPD.
 ### 3.4 Wikipedia's accent-neutral code (REQ-CONV-4)
 
 Used for `{{IPAc-en}}`. The tokens are the template's parameters, after
-the aliases in Wikipedia's own module are resolved.
+the aliases in Wikipedia's own module are resolved: those of
+Module:IPAc-en/phonemes as read on December 15, 2026, 95 symbols and 216
+aliases. Any other token rejects the variant it is in (D-161).
 
 | Wikipedia | American |
 |---|---|
@@ -135,18 +137,22 @@ the aliases in Wikipedia's own module are resolved.
 | æ ɛ ɪ ʊ ʌ ə eɪ aɪ aʊ oʊ ɔɪ i u iə uə əl ən əm | unchanged |
 | ɑːr; ɔːr | ɑɹ; ɔɹ |
 | ɒr | ɔɹ; ɑɹ in *borrow*, *morrow*, *sorrow*, *sorry*, *tomorrow* |
-| ær, ɛr, ɛər | ɛɹ |
+| ær, ɛr, ɛər | ɛɹ; ær is æɹ in a `local` pronunciation (D-163) |
 | ɪr, ɪər; ʊr, ʊər | ɪɹ; ʊɹ |
-| ɜːr, ʌr, ɜː; ər | ɝ; ɚ |
+| ɛəˈr, ɛəˌr; ɪəˈr, ɪəˌr; ʊəˈr, ʊəˌr | ɛ ˈɹ, ɛ ˌɹ; ɪ ˈɹ, ɪ ˌɹ; ʊ ˈɹ, ʊ ˌɹ: the stress mark stands before the ɹ (D-161) |
+| ɜːr, ʌr, ɜː; ər | ɝ; ɚ; ʌr is ʌɹ in a `local` pronunciation (D-163) |
 | aɪər aʊər ɔɪər | aɪɚ aʊɚ ɔɪɚ |
 | juː; jʊər | ju; jʊɹ |
 | ɒ̃; æ̃ | ɑn; æn |
 
-- `_` is a word space. `.` is a syllable boundary, as in §3.1. `#`, `!`,
-  and `!!` are ignored. `(` and `)` mark an optional part and give two
-  readings.
-- A template that begins with `-` or contains `...` is a partial
-  pronunciation and is skipped.
+- `_` and `nbsp` are word spaces (D-161). `.` is a syllable boundary, as
+  in §3.1. `#`, `!`, and `!!` are ignored.
+- `,_` separates variants, and each variant is read as its own
+  pronunciation (D-161).
+- `(` and `)` mark an optional part and give two readings; a variant
+  gives at most P-CONV-1 distinct readings (D-161).
+- A variant that holds `-` or `–` anywhere, or `...`, is a partial
+  pronunciation and is skipped (D-161).
 
 ### 3.5 Moby (REQ-CONV-5)
 
@@ -284,3 +290,4 @@ evidence. It is not normalized, never respelled, and never spoken.
 | -able | able | -able |
 | we're | were | we're |
 | Łódź | lodz | lodz |
+| Kauaʻi | kauai | kaua'i |

@@ -9,8 +9,9 @@ internal enum KitConstants {
         "ı": "i",
     ]
 
-    /// P-KEY-2: the apostrophes, deleted from a search key and written `'` in a merge key.
-    internal static let apostrophes: Set<Character> = ["'", "’", "‘", "ʼ", "`", "´"]
+    /// P-KEY-2: the apostrophes, deleted from a search key and written `'` in a merge key, the
+    /// ʻokina among them (D-164).
+    internal static let apostrophes: Set<Character> = ["'", "’", "‘", "ʼ", "`", "´", "ʻ"]
 
     /// P-KEY-2: the period, deleted from a search key.
     internal static let period: Character = "."

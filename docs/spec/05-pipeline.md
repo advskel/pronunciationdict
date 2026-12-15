@@ -51,13 +51,35 @@ One importer per source, in `Sources/PronouncePipeline/Importers/`.
 | REQ-IMP-1 | An importer emits records whose `en-US` pronunciations are already valid (`03` §2), converted with the reader for its notation (`03` §3). It never emits a respelling. |
 | REQ-IMP-2 | A row an importer cannot convert is rejected, logged with its reason, and counted. An importer never guesses. An invalid line in the override list fails the build instead. |
 | REQ-IMP-3 | An importer reads only its own folder under `data/raw/`. |
-| REQ-IMP-4 | **Which part is pronounced.** When a source pronounces only part of a name, the importer finds the part. The candidates are the whole name and each single word of it. A candidate fits when its first letters can spell the pronunciation's first sound, and its count of vowel-letter groups is within one of the pronunciation's syllable count. The whole name wins if it fits; otherwise the last word that fits. If nothing fits, the row is rejected. |
+| REQ-IMP-4 | **Which part is pronounced.** When a source pronounces only part of a name, the importer finds the part. The candidates are the whole name and each single word of it, and each part of a word with hyphens or dashes (D-165). A candidate fits when its first letters, folded as a search key is (REQ-KEY-1), begin as table 3.1 says the pronunciation's first sound can, the first sound being the first phoneme of its American reading, and its count of vowel-letter groups (runs of a, e, i, o, u, and y) is within one of the pronunciation's syllable count. The whole name wins if it fits. Otherwise, a pronunciation of one word takes the last word that fits, and a pronunciation of several words takes as many words of the name, in order, each fitting its own word of the pronunciation, chosen from the last back (D-165). If nothing fits, the row is rejected. When a source gives several names before the pronunciation, as Wikipedia's bold terms, they are tried from the nearest back, and the first that gives a fit wins. A pronunciation with optional parts fits when one of its readings does, and all its readings go to the part found (D-165). |
 | REQ-IMP-5 | **Words and names.** A source that is not case-aware (P-SRC) cannot tell *polish* from *Polish*. Its row becomes a `name` if a case-aware source has that spelling only as a name, or if the spelling is in the surname or given-name list and no case-aware source has it as a word. Otherwise it becomes a `word`. When both a `word` and a `name` entry exist, the row's pronunciation joins each one that already has an equal pronunciation (REQ-MRG-2), or the `word` entry if neither has. The importer of such a source writes the kind `word` and the spelling in small letters, and the merge decides again (D-101). A row that AmEPD marks as a person's name is a `name` and is not decided again (D-99). The decision uses only the case-aware records, Misaki gold's names among them only once the name lists have confirmed them (D-131) and Wiktionary's proper nouns only once the name lists or Wiktionary's own given names and surnames have (D-144), AmEPD's person-name rows, and the name lists; a Wiktionary headword without a pronunciation is not evidence (D-145): an entry exists here only if one of those makes it, never a row this rule decides, and when both exist each of the row's pronunciations is placed on its own (D-114). A spelling is looked up in a name list by its search key (REQ-KEY-1), except that a possessive (ending in 's or s'), a clipped word (starting or ending with an apostrophe), or a spelling with a period is never found; the same lookup gives a name's detail (REQ-ENT-6) and popularity (REQ-IDX-2) (D-108). |
+
+**Table 3.1. Letters that can begin each sound** (REQ-IMP-4, D-165).
+A candidate fits a first sound when its folded letters begin with one
+of that sound's entries. Every vowel can also begin with h before one of
+its letters (*honest*, *heir*).
+
+| Sound | Letters | Sound | Letters | Sound | Letters |
+|---|---|---|---|---|---|
+| p | p | ʃ | s, ch, x | i | e, i, y, ae, oe |
+| b | b | ʒ | z, j, g | ɪ | i, e, y |
+| t | t, pt | h | h, j, g, x, wh | eɪ | a, e |
+| d | d | tʃ | ch, ce, ci, cz, tch, q | ɛ | e, a |
+| k | k, c, q | dʒ | j, g, dj, dzh | æ | a |
+| ɡ | g | m | m | ɑ | a, o |
+| f | f, ph | n | n, kn, gn, mn, pn | ɔ | o, a |
+| v | v, w | ŋ | n | oʊ | o, au, eau |
+| θ | th | l | l | ʊ, u, ʌ | u, o |
+| ð | th | ɹ | r, wr | ə, ɚ | a, e, i, o, u, y |
+| s | s, ce, ci, cy, ps, ts | j | y, j, u, eu, ew | aɪ | i, y, e, a |
+| z | z, x, cz | w | w, o, u | aʊ | a, o |
+| | | | | ɔɪ | o |
+| | | | | ɝ | e, i, u, o, y |
 
 | Source | Input | Rules |
 |---|---|---|
 | `override` | `data/overrides.jsonl` | Records as written. Every line is hand-checked. |
-| `wikipedia` | The lead section of each article that uses `{{IPAc-en}}` (about 51,000), through the API (D-24) | Reads each `{{IPAc-en}}` (`03` §3.4) and each `{{IPA\|en\|…}}` (`03` §3.1) in the lead. A "locally" label gives the label `local`; a template marked British only is skipped. The spelling is the bolded term before the template, narrowed by REQ-IMP-4. The kind comes from the lead's infobox (places, people, organizations); a title of the form "X, Y" is a `place`; a title ending "(surname)" or "(given name)" is a `name`; anything else is a `topic`. The context is the article title and the detail is its short description. |
+| `wikipedia` | The lead section of each article that uses `{{IPAc-en}}` (51,212 on December 15, 2026), through the API (D-24), kept as one compressed snapshot file (D-155) | Reads each `{{IPAc-en}}` (`03` §3.4) and each English `{{IPA}}` (`03` §3.1) in the lead, footnotes and infobox fields included: language `en` or `en-US`, or another English region when labeled local; other languages are not read (D-162). Each variant of a template is its own pronunciation, and a partial one is skipped (D-161). A "locally" label (`local`, `localpron`, or `label=locally`) gives the label `local` (D-162); a template marked British only (`uk`, `uklang`, `ukalso`, or `alsouk`, without `us`) is skipped, as is an `{{IPA}}` with any other free-text label. The spelling is the bolded term before the template, or the lead's first one for a template in an infobox field, narrowed by REQ-IMP-4 (D-165, D-166). The kind comes from the lead's first infobox by table 3.2; without one that gives a kind, a title ending "(surname)", "(given name)", or "(name)" is a `name`, a title of the form "X, Y" is a `place`, or a `person` when its second part names a peerage, and anything else is a `topic`; a disambiguation page is skipped (D-167). The context is the article title and the detail is its short description (the page's `wikibase-shortdesc`), except that a `name` has neither (D-157, D-160). Every record's `ref` is the article title (D-158). |
 | `sayhow` | One web page of about 11,600 lines, each "Last, First (respelling)" | Key of `03` §3.6. Kind `person`, context "First Last", spelling by REQ-IMP-4. |
 | `voa` | About 7,000 entries with a respelling, a region, and sometimes a note | Key of `03` §3.6. A name written "SURNAME, GIVEN" is a `person`; anything else is a `topic`. The region is the detail. |
 | `misaki_gold`, `misaki_silver` | `us_gold.json` (90,201 keys) and `us_silver.json` (93,361 keys) | A value is a string or an object keyed by tag. Null values are skipped. Tags map to P-ENT-3: NOUN, VERB, ADJ, ADV as named; VBD `past`; VBN `past participle`; VBP `present`; DT `determiner`; None `stressed`; DEFAULT no tag. A tagged value that reads as the same pronunciation as the `DEFAULT` value adds no tag (D-103). In gold, a key that starts with a capital and has a small letter is a `name`, unless a capital, an apostrophe, and a small letter start it (*I'm*, *A's*); a key in capitals only, or a single capital letter, is a `word` (D-102, D-131). The merge keeps a gold `name` only when a Census name list has its spelling, looked up as REQ-IMP-5 says, and otherwise makes it a `word` with its capitals, before it decides any other source's rows (D-131): an importer reads only its own folder (REQ-IMP-3). |
@@ -67,6 +89,22 @@ One importer per source, in `Sources/PronouncePipeline/Importers/`.
 | `moby` | `mpron.txt` (177,267 lines) | Key of `03` §3.5. `_` in a headword is a space; `/n`, `/v`, `/aj`, `/av` on a headword give the tag. The file's 8-bit encoding must be confirmed before import. |
 | `generated` | `data/generated/*.jsonl` | Records made by bulk generation (`08` §2). Each pronunciation has `reviewed` false. |
 
+**Table 3.2. Kinds from a Wikipedia infobox** (D-167). The infobox's
+name is read without the word "Infobox", ignoring case and underscores;
+a row matches when one of its words or phrases is a whole word or phrase
+of the name, and the first row that matches gives the kind. These are
+starting lists: the report lists every infobox name with its count and
+the kind it gave, and a change is the owner's.
+
+| Kind | Words of the infobox's name |
+|---|---|
+| `organization` | *musical artist* with `background = group_or_band` |
+| `name` | given name, surname; the name "name" alone |
+| `person` | person, biography, officeholder, musical artist, artist, writer, poet, philosopher, scientist, academic, royalty, monarch, noble, sportsperson, athlete, player, coach, military person, criminal, saint, clergy, christian leader, pope, pharaoh, economist, actor, comedian, presenter, model, astronaut, architect, engineer, theologian, scholar, composer, creator, designer, journalist, chef, spy, cricketer, golfer, boxer, wrestler, martial artist, judoka, swimmer, cyclist, skater, curler, racing driver, politician, pageant titleholder, personality |
+| `organization` | company, organization, organisation, political party, university, college, school, club, team, military unit, airline, agency, legislature, parliament, broadcasting, newspaper, record label, hospital, union |
+| `place` | settlement, place, country, county, state, province, region, district, municipality, commune, comune, dimos, subdivision, city, town, village, neighborhood, neighbourhood, island, islands, river, body of water, lake, mountain, hill, valley, forest, glacier, peninsula, peninsulas, protected area, park, ecoregion, street, road, bridge, station, building, historic site, castle, church, lighthouse, venue, stadium, airport, constituency, electorate, dependency, NRHP, world heritage site, military installation |
+| `topic` | any other infobox |
+
 ## 4. Merge (REQ-MRG)
 
 The merge runs once, at build time, over all records. The app never
@@ -75,7 +113,7 @@ checks layers at run time.
 | ID | Rule |
 |---|---|
 | REQ-MRG-1 | Records with the same merge key (REQ-KEY-4), kind, and context, the context compared as exact text (D-114), are one entry. |
-| REQ-MRG-2 | Within an entry, two `en-US` pronunciations are the same if they are equal after secondary stress marks are removed and then every ɪ in a syllable without a stress mark is read as ə (D-27, D-112). The only syllable of a one-word, one-syllable pronunciation counts as unstressed (D-112). The stored form is the one from the highest-ranked source; when two have the same best source, the first in code-point order of its IPA (D-112). All their sources and tags are kept. |
+| REQ-MRG-2 | Within an entry, two `en-US` pronunciations are the same if they are equal after secondary stress marks are removed and then every ɪ in a syllable without a stress mark is read as ə (D-27, D-112). The only syllable of a one-word, one-syllable pronunciation counts as unstressed (D-112). The stored form is the one from the highest-ranked source; when two have the same best source, the first in code-point order of its IPA (D-112). All their sources, each with its references (D-158), and their tags are kept. |
 | REQ-MRG-3 | Pronunciations are ordered by their best source rank, then by the number of source families, more first (D-114), then by IPA text. Nothing is discarded. |
 | REQ-MRG-4 | Labels. A label set by an importer or the override list is kept; of two labels that sources set on one pronunciation, the higher-ranked source's is kept (D-114), and of two that one source sets, the first in code-point order (D-136). A pronunciation whose only source is `generated` is labeled `ai`. Otherwise, in an entry with an original-language pronunciation, the `en-US` ones are labeled `american`; in any other entry the first pronunciation without a label is `common`, even after a `local` or `self` one, and the rest `also` (D-111). |
 | REQ-MRG-5 | Confidence is the highest value that applies in P-CONF-1 to P-CONF-3. Sources in one family count once: a family's value in P-CONF-3 is the highest of its sources', and `generated` counts as a family (D-114). |
@@ -98,6 +136,6 @@ checks layers at run time.
 | ID | Rule |
 |---|---|
 | REQ-OUT-1 | `build` writes the dictionary (`04` §3), then reopens it and checks it: the schema version, every `en-US` pronunciation valid, every entry with at least one pronunciation and one key, and the size within P-DEV-5. A failed check fails the build. |
-| REQ-OUT-2 | `build` writes `data/out/report.md`: for each source, rows read, records written, and rejections by reason and by unreadable symbol; for the merge, entries by kind, pronunciations by label and by number of source families, the original-language pronunciations left out for want of an `en-US` one in their entry (D-150), and the disagreements between sources. A disagreement is an entry whose first `en-US` pronunciation does not come from every source family that gives the entry an `en-US` pronunciation; the report counts them by pair of families and lists the 100 whose spelling's key is most popular, and `data/out/disagreements.tsv` lists them all (D-118). |
+| REQ-OUT-2 | `build` writes `data/out/report.md`: for each source, rows read, records written, and rejections by reason and by unreadable symbol; for the merge, entries by kind, pronunciations by label and by number of source families, the original-language pronunciations left out for want of an `en-US` one in their entry (D-150), and the disagreements between sources. A disagreement is an entry whose first `en-US` pronunciation does not come from every source family that gives the entry an `en-US` pronunciation; the report counts them by pair of families and lists the 100 whose spelling's key is most popular, and `data/out/disagreements.tsv` lists them all (D-118). For Wikipedia it also lists every infobox name with its count and the kind it gave (D-167). |
 | REQ-OUT-3 | The report includes the coverage table of the design notes (§5 there): the share of each of the nine test lists whose spelling has an entry, for each source alone, for each family of two sources, and for all together. The lists are the notes' own, named in the manifest (D-116). A spelling is covered when an entry has it in small letters; a place of several words, split at spaces and hyphens, is also covered when each word is. The slang and loanword rows come from the evaluation set (M18) and are marked missing until then. The first build of the five measured dictionaries must reproduce those figures or explain the difference. |
 | REQ-OUT-4 | The licenses and credits in the `source` table come from the manifest, so the data sources screen always matches the build (`09` §2). The table has a row for each pronunciation source in the manifest, at its P-SRC rank, then one for each list the merge uses, ranked from 12 in manifest order; the report's test lists have none (D-117). |

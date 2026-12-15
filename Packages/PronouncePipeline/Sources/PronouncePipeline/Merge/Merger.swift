@@ -71,6 +71,7 @@ internal struct Merger: Sendable {
                     profile: profile,
                     spelling: record.spelling,
                     detail: record.detail,
+                    reference: record.reference,
                     pronunciation: pronunciation,
                     identity: try PronunciationIdentity.of(pronunciation, source: sourced.source)
                 )

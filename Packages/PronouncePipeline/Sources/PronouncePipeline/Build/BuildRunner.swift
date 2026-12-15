@@ -104,14 +104,15 @@ internal struct BuildRunner {
         for source in manifest.sources where ImportRunner.hasImporter(source.code) {
             let result = try importer.importSource(source.code, manifest: manifest)
             personalNames.formUnion(result.personalNames)
-            stats.append(
-                SourceStats(
-                    code: source.code,
-                    rowsRead: result.rowsRead,
-                    recordsWritten: result.records.count,
-                    rejects: result.rejects,
-                    nullsSkipped: result.nullsSkipped
-                ))
+            var sourceStats = SourceStats(
+                code: source.code,
+                rowsRead: result.rowsRead,
+                recordsWritten: result.records.count,
+                rejects: result.rejects,
+                nullsSkipped: result.nullsSkipped
+            )
+            sourceStats.infoboxes = result.infoboxes
+            stats.append(sourceStats)
             let code = SourceCode(rawValue: source.code)
             records += result.records.map { SourcedRecord(source: code, record: $0) }
         }

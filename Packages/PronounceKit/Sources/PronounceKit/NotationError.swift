@@ -13,6 +13,9 @@ public enum NotationError: Error, Sendable, Hashable {
     /// A parenthesis that is nested, empty, or never closed (REQ-CONV-1).
     case malformedOptionalPart
 
+    /// A partial pronunciation: a Wikipedia variant with omitted syllables (D-161).
+    case partialPronunciation
+
     /// More readings than P-CONV-1 allows; it carries the number the parts would give, or
     /// `Int.max` when that number is too large to hold (R1-15).
     case tooManyReadings(Int)

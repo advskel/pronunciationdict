@@ -13,10 +13,13 @@ internal struct SpellingKeysTests {
         FoldingVector("-able", "able", nil, "-able"),
         FoldingVector("we're", "were", nil, "we're"),
         FoldingVector("Łódź", "lodz", nil, "lodz"),
+        FoldingVector("Kauaʻi", "kauai", nil, "kaua'i"),
     ]
 
     /// The apostrophes of P-KEY-2, written out from `00` and not read from the constants (R1-61).
-    private static let apostrophes = ["'", "\u{2019}", "\u{2018}", "\u{02BC}", "`", "\u{00B4}"]
+    private static let apostrophes = [
+        "'", "\u{2019}", "\u{2018}", "\u{02BC}", "`", "\u{00B4}", "\u{02BB}",
+    ]
 
     /// The hyphens of P-KEY-5, written out from `00` and not read from the constants (R1-61).
     private static let hyphens = [
@@ -60,7 +63,7 @@ internal struct SpellingKeysTests {
 
     @Test
     internal func `REQ-KEY-1 the apostrophes and periods of P-KEY-2 are deleted`() {
-        #expect(Self.apostrophes.count == 6)
+        #expect(Self.apostrophes.count == 7)
         for apostrophe in Self.apostrophes {
             #expect(SpellingKeys.searchKey("O\(apostrophe)Neil") == "oneil", "\(apostrophe)")
         }
@@ -193,8 +196,9 @@ internal struct SpellingKeysTests {
             let plain = SpellingKeys.plainApostrophes("O\(apostrophe)Neal’s")
             #expect(Self.codePoints(plain) == Self.codePoints("O'Neal's"), "\(apostrophe)")
         }
-        // Nothing else changes: capitals, accents, periods, and the ʻokina stay.
-        #expect(SpellingKeys.plainApostrophes("Dvořák Jr. Hawaiʻi") == "Dvořák Jr. Hawaiʻi")
+        // Nothing else changes: capitals, accents, and periods stay; the ʻokina is an apostrophe
+        // (D-164).
+        #expect(SpellingKeys.plainApostrophes("Dvořák Jr. Hawaiʻi") == "Dvořák Jr. Hawai'i")
         #expect(SpellingKeys.plainApostrophes("").isEmpty)
     }
 
@@ -209,7 +213,7 @@ internal struct SpellingKeysTests {
         // A mark on the character does not hide it.
         #expect(SpellingKeys.isApostrophe("\u{2019}\u{0301}"))
         #expect(SpellingKeys.isPeriod(".\u{0301}"))
-        for other: Character in ["a", "-", ",", "\u{02BB}", "\u{2032}", "\"", "·"] {
+        for other: Character in ["a", "-", ",", "\u{02BD}", "\u{2032}", "\"", "·"] {
             #expect(!SpellingKeys.isApostrophe(other) && !SpellingKeys.isPeriod(other), "\(other)")
         }
     }

@@ -34,6 +34,7 @@ answers, model answers, and test fixtures all use it.
 | `spelling`, `kind` | yes | REQ-ENT-1 |
 | `context` | for a specific kind | REQ-ENT-2; absent or empty otherwise |
 | `detail` | no | one line shown under the context |
+| `ref` | no | the source's own reference for every pronunciation of the record, such as a Wikipedia article's title; the merge gives it to each of them as a reference of the record's source (REQ-DB-10, D-158) |
 | `prons[].ipa` | yes | REQ-ENT-4 |
 | `prons[].lang` | no | default `en-US` |
 | `prons[].label` | no | only `local`, `self`, or `original`. The merge assigns every other label |
@@ -45,15 +46,17 @@ REQ-REC-1: a record that breaks any rule of §1 is rejected, not repaired.
 REQ-REC-2: a record is written as one line in the layout of the example
 above, which is wrapped here only to fit the page: the fields in the
 order of the table, `, ` and `: ` between items, `lang` and `tags`
-always written, `context`, `detail`, and `label` only when set, and
-`reviewed` only when false. Text is UTF-8, with only the escapes JSON
-requires (D-86).
+always written, `context`, `detail`, `ref`, and `label` only when set,
+and `reviewed` only when false. Text is UTF-8, with only the escapes
+JSON requires (D-86, D-158).
 
 REQ-REC-3: beyond the rules of §1, a record is rejected for a field the
 table does not list; a null, or a value of the wrong type; a blank line
 within a file, or a line that is not one JSON object; text that is
 empty (an empty `context` on a `word` or `name` excepted), has a space
-at either end, or holds a line break or another control character; a
+at either end, or holds a line break, another control character, or an
+invisible format character (Unicode's category Cf, such as U+200B,
+D-164); a
 spelling whose search key is empty (REQ-KEY-2); the same pronunciation
 twice in one record (the same `ipa` and `lang`); the same tag twice on
 one pronunciation; a `lang` that is not a well-formed BCP 47 tag in its

@@ -277,6 +277,18 @@
         }
       }
     },
+    "Wikipedia article: %@" : {
+      "comment" : "D-159: the line that opens a pronunciation's Wikipedia article",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wikipedia article: %@"
+          }
+        }
+      }
+    },
     "Word" : {
       "comment" : "D-130: the kind word",
       "extractionState" : "manual",

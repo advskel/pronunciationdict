@@ -1,10 +1,12 @@
 import ArgumentParser
 import Foundation
+import PronounceKit
 
 /// `fetch [source]`: downloads the sources into `data/raw/` and checks them (`05` §1).
 ///
-/// Each file is checked against the manifest's SHA-256 (REQ-SRC-1, REQ-SEC-5). It is the only
-/// command that uses the network (REQ-PIPE-1).
+/// Each file is checked against the manifest's SHA-256 (REQ-SRC-1, REQ-SEC-5). Wikipedia's
+/// snapshot is crawled only with `--crawl`, since a crawl cannot be downloaded again (D-155). It
+/// is the only command that uses the network (REQ-PIPE-1).
 internal struct FetchCommand: AsyncParsableCommand {
     /// The command's name and summary.
     internal static let configuration = CommandConfiguration(
@@ -12,9 +14,22 @@ internal struct FetchCommand: AsyncParsableCommand {
         abstract: "Download the sources into data/raw/ and check them against the manifest."
     )
 
+    /// The day the crawl is made, YYYY-MM-DD in UTC: the snapshot's date (D-155).
+    private static var today: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: Date())
+    }
+
     /// The source to fetch; every source when absent.
     @Argument(help: "A source's code, as data/sources.json has it. Every source when absent.")
     internal var source: String?
+
+    /// Whether to crawl a new Wikipedia snapshot (D-155).
+    @Flag(help: "Crawl a new Wikipedia snapshot (with the source wikipedia), about an hour.")
+    internal var crawl = false
 
     /// The repository's folder.
     @Option(help: "The repository's folder.")
@@ -24,21 +39,45 @@ internal struct FetchCommand: AsyncParsableCommand {
     ///
     /// - Throws: `PipelineError` when the manifest, a download, or a file fails.
     internal func run() async throws {
-        try await run(transport: URLSessionTransport())
+        try await run(transport: URLSessionTransport(), pause: TaskPause(), date: Self.today)
     }
 
     /// Fetches through a transport and prints what happened to each file.
     ///
-    /// - Parameter transport: What downloads the files; tests give a stub.
-    /// - Throws: `PipelineError` when the manifest, a download, or a file fails.
-    internal func run(transport: any Transport) async throws(PipelineError) {
+    /// - Parameters:
+    ///   - transport: What downloads the files; tests give a stub.
+    ///   - pause: What waits when a server asks to; tests give one that does not wait.
+    ///   - date: The date of a new snapshot.
+    /// - Throws: `PipelineError` when the manifest, a download, or a file fails, or when
+    ///   Wikipedia's pinned snapshot is missing and it is asked for by name.
+    internal func run(transport: any Transport, pause: any Pause, date: String)
+        async throws(PipelineError)
+    {
         let folder = URL(fileURLWithPath: root)
+        if crawl {
+            guard source.map(SourceCode.init) == PipelineConstants.wikipedia else {
+                throw .unknownSource(
+                    code: source ?? "", known: [PipelineConstants.wikipedia.rawValue])
+            }
+            let crawler = WikipediaCrawler(
+                transport: transport, pause: pause, root: folder, date: date
+            ) { print($0) }
+            let snapshot = try await crawler.crawl()
+            print(
+                "wrote \(snapshot.path), SHA-256 \(snapshot.sha256). Pin it in "
+                    + "\(PipelineConstants.manifestPath) as the file of the source wikipedia, "
+                    + "with its date as the version and the manifest's date (D-97, D-155).")
+            return
+        }
         let manifest = try Manifest.read(root: folder)
         let chosen = try source.map { code throws(PipelineError) in [try manifest.source(code)] }
         let fetcher = Fetcher(transport: transport, root: folder)
         for each in chosen ?? manifest.sources {
             for outcome in try await fetcher.fetch(each) {
                 print(outcome)
+                if case .missingSnapshot(let path) = outcome, source != nil {
+                    throw .missingInput(path)
+                }
             }
         }
     }

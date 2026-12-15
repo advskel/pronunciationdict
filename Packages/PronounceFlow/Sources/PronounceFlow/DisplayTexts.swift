@@ -166,4 +166,23 @@ public enum DisplayTexts {
     public static func slashed(_ ipa: String) -> String {
         String(localized: "/\(ipa)/", comment: "REQ-UI-11: IPA between slashes")
     }
+
+    /// A pronunciation's IPA as the card shows it: an American one between slashes, an
+    /// original-language one without them (REQ-UI-11, D-168).
+    ///
+    /// - Parameter pronunciation: The pronunciation.
+    /// - Returns: The IPA as shown.
+    public static func ipa(of pronunciation: CardPronunciation) -> String {
+        pronunciation.language.isAmericanEnglish ? slashed(pronunciation.ipa) : pronunciation.ipa
+    }
+
+    /// The line that links a pronunciation to a Wikipedia article (REQ-UI-13, D-159).
+    ///
+    /// - Parameter article: The article.
+    /// - Returns: The line, such as "Wikipedia article: Peabody, Massachusetts".
+    public static func articleLine(of article: WikipediaArticle) -> String {
+        String(
+            localized: "Wikipedia article: \(article.title)",
+            comment: "D-159: the line that opens a pronunciation's Wikipedia article")
+    }
 }

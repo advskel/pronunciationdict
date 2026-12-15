@@ -1,8 +1,8 @@
 /// Writes a record as one line in the layout of `04` §2's example (REQ-REC-2, D-86).
 ///
 /// The fields come in the order of the table, with `, ` and `: ` between items. `lang` and
-/// `tags` are always written; `context`, `detail`, and `label` only when set; `reviewed` only
-/// when false. Text is UTF-8, with only the escapes JSON requires.
+/// `tags` are always written; `context`, `detail`, `ref`, and `label` only when set; `reviewed`
+/// only when false (D-158). Text is UTF-8, with only the escapes JSON requires.
 public enum RecordWriter {
     /// The escapes JSON gives a name, for the characters that must be escaped.
     private static let namedEscapes: [Unicode.Scalar: String] = [
@@ -32,6 +32,9 @@ public enum RecordWriter {
         }
         if let detail = record.detail {
             items.append(item("detail", string(detail)))
+        }
+        if let reference = record.reference {
+            items.append(item("ref", string(reference)))
         }
         let prons = record.pronunciations.map(object(for:))
         items.append(item("prons", "[" + prons.joined(separator: ", ") + "]"))

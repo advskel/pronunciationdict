@@ -22,7 +22,7 @@ internal struct NameCapitalsTests {
     @Test
     internal func `P-ENT-7 a prefix is found with every apostrophe of P-KEY-2 (R1-2)`() {
         // The six apostrophes of P-KEY-2, written out from `00`. Each stays as written.
-        for apostrophe in ["'", "\u{2019}", "\u{2018}", "\u{02BC}", "`", "\u{00B4}"] {
+        for apostrophe in ["'", "\u{2019}", "\u{2018}", "\u{02BC}", "`", "\u{00B4}", "\u{02BB}"] {
             #expect(
                 NameCapitals.capitalized("o\(apostrophe)neal") == "O\(apostrophe)Neal",
                 "\(apostrophe)")
@@ -31,7 +31,7 @@ internal struct NameCapitalsTests {
                 "\(apostrophe)")
         }
         // Another mark is no apostrophe, and gives no second capital.
-        #expect(NameCapitals.capitalized("o\u{02BB}neal") == "O\u{02BB}neal")
+        #expect(NameCapitals.capitalized("o\u{02BD}neal") == "O\u{02BD}neal")
         #expect(NameCapitals.capitalized("o-neal") == "O-Neal")
         #expect(NameCapitals.capitalized("o.neal") == "O.neal")
     }

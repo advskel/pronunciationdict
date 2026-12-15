@@ -2,6 +2,21 @@
   "date": "2026-12-15",
   "sources": [
     {
+      "code": "wikipedia",
+      "name": "Wikipedia",
+      "url": "https://en.wikipedia.org/",
+      "version": "lead sections of the articles that use {{IPAc-en}}, through the API, crawled 2026-12-15",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Wikipedia (en.wikipedia.org), by its contributors, under CC BY-SA 4.0; pronunciations converted to American English IPA, and each linked to its article",
+      "files": [
+        {
+          "name": "wikipedia-2026-12-15.jsonl.gz",
+          "url": "https://en.wikipedia.org/w/api.php",
+          "sha256": "d5a70f714034859452a7fb5bab76f5eaa06e67ffcac26e54f9fb261f6b256bd0"
+        }
+      ]
+    },
+    {
       "code": "misaki_gold",
       "name": "Misaki (gold)",
       "url": "https://github.com/hexgrad/misaki",

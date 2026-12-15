@@ -96,6 +96,47 @@ internal struct DisplayTextsTests {
     @Test
     internal func `REQ-UI-11 the IPA stands between slashes`() {
         #expect(DisplayTexts.slashed("ˈpibədi") == "/ˈpibədi/")
+        #expect(DisplayTexts.ipa(of: Self.pronunciation(.common)) == "/ɹoʊz/")
+    }
+
+    @Test
+    internal func `D-168 an original-language IPA has no slashes`() throws {
+        let italian = try #require(LanguageTag("it"))
+        #expect(DisplayTexts.ipa(of: Self.pronunciation(.original, italian)) == "ɹoʊz")
+    }
+
+    @Test
+    internal func `D-159 each Wikipedia article gives a line and an address`() throws {
+        let wikipedia = SourceCode(rawValue: "wikipedia")
+        let pronunciation = CardPronunciation(
+            label: .common,
+            ipa: "ˈpibədi",
+            respelling: nil,
+            language: .americanEnglish,
+            note: nil,
+            sources: [wikipedia, SourceCode(rawValue: "cmudict")],
+            sourceNames: ["Wikipedia", "CMUdict"],
+            references: [
+                SourceReference(source: wikipedia, text: "Peabody, Massachusetts"),
+                SourceReference(source: SourceCode(rawValue: "cmudict"), text: "x"),
+            ],
+            flags: []
+        )
+        let articles = pronunciation.wikipediaArticles
+        #expect(articles.map(\.title) == ["Peabody, Massachusetts"])
+        let article = try #require(articles.first)
+        #expect(
+            DisplayTexts.articleLine(of: article) == "Wikipedia article: Peabody, Massachusetts")
+        #expect(
+            article.url?.absoluteString == "https://en.wikipedia.org/wiki/Peabody,_Massachusetts")
+        let odd = WikipediaArticle(title: "C++ (programming language)? #1 100%; Kauaʻi")
+        #expect(
+            odd.url?.absoluteString
+                == "https://en.wikipedia.org/wiki/C++_(programming_language)%3F_%231_100%25%3B_"
+                + "Kaua%CA%BBi")
+        #expect(
+            WikipediaArticle(title: "AC/DC").url?.absoluteString
+                == "https://en.wikipedia.org/wiki/AC/DC")
     }
 
     @Test
