@@ -5,6 +5,7 @@ import Testing
 @testable import PronounceStore
 
 /// Tests of the whole-file check (D-120).
+@Suite(.temporaryFolder)
 internal struct DictionaryCheckTests {
     /// Writes the sample, then changes it with one statement.
     ///
@@ -70,12 +71,45 @@ internal struct DictionaryCheckTests {
         let difference = try DictionaryCheck.firstDifference(between: first, and: changed)
         #expect(difference?.contains("search_key") == true)
         let longer = try Self.damaged(
-            "INSERT INTO entry_fts (rowid, spelling, context) VALUES (999, 'x', '')")
+            "INSERT INTO entry_fts (rowid, spelling, context) VALUES (999, '', '')")
         let count = try DictionaryCheck.firstDifference(between: first, and: longer)
         #expect(count?.contains("lines of schema and rows") == true)
         let blobs = try Self.damaged("CREATE TABLE extra (x BLOB)")
         let schema = try DictionaryCheck.firstDifference(between: first, and: blobs)
         #expect(schema?.contains("schema") == true)
+    }
+
+    @Test
+    internal func `REQ-DB-7 a changed full-text word is a difference (R1-8)`() throws {
+        let first = try SampleDictionary.written()
+        // Łódź is the sixth entry in `sort` order; the same number of words, but other words.
+        let changed = try Self.damaged(
+            "INSERT INTO entry_fts (entry_fts, rowid, spelling, context) "
+                + "VALUES ('delete', 6, 'lodz', 'lodz poland'); "
+                + "INSERT INTO entry_fts (rowid, spelling, context) "
+                + "VALUES (6, 'wxyz', 'wxyz qwerty')")
+        let difference = try DictionaryCheck.firstDifference(between: first, and: changed)
+        #expect(difference?.contains("entry_fts words: 6 | 'context' | 0 | 'lodz'") == true)
+        #expect(
+            try DictionaryCheck.contents(of: first).contains(
+                "entry_fts words: 6 | 'spelling' | 0 | 'lodz'"))
+    }
+
+    @Test
+    internal func `REQ-DB-7 the whole-file check leaves the file as it was (R1-8)`() throws {
+        let url = try SampleDictionary.written()
+        let before = try Data(contentsOf: url)
+        _ = try DictionaryCheck.contents(of: url)
+        _ = try DictionaryCheck.contents(of: url)
+        #expect(try Data(contentsOf: url) == before)
+    }
+
+    @Test
+    internal func `REQ-OUT-1 a value of the wrong type is a problem, not a crash (R1-9)`() throws {
+        let url = try Self.damaged("UPDATE pron SET confidence = 'high' WHERE id = 1")
+        let problems = try DictionaryCheck.problems(in: url)
+        #expect(problems.count == 1)
+        #expect(problems.first?.contains("pron.confidence") == true)
     }
 
     @Test

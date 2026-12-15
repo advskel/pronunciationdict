@@ -7,64 +7,22 @@ import Testing
 
 /// Tests of `build` and `report` (`05` §1, REQ-OUT-1 to -4, REQ-PIPE-2, REQ-PIPE-3).
 internal struct BuildRunnerTests {
-    /// A repository with every input a build reads: CMUdict, both name lists, the word list, the
-    /// three test lists, and an empty override list.
-    ///
-    /// - Parameter overrides: The override list's text; when it has lines, the manifest lists the
-    ///   override list too (D-117).
-    /// - Returns: The repository.
-    /// - Throws: An error when a file cannot be written.
-    private static func root(overrides: String = "") throws -> TemporaryRoot {
-        let root = try TemporaryRoot()
-        let words = TestFiles.gzip(
-            TestFiles.wordfreq([["lead"], ["because", "abbott"]]), name: nil)
-        let surnames = "name,rank,count\nABBOTT,1,10\nSMITH,2,9\n"
-        let given = "\"year\",\"name\",\"percent\",\"sex\"\n1880,\"John\",0.1,\"boy\"\n"
-        let cities = "ID,STATE_CODE,CITY\n1,MA,\"Lead Abbott\"\n2,AK,Adak\n"
-        var files: [String: (name: String, data: Data)] = [
-            "cmudict": ("cmudict.dict", Fixture.data("cmudict.dict")),
-            "census_last_names": ("l.xlsx", Fixture.data("first-names.xlsx")),
-            "census_first_names": ("f.xlsx", Fixture.data("first-names.xlsx")),
-            "word_frequency": ("w.gz", words),
-            "test_surnames": ("s.csv", Data(surnames.utf8)),
-            "test_given_names": ("g.csv", Data(given.utf8)),
-            "test_cities": ("c.csv", Data(cities.utf8)),
-        ]
-        if !overrides.isEmpty {
-            files["override"] = ("", Data())
-        }
-        try root.writeManifest(files)
-        for (code, file) in files where !file.name.isEmpty {
-            try root.write(file.data, to: "data/raw/\(code)/\(file.name)")
-        }
-        try root.write(Data(overrides.utf8), to: "data/overrides.jsonl")
-        return root
-    }
-
-    /// The built dictionary's address.
-    ///
-    /// - Parameter root: The repository.
-    /// - Returns: The address.
-    private static func dictionary(_ root: TemporaryRoot) -> URL {
-        root.url.appendingPathComponent(PipelineConstants.dictionaryPath)
-    }
-
     @Test
     internal func `REQ-PIPE-2 two builds give the same bytes`() throws {
-        let root = try Self.root()
+        let root = try BuildFixture.root()
         let lines = try BuildRunner(root: root.url).run()
         #expect(lines.first?.hasPrefix("App/Resources/dictionary.sqlite: ") == true)
-        let first = try Data(contentsOf: Self.dictionary(root))
+        let first = try Data(contentsOf: BuildFixture.dictionary(root))
         _ = try BuildRunner(root: root.url).run()
-        #expect(try Data(contentsOf: Self.dictionary(root)) == first)
-        #expect(try DictionaryCheck.problems(in: Self.dictionary(root)).isEmpty)
+        #expect(try Data(contentsOf: BuildFixture.dictionary(root)) == first)
+        #expect(try DictionaryCheck.problems(in: BuildFixture.dictionary(root)).isEmpty)
     }
 
     @Test
     internal func `REQ-OUT-1 a failed check leaves the old file and fails`() throws {
-        let root = try Self.root()
+        let root = try BuildFixture.root()
         _ = try BuildRunner(root: root.url).run()
-        let old = try Data(contentsOf: Self.dictionary(root))
+        let old = try Data(contentsOf: BuildFixture.dictionary(root))
         var runner = BuildRunner(root: root.url)
         runner.sizeLimit = 1
         #expect {
@@ -76,17 +34,79 @@ internal struct BuildRunnerTests {
             return problems.contains { $0.contains("P-DEV-5") }
                 && (error as? PipelineError)?.description.contains("the old one was kept") == true
         }
-        #expect(try Data(contentsOf: Self.dictionary(root)) == old)
-        let folder = Self.dictionary(root).deletingLastPathComponent().path
+        #expect(try Data(contentsOf: BuildFixture.dictionary(root)) == old)
+        let folder = BuildFixture.dictionary(root).deletingLastPathComponent().path
         #expect(
             try FileManager.default.contentsOfDirectory(atPath: folder) == ["dictionary.sqlite"])
     }
 
     @Test
+    internal func `REQ-PIPE-3 a report that cannot be written leaves the old dictionary (R1-48)`()
+        throws
+    {
+        let entry = { (spelling: String) in
+            #"{"spelling": "\#(spelling)", "kind": "word", "#
+                + #""prons": [{"ipa": "ˈzibɹə", "lang": "en-US", "tags": []}]}"# + "\n"
+        }
+        let root = try BuildFixture.root(overrides: entry("zebra"))
+        _ = try BuildRunner(root: root.url).run()
+        let old = try Data(contentsOf: BuildFixture.dictionary(root))
+        // Another override entry, so that a second build differs, and a file where the report's
+        // folder should be, so that the report cannot be written.
+        try root.write(Data((entry("zebra") + entry("zebras")).utf8), to: "data/overrides.jsonl")
+        let folder = root.url.appendingPathComponent("data/out")
+        try FileManager.default.removeItem(at: folder)
+        try root.write(Data("x".utf8), to: "data/out")
+        #expect {
+            try BuildRunner(root: root.url).run()
+        } throws: { error in
+            guard case PipelineError.writeFailed(let path, _) = error else {
+                return false
+            }
+            return path.hasSuffix(PipelineConstants.reportPath)
+        }
+        #expect(try Data(contentsOf: BuildFixture.dictionary(root)) == old)
+        let resources = BuildFixture.dictionary(root).deletingLastPathComponent().path
+        #expect(
+            try FileManager.default.contentsOfDirectory(atPath: resources)
+                == ["dictionary.sqlite"])
+        // With the folder back, the same build goes through and the dictionary changes.
+        try FileManager.default.removeItem(at: folder)
+        _ = try BuildRunner(root: root.url).run()
+        #expect(try Data(contentsOf: BuildFixture.dictionary(root)) != old)
+    }
+
+    @Test
+    internal func `REQ-IMP-2 the build's report counts each name list's rejected rows (R1-51)`()
+        throws
+    {
+        let root = try BuildFixture.root()
+        _ = try BuildRunner(root: root.url).run()
+        let report = try ReportCommand.text(root: root.url)
+        // Both lists are the fixture with five names and one row that cannot be read.
+        #expect(report.contains("| census_last_names | 6 | 5 | 1 |"))
+        #expect(report.contains("| census_first_names | 6 | 5 | 1 |"))
+        #expect(report.contains("- census_last_names: malformed row: 1"))
+        // R1-37: CMUdict has no null value to skip.
+        #expect(report.contains("(`05` §3): none.\n"))
+    }
+
+    @Test
+    internal func `REQ-OUT-2 the build's report names the null values Misaki skips (R1-37)`()
+        throws
+    {
+        let gold = (name: "us_gold.json", data: Fixture.data("us_gold.json"))
+        let root = try BuildFixture.root(overrides: "", adding: ["misaki_gold": gold])
+        _ = try BuildRunner(root: root.url).run()
+        let report = try ReportCommand.text(root: root.url)
+        #expect(report.contains("(`05` §3): misaki_gold 2.\n"))
+    }
+
+    @Test
     internal func `REQ-IMP-2 an invalid override line fails the build`() throws {
-        let root = try Self.root(overrides: "{\"spelling\": \"x\"}\n")
+        let root = try BuildFixture.root(overrides: "{\"spelling\": \"x\"}\n")
         #expect(throws: PipelineError.self) { try BuildRunner(root: root.url).run() }
-        #expect(!FileManager.default.fileExists(atPath: Self.dictionary(root).path))
+        #expect(!FileManager.default.fileExists(atPath: BuildFixture.dictionary(root).path))
         let error = PipelineError.invalidRecord(file: "data/overrides.jsonl", line: 1, reason: "r")
         #expect(error.description == "data/overrides.jsonl, line 1: r")
     }
@@ -96,7 +116,7 @@ internal struct BuildRunnerTests {
         let override =
             #"{"spelling": "Worcester", "kind": "place", "context": "Worcester, Massachusetts", "#
             + #""prons": [{"ipa": "ˈwʊstɚ", "lang": "en-US", "label": "local", "tags": []}]}"#
-        let root = try Self.root(overrides: override + "\n")
+        let root = try BuildFixture.root(overrides: override + "\n")
         _ = try BuildRunner(root: root.url).run()
         let report = try ReportCommand.text(root: root.url)
         #expect(report.contains("| cmudict | 13 | 8 | 2 |"))
@@ -113,9 +133,9 @@ internal struct BuildRunnerTests {
 
     @Test
     internal func `REQ-OUT-4 the source table comes from the manifest`() async throws {
-        let root = try Self.root()
+        let root = try BuildFixture.root()
         _ = try BuildRunner(root: root.url).run()
-        let sources = try await DictionaryReader(url: Self.dictionary(root)).sources()
+        let sources = try await DictionaryReader(url: BuildFixture.dictionary(root)).sources()
         #expect(
             sources.map(\.code.rawValue) == [
                 "cmudict", "census_first_names", "census_last_names", "word_frequency",
@@ -126,7 +146,7 @@ internal struct BuildRunnerTests {
 
     @Test
     internal func `D-117 a source of pronunciations with no manifest entry fails plainly`() throws {
-        let root = try Self.root()
+        let root = try BuildFixture.root()
         let line =
             #"{"spelling": "zebra", "kind": "word", "#
             + #""prons": [{"ipa": "ˈzibɹə", "lang": "en-US", "tags": []}]}"#
@@ -141,7 +161,7 @@ internal struct BuildRunnerTests {
     @Test
     internal func `REQ-OUT-2 report prints the last build's report, or says there is none`() throws
     {
-        let root = try Self.root()
+        let root = try BuildFixture.root()
         #expect(throws: PipelineError.noReport) { try ReportCommand.text(root: root.url) }
         #expect(PipelineError.noReport.description.contains("pronounce-pipeline build"))
         _ = try BuildRunner(root: root.url).run()
@@ -150,7 +170,7 @@ internal struct BuildRunnerTests {
 
     @Test
     internal func `REQ-PIPE-3 a missing override list or raw file fails plainly`() throws {
-        let root = try Self.root()
+        let root = try BuildFixture.root()
         try FileManager.default.removeItem(
             at: root.url.appendingPathComponent(PipelineConstants.overridesPath))
         #expect(throws: PipelineError.missingInput("data/overrides.jsonl")) {

@@ -12,6 +12,15 @@ internal struct CoverageTable {
     /// How many hundredths a share is written with.
     private static let percent = 100.0
 
+    /// The title of the column for all sources together.
+    private static let allTitle = "all"
+
+    /// Where the notes' "Misaki only" figure stands among a test list's notes.
+    private static let notesMisaki = 0
+
+    /// Where the notes' "CMUdict only" figure stands among a test list's notes.
+    private static let notesCMUdict = 1
+
     /// The columns: a title and the spellings, in small letters, that the column has.
     internal let columns: [(title: String, spellings: Set<String>)]
 
@@ -29,23 +38,36 @@ internal struct CoverageTable {
         var built = sources.map { (title: $0.rawValue, spellings: bySource[$0] ?? []) }
         var families: [String: [SourceCode]] = [:]
         for source in sources {
-            families[
-                PipelineConstants.sourceProfiles[source]?.family ?? source.rawValue, default: []
-            ]
-            .append(source)
+            families[Self.family(of: source), default: []].append(source)
         }
         for source in sources {
-            let family = PipelineConstants.sourceProfiles[source]?.family ?? source.rawValue
-            guard let members = families[family], members.count > 1, members.first == source
+            guard let members = families[Self.family(of: source)], members.count > 1,
+                members.first == source
             else {
                 continue
             }
             let union = members.reduce(into: Set<String>()) { $0.formUnion(bySource[$1] ?? []) }
-            built.append((title: "\(family) family", spellings: union))
+            built.append((title: Self.familyTitle(of: source), spellings: union))
         }
         let all = Set(entries.map { $0.entry.spelling.lowercased() })
-        built.append((title: "all", spellings: all))
+        built.append((title: Self.allTitle, spellings: all))
         columns = built
+    }
+
+    /// The family of a source (P-SRC).
+    ///
+    /// - Parameter source: The source.
+    /// - Returns: Its family; a source P-SRC lacks is a family of its own.
+    private static func family(of source: SourceCode) -> String {
+        PipelineConstants.sourceProfiles[source]?.family ?? source.rawValue
+    }
+
+    /// The title of the column for a source's whole family.
+    ///
+    /// - Parameter source: A source of the family.
+    /// - Returns: The title.
+    private static func familyTitle(of source: SourceCode) -> String {
+        "\(family(of: source)) family"
     }
 
     /// The share of a list whose spelling has an entry, in percent (D-116).
@@ -82,6 +104,8 @@ internal struct CoverageTable {
 
     /// The table in Markdown.
     ///
+    /// A list's size is written in plain digits, the same whatever the Mac's region (R1-49).
+    ///
     /// - Parameter lists: The test lists.
     /// - Returns: The table's lines.
     internal func markdown(_ lists: [TestList]) -> [String] {
@@ -104,9 +128,84 @@ internal struct CoverageTable {
             let shares = columns.map { column in
                 Self.format(Self.share(items, isPlace: list.isPlace, in: column.spellings))
             }
-            let cells = [list.title, items.count.formatted()] + shares + notes
+            let cells = [list.title, String(items.count)] + shares + notes
             lines.append("| " + cells.joined(separator: " | ") + " |")
         }
         return lines
+    }
+
+    /// The figure a column of the table gives a list, as the table writes it.
+    ///
+    /// - Parameters:
+    ///   - list: The test list.
+    ///   - title: The column's title.
+    /// - Returns: The figure, or nil when the table has no such column.
+    private func figure(of list: TestList, column title: String) -> String? {
+        columns.first { $0.title == title }.map { column in
+            Self.format(Self.share(list.items, isPlace: list.isPlace, in: column.spellings))
+        }
+    }
+
+    /// What the table says against the design notes' figures, written under it: which columns
+    /// stand for the notes' two, and each cell that differs, with what explains it (REQ-OUT-3,
+    /// D-116, D-136, R1-53).
+    ///
+    /// The notes' "Misaki only" is the column of Misaki's family, and their "CMUdict only" the
+    /// column of CMUdict alone. Where CMUdict's cell differs and the family's figure is the
+    /// notes', the line says so: the top 100,000 words are the one such row on the pinned
+    /// sources, 66.5 against 66.8.
+    ///
+    /// - Parameter lists: The test lists.
+    /// - Returns: The lines; a list that is missing is left out.
+    internal func notesComparison(_ lists: [TestList]) -> [String] {
+        let misaki = Self.familyTitle(of: PipelineConstants.misakiGold)
+        let cmudict = PipelineConstants.cmudict.rawValue
+        let family = Self.familyTitle(of: PipelineConstants.cmudict)
+        var differences: [String] = []
+        for list in lists where !list.items.isEmpty && list.notes.count > Self.notesCMUdict {
+            let notes = list.notes
+            if let here = figure(of: list, column: misaki), here != notes[Self.notesMisaki] {
+                differences.append(
+                    "- \(list.title), Misaki only: \(here) here, \(notes[Self.notesMisaki]) in "
+                        + "the notes.")
+            }
+            if let here = figure(of: list, column: cmudict), here != notes[Self.notesCMUdict] {
+                var line =
+                    "- \(list.title), CMUdict only: \(here) here, \(notes[Self.notesCMUdict]) in "
+                    + "the notes."
+                if let together = figure(of: list, column: family) {
+                    line +=
+                        together == notes[Self.notesCMUdict]
+                        ? " \(together) is this table's figure for the `\(family)`, every source "
+                            + "of the family together, so the notes' figure for this row is the "
+                            + "family's."
+                        : " The `\(family)` column, every source of the family together, gives "
+                            + "\(together)."
+                }
+                differences.append(line)
+            }
+        }
+        var stands: [String] = []
+        if columns.contains(where: { $0.title == misaki }) {
+            stands.append("their \"Misaki only\" is the `\(misaki)` column here")
+        }
+        if columns.contains(where: { $0.title == cmudict }) {
+            stands.append("their \"CMUdict only\" is the `\(cmudict)` column here")
+        }
+        guard !stands.isEmpty else {
+            return [
+                "The design notes' figures (D-116) have nothing to stand against here: this "
+                    + "build has neither Misaki's two dictionaries nor CMUdict."
+            ]
+        }
+        return [
+            "Against the design notes' figures (D-116, D-136): "
+                + stands.joined(separator: ", and ") + ". "
+                + (differences.isEmpty ? "Every such cell matches." : "Cells that differ:"),
+            "",
+        ] + differences + (differences.isEmpty ? [] : [""]) + [
+            "The `\(Self.allTitle)` column is not the notes' \"all five\": the notes also "
+                + "counted WikiPron's spellings, and WikiPron is not a source (REQ-SRC-3)."
+        ]
     }
 }

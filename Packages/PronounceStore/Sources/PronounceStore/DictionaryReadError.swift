@@ -1,6 +1,11 @@
 /// Why a dictionary file cannot be opened or read (REQ-DB-3, `06` §4).
 public enum DictionaryReadError: Error, Sendable, Hashable {
-    /// A row breaks a rule of the entry model; it carries the reason.
+    /// The task that ran the read was cancelled. The file may be fine, so a caller can try the
+    /// read again; it is not a dictionary problem (REQ-DB-3, R1-10).
+    case cancelled
+
+    /// A row breaks a rule of the entry model, or holds a value of the wrong type; it carries the
+    /// reason.
     case damaged(String)
 
     /// SQLite failed while reading; it carries its message.

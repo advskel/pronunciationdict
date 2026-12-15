@@ -60,6 +60,52 @@ internal struct MisakiReaderTests {
     }
 
     @Test
+    internal func `A-6 the flap symbols are the table's flaps, each read as t (R1-3)`() throws {
+        #expect(MisakiReader.flapSymbols == ["ɾ", "T"])
+        for flap in MisakiReader.flapSymbols {
+            #expect(try Self.read("ˈæ\(flap)") == "æt")
+        }
+    }
+
+    @Test
+    internal func `REQ-CONV-2 the ɜɹ row reads before a stressed vowel (R1-19)`() throws {
+        // Without the row, normalizing gives hɝˈɹi: the stress keeps ɹ apart (D-76).
+        #expect(try Self.read("hɜɹˈi") == "hɝˈi")
+        #expect(try Self.read("ɜɹˈɛ") == "ɝˈɛ")
+    }
+
+    @Test
+    internal func `REQ-CONV-2 the pair rows give one token (R1-19)`() throws {
+        // Normalizing alone turns a written əɹ into the same output, so only the tokens show the
+        // əɹ row.
+        #expect(try MisakiReader.tokens(of: Array("əɹ".unicodeScalars)) == [.phoneme("ɚ")])
+        #expect(try MisakiReader.tokens(of: Array("ɜɹ".unicodeScalars)) == [.phoneme("ɝ")])
+        #expect(
+            try MisakiReader.tokens(of: Array("ʔn".unicodeScalars))
+                == [.phoneme("t"), .phoneme("ə"), .phoneme("n")])
+    }
+
+    @Test
+    internal func `D-133 h followed by w is w`() throws {
+        #expect(try Self.read("nˈOhwˌɛɹ") == "ˈnoʊˌwɛɹ")
+        #expect(try Self.read("ˈɛlshwˌɛɹ") == "ˈɛlˌswɛɹ")
+        #expect(try Self.read("hwˈIt") == "waɪt")
+        #expect(try MisakiReader.tokens(of: Array("hw".unicodeScalars)) == [.phoneme("w")])
+        // Only h directly before w: a stress mark between keeps both.
+        #expect(try Self.read("hˈwIt") == "hwaɪt")
+        #expect(try Self.read("hˈæt") == "hæt")
+    }
+
+    @Test
+    internal func `REQ-CONV-2 a letter outside the table is named as the source wrote it (R1-17)`()
+    {
+        #expect(Self.error("ˈçi") == .unreadableSymbol("ç"))
+        #expect(Self.error("ˈc\u{0327}i") == .unreadableSymbol("ç"))
+        // A mark on a letter the table holds is named alone.
+        #expect(Self.error("ˈæ\u{0303}") == .unreadableSymbol("\u{0303}"))
+    }
+
+    @Test
     internal func `REQ-CONV-2 a stress mark applies to the next vowel wherever it stands`() throws {
         #expect(try Self.read("ˈpibˌɑdi") == "ˈpiˌbɑdi")
         #expect(try Self.read("pibˌɑdˈi") == "piˌbɑˈdi")

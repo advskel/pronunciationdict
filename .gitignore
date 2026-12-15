@@ -3,6 +3,8 @@
 
 # Xcode
 xcuserdata/
+# Xcode writes this scheme itself; the gate builds without it (R1-5)
+PronunciationDict.xcodeproj/xcshareddata/xcschemes/
 DerivedData/
 
 # Swift Package Manager

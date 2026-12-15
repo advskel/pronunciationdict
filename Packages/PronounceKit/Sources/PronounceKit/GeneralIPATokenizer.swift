@@ -74,11 +74,14 @@ internal enum GeneralIPATokenizer {
         -> [GeneralIPAUnit]
     {
         var units: [GeneralIPAUnit] = []
-        for scalar in scalars where !removed.contains(scalar) {
+        for (index, scalar) in scalars.enumerated() where !removed.contains(scalar) {
             if scalar == syllabicMark || scalar == rhoticHook {
                 try mark(scalar, onLastOf: &units)
+            } else if let unit = unit(for: scalar) {
+                units.append(unit)
             } else {
-                units.append(try unit(for: scalar))
+                // A letter the table does not hold is named with its marks, ç and not c (R1-17).
+                throw .unreadableLetter(in: scalars, at: index)
             }
         }
         return units
@@ -87,9 +90,8 @@ internal enum GeneralIPATokenizer {
     /// Reads one symbol that stands alone.
     ///
     /// - Parameter scalar: The symbol.
-    /// - Returns: Its unit.
-    /// - Throws: `NotationError.unreadableSymbol` for a symbol the table does not hold.
-    private static func unit(for scalar: Unicode.Scalar) throws(NotationError) -> GeneralIPAUnit {
+    /// - Returns: Its unit, or nil for a symbol the table does not hold.
+    private static func unit(for scalar: Unicode.Scalar) -> GeneralIPAUnit? {
         if let stress = stressMarks[scalar] {
             return .stress(stress)
         }
@@ -104,10 +106,7 @@ internal enum GeneralIPATokenizer {
             return .space
 
         default:
-            guard letters.contains(scalar) else {
-                throw .unreadableSymbol(String(scalar))
-            }
-            return .letter(String(scalar))
+            return letters.contains(scalar) ? .letter(String(scalar)) : nil
         }
     }
 
@@ -157,8 +156,7 @@ internal enum GeneralIPATokenizer {
 
             case .syllabicRhotic:
                 // ɹ̩ is ɝ if stressed, else ɚ.
-                let vowel =
-                    isStressPending ? IPASymbols.stressedRColored : IPASymbols.unstressedRColored
+                let vowel = isStressPending ? IPASymbols.rColoredVowel : IPASymbols.rColoredSchwa
                 tokens.append(.phoneme(vowel))
                 isStressPending = false
 
@@ -197,7 +195,7 @@ internal enum GeneralIPATokenizer {
             if letter == breathyH, next == labialW {
                 return ([labialW], Self.pairLength)
             }
-            if vowelsBeforeRColored.contains(letter), next == IPASymbols.unstressedRColored {
+            if vowelsBeforeRColored.contains(letter), next == IPASymbols.rColoredSchwa {
                 return ([letter, IPASymbols.rhotic], Self.pairLength)
             }
         }

@@ -287,7 +287,7 @@ files in git, and the documents.
 - [x] **M6** Pipeline: the merge and the keys — 2026-12-13, commit "M6: Pipeline: the merge and the keys"
 - [x] **M7** Pipeline: build, report, fixture, and the first dictionary — 2026-12-13, commit "M7: Pipeline: build, report, fixture, and the first dictionary"
 - [x] **M8** App: search and results — 2026-12-13, commit "M8: App: search and results"
-- [ ] **R1** Review: from sources to screen (M0–M8) *(review)*
+- [x] **R1** Review: from sources to screen (M0–M8) *(review)* — 2026-12-15, commit "R1: review fixes"
 - [ ] **M9** Wiktionary
 - [ ] **M10** Wikipedia
 - [ ] **M11** Say How?, VOA, and Moby
@@ -854,7 +854,8 @@ to D-130; A-18 (confirmed by D-128).
   (D-128).
 - [x] Step 1 of the lookup flow, off the main actor: the entries for
   the query's key, those spelled as typed first, each group in `sort`
-  order (REQ-FLOW-4, D-127, REQ-ARCH-5), within P-DEV-4 (REQ-UI-8).
+  order (REQ-FLOW-4, D-127, REQ-ARCH-5). P-DEV-4 (REQ-UI-8) is measured
+  before the release, in M22 (REQ-DEV-9, R1-29).
 - [x] Entry cards (REQ-UI-9 to -11): the spelling; the kind (D-130),
   context, and detail; each pronunciation with its label, IPA between
   slashes, respelling, and note; an original-language one with its
@@ -913,15 +914,20 @@ Per §4. Special attention: the rules of `03` against its tables, since
 every later milestone inherits a mistake there; the merge; whether the
 build is deterministic; that nothing outside `PronounceKit` folds,
 validates, or converts; and whether each lane of the gate really fails
-on a fault.
+on a fault. It runs as six reviewers at once, one for each area, and
+every finding is reproduced before it enters the report (D-132).
 
-- [ ] Whole codebase reviewed against the §4.1 checklist
-- [ ] `docs/reviews/R1.md` written and presented; spec problems added
+- [x] Whole codebase reviewed against the §4.1 checklist
+- [x] D-131 (O-70), decided in planning, made with the approved fixes:
+  the Misaki importer's apostrophe test and the merge's test of gold
+  names against the name lists, with tests, and the fixture and the
+  dictionary rebuilt once after all fixes and committed (D-122)
+- [x] `docs/reviews/R1.md` written and presented; spec problems added
   to `OPEN_QUESTIONS.md`
-- [ ] Small findings fixed with regression tests after the go-ahead
+- [x] Small findings fixed with regression tests after the go-ahead
   (except any rejected)
-- [ ] Each large finding asked about; approved fixes made
-- [ ] `make check` green, each finding's outcome recorded, committed
+- [x] Each large finding asked about; approved fixes made
+- [x] `make check` green, each finding's outcome recorded, committed
   (`R1: review fixes`)
 
 ### M9 — Wiktionary
@@ -956,8 +962,10 @@ borrowed word with and without a source entry; an entry tagged only for
 another accent; *delulu*, *rizz*, and *gnocchi*; after the merge, a
 loanword's pronunciations labeled `american` and `original`.
 
-**Decisions:** each symbol added to `03` §3.1. The rebuilt dictionary
-is committed (D-122).
+**Decisions:** each symbol added to `03` §3.1; how the test of D-131
+(a name the Census lists do not have is a word) applies to the proper
+nouns that the row `wiktionary` makes names. The rebuilt dictionary is
+committed (D-122).
 
 **Setup:** a download of about 2.9 GB, and the disk space to work on
 it.
@@ -1736,3 +1744,5 @@ against the code.
 | 2026-12-13 | After M5, at the owner's request: questions stand on their own, with plain context, the technical facts, and every ID explained (D-105, §2.0); `/go` and `/go-review` no longer hand an item to each other but stop and name the right command (D-104). |
 | 2026-12-13 | M7's planning (D-115 to D-123): the word frequency list is wordfreq's (O-5); the coverage table uses the design notes' own lists, which planning traced (O-19); the `source` table credits the lists the merge uses (O-72), a disagreement is defined (O-73), the fixture's inputs are set, with a small manifest of its own (O-74, O-76), and `PronounceStore` gains a whole-file check (O-75), all four found while reading; the repository goes on GitHub, private until M22 (O-6, O-11); a rebuilt dictionary is committed by every milestone that rebuilds it (O-20), so §2.3 says so and M9 no longer defers to M7. M7's entry cites the new IDs and gains the test lists, the whole-file check, the new tests, and its setup. M15 and M22 cite D-121 in place of O-6. |
 | 2026-12-13 | M8's planning (D-124 to D-130): the lookup, the screen's state, and the cards live in a new package, `PronounceFlow` (O-16), which M8 sets up; when a word and a name share a card (O-77); sources shown on every pronunciation (O-78); REQ-FLOW-4's order (O-79); A-18 confirmed, with the content area kept while typing until M13 (O-81); how the label `original` names its language (O-80); the screen texts the spec did not give (O-82). M8's entry cites them, gains the package's setup, and tests the new rules. |
+| 2026-12-15 | R1's planning (D-131, D-132): Misaki gold's names are checked against the Census name lists (O-70), so R1's entry gains that change, made with the approved fixes, and M9's entry names the same test for Wiktionary's proper nouns; R1 runs as six reviewers at once (D-132). O-83 added for M13. |
+| 2026-12-15 | R1 done: its findings fixed (`docs/reviews/R1.md`), D-133 to D-138 from its answers, O-83 to O-94 for later milestones. M8's box no longer claims P-DEV-4, which M22 measures (R1-29). M9's Decisions name D-131's test for Wiktionary. |

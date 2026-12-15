@@ -5,11 +5,16 @@ import PronounceStore
 
 /// Hand-written records and name lists for the merge's tests (`05` §4, §5).
 internal enum MergeFixture {
-    /// Name lists, ranked in order: JORDAN, ONEAL, RIVERS, KOCH, PEABODY, ALLS as surnames; MARY
-    /// and JORDAN as given names.
+    /// Name lists, ranked in order: JORDAN, ONEAL, RIVERS, KOCH, PEABODY, ALLS, OBRIEN, and
+    /// POLISH as surnames; MARY, JORDAN, and SAOIRSE as given names.
+    ///
+    /// A Misaki gold name in a test is in one of them unless the test is about one that is not
+    /// (D-131).
     internal static let names = NameLists(
-        surnames: ranked(["JORDAN", "ONEAL", "RIVERS", "KOCH", "PEABODY", "ALLS"]),
-        givenNames: ranked(["MARY", "JORDAN"])
+        surnames: ranked([
+            "JORDAN", "ONEAL", "RIVERS", "KOCH", "PEABODY", "ALLS", "OBRIEN", "POLISH",
+        ]),
+        givenNames: ranked(["MARY", "JORDAN", "SAOIRSE"])
     )
 
     /// Gives names ranks in their order, from 1.
@@ -17,7 +22,7 @@ internal enum MergeFixture {
     /// - Parameter names: The names.
     /// - Returns: The list's entries.
     internal static func ranked(_ names: [String]) -> [NameListEntry] {
-        names.enumerated().map { NameListEntry(name: $1, rank: $0 + 1, count: 1) }
+        names.enumerated().map { NameListEntry(name: $1, rank: $0 + 1) }
     }
 
     /// Gives a record its source.

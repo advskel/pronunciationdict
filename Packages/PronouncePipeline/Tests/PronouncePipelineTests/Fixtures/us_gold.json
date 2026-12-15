@@ -1,13 +1,22 @@
 {
   "A": "ˈA",
+  "A's": "ˈAz",
   "ACT": {
     "DEFAULT": "ˈækt",
     "NOUN": null
   },
   "ASAP": "ˈAsæp",
+  "I'm": "ˌIm",
+  "L'Aquila": "lˈækwələ",
   "McDonald": "məkdˈɑnəld",
+  "N'awlins": "nˈɔlˌɪnz",
+  "O'Fallon": "Ofˈælən",
   "Peabody": "pˈibˌɑdi",
   "Polish": "pˈOlɪʃ",
+  "US": {
+    "DEFAULT": "ˌʌs",
+    "NOUN": null
+  },
   "ally": {
     "DEFAULT": "ˈælˌI",
     "VERB": "ˈælˌI"
@@ -33,6 +42,10 @@
     "VBD": "ɹˈɛd",
     "VBN": "ɹˈɛd",
     "VBP": "ɹˈɛd"
+  },
+  "relaunch": {
+    "DEFAULT": "ɹilˈɔnʧ",
+    "NOUN": "ɹˌilˈɔnʧ"
   },
   "used": {
     "DEFAULT": "jˈuzd",

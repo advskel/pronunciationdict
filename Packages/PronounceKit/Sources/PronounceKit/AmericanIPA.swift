@@ -1,16 +1,24 @@
 /// A pronunciation in American English IPA, in the one stored form (`03` §2).
 ///
 /// The only way to make one is to normalize (REQ-IPA-8), so every value is valid, and only a
-/// valid pronunciation reaches the respelling (REQ-RSP-6).
+/// valid pronunciation reaches the respelling (REQ-RSP-6). Two values with the same text are
+/// the same value.
 public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
     /// The pronunciation as stored and shown.
     public let text: String
 
     /// The syllables of each word, which the respelling builds on.
+    ///
+    /// They hold what the text says and no more: the only syllable of a one-word pronunciation
+    /// is unstressed, as the text writes it without a mark (REQ-IPA-5).
     internal let words: [[Syllable]]
 
     /// The pronunciation as stored and shown.
     public var description: String { text }
+
+    /// Whether the pronunciation is one word of one syllable, which is written without a stress
+    /// mark (REQ-IPA-5) and respelled in capitals (D-18).
+    internal var isOneSyllable: Bool { words.count == 1 && words[0].count == 1 }
 
     /// Normalizes a string (REQ-IPA-8): stress marks moved to syllable starts, table 2.1 and the
     /// rules for dots and one-syllable words applied, extra spaces dropped (D-79).
@@ -45,6 +53,11 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
         if syllables.count > 1, !syllables.contains(where: { $0.stress == .primary }) {
             throw .noPrimaryStress
         }
+        // A one-word, one-syllable pronunciation has no stress mark (REQ-IPA-5), so its syllable
+        // keeps none either, whatever mark its source gave.
+        if syllablesByWord.count == 1, syllablesByWord[0].count == 1 {
+            syllablesByWord[0][0].stress = .unstressed
+        }
         self.words = syllablesByWord
         self.text = Self.write(syllablesByWord)
     }
@@ -57,6 +70,16 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
     /// - Returns: True when the string is already in the stored form.
     public static func isValid(_ text: String, form: IPAForm = .generalAmerican) -> Bool {
         (try? Self(text, form: form))?.text == text
+    }
+
+    /// Whether two pronunciations are the same value: their stored texts are equal (REQ-IPA-8).
+    ///
+    /// - Parameters:
+    ///   - lhs: One pronunciation.
+    ///   - rhs: Another pronunciation.
+    /// - Returns: True when both have the same text.
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.text == rhs.text
     }
 
     /// Gives each stress mark to the next vowel of its word and checks the phonemes.
@@ -96,20 +119,18 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
         return segments
     }
 
-    /// Writes syllables in the stored form: marks at syllable starts (REQ-IPA-2), none in a
-    /// one-word, one-syllable pronunciation (REQ-IPA-5), and a dot between two phonemes that
-    /// would otherwise read as one (REQ-IPA-4).
+    /// Writes syllables in the stored form: a mark at the start of each stressed syllable
+    /// (REQ-IPA-2), and a dot between two phonemes that would otherwise read as one
+    /// (REQ-IPA-4).
     ///
     /// - Parameter words: The syllables of each word.
     /// - Returns: The text.
     private static func write(_ words: [[Syllable]]) -> String {
-        let unmarked = words.count == 1 && words[0].count == 1
-        return words.map { syllables in
+        words.map { syllables in
             var written = ""
             var previous: String?
             for syllable in syllables {
-                let mark = unmarked ? nil : Self.mark(for: syllable.stress)
-                if let mark {
+                if let mark = Self.mark(for: syllable.stress) {
                     written.append(mark)
                     previous = nil
                 }
@@ -141,6 +162,13 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
         case .secondary:
             IPASymbols.secondaryMark
         }
+    }
+
+    /// Hashes the stored text, which is all that equality compares.
+    ///
+    /// - Parameter hasher: The hasher to feed.
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(text)
     }
 
     /// Whether this pronunciation counts as the same as another: equal after secondary stress is

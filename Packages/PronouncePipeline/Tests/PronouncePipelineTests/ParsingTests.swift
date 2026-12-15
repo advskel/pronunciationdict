@@ -1,3 +1,4 @@
+import Foundation
 import PronounceKit
 import Testing
 
@@ -89,8 +90,22 @@ internal struct ParsingTests {
     }
 
     @Test
-    internal func `REQ-IMP-1 trimming removes only spaces at either end`() {
+    internal func `REQ-IMP-2 only spaces are trimmed, so a tab in a row is rejected (R1-41)`()
+        throws
+    {
         #expect("  a b  ".trimmingSpaces == "a b")
         #expect("".trimmingSpaces.isEmpty)
+        #expect("\ta\t".trimmingSpaces == "\ta\t")
+        let result = try CMUdictImporter().importRows(
+            from: Data("lead L EH1 D\t\n".utf8), file: "t")
+        #expect(result.records.isEmpty)
+        #expect(result.rejects.count == 1)
+    }
+
+    @Test
+    internal func `REQ-IMP-2 lines end at LF or CRLF, and blank lines keep their place (R1-21)`() {
+        #expect("a\nb\r\n\r\nc".fileLines == ["a", "b", "", "c"])
+        #expect("a\n".fileLines == ["a", ""])
+        #expect("".fileLines == [""])
     }
 }

@@ -3,6 +3,10 @@ import PronounceStore
 
 /// Merges every source's records into one set of entries, the same way whatever order they
 /// arrive in, discarding nothing (`05` §4, §5, D-7, REQ-PIPE-2).
+///
+/// Every choice among records is made by rank and then by code point, and text is compared by
+/// its scalars, so neither the order of the records nor a Dictionary's order shows in the result
+/// (R1-45, R1-46, R1-47).
 internal struct Merger: Sendable {
     /// The name lists (A-9, D-96).
     internal let names: NameLists
@@ -13,6 +17,9 @@ internal struct Merger: Sendable {
     /// Orders entries by kind (P-ENT-1), then spelling, then context, in code-point order
     /// (REQ-IDX-3, D-114).
     ///
+    /// Spellings count as the same only when their scalars are, so that the order is one order
+    /// for text that Swift's `==` would call equal (R1-47).
+    ///
     /// - Parameters:
     ///   - first: One entry.
     ///   - second: Another.
@@ -21,7 +28,7 @@ internal struct Merger: Sendable {
         if first.kind != second.kind {
             return first.kind < second.kind
         }
-        if first.spelling != second.spelling {
+        if ExactText(first.spelling) != ExactText(second.spelling) {
             return first.spelling.precedesInCodePoints(second.spelling)
         }
         return first.context.precedesInCodePoints(second.context)
@@ -31,11 +38,12 @@ internal struct Merger: Sendable {
     ///
     /// - Parameter source: The source.
     /// - Returns: Its profile.
-    /// - Throws: `PipelineError.unknownSource` for a source P-SRC does not list.
+    /// - Throws: `PipelineError.unrankedSource` for a source P-SRC does not list.
     private static func profile(of source: SourceCode) throws(PipelineError) -> SourceProfile {
         guard let profile = PipelineConstants.sourceProfiles[source] else {
+            // R1-50: the codes named are P-SRC's, so the message names P-SRC, not the manifest.
             let known = PipelineConstants.sourceProfiles.keys.map(\.rawValue).sorted()
-            throw .unknownSource(code: source.rawValue, known: known)
+            throw .unrankedSource(code: source.rawValue, known: known)
         }
         return profile
     }
@@ -44,8 +52,9 @@ internal struct Merger: Sendable {
     ///
     /// - Parameter sourced: The record with its source.
     /// - Returns: One unit for each pronunciation, in order.
-    /// - Throws: `PipelineError.unknownSource` for a source P-SRC does not list, and
-    ///   `.mergeFailed` for an American pronunciation that is not valid.
+    /// - Throws: `PipelineError.unrankedSource` for a source P-SRC does not list, and
+    ///   `.mergeFailed` for an American pronunciation that cannot be normalized in its form; one
+    ///   that is not in its stored form fails later, when its entry is made (R1-54).
     private static func units(of sourced: SourcedRecord) throws(PipelineError) -> [MergeUnit] {
         let profile = try profile(of: sourced.source)
         let record = sourced.record
@@ -69,7 +78,7 @@ internal struct Merger: Sendable {
     ///
     /// - Parameter records: Every source's records, in any order.
     /// - Returns: The entries and the search-key rows.
-    /// - Throws: `PipelineError.unknownSource` for a source P-SRC does not list, and
+    /// - Throws: `PipelineError.unrankedSource` for a source P-SRC does not list, and
     ///   `.mergeFailed` for a record or entry that breaks a rule.
     internal func merge(_ records: [SourcedRecord]) throws(PipelineError) -> MergeResult {
         var entries: [Entry] = []
@@ -82,9 +91,12 @@ internal struct Merger: Sendable {
 
     /// Places each pronunciation of each record in the entry it joins (REQ-MRG-1, REQ-IMP-5).
     ///
+    /// A Misaki gold `name` the name lists do not have is placed as a `word` (D-131), before
+    /// the records of sources without capitals are decided, so that it counts as a word there.
+    ///
     /// - Parameter records: The records.
     /// - Returns: The pronunciations of each entry.
-    /// - Throws: `PipelineError` for an unknown source or an invalid pronunciation.
+    /// - Throws: `PipelineError` for an unranked source or an invalid pronunciation.
     private func place(_ records: [SourcedRecord]) throws(PipelineError) -> [EntryID: [MergeUnit]] {
         var decider = WordOrName(names: names)
         var decided: [(record: Record, units: [MergeUnit])] = []
@@ -97,9 +109,12 @@ internal struct Merger: Sendable {
                 decided.append((record, units))
                 continue
             }
-            decider.learn(from: record, profile: profile, identities: units.map(\.identity))
-            let mergeKey = SpellingKeys.mergeKey(record.spelling)
-            let entryID = EntryID(mergeKey: mergeKey, kind: record.kind, context: record.context)
+            let entryID = EntryID(
+                mergeKey: SpellingKeys.mergeKey(record.spelling),
+                kind: decider.confirmedKind(of: record, source: sourced.source),
+                context: record.context
+            )
+            decider.learn(entryID: entryID, profile: profile, identities: units.map(\.identity))
             placed[entryID, default: []] += units
         }
         for (record, units) in decided {

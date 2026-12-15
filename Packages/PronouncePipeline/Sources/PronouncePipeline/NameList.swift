@@ -1,5 +1,3 @@
-import Foundation
-
 /// A list of names with their ranks: the 2020 Census's last names or first names, which tell
 /// names from words and give names their popularity (A-9, D-96, REQ-IMP-5, REQ-IDX-2).
 internal struct NameList: Equatable {
@@ -8,9 +6,6 @@ internal struct NameList: Equatable {
 
     /// The rank column's title.
     private static let rankHeader = "RANK"
-
-    /// The count column's title.
-    private static let countHeader = "FREQUENCY (COUNT)"
 
     /// The closing row that totals every name too rare to list, which has no rank.
     private static let otherNamesRow = "ALL OTHER NAMES"
@@ -24,52 +19,48 @@ internal struct NameList: Equatable {
     /// Reads a Census name list from its workbook's rows.
     ///
     /// The columns are found by their titles, not their places: the name column's title ends in
-    /// NAME, then RANK and FREQUENCY (COUNT). Rows above the titles are skipped, and so is the
-    /// closing ALL OTHER NAMES row. A row without a name, a whole rank, or a whole count is
-    /// rejected.
+    /// NAME, and the rank's is RANK. Rows above the titles are skipped, and so is the closing ALL
+    /// OTHER NAMES row. A row without a name or a whole rank is rejected; the other columns, the
+    /// counts among them, are not read (R1-54).
     ///
     /// - Parameters:
     ///   - rows: The sheet's rows.
     ///   - file: The file's name, for the error.
-    /// - Throws: `PipelineError.unreadableFile` when no row holds the three titles.
+    /// - Throws: `PipelineError.unreadableFile` when no row holds the two titles.
     internal init(rows: [[String]], file: String) throws(PipelineError) {
         guard let header = rows.firstIndex(where: Self.isHeader) else {
             throw .unreadableFile(
-                file: file, reason: "no row holds the titles NAME, RANK, and FREQUENCY (COUNT)")
+                file: file, reason: "no row holds the titles NAME and RANK")
         }
         let titles = rows[header]
         let nameColumn = titles.firstIndex { $0.hasSuffix(Self.nameHeaderEnding) } ?? 0
         let rankColumn = titles.firstIndex(of: Self.rankHeader) ?? 0
-        let countColumn = titles.firstIndex(of: Self.countHeader) ?? 0
         var kept: [NameListEntry] = []
         var refused: [RejectedRow] = []
         for (offset, row) in rows.enumerated().dropFirst(header + 1) {
             let cell = { (column: Int) in row.indices.contains(column) ? row[column] : "" }
-            let name = cell(nameColumn).trimmingCharacters(in: .whitespaces)
+            let name = cell(nameColumn).trimmingSpaces
             if row.allSatisfy(\.isEmpty) || name == Self.otherNamesRow {
                 continue
             }
-            guard !name.isEmpty, let rank = Self.whole(cell(rankColumn)),
-                let count = Self.whole(cell(countColumn))
-            else {
+            guard !name.isEmpty, let rank = Self.whole(cell(rankColumn)) else {
                 let location = "row \(offset + 1)"
                 let text = row.joined(separator: " ")
                 refused.append(RejectedRow(location: location, reason: .malformedRow, text: text))
                 continue
             }
-            kept.append(NameListEntry(name: name, rank: rank, count: count))
+            kept.append(NameListEntry(name: name, rank: rank))
         }
         names = kept
         rejects = refused
     }
 
-    /// Whether a row holds the three titles.
+    /// Whether a row holds the titles of the name and the rank.
     ///
     /// - Parameter row: The row.
     /// - Returns: True for the title row.
     private static func isHeader(_ row: [String]) -> Bool {
         row.contains { $0.hasSuffix(nameHeaderEnding) } && row.contains(rankHeader)
-            && row.contains(countHeader)
     }
 
     /// Reads a whole number, as a workbook may write one with a decimal point.

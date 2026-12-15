@@ -144,6 +144,36 @@ internal struct PronunciationTests {
     }
 
     @Test
+    internal func `REQ-ENT-3 a pronunciation names each source once (R1-20)`() {
+        let wikipedia = SourceCode(rawValue: "wikipedia")
+        #expect(
+            Self.error("ˈpibədi", sources: [wikipedia, .override, wikipedia])
+                == .repeatedSource(wikipedia))
+        #expect(Self.error("ˈpibədi", sources: [wikipedia, .override]) == nil)
+    }
+
+    @Test
+    internal func `REQ-DB-10 a reference passes the text rules of a record (R1-20)`() {
+        let wikipedia = SourceCode(rawValue: "wikipedia")
+        for text in ["", " ", " Jordan", "Jordan ", "Jor\ndan", "Jor\u{0000}dan"] {
+            let reference = SourceReference(source: wikipedia, text: text)
+            do {
+                _ = try Pronunciation(
+                    ipa: "ˈdʒɔɹdən",
+                    language: .americanEnglish,
+                    label: .common,
+                    sources: [wikipedia],
+                    confidence: 0.85,
+                    references: [reference]
+                )
+                Issue.record("\(text.debugDescription) was accepted")
+            } catch {
+                #expect(error == .invalidReference(reference))
+            }
+        }
+    }
+
+    @Test
     internal func `REQ-ENT-7 original labels exactly the other language`() {
         #expect(Self.error("ˈpibədi", label: .original) == .labelContradictsLanguage)
         #expect(

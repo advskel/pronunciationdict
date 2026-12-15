@@ -1,7 +1,22 @@
 import Foundation
 
 /// Folds a spelling into the keys that search and the merge compare (`03` §1).
+///
+/// Every step reads Unicode scalars, not whole characters, so that a letter is folded whatever
+/// mark or invisible character stands beside it. A scalar is looked up in the tables of `00` as
+/// a character, so that one Unicode holds equal to a listed character counts as that character
+/// (the Greek varia is the grave accent).
 public enum SpellingKeys {
+    /// The apostrophe a merge key writes for every apostrophe of P-KEY-2 (REQ-KEY-4, D-72).
+    private static let plainApostrophe: Unicode.Scalar = "'"
+
+    /// The space a merge key writes for every run of spaces and hyphens (REQ-KEY-4).
+    private static let space: Unicode.Scalar = " "
+
+    /// The comma and the slash, which part the words of a query as spaces and hyphens do
+    /// (REQ-KEY-5).
+    private static let wordBreaks: Set<Unicode.Scalar> = [",", "/"]
+
     /// The search key of a spelling: the loose folding that decides what a query matches.
     ///
     /// It follows REQ-KEY-1. An empty key matches nothing (REQ-KEY-2).
@@ -9,12 +24,11 @@ public enum SpellingKeys {
     /// - Parameter spelling: A spelling or one word of a query.
     /// - Returns: The search key, which may be empty.
     public static func searchKey(_ spelling: String) -> String {
-        let folded = firstSteps(spelling).filter { character in
-            // Step 5: the apostrophes and periods of P-KEY-2.
-            !KitConstants.apostrophes.contains(character) && character != KitConstants.period
+        var key = String.UnicodeScalarView()
+        for scalar in firstSteps(spelling) where isKeptInSearchKey(scalar) {
+            key.append(scalar)
         }
-        // Step 6: only letters and decimal digits remain.
-        return String(folded.filter { $0.isLetter || isDecimalDigit($0) })
+        return String(key)
     }
 
     /// The alternate key of a spelling that contains ä, ö, or ü in either case: the search key
@@ -44,22 +58,51 @@ public enum SpellingKeys {
     /// - Parameter spelling: A spelling.
     /// - Returns: The merge key.
     public static func mergeKey(_ spelling: String) -> String {
-        let apostrophesWritten = String(
-            spelling.map { KitConstants.apostrophes.contains($0) ? "'" : $0 })
-        var key = ""
+        var key = String.UnicodeScalarView()
         var inRun = false
-        for character in firstSteps(apostrophesWritten) {
-            if isSpaceOrHyphen(character) {
+        for scalar in firstSteps(plainApostrophes(spelling)) {
+            if isSpaceOrHyphen(scalar) {
                 inRun = true
                 continue
             }
             if inRun, !key.isEmpty {
-                key.append(" ")
+                key.append(space)
             }
             inRun = false
-            key.append(character)
+            key.append(scalar)
         }
-        return key
+        return String(key)
+    }
+
+    /// A spelling with every apostrophe of P-KEY-2 written `'`: the merge key's first step
+    /// (REQ-KEY-4, D-72).
+    ///
+    /// Nothing else changes, so the result has as many characters as the spelling.
+    ///
+    /// - Parameter spelling: A spelling.
+    /// - Returns: The spelling with plain apostrophes.
+    public static func plainApostrophes(_ spelling: String) -> String {
+        var plain = String.UnicodeScalarView()
+        for scalar in spelling.unicodeScalars {
+            plain.append(isApostrophe(scalar) ? plainApostrophe : scalar)
+        }
+        return String(plain)
+    }
+
+    /// Whether a character is an apostrophe of P-KEY-2, with or without a mark on it.
+    ///
+    /// - Parameter character: A character of a spelling.
+    /// - Returns: True for each apostrophe that a search key deletes and a merge key writes `'`.
+    public static func isApostrophe(_ character: Character) -> Bool {
+        character.unicodeScalars.first.map(isApostrophe) ?? false
+    }
+
+    /// Whether a character is the period of P-KEY-2, with or without a mark on it.
+    ///
+    /// - Parameter character: A character of a spelling.
+    /// - Returns: True for the period that a search key deletes.
+    public static func isPeriod(_ character: Character) -> Bool {
+        character.unicodeScalars.first.map(isPeriod) ?? false
     }
 
     /// The tokens of a query: the search key of each of its words.
@@ -112,32 +155,64 @@ public enum SpellingKeys {
     /// - Parameter text: A query, a spelling, or a context.
     /// - Returns: The words, unfolded.
     private static func words(_ text: String) -> [String] {
-        text.split { isSpaceOrHyphen($0) || $0 == "," || $0 == "/" }.map(String.init)
+        text.unicodeScalars.split { isSpaceOrHyphen($0) || wordBreaks.contains($0) }
+            .map { String($0) }
     }
 
     /// Steps 1 to 4 of REQ-KEY-1: NFKD, the letters of P-KEY-1 in either case, no combining
     /// marks, and lower case.
     ///
+    /// A letter of P-KEY-1 is replaced before its marks are removed, so *ǿ* folds as *ø* does.
+    ///
     /// - Parameter spelling: The text to fold.
-    /// - Returns: The folded text.
-    private static func firstSteps(_ spelling: String) -> String {
-        var replaced = ""
-        for character in spelling.decomposedStringWithCompatibilityMapping {
-            replaced += KitConstants.foldedLetters[smallLetter(character)] ?? String(character)
-        }
-        let unmarked = replaced.unicodeScalars.filter { scalar in
-            switch scalar.properties.generalCategory {
-            case .nonspacingMark, .spacingMark, .enclosingMark:
-                false
-
-            default:
-                true
+    /// - Returns: The folded text's scalars.
+    private static func firstSteps(_ spelling: String) -> String.UnicodeScalarView {
+        var folded = String.UnicodeScalarView()
+        for scalar in spelling.decomposedStringWithCompatibilityMapping.unicodeScalars {
+            if let letters = KitConstants.foldedLetters[Character(smallLetter(scalar))] {
+                folded.append(contentsOf: letters.unicodeScalars)
+            } else if !isCombiningMark(scalar) {
+                folded.append(scalar)
             }
         }
-        return String(String.UnicodeScalarView(unmarked)).lowercased()
+        return String(folded).lowercased().unicodeScalars
+    }
+
+    /// Whether steps 5 and 6 of REQ-KEY-1 keep a scalar: not an apostrophe or a period of
+    /// P-KEY-2, and a letter or a decimal digit.
+    ///
+    /// - Parameter scalar: A scalar after steps 1 to 4.
+    /// - Returns: True when the scalar stays in the search key.
+    private static func isKeptInSearchKey(_ scalar: Unicode.Scalar) -> Bool {
+        guard !isApostrophe(scalar), !isPeriod(scalar) else {
+            return false
+        }
+        return scalar.properties.isAlphabetic || scalar.properties.numericType == .decimal
+    }
+
+    /// Whether a scalar is a combining mark, which step 3 of REQ-KEY-1 removes.
+    ///
+    /// - Parameter scalar: A scalar.
+    /// - Returns: True for a nonspacing, spacing, or enclosing mark.
+    private static func isCombiningMark(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.properties.generalCategory {
+        case .nonspacingMark, .spacingMark, .enclosingMark:
+            true
+
+        default:
+            false
+        }
     }
 
     /// The small form of a letter, so that a table of small letters matches either case (D-72).
+    ///
+    /// - Parameter scalar: A scalar.
+    /// - Returns: The scalar in lower case: the first scalar of its lower-case form.
+    private static func smallLetter(_ scalar: Unicode.Scalar) -> Unicode.Scalar {
+        scalar.properties.lowercaseMapping.unicodeScalars.first ?? scalar
+    }
+
+    /// The small form of a whole character, for the letters of P-KEY-3 (D-72).
     ///
     /// - Parameter character: A character.
     /// - Returns: The character in lower case, or the character itself when lower case is not a
@@ -147,20 +222,27 @@ public enum SpellingKeys {
         return lower.count == 1 ? Character(lower) : character
     }
 
-    /// Whether a character is a space or a hyphen of P-KEY-5 (D-73).
+    /// Whether a scalar is a space or a hyphen of P-KEY-5 (D-73).
     ///
-    /// - Parameter character: A character.
+    /// - Parameter scalar: A scalar.
     /// - Returns: True for every Unicode space and for each hyphen of P-KEY-5.
-    private static func isSpaceOrHyphen(_ character: Character) -> Bool {
-        KitConstants.hyphens.contains(character)
-            || character.unicodeScalars.allSatisfy(\.properties.isWhitespace)
+    private static func isSpaceOrHyphen(_ scalar: Unicode.Scalar) -> Bool {
+        KitConstants.hyphens.contains(Character(scalar)) || scalar.properties.isWhitespace
     }
 
-    /// Whether a character is a decimal digit, the "digit" of REQ-KEY-1's step 6.
+    /// Whether a scalar is an apostrophe of P-KEY-2.
     ///
-    /// - Parameter character: A character.
-    /// - Returns: True when every scalar of the character is a decimal digit.
-    private static func isDecimalDigit(_ character: Character) -> Bool {
-        character.unicodeScalars.allSatisfy { $0.properties.numericType == .decimal }
+    /// - Parameter scalar: A scalar.
+    /// - Returns: True for each apostrophe of P-KEY-2.
+    private static func isApostrophe(_ scalar: Unicode.Scalar) -> Bool {
+        KitConstants.apostrophes.contains(Character(scalar))
+    }
+
+    /// Whether a scalar is the period of P-KEY-2.
+    ///
+    /// - Parameter scalar: A scalar.
+    /// - Returns: True for the period.
+    private static func isPeriod(_ scalar: Unicode.Scalar) -> Bool {
+        Character(scalar) == KitConstants.period
     }
 }

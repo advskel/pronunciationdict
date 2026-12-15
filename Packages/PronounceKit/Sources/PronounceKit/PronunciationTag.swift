@@ -47,12 +47,6 @@ public enum PronunciationTag: Sendable, Hashable, Comparable {
     /// A verb.
     case verb
 
-    /// The tags that carry no text.
-    private static let plainTags: [Self] = [
-        .noun, .verb, .adjective, .adverb, .past, .pastParticiple, .present, .determiner,
-        .pronoun, .preposition, .interjection, .conjunction, .numeral, .stressed,
-    ]
-
     /// The code written in records (P-ENT-3).
     public var code: String {
         switch self {
@@ -65,7 +59,9 @@ public enum PronunciationTag: Sendable, Hashable, Comparable {
     }
 
     /// The tag's place in the order of P-ENT-3, with every usage after the other tags.
-    private var order: Int { Self.plainTags.firstIndex(of: self) ?? Self.plainTags.count }
+    private var order: Int {
+        KitConstants.tagOrder.firstIndex(of: self) ?? KitConstants.tagOrder.count
+    }
 
     /// Reads a tag from its code.
     ///
@@ -75,7 +71,7 @@ public enum PronunciationTag: Sendable, Hashable, Comparable {
             self = .usage(String(code.dropFirst(KitConstants.usageTagPrefix.count)))
             return
         }
-        guard let tag = Self.plainTags.first(where: { $0.code == code }) else {
+        guard let tag = KitConstants.tagOrder.first(where: { $0.code == code }) else {
             return nil
         }
         self = tag

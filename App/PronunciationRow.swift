@@ -32,11 +32,9 @@ internal struct PronunciationRow: View {
                 flagLabel(flag)
                     .font(.footnote)
             }
-            Text(
-                verbatim: pronunciation.sourceNames.joined(separator: DisplayTexts.sourceSeparator)
-            )
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            Text(verbatim: DisplayTexts.sourceLine(of: pronunciation))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -45,18 +43,14 @@ internal struct PronunciationRow: View {
     /// - Parameter flag: The mark.
     /// - Returns: The mark's view.
     private func flagLabel(_ flag: PronunciationFlag) -> some View {
-        switch flag {
-        case .mayBeWrong:
-            Label {
-                Text(DisplayTexts.mayBeWrong)
-            } icon: {
+        Label {
+            Text(DisplayTexts.text(of: flag))
+        } icon: {
+            switch flag {
+            case .mayBeWrong:
                 Image(systemName: "exclamationmark.triangle")
-            }
 
-        case .checked:
-            Label {
-                Text(DisplayTexts.checked)
-            } icon: {
+            case .checked:
                 Image(systemName: "checkmark.seal")
             }
         }

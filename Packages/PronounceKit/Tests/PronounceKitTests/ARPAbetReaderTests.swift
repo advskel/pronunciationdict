@@ -114,6 +114,17 @@ internal struct ARPAbetReaderTests {
     }
 
     @Test
+    internal func `D-133 HH followed by W is w`() throws {
+        #expect(try Self.read("HH W AY1") == "waɪ")
+        #expect(try Self.read("S AH1 M HH W AH1 T") == "ˈsʌmˈwʌt")
+        #expect(try Self.read("EH1 L S HH W EH2 R") == "ˈɛlˌswɛɹ")
+        // HH stays before anything else, and W HH is not the pair.
+        #expect(try Self.read("HH AY1") == "haɪ")
+        #expect(try Self.read("W AY1 HH") == "waɪh")
+        #expect(Self.error("HH W") == .invalid(.wordWithoutVowel))
+    }
+
+    @Test
     internal func `REQ-IPA-10 the reader keeps the vowel before r when asked`() throws {
         #expect(try ARPAbetReader.read("M AE1 R IY0", form: .keepingVowelsBeforeR).text == "ˈmæɹi")
     }

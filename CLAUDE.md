@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M8 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M8 and the review R1 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 on December 15). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -58,9 +58,11 @@ M7 built `build`, `fixture`, and `report` (`05` §1, §6), with D-115 to D-123 f
 
 M8 built the first app (`06` §1 to §4, `07` §1 step 1), with D-124 to D-130 from its planning. The logic behind the screen lives in a new package, `PronounceFlow` (D-124), linked into the app: `OpenedDictionary` opens the bundled dictionary off the main actor and reads its sources; `ExactLookup` is step 1, with the entries spelled as typed first (REQ-FLOW-4, D-127); `CardBuilder` makes `EntryCard`s, where a word and a name with the same letters and pronunciations share a card (D-125), every pronunciation shows its source names, and weak or checked ones add a `PronunciationFlag` (D-126); `SearchModel` is the screen's observable state (hint, cards, nothing found, `DictionaryProblem`), capping the field at P-FB-1 and keeping the last result while typing (D-128). The app (`App/`) holds only SwiftUI views and `Localizable.xcstrings`, whose texts come from P-ENT-2 and D-130; dictionary text is shown with `Text(verbatim:)` (REQ-SEC-4). `PronounceGate` tests that the app has no networking or logging code. Flow test 1 runs in `PronounceFlow` on the fixture dictionary.
 
+R1 reviewed M0 to M8 (`docs/reviews/R1.md`: 62 findings, all fixed with regression tests, and the spec questions it raised as O-83 to O-94). Decisions from it: Misaki gold's capitalized keys are names only when a Census list has them, and a capital, an apostrophe, and a small letter make a word (D-131, in `MisakiImporter` and `WordOrName.confirmedKind`); Misaki and ARPAbet read hw as w (D-133); in the respelling only a primary stress keeps an ɹ out of a stressed nucleus (D-134, D-137); table 2.1 drops an ɹ after ɝ or ɚ before no vowel (D-135); four wordings (D-136); Xcode 27.3 (D-138). Since R1: text in the merge compares by scalars (`ExactText`); the report is written before the dictionary is moved into place; `import` and `build` check every raw file against the manifest's hash; records are checked against JSON's grammar first (`RecordSyntax`); the store refuses a wrongly typed value and reports a cancelled read as `.cancelled`; the screen texts live in `PronounceFlow` (`DisplayTexts`), the catalog in the app; each window has its own `SearchModel`; `make check-faults` plants a fault in every lane, in copies under `.build/`. The dictionary has 256,282 entries.
+
 `PronounceFallback` does not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
-The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (R1, a review: `/prep R1`, then `/go-review R1`). Do not start a milestone or add feature code until asked.
+The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (M9, Wiktionary: `/prep M9`, then `/go M9`). Do not start a milestone or add feature code until asked.
 
 ## Commands
 

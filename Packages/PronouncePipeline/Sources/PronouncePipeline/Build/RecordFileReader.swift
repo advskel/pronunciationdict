@@ -3,7 +3,8 @@ import PronounceKit
 /// Reads a file of records that must be valid whole (REQ-IMP-2).
 ///
 /// That is the override list (`05` §3) and the fixture's records (D-119). An invalid line fails
-/// the command instead of being logged.
+/// the command instead of being logged. Lines end in LF or in CRLF: `PronounceKit`'s
+/// `RecordFile` splits them, so a file saved with CRLF reads line by line too (R1-21).
 internal enum RecordFileReader {
     /// Reads every record of a file.
     ///

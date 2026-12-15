@@ -27,24 +27,23 @@ internal enum PipelineConstants {
 
     /// The word frequency list, wordfreq's English list (D-115).
     ///
-    /// A manifest code, not a P-SRC code: the list carries no pronunciations.
-    internal static let wordFrequency = "word_frequency"
+    /// A manifest code, not a P-SRC code: the list carries no pronunciations. Every list's code
+    /// is a `SourceCode`, as the Census lists' are (R1-42).
+    internal static let wordFrequency = SourceCode(rawValue: "word_frequency")
 
     /// The report's test list of 2000 Census surnames (D-116); never in the dictionary.
-    internal static let testSurnames = "test_surnames"
+    internal static let testSurnames = SourceCode(rawValue: "test_surnames")
 
     /// The report's test list of Social Security given names (D-116); never in the dictionary.
-    internal static let testGivenNames = "test_given_names"
+    internal static let testGivenNames = SourceCode(rawValue: "test_given_names")
 
     /// The report's test lists of US cities and Massachusetts places (D-116); never in the
     /// dictionary.
-    internal static let testCities = "test_cities"
+    internal static let testCities = SourceCode(rawValue: "test_cities")
 
     /// The lists the merge uses, which get rows in the `source` table after the pronunciation
     /// sources (D-117).
-    internal static let mergeLists = [
-        censusLastNames.rawValue, censusFirstNames.rawValue, wordFrequency,
-    ]
+    internal static let mergeLists = [censusLastNames, censusFirstNames, wordFrequency]
 
     /// D-117: the rank of the first list the merge uses in the `source` table, after P-SRC's
     /// last.

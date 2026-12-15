@@ -8,5 +8,5 @@ internal enum GateConstants {
     internal static let swiftLintVersion = "0.65.1"
 
     /// P-VER-5: the Xcode version the gate runs with (D-58).
-    internal static let xcodeVersion = "27.2"
+    internal static let xcodeVersion = "27.3"
 }

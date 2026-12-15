@@ -2,6 +2,11 @@
 ///
 /// Every step of the lookup returns entries in this one model (REQ-FLOW-8).
 public struct Entry: Sendable, Hashable {
+    /// The general categories that count as line breaks or control characters (REQ-REC-3).
+    private static let controlCategories: Set<Unicode.GeneralCategory> = [
+        .control, .lineSeparator, .paragraphSeparator,
+    ]
+
     /// The spelling as displayed.
     public let spelling: String
 
@@ -17,7 +22,8 @@ public struct Entry: Sendable, Hashable {
     /// The pronunciations, in display order, at least one (REQ-ENT-3).
     public let pronunciations: [Pronunciation]
 
-    /// Makes an entry, checking the rules of `04` §1.
+    /// Makes an entry, checking the rules of `04` §1 and the text rules of REQ-REC-3, so that the
+    /// model refuses what a record refuses (R1-20).
     ///
     /// - Parameters:
     ///   - spelling: The spelling.
@@ -25,8 +31,9 @@ public struct Entry: Sendable, Hashable {
     ///   - pronunciations: The pronunciations in display order.
     ///   - context: The context, empty for a `word` or `name`.
     ///   - detail: The detail, if any.
-    /// - Throws: `EntryError` for a context that does not fit the kind (REQ-ENT-2) or no
-    ///   pronunciation (REQ-ENT-3).
+    /// - Throws: `EntryError` for a spelling, context, or detail that breaks a text rule, a
+    ///   spelling whose search key is empty, a context that does not fit the kind (REQ-ENT-2), no
+    ///   pronunciation (REQ-ENT-3), or the same pronunciation twice.
     public init(
         spelling: String,
         kind: EntryKind,
@@ -34,15 +41,42 @@ public struct Entry: Sendable, Hashable {
         context: String = "",
         detail: String? = nil
     ) throws(EntryError) {
+        try Self.check(spelling: spelling)
         try Self.check(context: context, kind: kind)
+        if !context.isEmpty {
+            try Self.checkText(context, field: "context")
+        }
+        if let detail {
+            try Self.checkText(detail, field: "detail")
+        }
         guard !pronunciations.isEmpty else {
             throw .noPronunciations
+        }
+        for (index, pronunciation) in pronunciations.enumerated() {
+            let isRepeated = pronunciations[..<index].contains { earlier in
+                earlier.ipa == pronunciation.ipa && earlier.language == pronunciation.language
+            }
+            if isRepeated {
+                throw .duplicatePronunciation(pronunciation.ipa)
+            }
         }
         self.spelling = spelling
         self.kind = kind
         self.context = context
         self.detail = detail
         self.pronunciations = pronunciations
+    }
+
+    /// Checks a spelling: text that passes `checkText`, with a search key that is not empty
+    /// (REQ-REC-3, REQ-KEY-2).
+    ///
+    /// - Parameter spelling: The spelling.
+    /// - Throws: `EntryError` for text that breaks a rule, or `EntryError.emptySearchKey`.
+    internal static func check(spelling: String) throws(EntryError) {
+        try checkText(spelling, field: "spelling")
+        guard !SpellingKeys.searchKey(spelling).isEmpty else {
+            throw .emptySearchKey
+        }
     }
 
     /// Checks that a context fits its kind: required for a specific kind, empty otherwise
@@ -58,6 +92,29 @@ public struct Entry: Sendable, Hashable {
         }
         if !kind.isSpecific, !context.isEmpty {
             throw .contextNotAllowed
+        }
+    }
+
+    /// Checks text: not empty, no space at either end, no line break or control character.
+    ///
+    /// Records and entries share this one check (REQ-REC-3).
+    ///
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - field: The field it is in, which the error names.
+    /// - Throws: `EntryError.controlCharacter`, `.emptyText`, or `.paddedText`.
+    internal static func checkText(_ text: String, field: String) throws(EntryError) {
+        let isControl = { (scalar: Unicode.Scalar) in
+            controlCategories.contains(scalar.properties.generalCategory)
+        }
+        if text.unicodeScalars.contains(where: isControl) {
+            throw .controlCharacter(field)
+        }
+        guard let first = text.first, let last = text.last else {
+            throw .emptyText(field)
+        }
+        if first.isWhitespace || last.isWhitespace {
+            throw .paddedText(field)
         }
     }
 }

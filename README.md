@@ -4,9 +4,11 @@ An iOS app that shows how to say a word or name, as IPA and as a
 plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** the spec and the milestone plan are written, the quality
-gate is built (M0), and the early checks are done (M1, results in
-[docs/early-checks.md](docs/early-checks.md)). No feature is built yet.
+**Status:** M0 to M8 and the first review (R1) are done: the quality
+gate, the early checks (results in
+[docs/early-checks.md](docs/early-checks.md)), the core logic, the
+dictionary file, the pipeline with a first dictionary from four
+sources, and a first app that looks a word up and shows its cards.
 What version 1 is lives in [docs/spec/](docs/spec/README.md).
 The order of the work is in [PLAN.md](PLAN.md). What is still undecided
 is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
@@ -35,10 +37,10 @@ One more package is specified and not created yet: `PronounceFallback`
 
 ## Tools
 
-Xcode 27.2 (Swift 6.4, with swift-format inside), SwiftLint 0.65.1, and
+Xcode 27.3 (Swift 6.4, with swift-format inside), SwiftLint 0.65.1, and
 Git LFS. Nothing else. `make check` refuses to run with another Xcode or
-SwiftLint. Its first run downloads one package, swift-syntax, for the
-gate's tool. Run it from a folder that is not under `/tmp` or `/var`:
+SwiftLint. Its first run downloads the pinned packages: GRDB,
+swift-argument-parser, and swift-syntax for the gate's tool. Run it from a folder that is not under `/tmp` or `/var`:
 the analyzer lane cannot read the app's build log there, and fails. The project file uses Xcode 27's JSON format.
 
 The code is under the MIT license ([LICENSE](LICENSE)).

@@ -3,8 +3,12 @@ import SwiftUI
 
 /// The search screen: the field, and one content area below it (REQ-UI-1, REQ-UI-2).
 internal struct SearchScreen: View {
-    /// The state behind the screen (D-124).
-    @Bindable internal var model: SearchModel
+    /// The state behind the screen, on the dictionary in the app bundle (REQ-DB-1, D-124).
+    ///
+    /// Each window has a screen of its own, so each has its own state: on iPad, typing in one
+    /// window changes nothing in another (R1-24).
+    @State private var model = SearchModel(
+        dictionaryURL: Bundle.main.url(forResource: "dictionary", withExtension: "sqlite"))
 
     /// The field and the content area.
     internal var body: some View {

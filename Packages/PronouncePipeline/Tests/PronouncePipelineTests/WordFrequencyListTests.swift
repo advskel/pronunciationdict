@@ -108,4 +108,42 @@ internal struct WordFrequencyListTests {
             #expect(throws: PipelineError.self) { try RankedListFile.read(bad, file: "f.tsv") }
         }
     }
+
+    @Test
+    internal func `D-119 a ranked list's error names the right line after a blank one (R1-21)`() {
+        let text = "SMITH\t1\r\n\r\nKOCH\t2\n\nLEE\tx\n"
+        #expect(
+            throws: PipelineError.unreadableFile(
+                file: "f.tsv", reason: "line 5 is not a spelling, a tab, and a rank")
+        ) {
+            try RankedListFile.read(text, file: "f.tsv")
+        }
+        let entries = try? RankedListFile.read("SMITH\t1\r\n\r\nKOCH\t2\r\n", file: "f.tsv")
+        #expect(entries?.map(\.name) == ["SMITH", "KOCH"])
+    }
+
+    @Test
+    internal func `D-115 wordfreq's list is read from a file cut from the real one (R1-35)`() throws
+    {
+        let list = try WordFrequencyList.read(
+            Fixture.data("large_en.msgpack.gz"), file: "large_en.msgpack.gz")
+        #expect(
+            list.words == [
+                "the", "to", "and", "of", "a", "in", "i", "is", "for", "that", "you", "it",
+            ])
+        #expect(list.ranks["for"] == 9)
+    }
+
+    @Test
+    internal func `REQ-PIPE-3 MessagePack nested too deeply is refused (R1-36)`() throws {
+        let deep = [UInt8](repeating: 0x91, count: 200_000) + [0x00]
+        #expect(throws: MessagePackError.tooDeep) { try MessagePackReader.read(deep) }
+        let fine = [UInt8](repeating: 0x91, count: 32) + [0x00]
+        #expect(throws: Never.self) { try MessagePackReader.read(fine) }
+        // A map of one pair whose key is "k" and whose value is the next map, 40 deep.
+        let level: [UInt8] = [0x81, 0xa1, 0x6b]
+        let map = Array([[UInt8]](repeating: level, count: 40).joined()) + [0x00]
+        #expect(throws: MessagePackError.tooDeep) { try MessagePackReader.read(map) }
+        #expect(MessagePackError.tooDeep.description.contains("too deeply"))
+    }
 }

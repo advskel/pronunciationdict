@@ -13,4 +13,7 @@ public enum OriginalIPAError: Error, Sendable, Hashable {
 
     /// The string is longer than P-ENT-6 characters (D-83); it carries the length found.
     case tooLong(Int)
+
+    /// A word has marks but no letter (D-82).
+    case wordWithoutLetter
 }

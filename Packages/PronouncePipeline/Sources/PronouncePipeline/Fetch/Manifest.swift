@@ -6,6 +6,12 @@ internal struct Manifest: Decodable, Equatable {
     /// How many hexadecimal digits a SHA-256 has.
     private static let hashLength = 64
 
+    /// The only scheme a download may use (REQ-SEC-5).
+    private static let secureScheme = "https"
+
+    /// The characters a source code may have: it names a folder under `data/raw/` (REQ-IMP-3).
+    private static let codeCharacters = Set("abcdefghijklmnopqrstuvwxyz0123456789_")
+
     /// The date, YYYY-MM-DD, changed whenever the manifest changes; `meta.data_version` copies
     /// it (D-97).
     internal let date: String
@@ -58,6 +64,26 @@ internal struct Manifest: Decodable, Equatable {
         return formatter.string(from: parsed) == text
     }
 
+    /// Whether text is a plain folder name: small letters, digits, and underscores, as P-SRC's
+    /// codes are (R1-39).
+    ///
+    /// - Parameter code: The code.
+    /// - Returns: True for a plain code.
+    private static func isPlainCode(_ code: String) -> Bool {
+        !code.isEmpty && code.allSatisfy(codeCharacters.contains)
+    }
+
+    /// Whether text is an HTTPS address with a host (REQ-SEC-5, R1-39).
+    ///
+    /// - Parameter text: The text.
+    /// - Returns: True for an HTTPS address.
+    private static func isSecureAddress(_ text: String) -> Bool {
+        guard let url = URL(string: text), let host = url.host() else {
+            return false
+        }
+        return url.scheme == secureScheme && !host.isEmpty
+    }
+
     /// Whether text is a SHA-256 written as 64 small hexadecimal digits.
     ///
     /// - Parameter text: The text.
@@ -78,8 +104,8 @@ internal struct Manifest: Decodable, Equatable {
         return source
     }
 
-    /// Checks the rules a decoder cannot: the date's form, unique codes, plain file names, and
-    /// well-formed hashes.
+    /// Checks the rules a decoder cannot: the date's form, unique and plain codes, plain file
+    /// names, HTTPS addresses, and well-formed hashes.
     ///
     /// - Throws: `PipelineError.badManifest`, naming the rule broken.
     private func check() throws(PipelineError) {
@@ -91,9 +117,17 @@ internal struct Manifest: Decodable, Equatable {
         }
         // A source kept in git, such as the override list, lists no file (D-117, D-123).
         for source in sources {
+            guard Self.isPlainCode(source.code) else {
+                throw .badManifest(
+                    "the code \(source.code) is not a plain folder name of small letters, digits, "
+                        + "and underscores")
+            }
             for file in source.files {
                 guard !file.name.isEmpty, !file.name.contains("/"), !file.name.hasPrefix(".") else {
                     throw .badManifest("\(source.code) has a file name that is not plain")
+                }
+                guard Self.isSecureAddress(file.url) else {
+                    throw .badManifest("\(file.name) is not downloaded over HTTPS")
                 }
                 guard Self.isHash(file.sha256) else {
                     throw .badManifest("\(file.name) has a SHA-256 that is not 64 hex digits")

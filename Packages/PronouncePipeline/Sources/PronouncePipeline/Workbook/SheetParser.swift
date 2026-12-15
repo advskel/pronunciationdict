@@ -12,6 +12,9 @@ internal final class SheetParser: NSObject, XMLParserDelegate {
     /// The code of the last column letter.
     private static let lastLetter = Unicode.Scalar("Z").value
 
+    /// The index of a workbook's last column, XFD, from 0: Excel has 16,384 columns.
+    private static let lastColumn = 16_383
+
     /// The rows, each from column A.
     internal private(set) var rows: [[String]] = []
 
@@ -46,7 +49,8 @@ internal final class SheetParser: NSObject, XMLParserDelegate {
     /// Turns a cell reference such as `B12` into its column index from 0.
     ///
     /// - Parameter reference: The reference.
-    /// - Returns: The index, or nil when the reference has no letters.
+    /// - Returns: The index, or nil when the reference has no letters or names a column past XFD,
+    ///   the last a workbook has (R1-36).
     internal static func column(of reference: String) -> Int? {
         var index = 0
         var hasLetter = false
@@ -55,6 +59,10 @@ internal final class SheetParser: NSObject, XMLParserDelegate {
                 break
             }
             index = index * letters + Int(scalar.value - firstLetter) + 1
+            // Stop before the number can overflow or ask for a row of millions of cells.
+            guard index - 1 <= lastColumn else {
+                return nil
+            }
             hasLetter = true
         }
         return hasLetter ? index - 1 : nil
@@ -64,13 +72,13 @@ internal final class SheetParser: NSObject, XMLParserDelegate {
     /// Notes the start of an element.
     ///
     /// - Parameters:
-    ///   - parser: The parser.
+    ///   - parser: The parser, stopped when a cell reference names no column.
     ///   - elementName: The element's name.
     ///   - namespaceURI: Its namespace.
     ///   - qName: Its qualified name.
     ///   - attributeDict: Its attributes.
     internal func parser(
-        _ parser: XMLParser,  // swiftlint:disable:this unused_parameter
+        _ parser: XMLParser,
         didStartElement elementName: String,
         namespaceURI: String?,  // swiftlint:disable:this unused_parameter
         qualifiedName qName: String?,  // swiftlint:disable:this unused_parameter
@@ -81,7 +89,18 @@ internal final class SheetParser: NSObject, XMLParserDelegate {
             row = [:]
 
         case "c":
-            column = attributeDict["r"].flatMap(Self.column(of:)) ?? (row.keys.max() ?? -1) + 1
+            if let reference = attributeDict["r"] {
+                // A reference that names no column a workbook can have fails the sheet
+                // (REQ-PIPE-3, R1-36).
+                guard let found = Self.column(of: reference) else {
+                    failure = "a cell reference \(reference) names no column from A to XFD"
+                    parser.abortParsing()
+                    return
+                }
+                column = found
+            } else {
+                column = (row.keys.max() ?? -1) + 1
+            }
             cellType = attributeDict["t"] ?? ""
             value = ""
 

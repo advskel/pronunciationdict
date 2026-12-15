@@ -16,7 +16,7 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 | `PronounceStore` | `Packages/PronounceStore/` | `PronounceKit`, GRDB | The dictionary's schema, reader, and writer; the phone's own data (`04` §3 to §5) |
 | `PronounceFallback` | `Packages/PronounceFallback/` | `PronounceKit`, swift-bart-g2p, Apple's Foundation Models framework where the system has it | The model engines and how their answers combine (`07` §4) |
 | `PronounceFlow` | `Packages/PronounceFlow/` | `PronounceKit`, `PronounceStore`, `PronounceFallback` (from M16) | The lookup flow (`07` §1, §5), the state behind each screen, and the result cards built from entries (`06`). The flows of `06` §8 are tested here, on the Mac, below the screen (D-59, D-124) |
-| `PronouncePipeline` | `Packages/PronouncePipeline/` | the three packages above, swift-argument-parser, SwiftSoup | The command-line tool `pronounce-pipeline` (`05`, `08`) |
+| `PronouncePipeline` | `Packages/PronouncePipeline/` | `PronounceKit`, `PronounceStore`, `PronounceFallback` (from M18, D-136), swift-argument-parser, SwiftSoup | The command-line tool `pronounce-pipeline` (`05`, `08`) |
 | `PronounceGate` | `Packages/PronounceGate/` | swift-syntax | The gate's own tools (§4), as the command-line tool `pronounce-gate`: the doc-comment checker, the coverage check, and tests of the repository's rules (D-57) |
 | App | `App/` | `PronounceFlow`, `PronounceKit`, `PronounceStore`, `PronounceFallback` | The SwiftUI app, target `PronunciationDict` (`06`): its views and its String Catalog (D-124) |
 

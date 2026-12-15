@@ -21,17 +21,21 @@ internal struct ManifestTests {
     ///   - hash: The file's SHA-256.
     ///   - twice: Whether the source appears twice.
     ///   - files: The files' JSON in place of the one file.
+    ///   - code: The source's code.
+    ///   - address: The file's download address.
     /// - Returns: The manifest's bytes.
     private static func manifest(
         date: String = "2026-12-13",
         name: String = "f.txt",
         hash: String = String(repeating: "a", count: 64),
         twice: Bool = false,
-        files: String? = nil
+        files: String? = nil,
+        code: String = "cmudict",
+        address: String = "https://example.org/f.txt"
     ) -> Data {
-        let file = #"{"name": "\#(name)", "url": "u", "sha256": "\#(hash)"}"#
+        let file = #"{"name": "\#(name)", "url": "\#(address)", "sha256": "\#(hash)"}"#
         let source =
-            #"{"code": "cmudict", "name": "CMUdict", "url": "u", "version": "v", "#
+            #"{"code": "\#(code)", "name": "CMUdict", "url": "u", "version": "v", "#
             + #""license": "l", "credit": "c", "files": [\#(files ?? file)]}"#
         let sources = twice ? "\(source), \(source)" : source
         return Data(#"{"date": "\#(date)", "sources": [\#(sources)]}"#.utf8)
@@ -93,6 +97,27 @@ internal struct ManifestTests {
         let root = try TemporaryRoot()
         #expect(throws: PipelineError.missingInput("data/sources.json")) {
             try Manifest.read(root: root.url)
+        }
+    }
+
+    @Test
+    internal func `REQ-SRC-1 a code that is not a plain folder name is refused (R1-39)`() {
+        #expect(throws: Never.self) { try Manifest.read(Self.manifest(code: "census_last_names")) }
+        for code in ["", "../x", "a/b", ".hidden", "CMUdict", "cmu dict", "x\\y"] {
+            #expect(throws: PipelineError.self) { try Manifest.read(Self.manifest(code: code)) }
+        }
+    }
+
+    @Test
+    internal func `REQ-SEC-5 a download address that is not HTTPS is refused (R1-39)`() {
+        let refused = [
+            "u", "http://example.org/f.txt", "file:///etc/passwd", "https://",
+            "ftp://example.org/f",
+        ]
+        for address in refused {
+            #expect(throws: PipelineError.badManifest("f.txt is not downloaded over HTTPS")) {
+                try Manifest.read(Self.manifest(address: address))
+            }
         }
     }
 }

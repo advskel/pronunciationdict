@@ -87,7 +87,9 @@ public enum GeneralIPAReader {
     {
         let pieces = try Self.pieces(of: scalars)
         let optionalCount = pieces.filter(\.isOptional).count
-        let readingCount = 1 << optionalCount
+        // Shifting past the width of `Int` gives 0 or a negative number, which would pass the
+        // check below: count `Int.max` readings instead (R1-15).
+        let readingCount = optionalCount < Int.bitWidth - 1 ? 1 << optionalCount : Int.max
         guard readingCount <= KitConstants.mostReadings else {
             throw .tooManyReadings(readingCount)
         }

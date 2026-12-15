@@ -4,7 +4,7 @@ import Testing
 @testable import PronouncePipeline
 
 /// Tests of the zip and workbook readers and the Census name lists, on workbooks cut from the
-/// 2020 Census's first-names file (A-9, D-96).
+/// 2020 Census's first-names and last-names files (A-9, D-96).
 internal struct WorkbookTests {
     @Test
     internal func `D-96 a Census list is read by its column titles, with its ranks`() throws {
@@ -12,11 +12,11 @@ internal struct WorkbookTests {
         let list = try NameList(rows: rows, file: "f")
         #expect(
             list.names == [
-                NameListEntry(name: "MICHAEL", rank: 1, count: 3_476_721),
-                NameListEntry(name: "JOHN", rank: 2, count: 3_125_123),
-                NameListEntry(name: "JAMES", rank: 3, count: 2_996_421),
-                NameListEntry(name: "DOGLAS", rank: 53_614, count: 91),
-                NameListEntry(name: "JESUE", rank: 53_614, count: 91),
+                NameListEntry(name: "MICHAEL", rank: 1),
+                NameListEntry(name: "JOHN", rank: 2),
+                NameListEntry(name: "JAMES", rank: 3),
+                NameListEntry(name: "DOGLAS", rank: 53_614),
+                NameListEntry(name: "JESUE", rank: 53_614),
             ])
         #expect(list.rejects.map(\.location) == ["row 7"])
         #expect(list.rejects.map(\.reason) == [.malformedRow])
@@ -27,7 +27,7 @@ internal struct WorkbookTests {
         let rows = try Workbook.rows(of: Fixture.data("stored.xlsx"), file: "s")
         #expect(rows == [["LAST NAME", "RANK", "FREQUENCY (COUNT)"], ["SMITH", "1", "2442977"]])
         let list = try NameList(rows: rows, file: "s")
-        #expect(list.names == [NameListEntry(name: "SMITH", rank: 1, count: 2_442_977)])
+        #expect(list.names == [NameListEntry(name: "SMITH", rank: 1)])
     }
 
     @Test
@@ -67,5 +67,48 @@ internal struct WorkbookTests {
         #expect(SheetParser.column(of: "G53619") == 6)
         #expect(SheetParser.column(of: "AA3") == 26)
         #expect(SheetParser.column(of: "12") == nil)
+        #expect(SheetParser.column(of: "XFD1") == 16_383)
+    }
+
+    @Test
+    internal func `REQ-PIPE-3 a column past XFD fails plainly instead of crashing (R1-36)`() {
+        #expect(SheetParser.column(of: "XFE1") == nil)
+        #expect(SheetParser.column(of: "ZZZZZZ1") == nil)
+        #expect(SheetParser.column(of: String(repeating: "Z", count: 14) + "1") == nil)
+        #expect(
+            throws: PipelineError.unreadableFile(
+                file: "b", reason: "a cell reference ZZZZZZZZZZZZZZ4 names no column from A to XFD")
+        ) {
+            try Workbook.rows(of: Fixture.data("bad-column.xlsx"), file: "b")
+        }
+    }
+
+    @Test
+    internal func `D-96 the last-names list is read from a workbook cut from its file`() throws {
+        let rows = try Workbook.rows(of: Fixture.data("last-names.xlsx"), file: "l")
+        #expect(rows[2].count == 11)
+        let list = try NameList(rows: rows, file: "l")
+        #expect(
+            list.names == [
+                NameListEntry(name: "SMITH", rank: 1), NameListEntry(name: "JOHNSON", rank: 2),
+                NameListEntry(name: "WILLIAMS", rank: 3), NameListEntry(name: "NA", rank: 1_685),
+                NameListEntry(name: "NULL", rank: 5_049),
+                NameListEntry(name: "UTENDORF", rank: 156_616),
+                NameListEntry(name: "DREWNO", rank: 156_621),
+            ])
+        #expect(list.rejects.isEmpty)
+    }
+
+    @Test
+    internal func `D-96 a Census row needs a name and a rank, not a count (R1-54, R1-42)`() throws {
+        let rows = [
+            ["LAST NAME", "RANK"], [" SMITH ", "1"], ["JONES", ""], ["\tLEE", "3"],
+        ]
+        let list = try NameList(rows: rows, file: "f")
+        #expect(
+            list.names == [
+                NameListEntry(name: "SMITH", rank: 1), NameListEntry(name: "\tLEE", rank: 3),
+            ])
+        #expect(list.rejects.map(\.location) == ["row 3"])
     }
 }

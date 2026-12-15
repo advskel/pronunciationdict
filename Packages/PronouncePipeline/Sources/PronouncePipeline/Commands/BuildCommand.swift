@@ -16,7 +16,8 @@ internal struct BuildCommand: ParsableCommand {
 
     /// Builds and prints what was written.
     ///
-    /// - Throws: `PipelineError` when the build fails; the old dictionary stays in place.
+    /// - Throws: `PipelineError` when the build fails; the old dictionary stays in place, also
+    ///   when it is the report that cannot be written (REQ-PIPE-3, R1-48).
     internal func run() throws {
         for line in try BuildRunner(root: URL(fileURLWithPath: root)).run() {
             print(line)

@@ -43,8 +43,9 @@ public struct Pronunciation: Sendable, Hashable {
     ///   - reviewed: Whether a person has checked it.
     ///   - references: The sources' own references, each of a source it has (REQ-DB-10).
     /// - Throws: `EntryError` when it breaks a rule: IPA not valid in its form (REQ-ENT-4,
-    ///   REQ-IPA-10), a label that contradicts its language (REQ-ENT-7), no source, a
-    ///   confidence outside 0 to 1, or a reference that is empty, repeated, or of another source.
+    ///   REQ-IPA-10), a label that contradicts its language (REQ-ENT-7), no source or a source
+    ///   twice, a confidence outside 0 to 1, or a reference that breaks a text rule, is repeated,
+    ///   or is of another source (R1-20).
     public init(
         ipa: String,
         language: LanguageTag,
@@ -58,6 +59,9 @@ public struct Pronunciation: Sendable, Hashable {
         try PronunciationCheck.label(label, language: language)
         guard !sources.isEmpty else {
             throw .noSources
+        }
+        for (index, source) in sources.enumerated() where sources[..<index].contains(source) {
+            throw .repeatedSource(source)
         }
         guard (0...1).contains(confidence) else {
             throw .confidenceOutOfRange(confidence)

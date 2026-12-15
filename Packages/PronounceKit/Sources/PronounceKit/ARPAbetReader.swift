@@ -17,6 +17,12 @@ public enum ARPAbetReader {
         "T": "t", "TH": "θ", "V": "v", "W": "w", "Y": "j", "Z": "z", "ZH": "ʒ",
     ]
 
+    /// The h that is left out before W (D-133).
+    private static let breathyH = "HH"
+
+    /// The W that HH is left out before (D-133).
+    private static let labialW = "W"
+
     /// The stress each digit gives; 0 or no digit is unstressed.
     private static let stressDigits: [Character: Stress] = [
         "0": .unstressed, "1": .primary, "2": .secondary,
@@ -33,9 +39,14 @@ public enum ARPAbetReader {
     public static func read(_ text: String, form: IPAForm = .generalAmerican)
         throws(NotationError) -> AmericanIPA
     {
+        let symbols = text.split(separator: " ").map(String.init)
         var tokens: [IPAToken] = []
-        for token in text.split(separator: " ").map(String.init) {
-            tokens += try Self.tokens(for: token)
+        for (index, symbol) in symbols.enumerated() {
+            // HH followed by W is w (D-133).
+            if symbol == breathyH, index + 1 < symbols.count, symbols[index + 1] == labialW {
+                continue
+            }
+            tokens += try Self.tokens(for: symbol)
         }
         do {
             return try AmericanIPA(tokens: tokens.isEmpty ? [] : [tokens], form: form)

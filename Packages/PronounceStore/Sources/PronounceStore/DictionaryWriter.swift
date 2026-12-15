@@ -7,7 +7,8 @@ public enum DictionaryWriter {
     /// Writes a new dictionary file.
     ///
     /// Rows go in an order that does not depend on the input's: sources by rank, entries by
-    /// `sort`, pronunciations by position, keys by text. The file holds no timestamp, stays in
+    /// `sort`, pronunciations by position, keys by their UTF-8 bytes, as SQLite compares them
+    /// (R1-11). Two sources of one rank are refused. The file holds no timestamp, stays in
     /// rollback-journal mode so that it opens read-only from the app bundle, and is vacuumed last
     /// (REQ-DB-7). Every value is bound (REQ-SEC-4).
     ///
@@ -43,6 +44,9 @@ public enum DictionaryWriter {
 
     /// Checks the input and numbers the sources by rank.
     ///
+    /// Two sources of one rank are refused, so that their order never depends on the input's
+    /// (REQ-DB-7, P-SRC, R1-11).
+    ///
     /// - Parameter contents: What the dictionary is to hold.
     /// - Returns: Each source's row id, 1 for the highest rank.
     /// - Throws: `DictionaryWriteError` for the first rule the input breaks.
@@ -53,9 +57,13 @@ public enum DictionaryWriter {
             throw .emptyDataVersion
         }
         var sourceIDs: [SourceCode: Int] = [:]
+        var ranks: Set<Int> = []
         for (index, source) in contents.sources.sorted(by: { $0.rank < $1.rank }).enumerated() {
             guard sourceIDs.updateValue(index + 1, forKey: source.code) == nil else {
                 throw .duplicateSource(source.code)
+            }
+            guard ranks.insert(source.rank).inserted else {
+                throw .duplicateRank(source.rank)
             }
         }
         let keys = try checkEntries(contents.entries, sourceIDs: sourceIDs)
@@ -69,13 +77,13 @@ public enum DictionaryWriter {
     /// - Parameters:
     ///   - entries: The entries.
     ///   - sourceIDs: Each known source's row id.
-    /// - Returns: Every key of every entry.
+    /// - Returns: Every key of every entry, as SQLite compares them (R1-11).
     /// - Throws: `DictionaryWriteError` for the first rule an entry breaks.
     private static func checkEntries(_ entries: [IndexedEntry], sourceIDs: [SourceCode: Int])
-        throws(DictionaryWriteError) -> Set<String>
+        throws(DictionaryWriteError) -> Set<StoredKey>
     {
         var sorts: Set<Int> = []
-        var keys: Set<String> = []
+        var keys: Set<StoredKey> = []
         for item in entries {
             guard sorts.insert(item.sort).inserted else {
                 throw .sortGivenTwice(item.sort)
@@ -83,7 +91,7 @@ public enum DictionaryWriter {
             guard !item.keys.isEmpty, !item.keys.contains("") else {
                 throw .missingKey(item.entry.spelling)
             }
-            keys.formUnion(item.keys)
+            keys.formUnion(item.keys.map(StoredKey.init))
             let sources = item.entry.pronunciations.flatMap(\.sources)
             if let unknown = sources.first(where: { sourceIDs[$0] == nil }) {
                 throw .unknownSource(unknown)
@@ -95,16 +103,20 @@ public enum DictionaryWriter {
     /// Checks that the `search_key` rows are exactly the entries' keys, once each, with a
     /// popularity of P-SRCH-7 (REQ-DB-5).
     ///
+    /// Keys compare by their bytes, as SQLite compares them, and not as Swift compares text,
+    /// which takes composed and decomposed letters for the same (R1-11).
+    ///
     /// - Parameters:
     ///   - rows: The `search_key` rows.
     ///   - keys: Every key of every entry.
     /// - Throws: `DictionaryWriteError` for the first rule the rows break.
-    private static func checkSearchKeys(_ rows: [SearchKeyRow], keys: Set<String>)
+    private static func checkSearchKeys(_ rows: [SearchKeyRow], keys: Set<StoredKey>)
         throws(DictionaryWriteError)
     {
-        var seen: Set<String> = []
+        var seen: Set<StoredKey> = []
         for row in rows {
-            guard keys.contains(row.key), seen.insert(row.key).inserted else {
+            let key = StoredKey(row.key)
+            guard keys.contains(key), seen.insert(key).inserted else {
                 throw .searchKeysDoNotMatch(row.key)
             }
             guard StoreConstants.popularity.contains(row.popularity) else {
@@ -112,7 +124,7 @@ public enum DictionaryWriter {
             }
         }
         if let missing = keys.subtracting(seen).min() {
-            throw .searchKeysDoNotMatch(missing)
+            throw .searchKeysDoNotMatch(missing.text)
         }
     }
 
@@ -158,7 +170,7 @@ public enum DictionaryWriter {
                 into: database
             )
         }
-        for row in contents.searchKeys.sorted(by: { $0.key < $1.key }) {
+        for row in contents.searchKeys.sorted(by: { StoredKey($0.key) < StoredKey($1.key) }) {
             try database.execute(
                 sql: "INSERT INTO search_key (key, popularity, display) VALUES (?, ?, ?)",
                 arguments: [row.key, row.popularity, row.display])
@@ -194,7 +206,7 @@ public enum DictionaryWriter {
                 rowID, entry.spelling, entry.kind.code, entry.context, entry.detail, item.sort,
             ]
         )
-        for key in Set(item.keys).sorted() {
+        for key in Set(item.keys.map(StoredKey.init)).sorted().map(\.text) {
             try database.execute(
                 sql: "INSERT INTO entry_key (key, entry_id) VALUES (?, ?)", arguments: [key, rowID])
         }

@@ -2,12 +2,12 @@
 ///
 /// They are the IPA chart's letters and diacritics, its marks for stress, length, and tone, the
 /// syllable dot, and the linking mark. The pipeline counts what is rejected, so this list grows
-/// from evidence.
+/// from evidence. A string is checked in Unicode NFD, where a letter and its marks are seen apart.
 internal enum OriginalIPACharacters {
     /// The chart's letters outside the IPA Extensions block, the lower-case Latin letters
-    /// included.
+    /// included. ç is not among them: decomposed, it is c and a cedilla.
     private static let letters: Set<Unicode.Scalar> = Set(
-        "abcdefghijklmnopqrstuvwxyzæçðøħŋœǀǁǂǃβθχⱱ".unicodeScalars)
+        "abcdefghijklmnopqrstuvwxyzæðøħŋœǀǁǂǃβθχⱱ".unicodeScalars)
 
     /// The IPA Extensions block, all of it letters of the chart or older IPA (U+0250 to
     /// U+02AF).
@@ -19,24 +19,44 @@ internal enum OriginalIPACharacters {
     private static let marks: Set<Unicode.Scalar> = Set(
         "ʰʱʲʷˠˤⁿˡʼˈˌːˑ˞˥˦˧˨˩ꜛꜜ↗↘.|‖‿".unicodeScalars)
 
-    /// The chart's combining diacritics, including tone marks and the tie bars.
+    /// The chart's combining diacritics, including its tone marks and the tie bars.
     private static let diacritics: Set<Unicode.Scalar> = [
         "\u{0325}", "\u{030A}", "\u{032C}", "\u{0339}", "\u{031C}", "\u{031F}", "\u{0320}",
         "\u{0308}", "\u{033D}", "\u{0329}", "\u{030D}", "\u{032F}", "\u{0311}", "\u{0324}",
         "\u{0330}", "\u{033C}", "\u{0334}", "\u{031D}", "\u{031E}", "\u{0318}", "\u{0319}",
         "\u{032A}", "\u{033A}", "\u{033B}", "\u{0303}", "\u{031A}", "\u{030B}", "\u{0301}",
         "\u{0304}", "\u{0300}", "\u{030F}", "\u{030C}", "\u{0302}", "\u{0306}", "\u{0361}",
-        "\u{035C}",
+        "\u{035C}", "\u{1DC4}", "\u{1DC5}", "\u{1DC8}",
     ]
 
-    /// Whether a scalar of the decomposed string is allowed.
+    /// The cedilla, which is not a diacritic of the chart but is part of its letter ç.
+    private static let cedilla: Unicode.Scalar = "\u{0327}"
+
+    /// The letter that the cedilla makes ç of.
+    private static let cedillaLetter: Unicode.Scalar = "c"
+
+    /// Finds the first scalar of a word that is not allowed.
     ///
-    /// - Parameter scalar: A scalar in Unicode NFD, so that a letter and its marks are seen
-    ///   apart.
-    /// - Returns: True for a letter, mark, or diacritic of the chart.
-    internal static func allows(_ scalar: Unicode.Scalar) -> Bool {
-        letters.contains(scalar) || extensions.contains(scalar) || marks.contains(scalar)
-            || diacritics.contains(scalar)
+    /// A cedilla is allowed only on c, where the two are the chart's letter ç.
+    ///
+    /// - Parameter word: One word's scalars in Unicode NFD.
+    /// - Returns: The scalar that rejects the word, or nil when every scalar is a letter, mark,
+    ///   or diacritic of the chart.
+    internal static func firstRefused(in word: some Sequence<Unicode.Scalar>) -> Unicode.Scalar? {
+        // What a combining mark stands on: the last letter or spacing mark before it.
+        var base: Unicode.Scalar?
+        for scalar in word {
+            if isLetter(scalar) || marks.contains(scalar) {
+                base = scalar
+            } else if scalar == cedilla {
+                guard base == cedillaLetter else {
+                    return scalar
+                }
+            } else if !diacritics.contains(scalar) {
+                return scalar
+            }
+        }
+        return nil
     }
 
     /// Whether a scalar is one of the chart's letters, as opposed to a mark.

@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 
 @testable import PronounceFlow
 
@@ -16,8 +17,9 @@ internal enum FixtureDictionary {
     /// Opens the fixture dictionary.
     ///
     /// - Returns: The opened dictionary.
-    /// - Throws: `DictionaryProblem` if it cannot be opened.
+    /// - Throws: `DictionaryProblem` if it cannot be opened, or an error if the opening was
+    ///   cancelled.
     internal static func opened() async throws -> OpenedDictionary {
-        try await OpenedDictionary.open(url: url).get()
+        try #require(await OpenedDictionary.open(url: url)).get()
     }
 }

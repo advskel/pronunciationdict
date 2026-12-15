@@ -2,8 +2,10 @@ import Foundation
 
 /// Reads one line of the record format into a checked record (REQ-REC-1, REQ-REC-3).
 ///
-/// Decoding the JSON is kept apart from checking the rules, so that a caller can change a field
-/// first, as the answer reader does with an answer's IPA (REQ-ANS-2, REQ-ANS-5).
+/// A line is first checked to be exactly one JSON object (`RecordSyntax`), then decoded with
+/// Foundation's JSON reader, which keeps the first copy of a key written twice (D-87), and then
+/// checked against the rules. The three steps run as one: no caller can change a field between
+/// them yet (R1-19).
 public enum RecordReader {
     /// Reads a line.
     ///
@@ -19,6 +21,9 @@ public enum RecordReader {
     {
         guard !line.allSatisfy(\.isWhitespace) else {
             throw RecordError(field: "", problem: .blankLine)
+        }
+        guard RecordSyntax.isOneObject(line) else {
+            throw RecordError(field: "", problem: .notOneObject)
         }
         let fields: RecordLine
         do {

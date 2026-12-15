@@ -1,40 +1,35 @@
 import Foundation
-import PronounceFlow
 import PronounceKit
 
-/// Every text the screens show, each in the String Catalog (REQ-UI-4).
+/// Every text the screens show, each a key of the app's String Catalog (REQ-UI-4).
 ///
-/// The texts of labels come from P-ENT-2 and the others from D-130. Text from the dictionary is
-/// only ever placed into these as plain text, never read as Markdown (REQ-SEC-4).
-internal enum DisplayTexts {
-    /// D-130: what joins source names.
-    internal static let sourceSeparator = ", "
-
+/// The texts of labels come from P-ENT-2 and the others from D-130. Each key is its own English
+/// text, so with no catalog, as on the Mac in `swift test`, each text reads as the app shows it;
+/// that is why the texts live here, below the screen, where they are tested (D-124, R1-28). Text
+/// from the dictionary is only ever placed into these as an argument, never used as a key or read
+/// as Markdown (REQ-SEC-4).
+public enum DisplayTexts {
     /// D-130: the search field's placeholder (REQ-UI-5).
-    internal static let placeholder = LocalizedStringResource(
-        "Word or name", comment: "D-130: the search field's placeholder")
+    public static var placeholder: LocalizedStringResource {
+        LocalizedStringResource("Word or name", comment: "D-130: the search field's placeholder")
+    }
 
     /// D-130: the one-line hint of an empty field.
-    internal static let hint = LocalizedStringResource(
-        "Type a word or a name, then tap Search.", comment: "D-130: the hint of an empty field")
+    public static var hint: LocalizedStringResource {
+        LocalizedStringResource(
+            "Type a word or a name, then tap Search.", comment: "D-130: the hint of an empty field")
+    }
 
     /// `06` §4: the result when nothing matches.
-    internal static let nothingFound = LocalizedStringResource(
-        "No pronunciation found", comment: "06 section 4: nothing matched")
-
-    /// D-130: the warning on an AI answer or an on-phone guess (REQ-UI-12).
-    internal static let mayBeWrong = LocalizedStringResource(
-        "May be wrong", comment: "D-130: the warning on an AI answer or a guess")
-
-    /// REQ-UI-12: the mark on a pronunciation from the override list.
-    internal static let checked = LocalizedStringResource(
-        "Checked", comment: "REQ-UI-12: the mark on a hand-checked pronunciation")
+    public static var nothingFound: LocalizedStringResource {
+        LocalizedStringResource("No pronunciation found", comment: "06 section 4: nothing matched")
+    }
 
     /// The message of a dictionary problem (REQ-DB-3, D-130).
     ///
     /// - Parameter problem: The problem.
     /// - Returns: Its message.
-    internal static func message(for problem: DictionaryProblem) -> LocalizedStringResource {
+    public static func message(for problem: DictionaryProblem) -> LocalizedStringResource {
         switch problem {
         case .missingOrDamaged:
             LocalizedStringResource(
@@ -48,26 +43,37 @@ internal enum DisplayTexts {
         }
     }
 
+    /// The words of a mark added to a pronunciation's sources (REQ-UI-12, D-126).
+    ///
+    /// - Parameter flag: The mark.
+    /// - Returns: "May be wrong" (D-130) or "Checked".
+    public static func text(of flag: PronunciationFlag) -> LocalizedStringResource {
+        switch flag {
+        case .mayBeWrong:
+            LocalizedStringResource(
+                "May be wrong", comment: "D-130: the warning on an AI answer or a guess")
+
+        case .checked:
+            LocalizedStringResource(
+                "Checked", comment: "REQ-UI-12: the mark on a hand-checked pronunciation")
+        }
+    }
+
     /// The text of a pronunciation's label (P-ENT-2); an original-language one names its
     /// language (D-129).
     ///
     /// - Parameter pronunciation: The pronunciation.
     /// - Returns: The label's text.
-    internal static func label(of pronunciation: CardPronunciation) -> String {
-        if let language = pronunciation.languageName {
-            return String(
-                localized: "\(language) (original)",
-                comment: "P-ENT-2: the label original, after the language's name")
-        }
-        return String(localized: labelText(pronunciation.label))
+    public static func label(of pronunciation: CardPronunciation) -> String {
+        String(localized: labelText(pronunciation))
     }
 
-    /// The text of a label other than `original` (P-ENT-2).
+    /// The text of a label (P-ENT-2).
     ///
-    /// - Parameter label: The label.
+    /// - Parameter pronunciation: The pronunciation whose label it is.
     /// - Returns: Its text.
-    private static func labelText(_ label: PronunciationLabel) -> LocalizedStringResource {
-        switch label {
+    private static func labelText(_ pronunciation: CardPronunciation) -> LocalizedStringResource {
+        switch pronunciation.label {
         case .common:
             LocalizedStringResource("Common US", comment: "P-ENT-2: the label common")
 
@@ -84,7 +90,11 @@ internal enum DisplayTexts {
             LocalizedStringResource("American English", comment: "P-ENT-2: the label american")
 
         case .original:
-            LocalizedStringResource("Original", comment: "P-ENT-2: original, language unknown")
+            // REQ-ENT-7: only a language other than American English has this label, so it
+            // always has a language to name (R1-26).
+            LocalizedStringResource(
+                "\(LanguageNames.englishName(of: pronunciation.language)) (original)",
+                comment: "P-ENT-2: the label original, after the language's name")
 
         case .derived:
             LocalizedStringResource("From its parts", comment: "P-ENT-2: the label derived")
@@ -102,7 +112,7 @@ internal enum DisplayTexts {
     ///
     /// - Parameter card: The card.
     /// - Returns: The line, such as "Place · Peabody, Massachusetts".
-    internal static func kindLine(of card: EntryCard) -> String {
+    public static func kindLine(of card: EntryCard) -> String {
         let parts =
             card.kinds.map { String(localized: kindText($0)) }
             + (card.context.isEmpty ? [] : [card.context])
@@ -137,11 +147,23 @@ internal enum DisplayTexts {
         }
     }
 
+    /// A pronunciation's source names, in their order, joined by commas (REQ-UI-12, D-130).
+    ///
+    /// - Parameter pronunciation: The pronunciation.
+    /// - Returns: The line, such as "Misaki (gold), AmEPD, CMUdict".
+    public static func sourceLine(of pronunciation: CardPronunciation) -> String {
+        let names = pronunciation.sourceNames
+        // R1-25: the comma is in the String Catalog, as a pattern of two names.
+        return names.dropFirst().reduce(names.first ?? "") { line, name in
+            String(localized: "\(line), \(name)", comment: "D-130: between two source names")
+        }
+    }
+
     /// A pronunciation's IPA between slashes (REQ-UI-11).
     ///
     /// - Parameter ipa: The IPA.
     /// - Returns: The IPA between slashes.
-    internal static func slashed(_ ipa: String) -> String {
+    public static func slashed(_ ipa: String) -> String {
         String(localized: "/\(ipa)/", comment: "REQ-UI-11: IPA between slashes")
     }
 }

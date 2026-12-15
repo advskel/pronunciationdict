@@ -8,12 +8,12 @@ internal struct NameListsTests {
     internal func `D-108 letters alone, but never a possessive, clipped word, or abbreviation`() {
         let names = NameLists(
             surnames: [
-                NameListEntry(name: "ONEAL", rank: 7, count: 1),
-                NameListEntry(name: "ALLS", rank: 9, count: 1),
-                NameListEntry(name: "BOUT", rank: 9, count: 1),
-                NameListEntry(name: "AM", rank: 9, count: 1),
-                NameListEntry(name: "DELACRUZ", rank: 3, count: 1),
-                NameListEntry(name: "ONEAL", rank: 5, count: 1),
+                NameListEntry(name: "ONEAL", rank: 7),
+                NameListEntry(name: "ALLS", rank: 9),
+                NameListEntry(name: "BOUT", rank: 9),
+                NameListEntry(name: "AM", rank: 9),
+                NameListEntry(name: "DELACRUZ", rank: 3),
+                NameListEntry(name: "ONEAL", rank: 5),
             ],
             givenNames: [])
         #expect(names.ranks(of: "o'neal")?.surname == 5)
@@ -25,6 +25,32 @@ internal struct NameListsTests {
         #expect(names.ranks(of: "a.m.") == nil)
         #expect(names.ranks(of: "") == nil)
         #expect(names.ranks(of: "smith") == nil)
+    }
+
+    @Test
+    internal func `D-108 every apostrophe of P-KEY-2 marks a possessive or a clipped word (R1-2)`()
+    {
+        let names = NameLists(
+            surnames: [
+                NameListEntry(name: "ALLS", rank: 9), NameListEntry(name: "BOUT", rank: 9),
+                NameListEntry(name: "WALKIN", rank: 9), NameListEntry(name: "ONEAL", rank: 5),
+            ],
+            givenNames: [])
+        // The six apostrophes of P-KEY-2, written out from `00`.
+        for apostrophe in ["'", "\u{2019}", "\u{2018}", "\u{02BC}", "`", "\u{00B4}"] {
+            #expect(names.ranks(of: "all\(apostrophe)s") == nil, "\(apostrophe)")
+            #expect(names.ranks(of: "alls\(apostrophe)") == nil, "\(apostrophe)")
+            #expect(names.ranks(of: "\(apostrophe)bout") == nil, "\(apostrophe)")
+            #expect(names.ranks(of: "walkin\(apostrophe)") == nil, "\(apostrophe)")
+            // Inside a name it is only folded away.
+            #expect(names.ranks(of: "o\(apostrophe)neal")?.surname == 5, "\(apostrophe)")
+        }
+        // Without an apostrophe each is found, so the apostrophe is what stops the lookup.
+        #expect(names.ranks(of: "alls")?.surname == 9)
+        #expect(names.ranks(of: "bout")?.surname == 9)
+        #expect(names.ranks(of: "walkin")?.surname == 9)
+        // And so does P-KEY-2's period.
+        #expect(names.ranks(of: "walkin.") == nil)
     }
 
     @Test

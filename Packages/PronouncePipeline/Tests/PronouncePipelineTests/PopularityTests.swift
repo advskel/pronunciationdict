@@ -16,6 +16,16 @@ internal struct PopularityTests {
     }
 
     @Test
+    internal func `P-SRCH-7 the figure is rounded to the nearest whole number (R1-52)`() {
+        // 255 − 42 × log10(2) = 242.36 goes down, and 255 − 42 × log10(3) = 234.96 goes up, so
+        // neither cutting the fraction off nor rounding up passes both.
+        #expect(Popularity.figure(rank: 2) == 242)
+        #expect(Popularity.figure(rank: 3) == 235)
+        #expect(Popularity.figure(rank: 7) == 220)
+        #expect(Popularity.figure(rank: 209_618) == 31)
+    }
+
+    @Test
     internal func `REQ-IDX-2 a key takes the highest figure among its entries`() throws {
         let result = try MergeFixture.merge(
             [
@@ -24,7 +34,7 @@ internal struct PopularityTests {
                 try MergeFixture.specific(
                     "wikipedia", "Jordan", .place, ["ˈdʒɔɹdən"], context: "Jordan"),
                 try MergeFixture.name("misaki_gold", "Mary", ["ˈmɛɹi"]),
-                try MergeFixture.name("misaki_gold", "Zelda", ["ˈzɛldə"]),
+                try MergeFixture.name("wiktionary", "Zelda", ["ˈzɛldə"]),
                 try MergeFixture.word("misaki_gold", "lead", ["lid"]),
                 try MergeFixture.word("misaki_gold", "zymurgy", ["ˈzaɪmɚdʒi"]),
             ],

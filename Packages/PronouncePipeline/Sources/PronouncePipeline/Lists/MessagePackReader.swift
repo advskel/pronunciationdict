@@ -55,6 +55,12 @@ internal struct MessagePackReader {
     /// How far each byte of a big-endian number shifts.
     private static let byteBits = 8
 
+    /// The deepest nesting of lists and maps read.
+    ///
+    /// wordfreq's file nests two deep. A deeper document is refused rather than overflowing the
+    /// stack (REQ-PIPE-3, R1-36).
+    private static let deepestNesting = 32
+
     /// The bytes.
     private let bytes: [UInt8]
 
@@ -75,7 +81,7 @@ internal struct MessagePackReader {
     /// - Throws: `MessagePackError` when the document is not one value of the supported types.
     internal static func read(_ bytes: [UInt8]) throws(MessagePackError) -> MessagePackValue {
         var reader = Self(bytes: bytes)
-        let value = try reader.value()
+        let value = try reader.value(depth: 0)
         guard reader.position == bytes.count else {
             throw .trailingBytes
         }
@@ -84,9 +90,13 @@ internal struct MessagePackReader {
 
     /// Reads the next value.
     ///
+    /// - Parameter depth: How many lists and maps hold it.
     /// - Returns: The value.
-    /// - Throws: `MessagePackError`.
-    private mutating func value() throws(MessagePackError) -> MessagePackValue {
+    /// - Throws: `MessagePackError`, `.tooDeep` past `deepestNesting`.
+    private mutating func value(depth: Int) throws(MessagePackError) -> MessagePackValue {
+        guard depth <= Self.deepestNesting else {
+            throw .tooDeep
+        }
         let first = try number(ofLength: 1)
         let byte = UInt8(first)
         switch byte {
@@ -94,10 +104,10 @@ internal struct MessagePackReader {
             return .integer(first)
 
         case Self.fixArray:
-            return try array(count: Int(byte & Self.fourBits))
+            return try array(count: Int(byte & Self.fourBits), depth: depth)
 
         case Self.fixMap:
-            return try map(count: Int(byte & Self.fourBits))
+            return try map(count: Int(byte & Self.fourBits), depth: depth)
 
         case Self.fixString:
             return try string(length: Int(byte & Self.fiveBits))
@@ -109,10 +119,12 @@ internal struct MessagePackReader {
             return try string(length: number(ofLength: 1 << Int(byte - Self.str8)))
 
         case Self.array16, Self.array32:
-            return try array(count: number(ofLength: Self.shortLength << Int(byte - Self.array16)))
+            return try array(
+                count: number(ofLength: Self.shortLength << Int(byte - Self.array16)),
+                depth: depth)
 
         case Self.map16:
-            return try map(count: number(ofLength: Self.shortLength))
+            return try map(count: number(ofLength: Self.shortLength), depth: depth)
 
         default:
             throw .unsupported(byte)
@@ -154,29 +166,37 @@ internal struct MessagePackReader {
 
     /// Reads a list's values.
     ///
-    /// - Parameter count: How many.
+    /// - Parameters:
+    ///   - count: How many.
+    ///   - depth: How many lists and maps hold the list.
     /// - Returns: The list.
     /// - Throws: `MessagePackError`.
-    private mutating func array(count: Int) throws(MessagePackError) -> MessagePackValue {
+    private mutating func array(count: Int, depth: Int) throws(MessagePackError)
+        -> MessagePackValue
+    {
         var values: [MessagePackValue] = []
         for _ in 0..<count {
-            values.append(try value())
+            values.append(try value(depth: depth + 1))
         }
         return .array(values)
     }
 
     /// Reads a map's pairs.
     ///
-    /// - Parameter count: How many.
+    /// - Parameters:
+    ///   - count: How many.
+    ///   - depth: How many lists and maps hold the map.
     /// - Returns: The map.
     /// - Throws: `MessagePackError`, `.badKey` for a key that is not a text.
-    private mutating func map(count: Int) throws(MessagePackError) -> MessagePackValue {
+    private mutating func map(count: Int, depth: Int) throws(MessagePackError)
+        -> MessagePackValue
+    {
         var pairs: [String: MessagePackValue] = [:]
         for _ in 0..<count {
-            guard case .string(let key) = try value() else {
+            guard case .string(let key) = try value(depth: depth + 1) else {
                 throw .badKey
             }
-            pairs[key] = try value()
+            pairs[key] = try value(depth: depth + 1)
         }
         return .map(pairs)
     }

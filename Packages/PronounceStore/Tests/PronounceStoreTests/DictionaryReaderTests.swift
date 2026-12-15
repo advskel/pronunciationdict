@@ -6,6 +6,7 @@ import Testing
 @testable import PronounceStore
 
 /// Tests of the reader (`04` §4).
+@Suite(.temporaryFolder)
 internal struct DictionaryReaderTests {
     /// Opens the sample dictionary, written to a new file.
     ///
@@ -20,7 +21,7 @@ internal struct DictionaryReaderTests {
     /// - Parameter sql: The change.
     /// - Returns: The changed file.
     /// - Throws: An error if writing or changing fails.
-    private static func changed(_ sql: String) throws -> URL {
+    internal static func changed(_ sql: String) throws -> URL {
         let url = try SampleDictionary.written()
         let queue = try DatabaseQueue(path: url.path)
         try queue.write { database in
@@ -34,12 +35,25 @@ internal struct DictionaryReaderTests {
     ///
     /// - Parameter url: The file.
     /// - Returns: The error, or nil when it opens.
-    private static func error(opening url: URL) -> DictionaryReadError? {
+    internal static func error(opening url: URL) -> DictionaryReadError? {
         do {
             _ = try DictionaryReader(url: url)
             return nil
         } catch {
             return error
+        }
+    }
+
+    /// The error a read throws.
+    ///
+    /// - Parameter read: The read.
+    /// - Returns: The error, or nil when the read succeeds or throws an error of another type.
+    internal static func error(_ read: () async throws -> Void) async -> DictionaryReadError? {
+        do {
+            try await read()
+            return nil
+        } catch {
+            return error as? DictionaryReadError
         }
     }
 
@@ -136,12 +150,45 @@ internal struct DictionaryReaderTests {
     @Test
     internal func `REQ-SEC-4 full-text syntax in a query stays data`() async throws {
         let reader = try Self.sample()
-        for query in [
-            "\"peab", "peab* OR mass", "NEAR(peab mass)", "spelling:peab", "peab\" OR \"x",
-        ] {
-            _ = try await reader.fullTextMatches(for: query)
+        // Each query with what it finds when its syntax is only text: its words, each a prefix
+        // that must match (R1-14). As syntax, most would find something else or fail.
+        let expected: [(query: String, found: [String])] = [
+            ("\"peab", ["Peabody"]),
+            ("peab* mass^", ["Peabody"]),
+            ("^peab -mass", ["Peabody"]),
+            ("peab* OR mass", []),
+            ("peab* AND mass", []),
+            ("NEAR(peab mass)", []),
+            ("spelling:peab", []),
+            ("{spelling context}:peab", []),
+            ("peab\" OR \"x", []),
+            ("mass NOT peab", []),
+        ]
+        for (query, found) in expected {
+            let entries = try await reader.fullTextMatches(for: query)
+            #expect(entries.map(\.spelling) == found, "\(query)")
         }
-        #expect(try await reader.fullTextMatches(for: "peab* AND mass").isEmpty)
+    }
+
+    @Test
+    internal func `REQ-DB-3 a cancelled read is not a dictionary problem (R1-10)`() async throws {
+        let reader = try Self.sample()
+        let outcomes = await Task {
+            withUnsafeCurrentTask { task in
+                task?.cancel()
+            }
+            var errors: [DictionaryReadError?] = []
+            errors.append(await Self.error { _ = try await reader.entries(forKey: "lead") })
+            errors.append(await Self.error { _ = try await reader.searchKeys() })
+            errors.append(await Self.error { _ = try await reader.fullTextMatches(for: "mass") })
+            errors.append(await Self.error { _ = try await reader.sources() })
+            return errors
+        }
+        .value
+        #expect(outcomes == Array(repeating: .cancelled, count: outcomes.count))
+        #expect(!DictionaryReadError.cancelled.isNewerSchemaVersion)
+        // The reader is still good for a read that is not cancelled.
+        #expect(try await reader.entries(forKey: "lead").count == 1)
     }
 
     @Test
@@ -205,10 +252,14 @@ internal struct DictionaryReaderTests {
     @Test
     internal func `REQ-SEC-3 a write through the reader fails`() throws {
         let reader = try Self.sample()
-        #expect(throws: (any Error).self) {
+        // A statement that would succeed on a writable file fails as a write to a read-only one,
+        // not as a mistake in the SQL (R1-14).
+        #expect {
             try reader.queue.write { database in
                 try database.execute(sql: "DELETE FROM entry")
             }
+        } throws: { error in
+            (error as? DatabaseError)?.resultCode == .SQLITE_READONLY
         }
     }
 

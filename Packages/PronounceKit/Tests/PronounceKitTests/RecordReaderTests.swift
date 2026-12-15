@@ -165,9 +165,54 @@ internal struct RecordReaderTests {
     }
 
     @Test
+    internal func `REQ-REC-3 a trailing comma or a byte-order mark is refused (R1-16)`() throws {
+        let notOne = RecordError(field: "", problem: .notOneObject)
+        #expect(Self.error(Self.line(pron: #""ipa": "kɑtʃ","#)) == notOne)
+        #expect(Self.error(Self.line(pron: #""ipa": "kɑtʃ", "tags": ["noun",]"#)) == notOne)
+        #expect(
+            Self.error(#"{"spelling": "Koch", "kind": "word", "prons": [{"ipa": "kɑtʃ"},]}"#)
+                == notOne)
+        #expect(Self.error(Self.line() + ",") == notOne)
+        #expect(
+            Self.error(#"{"spelling": "Koch", "kind": "word", "prons": [{"ipa": "kɑtʃ"}],}"#)
+                == notOne)
+        #expect(Self.error("\u{FEFF}" + Self.example) == notOne)
+        #expect(try RecordReader.read(Self.example).spelling == "Peabody")
+    }
+
+    @Test
+    internal func `REQ-REC-3 a null or a non-string inside tags is named by its index (R1-22)`() {
+        #expect(
+            Self.error(Self.line(pron: #""ipa": "kɑtʃ", "tags": ["noun", null]"#))
+                == RecordError(field: "prons[0].tags[1]", problem: .nullValue))
+        #expect(
+            Self.error(Self.line(pron: #""ipa": "kɑtʃ", "tags": [1]"#))
+                == RecordError(field: "prons[0].tags[0]", problem: .wrongType))
+        #expect(
+            Self.error(Self.line(pron: #""ipa": "kɑtʃ", "tags": null"#))
+                == RecordError(field: "prons[0].tags", problem: .nullValue))
+        #expect(
+            Self.error(Self.line(pron: #""ipa": "kɑtʃ", "tags": {}"#))
+                == RecordError(field: "prons[0].tags", problem: .wrongType))
+    }
+
+    @Test
+    internal func `REQ-REC-3 half a surrogate pair is a line that is not JSON (R1-22)`() throws {
+        let notOne = RecordError(field: "", problem: .notOneObject)
+        #expect(Self.error(Self.line(extra: #", "detail": "a\ud800b""#)) == notOne)
+        #expect(Self.error(Self.line(extra: #", "detail": "a\udc00b""#)) == notOne)
+        let pair = try RecordReader.read(Self.line(extra: #", "detail": "a\ud83d\ude00""#))
+        #expect(pair.detail == "a😀")
+    }
+
+    @Test
     internal func `D-87 a key written twice keeps its first value`() throws {
         let record = try RecordReader.read(Self.line(extra: #", "kind": "name""#))
         #expect(record.kind == .word)
+        let pron = #""ipa": "kɑtʃ", "lang": "de", "ipa": "bɑx", "lang": "en-US""#
+        let inner = try RecordReader.read(Self.line(pron: pron))
+        #expect(inner.pronunciations.first?.ipa == "kɑtʃ")
+        #expect(inner.pronunciations.first?.language == LanguageTag("de"))
     }
 
     @Test

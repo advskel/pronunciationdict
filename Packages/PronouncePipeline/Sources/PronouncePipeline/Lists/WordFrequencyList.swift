@@ -17,7 +17,7 @@ internal struct WordFrequencyList: Equatable {
     /// Each word with its rank, its place in the list, 1 the most frequent (D-115).
     internal var ranked: [NameListEntry] {
         words.enumerated().map { index, word in
-            NameListEntry(name: word, rank: index + 1, count: 0)
+            NameListEntry(name: word, rank: index + 1)
         }
     }
 

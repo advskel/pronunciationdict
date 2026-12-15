@@ -1,5 +1,6 @@
 import Foundation
 import PronounceKit
+import Testing
 
 @testable import PronounceStore
 
@@ -274,15 +275,13 @@ internal enum SampleDictionary {
         try contents(of: specs())
     }
 
-    /// A path for a new file in a new temporary folder.
+    /// A path for a new file in the running test's folder, which the test's end removes (R1-14).
     ///
     /// - Returns: The path; nothing is there yet.
-    /// - Throws: An error if the folder cannot be made.
+    /// - Throws: An error, recorded as an issue, when the test's suite lacks `.temporaryFolder`.
     internal static func newURL() throws -> URL {
-        let folder = FileManager.default.temporaryDirectory
-            .appendingPathComponent("PronounceStoreTests-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder.appendingPathComponent("dictionary.sqlite")
+        let folder = try #require(TemporaryFolder.current, "the suite needs .temporaryFolder")
+        return folder.appendingPathComponent("dictionary-\(UUID().uuidString).sqlite")
     }
 
     /// Writes contents to a new temporary file.

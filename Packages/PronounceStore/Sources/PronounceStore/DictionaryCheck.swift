@@ -7,9 +7,9 @@ import GRDB
 public enum DictionaryCheck {
     /// The tables compared, each with the columns that order its rows.
     ///
-    /// The full-text table is compared through `entry_fts_docsize`, which holds each indexed row
-    /// and its token counts, and not through its segments, whose bytes may change with the SQLite
-    /// version (D-94).
+    /// The full-text table is compared through its words (`indexWords`) and then through
+    /// `entry_fts_docsize`, which holds each indexed row and its token counts, and not through
+    /// its segments, whose bytes may change with the SQLite version (D-94, R1-8).
     private static let comparedTables: [(table: String, order: String)] = [
         ("meta", "key"),
         ("source", "id"),
@@ -18,8 +18,10 @@ public enum DictionaryCheck {
         ("pron", "id"),
         ("pron_source", "pron_id, source_id, ref"),
         ("search_key", "key"),
-        ("entry_fts_docsize", "id"),
     ]
+
+    /// The full-text table's row sizes, compared after its words.
+    private static let indexSizes = (table: "entry_fts_docsize", order: "id")
 
     /// Finds what breaks the rules of REQ-OUT-1 in a file: an entry without a pronunciation or a
     /// key, a row the entry model refuses (an `en-US` pronunciation that is not valid among
@@ -93,6 +95,9 @@ public enum DictionaryCheck {
     /// A file's schema and rows, one line each, in a fixed order, so that two files compare by
     /// their contents and not their bytes (REQ-DB-7, D-94).
     ///
+    /// The rows include each word of the full-text index with its row, column, and place, which
+    /// the contentless table keeps nowhere else (REQ-DB-6, R1-8).
+    ///
     /// - Parameter url: The file.
     /// - Returns: The lines.
     /// - Throws: `DictionaryReadError` when the file cannot be opened as a dictionary, or for an
@@ -100,7 +105,9 @@ public enum DictionaryCheck {
     public static func contents(of url: URL) throws(DictionaryReadError) -> [String] {
         let reader = try DictionaryReader(url: url)
         do {
-            return try reader.queue.read { database in
+            // Not `read`: listing the index's words needs a temporary table, which a read-only
+            // file allows but GRDB's read-only access does not. The file itself stays read-only.
+            return try reader.queue.inDatabase { database in
                 var lines: [String] = []
                 let schema = try Row.fetchAll(
                     database,
@@ -109,15 +116,56 @@ public enum DictionaryCheck {
                     lines.append("schema: " + line(of: row))
                 }
                 for (table, order) in comparedTables {
-                    let rows = try Row.fetchAll(
-                        database, sql: "SELECT * FROM \(table) ORDER BY \(order)")
-                    lines += rows.map { "\(table): " + line(of: $0) }
+                    lines += try tableLines(database, table: table, order: order)
                 }
+                lines += try indexWords(database)
+                lines += try tableLines(
+                    database, table: indexSizes.table, order: indexSizes.order)
                 return lines
             }
         } catch {
             throw .database(String(describing: error))
         }
+    }
+
+    /// A table's rows, one line each.
+    ///
+    /// - Parameters:
+    ///   - database: The connection.
+    ///   - table: The table, one of this check's own names.
+    ///   - order: The columns that order its rows.
+    /// - Returns: The lines, each starting with the table's name.
+    /// - Throws: An error of SQLite.
+    private static func tableLines(_ database: Database, table: String, order: String) throws
+        -> [String]
+    {
+        let rows = try Row.fetchAll(database, sql: "SELECT * FROM \(table) ORDER BY \(order)")
+        return rows.map { "\(table): " + line(of: $0) }
+    }
+
+    /// Each word of the full-text index, with its row, column, and place, one line each in that
+    /// order (REQ-DB-6, R1-8).
+    ///
+    /// SQLite's `fts5vocab` table lists them in its `instance` form, made in the temporary
+    /// schema so that the file is not written.
+    ///
+    /// - Parameter database: The connection.
+    /// - Returns: The lines.
+    /// - Throws: An error of SQLite.
+    private static func indexWords(_ database: Database) throws -> [String] {
+        try database.execute(
+            sql: """
+                CREATE VIRTUAL TABLE temp.entry_fts_words
+                USING fts5vocab(main, entry_fts, instance)
+                """)
+        let rows = try Row.fetchAll(
+            database,
+            sql: """
+                SELECT doc, col, offset, term FROM temp.entry_fts_words
+                ORDER BY doc, col, offset
+                """)
+        try database.execute(sql: "DROP TABLE temp.entry_fts_words")
+        return rows.map { "entry_fts words: " + line(of: $0) }
     }
 
     /// Compares two files by their schema and rows (REQ-DB-7).

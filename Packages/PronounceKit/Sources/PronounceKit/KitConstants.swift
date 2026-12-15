@@ -58,6 +58,13 @@ internal enum KitConstants {
         .conjunction: "conjunction", .numeral: "numeral", .stressed: "stressed",
     ]
 
+    /// P-ENT-3: the tags that carry no text, in the order the parameter lists them, which is the
+    /// order a note is written in (REQ-MRG-6, D-110).
+    internal static let tagOrder: [PronunciationTag] = [
+        .noun, .verb, .adjective, .adverb, .past, .pastParticiple, .present, .determiner,
+        .pronoun, .preposition, .interjection, .conjunction, .numeral, .stressed,
+    ]
+
     /// P-ENT-3: the prefix of a usage tag, which the usage text follows.
     internal static let usageTagPrefix = "usage:"
 

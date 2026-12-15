@@ -247,4 +247,35 @@ internal struct AmericanIPATests {
         #expect(ipa.description == "ˈpibədi")
         #expect(ipa == (try AmericanIPA("pˈibədi")))
     }
+
+    @Test
+    internal func `REQ-IPA-5 a one-syllable word is one value with or without its mark (R1-58)`()
+        throws
+    {
+        let plain = try AmericanIPA("kɑtʃ")
+        let primary = try AmericanIPA("ˈkɑtʃ")
+        let secondary = try AmericanIPA("ˌkɑtʃ")
+        let fromTokens = try AmericanIPA(tokens: [
+            [.stress(.primary), .phoneme("k"), .phoneme("ɑ"), .phoneme("tʃ")]
+        ])
+        #expect(primary.text == "kɑtʃ")
+        #expect(plain == primary)
+        #expect(plain == secondary)
+        #expect(plain == fromTokens)
+        #expect(plain.hashValue == primary.hashValue)
+        #expect(Set([plain, primary, secondary, fromTokens]).count == 1)
+        // The mark its source gave is nowhere kept.
+        #expect(primary.words[0][0].stress == .unstressed)
+        #expect(primary.isOneSyllable)
+        #expect(try !AmericanIPA("ðə ˈkɑtʃ").isOneSyllable)
+        #expect(try !AmericanIPA("ˈpibədi").isOneSyllable)
+    }
+
+    @Test
+    internal func `REQ-IPA-8 values are equal exactly when their texts are (R1-58)`() throws {
+        #expect(try AmericanIPA("ˈpibədi") == AmericanIPA("pˈibədi"))
+        #expect(try AmericanIPA("ˈpibədi") != AmericanIPA("ˈpiˌbɑdi"))
+        #expect(try AmericanIPA("ˈmɛɹi") == AmericanIPA("ˈmɛɹi", form: .keepingVowelsBeforeR))
+        #expect(try AmericanIPA("ˈmɛɹi") != AmericanIPA("ˈmæɹi", form: .keepingVowelsBeforeR))
+    }
 }

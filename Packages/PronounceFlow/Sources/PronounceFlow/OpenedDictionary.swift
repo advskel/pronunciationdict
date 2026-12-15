@@ -23,9 +23,10 @@ public struct OpenedDictionary: Sendable {
     /// REQ-READ-5).
     ///
     /// - Parameter url: The file, or nil when the app bundle has none.
-    /// - Returns: The dictionary, or the problem that stops its use (REQ-DB-3, D-130).
+    /// - Returns: The dictionary, or the problem that stops its use (REQ-DB-3, D-130); nil when
+    ///   the opening was cancelled, which says nothing about the file (R1-10).
     @concurrent
-    public static func open(url: URL?) async -> Result<Self, DictionaryProblem> {
+    public static func open(url: URL?) async -> Result<Self, DictionaryProblem>? {
         guard let url else {
             return .failure(.missingOrDamaged)
         }
@@ -33,7 +34,7 @@ public struct OpenedDictionary: Sendable {
             let opened = try DictionaryReader(url: url)
             return .success(Self(reader: opened, sources: try await opened.sources()))
         } catch {
-            return .failure(DictionaryProblem(error))
+            return DictionaryProblem(error).map(Result.failure)
         }
     }
 }

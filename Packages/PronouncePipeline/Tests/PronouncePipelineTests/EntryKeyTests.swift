@@ -43,6 +43,18 @@ internal struct EntryKeyTests {
     }
 
     @Test
+    internal func `D-114 a US place's state is what follows the last comma (R1-52)`() {
+        #expect(
+            EntryKey.placeAlias(of: "Lead, Lawrence County, South Dakota")
+                == "leadlawrencecountysd")
+        // A state's name earlier in the context does not make a US place.
+        #expect(EntryKey.placeAlias(of: "Georgia, Vermont, Canada") == nil)
+        #expect(EntryKey.placeAlias(of: "Tbilisi, Georgia, Caucasus") == nil)
+        #expect(EntryKey.placeAlias(of: "Virginia") == nil)
+        #expect(EntryKey.placeAlias(of: "Paris,Texas") == nil)
+    }
+
+    @Test
     internal func `P-KEY-4 every state and the District of Columbia has its code`() {
         let codes = PipelineConstants.postalAbbreviations
         #expect(codes.count == 51)

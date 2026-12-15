@@ -59,6 +59,8 @@ internal struct ExactLookupTests {
         #expect(try await lookup.entries(for: "New York") == [place, word])
         #expect(try await lookup.entries(for: "new-york") == [word, place])
         #expect(try await lookup.entries(for: "newyork") == [word, place])
+        // R1-28: spaces around the query do not stop it being spelled as typed.
+        #expect(try await lookup.entries(for: " New York\u{00A0}") == [place, word])
     }
 
     @Test

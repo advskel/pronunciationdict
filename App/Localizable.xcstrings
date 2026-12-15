@@ -3,7 +3,7 @@
   "strings" : {
     "%@ (original)" : {
       "comment" : "P-ENT-2: the label original, after the language's name",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15,7 +15,7 @@
     },
     "%@ · %@" : {
       "comment" : "REQ-UI-10: between kind and context",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -25,9 +25,21 @@
         }
       }
     },
+    "%@, %@" : {
+      "comment" : "D-130: between two source names",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@"
+          }
+        }
+      }
+    },
     "/%@/" : {
       "comment" : "REQ-UI-11: IPA between slashes",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -39,7 +51,7 @@
     },
     "AI answer" : {
       "comment" : "P-ENT-2: the label ai",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -51,7 +63,7 @@
     },
     "Also heard" : {
       "comment" : "P-ENT-2: the label also",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -63,7 +75,7 @@
     },
     "American English" : {
       "comment" : "P-ENT-2: the label american",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -75,7 +87,7 @@
     },
     "Checked" : {
       "comment" : "REQ-UI-12: the mark on a hand-checked pronunciation",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -87,7 +99,7 @@
     },
     "Common US" : {
       "comment" : "P-ENT-2: the label common",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -99,7 +111,7 @@
     },
     "From its parts" : {
       "comment" : "P-ENT-2: the label derived",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -111,7 +123,7 @@
     },
     "Local" : {
       "comment" : "P-ENT-2: the label local",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -123,7 +135,7 @@
     },
     "May be wrong" : {
       "comment" : "D-130: the warning on an AI answer or a guess",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -135,7 +147,7 @@
     },
     "Name" : {
       "comment" : "D-130: the kind name",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -147,7 +159,7 @@
     },
     "No pronunciation found" : {
       "comment" : "06 section 4: nothing matched",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -159,7 +171,7 @@
     },
     "On-phone guess" : {
       "comment" : "P-ENT-2: the label guess",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -171,7 +183,7 @@
     },
     "Organization" : {
       "comment" : "D-130: the kind organization",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -181,21 +193,9 @@
         }
       }
     },
-    "Original" : {
-      "comment" : "P-ENT-2: original, language unknown",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Original"
-          }
-        }
-      }
-    },
     "Own pronunciation" : {
       "comment" : "P-ENT-2: the label self",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -207,7 +207,7 @@
     },
     "Person" : {
       "comment" : "D-130: the kind person",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -219,7 +219,7 @@
     },
     "Place" : {
       "comment" : "D-130: the kind place",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -231,7 +231,7 @@
     },
     "The dictionary is missing or damaged. Reinstall the app." : {
       "comment" : "D-130: the dictionary is missing or unreadable",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -243,7 +243,7 @@
     },
     "This dictionary is too new for this version of the app. Update the app." : {
       "comment" : "D-130: the dictionary's schema is newer than the app's",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -255,7 +255,7 @@
     },
     "Topic" : {
       "comment" : "D-130: the kind topic",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -267,7 +267,7 @@
     },
     "Type a word or a name, then tap Search." : {
       "comment" : "D-130: the hint of an empty field",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -279,7 +279,7 @@
     },
     "Word" : {
       "comment" : "D-130: the kind word",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -291,7 +291,7 @@
     },
     "Word or name" : {
       "comment" : "D-130: the search field's placeholder",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {

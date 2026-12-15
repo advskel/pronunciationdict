@@ -12,6 +12,10 @@ internal struct ImportResult {
     /// The rows rejected or skipped, with their reasons.
     internal let rejects: [RejectedRow]
 
+    /// How many null values the source holds, which are skipped as its rules say and counted
+    /// (`05` §3, REQ-IMP-2, R1-37); 0 for a source without nulls.
+    internal let nullsSkipped: Int
+
     /// The entries A-6's check lists: a flap and no t in the spelling (D-88); empty for a
     /// source without flaps.
     internal let flapsWithoutT: [String]

@@ -20,14 +20,18 @@ internal enum IPASymbols {
     /// writes ɝ in its place.
     internal static let rewrittenVowel = "ɜ"
 
-    /// The r-colored vowel that every form of ɜ becomes (table 2.1).
-    internal static let stressedRColored = "ɝ"
+    /// The r-colored vowel ɝ, which table 2.1 writes for ɜ, ɜɹ, and ʌɹ, with or without stress.
+    internal static let rColoredVowel = "ɝ"
 
-    /// The unstressed r-colored vowel (table 2.1).
-    internal static let unstressedRColored = "ɚ"
+    /// The r-colored schwa ɚ, which table 2.1 writes for əɹ, with or without stress.
+    internal static let rColoredSchwa = "ɚ"
 
     /// The ɹ of REQ-IPA-1.
     internal static let rhotic = "ɹ"
+
+    /// How many phonemes a vowel and the ɹ after it are, where a rule reads the two together
+    /// (table 2.1, REQ-SYL-2).
+    internal static let vowelAndRhotic = 2
 
     /// The vowel that the comparison of REQ-MRG-2 reads as ə where it is unstressed (D-27).
     internal static let reducibleVowel = "ɪ"

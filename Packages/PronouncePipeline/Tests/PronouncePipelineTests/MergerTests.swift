@@ -19,6 +19,35 @@ internal struct MergerTests {
         ]
     }
 
+    /// The pronunciations of a record that the merge's result lacks (D-7).
+    ///
+    /// A pronunciation is kept when an entry of the record's merge key has one that counts as
+    /// the same (REQ-MRG-2) and credits the record's source.
+    ///
+    /// - Parameters:
+    ///   - sourced: A record that was merged, with American pronunciations.
+    ///   - result: The merge's result.
+    /// - Returns: The IPA of each pronunciation that is not in the result with its source.
+    /// - Throws: `IPAError` for a pronunciation that is not valid.
+    private static func pronunciationsMissing(
+        of sourced: SourcedRecord, from result: MergeResult
+    ) throws -> [String] {
+        let mergeKey = SpellingKeys.mergeKey(sourced.record.spelling)
+        let kept = result.entries.map(\.entry)
+            .filter { SpellingKeys.mergeKey($0.spelling) == mergeKey }
+            .flatMap(\.pronunciations)
+            .filter { $0.sources.contains(sourced.source) }
+            .compactMap(\.americanIPA)
+        var missing: [String] = []
+        for pronunciation in sourced.record.pronunciations {
+            let given = try AmericanIPA(pronunciation.ipa)
+            if !kept.contains(where: { $0.isSameSound(as: given) }) {
+                missing.append(pronunciation.ipa)
+            }
+        }
+        return missing
+    }
+
     @Test
     internal func `REQ-MRG-1 one entry for each merge key, kind, and context`() throws {
         let result = try MergeFixture.merge([
@@ -204,7 +233,7 @@ internal struct MergerTests {
             try Self.lead() + [
                 try MergeFixture.word("misaki_gold", "polish", ["ˈpɑlɪʃ"]),
                 try MergeFixture.name("misaki_gold", "Polish", ["ˈpoʊlɪʃ"]),
-                try MergeFixture.word("cmudict", "polish", ["ˈpɑlɪʃ", "ˈpoʊlɪʃ"]),
+                try MergeFixture.word("cmudict", "polish", ["ˈpɑlɪʃ", "ˈpoʊlɪʃ", "ˈpoʊləs"]),
                 try MergeFixture.word("cmudict", "koch", ["kɑtʃ", "koʊk"]),
                 try MergeFixture.word("misaki_silver", "koch", ["kɔk"]),
                 try MergeFixture.word("generated", "zorbly", ["ˈzɔɹbli"]),
@@ -214,20 +243,36 @@ internal struct MergerTests {
         let half = records.count / 2
         let swapped: [SourcedRecord] = Array(records[half...]) + Array(records[..<half])
         #expect(try MergeFixture.merge(swapped) == result)
-        let given = records.reduce(0) { $0 + $1.record.pronunciations.count }
-        let kept = result.entries.flatMap(\.entry.pronunciations)
-        #expect(kept.allSatisfy { !$0.sources.isEmpty })
-        #expect(given == 13)
+        // R1-52: every pronunciation of every record is in the output, with its source.
+        for sourced in records {
+            let missing = try Self.pronunciationsMissing(of: sourced, from: result)
+            #expect(missing.isEmpty, "\(sourced.source) \(sourced.record.spelling): \(missing)")
+        }
         #expect(MergeFixture.entry(result, "Koch", .name)?.pronunciations.count == 3)
+        // The check itself fails for a pronunciation or a source the output lacks.
+        let absent = [
+            try MergeFixture.word("moby", "lead", ["lid"]),
+            try MergeFixture.word("cmudict", "lead", ["lɪd"]),
+        ]
+        for sourced in absent {
+            #expect(try Self.pronunciationsMissing(of: sourced, from: result).count == 1)
+        }
     }
 
     @Test
     internal func `REQ-PIPE-3 an unknown source or an invalid pronunciation fails the merge`()
         throws
     {
-        #expect(throws: PipelineError.self) {
+        // R1-50: the message names P-SRC, whose codes it lists, not the manifest.
+        let known = PipelineConstants.sourcesByRank.map(\.rawValue).sorted()
+        let unranked = PipelineError.unrankedSource(code: "goodreads", known: known)
+        #expect(throws: unranked) {
             try MergeFixture.merge([try MergeFixture.word("goodreads", "book", ["bʊk"])])
         }
+        #expect(unranked.description.hasPrefix("the merge has no rank for the source goodreads."))
+        #expect(unranked.description.contains("P-SRC"))
+        #expect(unranked.description.contains("amepd, cmudict, generated, misaki_gold"))
+        #expect(!unranked.description.contains("manifest"))
         let local = try MergeFixture.word("override", "marry", ["ˈmæɹi"])
         let moved = SourcedRecord(source: SourceCode(rawValue: "cmudict"), record: local.record)
         #expect(throws: PipelineError.self) { try MergeFixture.merge([moved]) }

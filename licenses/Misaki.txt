@@ -1,3 +1,7 @@
+Misaki, by hexgrad: https://github.com/hexgrad/misaki
+Used: the data files misaki/data/us_gold.json and misaki/data/us_silver.json at commit fba1236595f2d2bf21d414ba6e57d25256afada3 (P-SRC).
+They are under the Apache License 2.0, whose text follows.
+
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/

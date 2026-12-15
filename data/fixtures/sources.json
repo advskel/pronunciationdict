@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-15",
   "sources": [
     {
       "code": "override",
@@ -17,6 +17,24 @@
       "version": "fixture",
       "license": "CC-BY-SA-4.0",
       "credit": "Fixture: hand-written Wikipedia entries",
+      "files": []
+    },
+    {
+      "code": "sayhow",
+      "name": "Say How? (Library of Congress)",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "CC0-1.0",
+      "credit": "Fixture: a hand-written Say How? entry",
+      "files": []
+    },
+    {
+      "code": "voa",
+      "name": "VOA Pronunciation Guide",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "Public domain (US government work)",
+      "credit": "Fixture: hand-written VOA entries",
       "files": []
     },
     {

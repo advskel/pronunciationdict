@@ -2,10 +2,7 @@
 /// (D-77), and a word is never split across a space (REQ-SYL-5).
 internal enum Syllabifier {
     /// The vowels that take a following ɹ into their nucleus (REQ-SYL-2).
-    private static let vowelsTakingR: Set<String> = ["ɑ", "ɔ", "ɛ", "ɪ", "ʊ"]
-
-    /// How many phonemes a nucleus holds when its vowel takes ɹ.
-    private static let vowelAndRhotic = 2
+    internal static let vowelsTakingR: Set<String> = ["ɑ", "ɔ", "ɛ", "ɪ", "ʊ"]
 
     /// The syllables of one word.
     ///
@@ -55,7 +52,7 @@ internal enum Syllabifier {
             let takesR =
                 vowelsTakingR.contains(word[index].symbol) && next?.symbol == IPASymbols.rhotic
                 && afterNext?.isStressedVowel != true
-            let end = index + (takesR ? vowelAndRhotic : 1)
+            let end = index + (takesR ? IPASymbols.vowelAndRhotic : 1)
             ranges.append(index..<end)
             index = end
         }

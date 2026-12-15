@@ -70,6 +70,91 @@ internal struct ReportPartsTests {
     }
 
     @Test
+    internal func `REQ-OUT-3 a list's size is written in plain digits in every region (R1-49)`()
+        throws
+    {
+        let records = [try MergeFixture.word("cmudict", "w1000", ["lid"])]
+        let table = CoverageTable(records: records, entries: try Self.entries(records))
+        let items = (1_000...2_233).map { "w\($0)" }
+        let list = TestList(title: "Words", items: items, isPlace: false, notes: ["1", "2", "3"])
+        #expect(table.markdown([list]).last == "| Words | 1234 | 0.1 | 0.1 | 1 | 2 | 3 |")
+    }
+
+    @Test
+    internal func `REQ-OUT-3 the report says which cells differ from the notes, and why (R1-53)`()
+        throws
+    {
+        let records = [
+            try MergeFixture.word("misaki_gold", "lead", ["lid"]),
+            try MergeFixture.word("misaki_silver", "read", ["ɹid"]),
+            try MergeFixture.word("cmudict", "lead", ["lid"]),
+            try MergeFixture.word("amepd", "read", ["ɹid"]),
+        ]
+        let table = CoverageTable(records: records, entries: try Self.entries(records))
+        let list = { (title: String, notes: [String]) in
+            TestList(title: title, items: ["lead", "read"], isPlace: false, notes: notes)
+        }
+        // CMUdict alone has half, the notes say all, and that is the family's figure: the case
+        // of the top 100,000 words, 66.5 against 66.8 (D-136).
+        let lines = table.notesComparison([
+            list("Family", ["100.0", "100.0", "9"]), list("Same", ["100.0", "50.0", "9"]),
+            list("Other", ["99.0", "75.0", "9"]),
+            TestList(title: "Missing", items: [], isPlace: false, notes: ["1", "2", "3"]),
+        ])
+        #expect(
+            lines.first
+                == "Against the design notes' figures (D-116, D-136): their \"Misaki only\" is "
+                + "the `misaki family` column here, and their \"CMUdict only\" is the `cmudict` "
+                + "column here. Cells that differ:")
+        #expect(
+            lines.filter { $0.hasPrefix("- ") } == [
+                "- Family, CMUdict only: 50.0 here, 100.0 in the notes. 100.0 is this table's "
+                    + "figure for the `cmu family`, every source of the family together, so the "
+                    + "notes' figure for this row is the family's.",
+                "- Other, Misaki only: 100.0 here, 99.0 in the notes.",
+                "- Other, CMUdict only: 50.0 here, 75.0 in the notes. The `cmu family` column, "
+                    + "every source of the family together, gives 100.0.",
+            ])
+        #expect(lines.last?.hasPrefix("The `all` column is not the notes' \"all five\"") == true)
+        let same = table.notesComparison([list("Same", ["100.0", "50.0", "9"])])
+        #expect(same.first?.hasSuffix("column here. Every such cell matches.") == true)
+        #expect(same.count == 3)
+        // A build names only the columns it has, and says so when it has neither.
+        let gold = [try MergeFixture.word("misaki_gold", "lead", ["lid"])]
+        let alone = CoverageTable(records: gold, entries: try Self.entries(gold))
+        #expect(alone.notesComparison([list("Same", ["1", "2", "3"])]).count == 1)
+        let both = [gold[0], try MergeFixture.word("cmudict", "lead", ["lid"])]
+        let noFamily = CoverageTable(records: both, entries: try Self.entries(both))
+        let intro = noFamily.notesComparison([list("Same", ["1", "50.0", "3"])]).first
+        #expect(
+            intro
+                == "Against the design notes' figures (D-116, D-136): their \"CMUdict only\" is "
+                + "the `cmudict` column here. Every such cell matches.")
+    }
+
+    @Test
+    internal func `D-118 the pair names the first pronunciation's best family (R1-52)`() throws {
+        // The first pronunciation comes from CMUdict and Misaki gold, whose family ranks higher.
+        let records = [
+            try MergeFixture.word("cmudict", "aa", ["ˈɑbi"]),
+            try MergeFixture.word("misaki_gold", "aa", ["ˈɑbi"]),
+            try MergeFixture.word("moby", "aa", ["ˈɑbə"]),
+            try MergeFixture.specific(
+                "wikipedia", "Łódź", .place, ["wutʃ"], context: "Łódź, Poland"),
+        ]
+        let original = RecordPronunciation(
+            ipa: "wutɕ", language: try #require(LanguageTag("pl")), label: .original)
+        let polish = MergeFixture.make(
+            "voa",
+            try Record(
+                spelling: "Łódź", kind: .topic, pronunciations: [original], context: "Łódź"))
+        let disagreements = Disagreements(entries: try Self.entries(records + [polish]))
+        #expect(disagreements.countsByPair.map(\.pair) == ["misaki first, moby lacking"])
+        #expect(disagreements.items.map(\.family) == ["misaki"])
+        #expect(disagreements.items.map(\.lacking) == [["moby"]])
+    }
+
+    @Test
     internal func `D-118 the most popular disagreements come first`() throws {
         let records = try ["aa", "bb", "cc"].flatMap { spelling in
             [
@@ -80,6 +165,18 @@ internal struct ReportPartsTests {
         let disagreements = Disagreements(entries: try Self.entries(records))
         let ordered = disagreements.mostPopular(["bb": 50, "cc": 50, "aa": 3])
         #expect(ordered.map(\.entry.entry.spelling) == ["bb", "cc", "aa"])
+    }
+
+    @Test
+    internal func `D-117 every list's code is a source code, as the Census lists' are (R1-42)`() {
+        let merge: [SourceCode] = PipelineConstants.mergeLists
+        #expect(
+            merge.map(\.rawValue) == ["census_last_names", "census_first_names", "word_frequency"])
+        let tests: [SourceCode] = [
+            PipelineConstants.testSurnames, PipelineConstants.testGivenNames,
+            PipelineConstants.testCities,
+        ]
+        #expect(tests.map(\.rawValue) == ["test_surnames", "test_given_names", "test_cities"])
     }
 
     @Test

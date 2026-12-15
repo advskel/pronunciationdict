@@ -6,6 +6,12 @@ import Testing
 
 /// Tests of the tool's commands (`05` §1, REQ-PIPE-3).
 internal struct PipelineToolTests {
+    /// The package's folder, which holds `Package.swift` and `Sources/`.
+    private static let packageFolder = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+
     /// Parses a command line and runs it.
     ///
     /// - Parameter arguments: The arguments after the tool's name.
@@ -91,5 +97,45 @@ internal struct PipelineToolTests {
                 "no source is called c. The manifest has: a, b.", "c has no importer yet.",
                 "could not write p: r",
             ])
+    }
+
+    @Test
+    internal func `D-95 swift-argument-parser stays on its 1.8 line, with 1.8.2 resolved`() throws {
+        let package = try String(
+            contentsOf: Self.packageFolder.appendingPathComponent("Package.swift"), encoding: .utf8)
+        #expect(
+            package.contains(
+                #".package(url: "https://github.com/apple/swift-argument-parser.git", "#
+                    + #""1.8.2"..<"1.9.0")"#))
+        let resolved = try Data(
+            contentsOf: Self.packageFolder.appendingPathComponent("Package.resolved"))
+        let object = try JSONSerialization.jsonObject(with: resolved) as? [String: Any]
+        let pins = try #require(object?["pins"] as? [[String: Any]])
+        let parser = try #require(
+            pins.first { $0["identity"] as? String == "swift-argument-parser" })
+        #expect((parser["state"] as? [String: Any])?["version"] as? String == "1.8.2")
+    }
+
+    @Test
+    internal func `REQ-PIPE-4 the pipeline has no folding, IPA, or schema code of its own`()
+        throws
+    {
+        // What PronounceKit and PronounceStore do instead: Unicode folding, SQL, and GRDB.
+        let forbidden = [
+            "import GRDB", "CREATE TABLE", "SELECT ", "INSERT INTO", ".folding(",
+            "applyingTransform", "CanonicalMapping", "StringTransform",
+        ]
+        let sources = Self.packageFolder.appendingPathComponent("Sources")
+        let files = try #require(FileManager.default.enumerator(atPath: sources.path))
+        var read = 0
+        for case let path as String in files where path.hasSuffix(".swift") {
+            let text = try String(
+                contentsOf: sources.appendingPathComponent(path), encoding: .utf8)
+            read += 1
+            for pattern in forbidden {
+                #expect(!text.contains(pattern), "\(path) has \(pattern)")
+            }
+        }
+        #expect(read > 0)
     }
 }

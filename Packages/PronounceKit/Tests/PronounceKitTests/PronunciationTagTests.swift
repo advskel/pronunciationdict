@@ -48,4 +48,23 @@ internal struct PronunciationTagTests {
         #expect(PronunciationTag.usage("Zed") < .usage("apple"))
         #expect(!(PronunciationTag.noun < .noun))
     }
+
+    @Test
+    internal func `P-ENT-3 the tags sort in the order the parameter lists them (R1-18)`() {
+        // The order is written out here from `00`, not read from the constants.
+        let listed: [PronunciationTag] = [
+            .noun, .verb, .adjective, .adverb, .past, .pastParticiple, .present, .determiner,
+            .pronoun, .preposition, .interjection, .conjunction, .numeral, .stressed,
+        ]
+        #expect(Array(listed.reversed()).sorted() == listed)
+        #expect(KitConstants.tagOrder == listed)
+        // Every usage comes after them all.
+        #expect(listed.allSatisfy { $0 < .usage("") })
+        #expect(
+            listed.map(\.code) == [
+                "noun", "verb", "adjective", "adverb", "past", "past participle", "present",
+                "determiner", "pronoun", "preposition", "interjection", "conjunction", "numeral",
+                "stressed",
+            ])
+    }
 }

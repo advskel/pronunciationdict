@@ -1,10 +1,9 @@
+import PronounceKit
+
 /// Capitalizes a `name` that no case-aware source spells (REQ-MRG-8, D-107, P-ENT-7).
 internal enum NameCapitals {
     /// The characters a name's words are split at: spaces and hyphens.
     private static let separators: Set<Character> = [" ", "-"]
-
-    /// The apostrophes written in place of `'` when a prefix is matched (P-KEY-2).
-    private static let apostrophes: Set<Character> = ["’", "‘", "ʼ", "`", "´"]
 
     /// The name with a capital for the first letter of each word and for the letter after a
     /// prefix of P-ENT-7: *adams* gives *Adams*, *o'neal* *O'Neal*, *mcadams* *McAdams*.
@@ -36,7 +35,9 @@ internal enum NameCapitals {
             return ""
         }
         letters[0] = letters[0].uppercased()
-        let plain = String(word.map { apostrophes.contains($0) ? "'" : $0 }).lowercased()
+        // A prefix is matched with any apostrophe of P-KEY-2, written `'` as a merge key writes
+        // it (REQ-KEY-4): `PronounceKit` knows which they are (REQ-PIPE-4).
+        let plain = SpellingKeys.plainApostrophes(String(word)).lowercased()
         let prefixes = PipelineConstants.namePrefixesAtStart + [PipelineConstants.namePrefixMc]
         if let prefix = prefixes.first(where: { plain.hasPrefix($0) }),
             letters.count > prefix.count

@@ -5,7 +5,9 @@ import PronounceKit
 /// The dictionary file, opened read-only, and the only reads the app and the pipeline make of it
 /// (`04` §4, REQ-DB-1, REQ-SEC-3).
 ///
-/// Each read is asynchronous, so it runs off the main actor (REQ-ARCH-5). None writes.
+/// Opening is synchronous: it reads `meta` at once (REQ-READ-5), so a caller opens the file off
+/// the main actor (REQ-ARCH-5, R1-13). Each read after that is asynchronous and runs off the main
+/// actor. None writes.
 public final class DictionaryReader: Sendable {
     /// The value SQLite reads as "no limit".
     private static let noLimit = -1
@@ -18,11 +20,13 @@ public final class DictionaryReader: Sendable {
 
     /// Opens a dictionary file read-only and reads its `meta` once (REQ-READ-5).
     ///
+    /// It reads the file before it returns, so call it off the main actor (REQ-ARCH-5, R1-13).
+    ///
     /// - Parameter url: The file.
     /// - Throws: `DictionaryReadError.missing` when there is no file,
-    ///   `DictionaryReadError.notADictionary` when it is not a database or has no valid `meta`,
-    ///   and `DictionaryReadError.unsupportedSchemaVersion` for another schema version
-    ///   (REQ-DB-3).
+    ///   `DictionaryReadError.notADictionary` when it is not a database or has no valid `meta`
+    ///   (a value of the wrong type included, R1-9), and
+    ///   `DictionaryReadError.unsupportedSchemaVersion` for another schema version (REQ-DB-3).
     public init(url: URL) throws(DictionaryReadError) {
         guard FileManager.default.fileExists(atPath: url.path) else {
             throw .missing(url.path)
@@ -35,7 +39,9 @@ public final class DictionaryReader: Sendable {
             meta = try queue.read { database in
                 var values: [String: String] = [:]
                 for row in try Row.fetchAll(database, sql: "SELECT key, value FROM meta") {
-                    values[row["key"]] = row["value"]
+                    let key: String = try row.value("key", in: "meta")
+                    let value: String = try row.value("value", in: "meta")
+                    values[key] = value
                 }
                 return values
             }
@@ -50,8 +56,8 @@ public final class DictionaryReader: Sendable {
     ///
     /// - Parameter key: A search key (REQ-KEY-1); an empty one matches nothing (REQ-KEY-2).
     /// - Returns: The entries.
-    /// - Throws: `DictionaryReadError.damaged` for a row the entry model refuses, or
-    ///   `DictionaryReadError.database`.
+    /// - Throws: `DictionaryReadError.damaged` for a row the entry model refuses or a value of
+    ///   the wrong type, `DictionaryReadError.cancelled`, or `DictionaryReadError.database`.
     public func entries(forKey key: String) async throws(DictionaryReadError) -> [Entry] {
         guard !key.isEmpty else {
             return []
@@ -71,14 +77,18 @@ public final class DictionaryReader: Sendable {
     /// Every `search_key` row, in key order, for the in-memory key list (REQ-READ-2).
     ///
     /// - Returns: The rows.
-    /// - Throws: `DictionaryReadError.database`.
+    /// - Throws: `DictionaryReadError.damaged` for a value of the wrong type,
+    ///   `DictionaryReadError.cancelled`, or `DictionaryReadError.database`.
     public func searchKeys() async throws(DictionaryReadError) -> [SearchKeyRow] {
         try await read { database in
             let rows = try Row.fetchAll(
                 database, sql: "SELECT key, popularity, display FROM search_key ORDER BY key")
-            return rows.map { row in
+            return try rows.map { row throws(DictionaryReadError) in
                 SearchKeyRow(
-                    key: row["key"], popularity: row["popularity"], display: row["display"])
+                    key: try row.value("key", in: "search_key"),
+                    popularity: try row.value("popularity", in: "search_key"),
+                    display: try row.value("display", in: "search_key")
+                )
             }
         }
     }
@@ -90,8 +100,8 @@ public final class DictionaryReader: Sendable {
     ///   - query: What the user typed; it is split into tokens (REQ-KEY-5).
     ///   - limit: The most entries to return, or nil for all.
     /// - Returns: The entries; none when the query has no token.
-    /// - Throws: `DictionaryReadError.damaged` for a row the entry model refuses, or
-    ///   `DictionaryReadError.database`.
+    /// - Throws: `DictionaryReadError.damaged` for a row the entry model refuses or a value of
+    ///   the wrong type, `DictionaryReadError.cancelled`, or `DictionaryReadError.database`.
     public func fullTextMatches(for query: String, limit: Int? = nil)
         async throws(DictionaryReadError) -> [Entry]
     {
@@ -114,7 +124,8 @@ public final class DictionaryReader: Sendable {
     /// Every `source` row, in rank order, for the data sources screen (REQ-READ-4).
     ///
     /// - Returns: The sources.
-    /// - Throws: `DictionaryReadError.database`.
+    /// - Throws: `DictionaryReadError.damaged` for a value of the wrong type,
+    ///   `DictionaryReadError.cancelled`, or `DictionaryReadError.database`.
     public func sources() async throws(DictionaryReadError) -> [DictionarySource] {
         try await read { database in
             let rows = try Row.fetchAll(
@@ -123,15 +134,15 @@ public final class DictionaryReader: Sendable {
                     SELECT code, name, rank, license, url, version, credit FROM source
                     ORDER BY rank
                     """)
-            return rows.map { row in
+            return try rows.map { row throws(DictionaryReadError) in
                 DictionarySource(
-                    code: SourceCode(rawValue: row["code"]),
-                    name: row["name"],
-                    rank: row["rank"],
-                    license: row["license"],
-                    url: row["url"],
-                    version: row["version"],
-                    credit: row["credit"]
+                    code: SourceCode(rawValue: try row.value("code", in: "source")),
+                    name: try row.value("name", in: "source"),
+                    rank: try row.value("rank", in: "source"),
+                    license: try row.value("license", in: "source"),
+                    url: try row.value("url", in: "source"),
+                    version: try row.value("version", in: "source"),
+                    credit: try row.value("credit", in: "source")
                 )
             }
         }
@@ -139,9 +150,13 @@ public final class DictionaryReader: Sendable {
 
     /// Runs one read off the main actor and gives its errors the reader's type.
     ///
+    /// A read whose task is cancelled is `cancelled`, never a failure of the file, so that a
+    /// caller does not take a cancelled read for a damaged dictionary (REQ-DB-3, R1-10).
+    ///
     /// - Parameter body: The read.
     /// - Returns: What the read returns.
-    /// - Throws: `DictionaryReadError`: the read's own, or `database` for an error of SQLite.
+    /// - Throws: `DictionaryReadError`: the read's own, `cancelled` when the task was cancelled,
+    ///   or `database` for an error of SQLite.
     private func read<Value: Sendable>(
         _ body: @escaping @Sendable (Database) throws -> Value
     ) async throws(DictionaryReadError) -> Value {
@@ -149,6 +164,8 @@ public final class DictionaryReader: Sendable {
             return try await queue.read(body)
         } catch let error as DictionaryReadError {
             throw error
+        } catch is CancellationError {
+            throw .cancelled
         } catch {
             throw .database(String(describing: error))
         }

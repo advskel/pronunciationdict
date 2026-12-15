@@ -8,17 +8,35 @@ internal enum PronunciationNote {
     /// The text between the other tags and the usages.
     private static let usageSeparator = ": "
 
+    /// The tags in the order of a note, each once: the tags other than usages in the order of
+    /// P-ENT-3, then the usages in code-point order of their texts (REQ-MRG-6).
+    ///
+    /// Two usages are the same only when their texts have the same scalars, so the result does
+    /// not depend on the order the tags arrive in (R1-47).
+    ///
+    /// - Parameter tags: The tags, in any order, with repeats.
+    /// - Returns: The distinct tags, in order.
+    internal static func distinct(_ tags: [PronunciationTag]) -> [PronunciationTag] {
+        var kept: [PronunciationTag] = []
+        // `<` orders usages by their scalars, so two tags are the same exactly when neither
+        // comes before the other.
+        for tag in tags.sorted() where kept.last.map({ $0 < tag }) ?? true {
+            kept.append(tag)
+        }
+        return kept
+    }
+
     /// The note of a pronunciation with these tags.
     ///
     /// It lists the tags other than usages in the order of P-ENT-3, then the usage texts in
     /// code-point order, after a colon when other tags come first.
     ///
-    /// - Parameter tags: The tags.
+    /// - Parameter tags: The tags, in any order.
     /// - Returns: The note, or nil when there are no tags.
-    internal static func text(of tags: Set<PronunciationTag>) -> String? {
+    internal static func text(of tags: [PronunciationTag]) -> String? {
         var plain: [String] = []
         var usages: [String] = []
-        for tag in tags.sorted() {
+        for tag in distinct(tags) {
             if case .usage(let text) = tag {
                 usages.append(text)
             } else {

@@ -6,6 +6,9 @@ internal enum MessagePackError: Error, Equatable, CustomStringConvertible {
     /// A text that is not UTF-8.
     case badText
 
+    /// Lists and maps nested deeper than the reader goes (R1-36).
+    case tooDeep
+
     /// Bytes are left after the value.
     case trailingBytes
 
@@ -35,6 +38,9 @@ internal enum MessagePackError: Error, Equatable, CustomStringConvertible {
 
         case .trailingBytes:
             "bytes are left after the MessagePack value"
+
+        case .tooDeep:
+            "the MessagePack data nests lists and maps too deeply"
         }
     }
 }

@@ -10,11 +10,14 @@ internal enum CanonicalSequences {
     /// The diphthongs that take ɚ for ɹ when the ɹ is not followed by a vowel.
     private static let diphthongsBeforeR: Set<String> = ["aɪ", "aʊ", "ɔɪ"]
 
-    /// How many phonemes a row reads when it takes a vowel and its ɹ together.
-    private static let vowelAndRhotic = 2
-
     /// The phoneme that merges with ɹ into ɝ (A-4).
     private static let strutVowel = "ʌ"
+
+    /// The r-colored vowels, which hold their ɹ already: an ɹ after one, with no vowel after it,
+    /// is not written again (D-135).
+    private static let rColoredVowels: Set<String> = [
+        IPASymbols.rColoredVowel, IPASymbols.rColoredSchwa,
+    ]
 
     /// Writes the sequences of table 2.1 of one word in their canonical form.
     ///
@@ -39,20 +42,17 @@ internal enum CanonicalSequences {
             let symbol = segment.symbol
             if symbol == IPASymbols.rewrittenVowel {
                 // ɜɹ and ɜ are ɝ.
-                result.append(
-                    IPASegment(symbol: IPASymbols.stressedRColored, stress: segment.stress))
-                index += unblocked ? vowelAndRhotic : 1
+                result.append(IPASegment(symbol: IPASymbols.rColoredVowel, stress: segment.stress))
+                index += unblocked ? IPASymbols.vowelAndRhotic : 1
             } else if merges, symbol == strutVowel, unblocked {
                 // ʌɹ is ɝ (A-4).
-                result.append(
-                    IPASegment(symbol: IPASymbols.stressedRColored, stress: segment.stress))
-                index += vowelAndRhotic
+                result.append(IPASegment(symbol: IPASymbols.rColoredVowel, stress: segment.stress))
+                index += IPASymbols.vowelAndRhotic
             } else if symbol == IPASymbols.schwa, unblocked, !vowelAfterRhotic {
                 // əɹ is ɚ when the ɹ is not followed by a vowel.
-                result.append(
-                    IPASegment(symbol: IPASymbols.unstressedRColored, stress: segment.stress))
-                index += vowelAndRhotic
-            } else if symbol == IPASymbols.unstressedRColored, next?.isVowel == true {
+                result.append(IPASegment(symbol: IPASymbols.rColoredSchwa, stress: segment.stress))
+                index += IPASymbols.vowelAndRhotic
+            } else if symbol == IPASymbols.rColoredSchwa, next?.isVowel == true {
                 // ɚ is əɹ when a vowel follows. One symbol, so no mark can block it.
                 result.append(IPASegment(symbol: IPASymbols.schwa, stress: segment.stress))
                 result.append(IPASegment(symbol: IPASymbols.rhotic))
@@ -64,12 +64,33 @@ internal enum CanonicalSequences {
             } else if diphthongsBeforeR.contains(symbol), unblocked, !vowelAfterRhotic {
                 // aɪɹ, aʊɹ, and ɔɪɹ are aɪɚ, aʊɚ, and ɔɪɚ when the ɹ is not followed by a vowel.
                 result.append(segment)
-                result.append(IPASegment(symbol: IPASymbols.unstressedRColored))
-                index += vowelAndRhotic
+                result.append(IPASegment(symbol: IPASymbols.rColoredSchwa))
+                index += IPASymbols.vowelAndRhotic
             } else {
                 result.append(segment)
                 index += 1
             }
+        }
+        return withoutRhoticAfterRColored(result)
+    }
+
+    /// Drops an ɹ that follows ɝ or ɚ and has no vowel after it (D-135).
+    ///
+    /// ɝɹ and ɚɹ are ɝ and ɚ there; before a vowel the ɹ stays, as in *bitterroot*. It runs after
+    /// the other rows, so that an ɝ or ɚ they wrote is treated the same way.
+    ///
+    /// - Parameter word: The word's phonemes after the other rows.
+    /// - Returns: The phonemes without those ɹ.
+    private static func withoutRhoticAfterRColored(_ word: [IPASegment]) -> [IPASegment] {
+        var result: [IPASegment] = []
+        for (index, segment) in word.enumerated() {
+            let vowelFollows = word.dropFirst(index + 1).first?.isVowel == true
+            if segment.symbol == IPASymbols.rhotic, !vowelFollows, let last = result.last,
+                rColoredVowels.contains(last.symbol)
+            {
+                continue
+            }
+            result.append(segment)
         }
         return result
     }

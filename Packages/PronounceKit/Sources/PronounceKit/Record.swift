@@ -4,11 +4,6 @@
 /// A record is checked when it is made: one that breaks a rule of `04` §1 or of REQ-REC-3 is
 /// rejected, never repaired (REQ-REC-1).
 public struct Record: Sendable, Hashable {
-    /// The general categories that count as line breaks or control characters (REQ-REC-3).
-    private static let controlCategories: Set<Unicode.GeneralCategory> = [
-        .control, .lineSeparator, .paragraphSeparator,
-    ]
-
     /// The spelling as displayed.
     public let spelling: String
 
@@ -43,9 +38,10 @@ public struct Record: Sendable, Hashable {
         detail: String? = nil,
         isFromOverrideList: Bool = false
     ) throws(RecordError) {
-        try Self.checkText(spelling, field: "spelling")
-        guard !SpellingKeys.searchKey(spelling).isEmpty else {
-            throw RecordError(field: "spelling", problem: .emptySearchKey)
+        do {
+            try Entry.check(spelling: spelling)
+        } catch {
+            throw Self.recordError(error, field: "spelling")
         }
         do {
             try Entry.check(context: context, kind: kind)
@@ -80,25 +76,45 @@ public struct Record: Sendable, Hashable {
     }
 
     /// Checks text: not empty, no space at either end, no line break or control character
-    /// (REQ-REC-3).
+    /// (REQ-REC-3), by the one check entries use too (R1-20).
     ///
     /// - Parameters:
     ///   - text: The text.
     ///   - field: The field it is in.
     /// - Throws: `RecordError` for text that breaks the rule.
     internal static func checkText(_ text: String, field: String) throws(RecordError) {
-        let isControl = { (scalar: Unicode.Scalar) in
-            controlCategories.contains(scalar.properties.generalCategory)
+        do {
+            try Entry.checkText(text, field: field)
+        } catch {
+            throw recordError(error, field: field)
         }
-        if text.unicodeScalars.contains(where: isControl) {
-            throw RecordError(field: field, problem: .controlCharacter)
-        }
-        guard let first = text.first, let last = text.last else {
-            throw RecordError(field: field, problem: .emptyText)
-        }
-        if first.isWhitespace || last.isWhitespace {
-            throw RecordError(field: field, problem: .paddedText)
-        }
+    }
+
+    /// Names an entry's text problem as REQ-REC-3 names it in a record.
+    ///
+    /// - Parameters:
+    ///   - error: The entry's error.
+    ///   - field: The field it is in.
+    /// - Returns: The record's error for that field.
+    private static func recordError(_ error: EntryError, field: String) -> RecordError {
+        let problem: RecordProblem =
+            switch error {
+            case .controlCharacter:
+                .controlCharacter
+
+            case .emptySearchKey:
+                .emptySearchKey
+
+            case .emptyText:
+                .emptyText
+
+            case .paddedText:
+                .paddedText
+
+            default:
+                .entry(error)
+            }
+        return RecordError(field: field, problem: problem)
     }
 
     /// Checks one pronunciation.

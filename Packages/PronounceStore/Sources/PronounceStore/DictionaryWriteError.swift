@@ -5,6 +5,10 @@ public enum DictionaryWriteError: Error, Sendable, Hashable {
     /// SQLite failed while writing; it carries its message.
     case database(String)
 
+    /// Two sources of one rank, which would leave their order to the input's (REQ-DB-7, P-SRC,
+    /// R1-11); it carries the rank.
+    case duplicateRank(Int)
+
     /// A source code given twice in the source list.
     case duplicateSource(SourceCode)
 

@@ -6,7 +6,11 @@ import Testing
 @testable import PronounceStore
 
 /// Tests of the writer (`04` §3).
+@Suite(.temporaryFolder)
 internal struct DictionaryWriterTests {
+    /// The variable that names where the sample tool keeps its file.
+    private static let sampleVariable = "PRONOUNCE_STORE_SAMPLE"
+
     /// The repository's folder, found from this file's place in it.
     private static let root = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
@@ -43,7 +47,7 @@ internal struct DictionaryWriterTests {
     /// - Parameter url: The file.
     /// - Returns: The connection.
     /// - Throws: An error if it cannot be opened.
-    private static func open(_ url: URL) throws -> DatabaseQueue {
+    internal static func open(_ url: URL) throws -> DatabaseQueue {
         var configuration = Configuration()
         configuration.readonly = true
         return try DatabaseQueue(path: url.path, configuration: configuration)
@@ -54,7 +58,7 @@ internal struct DictionaryWriterTests {
     /// - Parameter contents: The contents.
     /// - Returns: The error, or nil when the write succeeds.
     /// - Throws: An error if the temporary folder cannot be made.
-    private static func error(writing contents: DictionaryContents) throws -> DictionaryWriteError?
+    internal static func error(writing contents: DictionaryContents) throws -> DictionaryWriteError?
     {
         let url = try SampleDictionary.newURL()
         do {
@@ -286,13 +290,17 @@ internal struct DictionaryWriterTests {
 
     /// Keeps a sample file for a look with `sqlite3` (PLAN.md M4, manual verification).
     ///
-    /// It writes the sample to the path in `PRONOUNCE_STORE_SAMPLE`, and does nothing without it.
-    @Test
-    internal func `REQ-DB-1 the sample can be kept for a look with sqlite3`() throws {
-        guard let path = ProcessInfo.processInfo.environment["PRONOUNCE_STORE_SAMPLE"] else {
-            return
-        }
+    /// A tool, not a test of a requirement (R1-14): it runs only when `PRONOUNCE_STORE_SAMPLE`
+    /// names a path, and is skipped otherwise. It writes the sample there and checks that the
+    /// file reads back.
+    ///
+    /// - Throws: An error if writing or reading the sample fails.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment[Self.sampleVariable] != nil))
+    internal func `the sample can be kept for a look with sqlite3`() throws {
+        let path = try #require(ProcessInfo.processInfo.environment[Self.sampleVariable])
         try? FileManager.default.removeItem(atPath: path)
-        try DictionaryWriter.write(try SampleDictionary.contents(), to: URL(fileURLWithPath: path))
+        let url = URL(fileURLWithPath: path)
+        try DictionaryWriter.write(try SampleDictionary.contents(), to: url)
+        #expect(try DictionaryCheck.problems(in: url).isEmpty)
     }
 }

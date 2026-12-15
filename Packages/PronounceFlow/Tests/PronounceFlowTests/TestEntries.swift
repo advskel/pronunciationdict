@@ -1,5 +1,6 @@
 import PronounceKit
 import PronounceStore
+import Testing
 
 /// Entries and sources made in the tests.
 internal enum TestEntries {
@@ -63,6 +64,27 @@ internal enum TestEntries {
             language: .americanEnglish,
             label: label,
             sources: sources.map(SourceCode.init(rawValue:)),
+            confidence: confidence,
+            note: note
+        )
+    }
+
+    /// Makes an original-language pronunciation, labeled `original` (REQ-ENT-7).
+    ///
+    /// - Parameters:
+    ///   - ipa: The IPA, in its stored form (`03` §6).
+    ///   - code: The language's code.
+    ///   - note: The note, if any.
+    /// - Returns: The pronunciation.
+    /// - Throws: `EntryError` if it breaks a rule, or an error if the code is not a language tag.
+    internal static func original(_ ipa: String, _ code: String, note: String?) throws
+        -> Pronunciation
+    {
+        try Pronunciation(
+            ipa: ipa,
+            language: try #require(LanguageTag(code)),
+            label: .original,
+            sources: [SourceCode(rawValue: "wikipedia")],
             confidence: confidence,
             note: note
         )

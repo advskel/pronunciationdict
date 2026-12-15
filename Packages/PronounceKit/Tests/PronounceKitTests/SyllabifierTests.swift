@@ -103,4 +103,28 @@ internal struct SyllabifierTests {
         #expect(ipa.words[0][0].coda.isEmpty)
         #expect(ipa.words[1][0].onset == ["m"])
     }
+
+    @Test
+    internal func `REQ-SYL-2 no other vowel takes a following r (R1-61)`() throws {
+        // ə, aɪ, aʊ, ɔɪ, ɝ, and ɚ leave the ɹ to the next syllable: memory, Irish, dowry, Moira.
+        #expect(try Self.parts("ˈmɛməɹi") == ["m.ɛ.", "m.ə.", "ɹ.i."])
+        #expect(try Self.parts("ˈaɪɹɪʃ") == [".aɪ.", "ɹ.ɪ.ʃ"])
+        #expect(try Self.parts("ˈdaʊɹi") == ["d.aʊ.", "ɹ.i."])
+        #expect(try Self.parts("ˈmɔɪɹə") == ["m.ɔɪ.", "ɹ.ə."])
+        #expect(try Self.parts("ˈkɝɹə") == ["k.ɝ.", "ɹ.ə."])
+        #expect(try Self.parts("ˈɛmɚɹəld") == [".ɛ.", "m.ɚ.", "ɹ.ə.ld"])
+        // Nor do the vowels a kept form leaves before ɹ (REQ-IPA-10).
+        let kept = try AmericanIPA(
+            "ˈmæɹi ˈhʌɹi ˈhiɹoʊ ˈmeɪɹi ˈtuɹɪst ˈstoʊɹi", form: .keepingVowelsBeforeR)
+        #expect(kept.words.count == 6)
+        #expect(kept.words.allSatisfy { $0[0].nucleus.count == 1 && $0[1].onset == ["ɹ"] })
+    }
+
+    @Test
+    internal func `REQ-SYL-2 a secondary stress after the r stops it in the IPA (D-134)`() throws {
+        // Stress marks stand where they stood: D-134 changes the respelling only.
+        #expect(try Self.parts("ˈtʊˌɹɪzəm") == ["t.ʊ.", "ɹ.ɪ.", "z.ə.m"])
+        #expect(try AmericanIPA("ˈtʊˌɹɪzəm").text == "ˈtʊˌɹɪzəm")
+        #expect(try AmericanIPA("ˈtʊɹˌɪzəm").text == "ˈtʊˌɹɪzəm")
+    }
 }

@@ -1,3 +1,4 @@
+import ArgumentParser
 import Foundation
 import PronounceKit
 import PronounceStore
@@ -67,12 +68,69 @@ internal struct FixtureRunnerTests {
     }
 
     @Test
+    internal func `D-119 the fixture has about 40 to 60 entries, of every kind (R1-7)`()
+        async throws
+    {
+        let reader = try DictionaryReader(url: Self.committedFixture)
+        #expect((40...60).contains(reader.facts.entryCount))
+        var kinds: Set<EntryKind> = []
+        var labels: Set<PronunciationLabel> = []
+        for row in try await reader.searchKeys() {
+            for entry in try await reader.entries(forKey: row.key) {
+                kinds.insert(entry.kind)
+                labels.formUnion(entry.pronunciations.map(\.label))
+            }
+        }
+        #expect(kinds == Set(EntryKind.allCases))
+        #expect(labels.isSuperset(of: [.common, .also, .local, .own, .american, .original]))
+        #expect(labels.contains(.aiAnswer))
+        let first = { (key: String) in try await reader.entries(forKey: key).first }
+        // D-131: a capitalized key of Misaki gold that the name lists lack is a word, and so is
+        // one that starts with a capital, an apostrophe, and a small letter; Polish is listed.
+        let moscow = try #require(try await first("moscow"))
+        #expect(moscow.kind == .word)
+        #expect(moscow.spelling == "Moscow")
+        #expect(
+            moscow.pronunciations.first?.sources.map(\.rawValue)
+                == ["misaki_gold", "misaki_silver"])
+        #expect(try await first("im")?.kind == .word)
+        #expect(try await first("im")?.spelling == "I'm")
+        let polish = try await reader.entries(forKey: "polish")
+        #expect(polish.map(\.kind) == [.word, .name])
+        #expect(polish.last?.detail == "surname")
+        // D-133, D-135: a key whose sources wrote hw, and one whose source wrote ɝɹ.
+        #expect(try await first("elsewhere")?.pronunciations.map(\.ipa) == ["ˈɛlˌswɛɹ"])
+        #expect(try await first("sirs")?.pronunciations.map(\.ipa) == ["sɝz"])
+    }
+
+    @Test
+    internal func `D-119 the fixture command builds the fixture from its folder (R1-52)`() throws {
+        let root = try TemporaryRoot()
+        let folder = root.url.appendingPathComponent(PipelineConstants.fixturesFolder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let inputs = try FileManager.default.contentsOfDirectory(atPath: Self.fixtures.path)
+            .filter { $0 != PipelineConstants.fixtureDictionary && !$0.hasPrefix(".") }
+        for name in inputs {
+            try FileManager.default.copyItem(
+                at: Self.fixtures.appendingPathComponent(name),
+                to: folder.appendingPathComponent(name))
+        }
+        var command = try PipelineTool.parseAsRoot(["fixture", "--root", root.url.path])
+        #expect(command is FixtureCommand)
+        try command.run()
+        let built = folder.appendingPathComponent(PipelineConstants.fixtureDictionary)
+        #expect(
+            try DictionaryCheck.firstDifference(between: Self.committedFixture, and: built) == nil)
+    }
+
+    @Test
     internal func `D-123 the fixture is built from its own folder and fails plainly without it`()
         throws
     {
         let root = try TemporaryRoot()
         let runner = FixtureRunner(folder: root.url)
-        #expect(throws: PipelineError.self) {
+        // R1-54: the missing manifest is named from the repository's root, as the files are.
+        #expect(throws: PipelineError.missingInput("data/fixtures/sources.json")) {
             try runner.build(to: root.url.appendingPathComponent("d.sqlite"))
         }
         let manifest =

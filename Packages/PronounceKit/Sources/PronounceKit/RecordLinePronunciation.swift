@@ -28,7 +28,7 @@ internal struct RecordLinePronunciation: Decodable {
         ipa = try fields.value(String.self, "ipa", isRequired: true) ?? ""
         lang = try fields.value(String.self, "lang", isRequired: false)
         label = try fields.value(String.self, "label", isRequired: false)
-        tags = try fields.value([String].self, "tags", isRequired: false) ?? []
+        tags = try fields.strings("tags")
         reviewed = try fields.value(Bool.self, "reviewed", isRequired: false) ?? true
     }
 }

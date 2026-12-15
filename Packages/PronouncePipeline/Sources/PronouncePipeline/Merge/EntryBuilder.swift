@@ -70,7 +70,8 @@ internal enum EntryBuilder {
     /// It comes from the highest-ranked case-aware source, or with none from the highest-ranked
     /// source, where a `name` is capitalized. Of that source's spellings: the one with fewer
     /// capitals, then the one given with the first pronunciation, then the first in code-point
-    /// order.
+    /// order. Spellings are told apart as exact text, so the choice does not depend on which
+    /// arrived first (R1-47).
     ///
     /// - Parameters:
     ///   - entryID: What makes it one entry.
@@ -83,26 +84,28 @@ internal enum EntryBuilder {
         let caseAware = units.filter(\.profile.isCaseAware)
         let pool = caseAware.isEmpty ? units : caseAware
         let bestRank = pool.map(\.profile.rank).min() ?? 0
-        let candidates = Set(pool.filter { $0.profile.rank == bestRank }.map(\.spelling))
-        let first = merged.first?.units.filter { $0.profile.rank == bestRank }.map(\.spelling)
+        let spellings = { (units: [MergeUnit]) in
+            Set(units.filter { $0.profile.rank == bestRank }.map { ExactText($0.spelling) })
+        }
+        let first = spellings(merged.first?.units ?? [])
         let chosen =
-            candidates.min { lhs, rhs in
-                let capitals = (capitalCount(lhs), capitalCount(rhs))
+            spellings(pool).min { lhs, rhs in
+                let capitals = (capitalCount(lhs.text), capitalCount(rhs.text))
                 if capitals.0 != capitals.1 {
                     return capitals.0 < capitals.1
                 }
-                let inFirst = (first?.contains(lhs) == true, first?.contains(rhs) == true)
+                let inFirst = (first.contains(lhs), first.contains(rhs))
                 if inFirst.0 != inFirst.1 {
                     return inFirst.0
                 }
-                return lhs.precedesInCodePoints(rhs)
-            } ?? ""
+                return lhs.text.precedesInCodePoints(rhs.text)
+            }?.text ?? ""
         return caseAware.isEmpty && entryID.kind == .name
             ? NameCapitals.capitalized(chosen) : chosen
     }
 
     /// The entry's detail from its sources: the highest-ranked source that has one, and of its
-    /// details the first in code-point order (REQ-MRG-8).
+    /// details the first in code-point order (REQ-MRG-8, D-136).
     ///
     /// - Parameter units: The pronunciations that joined it.
     /// - Returns: The detail, or nil when no source gives one.

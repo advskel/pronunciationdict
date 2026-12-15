@@ -1,4 +1,5 @@
-/// Reads a fixture's ranked list: each line a spelling, a tab, and a rank (D-119).
+/// Reads a fixture's ranked list: each line a spelling, a tab, and a rank (D-119); blank lines
+/// are left out.
 internal enum RankedListFile {
     /// How many fields a line has: the spelling and the rank.
     private static let fieldCount = 2
@@ -15,7 +16,8 @@ internal enum RankedListFile {
         -> [NameListEntry]
     {
         var entries: [NameListEntry] = []
-        for (index, line) in text.split(separator: "\n").enumerated() {
+        // Lines are counted with the blank ones, so an error names the right line (R1-21).
+        for (index, line) in text.fileLines.enumerated() where !line.isEmpty {
             let fields = line.split(separator: "\t", omittingEmptySubsequences: false)
             guard fields.count == fieldCount, !fields[0].isEmpty, let rank = Int(fields[1]),
                 rank >= 1
@@ -23,7 +25,7 @@ internal enum RankedListFile {
                 throw .unreadableFile(
                     file: file, reason: "line \(index + 1) is not a spelling, a tab, and a rank")
             }
-            entries.append(NameListEntry(name: String(fields[0]), rank: rank, count: 0))
+            entries.append(NameListEntry(name: String(fields[0]), rank: rank))
         }
         return entries
     }

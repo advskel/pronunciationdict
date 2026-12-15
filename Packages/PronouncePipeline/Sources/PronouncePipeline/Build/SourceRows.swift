@@ -17,7 +17,7 @@ internal enum SourceRows {
             let rank: Int
             if let profile = PipelineConstants.sourceProfiles[code] {
                 rank = profile.rank
-            } else if PipelineConstants.mergeLists.contains(source.code) {
+            } else if PipelineConstants.mergeLists.contains(code) {
                 rank = nextListRank
                 nextListRank += 1
             } else {

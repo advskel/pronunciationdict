@@ -16,11 +16,8 @@ internal struct FixtureRunner {
     /// - Throws: `PipelineError` when an input is missing or invalid, the merge fails, or the
     ///   built file fails its check.
     internal func build(to output: URL) throws(PipelineError) -> Int {
-        let manifestPath = folder.appendingPathComponent(PipelineConstants.fixtureManifest)
-        guard let manifestData = FileManager.default.contents(atPath: manifestPath.path) else {
-            throw .missingInput(manifestPath.path)
-        }
-        let manifest = try Manifest.read(manifestData)
+        // R1-54: a missing manifest is named from the repository's root, as every other file is.
+        let manifest = try Manifest.read(Data(text(PipelineConstants.fixtureManifest).utf8))
         var records: [SourcedRecord] = []
         for source in manifest.sources {
             let code = SourceCode(rawValue: source.code)
@@ -38,7 +35,8 @@ internal struct FixtureRunner {
         let names = NameLists(
             surnames: try list(PipelineConstants.censusLastNames.rawValue),
             givenNames: try list(PipelineConstants.censusFirstNames.rawValue))
-        let wordRanks = WordFrequencyList.ranks(of: try list(PipelineConstants.wordFrequency))
+        let wordRanks = WordFrequencyList.ranks(
+            of: try list(PipelineConstants.wordFrequency.rawValue))
         let merged = try Merger(names: names, wordRanks: wordRanks).merge(records)
         let contents = DictionaryContents(
             dataVersion: manifest.date,

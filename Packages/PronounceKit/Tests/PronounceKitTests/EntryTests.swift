@@ -27,6 +27,36 @@ internal struct EntryTests {
         )
     }
 
+    /// The error making an entry with a given spelling and detail throws.
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - kind: The kind.
+    ///   - context: The context.
+    ///   - detail: The detail.
+    ///   - pronunciations: The pronunciations.
+    /// - Returns: The error, or nil when the entry is valid.
+    private static func error(
+        spelling: String,
+        kind: EntryKind,
+        context: String,
+        detail: String?,
+        _ pronunciations: [Pronunciation]
+    ) -> EntryError? {
+        do {
+            _ = try Entry(
+                spelling: spelling,
+                kind: kind,
+                pronunciations: pronunciations,
+                context: context,
+                detail: detail
+            )
+            return nil
+        } catch {
+            return error
+        }
+    }
+
     /// The error making an entry throws.
     ///
     /// - Parameters:
@@ -102,6 +132,36 @@ internal struct EntryTests {
         let second = try Self.pron("ˈpibɑdi", label: .also)
         let entry = try Entry(spelling: "Peabody", kind: .name, pronunciations: [second, first])
         #expect(entry.pronunciations.map(\.ipa) == ["ˈpibɑdi", "ˈpibədi"])
+    }
+
+    @Test
+    internal func `REQ-REC-3 an entry refuses the text a record refuses (R1-20)`() throws {
+        let prons = [try Self.pron()]
+        let error = { (spelling: String, kind: EntryKind, context: String, detail: String?) in
+            Self.error(spelling: spelling, kind: kind, context: context, detail: detail, prons)
+        }
+        #expect(error("", .word, "", nil) == .emptyText("spelling"))
+        #expect(error(" Peabody", .word, "", nil) == .paddedText("spelling"))
+        #expect(error("Peabody\u{00A0}", .word, "", nil) == .paddedText("spelling"))
+        #expect(error("Pea\nbody", .word, "", nil) == .controlCharacter("spelling"))
+        #expect(error("...", .word, "", nil) == .emptySearchKey)
+        #expect(error("Peabody", .place, " ", nil) == .paddedText("context"))
+        #expect(
+            error("Peabody", .place, "A\u{2028}B", nil) == .controlCharacter("context"))
+        #expect(error("Peabody", .word, "", "") == .emptyText("detail"))
+        #expect(error("Peabody", .word, "", "a name ") == .paddedText("detail"))
+        #expect(error("Peabody", .word, "", "surname") == nil)
+    }
+
+    @Test
+    internal func `REQ-REC-3 an entry refuses the same pronunciation twice (R1-20)`() throws {
+        let first = try Self.pron()
+        let again = try Self.pron(label: .common)
+        #expect(
+            Self.error(kind: .name, context: "", pronunciations: [first, again])
+                == .duplicatePronunciation("ˈpibədi"))
+        let other = try Self.pron("ˈpibɑdi", label: .also)
+        #expect(Self.error(kind: .name, context: "", pronunciations: [first, other]) == nil)
     }
 
     @Test

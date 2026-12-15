@@ -175,4 +175,115 @@ internal struct RespellingConverterTests {
         #expect(try Self.respell("niɹ", form: form) == "NEER")
         #expect(try Self.respell("ˈmɛɹi", form: form) == "MAIR-ee")
     }
+
+    @Test
+    internal func `D-134 only a primary stress keeps an r out of the nucleus before it`() throws {
+        // The same respelling whether or not the source marks the secondary stress.
+        let rows = [
+            ("ˈklɔˌɹin", "ˈklɔɹin", "KLOR-een"), ("ˈɛˌɹeɪt", "ˈɛɹeɪt", "AIR-ayt"),
+            ("ˈɪˌɹeɪk", "ˈɪɹeɪk", "EER-ayk"), ("ˈnʊˌɹɑn", "ˈnʊɹɑn", "NOOR-ahn"),
+            ("ˈbɔˌɹæks", "ˈbɔɹæks", "BOR-aks"), ("ˈzɑˌɹizəm", "ˈzɑɹizəm", "ZAR-ee-zuhm"),
+            ("ˈfɔˌɹeɪ", "ˈfɔɹeɪ", "FOR-ay"), ("ˈklɔˌɹaɪd", "ˈklɔɹaɪd", "KLOR-eyed"),
+        ]
+        for (marked, unmarked, respelling) in rows {
+            #expect(try Self.respell(marked) == respelling, "\(marked)")
+            #expect(try Self.respell(unmarked) == respelling, "\(unmarked)")
+            // The IPA keeps its mark before the ɹ.
+            #expect(try AmericanIPA(marked).text == marked)
+        }
+        // A secondary stress on the vowel before the ɹ counts as a primary one does.
+        #expect(try Self.respell("ˈwɛlˌfɛˌɹizəm") == "WEL-fair-ee-zuhm")
+        #expect(try Self.respell("ˈɛpəˌkjʊˌɹin") == "EP-uh-kyoor-een")
+        // A primary stress still stops it (D-80), on each of the five vowels.
+        #expect(try Self.respell("ˌhɪˈɹoʊ") == "hih-ROH")
+        #expect(try Self.respell("ˌfɔˈɹɛnsɪk") == "faw-REN-sik")
+        #expect(try Self.respell("ˌmɑˈɹɑkə") == "mah-RAH-kuh")
+        #expect(try Self.respell("ˌflʊˈɹɛsənt") == "fluu-RESS-uhnt")
+        #expect(try Self.respell("ˌdɛˈɹeɪl") == "deh-RAYL")
+        // Other vowels never took the ɹ, and do not now.
+        #expect(try Self.respell("ˈaɪˌɹeɪt") == "EYE-rayt")
+        #expect(try Self.respell("ˈmæˌɹi", form: .keepingVowelsBeforeR) == "MA-ree")
+    }
+
+    @Test
+    internal func `D-137 an unstressed vowel before the r leaves it where the IPA has it`() throws {
+        // D-134 applies only after a stressed vowel: these keep the respelling they had.
+        #expect(try Self.respell("ˌæntɪˌɹɛvəˈluʃən") == "an-tih-rev-uh-LOO-shuhn")
+        #expect(try Self.respell("ˈkoʊdɪˌɹɛktɪŋ") == "KOH-dih-rek-ting")
+        #expect(try Self.respell("fəˈmɪlɪˌɹaɪzɪŋ") == "fuh-MIL-ih-ry-zing")
+        #expect(try Self.respell("ˈænjʊˌɹɪzəm") == "AN-yuu-riz-uhm")
+        #expect(try Self.respell("ˈfɹifɔˌɹɔl") == "FREE-faw-rawl")
+        #expect(try Self.respell("ˈæʃɑˌɹɑ") == "ASH-ah-rah")
+        // Tourism, whose ʊ is stressed, starts TOOR either way. With the secondary stress marked,
+        // REQ-SYL-4 closes that syllable; without it, nothing does.
+        #expect(try Self.respell("ˈtʊˌɹɪzəm") == "TOOR-iz-uhm")
+        #expect(try Self.respell("ˈtʊɹɪzəm") == "TOOR-ih-zuhm")
+        // The stress that counts is the one on the vowel before the ɹ, primary or secondary.
+        #expect(try Self.respell("ˈtɪˌɹeɪd") == "TEER-ayd")
+        #expect(try Self.respell("ˌtɪˌɹeɪˈdi") == "teer-ay-DEE")
+        #expect(try Self.respell("tɪˌɹeɪˈdi") == "tih-ray-DEE")
+    }
+
+    @Test
+    internal func `REQ-SYL-4 a nucleus that holds r takes no consonant (R1-61)`() throws {
+        // "(with no ɹ)": PEER-sing, not PEERSS-ing.
+        #expect(try Self.respell("ˈpɪɹsɪŋ") == "PEER-sing")
+        #expect(try Self.respell("ˈhɛɹdu") == "HAIR-doo")
+        #expect(try Self.respell("ˈtʊɹnəmənt") == "TOOR-nuh-muhnt")
+        // Nor does one that D-134 gave its ɹ.
+        #expect(try Self.respell("ˈpɪˌɹeɪt") == "PEER-ayt")
+    }
+
+    @Test
+    internal func `REQ-RSP-4 eye after any opening consonants that end in j (R1-61)`() throws {
+        #expect(try Self.respell("kjaɪ") == "KYEYE")
+        #expect(try Self.respell("ˈfjaɪɚ") == "FYEYE-er")
+        #expect(try Self.respell("skaɪ") == "SKY")
+        #expect(try Self.respell("ˈæˌlaɪ") == "AL-eye")
+    }
+
+    @Test
+    internal func `REQ-RSP-5 ng is n before k or g wherever they share a syllable (R1-62)`() throws
+    {
+        // Before ɡ as before k, among closing consonants (R1-61).
+        #expect(try Self.respell("lɪŋɡz") == "LINGZ")
+        #expect(try Self.respell("lɪŋks") == "LINKS")
+        // And among opening consonants, where only a word's first syllable can have them.
+        #expect(try Self.respell("ŋkɑ") == "NKAH")
+        #expect(try Self.respell("ŋɡɑ") == "NGAH")
+        #expect(try Self.respell("ŋɑ") == "NGAH")
+        // Not across a syllable boundary.
+        #expect(try Self.respell("ˈfɪŋɡɚ") == "FING-ger")
+        #expect(try Self.respell("ˈæŋkɚ") == "ANG-ker")
+    }
+
+    @Test
+    internal func `D-81 rr after a secondary stress too, never before a stressed vowel (R1-61)`()
+        throws
+    {
+        let form = IPAForm.keepingVowelsBeforeR
+        #expect(try Self.respell("ˌmæɹiˈɛtə", form: form) == "marr-ee-ET-uh")
+        #expect(try Self.respell("ˌhʌɹiˈkeɪn", form: form) == "hurr-ee-KAYN")
+        #expect(try Self.respell("ˈmæˌɹi", form: form) == "MA-ree")
+        // An unstressed æ or ʌ takes nothing.
+        #expect(try Self.respell("mæɹiˈɛtə", form: form) == "ma-ree-ET-uh")
+    }
+
+    @Test
+    internal func `REQ-RSP-6 a respelling is plain letters, from a valid pronunciation (R1-61)`()
+        throws
+    {
+        // Only a valid American pronunciation exists as a value to respell.
+        #expect(throws: IPAError.self) { try AmericanIPA("ˈʃpɛːtsl̩") }
+        #expect(throws: IPAError.self) { try AmericanIPA("PEE-buh-dee") }
+        // And what comes out holds letters, hyphens, and spaces only (D-6), in either form.
+        let plain = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz- ")
+        for row in Self.table {
+            #expect(try Self.respell(row.ipa).allSatisfy(plain.contains), "\(row.word)")
+        }
+        for text in ["ˈmæɹi", "ˈhʌɹi", "foʊɹ", "ˈdɹɔ.ɪŋ ˈkɔɹt.ʃɪp"] {
+            let respelling = try Self.respell(text, form: .keepingVowelsBeforeR)
+            #expect(respelling.allSatisfy(plain.contains), "\(text)")
+        }
+    }
 }

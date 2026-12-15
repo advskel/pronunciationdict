@@ -37,6 +37,7 @@ whether two sources mean the same spelling.
 | Written | Canonical | When | Example |
 |---|---|---|---|
 | ɜɹ, ɜ, ʌɹ | ɝ | always | *nurse* nɝs, *hurry* ˈhɝi |
+| ɝɹ, ɚɹ | ɝ, ɚ | the ɹ is not followed by a vowel (D-135) | *sirs* sɝz |
 | əɹ | ɚ | the ɹ is not followed by a vowel | *letter* ˈlɛtɚ |
 | ɚ | əɹ | a vowel follows | *arrive* əˈɹaɪv, *memory* ˈmɛməɹi |
 | iɹ | ɪɹ | always | *hero* ˈhɪɹoʊ |
@@ -96,6 +97,7 @@ Used for the Misaki dictionaries and for the small model's output.
   override table sometimes puts it before the consonants.
 - The flap is always t. In the dictionary files it never stands for d
   (A-6).
+- h followed by w is w (D-133), as in §3.1.
 - The British-only symbols (a, Q, ɒ, ː) reject the string.
 
 ### 3.3 ARPAbet (REQ-CONV-3)
@@ -109,6 +111,7 @@ Used for CMUdict and AmEPD.
   M m, N n, NG ŋ, P p, R ɹ, S s, SH ʃ, T t, TH θ, V v, W w, Y j, Z z,
   ZH ʒ.
 - Stress digit 1 is ˈ, 2 is ˌ, and 0 or none is unstressed.
+- HH followed by W is w (D-133), as in §3.1.
 
 ### 3.4 Wikipedia's accent-neutral code (REQ-CONV-4)
 
@@ -171,7 +174,7 @@ against the saved pages.
 | ID | Rule |
 |---|---|
 | REQ-SYL-1 | Each vowel is the nucleus of one syllable. |
-| REQ-SYL-2 | A vowel ɑ, ɔ, ɛ, ɪ, or ʊ directly followed by ɹ takes that ɹ into its nucleus (ɑɹ ɔɹ ɛɹ ɪɹ ʊɹ), unless a stressed vowel directly follows the ɹ. |
+| REQ-SYL-2 | A vowel ɑ, ɔ, ɛ, ɪ, or ʊ directly followed by ɹ takes that ɹ into its nucleus (ɑɹ ɔɹ ɛɹ ɪɹ ʊɹ), unless a stressed vowel directly follows the ɹ. In the respelling, when the vowel before the ɹ is stressed, only a primary stress after the ɹ stops it (D-134, D-137). |
 | REQ-SYL-3 | Consonants before the first nucleus open the first syllable, and consonants after the last nucleus close the last. Between two nuclei, the longest run of consonants that ends the cluster and is a legal onset opens the next syllable; the rest close the previous one. Legal onsets: any single consonant except ŋ; pl pɹ bl bɹ tɹ dɹ kl kɹ ɡl ɡɹ fl fɹ θɹ ʃɹ sl; tw dw kw ɡw sw θw; sp st sk sm sn sf; spl spɹ stɹ skɹ skw; and, only before u or ʊ, pj bj fj vj kj ɡj mj hj spj skj. |
 | REQ-SYL-4 | If a stressed syllable's nucleus is ɪ, ɛ, æ, ʌ, or ʊ (with no ɹ) and rule 3 left it no closing consonant, it takes the first consonant of the next syllable, unless that consonant is h, j, w, or ɹ (D-80). English syllables do not end in those vowels: this gives PIT, not PIH, in *epitome*. This rule changes only the respelling, not where stress marks stand (D-77). |
 | REQ-SYL-5 | Syllables do not cross a word space. |

@@ -37,6 +37,10 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
     /// No source of the manifest has this code: the code and the codes there are.
     case unknownSource(code: String, known: [String])
 
+    /// A record's source is not one that P-SRC ranks, so the merge cannot place it: the code
+    /// and P-SRC's codes (R1-50).
+    case unrankedSource(code: String, known: [String])
+
     /// A source file cannot be read as its format says: the file and why.
     case unreadableFile(file: String, reason: String)
 
@@ -83,6 +87,10 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
 
         case .unknownSource(let code, let known):
             "no source is called \(code). The manifest has: \(known.joined(separator: ", "))."
+
+        case .unrankedSource(let code, let known):
+            "the merge has no rank for the source \(code). P-SRC "
+                + "(docs/spec/00-parameters.md) has: \(known.joined(separator: ", "))."
 
         case .unreadableFile(let file, let reason):
             "cannot read \(file): \(reason)"

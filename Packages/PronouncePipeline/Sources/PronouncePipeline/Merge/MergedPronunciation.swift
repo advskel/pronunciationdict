@@ -18,11 +18,12 @@ internal struct MergedPronunciation: Sendable {
     /// How many source families give it (REQ-MRG-3, REQ-MRG-5).
     internal let familyCount: Int
 
-    /// The label a source set, from the highest-ranked source that set one (REQ-MRG-4, D-114).
+    /// The label a source set: the highest-ranked source's, and of two that one source set, the
+    /// first in code-point order of its code (REQ-MRG-4, D-114, D-136).
     internal let sourceLabel: PronunciationLabel?
 
-    /// Every tag, each once (REQ-MRG-2).
-    internal let tags: Set<PronunciationTag>
+    /// Every tag, each exact text once, in the order of a note (REQ-MRG-2, REQ-MRG-6).
+    internal let tags: [PronunciationTag]
 
     /// Whether it is American English rather than an original language (REQ-MRG-7).
     internal var isAmerican: Bool { stored.pronunciation.language.isAmericanEnglish }
@@ -39,7 +40,7 @@ internal struct MergedPronunciation: Sendable {
         if familyCount > 1 {
             return PipelineConstants.agreementConfidence
         }
-        return units.map(\.profile.confidence).max() ?? PipelineConstants.overrideConfidence
+        return units.map(\.profile.confidence).max() ?? stored.profile.confidence
     }
 
     /// False only when every source is the AI answers; a record's own flag is not used
@@ -47,6 +48,9 @@ internal struct MergedPronunciation: Sendable {
     internal var reviewed: Bool { !isOnlyGenerated }
 
     /// Joins pronunciations that count as the same.
+    ///
+    /// Nothing here depends on the order of `units`: every choice among them is made by rank and
+    /// then by code point (REQ-PIPE-2).
     ///
     /// - Parameter units: The pronunciations, at least one, in any order.
     internal init(units: [MergeUnit]) {
@@ -62,14 +66,34 @@ internal struct MergedPronunciation: Sendable {
         sources = bySource.keys.sorted { bySource[$0]?.rank ?? 0 < bySource[$1]?.rank ?? 0 }
         bestRank = stored.profile.rank
         familyCount = Set(units.map(\.profile.family)).count
-        sourceLabel =
-            units.filter { $0.pronunciation.label != nil }
-            .min { $0.profile.rank < $1.profile.rank }?.pronunciation.label
-        tags = Set(units.flatMap(\.pronunciation.tags))
+        sourceLabel = Self.label(of: units)
+        tags = PronunciationNote.distinct(units.flatMap(\.pronunciation.tags))
+    }
+
+    /// The label the sources set on pronunciations that count as the same (REQ-MRG-4).
+    ///
+    /// The highest-ranked source that set one wins (D-114). When that source set two, on two of
+    /// its pronunciations, the first in code-point order of the label's code is kept, so the
+    /// result is the same whichever arrived first (D-136, R1-46).
+    ///
+    /// - Parameter units: The pronunciations joined.
+    /// - Returns: The label, or nil when no source set one.
+    private static func label(of units: [MergeUnit]) -> PronunciationLabel? {
+        let labeled = units.compactMap { unit in
+            unit.pronunciation.label.map { (rank: unit.profile.rank, label: $0) }
+        }
+        let labelRank = labeled.map(\.rank).min()
+        let labels = labeled.filter { $0.rank == labelRank }.map(\.label)
+        return labels.min { $0.code.precedesInCodePoints($1.code) }
     }
 
     /// Orders pronunciations: American ones first, then by best source rank, then more source
-    /// families first, then IPA text in code-point order (REQ-MRG-3, REQ-MRG-7, D-114).
+    /// families first, then IPA text in code-point order, then the language code in code-point
+    /// order (REQ-MRG-3, REQ-MRG-7, D-114, D-136).
+    ///
+    /// The language code comes last so that the same original-language text in two languages has
+    /// one order in every build (REQ-PIPE-2, R1-45). Two pronunciations of one entry never share
+    /// both text and language, so the order is total.
     ///
     /// - Parameters:
     ///   - first: One pronunciation.
@@ -85,7 +109,13 @@ internal struct MergedPronunciation: Sendable {
         if first.familyCount != second.familyCount {
             return first.familyCount > second.familyCount
         }
-        return first.stored.pronunciation.ipa.precedesInCodePoints(second.stored.pronunciation.ipa)
+        let firstIPA = first.stored.pronunciation.ipa
+        let secondIPA = second.stored.pronunciation.ipa
+        if ExactText(firstIPA) != ExactText(secondIPA) {
+            return firstIPA.precedesInCodePoints(secondIPA)
+        }
+        return first.stored.pronunciation.language.code.precedesInCodePoints(
+            second.stored.pronunciation.language.code)
     }
 
     /// Makes the pronunciation the dictionary stores.

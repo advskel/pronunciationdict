@@ -64,4 +64,13 @@ internal struct CMUdictImporterTests {
             try CMUdictImporter().importRows(from: Data([0xFF, 0xFE, 0x00]), file: "t")
         }
     }
+
+    @Test
+    internal func `REQ-IMP-2 a file with CRLF line endings is read line by line (R1-21)`() throws {
+        let text = "lead L EH1 D\r\nlead(2) L IY1 D\r\nzzz Q1 Z\r\n"
+        let result = try CMUdictImporter().importRows(from: Data(text.utf8), file: "t")
+        #expect(result.rowsRead == 3)
+        #expect(result.records.first?.pronunciations.map(\.ipa) == ["lɛd", "lid"])
+        #expect(result.rejects.map(\.location) == ["line 3"])
+    }
 }

@@ -16,6 +16,37 @@ internal struct RepositoryRulesTests {
         .deletingLastPathComponent()
         .deletingLastPathComponent()
 
+    /// What reaches the network from Swift: the URL loading system and its relatives, the Network
+    /// framework, web views, CloudKit, remote images, and reading a URL's contents (REQ-ARCH-4,
+    /// REQ-PRIV-3, R1-6).
+    private static let networkingPattern =
+        #"URLSession|URLRequest|NSURLConnection|NWConnection|CFNetwork|"#
+        + #"import\s+(Network|WebKit|CloudKit)\b|AsyncImage|contentsOf:\s*URL\(string"#
+
+    /// What writes text to a log or to a crash report: printing, the system's logs, the standard
+    /// error stream, and a fatal error whose message holds interpolated text (REQ-PRIV-6, R1-6).
+    private static let loggingPattern =
+        #"\b(print|debugPrint|NSLog|os_log|dump|fputs|syslog)\(|\bLogger\b|import\s+os\b|OSLog|"#
+        + #"standardError|(fatalError|preconditionFailure|assertionFailure)\("[^"]*\\\("#
+
+    /// One sample of each alternative of the two patterns, which the scans must see (R1-6).
+    private static let samplesTheScansSee = [
+        "let s = URLSession.shared", "var r = URLRequest(url: u)", "NSURLConnection(request: r)",
+        "NWConnection(host: h, port: p)", "CFNetworkCopySystemProxySettings()",
+        "import  Network", "import WebKit", "import CloudKit", "AsyncImage(url: u)",
+        "Data(contentsOf: URL(string: s)!)", "print(query)", "debugPrint(query)",
+        "NSLog(query)", "os_log(query)", "dump(query)", "fputs(query, stderr)",
+        "syslog(3, query)", "let l = Logger()", "import os", "import OSLog",
+        "FileHandle.standardError.write(d)", #"fatalError("no \(query)")"#,
+        #"preconditionFailure("no \(query)")"#, #"assertionFailure("no \(query)")"#,
+    ]
+
+    /// Code like the scans' samples that they must not take for networking or logging.
+    private static let samplesTheScansLeave = [
+        "import NetworkStatus", "fingerprint(x)", #"fatalError("unreachable")"#,
+        "Data(contentsOf: fileURL)",
+    ]
+
     /// Reads a text file of the repository.
     ///
     /// - Parameter path: The file's path from the repository's folder.
@@ -36,16 +67,17 @@ internal struct RepositoryRulesTests {
         return node.children(viewMode: .sourceAccurate).flatMap { imports(in: $0) }
     }
 
-    /// The Swift files of the app and of the packages it links.
+    /// The Swift files of the app and of every package the Xcode project links, read from the
+    /// project file, so that a package linked later is scanned too (R1-6).
     ///
     /// - Returns: Each file's path.
-    /// - Throws: An error if a folder cannot be read.
+    /// - Throws: An error if the project file or a folder cannot be read.
     private static func appFiles() throws -> [String] {
-        let folders =
-            ["App"]
-            + ["PronounceFlow", "PronounceKit", "PronounceStore"].map { name in
-                "Packages/\(name)/Sources"
-            }
+        let project = try text(of: "PronunciationDict.xcodeproj/project.xcproj")
+        let linked = project.matches(of: #/"path": "(Packages/[A-Za-z]+)"/#).map { match in
+            "\(match.1)/Sources"
+        }
+        let folders = ["App"] + Set(linked).sorted()
         return try SourceFiles.swiftFiles(
             under: folders.map { root.appendingPathComponent($0).path })
     }
@@ -170,26 +202,45 @@ internal struct RepositoryRulesTests {
     @Test
     internal func `REQ-ARCH-4 the app has no networking code`() throws {
         #expect(try Self.appFiles().count > 1)
-        let networking =
-            #"URLSession|URLRequest|NSURLConnection|NWConnection|CFNetwork|import\s+Network\b"#
-        #expect(try Self.appFiles(matching: networking).isEmpty)
+        #expect(try Self.appFiles(matching: Self.networkingPattern).isEmpty)
     }
 
     @Test
     internal func `REQ-PRIV-6 the app writes nothing to a log`() throws {
-        let logging = #"\b(print|debugPrint|NSLog|os_log|dump)\(|\bLogger\b|import\s+os\b|OSLog"#
-        #expect(try Self.appFiles(matching: logging).isEmpty)
+        #expect(try Self.appFiles(matching: Self.loggingPattern).isEmpty)
     }
 
     @Test
-    internal func `REQ-ARCH-4 the scans see what they look for`() throws {
-        let networking = try Regex(#"URLSession|import\s+Network\b"#)
-        let logging = try Regex(#"\b(print|NSLog)\(|\bLogger\b"#)
-        #expect("let s = URLSession.shared".contains(networking))
-        #expect("import  Network".contains(networking))
-        #expect(!"import NetworkStatus".contains(networking))
-        #expect("print(query)".contains(logging))
-        #expect(!"fingerprint(x)".contains(logging))
+    internal func `REQ-ARCH-4 the scans see what they look for (R1-6)`() throws {
+        let either = try Regex(Self.networkingPattern + "|" + Self.loggingPattern)
+        for sample in Self.samplesTheScansSee {
+            #expect(sample.contains(either), "not seen: \(sample)")
+        }
+        for sample in Self.samplesTheScansLeave {
+            #expect(!sample.contains(either), "taken wrongly: \(sample)")
+        }
+    }
+
+    @Test
+    internal func `REQ-ARCH-4 the scans cover every package the app links (R1-6)`() throws {
+        let folders = Set(
+            try Self.appFiles().compactMap { path in
+                path.components(separatedBy: "/Packages/").last?.components(separatedBy: "/").first
+            })
+        #expect(folders.isSuperset(of: ["PronounceFlow", "PronounceKit", "PronounceStore"]))
+    }
+
+    @Test
+    internal func `D-120 the app never uses the dictionary's writer or whole-file check (R1-12)`()
+        throws
+    {
+        let flow = Self.root.appendingPathComponent("Packages/PronounceFlow/Sources").path
+        let app = Self.root.appendingPathComponent("App").path
+        let pattern = try Regex(#"\b(DictionaryWriter|DictionaryCheck|DictionaryContents)\b"#)
+        for file in try SourceFiles.swiftFiles(under: [app, flow]) {
+            let code = try String(contentsOfFile: file, encoding: .utf8)
+            #expect(!code.contains(pattern), "\(file) uses the writer or the check")
+        }
     }
 
     @Test

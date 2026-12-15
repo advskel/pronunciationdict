@@ -136,7 +136,7 @@ public struct CardBuilder: Sendable {
             ipa: first.ipa,
             // REQ-UI-11: only American English has a respelling and a note.
             respelling: first.americanIPA.map(RespellingConverter.respell),
-            languageName: american ? nil : LanguageNames.englishName(of: first.language),
+            language: first.language,
             note: american ? first.note : nil,
             sources: sources,
             sourceNames: sources.map { names[$0] ?? $0.rawValue },

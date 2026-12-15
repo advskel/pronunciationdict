@@ -1,3 +1,4 @@
+import Observation
 import PronounceKit
 import PronounceStore
 import Testing
@@ -7,6 +8,9 @@ import Testing
 /// Tests of the search screen's state, below the screen (`06` §2 to §4, §8, D-59).
 @MainActor
 internal struct SearchModelTests {
+    /// How long a test waits for work it expects not to happen.
+    private static let settling = Duration.milliseconds(100)
+
     /// A model on the fixture dictionary, started.
     ///
     /// - Returns: The model.
@@ -54,21 +58,27 @@ internal struct SearchModelTests {
     }
 
     @Test
-    internal func `REQ-FLOW-1 the empty field shows the hint, and typing starts no lookup`() async {
+    internal func `REQ-FLOW-1 the empty field shows the hint, and typing starts no lookup`()
+        async throws
+    {
         let model = SearchModel(dictionaryURL: FixtureDictionary.url)
         #expect(model.content == .opening)
         #expect(!model.isSearchEnabled)
         await model.start()
         #expect(model.content == .hint)
         #expect(model.isSearchEnabled)
-        model.query = "lead"
-        #expect(model.content == .hint)
         await model.start()
         #expect(model.content == .hint)
+        // R1-28: a lookup started by typing would read, fail, and show the problem; give one
+        // the time to end before looking.
+        let failing = await Self.started(reader: StubReader([:], error: .damaged("read")))
+        failing.query = "lead"
+        try await Task.sleep(for: Self.settling)
+        #expect(failing.content == .hint)
     }
 
     @Test
-    internal func `REQ-UI-16 nothing found says so`() async {
+    internal func `REQ-UI-2 nothing found says so (R1-27)`() async {
         let model = await Self.started()
         model.query = "blorptastic"
         await model.submit()
@@ -124,7 +134,7 @@ internal struct SearchModelTests {
 
     @Test
     internal func `REQ-DB-3 a dictionary that is too new disables search`() async {
-        let model = SearchModel { .failure(DictionaryProblem(.unsupportedSchemaVersion("2"))) }
+        let model = SearchModel { .failure(.tooNew) }
         await model.start()
         #expect(model.content == .problem(.tooNew))
         #expect(!model.isSearchEnabled)
@@ -171,6 +181,75 @@ internal struct SearchModelTests {
         model.query = ""
         await reader.release()
         await first.value
+        #expect(model.content == .hint)
+    }
+
+    @Test
+    internal func `REQ-FLOW-2 a character past the limit still updates the field (R1-23)`() async {
+        let model = await Self.started()
+        let limit = String(repeating: "a", count: 64)
+        model.query = limit
+        let changes = ChangeCount()
+        withObservationTracking {
+            _ = model.query
+        } onChange: {
+            changes.add()
+        }
+        model.query = limit + "b"
+        #expect(changes.count == 1)
+        #expect(model.query == limit)
+    }
+
+    @Test
+    internal func `REQ-DB-3 a cancelled opening is no problem, and the next start opens (R1-10)`()
+        async
+    {
+        let opened = OpenedDictionary(reader: StubReader([:], error: nil), sources: [])
+        let opener = ScriptedOpener([nil, .success(opened)], holdsFirst: false)
+        let model = SearchModel { await opener.open() }
+        await model.start()
+        #expect(model.content == .opening)
+        #expect(!model.isSearchEnabled)
+        await model.start()
+        #expect(model.content == .hint)
+        #expect(await opener.calls == 2)
+    }
+
+    @Test
+    internal func `REQ-DB-3 cancelling the screen's start does not damage the dictionary (R1-10)`()
+        async
+    {
+        let model = SearchModel(dictionaryURL: FixtureDictionary.url)
+        let start = Task { await model.start() }
+        start.cancel()
+        await start.value
+        #expect(model.content == .hint || model.content == .opening)
+        await model.start()
+        #expect(model.content == .hint)
+    }
+
+    @Test
+    internal func `REQ-UI-16 a cancelled read changes nothing (R1-10)`() async {
+        let model = await Self.started(reader: StubReader([:], error: .cancelled))
+        model.query = "lead"
+        await model.submit()
+        #expect(model.content == .hint)
+        #expect(model.isSearchEnabled)
+    }
+
+    @Test
+    internal func `REQ-UI-2 two starts at once open the dictionary once (R1-24)`() async {
+        let opened = OpenedDictionary(reader: StubReader([:], error: nil), sources: [])
+        let opener = ScriptedOpener([.success(opened)], holdsFirst: true)
+        let model = SearchModel { await opener.open() }
+        let first = Task { await model.start() }
+        await opener.waitUntilHeld()
+        let second = Task { await model.start() }
+        try? await Task.sleep(for: Self.settling)
+        await opener.release()
+        await first.value
+        await second.value
+        #expect(await opener.calls == 1)
         #expect(model.content == .hint)
     }
 }

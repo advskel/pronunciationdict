@@ -3,6 +3,9 @@ import PronounceKit
 
 /// Builds entries from the dictionary's rows, through the entry model's own checks, so that a
 /// damaged row is an error and never shown (REQ-READ-1, REQ-READ-3).
+///
+/// Every value is decoded through a throwing accessor, so a value of the wrong type is an error
+/// too (R1-9).
 internal enum EntryLoader {
     /// The columns of `entry` that a query handed to `entries` must select.
     internal static let entryColumns =
@@ -35,8 +38,8 @@ internal enum EntryLoader {
     /// - Returns: The entry.
     /// - Throws: `DictionaryReadError.damaged` or an error of SQLite.
     internal static func entry(_ database: Database, row: Row) throws -> Entry {
-        let rowID: Int = row["id"]
-        let kindCode: String = row["kind"]
+        let rowID: Int = try row.value("id", in: "entry")
+        let kindCode: String = try row.value("kind", in: "entry")
         guard let kind = EntryKind(code: kindCode) else {
             throw DictionaryReadError.damaged("entry \(rowID): unknown kind \(kindCode)")
         }
@@ -50,13 +53,16 @@ internal enum EntryLoader {
         let pronunciations = try pronRows.map { pronRow in
             try pronunciation(database, row: pronRow)
         }
+        let spelling: String = try row.value("spelling", in: "entry")
+        let context: String = try row.value("context", in: "entry")
+        let detail: String? = try row.value("detail", in: "entry")
         do {
             return try Entry(
-                spelling: row["spelling"],
+                spelling: spelling,
                 kind: kind,
                 pronunciations: pronunciations,
-                context: row["context"],
-                detail: row["detail"]
+                context: context,
+                detail: detail
             )
         } catch {
             throw DictionaryReadError.damaged("entry \(rowID): \(error)")
@@ -72,9 +78,9 @@ internal enum EntryLoader {
     /// - Returns: The pronunciation.
     /// - Throws: `DictionaryReadError.damaged` or an error of SQLite.
     private static func pronunciation(_ database: Database, row: Row) throws -> Pronunciation {
-        let rowID: Int = row["id"]
-        let languageCode: String = row["lang"]
-        let labelCode: String = row["label"]
+        let rowID: Int = try row.value("id", in: "pron")
+        let languageCode: String = try row.value("lang", in: "pron")
+        let labelCode: String = try row.value("label", in: "pron")
         guard let language = LanguageTag(languageCode),
             let label = PronunciationLabel(code: labelCode)
         else {
@@ -91,24 +97,28 @@ internal enum EntryLoader {
                 """,
             arguments: [rowID])
         for sourceRow in sourceRows {
-            let source = SourceCode(rawValue: sourceRow["code"])
+            let source = SourceCode(rawValue: try sourceRow.value("code", in: "source"))
             if sources.last != source {
                 sources.append(source)
             }
-            let reference: String = sourceRow["ref"]
+            let reference: String = try sourceRow.value("ref", in: "pron_source")
             if !reference.isEmpty {
                 references.append(SourceReference(source: source, text: reference))
             }
         }
+        let ipa: String = try row.value("ipa", in: "pron")
+        let confidence: Double = try row.value("confidence", in: "pron")
+        let note: String? = try row.value("note", in: "pron")
+        let reviewed: Bool = try row.value("reviewed", in: "pron")
         do {
             return try Pronunciation(
-                ipa: row["ipa"],
+                ipa: ipa,
                 language: language,
                 label: label,
                 sources: sources,
-                confidence: row["confidence"],
-                note: row["note"],
-                reviewed: row["reviewed"],
+                confidence: confidence,
+                note: note,
+                reviewed: reviewed,
                 references: references
             )
         } catch {

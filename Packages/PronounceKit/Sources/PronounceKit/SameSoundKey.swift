@@ -13,12 +13,12 @@ public struct SameSoundKey: Sendable, Hashable {
     ///
     /// - Parameter ipa: The pronunciation.
     public init(_ ipa: AmericanIPA) {
-        // D-112: the lone syllable of a one-word, one-syllable pronunciation is unstressed.
-        let isLone = ipa.words.count == 1 && ipa.words[0].count == 1
         words = ipa.words.map { syllables in
             syllables.flatMap { syllable in
-                // D-27, D-112: secondary stress is removed first, so only primary counts.
-                let isStressed = syllable.stress == .primary && !isLone
+                // D-27, D-112: secondary stress is removed first, so only primary counts. The
+                // lone syllable of a one-word pronunciation has no mark (REQ-IPA-5), so it is
+                // unstressed here without a rule of its own.
+                let isStressed = syllable.stress == .primary
                 return syllable.phonemes.map { phoneme in
                     guard IPASymbols.isVowel(phoneme) else {
                         return phoneme

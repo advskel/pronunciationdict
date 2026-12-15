@@ -161,6 +161,65 @@ internal struct CardBuilderTests {
     }
 
     @Test
+    internal func `D-125 the same IPA in another original language keeps two cards (R1-28)`()
+        throws
+    {
+        let american = try TestEntries.american("ɹoʊz", ["amepd"])
+        let word = try TestEntries.entry(
+            "rose", .word, [american, TestEntries.original("ʁoz", "fr", note: nil)])
+        let name = try TestEntries.entry(
+            "Rose", .name, [american, TestEntries.original("ʁoz", "de", note: nil)])
+        #expect(Self.cards([word, name]).count == 2)
+        let sameLanguage = try TestEntries.entry(
+            "Rose", .name, [american, TestEntries.original("ʁoz", "fr", note: nil)])
+        #expect(Self.cards([word, sameLanguage]).count == 1)
+    }
+
+    @Test
+    internal func `REQ-UI-11 an original-language pronunciation shows no note (R1-28)`() throws {
+        let original = try TestEntries.original("ʁoz", "fr", note: "the flower")
+        let card = try #require(
+            Self.cards([TestEntries.entry("rose", .word, [original])]).first)
+        let shown = try #require(card.pronunciations.first)
+        #expect(shown.note == nil)
+        #expect(shown.respelling == nil)
+        #expect(shown.languageName == "French")
+        let american = try TestEntries.american("ɹoʊz", ["amepd"], label: .common, note: "noun")
+        let word = try #require(Self.cards([TestEntries.entry("rose", .word, [american])]).first)
+        #expect(word.pronunciations.first?.note == "noun")
+    }
+
+    @Test(arguments: [EntryKind.person, .organization, .topic, .place])
+    internal func `REQ-UI-10 a specific entry's card has its kind and context (R1-28)`(
+        _ kind: EntryKind
+    ) throws {
+        let entry = try TestEntries.entry(
+            "Rose",
+            kind,
+            [TestEntries.american("ɹoʊz", ["wikipedia"])],
+            context: "Rose Hill",
+            detail: "a detail"
+        )
+        let card = try #require(Self.cards([entry]).first)
+        #expect(card.kinds == [kind])
+        #expect(card.context == "Rose Hill")
+        #expect(card.detail == "a detail")
+    }
+
+    @Test(arguments: [PronunciationLabel.own, .derived, .local, .american])
+    internal func `REQ-UI-12 other labels add no mark and keep their respelling (R1-28)`(
+        _ label: PronunciationLabel
+    ) throws {
+        let pronunciation = try TestEntries.american("ɹoʊz", ["amepd"], label: label, note: nil)
+        let card = try #require(
+            Self.cards([TestEntries.entry("rose", .word, [pronunciation])]).first)
+        let shown = try #require(card.pronunciations.first)
+        #expect(shown.label == label)
+        #expect(shown.flags.isEmpty)
+        #expect(shown.respelling == "ROHZ")
+    }
+
+    @Test
     internal func `REQ-UI-12 an unknown source shows its code, after the ranked ones`() throws {
         let pronunciation = try TestEntries.american("ɹoʊz", ["zz_new", "cmudict"])
         let card = try #require(

@@ -1,21 +1,33 @@
 /// Reads Misaki notation, as its dictionaries and the small model write it, into American English
 /// IPA (REQ-CONV-2).
 ///
-/// Each symbol is one phoneme and is never joined to the next: Misaki writes the affricate as ʧ,
-/// so t followed by ʃ is two phonemes.
+/// Most symbols are one phoneme each: Misaki writes the affricate as ʧ, so t followed by ʃ is two
+/// phonemes. Only the pairs of the table (ʔn, ɜɹ, əɹ) and hw (D-133) are read together.
 public enum MisakiReader {
-    /// Misaki's own symbols, from the table of `03` §3.2; the flap is always t (A-6).
-    private static let symbols: [Unicode.Scalar: [String]] = [
-        "A": ["eɪ"], "I": ["aɪ"], "O": ["oʊ"], "W": ["aʊ"], "Y": ["ɔɪ"], "ʤ": ["dʒ"], "ʧ": ["tʃ"],
-        "ᵊ": ["ə"], "ᵻ": ["ɪ"], "ɐ": ["ə"], "ɾ": ["t"], "T": ["t"], "ʔ": ["t"],
+    /// Misaki's flap symbols, which are always read as t.
+    ///
+    /// In the dictionary files a flap never stands for d (A-6). The importer's check of A-6
+    /// lists the entries that use one (R1-3).
+    public static let flapSymbols: Set<Character> = Set(flaps.map(Character.init))
+
+    /// The flaps of the table of `03` §3.2: ɾ and T.
+    private static let flaps: [Unicode.Scalar] = ["ɾ", "T"]
+
+    /// The t that every flap is read as (A-6).
+    private static let flapReading = "t"
+
+    /// Misaki's own symbols other than the flaps, from the table of `03` §3.2.
+    private static let symbols: [Unicode.Scalar: String] = [
+        "A": "eɪ", "I": "aɪ", "O": "oʊ", "W": "aʊ", "Y": "ɔɪ", "ʤ": "dʒ", "ʧ": "tʃ", "ᵊ": "ə",
+        "ᵻ": "ɪ", "ɐ": "ə", "ʔ": "t",
     ]
 
     /// How many symbols a pair uses.
     private static let pairLength = 2
 
-    /// The pairs read as one, before their first symbol alone.
+    /// The pairs read as one, before their first symbol alone: the table's, and hw as w (D-133).
     private static let pairs: [String: [String]] = [
-        "ʔn": ["t", "ə", "n"], "ɜɹ": ["ɝ"], "əɹ": ["ɚ"],
+        "ʔn": ["t", "ə", "n"], "ɜɹ": ["ɝ"], "əɹ": ["ɚ"], "hw": ["w"],
     ]
 
     /// The symbols Misaki shares with American English IPA, read as themselves.
@@ -52,12 +64,12 @@ public enum MisakiReader {
         }
     }
 
-    /// Reads one word.
+    /// Reads one word into its tokens, before normalizing.
     ///
-    /// - Parameter scalars: The word's symbols.
+    /// - Parameter scalars: The word's symbols, split into letters and marks.
     /// - Returns: Its tokens.
     /// - Throws: `NotationError` for a symbol the table does not hold.
-    private static func tokens(of scalars: [Unicode.Scalar]) throws(NotationError) -> [IPAToken] {
+    internal static func tokens(of scalars: [Unicode.Scalar]) throws(NotationError) -> [IPAToken] {
         var tokens: [IPAToken] = []
         var index = 0
         while index < scalars.count {
@@ -69,7 +81,10 @@ public enum MisakiReader {
                 index += Self.pairLength
                 continue
             }
-            tokens += try Self.tokens(for: scalar)
+            guard let token = try Self.token(for: scalar) else {
+                throw .unreadableLetter(in: scalars, at: index)
+            }
+            tokens.append(token)
             index += 1
         }
         return tokens
@@ -78,21 +93,24 @@ public enum MisakiReader {
     /// Reads one symbol.
     ///
     /// - Parameter scalar: The symbol.
-    /// - Returns: Its tokens.
-    /// - Throws: `NotationError` for a British-only or unknown symbol.
-    private static func tokens(for scalar: Unicode.Scalar) throws(NotationError) -> [IPAToken] {
+    /// - Returns: Its token, or nil for a symbol the table does not hold.
+    /// - Throws: `NotationError.britishOnlySymbol` for a British-only symbol.
+    private static func token(for scalar: Unicode.Scalar) throws(NotationError) -> IPAToken? {
         if let stress = stressMarks[scalar] {
-            return [.stress(stress)]
+            return .stress(stress)
         }
-        if let phonemes = symbols[scalar] {
-            return phonemes.map(IPAToken.phoneme)
+        if flaps.contains(scalar) {
+            return .phoneme(flapReading)
+        }
+        if let phoneme = symbols[scalar] {
+            return .phoneme(phoneme)
         }
         if shared.contains(scalar) {
-            return [.phoneme(String(scalar))]
+            return .phoneme(String(scalar))
         }
         if britishOnly.contains(scalar) {
             throw .britishOnlySymbol(String(scalar))
         }
-        throw .unreadableSymbol(String(scalar))
+        return nil
     }
 }

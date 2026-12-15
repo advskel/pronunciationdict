@@ -7,9 +7,9 @@ import Testing
 internal struct LanguageNamesTests {
     @Test(arguments: [
         ("it", "Italian"), ("pl", "Polish"), ("pt-BR", "Portuguese"), ("zh-Hant", "Chinese"),
-        ("xyz", "xyz"),
+        ("xyz", "xyz"), ("zh-yue", "Cantonese"), ("zh-yue-HK", "Cantonese"), ("yue", "Cantonese"),
     ])
-    internal func `D-129 a language is named in English without region or script`(
+    internal func `D-129 a language is named in English without region or script (R1-30)`(
         _ code: String, _ name: String
     ) throws {
         let language = try #require(LanguageTag(code))

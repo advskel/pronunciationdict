@@ -21,7 +21,7 @@ internal struct CMUdictImporter: SourceImporter {
         var collector = RecordCollector()
         var rejects: [RejectedRow] = []
         var rowsRead = 0
-        for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false)
+        for (index, line) in text.fileLines
             .enumerated()
         where !line.trimmingSpaces.isEmpty {
             rowsRead += 1
@@ -43,6 +43,11 @@ internal struct CMUdictImporter: SourceImporter {
         let made = collector.records()
         let all = rejects + made.rejects
         return ImportResult(
-            rowsRead: rowsRead, records: made.records, rejects: all, flapsWithoutT: [])
+            rowsRead: rowsRead,
+            records: made.records,
+            rejects: all,
+            nullsSkipped: 0,
+            flapsWithoutT: []
+        )
     }
 }

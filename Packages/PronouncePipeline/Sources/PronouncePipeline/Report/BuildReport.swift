@@ -9,6 +9,10 @@ internal struct BuildReport {
     /// What each source gave, in import order.
     internal let sources: [SourceStats]
 
+    /// What each name list the merge uses gave: its rows, its names, and the rows that could
+    /// not be read, which are counted here as a source's are (REQ-IMP-2, R1-51).
+    internal let nameLists: [SourceStats]
+
     /// The merge's result.
     internal let merged: MergeResult
 
@@ -32,6 +36,7 @@ internal struct BuildReport {
         ]
         lines += sourceSection() + mergeSection() + disagreementSection()
         lines += ["## Coverage (REQ-OUT-3, D-116)", ""] + coverage.markdown(lists)
+        lines += [""] + coverage.notesComparison(lists)
         return lines.joined(separator: "\n") + "\n"
     }
 
@@ -50,8 +55,17 @@ internal struct BuildReport {
         }
     }
 
-    /// The sources' section: rows read, records written, and rejections by reason and by
-    /// unreadable symbol.
+    /// One row of the sources' table or the name lists' table.
+    ///
+    /// - Parameter stats: What a source or a list gave.
+    /// - Returns: The row.
+    private static func row(_ stats: SourceStats) -> String {
+        "| \(stats.code) | \(stats.rowsRead) | \(stats.recordsWritten) | \(stats.rejects.count) |"
+    }
+
+    /// The sources' section: rows read, records written, the null values skipped (R1-37), and
+    /// rejections by reason and by unreadable symbol, for the sources and for the name lists
+    /// (R1-51).
     ///
     /// - Returns: The section's lines.
     private func sourceSection() -> [String] {
@@ -59,13 +73,20 @@ internal struct BuildReport {
             "## Sources", "", "| Source | Rows read | Records written | Rejected or skipped |",
             "|---|---|---|---|",
         ]
-        for source in sources {
-            lines.append(
-                "| \(source.code) | \(source.rowsRead) | \(source.recordsWritten) | "
-                    + "\(source.rejects.count) |")
-        }
+        lines += sources.map(Self.row)
+        let nulls = sources.filter { $0.nullsSkipped > 0 }.map { "\($0.code) \($0.nullsSkipped)" }
+        lines += [
+            "",
+            "Null values skipped, which are not rows rejected (`05` §3): "
+                + (nulls.isEmpty ? "none" : nulls.joined(separator: ", ")) + ".",
+        ]
+        lines += [
+            "", "### Name lists", "", "| List | Rows read | Names read | Rejected |",
+            "|---|---|---|---|",
+        ]
+        lines += nameLists.map(Self.row)
         lines += ["", "### Rejections by reason", ""]
-        for source in sources {
+        for source in sources + nameLists {
             for (reason, count) in Self.counted(source.rejects.map(\.reason.description)) {
                 lines.append("- \(source.code): \(reason): \(count)")
             }
@@ -79,15 +100,15 @@ internal struct BuildReport {
         return lines + [""]
     }
 
-    /// The merge's section: entries by kind, pronunciations by label and by number of source
-    /// families.
+    /// The merge's section: entries by kind, in the order of P-ENT-1 (R1-54), pronunciations by
+    /// label and by number of source families.
     ///
     /// - Returns: The section's lines.
     private func mergeSection() -> [String] {
         let entries = merged.entries.map(\.entry)
         let prons = entries.flatMap(\.pronunciations)
         var lines = ["## Merge", "", "### Entries by kind", ""]
-        for kind in EntryKind.allCases {
+        for kind in EntryKind.allCases.sorted() {
             lines.append("- \(kind.code): \(entries.count { $0.kind == kind })")
         }
         lines += ["", "### Pronunciations by label", ""]

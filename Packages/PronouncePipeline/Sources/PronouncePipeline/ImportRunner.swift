@@ -3,10 +3,19 @@ import PronounceKit
 
 /// Runs `import <source>` (`05` §1): reads the source's file from its own folder under
 /// `data/raw/` (REQ-IMP-3), writes its records to `data/work/<source>.jsonl` and its rejected rows
-/// to a log beside them (REQ-IMP-2), and, for a name list, reads the list and writes only its log.
+/// to a log beside them (REQ-IMP-2).
+///
+/// For a name list it reads the list and writes only its log; the word frequency list and the
+/// report's test lists are read and checked, and nothing is written (R1-38).
 ///
 /// It works offline, from `data/raw/` and the manifest in git (REQ-PIPE-1).
 internal struct ImportRunner {
+    /// The report's test lists, which only the coverage table reads (D-116).
+    private static let testListCodes = [
+        PipelineConstants.testSurnames, PipelineConstants.testGivenNames,
+        PipelineConstants.testCities,
+    ]
+
     /// The repository's folder.
     internal let root: URL
 
@@ -42,15 +51,21 @@ internal struct ImportRunner {
             .contains(SourceCode(rawValue: code))
     }
 
-    /// Imports one source or reads one name list.
+    /// Imports one source, reads one name list, or checks one of the other lists.
     ///
     /// - Parameter code: The source's code, as the manifest has it.
     /// - Returns: The lines to print: what was read, written, and rejected.
     /// - Throws: `PipelineError` when the source is unknown or has no importer, its file is
-    ///   missing or unreadable, or an output cannot be written.
+    ///   missing, unreadable, or not the manifest's, or an output cannot be written.
     internal func run(_ code: String) throws(PipelineError) -> [String] {
         let manifest = try Manifest.read(root: root)
         let work = "\(PipelineConstants.workFolder)/\(code)"
+        if SourceCode(rawValue: code) == PipelineConstants.wordFrequency {
+            return try wordFrequencyLines(manifest: manifest)
+        }
+        if Self.testListCodes.contains(SourceCode(rawValue: code)) {
+            return try testListLines(code, manifest: manifest)
+        }
         let isList = [PipelineConstants.censusLastNames, PipelineConstants.censusFirstNames]
             .contains(SourceCode(rawValue: code))
         guard isList else {
@@ -61,6 +76,10 @@ internal struct ImportRunner {
                     + "\(result.rejects.count) rows rejected or skipped "
                     + "(\(work)\(PipelineConstants.rejectsSuffix))"
             ]
+            if result.nullsSkipped > 0 {
+                // `05` §3, R1-37: the null values Misaki's rules skip are counted.
+                lines.append("\(code): \(result.nullsSkipped) null values skipped")
+            }
             if Self.hasFlapCheck(code) {
                 lines.append(
                     "A-6: \(result.flapsWithoutT.count) values have a flap and no t in the "
@@ -73,6 +92,44 @@ internal struct ImportRunner {
         return [
             "\(code): \(list.names.count) names read, \(list.rejects.count) rows rejected "
                 + "(\(work)\(PipelineConstants.rejectsSuffix))"
+        ]
+    }
+
+    /// Reads the word frequency list, which `build` reads for popularity and has nothing to
+    /// import (D-115, R1-38).
+    ///
+    /// - Parameter manifest: The manifest.
+    /// - Returns: The line to print.
+    /// - Throws: `PipelineError` when the file is missing, unreadable, or not the manifest's.
+    private func wordFrequencyLines(manifest: Manifest) throws(PipelineError) -> [String] {
+        let code = PipelineConstants.wordFrequency.rawValue
+        let file = try RawFile.read(code, root: root, manifest: manifest)
+        let list = try WordFrequencyList.read(file.bytes, file: file.path)
+        return [
+            "\(code): \(list.words.count) words read. It is a list, not a source: `build` reads "
+                + "it for the popularity of words (D-115), so nothing is imported."
+        ]
+    }
+
+    /// Reads one of the report's test lists, which only the coverage table uses and which has
+    /// nothing to import (D-116, R1-38).
+    ///
+    /// - Parameters:
+    ///   - code: The list's code.
+    ///   - manifest: The manifest.
+    /// - Returns: The line to print.
+    /// - Throws: `PipelineError` when the file is missing, unreadable, or not the manifest's.
+    private func testListLines(_ code: String, manifest: Manifest) throws(PipelineError)
+        -> [String]
+    {
+        let file = try RawFile.read(code, root: root, manifest: manifest)
+        guard let text = String(data: file.bytes, encoding: .utf8) else {
+            throw .unreadableFile(file: file.path, reason: "not UTF-8")
+        }
+        let table = try CSVTable(text, file: file.path)
+        return [
+            "\(code): \(table.rows.count) rows read. It is a test list, not a source: `build` "
+                + "reads it only for the report's coverage table (D-116), so nothing is imported."
         ]
     }
 

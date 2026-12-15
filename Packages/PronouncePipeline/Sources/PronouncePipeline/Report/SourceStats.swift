@@ -1,14 +1,18 @@
-/// What one source gave a build, for the report (REQ-OUT-2).
+/// What one source, or one name list, gave a build, for the report (REQ-OUT-2, REQ-IMP-2).
 internal struct SourceStats {
-    /// The source's code.
+    /// The code of the source or the list.
     internal let code: String
 
-    /// How many rows the source holds.
+    /// How many rows it holds.
     internal let rowsRead: Int
 
-    /// How many records it gave.
+    /// How many records a source gave, or how many names a name list gave.
     internal let recordsWritten: Int
 
     /// The rows rejected or skipped.
     internal let rejects: [RejectedRow]
+
+    /// How many null values the source holds, which its rules skip (`05` §3, R1-37); 0 for a
+    /// source without nulls and for a list.
+    internal let nullsSkipped: Int
 }

@@ -9,14 +9,28 @@ public enum EntryError: Error, Sendable, Hashable {
     /// A `place`, `person`, `organization`, or `topic` entry with no context (REQ-ENT-2).
     case contextRequired
 
+    /// Text that holds a line break or another control character (REQ-REC-3, R1-20); it carries
+    /// the field.
+    case controlCharacter(String)
+
+    /// The same pronunciation twice in one entry: the same IPA and language (REQ-REC-3, R1-20);
+    /// it carries the IPA.
+    case duplicatePronunciation(String)
+
+    /// A spelling whose search key is empty (REQ-KEY-2, REQ-REC-3, R1-20).
+    case emptySearchKey
+
+    /// Empty text (REQ-REC-3, R1-20); it carries the field.
+    case emptyText(String)
+
     /// An `en-US` pronunciation that cannot be normalized (REQ-ENT-4).
     case invalidAmericanIPA(IPAError)
 
     /// An original-language pronunciation that breaks REQ-IPA-9 (REQ-ENT-4).
     case invalidOriginalIPA(OriginalIPAError)
 
-    /// A reference that is empty, given twice, or of a source the pronunciation does not have
-    /// (REQ-DB-10).
+    /// A reference that is empty, padded with a space, holds a control character, is given
+    /// twice, or names a source the pronunciation does not have (REQ-DB-10, R1-20).
     case invalidReference(SourceReference)
 
     /// `original` on an `en-US` pronunciation, or another label on another language (REQ-ENT-7).
@@ -31,4 +45,10 @@ public enum EntryError: Error, Sendable, Hashable {
     /// A pronunciation that reads but is not in its stored form; it carries the stored form, so
     /// that a hand-written line is easy to fix. It is rejected, never repaired (REQ-REC-1).
     case notStoredForm(String)
+
+    /// Text with a space at either end (REQ-REC-3, R1-20); it carries the field.
+    case paddedText(String)
+
+    /// A source given twice on one pronunciation (REQ-ENT-3, R1-20); it carries the source.
+    case repeatedSource(SourceCode)
 }

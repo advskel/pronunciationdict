@@ -107,6 +107,26 @@ internal struct GeneralIPAReaderTests {
         #expect(KitConstants.mostReadings == 4)
     }
 
+    @Test(arguments: [3, 4, 61, 62, 63, 64, 65, 100])
+    internal func `REQ-CONV-1 more optional parts than P-CONV-1 always throw (R1-15)`(
+        _ parts: Int
+    ) {
+        let text = String(repeating: "(ə)", count: parts) + "bɑ"
+        let expected = parts < Int.bitWidth - 1 ? 1 << parts : Int.max
+        #expect(Self.error(text) == .tooManyReadings(expected))
+    }
+
+    @Test
+    internal func `REQ-CONV-1 a letter outside the table is named as the source wrote it (R1-17)`()
+    {
+        #expect(Self.error("ˈçi") == .unreadableSymbol("ç"))
+        #expect(Self.error("ˈc\u{0327}i") == .unreadableSymbol("ç"))
+        #expect(Self.error("ˈhjuçmən") == .unreadableSymbol("ç"))
+        #expect(Self.error("ˈɑɟ\u{0303}") == .unreadableSymbol("ɟ\u{0303}"))
+        // A mark on a letter the table holds is named alone, as before.
+        #expect(Self.error("ˈp\u{00E9}") == .unreadableSymbol("\u{0301}"))
+    }
+
     @Test
     internal func `REQ-CONV-1 a malformed optional part rejects the string`() {
         #expect(Self.error("ˈhʌn((d))ɹəd") == .malformedOptionalPart)

@@ -55,8 +55,8 @@ internal enum PronunciationCheck {
         }
     }
 
-    /// Checks a pronunciation's references: each names one of its sources, is not empty, and is
-    /// given once (REQ-DB-10, D-92).
+    /// Checks a pronunciation's references: each names one of its sources, passes the text rules
+    /// of REQ-REC-3, and is given once (REQ-DB-10, D-92, R1-20).
     ///
     /// - Parameters:
     ///   - references: The references.
@@ -67,9 +67,12 @@ internal enum PronunciationCheck {
     {
         var seen: Set<SourceReference> = []
         for reference in references {
-            guard !reference.text.isEmpty, sources.contains(reference.source),
-                seen.insert(reference).inserted
-            else {
+            do {
+                try Entry.checkText(reference.text, field: "reference")
+            } catch {
+                throw .invalidReference(reference)
+            }
+            guard sources.contains(reference.source), seen.insert(reference).inserted else {
                 throw .invalidReference(reference)
             }
         }

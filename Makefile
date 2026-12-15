@@ -72,13 +72,20 @@ define analyze
 		exit 1; fi; exit $$status
 endef
 
+# The error lines of a failed build log, or its last lines when it has none. A verbose, parallel
+# build writes other files' commands after an error, so the log's tail can hide it (R1-44).
+# $(1) is the log.
+define build_errors
+	{ grep -m 40 -E 'error:' $(1) || tail -n 40 $(1); }
+endef
+
 # SwiftLint's analyzer rules read the log of a full build, so each of these lanes first builds
 # from nothing, in a build folder of its own (D-63).
 $(addprefix analyze-,$(PACKAGES)): analyze-%: ## Lane: a full rebuild of one package, then SwiftLint's analyzer rules (D-63)
 	@mkdir -p $(GATE_LOGS) && rm -rf Packages/$*/.build/analyze
 	swift build --package-path Packages/$* --scratch-path Packages/$*/.build/analyze \
 		--build-tests -v > $(GATE_LOGS)/analyze-$*.build.txt 2>&1 \
-		|| { tail -n 40 $(GATE_LOGS)/analyze-$*.build.txt; exit 1; }
+		|| { $(call build_errors,$(GATE_LOGS)/analyze-$*.build.txt); exit 1; }
 	$(call analyze,$(GATE_LOGS)/analyze-$*.build.txt,Packages/$*)
 
 analyze-app: ## Lane: a full rebuild of the app, then SwiftLint's analyzer rules (D-63)
@@ -86,7 +93,7 @@ analyze-app: ## Lane: a full rebuild of the app, then SwiftLint's analyzer rules
 	xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict \
 		-destination 'generic/platform=iOS Simulator' -derivedDataPath $(APP_ANALYZE_BUILD) \
 		clean build > $(GATE_LOGS)/analyze-app.build.txt 2>&1 \
-		|| { tail -n 40 $(GATE_LOGS)/analyze-app.build.txt; exit 1; }
+		|| { $(call build_errors,$(GATE_LOGS)/analyze-app.build.txt); exit 1; }
 	$(call analyze,$(GATE_LOGS)/analyze-app.build.txt,App)
 
 # One lane of `make check`: the lane's output goes to its own log, which is printed whole when the
@@ -112,11 +119,12 @@ check: ## The gate: the versions, then every lane at once (REQ-DEV-1, -2)
 	exit $$status
 
 # One planted fault: a copy of the repository gets the fault, and the lane must fail on it, for the
-# fault's own reason. $(1) is the fault's name, $(2) the lane, $(3) the text the lane's output must
+# fault's own reason. The copy is made under the ignored `.build/`: under /tmp or /var the app's
+# analyzer reads no file and fails whatever is planted (D-63, R1-43). $(1) is the fault's name, $(2) the lane, $(3) the text the lane's output must
 # hold, and $(4) the commands that plant the fault, run inside the copy. A folder `fault-bin` in
 # the copy comes first in the search path, for a stand-in tool.
 define fault
-	@copy=$$(mktemp -d) && \
+	@mkdir -p .build && copy=$$(mktemp -d "$(CURDIR)/.build/fault.XXXXXX") && \
 	rsync -a --exclude .git --exclude .build --exclude .gate --exclude .swiftpm ./ "$$copy/" && \
 	(cd "$$copy" && $(4)) && \
 	if PATH="$$copy/fault-bin:$$PATH" $(MAKE) --no-print-directory -C "$$copy" \
@@ -140,6 +148,17 @@ FAULT_KIT := Packages/PronounceKit/Sources/PronounceKit
 FAULT_UNTESTED_LINES := 1000
 FAULT_UNUSED := '/// A fault.' 'internal enum Fault {' '    /// Does nothing.' \
 	'    internal static func run() {' '        let unused = 1' '    }' '}'
+# A test that fails, a test that warns, and an import nothing uses. The first is expanded late,
+# when HASH, defined below, is set.
+FAULT_FAILING_TEST = 'import Testing' '' '/// A fault.' 'internal struct FaultTests {' '    @Test' \
+	'    internal func `REQ-DEV-5 a fault`() {' '        $(HASH)expect(Bool(false))' '    }' '}'
+FAULT_WARNING_TEST := 'import Testing' '' '/// A fault.' 'internal struct FaultTests {' '    @Test' \
+	'    internal func `REQ-DEV-5 a fault`() {' '        let unused = 1' '    }' '}'
+FAULT_UNUSED_IMPORT := 'import Foundation' '' '/// A fault.' 'internal enum Fault {}'
+# Swift code with FAULT_UNTESTED_LINES lines that no test runs.
+FAULT_UNTESTED = { printf '%s\n' '/// A fault.' 'internal enum Fault {' '    /// Does nothing.' \
+	'    internal static func run() {'; seq 1 $(FAULT_UNTESTED_LINES) | sed 's/.*/        print(&)/'; \
+	printf '%s\n' '    }' '}'; }
 
 check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail (PLAN.md M0); slow
 	$(call fault,a badly formatted file,format,'Fault.swift.*Spacing', \
@@ -176,6 +195,41 @@ check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail
 	$(call fault,another Xcode version,check,'Xcode \(P-VER-5\) is "Xcode 0.0"', \
 		mkdir fault-bin && printf '%s\n' '$(HASH)!/bin/sh' 'echo Xcode 0.0' > fault-bin/xcodebuild && \
 		chmod +x fault-bin/xcodebuild)
+	@# A fault in every other lane (R1-43).
+	$(call fault,a failing test in PronounceKit,test-PronounceKit,'REQ-DEV-5 a fault.*(failed|recorded an issue)', \
+		printf '%s\n' $(FAULT_FAILING_TEST) > Packages/PronounceKit/Tests/PronounceKitTests/FaultTests.swift)
+	$(call fault,a failing test in PronounceStore,test-PronounceStore,'REQ-DEV-5 a fault.*(failed|recorded an issue)', \
+		printf '%s\n' $(FAULT_FAILING_TEST) > Packages/PronounceStore/Tests/PronounceStoreTests/FaultTests.swift)
+	$(call fault,a failing test in PronounceFlow,test-PronounceFlow,'REQ-DEV-5 a fault.*(failed|recorded an issue)', \
+		printf '%s\n' $(FAULT_FAILING_TEST) > Packages/PronounceFlow/Tests/PronounceFlowTests/FaultTests.swift)
+	$(call fault,a failing test in PronounceGate,test-PronounceGate,'REQ-DEV-5 a fault.*(failed|recorded an issue)', \
+		printf '%s\n' $(FAULT_FAILING_TEST) > Packages/PronounceGate/Tests/PronounceGateTests/FaultTests.swift)
+	$(call fault,coverage under the floor in PronounceKit,test-PronounceKit,'coverage: error: under the floor', \
+		$(FAULT_UNTESTED) > $(FAULT_KIT)/Fault.swift)
+	$(call fault,coverage under the floor in PronounceStore,test-PronounceStore,'coverage: error: under the floor', \
+		$(FAULT_UNTESTED) > Packages/PronounceStore/Sources/PronounceStore/Fault.swift)
+	$(call fault,coverage under the floor in PronounceFlow,test-PronounceFlow,'coverage: error: under the floor', \
+		$(FAULT_UNTESTED) > Packages/PronounceFlow/Sources/PronounceFlow/Fault.swift)
+	$(call fault,coverage under the floor in PronounceGate,test-PronounceGate,'coverage: error: under the floor', \
+		$(FAULT_UNTESTED) > Packages/PronounceGate/Sources/PronounceGate/Fault.swift)
+	$(call fault,a compiler warning in a test target,test-PronounceStore,'FaultTests.swift.*error:.*never used', \
+		printf '%s\n' $(FAULT_WARNING_TEST) > Packages/PronounceStore/Tests/PronounceStoreTests/FaultTests.swift)
+	$(call fault,an unused import in PronounceKit,analyze-PronounceKit,'Fault.swift.*unused_import', \
+		printf '%s\n' $(FAULT_UNUSED_IMPORT) > $(FAULT_KIT)/Fault.swift)
+	$(call fault,an unused import in PronounceStore,analyze-PronounceStore,'Fault.swift.*unused_import', \
+		printf '%s\n' $(FAULT_UNUSED_IMPORT) > Packages/PronounceStore/Sources/PronounceStore/Fault.swift)
+	$(call fault,an unused import in PronounceFlow,analyze-PronounceFlow,'Fault.swift.*unused_import', \
+		printf '%s\n' $(FAULT_UNUSED_IMPORT) > Packages/PronounceFlow/Sources/PronounceFlow/Fault.swift)
+	$(call fault,an unused import in PronounceGate,analyze-PronounceGate,'Fault.swift.*unused_import', \
+		printf '%s\n' 'internal import Foundation' '' '/// A fault.' 'internal enum Fault {}' \
+		> Packages/PronounceGate/Sources/PronounceGate/Fault.swift)
+	$(call fault,an unused import in the app,analyze-app,'Fault.swift.*unused_import', \
+		printf '%s\n' $(FAULT_UNUSED_IMPORT) > App/Fault.swift)
+	$(call fault,a badly formatted test file,format,'FaultTests.swift.*Spacing', \
+		printf '%s\n' '/// A fault.' 'internal let kFault=1' > Packages/PronounceFlow/Tests/PronounceFlowTests/FaultTests.swift)
+	$(call fault,a test helper without a doc comment,lint,'FaultTests.swift.*no doc comment', \
+		printf '%s\n' 'import Testing' '' '/// A fault.' 'internal struct FaultTests {' \
+		'    private let helper = 1' '}' > Packages/PronounceFlow/Tests/PronounceFlowTests/FaultTests.swift)
 	@echo "check-faults: every planted fault was caught"
 
 # A `#` that a recipe can hold.

@@ -8,19 +8,45 @@ public enum RespellingConverter {
     /// - Returns: Its syllables joined with hyphens, words with spaces, and the syllables with
     ///   primary stress in capitals.
     public static func respell(_ ipa: AmericanIPA) -> String {
-        let oneSyllable = ipa.words.count == 1 && ipa.words[0].count == 1
-        return ipa.words.map { word in
-            let (syllables, doubled) = closingConsonants(of: word)
+        ipa.words.map { word in
+            let (syllables, doubled) = closingConsonants(of: nucleiTakingR(of: word))
             return syllables.indices.map { index in
                 let letters = letters(of: syllables[index], doubledR: doubled.contains(index))
                 // Primary stress, or the only syllable of a one-word pronunciation, is in
                 // capitals; secondary stress is not (REQ-RSP-2, D-17, D-18).
-                return syllables[index].stress == .primary || oneSyllable
+                return syllables[index].stress == .primary || ipa.isOneSyllable
                     ? letters.uppercased() : letters
             }
             .joined(separator: "-")
         }
         .joined(separator: " ")
+    }
+
+    /// Moves an ɹ into the stressed nucleus before it where only a secondary stress kept it out.
+    ///
+    /// In the respelling, when the vowel before the ɹ is stressed, only a primary stress after
+    /// the ɹ stops REQ-SYL-2 from taking it (D-134, D-137): *tourism* ˈtʊˌɹɪzəm starts TOOR, as
+    /// ˈtʊɹɪzəm does. After an unstressed vowel the ɹ stays where the IPA has it, so
+    /// *antirevolution* keeps "tih-rev". Where the stress marks stand in the IPA does not change.
+    ///
+    /// - Parameter word: The syllables of one word, as the IPA divides them.
+    /// - Returns: The syllables as the respelling divides them.
+    private static func nucleiTakingR(of word: [Syllable]) -> [Syllable] {
+        var syllables = word
+        for index in syllables.indices.dropLast() {
+            let syllable = syllables[index]
+            let next = syllables[index + 1]
+            guard syllable.stress != .unstressed, syllable.coda.isEmpty,
+                syllable.nucleus.count == 1,
+                Syllabifier.vowelsTakingR.contains(syllable.nucleus[0]),
+                next.onset == [IPASymbols.rhotic], next.stress == .secondary
+            else {
+                continue
+            }
+            syllables[index].nucleus.append(IPASymbols.rhotic)
+            syllables[index + 1].onset = []
+        }
+        return syllables
     }
 
     /// Moves consonants into stressed syllables for the respelling: REQ-SYL-4, which never takes
@@ -65,23 +91,36 @@ public enum RespellingConverter {
     ///   - doubledR: Whether its closing ɹ is written "rr" (D-81).
     /// - Returns: The letters of its opening consonants, nucleus, and closing consonants.
     private static func letters(of syllable: Syllable, doubledR: Bool) -> String {
-        var text = syllable.onset.map(consonant).joined()
+        var text = consonants(syllable.onset)
         text += vowel(of: syllable)
-        for (index, phoneme) in syllable.coda.enumerated() {
-            let next = index + 1 < syllable.coda.count ? syllable.coda[index + 1] : nil
-            if phoneme == RespellingTables.sibilant, syllable.coda.count == 1 {
-                text += RespellingTables.lonelySibilant
-            } else if phoneme == RespellingTables.velarNasal, let next,
-                RespellingTables.velarStops.contains(next)
-            {
-                text += RespellingTables.velarNasalBeforeStop
-            } else if doubledR, phoneme == IPASymbols.rhotic {
-                text += RespellingTables.doubledR
-            } else {
-                text += consonant(phoneme)
-            }
+        if syllable.coda == [RespellingTables.sibilant] {
+            // An s that alone closes the syllable is "ss" (REQ-RSP-5).
+            text += RespellingTables.lonelySibilant
+        } else if doubledR {
+            text += RespellingTables.doubledR
+        } else {
+            text += consonants(syllable.coda)
         }
         return text
+    }
+
+    /// The letters of the consonants that open or close a syllable (table 5.2).
+    ///
+    /// ŋ is "n" when k or ɡ follows it in the same syllable (REQ-RSP-5).
+    ///
+    /// - Parameter run: The consonants, in order.
+    /// - Returns: Their letters.
+    private static func consonants(_ run: [String]) -> String {
+        run.indices.map { index in
+            let next = run.dropFirst(index + 1).first
+            if run[index] == RespellingTables.velarNasal, let next,
+                RespellingTables.velarStops.contains(next)
+            {
+                return RespellingTables.velarNasalBeforeStop
+            }
+            return RespellingTables.consonants[run[index]] ?? run[index]
+        }
+        .joined()
     }
 
     /// The letters of a syllable's nucleus (table 5.1, REQ-RSP-4).
@@ -99,14 +138,10 @@ public enum RespellingConverter {
         }
         let table =
             syllable.coda.isEmpty ? RespellingTables.openVowels : RespellingTables.closedVowels
-        return table[nucleus] ?? nucleus
-    }
-
-    /// The letters of a consonant (table 5.2).
-    ///
-    /// - Parameter phoneme: The consonant.
-    /// - Returns: Its letters.
-    private static func consonant(_ phoneme: String) -> String {
-        RespellingTables.consonants[phoneme] ?? phoneme
+        guard let letters = table[nucleus] else {
+            // A respelling holds plain letters only (D-6): better to stop than to show a symbol.
+            preconditionFailure("Table 5.1 has every nucleus of a valid pronunciation")
+        }
+        return letters
     }
 }

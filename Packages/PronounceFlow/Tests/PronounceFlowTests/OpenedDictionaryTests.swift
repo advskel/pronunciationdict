@@ -13,11 +13,11 @@ internal struct OpenedDictionaryTests {
         FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     }
 
-    /// The problem an opening gave, or nil when the dictionary opened.
+    /// The problem an opening gave, or nil when the dictionary opened or the opening was cancelled.
     ///
     /// - Parameter result: The opening's result.
     /// - Returns: The problem.
-    private static func problem(_ result: Result<OpenedDictionary, DictionaryProblem>)
+    private static func problem(_ result: Result<OpenedDictionary, DictionaryProblem>?)
         -> DictionaryProblem?
     {
         guard case .failure(let problem) = result else {
@@ -52,5 +52,10 @@ internal struct OpenedDictionaryTests {
         #expect(DictionaryProblem(.damaged("row")) == .missingOrDamaged)
         #expect(DictionaryProblem(.database("io")) == .missingOrDamaged)
         #expect(DictionaryProblem(.notADictionary("x")) == .missingOrDamaged)
+    }
+
+    @Test
+    internal func `REQ-DB-3 a cancelled read is no dictionary problem (R1-10)`() {
+        #expect(DictionaryProblem(.cancelled) == nil)
     }
 }

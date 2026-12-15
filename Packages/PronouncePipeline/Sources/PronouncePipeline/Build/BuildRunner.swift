@@ -13,12 +13,33 @@ internal struct BuildRunner {
     /// The largest dictionary file the check accepts (P-DEV-5).
     internal var sizeLimit = PipelineConstants.largestDictionary
 
+    /// What a name list gave, for the report: its rows, its names, and the rows that could not
+    /// be read (REQ-IMP-2, R1-51).
+    ///
+    /// - Parameters:
+    ///   - list: The list.
+    ///   - code: Its manifest code.
+    /// - Returns: The list's figures.
+    private static func stats(of list: NameList, code: SourceCode) -> SourceStats {
+        SourceStats(
+            code: code.rawValue,
+            rowsRead: list.names.count + list.rejects.count,
+            recordsWritten: list.names.count,
+            rejects: list.rejects,
+            nullsSkipped: 0
+        )
+    }
+
     /// Builds the dictionary and the report.
+    ///
+    /// The report is written once the new dictionary has passed its check and before it is
+    /// moved into place, the last step, so that a report that cannot be written leaves the old
+    /// dictionary where it was (REQ-PIPE-3, R1-48).
     ///
     /// - Returns: The lines to print.
     /// - Throws: `PipelineError` when an input is missing or unreadable, an override line is
-    ///   invalid, the merge fails, or the built file fails its check; the old dictionary is then
-    ///   left in place.
+    ///   invalid, the merge fails, the built file fails its check, or the report cannot be
+    ///   written; the old dictionary is then left in place.
     internal func run() throws(PipelineError) -> [String] {
         let manifest = try Manifest.read(root: root)
         let (stats, records) = try importEverySource(manifest: manifest)
@@ -29,7 +50,7 @@ internal struct BuildRunner {
             PipelineConstants.censusFirstNames.rawValue, manifest: manifest)
         let names = NameLists(surnames: surnames.names, givenNames: givenNames.names)
         let wordFile = try RawFile.read(
-            PipelineConstants.wordFrequency, root: root, manifest: manifest)
+            PipelineConstants.wordFrequency.rawValue, root: root, manifest: manifest)
         let words = try WordFrequencyList.read(wordFile.bytes, file: wordFile.path)
         let lists = try TestLists.read(words: words, root: root, manifest: manifest)
         let merged = try Merger(names: names, wordRanks: words.ranks).merge(records)
@@ -39,17 +60,23 @@ internal struct BuildRunner {
             entries: merged.entries,
             searchKeys: merged.searchKeys
         )
-        let target = root.appendingPathComponent(PipelineConstants.dictionaryPath)
-        let size = try DictionaryBuilder(sizeLimit: sizeLimit).build(contents, to: target)
         let report = BuildReport(
             dataVersion: manifest.date,
             sources: stats,
+            nameLists: [
+                Self.stats(of: surnames, code: PipelineConstants.censusLastNames),
+                Self.stats(of: givenNames, code: PipelineConstants.censusFirstNames),
+            ],
             merged: merged,
             disagreements: Disagreements(entries: merged.entries),
             coverage: CoverageTable(records: records, entries: merged.entries),
             lists: lists
         )
-        try write(report)
+        let target = root.appendingPathComponent(PipelineConstants.dictionaryPath)
+        let size = try DictionaryBuilder(sizeLimit: sizeLimit).build(contents, to: target) {
+            () throws(PipelineError) in
+            try write(report)
+        }
         return [
             "\(PipelineConstants.dictionaryPath): \(merged.entries.count) entries, "
                 + "\(size) bytes, data version \(manifest.date)",
@@ -77,7 +104,8 @@ internal struct BuildRunner {
                     code: source.code,
                     rowsRead: result.rowsRead,
                     recordsWritten: result.records.count,
-                    rejects: result.rejects
+                    rejects: result.rejects,
+                    nullsSkipped: result.nullsSkipped
                 ))
             let code = SourceCode(rawValue: source.code)
             records += result.records.map { SourcedRecord(source: code, record: $0) }
@@ -88,7 +116,8 @@ internal struct BuildRunner {
                 code: PipelineConstants.override.rawValue,
                 rowsRead: overrides.count,
                 recordsWritten: overrides.count,
-                rejects: []
+                rejects: [],
+                nullsSkipped: 0
             ))
         records += overrides.map { SourcedRecord(source: PipelineConstants.override, record: $0) }
         return (stats, records)

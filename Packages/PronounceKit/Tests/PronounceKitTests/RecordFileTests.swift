@@ -42,6 +42,19 @@ internal struct RecordFileTests {
     }
 
     @Test
+    internal func `REQ-REC-3 lines that end in CRLF read as lines (R1-21)`() throws {
+        let crlf = Self.twoLines.replacingOccurrences(of: "\n", with: "\r\n")
+        #expect(try Self.records(crlf).map(\.spelling) == ["Koch", "marry"])
+        let noFinalNewline = String(crlf.dropLast())  // "\r\n" is one Character.
+        #expect(try Self.records(noFinalNewline).map(\.spelling) == ["Koch", "marry"])
+        let blank = crlf.replacingOccurrences(of: "}]}\r\n{", with: "}]}\r\n\r\n{")
+        let lines = RecordFile.read(blank, isFromOverrideList: true)
+        #expect(lines.map(\.number) == [1, 2, 3])
+        #expect(throws: RecordError(field: "", problem: .blankLine)) { try lines[1].result.get() }
+        #expect(RecordFile.read("\r\n").map(\.number) == [1])
+    }
+
+    @Test
     internal func `REQ-REC-2 a file is written one record a line and reads back unchanged`() throws
     {
         #expect(RecordFile.write(try Self.records(Self.twoLines)) == Self.twoLines)

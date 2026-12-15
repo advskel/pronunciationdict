@@ -1,0 +1,129 @@
+import PronounceKit
+import Testing
+
+@testable import PronouncePipeline
+
+/// Tests of the text of the build's report (REQ-OUT-2, REQ-IMP-2, R1-37, R1-51, R1-52, R1-54).
+internal struct BuildReportTests {
+    /// A source's or a list's figures.
+    ///
+    /// - Parameters:
+    ///   - code: The code.
+    ///   - rejects: The reasons of its rejected rows.
+    ///   - nullsSkipped: How many null values it skipped.
+    /// - Returns: The figures, with two more rows read than rejected.
+    private static func stats(
+        _ code: String, rejects: [RejectReason] = [], nullsSkipped: Int = 0
+    ) -> SourceStats {
+        SourceStats(
+            code: code,
+            rowsRead: rejects.count + 2,
+            recordsWritten: 2,
+            rejects: rejects.map { RejectedRow(location: "row", reason: $0, text: "text") },
+            nullsSkipped: nullsSkipped
+        )
+    }
+
+    /// The report of a merge.
+    ///
+    /// - Parameters:
+    ///   - records: The records to merge.
+    ///   - sources: What each source gave.
+    ///   - nameLists: What each name list gave.
+    ///   - wordRanks: Word frequency ranks by search key.
+    /// - Returns: The report's text.
+    /// - Throws: `PipelineError` when the merge fails.
+    private static func report(
+        _ records: [SourcedRecord],
+        sources: [SourceStats] = [],
+        nameLists: [SourceStats] = [],
+        wordRanks: [String: Int] = [:]
+    ) throws -> String {
+        let merged = try MergeFixture.merge(records, wordRanks: wordRanks)
+        return BuildReport(
+            dataVersion: "2026-12-15",
+            sources: sources,
+            nameLists: nameLists,
+            merged: merged,
+            disagreements: Disagreements(entries: merged.entries),
+            coverage: CoverageTable(records: records, entries: merged.entries),
+            lists: []
+        )
+        .markdown
+    }
+
+    @Test
+    internal func `REQ-OUT-2 the report counts rejections by reason and by symbol (R1-52)`() throws
+    {
+        let symbol = RejectReason.notation(.unreadableSymbol("ʘ"))
+        let report = try Self.report(
+            [], sources: [Self.stats("cmudict", rejects: [symbol, .malformedRow, symbol])])
+        #expect(report.contains("| cmudict | 5 | 2 | 3 |"))
+        #expect(report.contains("- cmudict: \(symbol.description): 2\n- cmudict: malformed row: 1"))
+        #expect(report.contains("### Rejections by unreadable symbol\n\n- cmudict: ʘ: 2\n"))
+    }
+
+    @Test
+    internal func `REQ-IMP-2 the report counts each name list's rejected rows (R1-51)`() throws {
+        let report = try Self.report(
+            [],
+            nameLists: [
+                Self.stats("census_last_names", rejects: [.malformedRow]),
+                Self.stats("census_first_names"),
+            ])
+        #expect(
+            report.contains(
+                "| List | Rows read | Names read | Rejected |\n|---|---|---|---|\n"
+                    + "| census_last_names | 3 | 2 | 1 |\n| census_first_names | 2 | 2 | 0 |\n"))
+        #expect(report.contains("- census_last_names: malformed row: 1"))
+    }
+
+    @Test
+    internal func `REQ-OUT-2 the report names the null values each source skipped (R1-37)`() throws
+    {
+        let line = "Null values skipped, which are not rows rejected (`05` §3): "
+        let none = try Self.report([], sources: [Self.stats("cmudict")])
+        #expect(none.contains(line + "none.\n"))
+        let some = try Self.report(
+            [],
+            sources: [
+                Self.stats("misaki_gold", nullsSkipped: 67), Self.stats("misaki_silver"),
+                Self.stats("cmudict", nullsSkipped: 1),
+            ])
+        #expect(some.contains(line + "misaki_gold 67, cmudict 1.\n"))
+    }
+
+    @Test
+    internal func `P-ENT-1 the report lists the kinds in display order (R1-54)`() throws {
+        let report = try Self.report([
+            try MergeFixture.word("misaki_gold", "lead", ["lid"]),
+            try MergeFixture.specific("wikipedia", "Koch", .topic, ["kɑtʃ"], context: "Koch"),
+        ])
+        #expect(
+            report.contains(
+                "### Entries by kind\n\n- word: 1\n- name: 0\n- place: 0\n- person: 0\n"
+                    + "- organization: 0\n- topic: 1\n"))
+    }
+
+    @Test
+    internal func `REQ-OUT-2 the report counts disagreements by pair and lists the 100 (R1-52)`()
+        throws
+    {
+        // 105 words on which Misaki gold and CMUdict disagree; the last is the most popular.
+        let spellings = (100...204).map { "w\($0)" }
+        let records = try spellings.flatMap { spelling in
+            [
+                try MergeFixture.word("misaki_gold", spelling, ["ˈɑbi"]),
+                try MergeFixture.word("cmudict", spelling, ["ˈɑbə"]),
+            ]
+        }
+        let report = try Self.report(records, wordRanks: ["w204": 1])
+        #expect(report.contains("105 entries; all of them are in `data/out/disagreements.tsv`."))
+        #expect(report.contains("- misaki first, cmu lacking: 105\n"))
+        let rows = report.split(separator: "\n").filter { $0.hasPrefix("| w") }
+        #expect(rows.count == 100)
+        #expect(rows.first == "| w204 | word |  | ˈɑbi (misaki_gold); ˈɑbə (cmudict) |")
+        #expect(rows.dropFirst().first?.hasPrefix("| w100 |") == true)
+        #expect(rows.last?.hasPrefix("| w198 |") == true)
+    }
+}

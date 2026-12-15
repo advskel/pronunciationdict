@@ -48,6 +48,42 @@ internal struct RecordFields {
         }
     }
 
+    /// Reads an optional array of strings, naming each element's index in an error, so that a
+    /// null inside the array is reported as a null (REQ-REC-3, R1-22).
+    ///
+    /// - Parameter key: The field's name.
+    /// - Returns: The strings, or none when the field is absent.
+    /// - Throws: `RecordError` for a null, a value that is not an array, or an element that is
+    ///   null or not a string.
+    internal func strings(_ key: String) throws -> [String] {
+        let codingKey = RecordKey(stringValue: key)
+        guard container.contains(codingKey) else {
+            return []
+        }
+        if try container.decodeNil(forKey: codingKey) {
+            throw RecordError(field: key, problem: .nullValue)
+        }
+        var array: any UnkeyedDecodingContainer
+        do {
+            array = try container.nestedUnkeyedContainer(forKey: codingKey)
+        } catch {
+            throw RecordError(field: key, problem: .wrongType)
+        }
+        var elements: [String] = []
+        while !array.isAtEnd {
+            let field = "\(key)[\(array.currentIndex)]"
+            if try array.decodeNil() {
+                throw RecordError(field: field, problem: .nullValue)
+            }
+            do {
+                elements.append(try array.decode(String.self))
+            } catch {
+                throw RecordError(field: field, problem: .wrongType)
+            }
+        }
+        return elements
+    }
+
     /// Reads a required array of objects, naming each element's index in an error.
     ///
     /// - Parameters:

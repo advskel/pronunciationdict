@@ -7,7 +7,7 @@ internal struct StubCommandRunner: CommandRunner {
 
     /// A runner where both tools print the versions of `00-parameters.md`.
     internal static var matching: Self {
-        Self(xcode: "Xcode 27.2\nBuild version 27B52\n", swiftLint: "0.65.1\n")
+        Self(xcode: "Xcode 27.3\nBuild version 27C47\n", swiftLint: "0.65.1\n")
     }
 
     /// The result for each tool, by the tool's name.

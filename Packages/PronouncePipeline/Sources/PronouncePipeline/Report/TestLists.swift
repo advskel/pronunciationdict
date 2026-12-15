@@ -27,9 +27,12 @@ internal enum TestLists {
     internal static func read(words: WordFrequencyList, root: URL, manifest: Manifest)
         throws(PipelineError) -> [TestList]
     {
-        let surnames = try table(PipelineConstants.testSurnames, root: root, manifest: manifest)
-        let given = try table(PipelineConstants.testGivenNames, root: root, manifest: manifest)
-        let cities = try table(PipelineConstants.testCities, root: root, manifest: manifest)
+        let surnames = try table(
+            PipelineConstants.testSurnames.rawValue, root: root, manifest: manifest)
+        let given = try table(
+            PipelineConstants.testGivenNames.rawValue, root: root, manifest: manifest)
+        let cities = try table(
+            PipelineConstants.testCities.rawValue, root: root, manifest: manifest)
         let surnameColumn = try surnames.table.column("name", file: surnames.file)
         let givenColumn = try given.table.column("name", file: given.file)
         let cityColumn = try cities.table.column("CITY", file: cities.file)

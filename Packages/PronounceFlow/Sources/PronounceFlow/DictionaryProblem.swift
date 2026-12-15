@@ -10,10 +10,13 @@ public enum DictionaryProblem: Error, Sendable, Hashable {
     case tooNew
 
     /// The problem a read error stands for: too new for a newer schema version, otherwise missing
-    /// or damaged (D-130).
+    /// or damaged (D-130); none for a cancelled read, since the file may be fine (R1-10).
     ///
     /// - Parameter error: The error of opening or reading the dictionary.
-    public init(_ error: DictionaryReadError) {
+    public init?(_ error: DictionaryReadError) {
+        if error == .cancelled {
+            return nil
+        }
         self = error.isNewerSchemaVersion ? .tooNew : .missingOrDamaged
     }
 }
