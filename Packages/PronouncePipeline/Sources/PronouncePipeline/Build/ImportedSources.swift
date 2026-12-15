@@ -1,0 +1,11 @@
+/// What `build` imported from every pronunciation source and the override list.
+internal struct ImportedSources {
+    /// What each source gave, in the manifest's order, the override list last.
+    internal let stats: [SourceStats]
+
+    /// Every record with its source.
+    internal let records: [SourcedRecord]
+
+    /// The spellings Wiktionary gives as given names or surnames (D-144).
+    internal let personalNames: Set<String>
+}

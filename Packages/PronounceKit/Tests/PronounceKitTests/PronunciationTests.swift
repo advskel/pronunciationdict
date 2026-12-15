@@ -191,4 +191,15 @@ internal struct PronunciationTests {
         #expect(Self.error("ˈmæɹi", sources: [.override]) == nil)
         #expect(Self.error("ˈmɛɹi", label: .local) == nil)
     }
+
+    @Test
+    internal func `D-151 a pronunciation in English, und, mul, or zxx is no original`() {
+        for code in ["en", "en-GB", "und", "mul", "zxx"] {
+            #expect(
+                Self.error("kɔx", language: LanguageTag(code), label: .original)
+                    == .notOriginalLanguage(code), "\(code)")
+        }
+        #expect(Self.error("kɔx", language: LanguageTag("de"), label: .original) == nil)
+        #expect(Self.error("kɑtʃ") == nil)
+    }
 }

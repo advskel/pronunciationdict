@@ -2,6 +2,18 @@ import Foundation
 
 /// Reads a gzip file (RFC 1952), as the word frequency list is one (D-115).
 internal enum GzipFile {
+    /// What a gzip member's header looks like from some offset.
+    internal enum Header: Equatable {
+        /// The header is whole, and the deflate data begins at this offset.
+        case body(start: Int)
+
+        /// More bytes are needed to see the whole header.
+        case incomplete
+
+        /// The bytes are not a gzip member of deflate data.
+        case notGzip
+    }
+
     /// The first byte of every gzip file.
     private static let firstID: UInt8 = 0x1f
 
@@ -41,6 +53,9 @@ internal enum GzipFile {
     /// How far each byte of a little-endian number shifts.
     private static let byteBits = 8
 
+    /// The length of a gzip member's trailer: its CRC-32, then its size once inflated.
+    internal static var trailerSize: Int { trailerLength }
+
     /// Inflates a gzip file of one member.
     ///
     /// - Parameter data: The file's bytes.
@@ -48,26 +63,9 @@ internal enum GzipFile {
     internal static func inflate(_ data: Data) -> Data? {
         let bytes = [UInt8](data)
         guard bytes.count >= headerLength + trailerLength,
-            Array(bytes.prefix(magic.count)) == magic
+            case .body(let start) = header(in: bytes, from: 0)
         else {
             return nil
-        }
-        let flags = bytes[flagsOffset]
-        var start = headerLength
-        if flags & extraFlag != 0 {
-            guard start + shortLength <= bytes.count else {
-                return nil
-            }
-            start += shortLength + (Int(bytes[start]) | Int(bytes[start + 1]) << byteBits)
-        }
-        for flag in [nameFlag, commentFlag] where flags & flag != 0 {
-            guard let end = bytes[min(start, bytes.count)...].firstIndex(of: 0) else {
-                return nil
-            }
-            start = end + 1
-        }
-        if flags & headerCRCFlag != 0 {
-            start += shortLength
         }
         let end = bytes.count - trailerLength
         guard start <= end else {
@@ -77,5 +75,41 @@ internal enum GzipFile {
             total | Int(bytes[end + MemoryLayout<UInt32>.size + index]) << (byteBits * index)
         }
         return Inflater.inflate(Array(bytes[start..<end]), size: size)
+    }
+
+    /// Reads a gzip member's header (RFC 1952) from an offset.
+    ///
+    /// - Parameters:
+    ///   - bytes: The bytes read so far.
+    ///   - offset: Where the member starts.
+    /// - Returns: Where its deflate data begins, or that more bytes are needed, or that it is not
+    ///   gzip.
+    internal static func header(in bytes: [UInt8], from offset: Int) -> Header {
+        let available = bytes.count - offset
+        guard available >= headerLength else {
+            let seen = Array(bytes[offset...])
+            return Array(magic.prefix(seen.count)) == seen ? .incomplete : .notGzip
+        }
+        guard Array(bytes[offset..<offset + magic.count]) == magic else {
+            return .notGzip
+        }
+        let flags = bytes[offset + flagsOffset]
+        var start = offset + headerLength
+        if flags & extraFlag != 0 {
+            guard start + shortLength <= bytes.count else {
+                return .incomplete
+            }
+            start += shortLength + (Int(bytes[start]) | Int(bytes[start + 1]) << byteBits)
+        }
+        for flag in [nameFlag, commentFlag] where flags & flag != 0 {
+            guard let end = bytes[min(start, bytes.count)...].firstIndex(of: 0) else {
+                return .incomplete
+            }
+            start = end + 1
+        }
+        if flags & headerCRCFlag != 0 {
+            start += shortLength
+        }
+        return start <= bytes.count ? .body(start: start) : .incomplete
     }
 }

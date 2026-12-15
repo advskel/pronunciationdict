@@ -4,6 +4,12 @@ import Testing
 
 /// Tests of the language code (P-ENT-4, REQ-REC-3).
 internal struct LanguageTagTests {
+    /// RFC 5646's regular grandfathered tags, written out from the RFC.
+    private static let regular = [
+        "art-lojban", "cel-gaulish", "no-bok", "no-nyn", "zh-guoyu", "zh-hakka", "zh-min",
+        "zh-min-nan", "zh-xiang",
+    ]
+
     @Test
     internal func `P-ENT-4 American English is en-US`() {
         #expect(LanguageTag.americanEnglish.code == "en-US")
@@ -37,5 +43,20 @@ internal struct LanguageTagTests {
         #expect(LanguageTag("pt-BR")?.languageSubtag == "pt")
         #expect(LanguageTag("zh-Hant-TW")?.languageSubtag == "zh")
         #expect(LanguageTag("haw")?.languageSubtag == "haw")
+    }
+
+    @Test(arguments: ["x-klingon", "i-klingon", "en-GB-oed", "i-default", "x-a"] + regular)
+    internal func `D-151 private-use and grandfathered tags are refused`(_ code: String) {
+        #expect(LanguageTag(code) == nil)
+    }
+
+    @Test
+    internal func `D-151 English, und, mul, and zxx are no original language`() {
+        for code in ["en", "en-US", "en-GB", "en-Latn-GB", "und", "mul", "zxx"] {
+            #expect(LanguageTag(code)?.isOriginalLanguage == false, "\(code)")
+        }
+        for code in ["de", "fr-CA", "enm", "eno", "haw", "zh-Hant-TW"] {
+            #expect(LanguageTag(code)?.isOriginalLanguage == true, "\(code)")
+        }
     }
 }

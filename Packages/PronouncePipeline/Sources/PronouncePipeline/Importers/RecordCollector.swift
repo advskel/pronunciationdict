@@ -28,7 +28,9 @@ internal struct RecordCollector {
         if list.isEmpty {
             order.append(key)
         }
-        if let index = list.firstIndex(where: { $0.ipa == ipa.text }) {
+        if let index = list.firstIndex(where: { collected in
+            collected.ipa == ipa.text && collected.language.isAmericanEnglish
+        }) {
             for tag in tags where !list[index].tags.contains(tag) {
                 list[index].tags.append(tag)
             }
@@ -42,6 +44,28 @@ internal struct RecordCollector {
         pronunciations[key] = list
     }
 
+    /// Adds one original-language pronunciation, labeled `original` (REQ-ENT-7, D-148).
+    ///
+    /// - Parameters:
+    ///   - ipa: The pronunciation, already checked as original-language IPA (`03` §6).
+    ///   - language: Its language.
+    ///   - spelling: The spelling.
+    ///   - kind: The kind.
+    internal mutating func addOriginal(
+        _ ipa: OriginalIPA, language: LanguageTag, spelling: String, kind: EntryKind
+    ) {
+        let key = CollectedKey(spelling: spelling, kind: kind)
+        var list = pronunciations[key] ?? []
+        if list.isEmpty {
+            order.append(key)
+        }
+        guard !list.contains(where: { $0.ipa == ipa.text && $0.language == language }) else {
+            return
+        }
+        list.append(CollectedPronunciation(ipa: ipa.text, language: language, tags: []))
+        pronunciations[key] = list
+    }
+
     /// Makes the records, rejecting any that breaks a rule of `04` (REQ-REC-1).
     ///
     /// - Returns: The records in order, and the spellings rejected with their reasons.
@@ -50,7 +74,13 @@ internal struct RecordCollector {
         var rejects: [RejectedRow] = []
         for key in order {
             let list = (pronunciations[key] ?? []).map { pronunciation in
-                RecordPronunciation(ipa: pronunciation.ipa, tags: pronunciation.tags)
+                pronunciation.language.isAmericanEnglish
+                    ? RecordPronunciation(ipa: pronunciation.ipa, tags: pronunciation.tags)
+                    : RecordPronunciation(
+                        ipa: pronunciation.ipa,
+                        language: pronunciation.language,
+                        label: .original
+                    )
             }
             do {
                 records.append(

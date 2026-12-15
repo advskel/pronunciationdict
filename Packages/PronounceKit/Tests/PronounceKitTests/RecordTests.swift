@@ -139,6 +139,33 @@ internal struct RecordTests {
                 == RecordError(field: "prons[0].lang", problem: .malformedLanguage("")))
     }
 
+    @Test(arguments: ["en", "en-GB", "en-AU", "en-Latn-GB", "und", "mul", "zxx"])
+    internal func `D-151 English, und, mul, and zxx are no original language`(_ code: String) {
+        let problem = RecordProblem.entry(.notOriginalLanguage(code))
+        #expect(
+            Self.error(Self.line(pron: #""ipa": "kɔx", "lang": "\#(code)", "label": "original""#))
+                == RecordError(field: "prons[0].lang", problem: problem))
+        #expect(
+            Self.error(Self.line(pron: #""ipa": "kɔx", "lang": "\#(code)""#))
+                == RecordError(field: "prons[0].lang", problem: problem))
+    }
+
+    @Test
+    internal func `D-151 other languages, and en-US itself, pass the language check`() {
+        for code in ["de", "eno", "ena", "enm", "fr-CA"] {
+            let pron = #""ipa": "kɔx", "lang": "\#(code)", "label": "original""#
+            #expect(Self.error(Self.line(pron: pron)) == nil, "\(code)")
+        }
+        #expect(Self.error(Self.line(pron: #""ipa": "kɑtʃ", "lang": "en-US""#)) == nil)
+    }
+
+    @Test(arguments: ["x-klingon", "i-klingon", "en-GB-oed", "art-lojban", "zh-min-nan"])
+    internal func `D-151 a private-use or grandfathered language is refused`(_ code: String) {
+        #expect(
+            Self.error(Self.line(pron: #""ipa": "kɔx", "lang": "\#(code)""#))
+                == RecordError(field: "prons[0].lang", problem: .malformedLanguage(code)))
+    }
+
     @Test
     internal func `REQ-REC-3 a label that contradicts its language is rejected`() {
         let contradiction = RecordProblem.entry(.labelContradictsLanguage)

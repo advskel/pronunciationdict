@@ -37,8 +37,21 @@ internal struct GeneralIPAReaderTests {
         // ᵻ, ɨ; ᵿ: ɪ; ʊ.
         IPAPair(input: "ˈɹoʊzᵻz", output: "ˈɹoʊzɪz"), IPAPair(input: "ˈɹoʊzɨz", output: "ˈɹoʊzɪz"),
         IPAPair(input: "fᵿt", output: "fʊt"),
-        // x; ʔ: k; removed.
+        // x; ʔ: k; t before a syllabic n, l, or m, and otherwise removed (D-153).
         IPAPair(input: "lɒx", output: "lɑk"), IPAPair(input: "kæʔt", output: "kæt"),
+        IPAPair(input: "/ˈsɝ.ʔn̩/", output: "ˈsɝtən"),
+        // o before ɹ: ɔ (D-143).
+        IPAPair(input: "/əˈkoɹ.di.ən/", output: "əˈkɔɹdiən"),
+        // The nasal mark (D-143).
+        IPAPair(input: "/ˈbɛ̃ŋk/", output: "bɛŋk"), IPAPair(input: "ˈɡɹɑ̃", output: "ɡɹɑn"),
+        // ˞ after a vowel other than ɜ: ɹ (D-143).
+        IPAPair(input: "/t͡ʃɑ˞lz/", output: "tʃɑɹlz"),
+        // ‿ and | between words: a space (D-143).
+        IPAPair(input: "ˈɡʊd‿ˈbaɪ", output: "ˈɡʊd ˈbaɪ"),
+        // ʰ: removed (D-143).
+        IPAPair(input: "ˈpʰɪt", output: "pɪt"),
+        // (ɹ) or (r) after a vowel: ɹ (D-141).
+        IPAPair(input: "/ˈliːvə(ɹ)/", output: "ˈlivɚ"),
         // `'` and `,` used as stress marks: ˈ and ˌ.
         IPAPair(input: "'pibə,di", output: "ˈpibəˌdi"),
         // `.`: a syllable boundary that keeps t.ʃ, d.ʒ, and ɔ.ɪ apart, and is otherwise dropped.
@@ -107,13 +120,32 @@ internal struct GeneralIPAReaderTests {
         #expect(KitConstants.mostReadings == 4)
     }
 
-    @Test(arguments: [3, 4, 61, 62, 63, 64, 65, 100])
-    internal func `REQ-CONV-1 more optional parts than P-CONV-1 always throw (R1-15)`(
-        _ parts: Int
-    ) {
+    @Test(arguments: [7, 8, 61, 62, 63, 64, 65, 100])
+    internal func `REQ-CONV-1 more than six optional parts always throw (R1-15)`(_ parts: Int) {
         let text = String(repeating: "(ə)", count: parts) + "bɑ"
         let expected = parts < Int.bitWidth - 1 ? 1 << parts : Int.max
         #expect(Self.error(text) == .tooManyReadings(expected))
+    }
+
+    @Test(arguments: [3, 4, 5, 6])
+    internal func `D-153 up to six optional parts are read when few readings are distinct`(
+        _ parts: Int
+    ) throws {
+        // Only bɑ is valid: each schwa adds an unstressed syllable (D-78).
+        let text = String(repeating: "(ə)", count: parts) + "bɑ"
+        #expect(try Self.readings(text) == ["bɑ"])
+    }
+
+    @Test
+    internal func `D-153 P-CONV-1 counts distinct readings`() throws {
+        #expect(try Self.readings("/ˈfɑ(ː)ðɚ(ː)(ː)/") == ["ˈfɑðɚ"])
+        #expect(try Self.readings("(ˈ)(ˈ)pi") == ["pi"])
+        #expect(Self.error("(ˌ)ʌnˈhʌn(d)ɹə(d)") == .tooManyReadings(8))
+        // Four distinct readings of eight, then five of sixteen.
+        #expect(try Self.readings("ˈpi(ə)(ə)(ə)").count == 4)
+        #expect(Self.error("ˈpi(ə)(ə)(ə)(ə)") == .tooManyReadings(4 + 1))
+        // A reading that is not valid is not counted.
+        #expect(try Self.readings("(ˌ)ʌnˈhʌn(d)ɹə(ˈ)").count == 4)
     }
 
     @Test
@@ -136,8 +168,109 @@ internal struct GeneralIPAReaderTests {
     }
 
     @Test
-    internal func `REQ-CONV-1 one reading that fails rejects the string`() {
-        #expect(Self.error("(ˈ)ˈpibədi") == .invalid(.twoMarksBeforeOneVowel))
+    internal func `D-153 a reading that fails is left out when another is valid`() throws {
+        #expect(try Self.readings("/dɛ(ə)ɹ/") == ["dɛɹ"])
+        #expect(try Self.readings("(ˈ)ˈpibədi") == ["ˈpibədi"])
+        #expect(try Self.readings("(ɐ)ˈpi") == ["pi"])
+    }
+
+    @Test
+    internal func `D-153 when no reading is valid the first reading's error is thrown`() {
+        #expect(Self.error("(ˈ)ˈpibədiˈ") == .invalid(.twoMarksBeforeOneVowel))
+        #expect(Self.error("ˈɐ(ˈ)") == .unreadableSymbol("ɐ"))
+    }
+
+    @Test
+    internal func `D-153 a glottal stop is t only before a syllabic n, l, or m`() throws {
+        #expect(try Self.read("/ˈsɝ.ʔn̩/") == "ˈsɝtən")
+        #expect(try Self.read("/ˈbɑʔl̩/") == "ˈbɑtəl")
+        #expect(try Self.read("/ˈbɑʔm̩/") == "ˈbɑtəm")
+        #expect(try Self.read("/ˈbʌʔn/") == "bʌn")
+        #expect(try Self.read("/ʔɑʔ/") == "ɑ")
+        #expect(try Self.read("/ˈbʌʔ.n̩/") == "ˈbʌən")
+    }
+
+    @Test
+    internal func `D-153 a dot keeps apart the sounds of table 2.1's rows and h.w`() throws {
+        #expect(try Self.read("/ˈdɹɔ.ɚ/") == "ˈdɹɔɚ")
+        #expect(try Self.read("/ˈdɹɔɚ/") == "dɹɔɹ")
+        #expect(try Self.read("/ˈɑh.wɑ/") == "ˈɑhwɑ")
+        #expect(try Self.read("/ˈɑhwɑ/") == "ˈɑwɑ")
+    }
+
+    @Test
+    internal func `D-143 o directly before r reads as open o`() throws {
+        #expect(try Self.read("/əˈkoɹ.di.ən/") == "əˈkɔɹdiən")
+        #expect(try Self.read("/ˈoɹənd͡ʒ/") == "ˈɔɹəndʒ")
+        #expect(try Self.read("/ˈfoːr/") == "fɔɹ")
+        #expect(try Self.read("/ˈkoʊ/") == "koʊ")
+        #expect(Self.error("/ˈko/") == .unreadableSymbol("o"))
+        #expect(Self.error("/ˈko.ɹə/") == .unreadableSymbol("o"))
+    }
+
+    @Test
+    internal func `D-143 the nasal mark`() throws {
+        // Dropped before m, n, or ŋ, past a dot or a stress mark but not a space.
+        #expect(try Self.read("/ˈbɛ̃ŋk/") == "bɛŋk")
+        #expect(try Self.read("/ˈkɔ̃m/") == "kɔm")
+        #expect(try Self.read("/ɑ̃.ˈnɑ/") == "ɑˈnɑ")
+        // Elsewhere ɑ̃ and ɒ̃ are ɑn, and æ̃ is æn.
+        #expect(try Self.read("/ˈɑ̃ʒ/") == "ɑnʒ")
+        #expect(try Self.read("/ˈɡɹɒ̃/") == "ɡɹɑn")
+        #expect(try Self.read("/ˈfæ̃/") == "fæn")
+        #expect(try Self.read("/ˈɡɹɑ̃ ˈnɑ/") == "ˈɡɹɑn ˈnɑ")
+        // Any other nasal vowel is refused, and named with its mark.
+        #expect(Self.error("/ˈvɛ̃/") == .unreadableSymbol("ɛ\u{0303}"))
+        #expect(Self.error("/ˈbõ/") == .unreadableSymbol("õ"))
+        #expect(Self.error("/ˈɑñ/") == .unreadableSymbol("ñ"))
+        #expect(Self.error("/\u{0303}ɑ/") == .unreadableSymbol("\u{0303}"))
+    }
+
+    @Test
+    internal func `D-143 a linking mark or a bar between words is a space`() throws {
+        #expect(try Self.read("ˈɡʊd‿ˈbaɪ") == "ˈɡʊd ˈbaɪ")
+        #expect(try Self.read("/ˈɡʊd | ˈbaɪ/") == "ˈɡʊd ˈbaɪ")
+        #expect(try Self.read("/ˈɡʊd|ˈbaɪ/") == "ˈɡʊd ˈbaɪ")
+    }
+
+    @Test
+    internal func `D-143 the aspiration mark is removed`() throws {
+        #expect(try Self.read("/ˈpʰɪt/") == "pɪt")
+        #expect(try Self.read("/kʰəˈtʰæ/") == "kəˈtæ")
+    }
+
+    @Test
+    internal func `D-143 the rhotic hook after a vowel other than ɜ is r`() throws {
+        #expect(try Self.read("/t͡ʃɑ˞lz/") == "tʃɑɹlz")
+        #expect(try Self.read("/ˈbʌtə˞/") == "ˈbʌtɚ")
+        #expect(try Self.read("/nɜ˞s/") == "nɝs")
+        #expect(try Self.read("/ˈfo˞/") == "fɔɹ")
+        #expect(Self.error("/ˈs˞ɑ/") == .unreadableSymbol("\u{02DE}"))
+    }
+
+    @Test
+    internal func `D-143 two transcriptions joined by a tilde are each read`() throws {
+        #expect(try Self.readings("/ˈɑ.θɚ/ ~ /ˈɒ.θɚ/") == ["ˈɑθɚ"])
+        #expect(try Self.readings("/ˈiðɚ/ ~ /ˈaɪðɚ/") == ["ˈiðɚ", "ˈaɪðɚ"])
+        #expect(try Self.readings("/ˈiðɚ/~/ˈaɪðɚ/") == ["ˈiðɚ", "ˈaɪðɚ"])
+        #expect(try Self.readings("ˈiðɚ ~ ˈaɪðɚ ~ ˈiðɚ") == ["ˈiðɚ", "ˈaɪðɚ"])
+        // One that cannot be read is left out when the other can (D-153).
+        #expect(try Self.readings("/ˈiðɚ/ ~ /ˈɐðɚ/") == ["ˈiðɚ"])
+        #expect(Self.error("/ˈɐðɚ/ ~ /ˈʉðɚ/") == .unreadableSymbol("ɐ"))
+        // Each is a string of its own for delimiters and for P-CONV-1.
+        #expect(Self.error("/ˈiðɚ/ ~ /ˈaɪðɚ") == .unmatchedDelimiter)
+        #expect(try Self.readings("(ˌ)ʌnˈhʌn(d)ɹəd ~ (ˌ)ʌnˈhʌn(d)ɹə").count == 4 + 4)
+    }
+
+    @Test
+    internal func `D-141 an optional r after a vowel is r`() throws {
+        #expect(try Self.readings("/ˈliːvə(ɹ)/") == ["ˈlivɚ"])
+        #expect(try Self.readings("/ˈkɑː(r)/") == ["kɑɹ"])
+        #expect(try Self.readings("/ˈfaɪ̯(ɹ)/") == ["ˈfaɪɚ"])
+        #expect(try Self.readings("/ˈfɔː(ɹ)/") == ["fɔɹ"])
+        // After a consonant, or after another optional part, it stays optional.
+        #expect(try Self.readings("/ˈsɛk.(ɹ)əˌtɛɹ.i/") == ["ˈsɛkɹəˌtɛɹi", "ˈsɛkəˌtɛɹi"])
+        #expect(try Self.readings("/ˈkæ(ə)(ɹ)t/").count > 1)
     }
 
     @Test
@@ -170,11 +303,10 @@ internal struct GeneralIPAReaderTests {
     @Test
     internal func `REQ-CONV-1 a symbol outside the table is rejected and named`() {
         #expect(Self.error("ɐˈbaʊt") == .unreadableSymbol("ɐ"))
-        #expect(Self.error("ˈɑ̃ʒ") == .unreadableSymbol("\u{0303}"))
         #expect(Self.error("ˈkeɪk ˈe") == .unreadableSymbol("e"))
         #expect(Self.error("ˈsl̩ s̩") == .unreadableSymbol("\u{0329}"))
         #expect(Self.error("̩ə") == .unreadableSymbol("\u{0329}"))
-        #expect(Self.error("ə˞") == .unreadableSymbol("\u{02DE}"))
+        #expect(Self.error("ˈs˞") == .unreadableSymbol("\u{02DE}"))
         // A mark is named before the letter that carries it is read.
         #expect(Self.error("ˈp\u{00E9}") == .unreadableSymbol("\u{0301}"))
     }

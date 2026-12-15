@@ -3,14 +3,17 @@ internal enum IPAReader {
     /// Splits a string into words and reads each word's phonemes and stress marks.
     ///
     /// Two-letter phonemes are read greedily (REQ-IPA-3), a dot only keeps two phonemes apart
-    /// (REQ-IPA-4), and extra spaces are dropped (D-79).
+    /// (REQ-IPA-4), and extra spaces are dropped (D-79), as is a lone dot (D-152).
     ///
     /// - Parameter text: The string.
     /// - Returns: The tokens of each word, in order.
     /// - Throws: `IPAError.empty` for a string with no word, and `IPAError.unknownSymbol` for a
     ///   character outside the symbol set.
     internal static func words(of text: String) throws(IPAError) -> [[IPAToken]] {
-        let words = text.split(separator: IPASymbols.space)
+        // A word that is only dots is a lone dot, dropped as D-79 drops a dot (D-152).
+        let words = text.split(separator: IPASymbols.space).filter { word in
+            word.contains { $0 != IPASymbols.dot }
+        }
         guard !words.isEmpty else {
             throw .empty
         }

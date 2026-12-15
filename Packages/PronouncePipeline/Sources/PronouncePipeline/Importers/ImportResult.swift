@@ -19,4 +19,8 @@ internal struct ImportResult {
     /// The entries A-6's check lists: a flap and no t in the spelling (D-88); empty for a
     /// source without flaps.
     internal let flapsWithoutT: [String]
+
+    /// The spellings the source gives as a given name or a surname, which confirm its proper
+    /// nouns as names in the merge (D-144); empty for every source but Wiktionary.
+    internal var personalNames: Set<String> = []
 }

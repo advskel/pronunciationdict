@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-15",
   "sources": [
     {
       "code": "misaki_gold",
@@ -28,6 +28,21 @@
           "name": "us_silver.json",
           "url": "https://raw.githubusercontent.com/hexgrad/misaki/fba1236595f2d2bf21d414ba6e57d25256afada3/misaki/data/us_silver.json",
           "sha256": "de8f67be911bb6c659187b4a65fd966b6a30e56350e0f790d763210b053ac475"
+        }
+      ]
+    },
+    {
+      "code": "wiktionary",
+      "name": "Wiktionary",
+      "url": "https://kaikki.org/dictionary/rawdata.html",
+      "version": "enwiktionary dump 2026-10-01, extracted by kaikki.org on 2026-10-30",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Wiktionary (wiktionary.org), by its contributors, under CC BY-SA 4.0, as extracted by kaikki.org with Wiktextract (Tatu Ylonen)",
+      "files": [
+        {
+          "name": "raw-wiktextract-data.jsonl.gz",
+          "url": "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz",
+          "sha256": "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291"
         }
       ]
     },

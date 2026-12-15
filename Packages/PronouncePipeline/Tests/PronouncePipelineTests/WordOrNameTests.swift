@@ -23,8 +23,10 @@ internal struct WordOrNameTests {
     @Test
     internal func `REQ-IMP-5 a name when case-aware sources have only the name`() throws {
         // Abel is in neither name list, so the name must come from a case-aware source; Misaki
-        // gold's would count only if a list had it (D-131).
-        let result = try MergeFixture.merge([
+        // gold's would count only if a list had it (D-131), and Wiktionary's because Wiktionary
+        // gives it as a given name (D-144).
+        let merger = Merger(names: MergeFixture.names, wordRanks: [:], personalNames: ["Abel"])
+        let result = try merger.merge([
             try MergeFixture.name("wiktionary", "Abel", ["ˈeɪbəl"]),
             try MergeFixture.word("misaki_silver", "abel", ["ˈeɪbəl"]),
             try MergeFixture.word("misaki_gold", "rivers", ["ˈɹɪvɚz"]),
@@ -91,9 +93,10 @@ internal struct WordOrNameTests {
         #expect(result.entries.map(\.entry.kind) == [.name, .name])
         #expect(result.entries.map(\.entry.spelling) == ["Jordan", "O'Neal"])
         #expect(result.entries.map(\.entry.detail) == ["surname and given name", "surname"])
-        // Only Misaki gold's names are checked: another source's name needs no list.
+        // Only Misaki gold's and Wiktionary's names are checked: another source's name needs no
+        // list (D-144).
         let other = try MergeFixture.merge([
-            try MergeFixture.name("wiktionary", "Moscow", ["ˈmɑskoʊ"]),
+            try MergeFixture.name("moby", "Moscow", ["ˈmɑskoʊ"]),
             try MergeFixture.name("amepd", "moscow", ["ˈmɑskoʊ"]),
         ])
         #expect(other.entries.map(\.entry.kind) == [.name])

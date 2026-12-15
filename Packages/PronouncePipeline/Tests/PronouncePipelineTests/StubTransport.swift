@@ -24,19 +24,21 @@ internal final class StubTransport: Transport {
         self.answers = answers
     }
 
-    /// Answers one request from the table.
+    /// Answers one request from the table, writing the answer to the file.
     ///
     /// - Parameters:
     ///   - url: The address.
     ///   - userAgent: The User-Agent sent.
-    /// - Returns: The table's answer.
+    ///   - file: Where to write it.
     /// - Throws: `PipelineError.downloadFailed` for an address the table lacks.
-    internal func data(from url: URL, userAgent: String) throws(PipelineError) -> Data {
+    internal func download(from url: URL, userAgent: String, to file: URL)
+        throws(PipelineError)
+    {
         requests.withLock { $0.append((url.absoluteString, userAgent)) }
         guard let data = answers[url.absoluteString] else {
             throw .downloadFailed(url: url.absoluteString, reason: "HTTP status 404")
         }
-        return data
+        try SafeFile.write(data, to: file)
     }
 
     /// Ends the stub's life.

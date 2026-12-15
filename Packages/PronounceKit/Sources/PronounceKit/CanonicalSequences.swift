@@ -7,8 +7,9 @@ internal enum CanonicalSequences {
         "i": "ɪ", "eɪ": "ɛ", "æ": "ɛ", "u": "ʊ", "oʊ": "ɔ",
     ]
 
-    /// The diphthongs that take ɚ for ɹ when the ɹ is not followed by a vowel.
-    private static let diphthongsBeforeR: Set<String> = ["aɪ", "aʊ", "ɔɪ"]
+    /// The diphthongs that take ɚ for ɹ when the ɹ is not followed by a vowel, and that take the
+    /// stress before it in a word without a mark (D-152).
+    internal static let diphthongsBeforeR: Set<String> = ["aɪ", "aʊ", "ɔɪ"]
 
     /// The phoneme that merges with ɹ into ɝ (A-4).
     private static let strutVowel = "ʌ"

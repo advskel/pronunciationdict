@@ -8,4 +8,8 @@ internal struct MergeResult: Sendable, Hashable {
 
     /// One row for each distinct key, in key order (REQ-DB-5).
     internal let searchKeys: [SearchKeyRow]
+
+    /// How many original-language pronunciations were left out because their entry has no
+    /// American pronunciation (A-8, D-150).
+    internal var originalsLeftOut = 0
 }

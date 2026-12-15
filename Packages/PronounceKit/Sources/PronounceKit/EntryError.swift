@@ -42,6 +42,10 @@ public enum EntryError: Error, Sendable, Hashable {
     /// A pronunciation with no source (REQ-ENT-3).
     case noSources
 
+    /// A language other than `en-US` whose language is English, `und`, `mul`, or `zxx`, which
+    /// is no original language (REQ-REC-3, D-151); it carries the code.
+    case notOriginalLanguage(String)
+
     /// A pronunciation that reads but is not in its stored form; it carries the stored form, so
     /// that a hand-written line is easy to fix. It is rejected, never repaired (REQ-REC-1).
     case notStoredForm(String)

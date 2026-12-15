@@ -5,7 +5,8 @@ import Foundation
 /// SHA-256 (`05` §1, REQ-SRC-1, REQ-SEC-5).
 ///
 /// A file that already matches is not downloaded again. A download that does not match is never
-/// saved. Nothing downloaded is ever run.
+/// saved. Nothing downloaded is ever run. Files are written to disk as they arrive and hashed in
+/// chunks, so a file of gigabytes is never held whole in memory (D-139).
 internal struct Fetcher {
     /// What downloads the files.
     internal let transport: any Transport
@@ -34,21 +35,30 @@ internal struct Fetcher {
         for file in source.files {
             let target = folder.appendingPathComponent(file.name)
             let path = "\(PipelineConstants.rawFolder)/\(source.code)/\(file.name)"
-            if let existing = FileManager.default.contents(atPath: target.path),
-                Self.sha256(of: existing) == file.sha256
-            {
+            if FileHash.sha256(of: target) == file.sha256 {
                 outcomes.append(.skipped(path))
                 continue
             }
             guard let url = URL(string: file.url) else {
                 throw .downloadFailed(url: file.url, reason: "not a valid address")
             }
-            let data = try await transport.data(from: url, userAgent: PipelineConstants.userAgent)
-            let found = Self.sha256(of: data)
+            let partial = folder.appendingPathComponent(".\(file.name).part")
+            defer {
+                try? FileManager.default.removeItem(at: partial)
+            }
+            do {
+                try FileManager.default.createDirectory(
+                    at: folder, withIntermediateDirectories: true)
+            } catch {
+                throw .writeFailed(path: folder.path, reason: error.localizedDescription)
+            }
+            try await transport.download(
+                from: url, userAgent: PipelineConstants.userAgent, to: partial)
+            let found = FileHash.sha256(of: partial) ?? ""
             guard found == file.sha256 else {
                 throw .hashMismatch(file: path, expected: file.sha256, found: found)
             }
-            try SafeFile.write(data, to: target)
+            try SafeFile.move(partial, to: target)
             outcomes.append(.downloaded(path))
         }
         return outcomes

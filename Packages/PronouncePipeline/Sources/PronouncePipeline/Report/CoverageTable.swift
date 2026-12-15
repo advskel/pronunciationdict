@@ -21,6 +21,9 @@ internal struct CoverageTable {
     /// Where the notes' "CMUdict only" figure stands among a test list's notes.
     private static let notesCMUdict = 1
 
+    /// Where the notes' "all five" stands in each row of `PipelineConstants.notesCoverage`.
+    private static let notesAllFive = 2
+
     /// The columns: a title and the spellings, in small letters, that the column has.
     internal let columns: [(title: String, spellings: Set<String>)]
 
@@ -203,9 +206,44 @@ internal struct CoverageTable {
                 + stands.joined(separator: ", and ") + ". "
                 + (differences.isEmpty ? "Every such cell matches." : "Cells that differ:"),
             "",
-        ] + differences + (differences.isEmpty ? [] : [""]) + [
-            "The `\(Self.allTitle)` column is not the notes' \"all five\": the notes also "
-                + "counted WikiPron's spellings, and WikiPron is not a source (REQ-SRC-3)."
+        ] + differences + (differences.isEmpty ? [] : [""]) + allFiveComparison(lists)
+    }
+
+    /// How the `all` column stands against the notes' "all five" (REQ-OUT-3).
+    ///
+    /// With Wiktionary built, the column holds the same five dictionaries as the notes, so each
+    /// row's difference is given and explained: the notes' Wiktionary was WikiPron's US table,
+    /// and this one is kaikki.org's dump read by D-139 to D-148's rules.
+    ///
+    /// - Parameter lists: The test lists.
+    /// - Returns: The lines.
+    private func allFiveComparison(_ lists: [TestList]) -> [String] {
+        guard columns.contains(where: { $0.title == PipelineConstants.wiktionary.rawValue }) else {
+            return [
+                "The `\(Self.allTitle)` column is not the notes' \"all five\": the notes also "
+                    + "counted WikiPron's spellings, and WikiPron is not a source (REQ-SRC-3)."
+            ]
+        }
+        var lines = [
+            "The `\(Self.allTitle)` column holds the notes' five dictionaries, Misaki gold and "
+                + "silver, Wiktionary, AmEPD, and CMUdict, so it stands against their \"all five\" "
+                + "(REQ-OUT-3). The figures differ because the notes' Wiktionary was WikiPron's "
+                + "US table, made from an older dump, while this one is kaikki.org's dump of "
+                + "October 1, 2026 read by this importer's rules (D-139 to D-148): it takes "
+                + "untagged pronunciations where none is tagged US (A-7), refuses British and "
+                + "qualified ones (D-140, D-141), and skips affixes (D-142). A row can also fall a "
+                + "little below one source's figure: Wiktionary spells some names with their "
+                + "accents (Ávila, Asunción, Björk), the entry then shows that spelling "
+                + "(REQ-MRG-8), and a spelling counts only when an entry has it in small letters. "
+                + "By row:",
+            "",
         ]
+        for list in lists where !list.items.isEmpty && list.notes.count > Self.notesAllFive {
+            if let here = figure(of: list, column: Self.allTitle) {
+                lines.append(
+                    "- \(list.title): \(here) here, \(list.notes[Self.notesAllFive]) in the notes.")
+            }
+        }
+        return lines
     }
 }

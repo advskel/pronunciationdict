@@ -17,6 +17,12 @@ repository, and the budgets (M22).
       until the release (D-121), add it as the remote, and approve the
       first push, which uploads the dictionary through Git LFS. M15's
       About screen needs its address.
+- [ ] Before the release, copy `data/raw/wiktionary/raw-wiktextract-data.jsonl.gz`
+      (3.1 GB, the Wiktionary dump of October 1, 2026, D-139) into iCloud
+      Drive, `pronunciation-dict/snapshots`, as `wiktionary-2026-10-01.jsonl.gz`.
+      kaikki.org replaces the file at the same address, so this copy is
+      the only way to rebuild the dictionary (D-66). The terminal cannot
+      write to iCloud Drive; copy it in Finder.
 
 ## Recurring, once the app is live
 

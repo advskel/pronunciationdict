@@ -39,14 +39,22 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
     ///   - form: Whether the rows of table 2.1 that merge sounds apply (A-4, REQ-IPA-10).
     /// - Throws: `IPAError` when the pronunciation cannot be put into the form.
     public init(tokens: [[IPAToken]], form: IPAForm = .generalAmerican) throws(IPAError) {
-        guard !tokens.isEmpty else {
+        // A word of no tokens is what a lone dot leaves, and is dropped (D-152).
+        let nonEmpty = tokens.filter { !$0.isEmpty }
+        guard let first = nonEmpty.first else {
             throw .empty
         }
         var syllablesByWord: [[Syllable]] = []
-        for word in tokens {
+        for word in nonEmpty {
             let segments = try Self.segments(of: word)
             syllablesByWord.append(
                 Syllabifier.syllables(of: CanonicalSequences.apply(to: segments, form: form)))
+        }
+        let hasMark = first.contains { token in
+            if case .stress = token { true } else { false }
+        }
+        if nonEmpty.count == 1, !hasMark {
+            Self.stressDiphthongBeforeRColoredSchwa(&syllablesByWord[0])
         }
         // A pronunciation of two or more syllables has a primary stress (D-78).
         let syllables = syllablesByWord.joined()
@@ -80,6 +88,21 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
     /// - Returns: True when both have the same text.
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.text == rhs.text
+    }
+
+    /// Gives an unmarked aɪ, aʊ, or ɔɪ followed by ɚ the primary stress, when they are the
+    /// word's only vowels: *fire* /faɪɹ/ is ˈfaɪɚ, *hour* /aʊɚ/ is ˈaʊɚ (REQ-IPA-8, D-152).
+    ///
+    /// - Parameter syllables: The syllables of a one-word pronunciation with no stress mark.
+    private static func stressDiphthongBeforeRColoredSchwa(_ syllables: inout [Syllable]) {
+        guard let first = syllables.first, first.nucleus.count == 1,
+            let diphthong = first.nucleus.first,
+            CanonicalSequences.diphthongsBeforeR.contains(diphthong),
+            syllables.dropFirst().map(\.nucleus) == [[IPASymbols.rColoredSchwa]]
+        else {
+            return
+        }
+        syllables[0].stress = .primary
     }
 
     /// Gives each stress mark to the next vowel of its word and checks the phonemes.

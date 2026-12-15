@@ -195,9 +195,11 @@ internal struct MergerTests {
             try MergeFixture.word("misaki_gold", "áb", ["æb"]),
         ])
         #expect(MergeFixture.entry(result, "us", .word) != nil)
-        #expect(MergeFixture.entry(result, "able", .word)?.pronunciations.count == 2)
+        // D-146: -able keeps its hyphen in the merge key, so it stays its own entry.
+        #expect(MergeFixture.entry(result, "able", .word)?.pronunciations.count == 1)
+        #expect(MergeFixture.entry(result, "-able", .word) != nil)
         #expect(MergeFixture.entry(result, "ab", .word) != nil)
-        #expect(result.entries.count == 3)
+        #expect(result.entries.count == 4)
     }
 
     @Test

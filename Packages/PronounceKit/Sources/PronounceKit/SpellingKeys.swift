@@ -13,6 +13,10 @@ public enum SpellingKeys {
     /// The space a merge key writes for every run of spaces and hyphens (REQ-KEY-4).
     private static let space: Unicode.Scalar = " "
 
+    /// The hyphen a merge key writes for a run that starts or ends the spelling and holds a
+    /// hyphen (REQ-KEY-4, D-146).
+    private static let plainHyphen: Unicode.Scalar = "-"
+
     /// The comma and the slash, which part the words of a query as spaces and hyphens do
     /// (REQ-KEY-5).
     private static let wordBreaks: Set<Unicode.Scalar> = [",", "/"]
@@ -53,23 +57,34 @@ public enum SpellingKeys {
     /// The merge key of a spelling: the strict folding that decides whether two sources agree.
     ///
     /// It follows REQ-KEY-4. Apostrophes become `'` before the first step (D-72), and runs
-    /// of spaces and hyphens (P-KEY-5) become one space.
+    /// of spaces and hyphens (P-KEY-5) become one space. A run at either end is removed, except
+    /// that one holding a hyphen is written `-`, so *-able* and *able* stay apart (D-146).
     ///
     /// - Parameter spelling: A spelling.
     /// - Returns: The merge key.
     public static func mergeKey(_ spelling: String) -> String {
         var key = String.UnicodeScalarView()
         var inRun = false
+        var runHasHyphen = false
         for scalar in firstSteps(plainApostrophes(spelling)) {
             if isSpaceOrHyphen(scalar) {
                 inRun = true
+                runHasHyphen = runHasHyphen || isHyphen(scalar)
                 continue
             }
             if inRun, !key.isEmpty {
                 key.append(space)
+            } else if inRun, runHasHyphen {
+                // A hyphen that starts the spelling stays (D-146).
+                key.append(plainHyphen)
             }
             inRun = false
+            runHasHyphen = false
             key.append(scalar)
+        }
+        // A hyphen that ends the spelling, or is all of it, stays (D-146).
+        if runHasHyphen {
+            key.append(plainHyphen)
         }
         return String(key)
     }
@@ -228,6 +243,14 @@ public enum SpellingKeys {
     /// - Returns: True for every Unicode space and for each hyphen of P-KEY-5.
     private static func isSpaceOrHyphen(_ scalar: Unicode.Scalar) -> Bool {
         KitConstants.hyphens.contains(Character(scalar)) || scalar.properties.isWhitespace
+    }
+
+    /// Whether a scalar is a hyphen of P-KEY-5.
+    ///
+    /// - Parameter scalar: A scalar.
+    /// - Returns: True for each hyphen of P-KEY-5.
+    private static func isHyphen(_ scalar: Unicode.Scalar) -> Bool {
+        KitConstants.hyphens.contains(Character(scalar))
     }
 
     /// Whether a scalar is an apostrophe of P-KEY-2.

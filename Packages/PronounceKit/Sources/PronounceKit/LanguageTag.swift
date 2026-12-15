@@ -1,7 +1,8 @@
 /// A language code: a well-formed BCP 47 tag in its canonical case (REQ-ENT-3, REQ-REC-3, D-87).
 ///
-/// The grammar is RFC 5646's `langtag`, without the grandfathered tags. Canonical case is lower
-/// case, with a script in title case and a region in capitals.
+/// The grammar is RFC 5646's `langtag`, so private-use tags (x-klingon) and grandfathered tags
+/// (i-klingon, en-GB-oed) are refused (D-151). Canonical case is lower case, with a script in
+/// title case and a region in capitals.
 public struct LanguageTag: Sendable, Hashable, CustomStringConvertible {
     /// American English (P-ENT-4).
     public static let americanEnglish = Self(checked: KitConstants.americanEnglish)
@@ -30,6 +31,18 @@ public struct LanguageTag: Sendable, Hashable, CustomStringConvertible {
     /// The separator between subtags.
     private static let separator: Character = "-"
 
+    /// RFC 5646's regular grandfathered tags, which follow the grammar but are refused like the
+    /// irregular ones it does not hold (D-151).
+    private static let regularGrandfathered: Set<String> = [
+        "art-lojban", "cel-gaulish", "no-bok", "no-nyn", "zh-guoyu", "zh-hakka", "zh-min",
+        "zh-min-nan", "zh-xiang",
+    ]
+
+    /// The language subtags that no original-language pronunciation may have (D-151): English,
+    /// in any region, and the codes for an undetermined language, several languages, and no
+    /// linguistic content.
+    private static let notOriginalLanguages: Set<String> = ["en", "und", "mul", "zxx"]
+
     /// The tag.
     public let code: String
 
@@ -45,11 +58,15 @@ public struct LanguageTag: Sendable, Hashable, CustomStringConvertible {
         String(code.prefix { $0 != Self.separator })
     }
 
+    /// Whether the tag may be the language of an original-language pronunciation: its language
+    /// is not English, `und`, `mul`, or `zxx` (REQ-REC-3, D-151).
+    public var isOriginalLanguage: Bool { !Self.notOriginalLanguages.contains(languageSubtag) }
+
     /// Checks a code; fails when it is not well-formed or not in canonical case.
     ///
     /// - Parameter code: The code, such as `fr` or `zh-Hans`.
     public init?(_ code: String) {
-        guard Self.isWellFormed(code) else {
+        guard Self.isWellFormed(code), !Self.regularGrandfathered.contains(code) else {
             return nil
         }
         self.code = code

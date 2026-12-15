@@ -16,11 +16,17 @@ internal struct WordOrName: Sendable {
     /// The name lists.
     private let names: NameLists
 
+    /// The spellings Wiktionary gives as given names or surnames (D-144).
+    private let personalNames: Set<String>
+
     /// Starts with no evidence.
     ///
-    /// - Parameter names: The name lists.
-    internal init(names: NameLists) {
+    /// - Parameters:
+    ///   - names: The name lists.
+    ///   - personalNames: The spellings Wiktionary gives as given names or surnames (D-144).
+    internal init(names: NameLists, personalNames: Set<String>) {
         self.names = names
+        self.personalNames = personalNames
     }
 
     /// Whether a record's kind is decided here: a `word` from a source without capitals.
@@ -40,17 +46,28 @@ internal struct WordOrName: Sendable {
     /// It is the record's own kind, except that a `name` from Misaki gold stays one only when a
     /// name list has its spelling, looked up as D-108 says. Otherwise it is a `word`, which keeps
     /// the record's spelling with its capitals: D-102 makes every capitalized key of gold a
-    /// name, *Moscow* and *American* among them.
+    /// name, *Moscow* and *American* among them. A Wiktionary proper noun stays a `name` when a
+    /// name list has it or Wiktionary gives it as a given name or surname (D-144).
     ///
     /// - Parameters:
     ///   - record: The record.
     ///   - source: Its source.
     /// - Returns: The kind of the entry the record joins.
     internal func confirmedKind(of record: Record, source: SourceCode) -> EntryKind {
-        let isUnlistedGoldName =
-            source == PipelineConstants.misakiGold && record.kind == .name
-            && names.ranks(of: record.spelling) == nil
-        return isUnlistedGoldName ? .word : record.kind
+        guard record.kind == .name, names.ranks(of: record.spelling) == nil else {
+            return record.kind
+        }
+        switch source {
+        case PipelineConstants.misakiGold:
+            return .word
+
+        case PipelineConstants.wiktionary:
+            // D-144: Wiktionary's own given names and surnames confirm a proper noun too.
+            return personalNames.contains(record.spelling) ? .name : .word
+
+        default:
+            return record.kind
+        }
     }
 
     /// Takes in the evidence of a record that is not decided here.

@@ -123,6 +123,11 @@ internal struct BuildReport {
         for count in Set(families).sorted() {
             lines.append("- \(count): \(families.count { $0 == count })")
         }
+        lines += [
+            "",
+            "Original-language pronunciations left out, their entry having no American one "
+                + "(D-150): \(merged.originalsLeftOut).",
+        ]
         return lines + [""]
     }
 

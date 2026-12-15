@@ -15,21 +15,21 @@ whether two sources mean the same spelling.
 | REQ-KEY-1 | Search key: (1) apply Unicode NFKD; (2) replace the letters of P-KEY-1, in either case (D-72); (3) remove combining marks; (4) lowercase; (5) delete the characters of P-KEY-2; (6) delete every character that is not a letter or a digit. |
 | REQ-KEY-2 | An empty search key matches nothing. |
 | REQ-KEY-3 | Alternate key: a spelling containing ä, ö, or ü, in either case, also gets the key made by applying P-KEY-3 before step 1 (D-72). |
-| REQ-KEY-4 | Merge key: every apostrophe of P-KEY-2 first becomes `'` (D-72); then steps 1 to 4 of REQ-KEY-1; then every run of spaces or hyphens (P-KEY-5) becomes one space, and spaces at either end are removed. Nothing else is deleted, so *we're* and *were* stay apart. |
+| REQ-KEY-4 | Merge key: every apostrophe of P-KEY-2 first becomes `'` (D-72); then steps 1 to 4 of REQ-KEY-1; then every run of spaces or hyphens (P-KEY-5) becomes one space, and spaces at either end are removed, except that a hyphen starting or ending the spelling stays, written `-`, so *-able* and *able* stay apart (D-146). Nothing else is deleted, so *we're* and *were* stay apart. |
 | REQ-KEY-5 | Tokens: a query is split into words at spaces, commas, hyphens, and slashes before folding, with spaces and hyphens as in P-KEY-5. Each word's search key is a token; a word whose search key is empty is dropped (D-73). |
 
 ## 2. American English IPA (REQ-IPA)
 
 | ID | Rule |
 |---|---|
-| REQ-IPA-1 | The symbol set. Vowels: i ɪ eɪ ɛ æ ɑ ɔ oʊ ʊ u ʌ ə aɪ aʊ ɔɪ ɝ ɚ. Consonants: p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l ɹ j w. Stress: ˈ (primary) and ˌ (secondary). The `ɡ` is U+0261. |
+| REQ-IPA-1 | The symbol set. Vowels: i ɪ eɪ ɛ æ ɑ ɔ oʊ ʊ u ʌ ə aɪ aʊ ɔɪ ɝ ɚ. Consonants: p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l ɹ j w. Stress: ˈ (primary) and ˌ (secondary). The `ɡ` is U+0261. ɜ is an input-only symbol: table 2.1 rewrites it (D-152). |
 | REQ-IPA-2 | A pronunciation is the phonemes of each word in order, with one space between words and a stress mark directly before the first phoneme of each stressed syllable (syllables per REQ-SYL-1 to -3 and -5; REQ-SYL-4 changes only the respelling, D-77). It has no slashes, brackets, length marks, tie bars, or other characters. |
 | REQ-IPA-3 | Two-letter phonemes are read greedily: eɪ aɪ aʊ oʊ ɔɪ tʃ dʒ. |
 | REQ-IPA-4 | A dot is written between t and ʃ, d and ʒ, or ɔ and ɪ when they are separate phonemes with no stress mark between them (*courtship* ˈkɔɹt.ʃɪp, *drawing* ˈdɹɔ.ɪŋ). A dot appears nowhere else. |
 | REQ-IPA-5 | A one-word, one-syllable pronunciation has no stress mark. In a pronunciation of several words, each stressed word keeps its marks. |
 | REQ-IPA-6 | Every word has at least one vowel. A pronunciation of two or more syllables has at least one primary stress (D-78). A word has more than one primary stress only if its source gave more than one. |
 | REQ-IPA-7 | The sequences of table 2.1 are always written in their canonical form. A stress mark between two symbols blocks a row, judged where the mark stands after normalizing: a row is blocked exactly when its ɹ directly precedes a stressed vowel (D-76). |
-| REQ-IPA-8 | `normalize` turns any string of these symbols into this form (stress marks moved to syllable starts, table 2.1 and rules 4 and 5 applied) or fails. A string is valid exactly when normalizing it changes nothing. It fails on a stress mark with no vowel after it in its word, on two stress marks before one vowel, and on an empty string; it trims and collapses extra spaces and drops a dot that rule 4 does not call for (D-79). |
+| REQ-IPA-8 | `normalize` turns any string of these symbols into this form (stress marks moved to syllable starts, table 2.1 and rules 4 and 5 applied) or fails. A string is valid exactly when normalizing it changes nothing. It fails on a stress mark with no vowel after it in its word, on two stress marks before one vowel, and on an empty string; it trims and collapses extra spaces and drops a dot that rule 4 does not call for, a lone dot included (D-79, D-152). A one-word pronunciation without a stress mark whose vowels are aɪ, aʊ, or ɔɪ and then ɚ, written so or made so by table 2.1, takes its primary stress on the first: *fire* /faɪɹ/ is ˈfaɪɚ, *hour* /aʊɚ/ is ˈaʊɚ (D-152). |
 | REQ-IPA-10 | A pronunciation labeled `local` or `self`, and every pronunciation the override list gives, keeps the vowel its source gives before ɹ: the rows of table 2.1 that merge sounds do not apply to it, and it is normalized and checked without them (D-75). *marry* ˈmæɹi and *hurry* ˈhʌɹi stay as given. Every other rule applies. |
 
 **Table 2.1. Canonical sequences**
@@ -65,7 +65,9 @@ table grows from evidence.
 | Input | Read as |
 |---|---|
 | `/ /` or `[ ]` around the string | removed |
+| two transcriptions joined by `~`, as in `/ˈɑ.θɚ/ ~ /ˈɒ.θɚ/` | each read on its own (D-143) |
 | g; r, ɻ | ɡ; ɹ |
+| o before ɹ | ɔ (D-143) |
 | ː | removed |
 | a tie bar; ʧ, ʤ | removed; tʃ, dʒ |
 | the non-syllabic mark (as in aɪ̯) | removed |
@@ -73,12 +75,17 @@ table grows from evidence.
 | ɫ; ʍ, hw | l; w |
 | ɒ | ɑ |
 | ɜ˞, ɜː | ɝ |
+| ˞ after a vowel other than ɜ | ɹ (D-143) |
 | ɪɚ ɛɚ ʊɚ ɔɚ ɑɚ | ɪɹ ɛɹ ʊɹ ɔɹ ɑɹ |
 | ᵻ, ɨ; ᵿ | ɪ; ʊ |
-| x; ʔ | k; removed |
+| the nasal mark (as in ɑ̃) | removed before m, n, or ŋ; elsewhere ɑ̃ and ɒ̃ are ɑn and æ̃ is æn, as in §3.4, and any other nasal vowel rejects the string (D-143) |
+| ʰ | removed (D-143) |
+| x; ʔ | k; t before a syllabic n, l, or m (ʔn̩), and otherwise removed (D-153) |
 | `'` and `,` used as stress marks | ˈ and ˌ |
-| `.` | a syllable boundary: it keeps t.ʃ, d.ʒ, and ɔ.ɪ apart, and is otherwise dropped |
-| `(x)` | two readings, with and without x; at most P-CONV-1 readings per string (D-85) |
+| `‿` and `\|` between words | a space (D-143) |
+| `.` | a syllable boundary: it keeps t.ʃ, d.ʒ, and ɔ.ɪ apart, and the sounds of a row of table 2.1 and h.w as well (D-153), and is otherwise dropped |
+| `(ɹ)` or `(r)` after a vowel | ɹ: the r that a transcription for both rhotic and non-rhotic accents marks as optional (D-141) |
+| `(x)` | two readings, with and without x; at most P-CONV-1 distinct readings per string (D-85, D-153); a reading that is not valid is left out when another is valid (D-153) |
 
 ### 3.2 Misaki (REQ-CONV-2)
 
@@ -209,10 +216,10 @@ p b t d k f v z h m n l w are themselves. ɡ is g, θ is th, ð is dh,
 ## 6. Original-language IPA (REQ-IPA-9)
 
 A pronunciation in another language is stored as its source gives it:
-the IPA chart's letters and diacritics, its marks for stress, length,
-and tone, the syllable dot, and the linking mark, with one space between
-words (D-82); in Unicode NFC, without slashes or brackets, and at most
-P-ENT-6 characters (D-83). Any other character rejects it, and the
+the current IPA chart's letters and diacritics, its marks for stress,
+length, and tone, the syllable dot, and the linking mark, with one space
+between words (D-82), `|` and `‖` refused (D-151); in Unicode NFC,
+without slashes or brackets, and at most P-ENT-6 characters (D-83). Any other character rejects it, and the
 pipeline counts rejections by symbol (`05` §6), so this list grows from
 evidence. It is not normalized, never respelled, and never spoken.
 
@@ -274,5 +281,6 @@ evidence. It is not normalized, never respelled, and never spoken.
 | O’Brien | obrien | o'brien |
 | Wilkes-Barre | wilkesbarre | wilkes barre |
 | St. Louis | stlouis | st. louis |
+| -able | able | -able |
 | we're | were | we're |
 | Łódź | lodz | lodz |

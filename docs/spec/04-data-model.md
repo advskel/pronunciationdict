@@ -57,8 +57,10 @@ at either end, or holds a line break or another control character; a
 spelling whose search key is empty (REQ-KEY-2); the same pronunciation
 twice in one record (the same `ipa` and `lang`); the same tag twice on
 one pronunciation; a `lang` that is not a well-formed BCP 47 tag in its
-canonical case; and the label `original` on an `en-US` pronunciation,
-or `local` or `self` on another language. A key written twice keeps its
+canonical case, or is a private-use or grandfathered tag; a `lang` other
+than `en-US` whose language is English, `und`, `mul`, or `zxx` (D-151);
+and the label `original` on an `en-US` pronunciation, or `local` or
+`self` on another language. A key written twice keeps its
 first value (D-87).
 
 ## 3. The dictionary file (REQ-DB)

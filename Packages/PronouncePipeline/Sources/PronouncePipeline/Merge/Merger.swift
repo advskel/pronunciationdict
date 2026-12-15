@@ -2,7 +2,9 @@ import PronounceKit
 import PronounceStore
 
 /// Merges every source's records into one set of entries, the same way whatever order they
-/// arrive in, discarding nothing (`05` §4, §5, D-7, REQ-PIPE-2).
+/// arrive in, discarding nothing but the original-language pronunciations of an entry without an
+/// American one, which A-8 leaves out and the report counts (`05` §4, §5, D-7, D-150,
+/// REQ-PIPE-2).
 ///
 /// Every choice among records is made by rank and then by code point, and text is compared by
 /// its scalars, so neither the order of the records nor a Dictionary's order shows in the result
@@ -13,6 +15,10 @@ internal struct Merger: Sendable {
 
     /// The word frequency ranks, by search key; wordfreq's English list (D-115).
     internal let wordRanks: [String: Int]
+
+    /// The spellings Wiktionary gives as given names or surnames, which confirm its proper
+    /// nouns as names (D-144).
+    internal var personalNames: Set<String> = []
 
     /// Orders entries by kind (P-ENT-1), then spelling, then context, in code-point order
     /// (REQ-IDX-3, D-114).
@@ -82,11 +88,19 @@ internal struct Merger: Sendable {
     ///   `.mergeFailed` for a record or entry that breaks a rule.
     internal func merge(_ records: [SourcedRecord]) throws(PipelineError) -> MergeResult {
         var entries: [Entry] = []
+        var originalsLeftOut = 0
         for (entryID, units) in try place(records) {
+            guard units.contains(where: \.pronunciation.language.isAmericanEnglish) else {
+                // A-8, D-150: an original joins only an entry with an American pronunciation.
+                originalsLeftOut += Set(units.map(\.identity)).count
+                continue
+            }
             entries.append(try EntryBuilder.entry(entryID: entryID, units: units, names: names))
         }
         entries.sort(by: Self.sorts)
-        return index(entries)
+        var result = index(entries)
+        result.originalsLeftOut = originalsLeftOut
+        return result
     }
 
     /// Places each pronunciation of each record in the entry it joins (REQ-MRG-1, REQ-IMP-5).
@@ -98,7 +112,7 @@ internal struct Merger: Sendable {
     /// - Returns: The pronunciations of each entry.
     /// - Throws: `PipelineError` for an unranked source or an invalid pronunciation.
     private func place(_ records: [SourcedRecord]) throws(PipelineError) -> [EntryID: [MergeUnit]] {
-        var decider = WordOrName(names: names)
+        var decider = WordOrName(names: names, personalNames: personalNames)
         var decided: [(record: Record, units: [MergeUnit])] = []
         var placed: [EntryID: [MergeUnit]] = [:]
         for sourced in records {

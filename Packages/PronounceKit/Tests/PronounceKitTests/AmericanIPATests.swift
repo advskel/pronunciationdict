@@ -136,13 +136,37 @@ internal struct AmericanIPATests {
     internal func `REQ-IPA-6 a word with no vowel is rejected`() {
         #expect(Self.error("ʃ") == .wordWithoutVowel)
         #expect(Self.error("ˈpibədi st") == .wordWithoutVowel)
-        #expect(Self.error(".") == .wordWithoutVowel)
+    }
+
+    @Test
+    internal func `D-152 an unmarked diphthong before r-colored schwa takes the primary stress`()
+        throws
+    {
+        // Made so by table 2.1.
+        #expect(try Self.normalize("faɪɹ") == "ˈfaɪɚ")
+        #expect(try Self.normalize("skaʊɹ") == "ˈskaʊɚ")
+        #expect(try Self.normalize("waɪɹd") == "ˈwaɪɚd")
+        #expect(try Self.normalize("kɔɪɹ") == "ˈkɔɪɚ")
+        #expect(try Self.normalize("faɪəɹ") == "ˈfaɪɚ")
+        // Written so.
+        #expect(try Self.normalize("aʊɚ") == "ˈaʊɚ")
+        #expect(try Self.normalize("faɪɚ", form: .keepingVowelsBeforeR) == "ˈfaɪɚ")
+        // A mark anywhere, another vowel, or another word leaves the rule out.
+        #expect(Self.error("ˌfaɪɚ") == .noPrimaryStress)
+        #expect(try Self.normalize("faɪˈɚ") == "faɪˈɚ")
+        #expect(Self.error("feɪɚ") == .noPrimaryStress)
+        #expect(Self.error("faɪɚɪŋ") == .noPrimaryStress)
+        #expect(Self.error("faɪɹ aʊɚ") == .noPrimaryStress)
+        #expect(Self.error("ɚaɪ") == .noPrimaryStress)
+        let tokens: [[IPAToken]] = [[.phoneme("aʊ"), .phoneme("ɹ")]]
+        #expect(try AmericanIPA(tokens: tokens).text == "ˈaʊɚ")
     }
 
     @Test
     internal func `D-78 two or more syllables need a primary stress`() {
-        #expect(Self.error("faɪɹ") == .noPrimaryStress)
         #expect(Self.error("ˌpibədi") == .noPrimaryStress)
+        #expect(Self.error("faɪɹ ˈwʊd") == nil)
+        #expect(Self.error("aɪɚ ɚ") == .noPrimaryStress)
         #expect(Self.error("dɪ mɔɪn") == .noPrimaryStress)
         #expect(Self.error("kɑtʃ") == nil)
     }

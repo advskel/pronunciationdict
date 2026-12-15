@@ -288,7 +288,7 @@ files in git, and the documents.
 - [x] **M7** Pipeline: build, report, fixture, and the first dictionary — 2026-12-13, commit "M7: Pipeline: build, report, fixture, and the first dictionary"
 - [x] **M8** App: search and results — 2026-12-13, commit "M8: App: search and results"
 - [x] **R1** Review: from sources to screen (M0–M8) *(review)* — 2026-12-15, commit "R1: review fixes"
-- [ ] **M9** Wiktionary
+- [x] **M9** Wiktionary — 2026-12-15, commit "M9: Wiktionary"
 - [ ] **M10** Wikipedia
 - [ ] **M11** Say How?, VOA, and Moby
 - [ ] **M12** The override list and the full dictionary
@@ -939,21 +939,21 @@ pronunciations.
 REQ-ENT-7; REQ-MRG-4, -7; REQ-OUT-3; REQ-PROD-4; P-SRC; A-7, A-8; `09`
 §2.
 
-- [ ] `fetch wiktionary`: the kaikki.org extract, pinned in the
+- [x] `fetch wiktionary`: the kaikki.org extract, pinned in the
   manifest by its dump date and hash (REQ-SRC-1). It is read as a
   stream and never held whole in memory.
-- [ ] The importer: entries with `lang_code` "en"; `sounds[].ipa`
+- [x] The importer: entries with `lang_code` "en"; `sounds[].ipa`
   written between slashes; pronunciations tagged US or General
   American, else the untagged ones, never one tagged only for another
   accent (A-7); the part of speech as the tag; "name" as the kind
   `name`.
-- [ ] Original-language pronunciations, found by following a borrowed
+- [x] Original-language pronunciations, found by following a borrowed
   word to its source word's entry in the same file, and added only to
   entries the dictionary already has (A-8).
-- [ ] The General IPA reader's table extended from the report's counts
+- [x] The General IPA reader's table extended from the report's counts
   of rejected symbols. Each addition is a row in `03` §3.1, approved by
   the owner.
-- [ ] The build with all five measured dictionaries: the coverage
+- [x] The build with all five measured dictionaries: the coverage
   figures of the design notes §5 reproduced, or each difference
   explained (REQ-OUT-3).
 
@@ -975,11 +975,11 @@ app, a slang word, and a loanword showing both pronunciations.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M10 — Wikipedia
 

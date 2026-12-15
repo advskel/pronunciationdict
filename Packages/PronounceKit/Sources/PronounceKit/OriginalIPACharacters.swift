@@ -1,23 +1,33 @@
 /// The characters an original-language pronunciation may contain (REQ-IPA-9, D-82).
 ///
-/// They are the IPA chart's letters and diacritics, its marks for stress, length, and tone, the
-/// syllable dot, and the linking mark. The pipeline counts what is rejected, so this list grows
-/// from evidence. A string is checked in Unicode NFD, where a letter and its marks are seen apart.
+/// They are the current IPA chart's letters and diacritics, its marks for stress, length, and
+/// tone, the syllable dot, and the linking mark (D-151). Letters the IPA has withdrawn, such as
+/// the ligatures ʦ and ʧ, are refused, and so are the breaks | and ‖ (D-151). The pipeline
+/// counts what is rejected, so this list grows from evidence. A string is checked in Unicode
+/// NFD, where a letter and its marks are seen apart.
 internal enum OriginalIPACharacters {
     /// The chart's letters outside the IPA Extensions block, the lower-case Latin letters
     /// included. ç is not among them: decomposed, it is c and a cedilla.
     private static let letters: Set<Unicode.Scalar> = Set(
         "abcdefghijklmnopqrstuvwxyzæðøħŋœǀǁǂǃβθχⱱ".unicodeScalars)
 
-    /// The IPA Extensions block, all of it letters of the chart or older IPA (U+0250 to
-    /// U+02AF).
-    private static let extensions: ClosedRange<Unicode.Scalar> = "\u{0250}"..."\u{02AF}"
+    /// The current chart's letters in the IPA Extensions block (U+0250 to U+02AF).
+    ///
+    /// They are its consonants, then its vowels, with ɚ and ɝ, the r-colored vowels American
+    /// English transcriptions write (D-151). The block's withdrawn letters, such as ʦ ʧ ʨ ʣ ʤ
+    /// ʥ, ɩ ɷ, the clicks ʇ ʗ ʖ, ʞ, and the Sinological ɿ ʅ ʮ ʯ, are not among them.
+    private static let extensions: Set<Unicode.Scalar> = Set(
+        ("ʈɖɟɡɢʔɱɳɲɴʙʀɾɽɸʃʒʂʐʝɣʁʕɦɬɮʋɹɻɰɭʎʟʘɓɗʄɠʛʍɥʜʢʡɕʑɺɧɫ" + "ɨʉɯɪʏʊɘɵɤəɛɜɞʌɔɐɶɑɒɚɝ")
+            .unicodeScalars)
 
-    /// The chart's spacing marks: superscript letters, stress, length, rhoticity, the tone
-    /// letters, downstep and upstep, global rise and fall, the syllable dot, the breaks, and the
-    /// linking mark.
+    /// The chart's spacing marks.
+    ///
+    /// They are its superscript letters, stress, length, rhoticity, the tone letters, downstep
+    /// and upstep, global rise and fall, the syllable dot, and the linking mark. The breaks |
+    /// and ‖ are refused (D-151). Each counts as a character of its own toward P-ENT-6: tʰ is
+    /// two (D-151).
     private static let marks: Set<Unicode.Scalar> = Set(
-        "ʰʱʲʷˠˤⁿˡʼˈˌːˑ˞˥˦˧˨˩ꜛꜜ↗↘.|‖‿".unicodeScalars)
+        "ʰʱʲʷˠˤⁿˡʼˈˌːˑ˞˥˦˧˨˩ꜛꜜ↗↘.‿".unicodeScalars)
 
     /// The chart's combining diacritics, including its tone marks and the tie bars.
     private static let diacritics: Set<Unicode.Scalar> = [

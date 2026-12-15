@@ -38,6 +38,17 @@ internal enum PronunciationCheck {
         return american
     }
 
+    /// Checks that a language other than `en-US` may be an original language: not English,
+    /// `und`, `mul`, or `zxx` (REQ-REC-3, D-151).
+    ///
+    /// - Parameter language: The pronunciation's language.
+    /// - Throws: `EntryError.notOriginalLanguage` for such a language.
+    internal static func language(_ language: LanguageTag) throws(EntryError) {
+        if !language.isAmericanEnglish, !language.isOriginalLanguage {
+            throw .notOriginalLanguage(language.code)
+        }
+    }
+
     /// Checks that a label fits its language: `original` exactly for another language
     /// (REQ-ENT-7).
     ///

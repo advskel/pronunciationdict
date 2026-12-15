@@ -42,7 +42,10 @@ internal struct BuildRunner {
     ///   written; the old dictionary is then left in place.
     internal func run() throws(PipelineError) -> [String] {
         let manifest = try Manifest.read(root: root)
-        let (stats, records) = try importEverySource(manifest: manifest)
+        let imported = try importEverySource(manifest: manifest)
+        let stats = imported.stats
+        let records = imported.records
+        let personalNames = imported.personalNames
         let importer = ImportRunner(root: root)
         let surnames = try importer.nameList(
             PipelineConstants.censusLastNames.rawValue, manifest: manifest)
@@ -53,7 +56,8 @@ internal struct BuildRunner {
             PipelineConstants.wordFrequency.rawValue, root: root, manifest: manifest)
         let words = try WordFrequencyList.read(wordFile.bytes, file: wordFile.path)
         let lists = try TestLists.read(words: words, root: root, manifest: manifest)
-        let merged = try Merger(names: names, wordRanks: words.ranks).merge(records)
+        let merger = Merger(names: names, wordRanks: words.ranks, personalNames: personalNames)
+        let merged = try merger.merge(records)
         let contents = DictionaryContents(
             dataVersion: manifest.date,
             sources: SourceRows.rows(of: manifest),
@@ -89,16 +93,17 @@ internal struct BuildRunner {
     /// list.
     ///
     /// - Parameter manifest: The manifest.
-    /// - Returns: What each source gave, and every record with its source.
+    /// - Returns: What each source gave, every record with its source, and the spellings
+    ///   Wiktionary gives as given names or surnames (D-144).
     /// - Throws: `PipelineError` when a source cannot be imported or an override line is invalid.
-    private func importEverySource(manifest: Manifest) throws(PipelineError)
-        -> (stats: [SourceStats], records: [SourcedRecord])
-    {
+    private func importEverySource(manifest: Manifest) throws(PipelineError) -> ImportedSources {
+        var personalNames: Set<String> = []
         let importer = ImportRunner(root: root)
         var stats: [SourceStats] = []
         var records: [SourcedRecord] = []
-        for source in manifest.sources where ImportRunner.importer(for: source.code) != nil {
+        for source in manifest.sources where ImportRunner.hasImporter(source.code) {
             let result = try importer.importSource(source.code, manifest: manifest)
+            personalNames.formUnion(result.personalNames)
             stats.append(
                 SourceStats(
                     code: source.code,
@@ -120,7 +125,7 @@ internal struct BuildRunner {
                 nullsSkipped: 0
             ))
         records += overrides.map { SourcedRecord(source: PipelineConstants.override, record: $0) }
-        return (stats, records)
+        return ImportedSources(stats: stats, records: records, personalNames: personalNames)
     }
 
     /// Writes the report and the full list of disagreements to `data/out/` (REQ-OUT-2, D-118).

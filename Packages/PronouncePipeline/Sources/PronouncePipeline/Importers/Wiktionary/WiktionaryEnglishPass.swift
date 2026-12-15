@@ -1,0 +1,174 @@
+import Foundation
+import PronounceKit
+
+/// The Wiktionary importer's first pass: every English entry with a transcription or a borrowing
+/// link.
+internal struct WiktionaryEnglishPass {
+    /// Decodes the lines.
+    internal let decoder = JSONDecoder()
+
+    /// The entries read, in the file's order.
+    internal var readings: [WiktionaryReading] = []
+
+    /// The rows rejected or skipped.
+    internal var rejects: [RejectedRow] = []
+
+    /// How many English entries were read.
+    internal var rowsRead = 0
+
+    /// How many lines were read in all, for the log's locations.
+    internal var lineNumber = 0
+
+    /// The spellings Wiktionary gives as given names or surnames (D-144).
+    internal var personalNames: Set<String> = []
+
+    /// Reads one line.
+    ///
+    /// - Parameter line: The line.
+    internal mutating func read(_ line: Data) {
+        lineNumber += 1
+        guard WiktionaryImporter.mentionsEnglish(line),
+            line.containsBytes(WiktionaryImporter.ipaMarker)
+                || line.containsBytes(WiktionaryImporter.borrowingMarker)
+        else {
+            return
+        }
+        guard let entry = try? decoder.decode(WiktionaryEntry.self, from: line) else {
+            rejects.append(
+                RejectedRow(location: "line \(lineNumber)", reason: .malformedRow, text: ""))
+            return
+        }
+        guard entry.langCode == WiktionaryTags.english else {
+            return
+        }
+        rowsRead += 1
+        read(entry)
+    }
+
+    /// Reads one English entry.
+    ///
+    /// - Parameter entry: The entry.
+    internal mutating func read(_ entry: WiktionaryEntry) {
+        let partOfSpeech = entry.pos ?? ""
+        let location = "\(entry.word) (\(partOfSpeech))"
+        if WiktionaryTags.affixes.contains(partOfSpeech) {
+            // D-142: an affix is part of a word, so it is skipped and counted.
+            rejects.append(RejectedRow(location: location, reason: .affix, text: entry.word))
+            return
+        }
+        let isProperNoun = partOfSpeech == WiktionaryTags.properNoun
+        if isProperNoun, entry.senseCategories.contains(where: isPersonalName) {
+            personalNames.insert(entry.word)
+        }
+        let chosen = WiktionarySelection.choose(entry, location: location)
+        rejects += chosen.rejects
+        var pronunciations: [(ipa: AmericanIPA, tags: [PronunciationTag])] = []
+        var seen: Set<String> = []
+        for sound in chosen.sounds {
+            guard let ipa = sound.ipa, seen.insert(ipa).inserted else {
+                continue
+            }
+            if BritishTranscription.isLikely(ipa, spelling: entry.word) {
+                rejects.append(
+                    RejectedRow(location: location, reason: .britishTranscription, text: ipa))
+                continue
+            }
+            do {
+                let tags = sound.tags.compactMap { WiktionaryTags.formTags[$0] }
+                for reading in try GeneralIPAReader.readings(of: ipa) {
+                    pronunciations.append((reading, tags))
+                }
+            } catch {
+                rejects.append(
+                    RejectedRow(location: location, reason: .notation(error), text: ipa))
+            }
+        }
+        let number = entry.etymologyNumber ?? WiktionaryTags.firstEtymology
+        readings.append(
+            WiktionaryReading(
+                spelling: entry.word,
+                kind: isProperNoun ? .name : .word,
+                partOfSpeech: partOfSpeech,
+                isFirstEtymology: number == WiktionaryTags.firstEtymology,
+                pronunciations: pronunciations,
+                link: WiktionaryLink.first(in: entry.etymologyTemplates)
+            ))
+    }
+
+    /// Whether a sense's category marks a given name or a surname (D-144).
+    ///
+    /// - Parameter category: The category, such as "English male given names".
+    /// - Returns: True for a personal name's category.
+    private func isPersonalName(_ category: String) -> Bool {
+        WiktionaryTags.personalNameCategories.contains { category.contains($0) }
+    }
+
+    /// The source words that the first etymologies borrow from, under their language as
+    /// written and under its part before the first hyphen (D-148).
+    ///
+    /// - Returns: The targets.
+    internal func targets() -> Set<WiktionaryTarget> {
+        var targets: Set<WiktionaryTarget> = []
+        for reading in readings where reading.isFirstEtymology {
+            guard let link = reading.link else {
+                continue
+            }
+            targets.formUnion(WiktionaryTarget.lookups(of: link))
+        }
+        return targets
+    }
+
+    /// Makes the records from the entries read and the source words found (D-142, D-148
+    /// to D-150).
+    ///
+    /// - Parameter sources: The source words found, by language and word.
+    /// - Returns: The import's result.
+    internal func result(sources: [WiktionaryTarget: WiktionarySourceWord]) -> ImportResult {
+        var order: [CollectedKey] = []
+        var groups: [CollectedKey: [WiktionaryReading]] = [:]
+        for reading in readings {
+            let key = CollectedKey(spelling: reading.spelling, kind: reading.kind)
+            if groups[key] == nil {
+                order.append(key)
+            }
+            groups[key, default: []].append(reading)
+        }
+        var collector = RecordCollector()
+        var originalRejects: [RejectedRow] = []
+        for key in order {
+            let group = groups[key] ?? []
+            let tags = WiktionaryPartsOfSpeech.tags(of: group)
+            for reading in group {
+                for pronunciation in reading.pronunciations {
+                    collector.add(
+                        pronunciation.ipa,
+                        spelling: key.spelling,
+                        kind: key.kind,
+                        tags: (tags[pronunciation.ipa.text] ?? []) + pronunciation.tags
+                    )
+                }
+            }
+            let original = WiktionaryOriginal.find(for: key, in: group, sources: sources)
+            switch original {
+            case .found(let ipa, let language):
+                collector.addOriginal(
+                    ipa, language: language, spelling: key.spelling, kind: key.kind)
+
+            case .refused(let row):
+                originalRejects.append(row)
+
+            case .absent:
+                break
+            }
+        }
+        let made = collector.records()
+        return ImportResult(
+            rowsRead: rowsRead,
+            records: made.records,
+            rejects: rejects + originalRejects + made.rejects,
+            nullsSkipped: 0,
+            flapsWithoutT: [],
+            personalNames: personalNames
+        )
+    }
+}

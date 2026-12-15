@@ -181,4 +181,30 @@ internal struct OriginalIPATests {
         #expect(words.count == 65)
         #expect(Self.error(words) == .tooLong(65))
     }
+
+    @Test(arguments: Array("ʦʧʨʣʤʥʩʪʫʬʭɩɷʇʗʖʞɿʅʮʯʆʓɼʠʚ"))
+    internal func `D-151 a letter the current chart has withdrawn is refused`(_ letter: Character) {
+        #expect(Self.error("a\(letter)") == .disallowedSymbol(String(letter)))
+    }
+
+    @Test
+    internal func `D-151 the breaks are refused`() {
+        #expect(Self.error("pa | ri") == .disallowedSymbol("|"))
+        #expect(Self.error("pa‖ri") == .disallowedSymbol("‖"))
+        // The linking mark stays.
+        #expect(Self.error("pa‿ri") == nil)
+    }
+
+    @Test
+    internal func `D-151 a spacing mark counts as a character of its own toward P-ENT-6`() {
+        #expect(Self.error(String(repeating: "tʰ", count: 32)) == nil)
+        #expect(Self.error(String(repeating: "tʰ", count: 32) + "a") == .tooLong(65))
+        #expect(Self.error(String(repeating: "aː", count: 33)) == .tooLong(66))
+    }
+
+    @Test
+    internal func `D-151 ç is a letter of the current chart`() throws {
+        #expect(try OriginalIPA("ç").text == "ç")
+        #expect(try OriginalIPA("ˈɪç").text == "ˈɪç")
+    }
 }

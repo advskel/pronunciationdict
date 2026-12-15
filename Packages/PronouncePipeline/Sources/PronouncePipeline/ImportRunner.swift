@@ -42,6 +42,15 @@ internal struct ImportRunner {
         }
     }
 
+    /// Whether a source has an importer: one of `importer(for:)`, or Wiktionary, which reads its
+    /// file as a stream (D-139).
+    ///
+    /// - Parameter code: The source's code.
+    /// - Returns: True when `import` and `build` import it.
+    internal static func hasImporter(_ code: String) -> Bool {
+        importer(for: code) != nil || SourceCode(rawValue: code) == PipelineConstants.wiktionary
+    }
+
     /// Whether a source gets the list of A-6's check (D-88): Misaki's two dictionaries.
     ///
     /// - Parameter code: The source's code.
@@ -53,7 +62,7 @@ internal struct ImportRunner {
 
     /// Imports one source, reads one name list, or checks one of the other lists.
     ///
-    /// - Parameter code: The source's code, as the manifest has it.
+    /// - Parameter code: The source's code. as the manifest has it.
     /// - Returns: The lines to print: what was read, written, and rejected.
     /// - Throws: `PipelineError` when the source is unknown or has no importer, its file is
     ///   missing, unreadable, or not the manifest's, or an output cannot be written.
@@ -146,11 +155,18 @@ internal struct ImportRunner {
         -> ImportResult
     {
         _ = try manifest.source(code)
-        guard let importer = Self.importer(for: code) else {
-            throw .noImporter(code)
+        let result: ImportResult
+        if SourceCode(rawValue: code) == PipelineConstants.wiktionary {
+            // D-139: the extract is read as a stream, never whole.
+            let file = try RawFile.checked(code, root: root, manifest: manifest)
+            result = try WiktionaryImporter().importRows(at: file.url, file: file.path)
+        } else {
+            guard let importer = Self.importer(for: code) else {
+                throw .noImporter(code)
+            }
+            let file = try RawFile.read(code, root: root, manifest: manifest)
+            result = try importer.importRows(from: file.bytes, file: file.path)
         }
-        let file = try RawFile.read(code, root: root, manifest: manifest)
-        let result = try importer.importRows(from: file.bytes, file: file.path)
         let work = "\(PipelineConstants.workFolder)/\(code)"
         let records = "\(work).\(PipelineConstants.recordsExtension)"
         try SafeFile.write(Data(RecordFile.write(result.records).utf8), to: url(records))

@@ -10,6 +10,7 @@ internal struct SpellingKeysTests {
         FoldingVector("O’Brien", "obrien", nil, "o'brien"),
         FoldingVector("Wilkes-Barre", "wilkesbarre", nil, "wilkes barre"),
         FoldingVector("St. Louis", "stlouis", nil, "st. louis"),
+        FoldingVector("-able", "able", nil, "-able"),
         FoldingVector("we're", "were", nil, "we're"),
         FoldingVector("Łódź", "lodz", nil, "lodz"),
     ]
@@ -148,7 +149,27 @@ internal struct SpellingKeysTests {
         #expect(SpellingKeys.mergeKey("Rock & Roll") == "rock & roll")
         #expect(SpellingKeys.mergeKey("we're") != SpellingKeys.mergeKey("were"))
         #expect(SpellingKeys.mergeKey("José") == SpellingKeys.mergeKey("Jose"))
-        #expect(SpellingKeys.mergeKey("-ing") == "ing")
+        #expect(SpellingKeys.mergeKey("-ing") == "-ing")
+    }
+
+    @Test
+    internal func `D-146 a hyphen that starts or ends the spelling stays in the merge key`() {
+        #expect(SpellingKeys.mergeKey("-able") == "-able")
+        #expect(SpellingKeys.mergeKey("pre-") == "pre-")
+        #expect(SpellingKeys.mergeKey("-ise-") == "-ise-")
+        #expect(SpellingKeys.mergeKey("-able") != SpellingKeys.mergeKey("able"))
+        // Spaces at either end are trimmed first, and any hyphen of P-KEY-5 is written `-`.
+        #expect(SpellingKeys.mergeKey("  -able  ") == "-able")
+        #expect(SpellingKeys.mergeKey("\u{2013}Able") == "-able")
+        #expect(SpellingKeys.mergeKey("pre\u{2010} ") == "pre-")
+        #expect(SpellingKeys.mergeKey("- able") == "-able")
+        #expect(SpellingKeys.mergeKey("--able") == "-able")
+        #expect(SpellingKeys.mergeKey("-") == "-")
+        #expect(SpellingKeys.mergeKey("   ").isEmpty)
+        // Inner runs are still one space.
+        #expect(SpellingKeys.mergeKey("-self- -made-") == "-self made-")
+        // The search key drops them as before.
+        #expect(SpellingKeys.searchKey("-able") == "able")
     }
 
     @Test

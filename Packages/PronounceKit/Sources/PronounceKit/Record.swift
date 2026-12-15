@@ -135,6 +135,11 @@ public struct Record: Sendable, Hashable {
         }
         try checkTags(pronunciation.tags, field: field + ".tags")
         do {
+            try PronunciationCheck.language(pronunciation.language)
+        } catch {
+            throw RecordError(field: field + ".lang", problem: .entry(error))
+        }
+        do {
             try PronunciationCheck.label(pronunciation.label, language: pronunciation.language)
         } catch {
             throw RecordError(field: field + ".label", problem: .entry(error))

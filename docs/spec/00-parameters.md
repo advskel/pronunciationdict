@@ -39,7 +39,7 @@ SwiftLint against this table before it runs anything else (D-58).
 | P-ENT-3 | Tags on a pronunciation | `noun`, `verb`, `adjective`, `adverb`, `past`, `past participle`, `present`, `determiner`, `pronoun`, `preposition`, `interjection`, `conjunction`, `numeral`, `stressed`, and `usage:<text>`. The five after `determiner` were added by D-98 |
 | P-ENT-4 | Language code for American English | `en-US` |
 | P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name. `organization`, `topic`: the title. `word`, `name`: empty |
-| P-ENT-6 | Longest original-language pronunciation (`03` §6) | 64 characters, counted as a reader sees them: a letter with its marks counts once (D-83) |
+| P-ENT-6 | Longest original-language pronunciation (`03` §6) | 64 characters, counted as a reader sees them: a letter with its marks counts once (D-83), and a spacing mark such as ʰ or ː counts as one of its own (D-151) |
 | P-ENT-7 | Prefixes followed by a capital, in a `name` that no case-aware source spells (REQ-MRG-8, D-107) | O' and D' at the start of a word, and Mc |
 
 ## 3. Sources (P-SRC)
@@ -156,4 +156,4 @@ in manifest order (D-117).
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-CONV-1 | Most readings one General IPA string gives through its optional parts (`03` §3.1, D-85) | 4 |
+| P-CONV-1 | Most distinct readings one General IPA string gives through its optional parts (`03` §3.1, D-85, D-153) | 4 |

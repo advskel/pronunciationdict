@@ -63,6 +63,17 @@ internal struct CardBuilderTests {
     }
 
     @Test
+    internal func `REQ-PROD-4 a Wiktionary loanword shows its American and original forms`()
+        async throws
+    {
+        let croissant = try #require(try await Self.fixtureCards("croissant").first)
+        let labels = croissant.pronunciations.map(\.label)
+        #expect(labels == [.american, .american, .american, .original])
+        #expect(croissant.pronunciations.last?.languageName == "French")
+        #expect(croissant.pronunciations.last?.sourceNames == ["Wiktionary"])
+    }
+
+    @Test
     internal func `REQ-UI-11 an original language has its name and no respelling`()
         async throws
     {
@@ -70,8 +81,9 @@ internal struct CardBuilderTests {
         let american = try #require(gnocchi.pronunciations.first)
         #expect(american.label == .american)
         #expect(american.respelling != nil)
-        let original = try #require(gnocchi.pronunciations.last)
-        #expect(original.label == .original)
+        // Wikipedia outranks Wiktionary, whose original (M9) comes after it.
+        let original = try #require(gnocchi.pronunciations.first { $0.label == .original })
+        #expect(gnocchi.pronunciations.last?.sourceNames == ["Wiktionary"])
         #expect(original.ipa == "ˈɲɔkki")
         #expect(original.languageName == "Italian")
         #expect(original.respelling == nil)

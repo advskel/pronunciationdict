@@ -1,0 +1,17 @@
+Wiktionary, the free dictionary: https://en.wiktionary.org/
+Used: kaikki.org's raw Wiktextract data of the English Wiktionary, raw-wiktextract-data.jsonl.gz,
+from the Wiktionary dump of 2026-10-01, extracted by kaikki.org on 2026-10-30 (D-139):
+https://kaikki.org/dictionary/rawdata.html
+
+Wiktionary's text is by its contributors and is available under the Creative Commons
+Attribution-ShareAlike 4.0 International license (CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/), and also under the GNU Free Documentation
+License. kaikki.org's extract keeps Wiktionary's licenses. The extract was made with Wiktextract,
+by Tatu Ylonen (https://github.com/tatuylonen/wiktextract).
+
+What this project does with it: pronunciations of English words and the original-language
+pronunciations of loanwords are taken from it, converted to the dictionary's American English IPA
+where they are American (docs/spec/03-pronunciation.md), and merged with other sources. The data
+was changed in this way. The dictionary that holds them is published as a whole under CC BY-SA 4.0
+(D-22), and every Wiktionary pronunciation credits Wiktionary's contributors and kaikki.org
+(docs/spec/09-licensing-privacy.md §2).

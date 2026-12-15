@@ -18,4 +18,26 @@ internal enum SafeFile {
             throw .writeFailed(path: url.path, reason: error.localizedDescription)
         }
     }
+
+    /// Moves a finished file into place, replacing what is there and making its folder if
+    /// needed.
+    ///
+    /// - Parameters:
+    ///   - source: The finished file.
+    ///   - url: Where it goes.
+    /// - Throws: `PipelineError.writeFailed` when it cannot be moved.
+    internal static func move(_ source: URL, to url: URL) throws(PipelineError) {
+        let manager = FileManager.default
+        do {
+            try manager.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if manager.fileExists(atPath: url.path) {
+                _ = try manager.replaceItemAt(url, withItemAt: source)
+            } else {
+                try manager.moveItem(at: source, to: url)
+            }
+        } catch {
+            throw .writeFailed(path: url.path, reason: error.localizedDescription)
+        }
+    }
 }

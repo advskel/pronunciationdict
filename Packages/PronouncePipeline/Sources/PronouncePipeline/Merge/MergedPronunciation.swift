@@ -120,17 +120,23 @@ internal struct MergedPronunciation: Sendable {
 
     /// Makes the pronunciation the dictionary stores.
     ///
-    /// - Parameter label: Its label.
+    /// - Parameters:
+    ///   - label: Its label.
+    ///   - keepsPartsOfSpeech: Whether its note names parts of speech: only in an entry with
+    ///     more than one American pronunciation (REQ-MRG-6, D-147).
     /// - Returns: The pronunciation.
     /// - Throws: `EntryError` when it breaks a rule of `04` §1.
-    internal func pronunciation(label: PronunciationLabel) throws(EntryError) -> Pronunciation {
-        try Pronunciation(
+    internal func pronunciation(label: PronunciationLabel, keepsPartsOfSpeech: Bool)
+        throws(EntryError) -> Pronunciation
+    {
+        let noted = keepsPartsOfSpeech ? tags : PronunciationNote.withoutPartsOfSpeech(tags)
+        return try Pronunciation(
             ipa: stored.pronunciation.ipa,
             language: stored.pronunciation.language,
             label: label,
             sources: sources,
             confidence: confidence,
-            note: PronunciationNote.text(of: tags),
+            note: PronunciationNote.text(of: noted),
             reviewed: reviewed
         )
     }

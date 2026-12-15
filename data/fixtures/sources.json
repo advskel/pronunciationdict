@@ -56,6 +56,15 @@
       "files": []
     },
     {
+      "code": "wiktionary",
+      "name": "Wiktionary",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Fixture: cut from the Wiktionary import",
+      "files": []
+    },
+    {
       "code": "amepd",
       "name": "AmEPD",
       "url": "https://example.org/fixture",
