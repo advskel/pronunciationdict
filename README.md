@@ -4,14 +4,20 @@ An iOS app that shows how to say a word or name, as IPA and as a
 plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** M0 to M10 and the first review (R1) are done: the quality
-gate, the early checks (results in
+**Status:** M0 to M12 and the reviews R1 and R2 are done (R2 checked the
+pipeline and the data, and added a hand-checked drop list of wrong
+source rows); next is M13, suggestions while typing. Built so far: the
+quality gate, the early checks (results in
 [docs/early-checks.md](docs/early-checks.md)), the core logic, the
-dictionary file, the pipeline with a dictionary from six sources
-(Wiktionary among them, with the original pronunciations of
-loanwords, and Wikipedia, with places, people, and organizations in
-their contexts), and a first app that looks a word up, shows its cards,
-and links each Wikipedia pronunciation to its article.
+dictionary file, the pipeline with a dictionary from ten sources
+(Wikipedia, with places, people, and organizations in their contexts;
+Say How? and the VOA Pronunciation Guide; Misaki's two dictionaries;
+Wiktionary, with the original pronunciations of loanwords; AmEPD;
+CMUdict; Moby Pronunciator II; and a hand-checked override list) and
+three lists that carry no pronunciations (the 2020 Census's last names
+and first names, and wordfreq's word frequencies), and a first app that
+looks a word up, shows its cards, and links each Wikipedia pronunciation
+to its article.
 What version 1 is lives in [docs/spec/](docs/spec/README.md).
 The order of the work is in [PLAN.md](PLAN.md). What is still undecided
 is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
@@ -32,7 +38,7 @@ is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 | `Packages/PronounceFlow/` | The logic behind the app's screens: the lookup, the screen's state, and the result cards (D-124) |
 | `Packages/PronounceGate/` | The gate's own tool: the doc-comment, coverage, and version checks |
 | `Makefile` | `make check`, the gate; `make help` lists the rest |
-| `licenses/` | Third-party license texts |
+| `licenses/` | Third-party license texts, and `DATA.md`: the license of each data file in git |
 | `data/` | The source manifest (`sources.json`), the override list, the fixture records and the fixture dictionary (`fixtures/`), and other inputs; downloads, importer output, and build output are not in git |
 
 One more package is specified and not created yet: `PronounceFallback`
@@ -43,9 +49,29 @@ One more package is specified and not created yet: `PronounceFallback`
 Xcode 27.3 (Swift 6.4, with swift-format inside), SwiftLint 0.65.1, and
 Git LFS. Nothing else. `make check` refuses to run with another Xcode or
 SwiftLint. Its first run downloads the pinned packages: GRDB,
-swift-argument-parser, and swift-syntax for the gate's tool. Run it from a folder that is not under `/tmp` or `/var`:
+swift-argument-parser and SwiftSoup for the pipeline, and swift-syntax
+for the gate's tool. Run it from a folder that is not under `/tmp` or `/var`:
 the analyzer lane cannot read the app's build log there, and fails. The project file uses Xcode 27's JSON format.
 
-The code is under the MIT license ([LICENSE](LICENSE)).
+## Licenses
+
+The code is under the MIT license ([LICENSE](LICENSE)). The data is
+not:
+
+- The dictionary (`App/Resources/dictionary.sqlite`), the fixture
+  dictionary, the override list, and the drop list are under CC BY-SA
+  4.0 (https://creativecommons.org/licenses/by-sa/4.0/), as one work
+  built from the sources that `data/sources.json` credits.
+- The fixture records and the pipeline's test fixtures are excerpts of
+  those sources, under each source's own license: CC BY-SA 4.0
+  (Wikipedia, Wiktionary, wordfreq), Apache 2.0 (Misaki), BSD 2-clause
+  (AmEPD, CMUdict), or the public domain (Say How?, VOA, Moby, the
+  Census lists). A few test files are written for the tests and are
+  under the MIT license, as code.
+
+[licenses/DATA.md](licenses/DATA.md) lists every data file in git with
+its license, its credit, and how it was changed from its source; a gate
+test fails when one is missing (REQ-LIC-6). The license texts of the
+sources and packages are in [licenses/](licenses/).
 
 Build and test commands are in [CLAUDE.md](CLAUDE.md).

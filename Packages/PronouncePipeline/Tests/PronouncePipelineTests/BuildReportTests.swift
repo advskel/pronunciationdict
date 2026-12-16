@@ -3,7 +3,8 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of the text of the build's report (REQ-OUT-2, REQ-IMP-2, R1-37, R1-51, R1-52, R1-54).
+/// Tests of the text of the build's report (REQ-OUT-2, REQ-IMP-2, REQ-MRG-10, R1-37, R1-51, R1-52,
+/// R1-54).
 internal struct BuildReportTests {
     /// A source's or a list's figures.
     ///
@@ -125,5 +126,51 @@ internal struct BuildReportTests {
         #expect(rows.first == "| w204 | word |  | ˈɑbi (misaki_gold); ˈɑbə (cmudict) |")
         #expect(rows.dropFirst().first?.hasPrefix("| w100 |") == true)
         #expect(rows.last?.hasPrefix("| w198 |") == true)
+    }
+
+    @Test
+    internal func `REQ-OUT-2 the report lists every drop with each source it came from`() throws {
+        let records = [
+            try MergeFixture.word("wiktionary", "gnocchi", ["ˈnjoʊki", "ɡəˈnɑktʃi"]),
+            try MergeFixture.word("moby", "gnocchi", ["ɡɪˈnɑktʃi"]),
+            try MergeFixture.word("moby", "Gerhard Jahn", ["ˈjɑn ɡhɛɹhɑɹt"]),
+            try MergeFixture.word("misaki_gold", "sob", ["sɑb"]),
+            try MergeFixture.word("wiktionary", "SOB", ["ˌɛsoʊˈbi"]),
+        ]
+        let rows = [
+            ["gnocchi", "word", "", "en-US", "ɡəˈnɑktʃi", "wiktionary"],
+            ["Gerhard Jahn", "word", "", "en-US", "ˈjɑn ɡhɛɹhɑɹt", "moby"],
+        ]
+        let merged = try MergeFixture.merge(records, dropping: rows)
+        let report = BuildReport(
+            dataVersion: "2026-12-16.2",
+            sources: [],
+            nameLists: [],
+            merged: merged,
+            disagreements: Disagreements(entries: merged.entries),
+            coverage: CoverageTable(records: records, entries: merged.entries),
+            lists: []
+        )
+        .markdown
+        #expect(report.hasPrefix("# Build report\n\nData version 2026-12-16.2: 3 entries, "))
+        #expect(
+            report.contains(
+                "### Pronunciations removed by the drop list (REQ-MRG-10, D-188)\n\n"
+                    + "2 rows of `data/drops.tsv`.\n\n"))
+        let evidence = "wrong in its source | https://example.org/page#L1 |"
+        #expect(
+            report.contains(
+                "| Gerhard Jahn | word |  | en-US | ˈjɑn ɡhɛɹhɑɹt | moby | "
+                    + "not made: nothing was left | \(evidence)\n"
+                    + "| gnocchi | word |  | en-US | ɡəˈnɑktʃi, ɡɪˈnɑktʃi | wiktionary, moby | "
+                    + "kept | \(evidence)\n"))
+        #expect(
+            report.contains(
+                "sharing no American pronunciation with it: in capitals only (D-189) 1; with "
+                    + "accents (D-227) 0.\n"))
+        // A build that drops nothing says so and has no table.
+        let none = try Self.report(records)
+        #expect(none.contains("0 rows of `data/drops.tsv`.\n"))
+        #expect(!none.contains("| Spelling | Kind | Context | Language | Removed |"))
     }
 }

@@ -69,9 +69,7 @@ internal struct WiktionaryLink: Hashable, Sendable {
             )
         }
         guard WiktionaryTags.linkTemplates.contains(template.name),
-            let keyword = template.args[WiktionaryTags.languageArgument],
-            WiktionaryTags.borrowingKeywords.contains(keyword),
-            let spec = template.args[WiktionaryTags.wordArgument],
+            let spec = borrowedSpec(in: template),
             let colon = spec.firstIndex(of: languageSeparator)
         else {
             return nil
@@ -87,6 +85,22 @@ internal struct WiktionaryLink: Hashable, Sendable {
             word: cleanedWord.isEmpty ? nil : cleanedWord,
             romanization: inlineRomanization(raw)
         )
+    }
+
+    /// The "language:word" a link template gives after its first borrowing keyword, wherever
+    /// the keyword stands among the positional arguments (R2-29, D-148).
+    ///
+    /// - Parameter template: The link template.
+    /// - Returns: The argument after the keyword, or nil when the template has no borrowing.
+    private static func borrowedSpec(in template: WiktionaryTemplate) -> String? {
+        var position = WiktionaryTags.firstKeywordArgument
+        while let argument = template.args[String(position)] {
+            if WiktionaryTags.borrowingKeywords.contains(argument) {
+                return template.args[String(position + 1)]
+            }
+            position += 1
+        }
+        return nil
     }
 
     /// A word with its inline modifiers and link brackets removed.

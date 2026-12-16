@@ -3,7 +3,7 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of a pronunciation's note (REQ-MRG-6, D-110).
+/// Tests of a pronunciation's note (REQ-MRG-6, D-110, D-147, D-229).
 internal struct PronunciationNoteTests {
     @Test
     internal func `D-110 parts of speech in P-ENT-3's order, then the usages`() {
@@ -36,5 +36,38 @@ internal struct PronunciationNoteTests {
         #expect(
             PronunciationNote.text(of: [decomposed, composed])?.unicodeScalars.elementsEqual(
                 "cafe\u{0301}, caf\u{00E9}".unicodeScalars) == true)
+    }
+
+    @Test
+    internal func `D-229 a part of speech that every pronunciation carries is dropped`() throws {
+        // Parts of speech tell pronunciations apart only when they differ.
+        #expect(!PronunciationNote.partsOfSpeechTellApart([]))
+        #expect(!PronunciationNote.partsOfSpeechTellApart([[.noun, .usage("metal")]]))
+        #expect(!PronunciationNote.partsOfSpeechTellApart([[.verb], [.verb, .usage("hid")]]))
+        #expect(!PronunciationNote.partsOfSpeechTellApart([[.noun, .verb], [.verb, .noun]]))
+        #expect(!PronunciationNote.partsOfSpeechTellApart([[], [.usage("x")]]))
+        #expect(PronunciationNote.partsOfSpeechTellApart([[.noun], [.verb]]))
+        #expect(PronunciationNote.partsOfSpeechTellApart([[.noun, .verb], [.noun]]))
+        #expect(PronunciationNote.partsOfSpeechTellApart([[.noun], []]))
+        // Both pronunciations of secreted are verbs: the note says nothing, and is dropped.
+        let secreted: [(String, [PronunciationTag])] = [
+            ("sɪˈkɹitɪd", [.verb]), ("ˈsikɹətɪd", [.verb, .usage("hid")]),
+        ]
+        let result = try MergeFixture.merge([
+            try MergeFixture.tagged("wiktionary", "secreted", secreted),
+            try MergeFixture.tagged("wiktionary", "record", [("ˈɹɛkɚd", [.noun])]),
+            try MergeFixture.tagged("wiktionary", "record", [("ɹɪˈkɔɹd", [.verb])]),
+            // An original-language pronunciation carries no part of speech and does not count.
+            try MergeFixture.borrowed(
+                "wiktionary", "ballet", .word, ["bæˈleɪ"], original: ("fr", "ba.lɛ")),
+            try MergeFixture.tagged(
+                "amepd", "ballet", [("bæˈleɪ", [.noun]), ("ˈbæli", [.noun])]),
+        ])
+        let notes = { (spelling: String) in
+            MergeFixture.entry(result, spelling, .word)?.pronunciations.map(\.note)
+        }
+        #expect(notes("secreted") == [nil, "hid"])
+        #expect(notes("record") == ["verb", "noun"])
+        #expect(notes("ballet") == [nil, nil, nil])
     }
 }

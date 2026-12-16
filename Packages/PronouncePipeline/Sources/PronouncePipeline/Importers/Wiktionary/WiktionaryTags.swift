@@ -1,11 +1,13 @@
+import Foundation
 import PronounceKit
 
 /// The fixed names and lists of the kaikki.org extract that the Wiktionary importer reads (`05`
 /// §3, D-139 to D-144, D-148), each cited by its decision.
 ///
-/// The tag lists classify every tag that the pronunciations of the dump of October 1, 2026
-/// carry; a tag in none of them rejects its pronunciation, so a new dump cannot slip one
-/// through (REQ-IMP-2).
+/// The tag lists classify every tag and raw tag that the pronunciations of the dump of October
+/// 1, 2026 carry; a tag in none of them rejects its pronunciation, so a new dump cannot slip a
+/// new tag through (REQ-IMP-2). A sound's `topics` are not read (D-218), and its free-text
+/// note is read by `WiktionarySelection`.
 internal enum WiktionaryTags {
     /// The language code of English entries.
     internal static let english = "en"
@@ -26,7 +28,8 @@ internal enum WiktionaryTags {
         "Cornwall", "Cumbria", "Dutch", "East", "East-Anglia", "East-Coast", "Eastern",
         "Eastern-New-England", "England", "Essex", "Estuary-English", "France", "French",
         "General-Australian", "General-South-African", "Geordie", "German", "Germany", "Guangdong",
-        "Guangzhou", "Hawaii", "Hiberno-English", "Hong-Kong", "India", "Inland-Northern-American",
+        "Guangzhou", "Hawaii", "Hiberno-English", "Hong Kong", "Hong-Kong", "India",
+        "Inland-Northern-American",
         "Iran", "Ireland", "Irish", "Jamaica", "Japan", "Jewish", "Kent", "Latin", "Latinate",
         "London", "Louisiana", "Maine", "Malaysia", "Mid-Atlantic", "Midlands", "Midwestern-US",
         "Mongolian", "Multicultural-London-English", "Munster", "Nepal", "Nevada", "New-England",
@@ -37,10 +40,77 @@ internal enum WiktionaryTags {
         "Received-Pronunciation", "Russian", "Scotland", "Sheffield", "Singapore",
         "Singapore-English", "Sinological-IPA", "South", "South-Africa", "South-African",
         "South-Asia", "South-Wales", "Southern", "Southern-England", "Southern-US", "Spain",
-        "Spanish", "Sri-Lanka", "Standard", "Standard-Tagalog", "Tasmania", "Tasmanian", "Texas",
+        "Spanish", "Sri-Lanka", "Standard", "Standard-Cantonese", "Standard-Tagalog", "Tasmania",
+        "Tasmanian", "Texas",
         "UK", "Ulster", "Virginia", "Wales", "Wearside", "Welsh-English", "West", "West-Country",
         "West-Midlands", "Western", "Yiddish-influenced", "Yorkshire", "imitating",
     ]
+
+    /// R2-27, D-140: the tags of another accent that name a region of the US, so that a sound
+    /// tagged US as well is still another accent (`Southern-US`, `US`).
+    internal static let americanRegions: Set<String> = [
+        "Appalachia", "Boston", "California", "East-Coast", "Eastern-New-England", "Hawaii",
+        "Inland-Northern-American", "Louisiana", "Maine", "Mid-Atlantic", "Midwestern-US",
+        "Nevada", "New-England", "New-Jersey", "New-York", "New-York-City", "Northeastern",
+        "Northern-US", "Northwestern", "Pennsylvania", "Philadelphia", "Southern-US", "Texas",
+        "Virginia",
+    ]
+
+    /// R2-27, D-140: the tags of a compass direction, which name a region of the US when a
+    /// sound tagged US names no other accent (`Southern`, `US`), and of another country's
+    /// accent otherwise (`British`, `General-American`, `Southern`, `Standard`).
+    internal static let directions: Set<String> = [
+        "Central", "East", "Eastern", "North", "Northern", "South", "Southern", "West", "Western",
+    ]
+
+    /// D-218, D-232: the tags of a merger, which count as another accent when they are a sound's
+    /// only tags besides US and General American (*men* /mɪn/ for pin–pen); beside another tag,
+    /// as in *monitor*'s Atlantic-Canada, General-American, cot-caught-merger, they do not.
+    internal static let mergers: Set<String> = [
+        "cot-caught-merger", "Mary-marry-merry-merger", "pin-pen-merger",
+    ]
+
+    /// D-218: the parts of a note that name a standard accent; a note made only of them, with
+    /// General American among them, is no note (*lead* /lɛd/, "Received Pronunciation, General
+    /// American, CA]").
+    internal static let noteAccents: Set<String> = [
+        "General American", "Received Pronunciation", "CA", "Canada", "Canadian", "US", "UK",
+        "Australia", "New Zealand",
+    ]
+
+    /// D-218: the part of a note that names General American.
+    internal static let generalAmericanNote = "General American"
+
+    /// D-218: the characters that separate and surround the parts of a note.
+    internal static let noteSeparators: Set<Character> = [",", ";"]
+
+    /// D-218: the characters trimmed from each part of a note, such as a stray bracket.
+    internal static let noteTrimmed = CharacterSet(charactersIn: " []().")
+
+    /// D-232: the words that may open a part of a note naming an accent feature, longest first
+    /// (*without the cot–caught merger*).
+    internal static let featureOpenings = ["without the ", "with the ", "without ", "with "]
+
+    /// D-232: the parts of a note that are an accent feature by themselves.
+    internal static let featureNames: Set<String> = ["rhotic", "non-rhotic"]
+
+    /// D-232: the endings of the last word of a part of a note naming an accent feature: a
+    /// merger, a split, a distinction, /æ/ raising, flapping, or yod-dropping (*cot–caught
+    /// merger*, *foot–strut split*, *weak vowel distinction*, *t-flapping*).
+    internal static let featureEndings = [
+        "merger", "split", "distinction", "raising", "flapping", "dropping",
+    ]
+
+    /// D-232: the most words a feature's name may have before its ending (*weak vowel
+    /// merger*); a longer part, such as "Northern US or with the cot–caught merger", is a usage.
+    internal static let featureNameWords = 2
+
+    /// D-232: the word that may follow a feature with the sound it is limited to (*without /æ/
+    /// raising before /ɡ/*).
+    internal static let featureContext = "before"
+
+    /// D-232: the words of that limit, the word "before" and the sound.
+    internal static let featureContextWords = 2
 
     /// The qualifiers that skip a pronunciation (D-140).
     ///
@@ -54,11 +124,11 @@ internal enum WiktionaryTags {
     internal static let neutral: Set<String> = [
         "abbreviation", "adjective", "also", "alternative", "Anglicised", "attributive",
         "before-vowel", "colloquial", "common", "comparative", "concrete", "contemporary",
-        "contracted", "cot-caught-merger", "derived", "emphatic", "English", "especially", "formal",
+        "contracted", "derived", "emphatic", "English", "especially", "formal",
         "general", "in-compounds", "in-plural", "informal", "intensifier", "Internet",
         "interrogative", "intransitive", "ironic", "Leet", "letter", "literary", "mainly",
-        "Mary-marry-merry-merger", "material", "modern", "Modern", "name", "negative", "noun",
-        "offensive", "often", "past", "person", "pin-pen-merger", "place", "plural", "poetic",
+        "material", "modern", "Modern", "name", "negative", "noun",
+        "offensive", "often", "past", "person", "place", "plural", "poetic",
         "positive", "possibly", "predicative", "present", "pronunciation-spelling", "proper-noun",
         "rare", "reduced", "reduplication", "sentence-final", "singular", "sometimes", "standard",
         "stressed", "superlative", "surname", "syncope", "traditional", "Traditional", "transitive",
@@ -111,9 +181,13 @@ internal enum WiktionaryTags {
     /// D-148: the argument of a template that names the source language.
     internal static let languageArgument = "2"
 
-    /// D-148: the argument of a borrowing template that names the source word, and of a link
-    /// template that holds "language:word".
+    /// D-148: the argument of a borrowing template that names the source word.
     internal static let wordArgument = "3"
+
+    /// R2-29, D-148: the first argument of a link template that may hold a relation keyword;
+    /// the argument after a borrowing keyword, wherever it stands, holds "language:word"
+    /// (`{{etymon|en|:inh|…|:bor|fr:instant}}`).
+    internal static let firstKeywordArgument = 2
 
     /// D-148: the argument of a borrowing template that gives the source word's romanization.
     internal static let romanizationArgument = "tr"

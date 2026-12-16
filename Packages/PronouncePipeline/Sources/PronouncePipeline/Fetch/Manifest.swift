@@ -1,7 +1,8 @@
 import Foundation
 
 /// The source manifest, `data/sources.json`: every source with its files, version, license, and
-/// credit (REQ-SRC-1), and the manifest's date (D-97).
+/// credit (REQ-SRC-1), and the manifest's date and revision, which make the data version (D-97,
+/// D-212).
 internal struct Manifest: Decodable, Equatable {
     /// How many hexadecimal digits a SHA-256 has.
     private static let hashLength = 64
@@ -12,12 +13,28 @@ internal struct Manifest: Decodable, Equatable {
     /// The characters a source code may have: it names a folder under `data/raw/` (REQ-IMP-3).
     private static let codeCharacters = Set("abcdefghijklmnopqrstuvwxyz0123456789_")
 
-    /// The date, YYYY-MM-DD, changed whenever the manifest changes; `meta.data_version` copies
-    /// it (D-97).
+    /// The fewest a revision can be: the second change of a day (D-212).
+    private static let firstRevision = 2
+
+    /// What stands between the date and the revision in a data version (D-212).
+    private static let revisionSeparator = "."
+
+    /// The date, YYYY-MM-DD, changed whenever the manifest, the override list, or the drop list
+    /// changes (D-97, D-183, D-188).
     internal let date: String
+
+    /// The number of the change on that date, set by hand with it: none for the first change of
+    /// a day, 2 for the second (D-212).
+    internal let revision: Int?
 
     /// The sources, in the manifest's order.
     internal let sources: [ManifestSource]
+
+    /// The data version, which `meta.data_version` copies (REQ-DB-2): the date, or the date, a
+    /// period, and the revision, as in `2026-12-16.2` (D-212).
+    internal var dataVersion: String {
+        revision.map { date + Self.revisionSeparator + String($0) } ?? date
+    }
 
     /// Reads and checks a manifest.
     ///
@@ -104,13 +121,18 @@ internal struct Manifest: Decodable, Equatable {
         return source
     }
 
-    /// Checks the rules a decoder cannot: the date's form, unique and plain codes, plain file
-    /// names, HTTPS addresses, and well-formed hashes.
+    /// Checks the rules a decoder cannot: the date's form, a revision of 2 or more, unique and
+    /// plain codes, plain file names, HTTPS addresses, and well-formed hashes.
     ///
     /// - Throws: `PipelineError.badManifest`, naming the rule broken.
     private func check() throws(PipelineError) {
         guard Self.isDate(date) else {
             throw .badManifest("the date \(date) is not YYYY-MM-DD (D-97)")
+        }
+        if let revision, revision < Self.firstRevision {
+            throw .badManifest(
+                "the revision \(revision) is not 2 or more; the first change of a day has none "
+                    + "(D-212)")
         }
         guard Set(sources.map(\.code)).count == sources.count else {
             throw .badManifest("a source code appears twice")

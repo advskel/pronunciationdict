@@ -47,6 +47,22 @@ internal struct RepositoryRulesTests {
         "Data(contentsOf: fileURL)",
     ]
 
+    /// The app's String Catalog (REQ-UI-4).
+    private static let catalogPath = "App/Localizable.xcstrings"
+
+    /// Every key of the String Catalog, each its own English text: the labels (P-ENT-2), the
+    /// kinds and the screen's other texts (D-130), and the patterns that place dictionary text
+    /// (REQ-UI-10, REQ-UI-11, D-159), as DisplayTexts in PronounceFlow uses them (R2-14).
+    private static let screenTexts = [
+        "Common US", "Also heard", "Local", "Own pronunciation", "American English",
+        "%@ (original)", "From its parts", "AI answer", "On-phone guess",
+        "Word", "Name", "Place", "Person", "Organization", "Topic",
+        "Word or name", "Type a word or a name, then tap Search.", "No pronunciation found",
+        "May be wrong", "Checked", "The dictionary is missing or damaged. Reinstall the app.",
+        "This dictionary is too new for this version of the app. Update the app.",
+        "%@ · %@", "%@, %@", "/%@/", "Wikipedia article: %@",
+    ]
+
     /// Reads a text file of the repository.
     ///
     /// - Parameter path: The file's path from the repository's folder.
@@ -246,14 +262,14 @@ internal struct RepositoryRulesTests {
     }
 
     @Test
-    internal func `P-ENT-2 the String Catalog holds each label's text`() throws {
-        let catalog = try Self.text(of: "App/Localizable.xcstrings")
-        let texts = [
-            "Common US", "Also heard", "Local", "Own pronunciation", "American English",
-            "%@ (original)", "From its parts", "AI answer", "On-phone guess",
-        ]
-        for text in texts {
-            #expect(catalog.contains("\"\(text)\" : {"), "no \(text)")
+    internal func `P-ENT-2 the String Catalog holds each text the screen shows (R2-14)`() throws {
+        let data = try Data(contentsOf: Self.root.appendingPathComponent(Self.catalogPath))
+        let catalog = try JSONDecoder().decode(StringCatalog.self, from: data)
+        #expect(catalog.sourceLanguage == "en")
+        for key in Self.screenTexts {
+            let english = catalog.strings[key]?.localizations["en"]?.stringUnit.value
+            #expect(english == key, "\(key) is \(english ?? "missing") in the catalog")
         }
+        #expect(Set(catalog.strings.keys) == Set(Self.screenTexts))
     }
 }

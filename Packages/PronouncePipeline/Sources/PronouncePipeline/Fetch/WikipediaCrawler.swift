@@ -108,8 +108,11 @@ internal struct WikipediaCrawler {
     ///
     /// - Returns: The snapshot's path from the repository's folder, and its SHA-256.
     /// - Throws: `PipelineError` when a request fails, the server keeps asking to wait, an
-    ///   answer is not the API's, or a file cannot be written.
+    ///   answer is not the API's, or a file cannot be written; `.writeFailed` when a snapshot of
+    ///   the same date exists, which a crawl never replaces (R2-36).
     internal func crawl() async throws(PipelineError) -> (path: String, sha256: String) {
+        let target = folder.appendingPathComponent(snapshotName)
+        try refuseToReplace(target)
         let titles = try await self.titles()
         let batches = stride(from: 0, to: titles.count, by: PipelineConstants.wikipediaLeadBatch)
             .map { start in
@@ -136,13 +139,26 @@ internal struct WikipediaCrawler {
             }
             joined.append(data)
         }
-        let target = folder.appendingPathComponent(snapshotName)
+        try refuseToReplace(target)
         try SafeFile.write(try GzipWriter.gzip(joined), to: target)
         try? FileManager.default.removeItem(at: work)
         let path =
             "\(PipelineConstants.rawFolder)/\(PipelineConstants.wikipedia.rawValue)/"
             + snapshotName
         return (path, FileHash.sha256(of: target) ?? "")
+    }
+
+    /// Refuses to go on when the snapshot exists already: a pinned snapshot is never replaced
+    /// (D-155, R2-36).
+    ///
+    /// - Parameter target: The snapshot's file.
+    /// - Throws: `PipelineError.writeFailed` when the file exists.
+    private func refuseToReplace(_ target: URL) throws(PipelineError) {
+        if FileManager.default.fileExists(atPath: target.path) {
+            throw .writeFailed(
+                path: target.path,
+                reason: "a snapshot of this date exists; a crawl never replaces one (D-155)")
+        }
     }
 
     /// The titles of the articles that use the template, listed once and kept in the work

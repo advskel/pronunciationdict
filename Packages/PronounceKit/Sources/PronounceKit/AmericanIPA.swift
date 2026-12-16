@@ -17,8 +17,8 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
     public var description: String { text }
 
     /// The phonemes of each word, in order, without stress marks: what a reader of the
-    /// pronunciation hears first, and how many syllables each word has, for the importers'
-    /// REQ-IMP-4.
+    /// pronunciation hears first, for the importers' REQ-IMP-4. `syllableCounts` gives how many
+    /// syllables each word has.
     public var phonemesByWord: [[String]] {
         words.map { $0.flatMap(\.phonemes) }
     }
@@ -82,7 +82,8 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
         self.text = Self.write(syllablesByWord)
     }
 
-    /// Whether a phoneme of REQ-IPA-1 is a vowel, for REQ-IMP-4.
+    /// Whether a phoneme is a vowel, for REQ-IMP-4: a vowel of REQ-IPA-1, or ɜ, the input-only
+    /// vowel that table 2.1 rewrites (D-152).
     ///
     /// - Parameter phoneme: The phoneme.
     /// - Returns: True for a vowel.
@@ -214,12 +215,16 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
         hasher.combine(text)
     }
 
-    /// Whether this pronunciation counts as the same as another: equal after secondary stress is
-    /// removed and every unstressed ɪ is read as ə (REQ-MRG-2, REQ-FB-6, D-27, D-84, D-112).
+    /// Whether this pronunciation counts as the same as another (REQ-MRG-2, REQ-FB-6, D-27, D-84,
+    /// D-112, D-215): the same phonemes across word spaces, every ɪ without primary stress read
+    /// as ə, and the primary stresses of one among those of the other.
+    ///
+    /// The test is not transitive; the merge groups one entry's forms with
+    /// `SameSoundKey.keys(of:)`, which is.
     ///
     /// - Parameter other: Another pronunciation.
     /// - Returns: True when the two count as the same.
     public func isSameSound(as other: Self) -> Bool {
-        SameSoundKey(self) == SameSoundKey(other)
+        SameSoundKey(self).isSame(as: SameSoundKey(other))
     }
 }

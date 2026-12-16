@@ -20,13 +20,22 @@ internal struct SayHowImporter: SourceImporter {
     /// The parenthesis that closes a respelling.
     private static let close: Character = ")"
 
+    /// The stray characters some items have after the closing parenthesis: a private-use space
+    /// (U+F020) and an underscore (D-197).
+    private static let strayEndings: Set<Character> = ["\u{F020}", "_"]
+
     /// Reads one item.
     ///
-    /// - Parameter item: The item's text, such as `Picoult, Jodi (PĒ-kō)`.
+    /// - Parameter written: The item's text, such as `Picoult, Jodi (PĒ-kō)`.
     /// - Returns: Its record.
     /// - Throws: `RejectReason` when its shape, name, or respelling cannot be read, no part of
     ///   the name fits, or the record breaks a rule.
-    private static func record(from item: String) throws(RejectReason) -> Record {
+    internal static func record(from written: String) throws(RejectReason) -> Record {
+        // D-197: a stray character after the closing parenthesis is trimmed.
+        var item = Substring(written)
+        while let last = item.last, strayEndings.contains(last) || last.isWhitespace {
+            item.removeLast()
+        }
         guard item.last == close, let start = item.lastIndex(of: open) else {
             throw .malformedRow
         }
@@ -38,9 +47,13 @@ internal struct SayHowImporter: SourceImporter {
         guard let name = RespelledName(String(item[..<start])) else {
             throw .unreadableName
         }
+        // D-196: a respelling with more pieces than the name has words.
+        guard let lined = name.lined(respelling) else {
+            throw .nothingFits
+        }
         let ipa: AmericanIPA
         do {
-            ipa = try SayHowReader.read(respelling)
+            ipa = try SayHowReader.read(lined)
         } catch {
             throw .notation(error)
         }
@@ -48,7 +61,8 @@ internal struct SayHowImporter: SourceImporter {
             let spelling = PronouncedPart.part(
                 of: name.context,
                 surname: name.surname,
-                readings: [ipa]
+                readings: [ipa],
+                kind: .person
             )
         else {
             throw .nothingFits

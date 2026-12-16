@@ -34,6 +34,9 @@ internal enum TarArchive {
     /// The radix of a header's numbers.
     private static let octal = 8
 
+    /// The digits of an octal number.
+    private static let octalDigits: Set<Character> = ["0", "1", "2", "3", "4", "5", "6", "7"]
+
     /// The files of an archive by their paths in it.
     ///
     /// - Parameters:
@@ -93,10 +96,16 @@ internal enum TarArchive {
 
     /// The octal number of a field, written with spaces or NULs around it.
     ///
+    /// Only the digits 0 to 7 count: a sign, as in "-1", or any other character refuses the
+    /// field, so a size can never be negative (R2-21).
+    ///
     /// - Parameter field: The field's bytes.
     /// - Returns: The number, or nil when it is not one.
     private static func number(in field: ArraySlice<UInt8>) -> Int? {
         let digits = text(in: field).trimmingCharacters(in: .whitespaces)
+        guard !digits.isEmpty, digits.allSatisfy(octalDigits.contains) else {
+            return nil
+        }
         return Int(digits, radix: octal)
     }
 }

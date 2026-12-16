@@ -150,6 +150,52 @@ internal enum MergeFixture {
         try Merger(names: names, wordRanks: wordRanks).merge(records)
     }
 
+    /// Makes a record with American pronunciations and one in its original language.
+    ///
+    /// - Parameters:
+    ///   - source: The source's code.
+    ///   - spelling: The spelling.
+    ///   - kind: The kind, `word` or `name`.
+    ///   - ipa: The American pronunciations; none for a record with only the original.
+    ///   - original: The original language's code and the text in it.
+    /// - Returns: The record.
+    /// - Throws: `RecordError` for a record that breaks a rule, or an error for a code that is
+    ///   not a language's.
+    internal static func borrowed(
+        _ source: String,
+        _ spelling: String,
+        _ kind: EntryKind,
+        _ ipa: [String],
+        original: (language: String, ipa: String)
+    ) throws -> SourcedRecord {
+        guard let language = LanguageTag(original.language) else {
+            throw PipelineError.missingInput(original.language)
+        }
+        let pronunciations =
+            ipa.map { RecordPronunciation(ipa: $0) }
+            + [RecordPronunciation(ipa: original.ipa, language: language, label: .original)]
+        return make(
+            source, try Record(spelling: spelling, kind: kind, pronunciations: pronunciations))
+    }
+
+    /// Merges records with the fixture's name lists and a drop list (REQ-MRG-10).
+    ///
+    /// - Parameters:
+    ///   - records: The records.
+    ///   - rows: The drop list's rows: each one's spelling, kind, context, language, IPA, and
+    ///     source; the reason, the link, and the date are filled in.
+    /// - Returns: The result.
+    /// - Throws: `PipelineError` when a row is not valid or the merge fails.
+    internal static func merge(
+        _ records: [SourcedRecord], dropping rows: [[String]]
+    ) throws(PipelineError) -> MergeResult {
+        let text = BuildFixture.dropList(
+            rows.map { $0 + ["wrong in its source", "https://example.org/page#L1", "2026-12-16"] })
+        var merger = Merger(names: names, wordRanks: [:])
+        merger.drops = try DropList.read(text, file: PipelineConstants.dropListPath)
+        return try merger.merge(records)
+    }
+
     /// The entry of a kind with a spelling.
     ///
     /// - Parameters:

@@ -15,6 +15,10 @@ internal struct GzipLineStream {
     /// The file's path from the repository's folder, for errors.
     internal let path: String
 
+    /// How many bytes are read or inflated at a time; tests set a few, so that a line spans
+    /// several reads.
+    internal var chunk = GzipReader.defaultChunk
+
     /// Calls a closure with each line of the inflated file, without its line break, in order.
     ///
     /// - Parameter body: What to do with a line; an error it throws stops the reading.
@@ -27,10 +31,10 @@ internal struct GzipLineStream {
         defer {
             try? handle.close()
         }
-        var reader = GzipReader(handle: handle, path: path)
+        var reader = GzipReader(handle: handle, path: path, chunk: chunk)
         var pending = Data()
-        let emit = { (chunk: Data) throws(PipelineError) in
-            pending.append(chunk)
+        let emit = { (piece: Data) throws(PipelineError) in
+            pending.append(piece)
             var start = pending.startIndex
             while let end = pending[start...].firstIndex(of: Self.newline) {
                 try body(pending[start..<end])

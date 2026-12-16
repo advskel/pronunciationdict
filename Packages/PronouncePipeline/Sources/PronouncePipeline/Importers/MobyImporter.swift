@@ -44,13 +44,14 @@ internal struct MobyImporter: SourceImporter {
             tags = [tag]
             headword = String(headword[..<slash])
         }
+        let spelling = headword.replacing(String(wordSeparator), with: " ")
         let ipa: AmericanIPA
-        do {
-            ipa = try MobyReader.read(pronunciation)
+        do throws(NotationError) {
+            // D-190: the headword tells whether t/S/ is tʃ or t then ʃ.
+            ipa = try MobyReader.read(pronunciation, headword: spelling)
         } catch {
             throw .notation(error)
         }
-        let spelling = headword.replacing(String(wordSeparator), with: " ")
         return MobyLine(ipa: ipa, spelling: spelling, kind: kind(of: spelling), tags: tags)
     }
 

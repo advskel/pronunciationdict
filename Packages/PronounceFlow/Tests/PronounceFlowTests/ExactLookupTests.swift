@@ -4,7 +4,7 @@ import Testing
 
 @testable import PronounceFlow
 
-/// Tests of step 1 of the lookup (`07` §1, REQ-FLOW-4).
+/// Tests of step 1 of the lookup (`07` §1, REQ-FLOW-4, D-127, D-207).
 internal struct ExactLookupTests {
     /// The entries a query finds in the fixture dictionary.
     ///
@@ -61,6 +61,29 @@ internal struct ExactLookupTests {
         #expect(try await lookup.entries(for: "newyork") == [word, place])
         // R1-28: spaces around the query do not stop it being spelled as typed.
         #expect(try await lookup.entries(for: " New York\u{00A0}") == [place, word])
+    }
+
+    @Test
+    internal func `D-207 a word in capitals only and the small-letter word each have a card`()
+        async throws
+    {
+        // D-189: the merge keeps SOB and sob apart, two `word` entries of one key. The reader
+        // gives `sort` order, which puts capitals first.
+        let initialism = try TestEntries.entry(
+            "SOB", .word, [TestEntries.american("ˌɛsoʊˈbi", ["wikipedia"])])
+        let word = try TestEntries.entry(
+            "sob", .word, [TestEntries.american("sɑb", ["misaki_gold"])])
+        let lookup = ExactLookup(reader: StubReader(["sob": [initialism, word]], error: nil))
+        // D-127: both are spelled as typed, ignoring case, so they keep `sort` order however
+        // the query is written, and neither is taken into the other's card (D-125).
+        for query in ["sob", "SOB", "Sob"] {
+            let entries = try await lookup.entries(for: query)
+            #expect(entries == [initialism, word])
+            let cards = CardBuilder(sources: TestEntries.sources).cards(for: entries)
+            #expect(cards.map(\.spelling) == ["SOB", "sob"])
+            #expect(cards.map(\.kinds) == [[.word], [.word]])
+            #expect(cards.map { $0.pronunciations.map(\.ipa) } == [["ˌɛsoʊˈbi"], ["sɑb"]])
+        }
     }
 
     @Test

@@ -6,8 +6,61 @@ import Testing
 
 /// Tests of the texts the screens show (REQ-UI-4, P-ENT-2, D-130).
 ///
-/// With no String Catalog loaded, each text reads as its key, which is its English text.
+/// With no String Catalog loaded, each text reads as its key, which is its English text. So the
+/// tests also read the app's String Catalog, `App/Localizable.xcstrings`, and fail when a key the
+/// screen uses is missing there or its English text differs (R2-14).
 internal struct DisplayTextsTests {
+    /// The app's String Catalog, found from this file's place in the repository.
+    private static let catalogURL = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .appendingPathComponent("App/Localizable.xcstrings")
+
+    /// The placeholder for an argument in a key of the catalog.
+    private static let argumentMark = "%@"
+
+    /// Reads a key's English text from the app's String Catalog.
+    ///
+    /// - Parameter key: The key.
+    /// - Returns: Its English text, or nil when the catalog lacks the key or its English text.
+    /// - Throws: An error if the catalog cannot be read.
+    private static func catalogText(_ key: String) throws -> String? {
+        let catalog = try JSONDecoder().decode(
+            StringCatalog.self, from: Data(contentsOf: catalogURL))
+        // The keys are written in the catalog's source language, English.
+        return catalog.strings[key]?.localizations[catalog.sourceLanguage]?.stringUnit.value
+    }
+
+    /// The English text the app shows for a text of the screen, read from the catalog.
+    ///
+    /// - Parameter resource: The text, as `DisplayTexts` gives it.
+    /// - Returns: The catalog's English text for its key, or nil when the catalog lacks it.
+    /// - Throws: An error if the catalog cannot be read.
+    private static func shown(_ resource: LocalizedStringResource) throws -> String? {
+        try catalogText(resource.key)
+    }
+
+    /// Fills a pattern of the catalog with its arguments, as the app does.
+    ///
+    /// - Parameters:
+    ///   - key: The pattern's key.
+    ///   - arguments: The text for each argument, in order.
+    /// - Returns: The filled text, or nil when the catalog lacks the pattern.
+    /// - Throws: An error if the catalog cannot be read.
+    private static func filled(_ key: String, _ arguments: String...) throws -> String? {
+        guard let pattern = try catalogText(key) else {
+            return nil
+        }
+        var parts = pattern.components(separatedBy: argumentMark)
+        for (index, argument) in arguments.enumerated() where index + 1 < parts.count {
+            parts[index] += argument
+        }
+        return parts.joined()
+    }
+
     /// A card pronunciation with a label and a language, for its label's text.
     ///
     /// - Parameters:
@@ -57,8 +110,9 @@ internal struct DisplayTextsTests {
     ])
     internal func `P-ENT-2 each label has its text (R1-28)`(
         _ label: PronunciationLabel, _ text: String
-    ) {
+    ) throws {
         #expect(DisplayTexts.label(of: Self.pronunciation(label)) == text)
+        #expect(try Self.catalogText(text) == text)
     }
 
     @Test
@@ -66,6 +120,7 @@ internal struct DisplayTextsTests {
         let italian = try #require(LanguageTag("it"))
         #expect(
             DisplayTexts.label(of: Self.pronunciation(.original, italian)) == "Italian (original)")
+        #expect(try Self.filled("%@ (original)", "Italian") == "Italian (original)")
         let unknown = try #require(LanguageTag("xyz"))
         #expect(DisplayTexts.label(of: Self.pronunciation(.original, unknown)) == "xyz (original)")
     }
@@ -74,19 +129,22 @@ internal struct DisplayTextsTests {
         (EntryKind.word, "Word"), (.name, "Name"), (.place, "Place"), (.person, "Person"),
         (.organization, "Organization"), (.topic, "Topic"),
     ])
-    internal func `D-130 each kind has its name (R1-28)`(_ kind: EntryKind, _ text: String) {
+    internal func `D-130 each kind has its name (R1-28)`(_ kind: EntryKind, _ text: String) throws {
         #expect(DisplayTexts.kindLine(of: Self.card([kind])) == text)
+        #expect(try Self.catalogText(text) == text)
     }
 
     @Test
-    internal func `REQ-UI-10 the kind line joins the kinds and the context`() {
+    internal func `REQ-UI-10 the kind line joins the kinds and the context`() throws {
         let place = Self.card([.place], context: "Peabody, Massachusetts")
         #expect(DisplayTexts.kindLine(of: place) == "Place · Peabody, Massachusetts")
         #expect(DisplayTexts.kindLine(of: Self.card([.word, .name])) == "Word · Name")
+        #expect(try Self.filled("%@ · %@", "Word", "Name") == "Word · Name")
     }
 
     @Test
-    internal func `D-130 source names are joined by commas (R1-25)`() {
+    internal func `D-130 source names are joined by commas (R1-25)`() throws {
+        #expect(try Self.filled("%@, %@", "AmEPD", "CMUdict") == "AmEPD, CMUdict")
         let three = Self.pronunciation(.common, sourceNames: ["Misaki (gold)", "AmEPD", "CMUdict"])
         #expect(DisplayTexts.sourceLine(of: three) == "Misaki (gold), AmEPD, CMUdict")
         let one = Self.pronunciation(.common, sourceNames: ["Wikipedia"])
@@ -94,8 +152,9 @@ internal struct DisplayTextsTests {
     }
 
     @Test
-    internal func `REQ-UI-11 the IPA stands between slashes`() {
+    internal func `REQ-UI-11 the IPA stands between slashes`() throws {
         #expect(DisplayTexts.slashed("ˈpibədi") == "/ˈpibədi/")
+        #expect(try Self.filled("/%@/", "ˈpibədi") == "/ˈpibədi/")
         #expect(DisplayTexts.ipa(of: Self.pronunciation(.common)) == "/ɹoʊz/")
     }
 
@@ -128,6 +187,9 @@ internal struct DisplayTextsTests {
         #expect(
             DisplayTexts.articleLine(of: article) == "Wikipedia article: Peabody, Massachusetts")
         #expect(
+            try Self.filled("Wikipedia article: %@", "Peabody, Massachusetts")
+                == "Wikipedia article: Peabody, Massachusetts")
+        #expect(
             article.url?.absoluteString == "https://en.wikipedia.org/wiki/Peabody,_Massachusetts")
         let odd = WikipediaArticle(title: "C++ (programming language)? #1 100%; Kauaʻi")
         #expect(
@@ -140,18 +202,18 @@ internal struct DisplayTextsTests {
     }
 
     @Test
-    internal func `D-130 the screen's texts are the spec's`() {
-        #expect(String(localized: DisplayTexts.placeholder) == "Word or name")
+    internal func `D-130 the screen's texts are the spec's and in the catalog (R2-14)`() throws {
+        #expect(try Self.shown(DisplayTexts.placeholder) == "Word or name")
         #expect(
-            String(localized: DisplayTexts.hint) == "Type a word or a name, then tap Search.")
-        #expect(String(localized: DisplayTexts.nothingFound) == "No pronunciation found")
-        #expect(String(localized: DisplayTexts.text(of: .mayBeWrong)) == "May be wrong")
-        #expect(String(localized: DisplayTexts.text(of: .checked)) == "Checked")
+            try Self.shown(DisplayTexts.hint) == "Type a word or a name, then tap Search.")
+        #expect(try Self.shown(DisplayTexts.nothingFound) == "No pronunciation found")
+        #expect(try Self.shown(DisplayTexts.text(of: .mayBeWrong)) == "May be wrong")
+        #expect(try Self.shown(DisplayTexts.text(of: .checked)) == "Checked")
         #expect(
-            String(localized: DisplayTexts.message(for: .missingOrDamaged))
+            try Self.shown(DisplayTexts.message(for: .missingOrDamaged))
                 == "The dictionary is missing or damaged. Reinstall the app.")
         #expect(
-            String(localized: DisplayTexts.message(for: .tooNew))
+            try Self.shown(DisplayTexts.message(for: .tooNew))
                 == "This dictionary is too new for this version of the app. Update the app.")
     }
 }

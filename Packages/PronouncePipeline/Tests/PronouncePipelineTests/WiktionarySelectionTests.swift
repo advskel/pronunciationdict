@@ -62,9 +62,137 @@ internal struct WiktionarySelectionTests {
     }
 
     @Test
-    internal func `D-140 a US region counts as another accent`() throws {
-        let result = try Self.chosen(#"{"ipa": "/təˈmɑɹə/", "tags": ["New-York-City"]}"#)
-        #expect(result.ipa.isEmpty)
+    internal func `D-140 a US region counts as another accent, beside US too`() throws {
+        #expect(try Self.chosen(#"{"ipa": "/təˈmɑɹə/", "tags": ["New-York-City"]}"#).ipa.isEmpty)
+        // The extract writes the region beside US (R2-27): *always*, *cold*.
+        let always = try Self.chosen(
+            #"{"ipa": "/ˈɔlwez/", "tags": ["US"]}, "#
+                + #"{"ipa": "/ˈɔləs/", "tags": ["Southern-US", "US"]}, "#
+                + #"{"ipa": "/kɔld/", "tags": ["Canada", "Northwestern", "US"]}"#
+        )
+        #expect(always.ipa == ["/ˈɔlwez/"])
+    }
+
+    @Test
+    internal func `D-140 a direction beside US is a US region unless another country is named`()
+        throws
+    {
+        let result = try Self.chosen(
+            #"{"ipa": "/fɹi/", "tags": ["British", "General-American", "Southern", "Standard"]}, "#
+                + #"{"ipa": "/fɹɪj/", "tags": ["Southern", "US"]}"#
+        )
+        #expect(result.ipa == ["/fɹi/"])
+    }
+
+    @Test
+    internal func `D-218 a merger tag counts as another accent`() throws {
+        let defend = try Self.chosen(
+            #"{"ipa": "/dɪˈfɛnd/", "tags": ["US"]}, "#
+                + #"{"ipa": "/dɪˈfɪnd/", "tags": ["US", "pin-pen-merger"]}"#
+        )
+        #expect(defend.ipa == ["/dɪˈfɛnd/"])
+        let men = try Self.chosen(
+            #"{"ipa": "/mɛn/"}, {"ipa": "/mɪn/", "tags": ["pin-pen-merger"]}"#)
+        #expect(men.ipa == ["/mɛn/"])
+        let onlyMerged = try Self.chosen(#"{"ipa": "/mɪn/", "tags": ["pin-pen-merger"]}"#)
+        #expect(onlyMerged.reasons == ["other accents only (A-7)"])
+    }
+
+    @Test
+    internal func `D-218 a note on a US-tagged sound is its usage, and topics are ignored`() throws
+    {
+        let result = WiktionarySelection.choose(
+            try Self.entry(
+                #"{"ipa": "/mɪˈlɑn/", "note": "in Italy", "topics": ["cities"], "#
+                    + #""tags": ["General-American"]}, "#
+                    + #"{"ipa": "/ˈmaɪlən/", "tags": ["General-American"]}"#
+            ),
+            location: "Milan"
+        )
+        #expect(result.sounds.map(\.usage) == ["in Italy", nil])
+    }
+
+    @Test
+    internal func `D-218 a note that only names General American is no note`() throws {
+        let lead = try Self.chosen(
+            #"{"note": "Received Pronunciation, General American, CA]", "ipa": "/lɛd/"}, "#
+                + #"{"tags": ["Australia", "New-Zealand"], "ipa": "/led/"}"#
+        )
+        #expect(lead.ipa == ["/lɛd/"])
+        let noted = try Self.chosen(#"{"note": "General American, /æ/ raising", "ipa": "/x/"}"#)
+        #expect(noted.ipa.isEmpty)
+    }
+
+    @Test
+    internal func `D-232 a merger tag beside another tag is no other accent`() throws {
+        let monitor = try Self.chosen(
+            #"{"ipa": "/ˈmɑ.nɪ.tɚ/", "#
+                + #""tags": ["Atlantic-Canada", "General-American", "cot-caught-merger"]}"#)
+        #expect(monitor.ipa == ["/ˈmɑ.nɪ.tɚ/"])
+        let onlyMergers = try Self.chosen(
+            #"{"ipa": "/kɑt/", "tags": ["US", "cot-caught-merger", "pin-pen-merger"]}"#)
+        #expect(onlyMergers.ipa.isEmpty)
+    }
+
+    @Test
+    internal func `D-232 a note that only names accent features is no usage`() throws {
+        let result = WiktionarySelection.choose(
+            try Self.entry(
+                #"{"ipa": "/əˈbɹɔd/", "note": "without the cot–caught merger", "#
+                    + #""tags": ["US"]}, "#
+                    + #"{"ipa": "/ˈæk.tɚ/", "note": "rhotic; without /æ/ raising before /ɡ/", "#
+                    + #""tags": ["US"]}, "#
+                    + #"{"ipa": "/ˈɛɹiəl/", "note": "Mary–marry–merry merger, General American", "#
+                    + #""tags": ["US"]}, "#
+                    + #"{"ipa": "/ækˈtɪv.ə.ti/", "note": "weak vowel merger", "tags": ["US"]}, "#
+                    + #"{"ipa": "/ˈwɔtɚ/", "note": "rhotic; t-flapping", "tags": ["US"]}, "#
+                    + #"{"ipa": "/ˈwɔɾɚ/", "note": "Northern US or with the cot–caught merger", "#
+                    + #""tags": ["US"]}, "#
+                    + #"{"ipa": "/stɹɔŋ/", "note": "strong form", "tags": ["US"]}"#
+            ),
+            location: "test"
+        )
+        #expect(
+            result.sounds.map(\.usage) == [
+                nil, nil, nil, nil, nil, "Northern US or with the cot–caught merger", "strong form",
+            ])
+    }
+
+    @Test
+    internal func `D-217 an entry with any US-tagged sound never falls back to untagged ones`()
+        throws
+    {
+        let qualified = try Self.chosen(
+            #"{"ipa": "/ˈæməˌtɔɹi/", "tags": ["US", "dated"]}, {"ipa": "/ˈæ.məˌtɔː.ɹi/"}"#)
+        #expect(qualified.ipa.isEmpty)
+        #expect(
+            qualified.reasons == [
+                "skipped qualifier dated (D-140)",
+                "US-tagged ones skipped, untagged not taken (D-217)",
+            ])
+        let bracketed = try Self.chosen(
+            #"{"ipa": "[ˈkʰɑkəs]", "tags": ["US"]}, {"ipa": "/ˈkɒk.əs/"}"#)
+        #expect(bracketed.ipa.isEmpty)
+    }
+
+    @Test
+    internal func `REQ-IMP-2 of /…/ […] the slashed part is read; others are logged`() throws {
+        let chance = try Self.chosen(#"{"ipa": "/t͡ʃæns/ [t͡ʃʰæns]", "tags": ["US"]}"#)
+        #expect(chance.ipa == ["/t͡ʃæns/"])
+        let unclosed = try Self.chosen(#"{"ipa": "/ˈæktɪvəbl"}"#)
+        #expect(unclosed.ipa.isEmpty)
+        #expect(unclosed.reasons == ["malformed transcription (R2-28)"])
+        let twoSlashed = try Self.chosen(#"{"ipa": "/kæt/ (US)"}"#)
+        #expect(twoSlashed.reasons == ["malformed transcription (R2-28)"])
+    }
+
+    @Test
+    internal func `D-140 raw tags are classified as tags are`() throws {
+        let unknown = try Self.chosen(#"{"ipa": "/kæt/", "raw_tags": ["Mars"]}"#)
+        #expect(unknown.reasons == ["unknown tag Mars"])
+        let cantonese = try Self.chosen(
+            #"{"ipa": "/kæt/", "raw_tags": ["Standard-Cantonese", "Hong Kong"]}"#)
+        #expect(cantonese.reasons == ["other accents only (A-7)"])
     }
 
     @Test

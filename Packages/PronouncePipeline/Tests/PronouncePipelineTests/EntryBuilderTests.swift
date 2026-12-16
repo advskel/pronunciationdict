@@ -3,8 +3,8 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of the labels and the detail the merge gives an entry (REQ-MRG-4, REQ-MRG-8, D-111,
-/// D-114, D-136).
+/// Tests of the labels, the detail, and the spelling the merge gives an entry (REQ-MRG-4,
+/// REQ-MRG-8, D-111, D-114, D-136, D-224).
 internal struct EntryBuilderTests {
     /// A record of Peabody, Massachusetts with a detail.
     ///
@@ -102,5 +102,33 @@ internal struct EntryBuilderTests {
         ])
         let person = try #require(MergeFixture.entry(result, "Ed Koch", .person))
         #expect(person.pronunciations.map(\.label) == [.local])
+    }
+
+    @Test
+    internal func `D-224 a name is spelled with a capital first`() throws {
+        let names = NameLists(
+            surnames: MergeFixture.ranked(["ELISA", "MOON", "DEKLERK", "MACDONALD"]),
+            givenNames: [])
+        let records = [
+            // Wiktionary, the better source, writes eLISA; Moby's Elisa starts with a capital.
+            try MergeFixture.name("wiktionary", "eLISA", ["ɪˈlaɪzə"]),
+            try MergeFixture.name("moby", "Elisa", ["ɪˈlaɪzə"]),
+            // No source starts these with a capital, so the first letter is made one.
+            try MergeFixture.name("wikipedia", "moon", ["mun"]),
+            try MergeFixture.name("wiktionary", "de Klerk", ["dəˈklɛɹk"]),
+            // Of the spellings that start with a capital, the fewest capitals, from any source.
+            try MergeFixture.name("wiktionary", "MacDonald", ["məkˈdɑnəld"]),
+            try MergeFixture.name("moby", "MacDonald", ["məkˈdɑnəld"]),
+            try MergeFixture.name("moby", "Macdonald", ["məkˈdɑnəld"]),
+        ]
+        for order in [records, records.reversed()] {
+            let result = try Merger(names: names, wordRanks: [:]).merge(order)
+            #expect(
+                result.entries.map(\.entry.spelling) == ["De Klerk", "Elisa", "Macdonald", "Moon"])
+            #expect(result.entries.allSatisfy { $0.entry.kind == .name })
+        }
+        // A word keeps its source's spelling (REQ-MRG-8).
+        let word = try MergeFixture.merge([try MergeFixture.word("wiktionary", "eBay", ["ˈiˌbeɪ"])])
+        #expect(word.entries.map(\.entry.spelling) == ["eBay"])
     }
 }

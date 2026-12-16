@@ -76,10 +76,24 @@ internal struct WiktionaryImporterTests {
 
     @Test
     internal func `D-141 a British transcription is refused, and (ɹ) after a vowel is ɹ`() throws {
-        #expect(try Self.reasons("gnosis").contains("British transcription (D-141)"))
+        #expect(try Self.reasons("gnosis").contains("another accent, vowel pair əʊ (D-198)"))
         let livre = try Self.american("livre")
         #expect(livre.contains("ˈlivɚ"))
         #expect(!livre.contains("ˈlivə"))
+    }
+
+    @Test
+    internal func `D-198 the log names the evidence of another accent`() throws {
+        let gnosis = try #require(
+            try Self.result.get().rejects.first { $0.location.hasPrefix("gnosis ") })
+        #expect(gnosis.reason == .britishTranscription(.vowelPair("əʊ")))
+        #expect(
+            gnosis.logLine.split(separator: "\t").dropFirst().first
+                == "another accent, vowel pair əʊ (D-198)")
+        #expect(gnosis.reason.symbol == "əʊ")
+        let cyprus = RejectReason.britishTranscription(.missingR("Northern"))
+        #expect(cyprus.description == "another accent, no r sound (D-141)")
+        #expect(cyprus.symbol == nil)
     }
 
     @Test
@@ -108,6 +122,8 @@ internal struct WiktionaryImporterTests {
         #expect(try Self.record("December", .name) != nil)
         let personalNames = try Self.result.get().personalNames
         #expect(!personalNames.contains("Knesset"))
+        // *Pynchon* is in "English surnames".
+        #expect(personalNames.contains("Pynchon"))
     }
 
     @Test

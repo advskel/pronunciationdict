@@ -149,5 +149,30 @@ internal struct FixtureRunnerTests {
             }
             return file == "cmudict.jsonl" && line == 1
         }
+        // D-188: the fixture has a drop list of its own, read as the repository's is.
+        let record =
+            #"{"spelling": "zebra", "kind": "word", "#
+            + #""prons": [{"ipa": "ˈzibɹə", "lang": "en-US", "tags": []}]}"#
+        try root.write(Data((record + "\n").utf8), to: "cmudict.jsonl")
+        for list in ["census_last_names", "census_first_names", "word_frequency"] {
+            try root.write(Data("zebra\t1\n".utf8), to: "\(list).tsv")
+        }
+        #expect(throws: PipelineError.missingInput("data/fixtures/drops.tsv")) {
+            try runner.build(to: root.url.appendingPathComponent("d.sqlite"))
+        }
+        let stale = [
+            "zebra", "word", "", "en-US", "ˈzɛbɹə", "cmudict", "r", "https://e.org/a", "2026-12-16",
+        ]
+        try root.write(Data(BuildFixture.dropList([stale]).utf8), to: "drops.tsv")
+        #expect {
+            try runner.build(to: root.url.appendingPathComponent("d.sqlite"))
+        } throws: { error in
+            guard case PipelineError.invalidRecord("data/fixtures/drops.tsv", 2, _) = error else {
+                return false
+            }
+            return true
+        }
+        try root.write(Data(BuildFixture.dropList([]).utf8), to: "drops.tsv")
+        #expect(try runner.build(to: root.url.appendingPathComponent("d.sqlite")) == 1)
     }
 }

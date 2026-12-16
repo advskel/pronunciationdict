@@ -1,0 +1,165 @@
+import Foundation
+import PronounceKit
+import PronounceStore
+import Testing
+
+@testable import PronouncePipeline
+
+/// Tests that tie the committed dictionary, `App/Resources/dictionary.sqlite`, to the inputs it
+/// is built from, and the data version to those inputs (REQ-DEV-8, D-212, D-228).
+///
+/// The gate has no time for a full build, so these are the cheap checks that a change to the
+/// manifest, the override list, or the drop list was followed by one.
+internal struct CommittedDictionaryTests {
+    /// The repository's folder, found from this file's place in it.
+    private static let repository = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+
+    /// The committed dictionary.
+    private static let dictionary = repository.appendingPathComponent(
+        PipelineConstants.dictionaryPath)
+
+    /// The inputs that are pinned in git and whose change moves the data version: the manifest,
+    /// with every source's version and hashes (D-97), the override list (D-183), and the drop
+    /// list (D-188).
+    private static let pinnedInputs = [
+        PipelineConstants.manifestPath, PipelineConstants.overridesPath,
+        PipelineConstants.dropListPath,
+    ]
+
+    /// What to do when a check of the committed dictionary fails.
+    private static let remedy =
+        "rebuild it with `pronounce-pipeline build` and commit it (D-122, D-228)"
+
+    /// A data version as something to compare: the date, then the revision, where no revision
+    /// is the first (D-212).
+    ///
+    /// - Parameter manifest: A manifest.
+    /// - Returns: The date and the revision.
+    private static func version(of manifest: Manifest) -> (date: String, revision: Int) {
+        (manifest.date, manifest.revision ?? 1)
+    }
+
+    /// Whether an entry has the pronunciation a drop-list row names, in any form of its sound.
+    ///
+    /// - Parameters:
+    ///   - entry: An entry of the dictionary.
+    ///   - row: A row of the drop list.
+    /// - Returns: True when the entry still has it.
+    /// - Throws: `IPAError` when the row's American pronunciation is not valid.
+    private static func has(_ entry: Entry, _ row: DropRow) throws -> Bool {
+        guard row.language.isAmericanEnglish else {
+            return entry.pronunciations.contains { pronunciation in
+                pronunciation.language == row.language
+                    && ExactText(pronunciation.ipa) == ExactText(row.ipa)
+            }
+        }
+        let dropped = try AmericanIPA(row.ipa)
+        return entry.pronunciations.contains { $0.americanIPA?.isSameSound(as: dropped) == true }
+    }
+
+    @Test
+    internal func `D-228 the committed dictionary has the manifest's data version and sources`()
+        async throws
+    {
+        let manifest = try Manifest.read(root: Self.repository)
+        let reader = try DictionaryReader(url: Self.dictionary)
+        #expect(
+            reader.facts.dataVersion == manifest.dataVersion,
+            """
+            App/Resources/dictionary.sqlite has the data version \(reader.facts.dataVersion) and \
+            data/sources.json \(manifest.dataVersion): \(Self.remedy)
+            """)
+        // REQ-OUT-4: the source table is the manifest's, so a changed pin or credit shows too.
+        #expect(
+            try await reader.sources() == SourceRows.rows(of: manifest),
+            "the dictionary's source table is not data/sources.json's: \(Self.remedy)")
+    }
+
+    @Test
+    internal func `D-228 each override line is first in the committed dictionary's entry`()
+        async throws
+    {
+        let reader = try DictionaryReader(url: Self.dictionary)
+        let records = try OverrideImporter.records(root: Self.repository)
+        #expect(!records.isEmpty)
+        for record in records {
+            let entries = try await reader.entries(forKey: SpellingKeys.searchKey(record.spelling))
+            let entry = entries.first { entry in
+                entry.kind == record.kind && entry.context == record.context
+                    && ExactText(entry.spelling) == ExactText(record.spelling)
+            }
+            let line = record.pronunciations.map { "\($0.language.code) \($0.ipa)" }
+            let first = entry?.pronunciations.prefix(line.count) ?? []
+            let isFirst =
+                Set(first.map { "\($0.language.code) \($0.ipa)" }) == Set(line)
+                && first.allSatisfy { $0.sources.first == .override }
+            #expect(
+                isFirst,
+                """
+                the override line of \(record.spelling) (\(record.kind.code)) is not first in \
+                the dictionary's entry: \(Self.remedy)
+                """)
+        }
+    }
+
+    @Test
+    internal func `D-228 no drop-list pronunciation is in the committed dictionary`() async throws {
+        let reader = try DictionaryReader(url: Self.dictionary)
+        let rows = try DropList.read(root: Self.repository).rows
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let mergeKey = SpellingKeys.mergeKey(row.spelling)
+            let entries = try await reader.entries(forKey: SpellingKeys.searchKey(row.spelling))
+                .filter { entry in
+                    entry.kind == row.kind && entry.context == row.context
+                        && SpellingKeys.mergeKey(entry.spelling) == mergeKey
+                }
+            // Where a spelling in capitals only or with accents stands apart, the row names its
+            // own (D-189, D-227); otherwise every entry of the key is looked at.
+            let named = entries.filter { row.names($0.spelling) }
+            for entry in named.isEmpty ? entries : named {
+                #expect(
+                    try !Self.has(entry, row),
+                    """
+                    \(row.ipa), which data/drops.tsv removes from \(row.spelling), is in the \
+                    dictionary: \(Self.remedy)
+                    """)
+            }
+        }
+    }
+
+    @Test
+    internal func `D-212 the data version moved when a pinned input changed since the last commit`()
+        throws
+    {
+        let manifest = try Manifest.read(root: Self.repository)
+        let committed = LastCommit.file(PipelineConstants.manifestPath, in: Self.repository)
+        guard case .file(let data) = committed else {
+            // A repository's first commit has nothing to compare with; no git at all is a gate
+            // that cannot check, and fails.
+            #expect(
+                committed == .absent,
+                "git cannot read the last commit, which this check compares the manifest with")
+            return
+        }
+        let last = try Manifest.read(data)
+        let changed = Self.pinnedInputs.filter { path in
+            let working = FileManager.default.contents(
+                atPath: Self.repository.appendingPathComponent(path).path)
+            return LastCommit.file(path, in: Self.repository)
+                != working.map(LastCommit.Answer.file) ?? .absent
+        }
+        #expect(
+            changed.isEmpty || Self.version(of: manifest) > Self.version(of: last),
+            """
+            \(changed.joined(separator: ", ")) changed since the last commit, and the data \
+            version is still \(last.dataVersion): set a later `date` in data/sources.json, or \
+            the next `revision` for a change on the same day (D-97, D-183, D-188, D-212)
+            """)
+    }
+}

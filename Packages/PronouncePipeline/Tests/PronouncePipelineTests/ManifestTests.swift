@@ -3,7 +3,7 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of the source manifest (REQ-SRC-1, D-97).
+/// Tests of the source manifest (REQ-SRC-1, D-97, D-212).
 internal struct ManifestTests {
     /// The repository's folder, found from this file's place in it.
     private static let repository = URL(fileURLWithPath: #filePath)
@@ -126,5 +126,39 @@ internal struct ManifestTests {
                 try Manifest.read(Self.manifest(address: address))
             }
         }
+    }
+
+    @Test
+    internal func `D-212 the data version is the date, or the date and its revision`() throws {
+        let revised = { (revision: String) in
+            let text = String(bytes: Self.manifest(), encoding: .utf8) ?? ""
+            return Data(
+                text.replacingOccurrences(
+                    of: #""date": "2026-12-13""#,
+                    with: #""date": "2026-12-13", "revision": "#
+                        + revision
+                ).utf8)
+        }
+        // The first change of a day has no revision.
+        let first = try Manifest.read(Self.manifest())
+        #expect(first.revision == nil && first.dataVersion == "2026-12-13")
+        let second = try Manifest.read(revised("2"))
+        #expect(second.revision == 2 && second.dataVersion == "2026-12-13.2")
+        #expect(try Manifest.read(revised("17")).dataVersion == "2026-12-13.17")
+        for revision in ["1", "0", "-2"] {
+            #expect {
+                try Manifest.read(revised(revision))
+            } throws: { error in
+                (error as? PipelineError)?.description.contains("is not 2 or more") == true
+            }
+        }
+        // A revision is a whole number.
+        for revision in [#""2""#, "2.5", "true"] {
+            #expect(throws: PipelineError.self) { try Manifest.read(revised(revision)) }
+        }
+        // The repository's own: the date, then the revision when it has one.
+        let manifest = try Manifest.read(root: Self.repository)
+        #expect(manifest.dataVersion.hasPrefix(manifest.date))
+        #expect(manifest.dataVersion == manifest.date || manifest.revision != nil)
     }
 }

@@ -2,7 +2,7 @@ import Testing
 
 @testable import PronounceKit
 
-/// Tests of the comparison of REQ-MRG-2 (D-27, D-112).
+/// Tests of the comparison of REQ-MRG-2 (D-27, D-112, D-215).
 internal struct SameSoundKeyTests {
     /// Whether two stored pronunciations count as the same.
     ///
@@ -50,5 +50,43 @@ internal struct SameSoundKeyTests {
         ])
         #expect(try marked.isSameSound(as: AmericanIPA("tə")))
         #expect(try SameSoundKey(AmericanIPA("tɪ")) == SameSoundKey(AmericanIPA("tə")))
+    }
+
+    @Test
+    internal func `D-215 forms that differ only in word spaces are the same`() throws {
+        #expect(try Self.same("ˈtæɡ ˌtim", "ˈtæɡˌtim"))
+        #expect(try SameSoundKey(AmericanIPA("ˈtæɡ ˌtim")) == SameSoundKey(AmericanIPA("ˈtæɡˌtim")))
+        #expect(try Self.same("ˈæfɪks ɪz", "ˈæfəksəz"))
+    }
+
+    @Test
+    internal func `D-215 an extra primary stress where the other has a secondary or none`() throws {
+        #expect(try Self.same("ˈtɛləˌpɔɹt", "ˈtɛləˈpɔɹt"))
+        #expect(try Self.same("ˈsiˈaɪˈeɪ", "ˌsiˌaɪˈeɪ"))
+        #expect(try Self.same("ˌsiˌaɪˈeɪ", "ˈsiˈaɪˈeɪ"))
+        // A stress moved from one syllable to another still counts.
+        #expect(try !Self.same("ˈɛkˌstɹækt", "ɛkˈstɹækt"))
+        #expect(try !Self.same("ˈtɛləpɔɹt", "tɛləˈpɔɹt"))
+        // An ɪ that loses its primary stress reads as ə, so the vowel differs.
+        #expect(try !Self.same("ˈɪnˈsʌlt", "ɪnˈsʌlt"))
+    }
+
+    @Test
+    internal func `D-215 the keys of a set join the forms the test links, in any order`() throws {
+        let first = try AmericanIPA("ˈtɛləpɔɹt")
+        let both = try AmericanIPA("ˈtɛləˈpɔɹt")
+        let last = try AmericanIPA("tɛləˈpɔɹt")
+        let other = try AmericanIPA("ˈtɛləpɔɹts")
+        for forms in [[first, both, last, other], [other, last, both, first]] {
+            let keys = SameSoundKey.keys(of: forms)
+            #expect(keys[first] == keys[both] && keys[both] == keys[last])
+            #expect(keys[other] != keys[first])
+            // The shared key is that of the first form in code-point order.
+            #expect(keys[first] == SameSoundKey(last))
+        }
+        // Without the form that links them, the two stay apart.
+        let apart = SameSoundKey.keys(of: [first, last])
+        #expect(apart[first] != apart[last])
+        #expect(apart[first] == SameSoundKey(first))
     }
 }

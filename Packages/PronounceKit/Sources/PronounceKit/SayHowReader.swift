@@ -12,7 +12,8 @@ public enum SayHowReader {
         wholeSyllables: [:],
         shortVowels: [:],
         closingLetters: [],
-        syllableEnds: [:]
+        syllableEnds: [:],
+        syllabicY: nil
     )
 
     /// The spellings of `03` §3.6, in small letters.

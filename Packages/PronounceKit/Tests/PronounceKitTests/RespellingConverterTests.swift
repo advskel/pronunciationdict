@@ -37,6 +37,7 @@ internal struct RespellingConverterTests {
         RespellingVector(word: "drawing", ipa: "ˈdɹɔ.ɪŋ", respelling: "DRAW-ing"),
         RespellingVector(word: "courtship", ipa: "ˈkɔɹt.ʃɪp", respelling: "KORT-ship"),
         RespellingVector(word: "Des Moines", ipa: "dɪ ˈmɔɪn", respelling: "dih MOYN"),
+        RespellingVector(word: "Brevoort", ipa: "ˌbɹɛˈvɔɹt", respelling: "breh-VORT"),
     ]
 
     /// Respells a pronunciation that must already be valid.
@@ -138,6 +139,15 @@ internal struct RespellingConverterTests {
         // An unstressed or long vowel takes nothing.
         #expect(try Self.respell("bəˈnænə") == "buh-NAN-uh")
         #expect(try Self.respell("ˈtaɪni") == "TY-nee")
+    }
+
+    @Test
+    internal func `D-214 rule 4 leaves the lone consonant before a primary stress`() throws {
+        #expect(try Self.respell("ˌdɛˈmɔɪn") == "deh-MOYN")
+        #expect(try Self.respell("ˌbɹɛˈvɔɹt") == "breh-VORT")
+        // Before a secondary stress, or from two consonants, it still takes one.
+        #expect(try Self.respell("ˈmɛˌtɹoʊ") == "MET-roh")
+        #expect(try Self.respell("ˌpɛˈtɹoʊl") == "pet-ROHL")
     }
 
     @Test

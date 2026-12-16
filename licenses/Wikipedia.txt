@@ -1,0 +1,22 @@
+Wikipedia, the free encyclopedia: https://en.wikipedia.org/
+Used: the lead sections of the English Wikipedia's articles that use {{IPAc-en}}, read through
+the MediaWiki API (https://en.wikipedia.org/w/api.php) on 2026-12-15, and kept as the snapshot
+wikipedia-2026-12-15.jsonl.gz (D-154, D-155).
+
+Wikipedia's text is by its contributors and is available under the Creative Commons
+Attribution-ShareAlike 4.0 International license (CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/), and also under the GNU Free Documentation
+License. Each article's contributors are listed in its history, reached from the article's page.
+
+What this project does with it: the pronunciations of the {{IPAc-en}} and English {{IPA}}
+templates in the articles' leads are taken, with the spelling they belong to, the article's
+title as the entry's context, and the article's short description as its detail; the
+pronunciations are converted to the dictionary's American English IPA
+(docs/spec/03-pronunciation.md) and merged with other sources. The data was changed in this
+way. The dictionary that holds them is published as a whole under CC BY-SA 4.0 (D-22); every
+Wikipedia pronunciation credits Wikipedia's contributors and links to its article (D-159,
+docs/spec/09-licensing-privacy.md §2).
+
+The pipeline's tests hold a cut of the snapshot: the leads of a few articles,
+Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/wikipedia.jsonl.gz, under the
+same license and with the same credit (licenses/DATA.md).

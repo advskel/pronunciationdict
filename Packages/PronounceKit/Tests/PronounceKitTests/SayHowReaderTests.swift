@@ -131,4 +131,24 @@ internal struct SayHowReaderTests {
     internal func `REQ-CONV-6 a word of several syllables needs a stressed one`() {
         #expect(Self.error("ä-və-nä") == .invalid(.noPrimaryStress))
     }
+    @Test
+    internal func `REQ-CONV-6 the rows marked D and R are rejected too (R2-22)`() {
+        #expect(Self.error("BÄ[D]") == .unreadableSymbol("["))
+        #expect(Self.error("PA-[R]Ē") == .unreadableSymbol("["))
+    }
+
+    @Test
+    internal func `D-197 two vowels in one syllable reject the respelling`() {
+        #expect(Self.error("SHAUN") == .unreadableSyllable("SHAUN"))
+        #expect(Self.error("KLAUS FYOOKS") == .unreadableSyllable("KLAUS"))
+        #expect(Self.error("LEE-sə") == .unreadableSyllable("LEE"))
+    }
+
+    @Test
+    internal func `D-197 wh and q reject the respelling`() {
+        #expect(Self.error("WHĪS") == .unreadableSyllable("WHĪS"))
+        #expect(Self.error("QĀ-tär") == .unreadableSymbol("q"))
+        // x is a listed spelling (D-174).
+        #expect(Self.error("OX") == nil)
+    }
 }

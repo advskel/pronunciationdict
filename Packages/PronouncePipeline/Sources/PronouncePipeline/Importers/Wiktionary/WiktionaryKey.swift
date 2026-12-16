@@ -21,6 +21,9 @@ internal struct WiktionaryKey: CodingKey, Sendable {
     /// The key of the note of a sound.
     internal static let note = Self(stringValue: "note")
 
+    /// The key of the free-text tags of a sound, which the extract could not map (R2-29).
+    internal static let rawTags = Self(stringValue: "raw_tags")
+
     /// The key of the tags of a sound or a form.
     internal static let tags = Self(stringValue: "tags")
 

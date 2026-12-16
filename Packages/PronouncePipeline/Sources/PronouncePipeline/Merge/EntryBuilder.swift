@@ -1,12 +1,10 @@
+import Foundation
 import PronounceKit
 
 /// Makes one entry from the pronunciations that joined it (REQ-MRG-2 to -9).
 internal enum EntryBuilder {
     /// The pronoun that is always written with its capital (D-146).
     private static let pronounCapital = "I"
-
-    /// The fewest letters a spelling in capitals only has, for D-146.
-    private static let shortestCapitals = 2
 
     /// Makes the entry.
     ///
@@ -19,15 +17,18 @@ internal enum EntryBuilder {
     internal static func entry(
         entryID: EntryID, units: [MergeUnit], names: NameLists
     ) throws(PipelineError) -> Entry {
-        let groups = Dictionary(grouping: units, by: \.identity)
+        // REQ-MRG-2, D-215: forms linked through each other join, so the test need not be
+        // transitive.
+        let groups = SoundGroups.grouping(units)
         let merged = groups.values.map(MergedPronunciation.init).sorted(
             by: MergedPronunciation.precedes)
         let labels = labels(of: merged)
         let spelling = spelling(of: entryID, units: units, merged: merged)
         let detail =
             detail(of: units) ?? (entryID.kind == .name ? names.ranks(of: spelling)?.detail : nil)
-        // D-147: parts of speech are noted only beside another American pronunciation.
-        let keepsPartsOfSpeech = merged.filter(\.isAmerican).count > 1
+        // D-147, D-229: parts of speech are noted only where they tell pronunciations apart.
+        let keepsPartsOfSpeech = PronunciationNote.partsOfSpeechTellApart(
+            merged.filter(\.isAmerican).map(\.tags))
         do {
             let pronunciations = try zip(merged, labels).map { pair throws(EntryError) in
                 try pair.0.pronunciation(label: pair.1, keepsPartsOfSpeech: keepsPartsOfSpeech)
@@ -73,13 +74,19 @@ internal enum EntryBuilder {
         }
     }
 
-    /// The entry's spelling (REQ-MRG-8, D-106, D-107).
+    /// The entry's spelling (REQ-MRG-8, D-106, D-107, D-224).
     ///
     /// It comes from the highest-ranked case-aware source, or with none from the highest-ranked
     /// source, where a `name` is capitalized. Of that source's spellings: the one with fewer
     /// capitals, then the one given with the first pronunciation, then the first in code-point
     /// order. Spellings are told apart as exact text, so the choice does not depend on which
     /// arrived first (R1-47).
+    ///
+    /// A `name` starts with a capital (D-224). Of all its case-aware sources' spellings that
+    /// start with one, it takes the one with the fewest capitals, whatever its source's rank, so
+    /// *Elisa* from a lower-ranked source wins over *eLISA*; the rule above chooses among those
+    /// with as few. When none starts with a capital, the first letter of the chosen one is made
+    /// one (*Moon*).
     ///
     /// - Parameters:
     ///   - entryID: What makes it one entry.
@@ -90,38 +97,37 @@ internal enum EntryBuilder {
         of entryID: EntryID, units: [MergeUnit], merged: [MergedPronunciation]
     ) -> String {
         let caseAware = units.filter(\.profile.isCaseAware)
-        let pool = caseAware.isEmpty ? units : caseAware
-        let bestRank = pool.map(\.profile.rank).min() ?? 0
-        let spellings = { (units: [MergeUnit]) in
-            Set(units.filter { $0.profile.rank == bestRank }.map { ExactText($0.spelling) })
+        let first = merged.first?.units ?? []
+        guard entryID.kind == .name else {
+            return chosenSpelling(among: caseAware.isEmpty ? units : caseAware, first: first)
         }
-        let first = spellings(merged.first?.units ?? [])
-        let candidates = spellings(pool)
-        if let evident = evidentCapitals(
-            among: candidates, caseAware: caseAware, bestRank: bestRank)
-        {
-            return evident
+        guard !caseAware.isEmpty else {
+            // D-107: no case-aware source spells it, so its words get their capitals.
+            let chosen = chosenSpelling(among: units, first: first)
+            return capitalizingFirstLetter(NameCapitals.capitalized(chosen))
         }
-        if candidates.contains(ExactText(pronounCapital)),
-            candidates.contains(ExactText(pronounCapital.lowercased()))
-        {
-            // D-146: of I and i, I.
-            return pronounCapital
+        let capitalized = caseAware.filter { startsWithCapital($0.spelling) }
+        guard !capitalized.isEmpty else {
+            return capitalizingFirstLetter(chosenSpelling(among: caseAware, first: first))
         }
-        let chosen =
-            candidates.min { lhs, rhs in
-                let capitals = (capitalCount(lhs.text), capitalCount(rhs.text))
-                if capitals.0 != capitals.1 {
-                    return capitals.0 < capitals.1
-                }
-                let inFirst = (first.contains(lhs), first.contains(rhs))
-                if inFirst.0 != inFirst.1 {
-                    return inFirst.0
-                }
-                return lhs.text.precedesInCodePoints(rhs.text)
-            }?.text ?? ""
-        return caseAware.isEmpty && entryID.kind == .name
-            ? NameCapitals.capitalized(chosen) : chosen
+        // D-224: of all its sources' spellings that start with a capital, the fewest capitals.
+        let fewest = capitalized.map { capitalCount($0.spelling) }.min() ?? 0
+        return chosenSpelling(
+            among: capitalized.filter { capitalCount($0.spelling) == fewest }, first: first)
+    }
+
+    /// Whether the `word` entry these pronunciations make is spelled without a capital letter
+    /// (D-207).
+    ///
+    /// The number of capitals in the spelling does not depend on which pronunciation comes
+    /// first, so it is known before pronunciations are joined.
+    ///
+    /// - Parameter units: The pronunciations of the records that join the entry.
+    /// - Returns: True when the entry's spelling has no capital letter.
+    internal static func isSpelledInSmallLetters(_ units: [MergeUnit]) -> Bool {
+        let caseAware = units.filter(\.profile.isCaseAware)
+        let spelling = chosenSpelling(among: caseAware.isEmpty ? units : caseAware, first: [])
+        return !SpellingForm.hasCapital(spelling)
     }
 
     /// The entry's detail from its sources: the highest-ranked source that has one, and of its
@@ -135,14 +141,58 @@ internal enum EntryBuilder {
         return given.filter { $0.0 == bestRank }.map(\.1).min { $0.precedesInCodePoints($1) }
     }
 
+    /// The spelling the best-ranked source of some pronunciations gives (REQ-MRG-8, D-106,
+    /// D-146).
+    ///
+    /// Of that source's spellings: one in capitals only that the other case-aware sources give
+    /// while they give none of its others; of *I* and *i*, *I*; then the one with fewer
+    /// capitals, then one given with the entry's first pronunciation, then the first in
+    /// code-point order.
+    ///
+    /// - Parameters:
+    ///   - pool: The pronunciations whose spellings are candidates.
+    ///   - first: The pronunciations joined into the entry's first one.
+    /// - Returns: The spelling, or no text for an empty pool.
+    private static func chosenSpelling(among pool: [MergeUnit], first: [MergeUnit]) -> String {
+        let bestRank = pool.map(\.profile.rank).min() ?? 0
+        let spellings = { (units: [MergeUnit]) in
+            Set(units.filter { $0.profile.rank == bestRank }.map { ExactText($0.spelling) })
+        }
+        let inFirst = spellings(first)
+        let candidates = spellings(pool)
+        if let evident = evidentCapitals(
+            among: candidates, caseAware: pool.filter(\.profile.isCaseAware), bestRank: bestRank)
+        {
+            return evident
+        }
+        if candidates.contains(ExactText(pronounCapital)),
+            candidates.contains(ExactText(pronounCapital.lowercased()))
+        {
+            // D-146: of I and i, I.
+            return pronounCapital
+        }
+        return candidates.min { lhs, rhs in
+            let capitals = (capitalCount(lhs.text), capitalCount(rhs.text))
+            if capitals.0 != capitals.1 {
+                return capitals.0 < capitals.1
+            }
+            let given = (inFirst.contains(lhs), inFirst.contains(rhs))
+            if given.0 != given.1 {
+                return given.0
+            }
+            return lhs.text.precedesInCodePoints(rhs.text)
+        }?
+        .text ?? ""
+    }
+
     /// The spelling in capitals only that the entry's other case-aware sources give, and none of
     /// the best source's other spellings, when there is one (REQ-MRG-8, D-146): *NASA* over
     /// *nasa* when Wiktionary gives only *NASA*.
     ///
     /// - Parameters:
-    ///   - candidates: The best case-aware source.s spellings.
+    ///   - candidates: The best case-aware source's spellings.
     ///   - caseAware: The pronunciations from case-aware sources.
-    ///   - bestRank: The best case-aware source.s rank.
+    ///   - bestRank: The best case-aware source's rank.
     /// - Returns: The spelling, or nil when none qualifies.
     private static func evidentCapitals(
         among candidates: Set<ExactText>, caseAware: [MergeUnit], bestRank: Int
@@ -153,19 +203,10 @@ internal enum EntryBuilder {
         let others = Set(
             caseAware.filter { $0.profile.rank != bestRank }.map { ExactText($0.spelling) })
         let evident = candidates.filter { candidate in
-            isCapitalsOnly(candidate.text) && others.contains(candidate)
+            SpellingForm.isCapitalsOnly(candidate.text) && others.contains(candidate)
                 && others.isDisjoint(with: candidates.subtracting([candidate]))
         }
         return evident.map(\.text).min { $0.precedesInCodePoints($1) }
-    }
-
-    /// Whether a spelling is written in capitals only, with at least two letters (D-146).
-    ///
-    /// - Parameter spelling: A spelling.
-    /// - Returns: True for *NASA*, false for *I* and *Nasa*.
-    private static func isCapitalsOnly(_ spelling: String) -> Bool {
-        let letters = spelling.filter(\.isLetter)
-        return letters.count >= shortestCapitals && letters.allSatisfy(\.isUppercase)
     }
 
     /// How many capital letters a spelling has (D-106).
@@ -174,5 +215,28 @@ internal enum EntryBuilder {
     /// - Returns: The count of its capital letters.
     private static func capitalCount(_ spelling: String) -> Int {
         spelling.filter(\.isUppercase).count
+    }
+
+    /// Whether a spelling's first letter that has a case is a capital (D-224).
+    ///
+    /// - Parameter spelling: A spelling.
+    /// - Returns: True for *Elisa* and *'Abd*, false for *eLISA* and *de Klerk*.
+    private static func startsWithCapital(_ spelling: String) -> Bool {
+        spelling.first { $0.isUppercase || $0.isLowercase }?.isUppercase == true
+    }
+
+    /// A spelling with its first letter that has a case made a capital (D-224).
+    ///
+    /// - Parameter spelling: A spelling.
+    /// - Returns: The spelling, changed only when that letter is a small one: *moon* gives
+    ///   *Moon*.
+    private static func capitalizingFirstLetter(_ spelling: String) -> String {
+        guard let index = spelling.firstIndex(where: { $0.isUppercase || $0.isLowercase }),
+            spelling[index].isLowercase
+        else {
+            return spelling
+        }
+        return spelling.replacingCharacters(
+            in: index...index, with: spelling[index].uppercased())
     }
 }

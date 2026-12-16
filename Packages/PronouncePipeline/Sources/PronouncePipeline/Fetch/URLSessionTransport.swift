@@ -16,6 +16,23 @@ internal struct URLSessionTransport: Transport {
     /// unavailable (D-155).
     private static let busyStatuses: Set<Int> = [tooManyRequestsStatus, unavailableStatus]
 
+    /// The encoding asked for: Wikimedia's API etiquette asks a crawler to accept gzip (D-154,
+    /// R2-37). `URLSession` decodes the body before it is written.
+    private static let acceptedEncoding = "gzip"
+
+    /// The request for a file: a GET with the User-Agent (REQ-SRC-4) and gzip accepted (R2-37).
+    ///
+    /// - Parameters:
+    ///   - url: Where the file is.
+    ///   - userAgent: The User-Agent to send.
+    /// - Returns: The request.
+    internal static func request(for url: URL, userAgent: String) -> URLRequest {
+        var request = URLRequest(url: url)
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        request.setValue(acceptedEncoding, forHTTPHeaderField: "Accept-Encoding")
+        return request
+    }
+
     /// Downloads one file to disk.
     ///
     /// - Parameters:
@@ -28,8 +45,7 @@ internal struct URLSessionTransport: Transport {
     internal func download(from url: URL, userAgent: String, to file: URL)
         async throws(PipelineError)
     {
-        var request = URLRequest(url: url)
-        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        let request = Self.request(for: url, userAgent: userAgent)
         let downloaded: URL
         let response: URLResponse
         do {

@@ -30,6 +30,28 @@ internal struct WikipediaImporterTests {
         result.rejects.filter { $0.location == title }.map(\.reason.description)
     }
 
+    /// Imports one page made in the test.
+    ///
+    /// - Parameters:
+    ///   - title: The article's title.
+    ///   - lead: The lead's wikitext.
+    ///   - shortDescription: The short description, if any.
+    /// - Returns: The import's result.
+    /// - Throws: An error when the page cannot be made.
+    private static func imported(
+        title: String, lead: String, shortDescription: String? = nil
+    ) throws -> ImportResult {
+        var page: [String: Any] = [
+            "title": title, "revisions": [["slots": ["main": ["content": lead]]]],
+        ]
+        if let shortDescription {
+            page["pageprops"] = ["wikibase-shortdesc": shortDescription]
+        }
+        let data = try JSONSerialization.data(withJSONObject: page)
+        let decoded = try JSONDecoder().decode(WikipediaPage.self, from: data)
+        return WikipediaImporter().importPages([decoded])
+    }
+
     @Test
     internal func `D-155 every page of the snapshot is read`() {
         #expect(Self.result.rowsRead == 15)
@@ -133,8 +155,8 @@ internal struct WikipediaImporterTests {
 
     @Test
     internal func `D-167 the infoboxes are counted with their kinds`() {
-        #expect(Self.result.infoboxes["settlement"]?.kind == .place)
-        #expect(Self.result.infoboxes["officeholder"]?.kind == .person)
+        #expect(Self.result.infoboxes["settlement"]?.kinds.keys.sorted() == [.place])
+        #expect(Self.result.infoboxes["officeholder"]?.kinds.keys.sorted() == [.person])
         #expect(Self.result.infoboxes["settlement"]?.count ?? 0 >= 3)
     }
 
@@ -153,5 +175,48 @@ internal struct WikipediaImporterTests {
             try WikipediaImporter().importRows(
                 at: root.url.appendingPathComponent("w.gz"), file: "w")
         }
+    }
+    @Test
+    internal func `D-203 of an infobox only the pronunciation field is read`() throws {
+        let lead =
+            "{{Infobox planet|adjectives={{IPAc-en|j|ʊ|ˈ|r|oʊ|p|ən}}"
+            + "|pronunciation={{IPAc-en|j|ʊ|ˈ|r|oʊ|p|ə}}}}\n'''Europa''' is a moon."
+        let imported = try Self.imported(title: "Europa (moon)", lead: lead)
+        #expect(imported.records.flatMap(\.pronunciations).map(\.ipa) == ["jʊˈɹoʊpə"])
+        #expect(imported.rejects.map(\.reason) == [.infoboxField("adjectives")])
+    }
+
+    @Test
+    internal func `D-204 a person is sought in the title first`() throws {
+        let lead =
+            "{{Infobox person}}\n'''Robert Allen Dylan''' ({{IPAc-en|ˈ|b|ɒ|b|_|ˈ|d|ɪ|l|ən}})"
+            + " is a singer."
+        let imported = try Self.imported(title: "Bob Dylan (singer)", lead: lead)
+        #expect(imported.records.map(\.spelling) == ["Bob Dylan"])
+    }
+
+    @Test
+    internal func `D-222 a short description that fails the text check is left out`() throws {
+        let lead = "'''Peabody''' ({{IPAc-en|ˈ|p|iː|b|ə|d|i}}) is a city."
+        let imported = try Self.imported(
+            title: "Peabody, Massachusetts",
+            lead: lead,
+            shortDescription: "City in\u{7} Massachusetts"
+        )
+        #expect(imported.records.map(\.spelling) == ["Peabody"])
+        #expect(imported.records.first?.detail == nil)
+        #expect(imported.rejects.map(\.reason) == [.detailDropped])
+    }
+
+    @Test
+    internal func `D-190 t and ʃ as two tokens are one sound unless the spelling has t sh`()
+        throws
+    {
+        let bitch = try Self.imported(
+            title: "Bitch", lead: "'''Bitch''' ({{IPAc-en|ˈ|b|ɪ|t|ʃ}}) is a word.")
+        #expect(bitch.records.flatMap(\.pronunciations).map(\.ipa) == ["bɪtʃ"])
+        let nutshell = try Self.imported(
+            title: "Nutshell", lead: "'''Nutshell''' ({{IPAc-en|ˈ|n|ʌ|t|ʃ|ɛ|l}}) is a word.")
+        #expect(nutshell.records.flatMap(\.pronunciations).map(\.ipa) == ["ˈnʌt.ʃɛl"])
     }
 }

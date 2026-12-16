@@ -46,6 +46,31 @@ internal struct RespelledNameTests {
     }
 
     @Test
+    internal func `D-176 a dash standing alone and a year are not part of a name (R2-20)`() {
+        #expect(Self.context("Haaland, Deb –") == "Deb Haaland")
+        #expect(Self.context("Youssifou, Laila –") == "Laila Youssifou")
+        #expect(Self.context("Netanyahu, Benjamin 2019") == "Benjamin Netanyahu")
+        #expect(Self.context("Abdul -Ati") == "Abdul Ati")
+        #expect(Self.context("Al-Sadr, Moqtada") == "Moqtada Al-Sadr")
+    }
+
+    @Test
+    internal func `D-196 a respelling with more pieces than the name has words`() {
+        let one = RespelledName("Zaporizhzhia")
+        #expect(one?.lined("ZAH por EE zhah") == "ZAH-por-EE-zhah")
+        #expect(one?.lined("ZAH-por-EE-zhah") == "ZAH-por-EE-zhah")
+        let two = RespelledName("Shmyhal, Denys")
+        #expect(two?.lined("DEN-iss SHMY-hall") == "DEN-iss SHMY-hall")
+        #expect(two?.lined("DEN iss / SHMY hall") == nil)
+        // A dash standing alone is no piece.
+        let gaulle = RespelledName("DE GAULLE, CHARLES")
+        #expect(gaulle?.lined("SHAHRL duh - GOHL") == "SHAHRL duh - GOHL")
+        // The parts of a hyphenated word count as words.
+        let hyphenated = RespelledName("Al-Masri, Abu Ayyub")
+        #expect(hyphenated?.lined("AH-boo ah-YOOB ahl MAHS-ree") == "AH-boo ah-YOOB ahl MAHS-ree")
+    }
+
+    @Test
     internal func `D-172 the words of a name are counted between spaces`() {
         #expect(RespelledName("XI JINPING")?.wordCount == 2)
         #expect(RespelledName("Abbas, Ferhat")?.wordCount == 2)

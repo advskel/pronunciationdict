@@ -77,6 +77,7 @@ table grows from evidence.
 | ɜ˞, ɜː | ɝ |
 | ˞ after a vowel other than ɜ | ɹ (D-143) |
 | ɪɚ ɛɚ ʊɚ ɔɚ ɑɚ | ɪɹ ɛɹ ʊɹ ɔɹ ɑɹ |
+| ɪər ɛər ʊər, the r optional or not | ɪɹ ɛɹ ʊɹ (*Saoirse* /ˈsɪəɹʃə/ is ˈsɪɹʃə, *square* /skwɛə(ɹ)/ skwɛɹ, D-216); after aɪ, aʊ, or another vowel ending in ɪ or ʊ, ə stays its own vowel (*Irish* ˈaɪəɹɪʃ) |
 | ᵻ, ɨ; ᵿ | ɪ; ʊ |
 | the nasal mark (as in ɑ̃) | removed before m, n, or ŋ; elsewhere ɑ̃ and ɒ̃ are ɑn and æ̃ is æn, as in §3.4, and any other nasal vowel rejects the string (D-143) |
 | ʰ | removed (D-143) |
@@ -86,6 +87,25 @@ table grows from evidence.
 | `.` | a syllable boundary: it keeps t.ʃ, d.ʒ, and ɔ.ɪ apart, and the sounds of a row of table 2.1 and h.w as well (D-153), and is otherwise dropped |
 | `(ɹ)` or `(r)` after a vowel | ɹ: the r that a transcription for both rhotic and non-rhotic accents marks as optional (D-141) |
 | `(x)` | two readings, with and without x; at most P-CONV-1 distinct readings per string (D-85, D-153); a reading that is not valid is left out when another is valid (D-153) |
+| `(ə)` before n, l, or m | one reading, with ə (D-199: *Russian* /ˈɹʌʃ(ə)n/ is ˈɹʌʃən only) |
+
+Before the Wiktionary importer reads a transcription, it refuses one
+written for another accent (D-141, D-198), and logs the evidence:
+
+- a vowel pair of P-CONV-2 that American English lacks (əʊ, ɛə, ʌɪ, ɔʊ,
+  ɛɪ, ɑɪ, ɑʊ, ʌʊ: *close* ˈklɔʊz, *hyphen* ˈhʌɪfən), with length marks,
+  tie bars, the non-syllabic mark, and parentheses ignored inside it,
+  and never from the second vowel of aɪ, aʊ, eɪ, oʊ, or ɔɪ (*fiery*
+  ˈfaɪəɹi). ɛə is refused anywhere except before an r that no vowel
+  follows;
+- ɪə, ʊə, or ɛə before an r that a vowel follows (*precarious*
+  pɹɪˈkɛəɹiəs, *serious* ˈsɪəɹiəs). Before an r that no vowel follows,
+  they are read by the row for ɪər, ɛər, and ʊər above (D-216), and ɪə
+  and ʊə without an r are two vowels American English has (*theater*);
+- a word whose spelling has an r after a vowel and whose transcription
+  has no r sound, judged word by word (*Northern Cyprus* ˌnɔðən
+  ˈsaɪpɹəs), or over the whole string when the two do not have the same
+  number of words.
 
 ### 3.2 Misaki (REQ-CONV-2)
 
@@ -132,9 +152,9 @@ aliases. Any other token rejects the variant it is in (D-161).
 | b d ð f ɡ h j k l m n ŋ p s ʃ t θ v w z ʒ dʒ tʃ | unchanged |
 | r; hw; x | ɹ; w; k |
 | tj dj nj lj sj zj θj | t d n l s z θ |
-| ʔ | removed |
+| ʔ | t before a syllabic consonant, əl, ən, or əm (*Houghton* `ˈ h oʊ ʔ n̩` is ˈhoʊtən), as §3.1 reads it (D-153); otherwise removed (D-222) |
 | iː uː ɑː ɔː; ɒ | i u ɑ ɔ; ɑ |
-| æ ɛ ɪ ʊ ʌ ə eɪ aɪ aʊ oʊ ɔɪ i u iə uə əl ən əm | unchanged |
+| æ ɛ ɪ ʊ ʌ ə eɪ aɪ aʊ oʊ ɔɪ i u əl ən əm | unchanged |
 | ɑːr; ɔːr | ɑɹ; ɔɹ |
 | ɒr | ɔɹ; ɑɹ in *borrow*, *morrow*, *sorrow*, *sorry*, *tomorrow* |
 | ær, ɛr, ɛər | ɛɹ; ær is æɹ in a `local` pronunciation (D-163) |
@@ -153,6 +173,16 @@ aliases. Any other token rejects the variant it is in (D-161).
   gives at most P-CONV-1 distinct readings (D-161).
 - A variant that holds `-` or `–` anywhere, or `...`, is a partial
   pronunciation and is skipped (D-161).
+- A variant of several words, each of one syllable, with no stress
+  mark at all stresses each word (D-216: *Hun Sen* `h ʊ n _ s ɛ n` is
+  ˈhʊn ˈsɛn), as §3.5 does for Moby. A word of more syllables without a
+  mark still rejects the variant (D-78).
+- `t` `ʃ` and `d` `ʒ` written as two tokens become tʃ and dʒ once
+  REQ-IMP-4 has chosen the spelling the pronunciation is for, unless
+  that spelling has t before sh in one word (*courtship*), or d before
+  zh, s, or g (D-190); a stress mark between them keeps them apart.
+  `AmericanIPA.joiningAffricates(spelling:form:)` does it, for any
+  reader whose notation writes the two sounds alike.
 
 ### 3.5 Moby (REQ-CONV-5)
 
@@ -160,20 +190,31 @@ Fixed against Moby's file in M11 (D-179).
 
 - Vowels: `/&/` æ, `/(@)/` ɛ, `/A/` ɑ, `/eI/` eɪ, `/E/` ɛ, `/i/` i,
   `/I/` ɪ, `/aI/` aɪ, `/Oi/` ɔɪ, `/AU/` aʊ, `/O/` ɔ, `/oU/` oʊ, `/u/` u,
-  `/U/` ʊ, `/-/` ə, `/ju/` ju. `/@/` is ʌ in a stressed syllable and ə
-  otherwise. `/@r/` and `/[@]/r` are ɝ in a stressed syllable and ɚ
-  otherwise.
+  `/U/` ʊ, `/-/` ə, `/ju/` ju; `/E//(@)/` is one vowel ɛ (*Mary*) and
+  `/&//U/` is aʊ (*countermarch*, D-192). `/@/` is ʌ in a stressed
+  syllable and ə otherwise. `/@r/` and `/[@]/r` are ɝ in a stressed
+  syllable and ɚ otherwise.
 - Consonants: `/tS/` tʃ, `/dZ/` dʒ, `/S/` ʃ, `/Z/` ʒ, `/T/` θ, `/D/` ð,
   `/N/` ŋ, `/hw/` w, `/j/` j, `/z/` z, `/x/` k (as §3.1 reads x). Bare
-  b d f h k l m n p s t v w z are themselves; bare g is ɡ and bare r
-  is ɹ.
+  b d f h k l m n p s t v w z are themselves; bare g is ɡ, bare r is ɹ,
+  and bare sh is ʃ (*youngish*, D-192). A bare consonant letter written
+  twice in a row is one sound (*donna* `nn`, *Herrera* `rr`, D-192), and
+  a stress mark between the two does not part them.
+- `t/S/` and `d/Z/` are tʃ and dʒ, as Moby writes the affricate in most
+  of its lines (*charlie*), unless the headword spells t before sh in
+  one word (*courtship*, *Wiltshire*) or d before zh, s, or g, where
+  they stay two sounds (D-190). The reader is given the headword.
 - Each symbol in slashes has its own pair of slashes, so two in a row
   are written `/eI//S/`. ɔɪ is written `//Oi//`.
 - `'` is ˈ and `,` is ˌ, each applying to the next vowel. `_` is a word
-  space. A pronunciation of several words with no stress mark at all
-  stresses each word of one syllable: Moby leaves one-syllable words
-  unmarked (*bass horn* `b/&/s_h/O/rn` is ˈbæs ˈhɔɹn).
-- Any other token rejects the row, including the foreign sounds.
+  space. A word of one syllable with no mark is stressed: with the
+  primary stress when it is alone or when no word of the pronunciation
+  has a mark (*bass horn* `b/&/s_h/O/rn` is ˈbæs ˈhɔɹn, D-179), and with
+  a secondary one inside a phrase that has a mark elsewhere (D-191). So
+  its `/@/` is ʌ and its `/@r/` ɝ (*cup* is kʌp).
+- Any other token rejects the row, including the foreign sounds. A
+  slashed group that only begins a symbol of the table is named with
+  the character after it (`/[@]/R`, R2-23).
 
 ### 3.6 Respelling keys (REQ-CONV-6)
 
@@ -186,8 +227,8 @@ its table first.
   oo u, ü ʊ, u ʌ, ûr ɝ, yoo ju, ə ə, ər ɚ, ch tʃ, j dʒ, kh k, oi ɔɪ,
   ou aʊ, sh ʃ, zh ʒ, th θ, ng ŋ, g ɡ, y j, r ɹ; x ks and c k, and the
   look-alike schwas ǝ (U+01DD) and ә (U+04D9) are ə (D-174). Other
-  consonant letters are themselves. A row marked [D], [N], or [R] is
-  rejected.
+  consonant letters are themselves, except q, which rejects the row. A
+  row marked [D], [N], or [R] is rejected.
 - **VOA** ah ɑ, eh ɛ, ih ɪ, ay eɪ, ee i, eye aɪ, oh oʊ, yoo ju, aa æ,
   oo u, oy ɔɪ, ow aʊ, aw ɔ, ss s, zh ʒ, sh ʃ, ch tʃ, j dʒ, th θ, ng ŋ.
   "uh" is ʌ in a stressed syllable and ə otherwise. From VOA's own key:
@@ -197,14 +238,24 @@ its table first.
   o, or u before a consonant letter other than h, r, w, or y in its
   syllable is æ, ɛ, ɪ, ɑ, or, as "uh" is, ʌ or ə; o that ends a syllable
   is oʊ. Other consonant letters are themselves, with g ɡ, r ɹ, and y j
-  (D-173). The key is informal, so a syllable that does not parse
-  rejects the row.
-- **Both** (D-174, D-175): a consonant written twice in a row, in a
-  syllable or across a hyphen, is one (*JEFF*, *an-NEE*); tch is tʃ;
+  (D-173), except x and q, which reject the row (D-197). A y after a
+  consonant in a syllable that has no other vowel is aɪ (*DRY-foos* is
+  ˈdɹaɪfus, D-197); a syllable that is only *Y* is j. The key is
+  informal, so a syllable that does not parse rejects the row.
+- **Both** (D-174, D-175, D-197): a consonant sound read twice in a row,
+  in a syllable or across a hyphen, is one, whether its letter is
+  doubled (*JEFF*, *an-NEE*) or two spellings give it; tch is tʃ;
   n before k in the same syllable is ŋ (*BLANK*); hw is w, as in §3.1
   (*HWÄN* is wɑn). A capitalized syllable without a vowel adds no stress
   of its own (*T-ERR-K*), and every capitalized syllable of a word is a
   primary stress, so a word can have several (*GÔR-bä-CHOF*).
+  A syllable that reads as no English syllable rejects the row (D-197):
+  one with two vowels (Say How?'s au and ee, *SHAUN*, *LEE-sə*), one
+  with h after a consonant inside it (VOA's wh and who, *who-lee-AHN*,
+  *shh*), and one that begins with h after a consonant at a hyphen with
+  no vowel yet in its word (*SH-HOW*, *TS-HOW*). An h at a hyphen after
+  a syllable that has a vowel opens the next syllable (*HOR-hay*,
+  *mihk-hah-EEL*).
 
 ## 4. Syllables (REQ-SYL)
 
@@ -213,7 +264,7 @@ its table first.
 | REQ-SYL-1 | Each vowel is the nucleus of one syllable. |
 | REQ-SYL-2 | A vowel ɑ, ɔ, ɛ, ɪ, or ʊ directly followed by ɹ takes that ɹ into its nucleus (ɑɹ ɔɹ ɛɹ ɪɹ ʊɹ), unless a stressed vowel directly follows the ɹ. In the respelling, when the vowel before the ɹ is stressed, only a primary stress after the ɹ stops it (D-134, D-137). |
 | REQ-SYL-3 | Consonants before the first nucleus open the first syllable, and consonants after the last nucleus close the last. Between two nuclei, the longest run of consonants that ends the cluster and is a legal onset opens the next syllable; the rest close the previous one. Legal onsets: any single consonant except ŋ; pl pɹ bl bɹ tɹ dɹ kl kɹ ɡl ɡɹ fl fɹ θɹ ʃɹ sl; tw dw kw ɡw sw θw; sp st sk sm sn sf; spl spɹ stɹ skɹ skw; and, only before u or ʊ, pj bj fj vj kj ɡj mj hj spj skj. |
-| REQ-SYL-4 | If a stressed syllable's nucleus is ɪ, ɛ, æ, ʌ, or ʊ (with no ɹ) and rule 3 left it no closing consonant, it takes the first consonant of the next syllable, unless that consonant is h, j, w, or ɹ (D-80). English syllables do not end in those vowels: this gives PIT, not PIH, in *epitome*. This rule changes only the respelling, not where stress marks stand (D-77). |
+| REQ-SYL-4 | If a stressed syllable's nucleus is ɪ, ɛ, æ, ʌ, or ʊ (with no ɹ) and rule 3 left it no closing consonant, it takes the first consonant of the next syllable, unless that consonant is h, j, w, or ɹ (D-80), or is the only consonant before a syllable with primary stress (D-214: *Des Moines* ˌdɛˈmɔɪn is deh-MOYN, *Brevoort* breh-VORT). English syllables do not end in those vowels: this gives PIT, not PIH, in *epitome*. This rule changes only the respelling, not where stress marks stand (D-77). |
 | REQ-SYL-5 | Syllables do not cross a word space. |
 
 ## 5. Respelling (REQ-RSP)
@@ -285,6 +336,7 @@ evidence. It is not normalized, never respelled, and never spoken.
 | drawing | ˈdɹɔ.ɪŋ | DRAW-ing |
 | courtship | ˈkɔɹt.ʃɪp | KORT-ship |
 | Des Moines | dɪ ˈmɔɪn | dih MOYN |
+| Brevoort | ˌbɹɛˈvɔɹt | breh-VORT |
 
 **Conversion.**
 
@@ -315,3 +367,4 @@ evidence. It is not normalized, never respelled, and never spoken.
 | we're | were | we're |
 | Łódź | lodz | lodz |
 | Kauaʻi | kauai | kaua'i |
+| Geʽez | geez | ge'ez |

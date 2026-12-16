@@ -29,10 +29,12 @@ internal struct NameLists: Sendable {
         ranks = index
     }
 
-    /// Whether a spelling is never looked up (D-108).
+    /// Whether a spelling is never looked up (D-108, D-229).
     ///
-    /// That is a possessive such as *all's*, a clipped word such as *'bout* or *walkin'*, or a
-    /// spelling with a period. The apostrophes and the period are those of P-KEY-2, which
+    /// That is a possessive such as *all's*, a clipped word such as *'bout* or *walkin'*, or an
+    /// abbreviation: a spelling with a period that ends it or stands before a letter, such as
+    /// *a.m.* or *co.*. A period that ends a word inside a name, as in *St. John*, does not stop
+    /// the lookup (D-229). The apostrophes and the period are those of P-KEY-2, which
     /// `PronounceKit` knows (REQ-PIPE-4).
     ///
     /// - Parameter spelling: A spelling.
@@ -44,15 +46,24 @@ internal struct NameLists: Sendable {
         let beforeLast = spelling.dropLast().last
         let isPossessive =
             last == possessiveLetter && beforeLast.map(SpellingKeys.isApostrophe) == true
+        let pairs = zip(spelling, spelling.dropFirst())
+        let hasPeriodBeforeLetter = pairs.contains { character, next in
+            SpellingKeys.isPeriod(character) && !next.isWhitespace
+        }
         return SpellingKeys.isApostrophe(first) || SpellingKeys.isApostrophe(last) || isPossessive
-            || spelling.contains(where: SpellingKeys.isPeriod)
+            || hasPeriodBeforeLetter || SpellingKeys.isPeriod(last)
     }
 
-    /// Looks a spelling up by its search key (D-108).
+    /// Looks a spelling up by its search key, which has no periods, and then by its alternate
+    /// key, so that *Möbius* finds the Census's MOEBIUS (D-108, D-229, REQ-KEY-3).
     ///
     /// - Parameter spelling: A spelling.
     /// - Returns: Its ranks, or nil when neither list has it or it is never looked up.
     internal func ranks(of spelling: String) -> NameRanks? {
-        Self.isNeverFound(spelling) ? nil : ranks[SpellingKeys.searchKey(spelling)]
+        guard !Self.isNeverFound(spelling) else {
+            return nil
+        }
+        return ranks[SpellingKeys.searchKey(spelling)]
+            ?? SpellingKeys.alternateKey(spelling).flatMap { ranks[$0] }
     }
 }

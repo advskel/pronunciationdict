@@ -30,6 +30,11 @@ public enum NotationError: Error, Sendable, Hashable {
     /// A slash or bracket around the string without its partner at the other end (REQ-CONV-1).
     case unmatchedDelimiter
 
+    /// A respelling syllable whose letters the key reads but that no English syllable is
+    /// (`03` §3.6, D-197): two vowels in one syllable (*SHAUN*, *LEE-sə*), or an h after a
+    /// consonant it cannot follow (*who-lee-AHN*, *SH-HOW*). It is the syllable as written.
+    case unreadableSyllable(String)
+
     /// A symbol or token the notation's table does not hold.
     ///
     /// It is the symbol itself, so that the pipeline can count rejections by symbol (`05` §6).

@@ -3,8 +3,8 @@ import PronounceKit
 import PronounceStore
 
 /// Runs `fixture` (`05` §1): builds the fixture dictionary from the fixture's records, lists,
-/// and manifest, all in `data/fixtures/` (D-119, D-123), through the same merge and checked
-/// write as `build`.
+/// drop list, and manifest, all in `data/fixtures/` (D-119, D-123, D-188), through the same
+/// merge and checked write as `build`.
 internal struct FixtureRunner {
     /// The fixture's folder.
     internal let folder: URL
@@ -37,9 +37,13 @@ internal struct FixtureRunner {
             givenNames: try list(PipelineConstants.censusFirstNames.rawValue))
         let wordRanks = WordFrequencyList.ranks(
             of: try list(PipelineConstants.wordFrequency.rawValue))
-        let merged = try Merger(names: names, wordRanks: wordRanks).merge(records)
+        // D-123, D-206: the fixture passes no personal names; a unit test covers them.
+        let drops = try DropList.read(
+            text(PipelineConstants.fixtureDropList),
+            file: "\(PipelineConstants.fixturesFolder)/\(PipelineConstants.fixtureDropList)")
+        let merged = try Merger(names: names, wordRanks: wordRanks, drops: drops).merge(records)
         let contents = DictionaryContents(
-            dataVersion: manifest.date,
+            dataVersion: manifest.dataVersion,
             sources: SourceRows.rows(of: manifest),
             entries: merged.entries,
             searchKeys: merged.searchKeys

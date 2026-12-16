@@ -4,7 +4,7 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of entries' keys, order, and display text (REQ-IDX-1, -3, -4, P-KEY-4).
+/// Tests of entries' keys, order, and display text (REQ-IDX-1, -3, -4, P-KEY-4, D-226).
 internal struct EntryKeyTests {
     @Test
     internal func `REQ-IDX-1 a word's keys are its search key and alternate key`() throws {
@@ -83,22 +83,56 @@ internal struct EntryKeyTests {
     }
 
     @Test
-    internal func `REQ-IDX-4 a key shows its first entry's spelling, or the context it came from`()
-        throws
+    internal func `REQ-IDX-4 a key shows the entry spelled as the key, or the plainest one`() throws
     {
         let result = try MergeFixture.merge([
             try MergeFixture.specific(
                 "wikipedia", "Peabody", .place, ["ˈpibədi"], context: "Peabody, Massachusetts"),
             try MergeFixture.name("misaki_gold", "Peabody", ["ˈpiˌbɑdi"]),
+            // D-226: "were" shows were, though we're sorts first, and "in" shows in, not i'n.
             try MergeFixture.word("misaki_gold", "we're", ["wɪɹ"]),
             try MergeFixture.word("misaki_gold", "were", ["wɝ"]),
+            try MergeFixture.word("moby", "i'n", ["ɪn"]),
+            try MergeFixture.word("misaki_gold", "in", ["ɪn"]),
+            try MergeFixture.word("misaki_gold", "In.", ["ɪntʃ"]),
+            // No entry is spelled "cant": the fewest capitals, apostrophes, hyphens, and periods.
+            try MergeFixture.word("misaki_gold", "Can't", ["kænt"]),
+            try MergeFixture.word("misaki_gold", "can't", ["kænt"]),
+            try MergeFixture.word("moby", "c-a-n-t", ["ˌsiˌeɪˌɛnˈti"]),
+            // Of texts as plain, the first entry in sort order: the word before the name.
+            try MergeFixture.word("misaki_gold", "O'Neal", ["oʊˈnil"]),
+            try MergeFixture.name("moby", "O’Neal", ["oʊˈnil"]),
         ])
         let display = Dictionary(
             uniqueKeysWithValues: result.searchKeys.map { ($0.key, $0.display) })
         #expect(display["peabody"] == "Peabody")
         #expect(display["peabodyma"] == "Peabody, Massachusetts")
         #expect(display["peabodymassachusetts"] == "Peabody, Massachusetts")
-        #expect(display["were"] == "we're")
+        #expect(display["were"] == "were")
+        #expect(display["in"] == "in")
+        #expect(display["cant"] == "can't")
+        #expect(display["oneal"] == "O'Neal")
         #expect(result.searchKeys.map(\.key) == result.searchKeys.map(\.key).sorted())
+    }
+
+    @Test
+    internal func `D-226 capitals, apostrophes, hyphens, and periods are what a text is marked by`()
+    {
+        #expect(DisplayText.marks(in: "in") == 0)
+        #expect(DisplayText.marks(in: "UP") == 2)
+        #expect(DisplayText.marks(in: "O’Neal-Smith Jr.") == 7)
+        #expect(DisplayText.marks(in: "sha'n't") == 2)
+        // Every hyphen of P-KEY-5 and every apostrophe of P-KEY-2 counts, as PronounceKit
+        // knows them; a space and an accent do not.
+        #expect(DisplayText.marks(in: "a\u{2010}b\u{2013}c\u{02BC}d\u{2019}e") == 4)
+        #expect(DisplayText.marks(in: "à la carte") == 0)
+        #expect(DisplayText.isBetter("up", than: "UP", key: "up"))
+        #expect(!DisplayText.isBetter("UP", than: "up", key: "up"))
+        #expect(DisplayText.isBetter("to-day", than: "To-Day", key: "today"))
+        // Texts that are as plain keep the one that came first, the first in sort order.
+        #expect(!DisplayText.isBetter("to day", than: "today", key: "x"))
+        #expect(!DisplayText.isBetter("today", than: "to day", key: "x"))
+        // The text spelled as the key wins over a plainer one.
+        #expect(DisplayText.isBetter("UP", than: "up", key: "UP"))
     }
 }

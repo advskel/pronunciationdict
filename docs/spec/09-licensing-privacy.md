@@ -11,6 +11,7 @@ None of this is legal advice.
 | REQ-LIC-3 | Anyone can get the dictionary without restriction: it is in the public repository, through Git LFS, and the data sources screen says where. This keeps the share-alike data available outside the App Store's copy protection (A-17). |
 | REQ-LIC-4 | The app's Licenses screen shows the full license text of every bundled item that requires it. The data sources screen shows each source's credit line from the manifest (REQ-OUT-4). |
 | REQ-LIC-5 | A source or a package is added only with the owner's approval, a stated license, and a row in §2. Nothing is imported while its license is unconfirmed (REQ-SRC-3). |
+| REQ-LIC-6 | The repository marks the licenses of its data (D-205). README has a section on them, and `licenses/DATA.md` maps every data file in git (the two dictionaries, the override and drop lists and the override list's sources file, `data/fixtures/`, and the packages' test fixtures) to its license and credit, and says how each excerpt was changed (CC BY-SA 4.0 §3(a)(1)(B), Apache 2.0 §4(b)). A gate test fails when a data file tracked in git has no row there. |
 
 ## 2. What each source and package requires
 
@@ -18,16 +19,16 @@ None of this is legal advice.
 |---|---|---|
 | The override list, our own (D-117, D-183) | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | Nothing more; credited on the data sources screen like every source |
 | The drop list, our own (D-188) | CC BY-SA 4.0, as part of the dictionary's making (REQ-LIC-2); it adds no data | Nothing: it only removes pronunciations, so it has no credit line or `source` row of its own |
-| Wikipedia | CC BY-SA 4.0 (also GFDL) | Credit Wikipedia's contributors, link each entry to its article, say the data was changed, keep derived data under CC BY-SA |
-| Wiktionary, through kaikki.org | CC BY-SA 4.0 (also GFDL) | Credit Wiktionary's contributors and kaikki.org; keep derived data under CC BY-SA |
-| Say How? | US government work, offered by the Library of Congress under CC0 | Credit |
+| Wikipedia | CC BY-SA 4.0 (also GFDL) | Credit Wikipedia's contributors, link each entry to its article, say in the credit line how the data was changed, keep derived data under CC BY-SA; license file `licenses/Wikipedia.txt` (D-62, D-205) |
+| Wiktionary, through kaikki.org | CC BY-SA 4.0 (also GFDL) | Credit Wiktionary's contributors and kaikki.org, say in the credit line how the data was changed (R2-4), keep derived data under CC BY-SA |
+| Say How? | Public domain (US government work, Library of Congress; D-211) | Credit |
 | VOA Pronunciation Guide | Public domain where VOA produced it | Credit; leave out any third-party material: only the entry pages, with VOA's own respellings, are read (D-177) |
-| Misaki dictionaries | Apache 2.0 | Include the license and notice |
+| Misaki dictionaries | Apache 2.0 | Include the license and notice; the changed copies in the test fixtures carry a notice that they were changed (Apache 2.0 §4(b), `licenses/DATA.md`) |
 | AmEPD | BSD 2-clause | Include the license with its copyright lines |
 | CMUdict | BSD 2-clause | Include the license with its copyright lines |
 | Moby Pronunciator II | Public domain | Nothing; credited anyway |
 | The 2020 Census's last names and first names (D-96), US place names | US government data | Nothing; credited anyway |
-| wordfreq's English list, the word frequency list (D-115) | CC BY-SA 4.0 for its data; its code, which is not used, is Apache 2.0 | Credit wordfreq (Robyn Speer), the SUBTLEX authors (Brysbaert et al.), saying that SUBTLEX is freely available data, and OpenSubtitles; acknowledge Google Books Ngrams; keep derived data under CC BY-SA |
+| wordfreq's English list, the word frequency list (D-115) | CC BY-SA 4.0 for its data; its code, which is not used, is Apache 2.0 | Credit wordfreq (Robyn Speer), the SUBTLEX authors (Brysbaert et al.), saying that SUBTLEX is freely available data, and OpenSubtitles; acknowledge Google Books Ngrams; say in the credit line how the data was changed (R2-4); keep derived data under CC BY-SA |
 | The report's test lists (D-116): FiveThirtyEight's copy of the 2000 Census surnames, Hadley Wickham's copy of the Social Security baby names, and the US Cities Database by kelvins | CC BY 4.0; public domain (US government data); MIT | Nothing: they are used only for the coverage table of the report, which is not published, and never reach the dictionary or the app |
 | AI answers | The owner's outputs under the Claude subscription's terms | Confirm that the terms allow publishing them |
 | swift-bart-g2p (in the app) | Apache 2.0 | Include the license and notice |

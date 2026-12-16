@@ -16,7 +16,7 @@ internal enum WikipediaSounds {
         "alsouk", "alsous",
     ]
 
-    /// The labels that mark a template British (`05` §3).
+    /// The labels that mark a template British (`05` §3, D-222).
     private static let britishLabels: Set<String> = ["uk", "uklang", "ukalso", "alsouk"]
 
     /// The labels that mark a template American.
@@ -102,9 +102,13 @@ internal enum WikipediaSounds {
         else {
             return .failure(.otherLanguage(positional[0]))
         }
-        var isLocal =
-            positional.count > generalLabelIndex
-            && generalLocalLabels.contains(positional[generalLabelIndex].lowercased())
+        let labelCode =
+            positional.count > generalLabelIndex ? positional[generalLabelIndex].lowercased() : ""
+        // D-222: a British-only label skips an {{IPA}} as it does an {{IPAc-en}}.
+        if britishLabels.contains(labelCode) {
+            return .failure(.britishOnly)
+        }
+        var isLocal = generalLocalLabels.contains(labelCode)
         if let text = template.named[labelParameter] {
             let label = text.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: " :"))
             guard label == locallyText else {

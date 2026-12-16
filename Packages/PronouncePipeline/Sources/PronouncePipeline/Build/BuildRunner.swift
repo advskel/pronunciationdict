@@ -5,7 +5,8 @@ import PronounceStore
 /// Runs `build` (`05` §1): imports every source, merges, writes the dictionary through the
 /// checked, safe write of REQ-OUT-1, and writes the report (REQ-OUT-2, REQ-OUT-3).
 ///
-/// It works offline, from `data/raw/`, the override list, and the manifest (REQ-PIPE-1).
+/// It works offline, from `data/raw/`, the override list, the drop list, and the manifest
+/// (REQ-PIPE-1).
 internal struct BuildRunner {
     /// The repository's folder.
     internal let root: URL
@@ -37,15 +38,13 @@ internal struct BuildRunner {
     /// dictionary where it was (REQ-PIPE-3, R1-48).
     ///
     /// - Returns: The lines to print.
-    /// - Throws: `PipelineError` when an input is missing or unreadable, an override line is
-    ///   invalid, the merge fails, the built file fails its check, or the report cannot be
-    ///   written; the old dictionary is then left in place.
+    /// - Throws: `PipelineError` when an input is missing or unreadable, an override line or a
+    ///   row of the drop list is invalid or matches nothing, the merge fails, the built file
+    ///   fails its check, or the report cannot be written; the old dictionary is then left in
+    ///   place.
     internal func run() throws(PipelineError) -> [String] {
         let manifest = try Manifest.read(root: root)
         let imported = try importEverySource(manifest: manifest)
-        let stats = imported.stats
-        let records = imported.records
-        let personalNames = imported.personalNames
         let importer = ImportRunner(root: root)
         let surnames = try importer.nameList(
             PipelineConstants.censusLastNames.rawValue, manifest: manifest)
@@ -56,24 +55,29 @@ internal struct BuildRunner {
             PipelineConstants.wordFrequency.rawValue, root: root, manifest: manifest)
         let words = try WordFrequencyList.read(wordFile.bytes, file: wordFile.path)
         let lists = try TestLists.read(words: words, root: root, manifest: manifest)
-        let merger = Merger(names: names, wordRanks: words.ranks, personalNames: personalNames)
-        let merged = try merger.merge(records)
+        let merger = Merger(
+            names: names,
+            wordRanks: words.ranks,
+            personalNames: imported.personalNames,
+            drops: try DropList.read(root: root)
+        )
+        let merged = try merger.merge(imported.records)
         let contents = DictionaryContents(
-            dataVersion: manifest.date,
+            dataVersion: manifest.dataVersion,
             sources: SourceRows.rows(of: manifest),
             entries: merged.entries,
             searchKeys: merged.searchKeys
         )
         let report = BuildReport(
-            dataVersion: manifest.date,
-            sources: stats,
+            dataVersion: manifest.dataVersion,
+            sources: imported.stats,
             nameLists: [
                 Self.stats(of: surnames, code: PipelineConstants.censusLastNames),
                 Self.stats(of: givenNames, code: PipelineConstants.censusFirstNames),
             ],
             merged: merged,
             disagreements: Disagreements(entries: merged.entries),
-            coverage: CoverageTable(records: records, entries: merged.entries),
+            coverage: CoverageTable(records: imported.records, entries: merged.entries),
             lists: lists
         )
         let target = root.appendingPathComponent(PipelineConstants.dictionaryPath)
@@ -83,7 +87,7 @@ internal struct BuildRunner {
         }
         return [
             "\(PipelineConstants.dictionaryPath): \(merged.entries.count) entries, "
-                + "\(size) bytes, data version \(manifest.date)",
+                + "\(size) bytes, data version \(manifest.dataVersion)",
             "report: \(PipelineConstants.reportPath); disagreements: "
                 + "\(PipelineConstants.disagreementsPath)",
         ]

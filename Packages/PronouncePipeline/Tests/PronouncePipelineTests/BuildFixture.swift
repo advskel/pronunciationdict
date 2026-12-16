@@ -5,7 +5,7 @@ import Foundation
 /// A repository made for a test of `build`, with every input a build reads.
 internal enum BuildFixture {
     /// A repository with CMUdict, both name lists, the word list, the three test lists, and an
-    /// empty override list.
+    /// empty override list and drop list.
     ///
     /// - Returns: The repository.
     /// - Throws: An error when a file cannot be written.
@@ -13,8 +13,8 @@ internal enum BuildFixture {
         try root(overrides: "", adding: [:])
     }
 
-    /// A repository with CMUdict, both name lists, the word list, the three test lists, and an
-    /// override list.
+    /// A repository with CMUdict, both name lists, the word list, the three test lists, an
+    /// override list, and an empty drop list.
     ///
     /// - Parameter overrides: The override list's text; when it has lines, the manifest lists the
     ///   override list too (D-117).
@@ -25,7 +25,7 @@ internal enum BuildFixture {
     }
 
     /// A repository with CMUdict, both name lists, the word list, the three test lists, an
-    /// override list, and any other sources.
+    /// override list, an empty drop list, and any other sources.
     ///
     /// Both name lists are the fixture `first-names.xlsx`, which holds five names and one row
     /// that cannot be read.
@@ -63,7 +63,18 @@ internal enum BuildFixture {
             try root.write(file.data, to: "data/raw/\(code)/\(file.name)")
         }
         try root.write(Data(overrides.utf8), to: "data/overrides.jsonl")
+        try root.write(Data(dropList([]).utf8), to: PipelineConstants.dropListPath)
         return root
+    }
+
+    /// The text of a drop list: the header, then the rows (D-188).
+    ///
+    /// - Parameter rows: Each row's nine columns, in order.
+    /// - Returns: The file's text.
+    internal static func dropList(_ rows: [[String]]) -> String {
+        ([PipelineConstants.dropListColumns] + rows)
+            .map { $0.joined(separator: "\t") + "\n" }
+            .joined()
     }
 
     /// The built dictionary's address.

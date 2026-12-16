@@ -67,6 +67,13 @@ internal enum GeneralIPATokenizer {
     /// The syllabic consonants that become schwa and the consonant.
     private static let syllabicConsonants: Set<String> = ["l", "n", "m"]
 
+    /// The first vowels of the centering pairs ɪə, ɛə, ʊə, read with a following ɹ as that vowel
+    /// and ɹ: *Saoirse* /ˈsɪəɹʃə/ is ˈsɪɹʃə (D-216).
+    private static let centeringVowels: Set<String> = ["ɪ", "ɛ", "ʊ"]
+
+    /// How many units a centering pair and its ɹ use (D-216).
+    private static let centeringLength = 3
+
     /// The vowels that take ɹ for a following ɚ: ɪɚ is ɪɹ, and so on.
     private static let vowelsBeforeRColored: Set<String> = ["ɪ", "ɛ", "ʊ", "ɔ", "ɑ"]
 
@@ -312,6 +319,12 @@ internal enum GeneralIPATokenizer {
         if let next {
             if IPASymbols.twoLetterPhonemes.contains(letter + next) {
                 return ([letter + next], Self.pairLength)
+            }
+            // D-216: ɪər, ɛər, ʊər are ɪɹ, ɛɹ, ʊɹ.
+            if centeringVowels.contains(letter), next == IPASymbols.schwa,
+                letterAt(index + Self.pairLength, in: units) == IPASymbols.rhotic
+            {
+                return ([letter, IPASymbols.rhotic], Self.centeringLength)
             }
             if letter == breathyH, next == labialW {
                 return ([labialW], Self.pairLength)

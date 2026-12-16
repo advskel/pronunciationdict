@@ -4,17 +4,19 @@ import Foundation
 /// Reads a gzip file's compressed bytes for `GzipLineStream`: the bytes read so far and where
 /// reading stands in them.
 internal struct GzipReader {
-    /// How many compressed bytes are read from disk at a time.
-    private static let inputChunk = 4 << 20
-
-    /// How many inflated bytes one step of the inflater may write.
-    private static let outputChunk = 4 << 20
+    /// How many bytes are read from disk, or inflated in one step, at a time, unless a test asks
+    /// for fewer.
+    internal static let defaultChunk = 4 << 20
 
     /// The file.
     internal let handle: FileHandle
 
     /// The file's path, for errors.
     internal let path: String
+
+    /// How many compressed bytes are read from disk at a time, and how many inflated bytes one
+    /// step of the inflater may write.
+    internal var chunk = Self.defaultChunk
 
     /// Compressed bytes read and not yet used.
     internal var bytes: [UInt8] = []
@@ -25,27 +27,25 @@ internal struct GzipReader {
     /// How many bytes have been inflated.
     internal var inflated: UInt64 = 0
 
-    /// Reads more compressed bytes, dropping those already used.
+    /// Reads more compressed bytes after those at hand.
     ///
-    /// - Parameter used: How many bytes at the front are used.
     /// - Returns: False at the end of the file.
     /// - Throws: `PipelineError.unreadableFile` when the file cannot be read.
-    internal mutating func refill(dropping used: Int) throws(PipelineError) -> Bool {
-        bytes.removeFirst(used)
+    internal mutating func refill() throws(PipelineError) -> Bool {
         guard !isAtEnd else {
             return false
         }
-        let chunk: Data
+        let read: Data
         do {
-            chunk = try handle.read(upToCount: Self.inputChunk) ?? Data()
+            read = try handle.read(upToCount: chunk) ?? Data()
         } catch {
             throw .unreadableFile(file: path, reason: error.localizedDescription)
         }
-        if chunk.isEmpty {
+        if read.isEmpty {
             isAtEnd = true
             return false
         }
-        bytes.append(contentsOf: chunk)
+        bytes.append(contentsOf: read)
         return true
     }
 
@@ -61,7 +61,7 @@ internal struct GzipReader {
                 return
 
             case .incomplete:
-                guard try refill(dropping: 0) else {
+                guard try refill() else {
                     throw .unreadableFile(file: path, reason: "a gzip header is cut off")
                 }
 
@@ -93,11 +93,11 @@ internal struct GzipReader {
         defer {
             compression_stream_destroy(stream)
         }
-        var output = [UInt8](repeating: 0, count: Self.outputChunk)
+        var output = [UInt8](repeating: 0, count: chunk)
         var status = COMPRESSION_STATUS_OK
         while status == COMPRESSION_STATUS_OK {
             if bytes.isEmpty, !isAtEnd {
-                _ = try refill(dropping: 0)
+                _ = try refill()
             }
             let flags = isAtEnd ? Int32(COMPRESSION_STREAM_FINALIZE.rawValue) : 0
             let step = InflaterStep.run(stream, input: bytes, output: &output, flags: flags)
@@ -116,7 +116,7 @@ internal struct GzipReader {
             if isStuck {
                 // The inflater needs more input: at the end of the file, the data is cut off.
                 let hadEnded = isAtEnd
-                if try !refill(dropping: 0), hadEnded {
+                if try !refill(), hadEnded {
                     throw .unreadableFile(file: path, reason: "the deflate data is cut off")
                 }
             }

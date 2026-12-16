@@ -19,7 +19,8 @@ internal enum WiktionaryOriginal {
     /// The link is the first one in the word's first or only etymology. Its source word must
     /// have the spelling's search key or be romanized to it, in the link or in its own entry;
     /// the original is the first transcription of that entry (D-148, D-149). It is checked as
-    /// original-language IPA and its language as an original language (`03` §6, D-151).
+    /// original-language IPA and its language as an original language (`03` §6, D-151), its code
+    /// made BCP 47 through P-SRC-1 or refused (D-219).
     ///
     /// - Parameters:
     ///   - key: The spelling and kind.
@@ -57,7 +58,16 @@ internal enum WiktionaryOriginal {
             return .refused(
                 RejectedRow(location: location, reason: .originalIPA(error), text: written))
         }
-        guard let language = LanguageTag(target.language),
+        // D-219: only a BCP 47 code is stored, through P-SRC-1's table.
+        guard let code = WiktionaryLanguage.standard(target.language) else {
+            return .refused(
+                RejectedRow(
+                    location: location,
+                    reason: .nonstandardLanguage(target.language),
+                    text: written
+                ))
+        }
+        guard let language = LanguageTag(code),
             (try? Record(
                 spelling: key.spelling,
                 kind: key.kind,

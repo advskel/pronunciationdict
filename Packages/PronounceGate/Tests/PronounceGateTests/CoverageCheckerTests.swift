@@ -54,13 +54,18 @@ internal struct CoverageCheckerTests {
     }
 
     @Test
-    internal func `REQ-DEV-6 a package with no line that can run passes`() throws {
+    internal func `REQ-DEV-6 a report with no line of the package's sources fails (R2-12)`()
+        throws
+    {
         let tests = "/Package/Tests/PackageTests/ATests.swift"
         let result = try result([tests: CoverageExport.Lines(count: 5, covered: 5)])
-        let text = "coverage: no line of the package's sources can run (floor 90%, P-DEV-1)"
+        let text =
+            "coverage: error: the report measured no line of the package's sources "
+            + "(floor 90%, P-DEV-1)"
         #expect(result == CoverageResult(covered: 0, lines: 0))
-        #expect(result.meetsFloor)
+        #expect(!result.meetsFloor)
         #expect(result.text == text)
+        #expect(!(try self.result([:])).meetsFloor)
     }
 
     @Test

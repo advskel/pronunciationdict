@@ -115,10 +115,27 @@ internal struct ReportPartsTests {
                 "- Other, CMUdict only: 50.0 here, 75.0 in the notes. The `cmu family` column, "
                     + "every source of the family together, gives 100.0.",
             ])
-        #expect(lines.last?.hasPrefix("The `all` column is not the notes' \"all five\"") == true)
+        // R2-42: the `all` column is every source of the build, and without all five of the
+        // notes' dictionaries nothing stands against their "all five".
+        #expect(
+            lines.last?.hasPrefix(
+                "The `all` column holds every merged entry, from every source of this build "
+                    + "(misaki_gold, misaki_silver, amepd, cmudict), so it is not the notes' "
+                    + "\"all five\".") == true)
+        #expect(
+            lines.contains(
+                "Nothing here stands against the notes' \"all five\": this build lacks "
+                    + "wiktionary of the five dictionaries they measured (REQ-OUT-3)."))
         let same = table.notesComparison([list("Same", ["100.0", "50.0", "9"])])
         #expect(same.first?.hasSuffix("column here. Every such cell matches.") == true)
-        #expect(same.count == 3)
+        #expect(same.count == 5)
+    }
+
+    @Test
+    internal func `REQ-OUT-3 the report names only the columns the build has (R1-53)`() throws {
+        let list = { (title: String, notes: [String]) in
+            TestList(title: title, items: ["lead", "read"], isPlace: false, notes: notes)
+        }
         // A build names only the columns it has, and says so when it has neither.
         let gold = [try MergeFixture.word("misaki_gold", "lead", ["lid"])]
         let alone = CoverageTable(records: gold, entries: try Self.entries(gold))
@@ -130,6 +147,47 @@ internal struct ReportPartsTests {
             intro
                 == "Against the design notes' figures (D-116, D-136): their \"CMUdict only\" is "
                 + "the `cmudict` column here. Every such cell matches.")
+    }
+
+    @Test
+    internal func `REQ-OUT-3 the notes' all five stands against a column of the five dictionaries`()
+        throws
+    {
+        // Moby is not one of the five the notes measured: zebra counts in `all` only (R2-42).
+        let records = [
+            try MergeFixture.word("misaki_gold", "lead", ["lid"]),
+            try MergeFixture.word("misaki_silver", "read", ["ɹid"]),
+            try MergeFixture.word("wiktionary", "lead", ["lid"]),
+            try MergeFixture.word("amepd", "read", ["ɹid"]),
+            try MergeFixture.word("cmudict", "lead", ["lid"]),
+            try MergeFixture.word("moby", "zebra", ["ˈzibɹə"]),
+        ]
+        let table = CoverageTable(records: records, entries: try Self.entries(records))
+        #expect(
+            table.columns.map(\.title) == [
+                "misaki_gold", "misaki_silver", "wiktionary", "amepd", "cmudict", "moby",
+                "misaki family", "cmu family", "five dictionaries", "all",
+            ])
+        let items = ["lead", "read", "zebra", "quux"]
+        let list = TestList(
+            title: "Words", items: items, isPlace: false, notes: ["1", "2", "60.0"])
+        let row = try #require(table.markdown([list]).last)
+        #expect(row.hasSuffix("| 50.0 | 50.0 | 50.0 | 75.0 | 1 | 2 | 60.0 |"))
+        let lines = table.notesComparison([list])
+        #expect(lines.contains("- Words: 50.0 here, 60.0 in the notes."))
+        #expect(
+            lines.contains { line in
+                line.hasPrefix(
+                    "The `five dictionaries` column holds the spellings of the notes' five "
+                        + "dictionaries, Misaki gold and silver, Wiktionary, AmEPD, and CMUdict, "
+                        + "so it stands against their \"all five\" (REQ-OUT-3).")
+            })
+        #expect(
+            lines.last?.hasPrefix(
+                "The `all` column holds every merged entry, from every source of this build "
+                    + "(misaki_gold, misaki_silver, wiktionary, amepd, cmudict, moby), so it is "
+                    + "not the notes' \"all five\".") == true)
+        #expect(!lines.contains { $0.hasPrefix("Nothing here stands against") })
     }
 
     @Test

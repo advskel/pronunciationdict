@@ -2,7 +2,7 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of looking spellings up in the name lists (D-108, REQ-ENT-6).
+/// Tests of looking spellings up in the name lists (D-108, D-229, REQ-ENT-6).
 internal struct NameListsTests {
     @Test
     internal func `D-108 letters alone, but never a possessive, clipped word, or abbreviation`() {
@@ -60,5 +60,23 @@ internal struct NameListsTests {
         #expect(NameRanks(surname: 9, given: 4).detail == "surname and given name")
         #expect(NameRanks(surname: 9, given: 4).best == 4)
         #expect(NameRanks().detail == nil)
+    }
+
+    @Test
+    internal func `D-229 a name is found by its alternate key and past a period inside it`() {
+        let names = NameLists(
+            surnames: MergeFixture.ranked(["MOEBIUS", "STJOHN", "AM", "CO", "USA", "SHEFF"]),
+            givenNames: [])
+        // The Census writes ö as OE; the search key of Möbius is mobius (REQ-KEY-1, REQ-KEY-3).
+        #expect(names.ranks(of: "Möbius")?.surname == 1)
+        #expect(names.ranks(of: "Mobius") == nil)
+        // A period that ends a word inside a name does not stop the lookup.
+        #expect(names.ranks(of: "St. John")?.surname == 2)
+        #expect(names.ranks(of: "St John")?.surname == 2)
+        // An abbreviation is still never a name (D-108): a period ends it or stands before a
+        // letter.
+        for abbreviation in ["a.m.", "a.m", "co.", "Co.", "u.s.a.", "U.S.A", "Sheff."] {
+            #expect(names.ranks(of: abbreviation) == nil, "\(abbreviation)")
+        }
     }
 }

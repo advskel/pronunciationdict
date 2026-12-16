@@ -36,9 +36,12 @@ repository, and the budgets (M22).
       Chelmsford, Harwich, Nahant, Petersham, Wareham, Monson, Marlborough, and Cotuit, and for
       *graham*, *Sharon*, *Joseph*, and *Chavez*. Only one acceptable source was found for Rehoboth,
       Assonet, Montague, Norfolk, Acushnet, Orleans, Truro, Whately, and Cochituate. None was found
-      for Siasconset, Housatonic, Belchertown, Tisbury, and Leverett. The research is in
-      `docs/prep/M12-override-list.md` until M12's commit; a line that passes goes in with its row in
-      `data/overrides-sources.tsv` and a new manifest date (D-183).
+      for Siasconset, Housatonic, Belchertown, Tisbury, and Leverett. *Jose* (hoʊˈzeɪ) left the list
+      in R2 (R2-43): its sources were Behind the Name and Wiktionary, and no dictionary or news
+      guide giving hoʊˈzeɪ for the given name was found on December 16, 2026 (Say How? writes most
+      Joses hō-SĀ). The sources M12's planning found were not kept, so each search starts again; a
+      line that passes goes in with its row in `data/overrides-sources.tsv` and a new data version
+      in the manifest (D-183).
 
 ## Recurring, once the app is live
 

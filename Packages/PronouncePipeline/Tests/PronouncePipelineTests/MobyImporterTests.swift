@@ -27,7 +27,7 @@ internal struct MobyImporterTests {
     internal func `D-178 the file is read as Mac Roman, its last line without LF too`() throws {
         let result = try Self.result()
         #expect(result.rowsRead == 25)
-        #expect(try Self.record("Jesús").pronunciations.map(\.ipa) == ["hɛ ˈsus"])
+        #expect(try Self.record("Jesús").pronunciations.map(\.ipa) == ["ˌhɛ ˈsus"])
         #expect(try Self.record("Cúcuta").kind == .name)
         #expect(result.rejects.contains { $0.text.hasPrefix("treble") })
     }
@@ -43,7 +43,7 @@ internal struct MobyImporterTests {
     @Test
     internal func `REQ-CONV-5 an underscore in a headword is a space`() throws {
         #expect(try Self.record("bass horn").pronunciations.map(\.ipa) == ["ˈbæs ˈhɔɹn"])
-        #expect(try Self.record("absinthe oil").pronunciations.map(\.ipa) == ["ˈæbsɪnθ ɔɪl"])
+        #expect(try Self.record("absinthe oil").pronunciations.map(\.ipa) == ["ˈæbsɪnθ ˌɔɪl"])
     }
 
     @Test
@@ -69,5 +69,31 @@ internal struct MobyImporterTests {
     internal func `REQ-IMP-2 an unknown mark is rejected`() throws {
         let result = try MobyImporter().importRows(from: Data("lead/x l/E/d\r\n".utf8), file: "t")
         #expect(result.rejects.map(\.reason) == [.unknownTag("x")])
+    }
+
+    @Test
+    internal func `D-234 a row of another word is read, for the drop list to remove`() throws {
+        // D-193 and D-231 were withdrawn: no first-sound check rejects these lines.
+        let lines = [
+            "Vineyard /dZ//u/'m/A/r/A/", "Anderson s/u/'l/A/m", "psalm s/A/m",
+            "encore '/A/nk/O/r",
+        ]
+        let result = try MobyImporter().importRows(
+            from: Data(lines.joined(separator: "\r\n").utf8), file: "t")
+        #expect(result.rejects.isEmpty)
+        #expect(result.records.map(\.spelling) == ["Vineyard", "Anderson", "psalm", "encore"])
+    }
+
+    @Test
+    internal func `D-190 the importer reads t S as one sound unless the headword spells t sh`()
+        throws
+    {
+        let lines = ["belcher 'b/E/lt/S//@/r", "nutshell 'n/@/t/S//E/l"]
+        let result = try MobyImporter().importRows(
+            from: Data(lines.joined(separator: "\r\n").utf8), file: "t")
+        let ipa = result.records.flatMap { $0.pronunciations.map(\.ipa) }
+        #expect(ipa.count == 2)
+        #expect(ipa.first?.contains("tʃ") == true)
+        #expect(ipa.last?.contains("t.ʃ") == true)
     }
 }

@@ -87,8 +87,10 @@ internal enum GzipFile {
     internal static func header(in bytes: [UInt8], from offset: Int) -> Header {
         let available = bytes.count - offset
         guard available >= headerLength else {
-            let seen = Array(bytes[offset...])
-            return Array(magic.prefix(seen.count)) == seen ? .incomplete : .notGzip
+            // Compare only as many bytes as both have: more than the magic may be at hand.
+            let compared = min(available, magic.count)
+            let seen = Array(bytes[offset..<(offset + compared)])
+            return Array(magic.prefix(compared)) == seen ? .incomplete : .notGzip
         }
         guard Array(bytes[offset..<offset + magic.count]) == magic else {
             return .notGzip

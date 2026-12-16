@@ -113,4 +113,42 @@ internal struct VOAReaderTests {
     internal func `REQ-CONV-6 VOA's new mixed-case style is rejected`() {
         #expect(Self.error("Zoo-ZAN-uh") == .mixedCaseSyllable("Zoo"))
     }
+    @Test
+    internal func `REQ-CONV-6 c is k and tch is one affricate (R2-22)`() throws {
+        #expect(try Self.read("CAHR-lohs") == "ˈkɑɹloʊs")
+        #expect(try Self.read("KEHTCH-up") == "ˈkɛtʃəp")
+    }
+
+    @Test
+    internal func `D-197 a syllable that reads as no English syllable rejects the row`() {
+        #expect(Self.error("who-lee-AHN kas-troh") == .unreadableSyllable("who"))
+        #expect(Self.error("SHEHNG WHY-CHUHNG") == .unreadableSyllable("WHY"))
+        #expect(Self.error("shh-pee-GOON") == .unreadableSyllable("shh"))
+    }
+
+    @Test
+    internal func `D-197 x and q outside a listed spelling reject the row`() {
+        #expect(Self.error("BAHX") == .unreadableSymbol("x"))
+        #expect(Self.error("QAH-tahr") == .unreadableSymbol("q"))
+    }
+
+    @Test
+    internal func `D-197 an h after a consonant at a hyphen that no vowel precedes rejects`() throws
+    {
+        #expect(Self.error("DUH-NG SH-HOW PEENG") == .unreadableSyllable("HOW"))
+        #expect(Self.error("JOO BAHNG TS-HOW") == .unreadableSyllable("HOW"))
+        // After a syllable with a vowel, the consonant closes it and h opens the next.
+        #expect(try Self.read("HOR-hay") == "ˈhɔɹheɪ")
+        #expect(try Self.read("mihk-hah-EEL") == "mɪkhɑˈil")
+    }
+
+    @Test
+    internal func `D-197 y as a syllable's only vowel is aɪ`() throws {
+        #expect(try Self.read("ROOT DRY-foos") == "ˈɹut ˈdɹaɪfus")
+        #expect(try Self.read("BIHZ-mahrk MY-rihk") == "ˈbɪzmɑɹk ˈmaɪɹɪk")
+        // A syllable that is only y is the consonant j.
+        #expect(try Self.read("hahv-Y-AIR") == "hɑvˈjɛɹ")
+        // A syllable with another vowel keeps y a consonant.
+        #expect(try Self.read("YAH-seer") == "ˈjɑsɪɹ")
+    }
 }

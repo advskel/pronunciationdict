@@ -3,8 +3,8 @@ import PronounceKit
 import PronounceStore
 
 /// The report's coverage table: the share of each test list whose spelling has an entry, for
-/// each source alone, for each family of two, and for all together, beside the design notes'
-/// figures (REQ-OUT-3, D-116).
+/// each source alone, for each family of two, for the five dictionaries the design notes
+/// measured, and for all together, beside the notes' figures (REQ-OUT-3, D-116).
 internal struct CoverageTable {
     /// The characters that split a place of several words (D-116).
     private static let wordSeparators: Set<Character> = [" ", "-"]
@@ -14,6 +14,9 @@ internal struct CoverageTable {
 
     /// The title of the column for all sources together.
     private static let allTitle = "all"
+
+    /// The title of the column for the five dictionaries the design notes measured together.
+    private static let fiveTitle = "five dictionaries"
 
     /// Where the notes' "Misaki only" figure stands among a test list's notes.
     private static let notesMisaki = 0
@@ -27,6 +30,9 @@ internal struct CoverageTable {
     /// The columns: a title and the spellings, in small letters, that the column has.
     internal let columns: [(title: String, spellings: Set<String>)]
 
+    /// The sources that gave a record, in rank order: what the `all` column holds.
+    private let sources: [SourceCode]
+
     /// Makes the columns from the records and the merged entries.
     ///
     /// - Parameters:
@@ -37,13 +43,13 @@ internal struct CoverageTable {
         for sourced in records {
             bySource[sourced.source, default: []].insert(sourced.record.spelling.lowercased())
         }
-        let sources = PipelineConstants.sourcesByRank.filter { bySource[$0] != nil }
-        var built = sources.map { (title: $0.rawValue, spellings: bySource[$0] ?? []) }
+        let ranked = PipelineConstants.sourcesByRank.filter { bySource[$0] != nil }
+        var built = ranked.map { (title: $0.rawValue, spellings: bySource[$0] ?? []) }
         var families: [String: [SourceCode]] = [:]
-        for source in sources {
+        for source in ranked {
             families[Self.family(of: source), default: []].append(source)
         }
-        for source in sources {
+        for source in ranked {
             guard let members = families[Self.family(of: source)], members.count > 1,
                 members.first == source
             else {
@@ -52,9 +58,17 @@ internal struct CoverageTable {
             let union = members.reduce(into: Set<String>()) { $0.formUnion(bySource[$1] ?? []) }
             built.append((title: Self.familyTitle(of: source), spellings: union))
         }
+        // REQ-OUT-3: the notes' "all five" stands against the five dictionaries they measured,
+        // not against every source this build has.
+        let measured = PipelineConstants.measuredDictionaries
+        if measured.allSatisfy({ bySource[$0] != nil }) {
+            let union = measured.reduce(into: Set<String>()) { $0.formUnion(bySource[$1] ?? []) }
+            built.append((title: Self.fiveTitle, spellings: union))
+        }
         let all = Set(entries.map { $0.entry.spelling.lowercased() })
         built.append((title: Self.allTitle, spellings: all))
         columns = built
+        sources = ranked
     }
 
     /// The family of a source (P-SRC).
@@ -209,41 +223,51 @@ internal struct CoverageTable {
         ] + differences + (differences.isEmpty ? [] : [""]) + allFiveComparison(lists)
     }
 
-    /// How the `all` column stands against the notes' "all five" (REQ-OUT-3).
+    /// What stands against the notes' "all five", and what the `all` column holds (REQ-OUT-3).
     ///
-    /// With Wiktionary built, the column holds the same five dictionaries as the notes, so each
-    /// row's difference is given and explained: the notes' Wiktionary was WikiPron's US table,
-    /// and this one is kaikki.org's dump read by D-139 to D-148's rules.
+    /// The notes measured five dictionaries together. A build that has all five has a column
+    /// for them, and each row's difference is given and explained: the notes' Wiktionary was
+    /// WikiPron's US table, and this one is kaikki.org's dump read by D-139 to D-148's rules.
+    /// The `all` column is every merged entry, from every source of the build, so it is never
+    /// compared with the notes.
     ///
     /// - Parameter lists: The test lists.
     /// - Returns: The lines.
     private func allFiveComparison(_ lists: [TestList]) -> [String] {
-        guard columns.contains(where: { $0.title == PipelineConstants.wiktionary.rawValue }) else {
+        let all =
+            "The `\(Self.allTitle)` column holds every merged entry, from every source of this "
+            + "build (\(sources.map(\.rawValue).joined(separator: ", "))), so it is not the "
+            + "notes' \"all five\". It counts a spelling only when an entry has it in small "
+            + "letters, so a row can fall a little below one source's figure: Wiktionary spells "
+            + "some names with their accents (Ávila, Asunción, Björk), and the entry then shows "
+            + "that spelling (REQ-MRG-8)."
+        guard columns.contains(where: { $0.title == Self.fiveTitle }) else {
+            let missing = PipelineConstants.measuredDictionaries
+                .filter { !sources.contains($0) }
+                .map(\.rawValue)
             return [
-                "The `\(Self.allTitle)` column is not the notes' \"all five\": the notes also "
-                    + "counted WikiPron's spellings, and WikiPron is not a source (REQ-SRC-3)."
+                "Nothing here stands against the notes' \"all five\": this build lacks "
+                    + "\(missing.joined(separator: ", ")) of the five dictionaries they measured "
+                    + "(REQ-OUT-3).",
+                "", all,
             ]
         }
         var lines = [
-            "The `\(Self.allTitle)` column holds the notes' five dictionaries, Misaki gold and "
-                + "silver, Wiktionary, AmEPD, and CMUdict, so it stands against their \"all five\" "
-                + "(REQ-OUT-3). The figures differ because the notes' Wiktionary was WikiPron's "
-                + "US table, made from an older dump, while this one is kaikki.org's dump of "
-                + "October 1, 2026 read by this importer's rules (D-139 to D-148): it takes "
-                + "untagged pronunciations where none is tagged US (A-7), refuses British and "
-                + "qualified ones (D-140, D-141), and skips affixes (D-142). A row can also fall a "
-                + "little below one source's figure: Wiktionary spells some names with their "
-                + "accents (Ávila, Asunción, Björk), the entry then shows that spelling "
-                + "(REQ-MRG-8), and a spelling counts only when an entry has it in small letters. "
-                + "By row:",
+            "The `\(Self.fiveTitle)` column holds the spellings of the notes' five dictionaries, "
+                + "Misaki gold and silver, Wiktionary, AmEPD, and CMUdict, so it stands against "
+                + "their \"all five\" (REQ-OUT-3). The figures differ because the notes' "
+                + "Wiktionary was WikiPron's US table, made from an older dump, while this one is "
+                + "kaikki.org's dump of October 1, 2026 read by this importer's rules (D-139 to "
+                + "D-148): it refuses British and qualified pronunciations (D-140, D-141) and "
+                + "skips affixes (D-142). By row:",
             "",
         ]
         for list in lists where !list.items.isEmpty && list.notes.count > Self.notesAllFive {
-            if let here = figure(of: list, column: Self.allTitle) {
+            if let here = figure(of: list, column: Self.fiveTitle) {
                 lines.append(
                     "- \(list.title): \(here) here, \(list.notes[Self.notesAllFive]) in the notes.")
             }
         }
-        return lines
+        return lines + ["", all]
     }
 }

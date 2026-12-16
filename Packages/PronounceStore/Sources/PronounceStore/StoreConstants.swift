@@ -13,7 +13,8 @@ internal enum StoreConstants {
     /// REQ-DB-2: the `meta` key of the schema version.
     internal static let schemaVersionKey = "schema_version"
 
-    /// REQ-DB-2: the `meta` key of the data version, the date of the source manifest.
+    /// REQ-DB-2: the `meta` key of the data version, the source manifest's date or its date and
+    /// revision (D-212).
     internal static let dataVersionKey = "data_version"
 
     /// REQ-DB-2: the `meta` key of the license.

@@ -18,6 +18,11 @@ internal struct WikiTemplate: Sendable, Hashable {
     /// The name of the outermost template that encloses it, if any.
     internal let outermost: String?
 
+    /// The named parameter it stands in, of the nearest infobox that encloses it or else of its
+    /// outermost template, its name trimmed and in small letters with underscores as spaces; nil
+    /// for an outermost template or one in a positional parameter (D-203).
+    internal var field: String?
+
     /// The name folded for comparison: small letters, underscores as spaces, single spaces.
     internal var key: String {
         Self.fold(name)

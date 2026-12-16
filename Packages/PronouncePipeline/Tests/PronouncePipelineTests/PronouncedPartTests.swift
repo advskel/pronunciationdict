@@ -10,17 +10,20 @@ internal struct PronouncedPartTests {
     /// - Parameters:
     ///   - names: The names, nearest first.
     ///   - ipa: The pronunciation.
+    ///   - kind: The entry's kind.
     /// - Returns: The part, or nil.
     /// - Throws: `IPAError` for an invalid pronunciation.
-    private static func part(_ names: [String], _ ipa: String) throws -> String? {
-        PronouncedPart.part(of: names, readings: [try AmericanIPA(ipa)])
+    private static func part(_ names: [String], _ ipa: String, kind: EntryKind = .person) throws
+        -> String?
+    {
+        PronouncedPart.part(of: names, readings: [try AmericanIPA(ipa)], kind: kind)
     }
 
     /// Whether no name gives no part.
     ///
     /// - Returns: True when an empty list of names gives nil.
     private static func partOfNothing() -> Bool {
-        PronouncedPart.part(of: [String](), readings: []) == nil
+        PronouncedPart.part(of: [String](), readings: [], kind: .person) == nil
     }
 
     @Test
@@ -32,7 +35,7 @@ internal struct PronouncedPartTests {
     @Test
     internal func `REQ-IMP-4 otherwise the last word that fits`() throws {
         #expect(try Self.part(["Edward Irving Koch"], "kɑtʃ") == "Koch")
-        #expect(try Self.part(["Lake Eyre basin"], "ɛɹ") == "Eyre")
+        #expect(try Self.part(["Lake Eyre basin"], "ɛɹ", kind: .place) == "Eyre")
     }
 
     @Test
@@ -52,7 +55,7 @@ internal struct PronouncedPartTests {
 
     @Test
     internal func `D-165 a hyphenated word offers its parts`() throws {
-        #expect(try Self.part(["Abingdon-on-Thames"], "ˈæbɪŋdən") == "Abingdon")
+        #expect(try Self.part(["Abingdon-on-Thames"], "ˈæbɪŋdən", kind: .place) == "Abingdon")
         #expect(try Self.part(["Tom Butler-Bowdon"], "ˈboʊdən") == "Bowdon")
     }
 
@@ -64,7 +67,8 @@ internal struct PronouncedPartTests {
     @Test
     internal func `D-165 a pronunciation fits when one of its readings does`() throws {
         let readings = [try AmericanIPA("jɪvˈseɪ ˈæɡɹɑn"), try AmericanIPA("ɪvˈseɪ ˈæɡɹɑn")]
-        let part = PronouncedPart.part(of: ["Evsei Borisovich Agron"], readings: readings)
+        let part = PronouncedPart.part(
+            of: ["Evsei Borisovich Agron"], readings: readings, kind: .person)
         #expect(part == "Evsei Agron")
     }
 

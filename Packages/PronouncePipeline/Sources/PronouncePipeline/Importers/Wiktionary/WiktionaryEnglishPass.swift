@@ -13,7 +13,8 @@ internal struct WiktionaryEnglishPass {
     /// The rows rejected or skipped.
     internal var rejects: [RejectedRow] = []
 
-    /// How many English entries were read.
+    /// How many English entries were read that hold a transcription or a borrowing link; the
+    /// others are skipped unread.
     internal var rowsRead = 0
 
     /// How many lines were read in all, for the log's locations.
@@ -63,25 +64,9 @@ internal struct WiktionaryEnglishPass {
         let chosen = WiktionarySelection.choose(entry, location: location)
         rejects += chosen.rejects
         var pronunciations: [(ipa: AmericanIPA, tags: [PronunciationTag])] = []
-        var seen: Set<String> = []
-        for sound in chosen.sounds {
-            guard let ipa = sound.ipa, seen.insert(ipa).inserted else {
-                continue
-            }
-            if BritishTranscription.isLikely(ipa, spelling: entry.word) {
-                rejects.append(
-                    RejectedRow(location: location, reason: .britishTranscription, text: ipa))
-                continue
-            }
-            do {
-                let tags = sound.tags.compactMap { WiktionaryTags.formTags[$0] }
-                for reading in try GeneralIPAReader.readings(of: ipa) {
-                    pronunciations.append((reading, tags))
-                }
-            } catch {
-                rejects.append(
-                    RejectedRow(location: location, reason: .notation(error), text: ipa))
-            }
+        var seen: Set<[String]> = []
+        for sound in chosen.sounds where seen.insert([sound.ipa, sound.usage ?? ""]).inserted {
+            pronunciations += read(sound, of: entry.word, at: location)
         }
         let number = entry.etymologyNumber ?? WiktionaryTags.firstEtymology
         readings.append(
@@ -93,6 +78,45 @@ internal struct WiktionaryEnglishPass {
                 pronunciations: pronunciations,
                 link: WiktionaryLink.first(in: entry.etymologyTemplates)
             ))
+    }
+
+    /// Reads one chosen sound into American pronunciations, logging what is refused (D-141,
+    /// D-200, D-218).
+    ///
+    /// - Parameters:
+    ///   - sound: The sound.
+    ///   - word: The entry's headword.
+    ///   - location: Where it is, for the log.
+    /// - Returns: Its readings, each with the tags the sound gives.
+    private mutating func read(_ sound: WiktionaryChosenSound, of word: String, at location: String)
+        -> [(ipa: AmericanIPA, tags: [PronunciationTag])]
+    {
+        let ipa = sound.ipa
+        if let evidence = BritishTranscription.evidence(ipa, spelling: word) {
+            // D-141, D-198: refused as another accent, and the evidence is logged.
+            rejects.append(
+                RejectedRow(
+                    location: location, reason: .britishTranscription(evidence), text: ipa))
+            return []
+        }
+        var tags = sound.tags.compactMap { WiktionaryTags.formTags[$0] }
+        if let usage = sound.usage {
+            // D-218: the note of a US-tagged sound is its usage.
+            tags.append(.usage(usage))
+        }
+        let all: [AmericanIPA]
+        do {
+            all = try GeneralIPAReader.readings(of: ipa)
+        } catch {
+            rejects.append(RejectedRow(location: location, reason: .notation(error), text: ipa))
+            return []
+        }
+        // D-200: a reading of only part of a phrase is rejected.
+        let whole = all.filter { !WiktionaryPhrase.isPartial($0, of: word) }
+        if whole.count < all.count {
+            rejects.append(RejectedRow(location: location, reason: .partialPhrase, text: ipa))
+        }
+        return whole.map { ($0, tags) }
     }
 
     /// Whether a sense's category marks a given name or a surname (D-144).

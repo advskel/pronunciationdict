@@ -208,4 +208,45 @@ internal struct WikipediaCrawlerTests {
         #expect(GzipWriter.crc32(of: Data("123456789".utf8)) == 0xCBF4_3926)
         #expect(Array(packed.prefix(4)) == [0x1F, 0x8B, 0x08, 0x00])
     }
+    @Test
+    internal func `D-154 every request carries the tool's User-Agent`() async throws {
+        let root = try TemporaryRoot()
+        let transport = ScriptedTransport([Self.list(["A"]), Self.leads(["A"])])
+        _ = try await Self.crawler(root, transport, RecordedPause()).crawl()
+        let form = /pronounce-pipeline\/[0-9.]+ \([^ ()]+@users\.noreply\.github\.com\)/
+        #expect(transport.userAgents.count == 2)
+        #expect(transport.userAgents.allSatisfy { $0.wholeMatch(of: form) != nil })
+    }
+
+    @Test
+    internal func `D-155 a crawl never replaces a snapshot of its date (R2-36)`() async throws {
+        let root = try TemporaryRoot()
+        let path = "data/raw/wikipedia/wikipedia-2026-12-16.jsonl.gz"
+        try root.write(Data("kept".utf8), to: path)
+        let transport = ScriptedTransport([Self.list(["A"]), Self.leads(["A"])])
+        await #expect(throws: PipelineError.self) {
+            _ = try await Self.crawler(root, transport, RecordedPause()).crawl()
+        }
+        #expect(transport.asked.isEmpty)
+        let kept = FileManager.default.contents(atPath: root.url.appendingPathComponent(path).path)
+        #expect(kept == Data("kept".utf8))
+    }
+
+    @Test
+    internal func `D-155 a batch cut off part way leaves no file in the work folder (R2-37)`()
+        async throws
+    {
+        let root = try TemporaryRoot()
+        let transport = ScriptedTransport([
+            Self.list(["A", "B"]), Self.leads(["A"], next: "7|8"),
+            .failure(.downloadFailed(url: "u", reason: "cut off")),
+        ])
+        await #expect(throws: PipelineError.self) {
+            _ = try await Self.crawler(root, transport, RecordedPause()).crawl()
+        }
+        let work = root.url.appendingPathComponent("data/raw/wikipedia/work").path
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: work)) ?? []
+        #expect(!files.contains { $0.hasPrefix("leads-") })
+        #expect(files.contains("titles.txt"))
+    }
 }

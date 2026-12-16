@@ -1,5 +1,6 @@
 {
   "date": "2026-12-16",
+  "revision": 2,
   "sources": [
     {
       "code": "override",
@@ -30,7 +31,7 @@
       "name": "Say How? (Library of Congress)",
       "url": "https://www.loc.gov/nls/who-we-are/guidelines-and-specifications/say-how/",
       "version": "the Say How? page (updated January 2025), retrieved 2026-12-12 (M1's snapshot)",
-      "license": "Public domain (US government work, offered by the Library of Congress under CC0)",
+      "license": "Public domain (US government work, Library of Congress)",
       "credit": "Say How? A Pronunciation Guide to Names of Public Figures, National Library Service for the Blind and Print Disabled, Library of Congress",
       "files": [
         {
@@ -91,7 +92,7 @@
       "url": "https://kaikki.org/dictionary/rawdata.html",
       "version": "enwiktionary dump 2026-10-01, extracted by kaikki.org on 2026-10-30",
       "license": "CC-BY-SA-4.0",
-      "credit": "Wiktionary (wiktionary.org), by its contributors, under CC BY-SA 4.0, as extracted by kaikki.org with Wiktextract (Tatu Ylonen)",
+      "credit": "Wiktionary (wiktionary.org), by its contributors, under CC BY-SA 4.0, as extracted by kaikki.org with Wiktextract (Tatu Ylonen); pronunciations converted to American English IPA and merged with other sources",
       "files": [
         {
           "name": "raw-wiktextract-data.jsonl.gz",
@@ -181,7 +182,7 @@
       "url": "https://github.com/rspeer/wordfreq",
       "version": "commit 912caf64b657478d1dff1138efdc078947d54bb1",
       "license": "CC-BY-SA-4.0",
-      "credit": "wordfreq by Robyn Speer, under CC BY-SA 4.0, with data from Wikipedia, OpenSubtitles (opensubtitles.org), the SUBTLEX word lists by Marc Brysbaert et al. (SUBTLEX is freely available data), Google Books Ngrams (books.google.com/ngrams), the Leeds Internet Corpus, ParaCrawl, NewsCrawl, GlobalVoices, OSCAR, Twitter, and Reddit",
+      "credit": "wordfreq by Robyn Speer, under CC BY-SA 4.0, with data from Wikipedia, OpenSubtitles (opensubtitles.org), the SUBTLEX word lists by Marc Brysbaert et al. (SUBTLEX is freely available data), Google Books Ngrams (books.google.com/ngrams), the Leeds Internet Corpus, ParaCrawl, NewsCrawl, GlobalVoices, OSCAR, Twitter, and Reddit; its frequencies changed into the popularity figures that order entries",
       "files": [
         {
           "name": "large_en.msgpack.gz",

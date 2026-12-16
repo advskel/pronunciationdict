@@ -10,7 +10,7 @@ record format live in `PronounceKit` (D-84). All database code lives in
 | ID | Rule |
 |---|---|
 | REQ-ENT-1 | An entry is a spelling in a context. It has a `spelling` (as displayed), a `kind` (P-ENT-1), a `context` (P-ENT-5), and an optional one-line `detail`. |
-| REQ-ENT-2 | One spelling can have many entries. `word` and `name` entries have an empty context, so a spelling has at most one of each. A `place`, `person`, `organization`, or `topic` entry is one specific thing, named by its context. A specific entry sits beside the generic one and never replaces it. |
+| REQ-ENT-2 | One spelling can have many entries. `word` and `name` entries have an empty context. No two entries share a kind, a spelling, and a context, so a spelling has at most one `name` and one `word`; one merge key can still hold two `word` entries whose spellings differ in capitals or accents, or two `name` entries whose spellings differ in accents (REQ-MRG-1, D-189, D-207, D-227). A `place`, `person`, `organization`, or `topic` entry is one specific thing, named by its context. A specific entry sits beside the generic one and never replaces it. |
 | REQ-ENT-3 | An entry has one or more pronunciations, in display order. Each has `ipa`; `lang` (`en-US`, or the BCP 47 code of the original language); a `label` (P-ENT-2); an optional `note`; its sources, each with any references of its own (REQ-DB-10); a confidence (P-CONF); and `reviewed`, which is false only for an AI answer that nobody has checked. |
 | REQ-ENT-4 | An `en-US` pronunciation is valid American English IPA (`03` §2). Any other is original-language IPA (`03` §6). |
 | REQ-ENT-5 | Part of speech and meaning are notes on a pronunciation, not separate entries (A-2). *lead* is one `word` entry with two pronunciations: one noted "verb" and one noted "noun: metal". |
@@ -102,7 +102,7 @@ CREATE VIRTUAL TABLE entry_fts USING fts5(
 | ID | Rule |
 |---|---|
 | REQ-DB-1 | The dictionary is one file, `dictionary.sqlite`, with the schema above. The app opens it read-only. |
-| REQ-DB-2 | `meta` holds `schema_version` (1), `data_version` (the `date` of the source manifest, D-97), `license` (`CC-BY-SA-4.0`), `entry_count`, and `pron_count`. |
+| REQ-DB-2 | `meta` holds `schema_version` (1), `data_version` (the source manifest's `date`, or its date, a period, and its `revision` on a second change that day: `2026-12-16`, `2026-12-16.2`, D-97, D-212), `license` (`CC-BY-SA-4.0`), `entry_count`, and `pron_count`. |
 | REQ-DB-3 | The app refuses a file whose `schema_version` it does not support, and says so in plain words (`06` §4). |
 | REQ-DB-4 | `entry_key` holds every search key of every entry (`05` §5). `entry.sort` orders the entries that share a key. `pron.position` orders the pronunciations of an entry. |
 | REQ-DB-5 | `search_key` has one row for each distinct key, with its popularity (P-SRCH-7) and the text a suggestion shows for it. |

@@ -4,8 +4,8 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of the choices made among pronunciations that are joined or tie, which must not depend
-/// on the order records arrive in or on a Dictionary's order (REQ-PIPE-2, R1-45, R1-46).
+/// Tests of the choices made among pronunciations that are joined or tie (D-215), which must not
+/// depend on the order records arrive in or on a Dictionary's order (REQ-PIPE-2, R1-45, R1-46).
 internal struct MergedPronunciationTests {
     /// Languages that could all give a borrowed word the same original text, out of order.
     private static let languages = ["sv", "nb", "da", "is", "nn", "fo", "de", "nl"]
@@ -95,5 +95,39 @@ internal struct MergedPronunciationTests {
             .local)
         let ranked = try MergeFixture.merge([sayHow, own])
         #expect(try #require(ranked.entries.first).entry.pronunciations.map(\.label) == [.own])
+    }
+
+    @Test
+    internal func `D-215 a joined pronunciation shows the text most of its sources give`() throws {
+        // Wikipedia, the best source, writes a secondary stress; three sources write none.
+        let mary = [
+            try MergeFixture.name("wikipedia", "Mary", ["ˈmɛˌɹi"]),
+            try MergeFixture.name("misaki_gold", "Mary", ["ˈmɛɹi"]),
+            try MergeFixture.word("cmudict", "mary", ["ˈmɛɹi"]),
+            try MergeFixture.name("moby", "Mary", ["ˈmɛɹi"]),
+        ]
+        for order in [mary, mary.reversed()] {
+            let name = try #require(
+                MergeFixture.entry(try MergeFixture.merge(order), "Mary", .name))
+            #expect(name.pronunciations.map(\.ipa) == ["ˈmɛɹi"])
+            // The order and the sources are still the best source's (REQ-MRG-3).
+            #expect(
+                name.pronunciations[0].sources.map(\.rawValue)
+                    == ["wikipedia", "misaki_gold", "cmudict", "moby"])
+        }
+        // One source giving a text twice counts once, and of texts that as many sources give,
+        // the best source's is shown, then the first in code-point order (D-112).
+        let result = try MergeFixture.merge([
+            try MergeFixture.word("misaki_gold", "affixes", ["ˈæfəksəz"]),
+            try MergeFixture.word("cmudict", "affixes", ["ˈæfɪksɪz"]),
+            try MergeFixture.word("cmudict", "affixes", ["ˈæfɪksɪz"]),
+            try MergeFixture.word("cmudict", "concluded", ["kənˈkludɪd", "kənˈkludəd"]),
+            try MergeFixture.word("moby", "concluded", ["kənˈkludɪd"]),
+        ])
+        let ipa = { (spelling: String) in
+            MergeFixture.entry(result, spelling, .word)?.pronunciations.map(\.ipa)
+        }
+        #expect(ipa("affixes") == ["ˈæfəksəz"])
+        #expect(ipa("concluded") == ["kənˈkludɪd"])
     }
 }

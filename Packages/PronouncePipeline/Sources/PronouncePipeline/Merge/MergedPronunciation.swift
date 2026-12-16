@@ -5,8 +5,8 @@ internal struct MergedPronunciation: Sendable {
     /// The pronunciations joined, each with its source, at least one.
     internal let units: [MergeUnit]
 
-    /// The one whose form is stored: from the highest-ranked source, and on a tie the first in
-    /// code-point order of its IPA (REQ-MRG-2, D-112).
+    /// The one whose form is stored: the text that most of the sources give, then the text of
+    /// the highest-ranked source, then the first in code-point order (REQ-MRG-2, D-112, D-215).
     internal let stored: MergeUnit
 
     /// Every source, in rank order, each once.
@@ -65,19 +65,48 @@ internal struct MergedPronunciation: Sendable {
     /// - Parameter units: The pronunciations, at least one, in any order.
     internal init(units: [MergeUnit]) {
         self.units = units
-        stored =
-            units.min { first, second in
-                if first.profile.rank != second.profile.rank {
-                    return first.profile.rank < second.profile.rank
-                }
-                return first.pronunciation.ipa.precedesInCodePoints(second.pronunciation.ipa)
-            } ?? units[0]
+        stored = Self.shown(among: units)
         let bySource = Dictionary(units.map { ($0.source, $0.profile) }) { first, _ in first }
         sources = bySource.keys.sorted { bySource[$0]?.rank ?? 0 < bySource[$1]?.rank ?? 0 }
-        bestRank = stored.profile.rank
+        bestRank = units.map(\.profile.rank).min() ?? stored.profile.rank
         familyCount = Set(units.map(\.profile.family)).count
         sourceLabel = Self.label(of: units)
         tags = PronunciationNote.distinct(units.flatMap(\.pronunciation.tags))
+    }
+
+    /// The pronunciation whose text is shown for those that count as the same (REQ-MRG-2,
+    /// D-215).
+    ///
+    /// It is the text that the most sources give, each source counted once: *Mary* shows the
+    /// ˈmɛɹi of three sources, not Wikipedia's ˈmɛˌɹi. Of texts that as many sources give, the
+    /// one from the highest-ranked source wins, then the first in code-point order (D-112).
+    ///
+    /// - Parameter units: The pronunciations joined, at least one.
+    /// - Returns: The one from the best source among those with the text shown.
+    private static func shown(among units: [MergeUnit]) -> MergeUnit {
+        let byText = Dictionary(grouping: units) { ExactText($0.pronunciation.ipa) }
+        let texts = byText.values.map { group in
+            (sources: Set(group.map(\.source)).count, best: group.min(by: outranks) ?? group[0])
+        }
+        let chosen = texts.min { first, second in
+            first.sources != second.sources
+                ? first.sources > second.sources : outranks(first.best, second.best)
+        }
+        return chosen?.best ?? units[0]
+    }
+
+    /// Whether one pronunciation comes before another by its source's rank, then by its IPA in
+    /// code-point order.
+    ///
+    /// - Parameters:
+    ///   - first: One pronunciation.
+    ///   - second: Another.
+    /// - Returns: True when `first` comes first.
+    private static func outranks(_ first: MergeUnit, _ second: MergeUnit) -> Bool {
+        if first.profile.rank != second.profile.rank {
+            return first.profile.rank < second.profile.rank
+        }
+        return first.pronunciation.ipa.precedesInCodePoints(second.pronunciation.ipa)
     }
 
     /// The label the sources set on pronunciations that count as the same (REQ-MRG-4).

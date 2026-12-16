@@ -1,0 +1,81 @@
+# The data in this repository and its licenses
+
+The code is under the MIT license (`LICENSE`, REQ-LIC-1). The data is not: this file maps every
+data file in git to its license and credit, and says how each was changed from its source
+(REQ-LIC-6, D-205; CC BY-SA 4.0 §3(a)(1)(B), Apache 2.0 §4(b)). A gate test fails when a data
+file tracked in git has no row here (`DataLicensesTests` in `Packages/PronounceGate`).
+
+The license texts are in this folder: `Wikipedia.txt`, `Wiktionary.txt`, `wordfreq.txt`
+(CC BY-SA 4.0), `Misaki.txt` (Apache 2.0), `AmEPD.txt` and `CMUdict.txt` (BSD 2-clause). Say
+How?, VOA, Moby, and the Census lists are in the public domain and need no license text
+(`docs/spec/09-licensing-privacy.md` §2); they are credited anyway. The full credit lines are in
+`data/sources.json`.
+
+"Converted" below means changed into the dictionary's American English IPA
+(`docs/spec/03-pronunciation.md`); "cut" means a few entries or lines kept out of many.
+
+## The dictionaries
+
+| Path | License | Credit | How it was changed |
+|---|---|---|---|
+| `App/Resources/dictionary.sqlite` | CC BY-SA 4.0, as a whole (REQ-LIC-2, D-22) | Every source of `data/sources.json`, by its credit line, which the file's `source` table repeats | Built from the sources: pronunciations converted, merged, and labeled (`docs/spec/05-pipeline.md`) |
+| `data/fixtures/dictionary.sqlite` | CC BY-SA 4.0, as a whole | The sources of `data/fixtures/sources.json`, as for the records below | Built from the fixture records below (D-119, D-123) |
+
+## Our own lists
+
+| Path | License | Credit | How it was changed |
+|---|---|---|---|
+| `data/sources.json` | CC BY-SA 4.0 | This project; the credit lines quote each source's own terms | Written for this project |
+| `data/overrides.jsonl` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project ("Override list") | Written and checked by hand (D-182) |
+| `data/overrides-sources.tsv` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each row names and links | Written by hand; each quote is a pronunciation copied as the source prints it |
+| `data/drops.tsv` | CC BY-SA 4.0, as part of the dictionary's making | This project ("Drop list") | Written by hand (D-188); it only removes pronunciations |
+
+## The fixture records (`data/fixtures/`)
+
+Each records file holds entries cut from one source's import, as `pronounce-pipeline import`
+writes them, some trimmed or written by hand for a test.
+
+| Path | License | Credit | How it was changed |
+|---|---|---|---|
+| `data/fixtures/sources.json` | CC BY-SA 4.0 | This project | Written for the fixture (D-123) |
+| `data/fixtures/override.jsonl` | CC BY-SA 4.0 | This project | Written by hand for the tests |
+| `data/fixtures/drops.tsv` | CC BY-SA 4.0 | This project | Written by hand for the tests: the fixture's drop list (D-119, D-188) |
+| `data/fixtures/generated.jsonl` | CC BY-SA 4.0 | This project | Written by hand to stand for an AI answer |
+| `data/fixtures/wikipedia.jsonl` | CC BY-SA 4.0 | Wikipedia (en.wikipedia.org), by its contributors | Cut from the import: pronunciations converted, each with its article's title and short description |
+| `data/fixtures/wiktionary.jsonl` | CC BY-SA 4.0 | Wiktionary (wiktionary.org), by its contributors, as extracted by kaikki.org with Wiktextract (Tatu Ylonen) | Cut from the import: pronunciations converted |
+| `data/fixtures/sayhow.jsonl` | Public domain | Say How?, National Library Service for the Blind and Print Disabled, Library of Congress | Cut from the import: respellings converted to IPA |
+| `data/fixtures/voa.jsonl` | Public domain | VOA Pronunciation Guide, Voice of America | Cut from the import: respellings converted to IPA |
+| `data/fixtures/misaki_gold.jsonl` | Apache 2.0 | Misaki pronunciation dictionaries by hexgrad | Cut from the import of `us_gold.json`: pronunciations converted; this is a changed file (Apache 2.0 §4(b)) |
+| `data/fixtures/misaki_silver.jsonl` | Apache 2.0 | Misaki pronunciation dictionaries by hexgrad | Cut from the import of `us_silver.json`: pronunciations converted; this is a changed file (Apache 2.0 §4(b)) |
+| `data/fixtures/amepd.jsonl` | BSD 2-clause | American English Pronunciation Dictionary by Reece H. Dunn, based on CMUdict (Carnegie Mellon University) | Cut from the import: ARPAbet converted to IPA |
+| `data/fixtures/cmudict.jsonl` | BSD 2-clause | The CMU Pronouncing Dictionary, Carnegie Mellon University | Cut from the import: ARPAbet converted to IPA |
+| `data/fixtures/moby.jsonl` | Public domain | Moby Pronunciator II by Grady Ward, Project Gutenberg ebook 3205 | Cut from the import: Moby's symbols converted to IPA |
+| `data/fixtures/census_first_names.tsv` | Public domain | Frequently Occurring First Names in the 2020 Census, U.S. Census Bureau | A few names with their ranks, written in the list's form |
+| `data/fixtures/census_last_names.tsv` | Public domain | Frequently Occurring Last Names in the 2020 Census, U.S. Census Bureau | A few names with their ranks, written in the list's form |
+| `data/fixtures/word_frequency.tsv` | CC BY-SA 4.0 | wordfreq by Robyn Speer, with the data sources its credit line names | A few words with made-up ranks in place of wordfreq's frequencies |
+
+## The pipeline's test fixtures
+
+All in `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/`. They are read only by
+the tests and never reach the dictionary.
+
+| Path | License | Credit | How it was changed |
+|---|---|---|---|
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/wikipedia.jsonl.gz` | CC BY-SA 4.0 | Wikipedia (en.wikipedia.org), by its contributors (`Wikipedia.txt`) | Cut from the crawl of 2026-12-15: the lead wikitext of a few articles, unchanged within each |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/wiktionary.jsonl.gz` | CC BY-SA 4.0 | Wiktionary (wiktionary.org), by its contributors, as extracted by kaikki.org with Wiktextract (Tatu Ylonen) (`Wiktionary.txt`) | Cut from kaikki.org's extract: a few entries out of millions |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/us_gold.json` | Apache 2.0 | Misaki by hexgrad (`Misaki.txt`) | A changed file (Apache 2.0 §4(b)): a few keys cut from Misaki's `us_gold.json` at commit fba1236, their values unchanged |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/us_silver.json` | Apache 2.0 | Misaki by hexgrad (`Misaki.txt`) | A changed file (Apache 2.0 §4(b)): a few keys cut from Misaki's `us_silver.json` at commit fba1236, their values unchanged |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/amepd-cmudict` | BSD 2-clause | AmEPD by Reece H. Dunn, based on CMUdict (`AmEPD.txt`) | Cut: the header and a few lines |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/cmudict.dict` | BSD 2-clause | The CMU Pronouncing Dictionary, Carnegie Mellon University (`CMUdict.txt`) | Cut: a few lines |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/mpron.txt` | Public domain | Moby Pronunciator II by Grady Ward | Cut: a few lines |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/sayhow-snapshot.tar.gz` | Public domain | Say How?, Library of Congress | Cut from M1's snapshot: the page with a few entries |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/voa-snapshot.tar.gz` | Public domain | VOA Pronunciation Guide, Voice of America | Cut from M1's snapshot: the key page and a few entry pages |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/first-names.xlsx` | Public domain | 2020 Census first names, U.S. Census Bureau | Written in the Census workbook's form, with a few names |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/last-names.xlsx` | Public domain | 2020 Census last names, U.S. Census Bureau | Written in the Census workbook's form, with a few names |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/bad-column.xlsx` | MIT, as code | This project | A broken workbook written for a test |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/bad-index.xlsx` | MIT, as code | This project | A broken workbook written for a test |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/stored.xlsx` | MIT, as code | This project | A workbook written for a test |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/large_en.msgpack.gz` | MIT, as code | This project | Written in wordfreq's file format, with two words in made-up bands; none of wordfreq's figures |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/lines.gz` | MIT, as code | This project | Written for a test |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/two-members.gz` | MIT, as code | This project | Written for a test |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/cut-off.gz` | MIT, as code | This project | Written for a test |

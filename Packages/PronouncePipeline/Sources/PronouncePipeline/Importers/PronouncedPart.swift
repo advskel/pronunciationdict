@@ -1,25 +1,25 @@
 import PronounceKit
 
-/// Finds the part of a name that a source pronounces (REQ-IMP-4, D-165).
+/// Finds the part of a name that a source pronounces (REQ-IMP-4, D-165, D-194, D-195, D-202).
 ///
-/// The candidates are the whole name, each word of it, and each part of a word with hyphens or
-/// dashes. A candidate fits a pronunciation when its search key begins with letters that table 3.1
-/// allows for the first sound, and its vowel-letter groups are within one of the syllables.
+/// The candidates are the whole name and those of `NameCandidates`. A candidate fits a
+/// pronunciation when its search key begins with letters that table 3.1 allows for the first
+/// sound, ends with letters that table 3.3 allows for the last sound, and its vowel-letter groups
+/// are within one of the syllables.
 internal enum PronouncedPart {
-    /// The characters that split a word into parts (P-KEY-5's hyphens).
-    private static let hyphens: Set<Character> = [
-        "-", "\u{2010}", "\u{2011}", "\u{2012}", "\u{2013}", "\u{2014}", "\u{2015}", "\u{2212}",
-    ]
-
     /// The part pronounced, trying the names from the nearest back.
     ///
     /// - Parameters:
     ///   - names: The names given before the pronunciation, nearest first.
     ///   - readings: The pronunciation's readings; a candidate fits when it fits one of them.
+    ///   - kind: The kind of the entry, which says which end of a name a pronunciation of one
+    ///     word is sought from (D-202).
     /// - Returns: The part, or nil when nothing fits.
-    internal static func part(of names: [String], readings: [AmericanIPA]) -> String? {
+    internal static func part(of names: [String], readings: [AmericanIPA], kind: EntryKind)
+        -> String?
+    {
         for name in names {
-            if let part = part(of: name, surname: nil, readings: readings) {
+            if let part = part(of: name, surname: nil, readings: readings, kind: kind) {
                 return part
             }
         }
@@ -33,116 +33,164 @@ internal enum PronouncedPart {
     ///   - surname: For Say How? and VOA, the surname as the source writes it before its comma;
     ///     when it has several words it is also one candidate, in its place (D-176).
     ///   - readings: The pronunciation's readings.
+    ///   - kind: The kind of the entry (D-202).
     /// - Returns: The whole name when it fits and has no more words than the pronunciation;
-    ///   otherwise the last candidate that fits a one-word pronunciation, or the candidates that
-    ///   fit a several-word one in order; nil when nothing fits.
+    ///   otherwise the candidate that fits a one-word pronunciation, or the candidates that fit a
+    ///   several-word one in order; nil when nothing fits.
     internal static func part(
-        of name: String, surname: String?, readings: [AmericanIPA]
+        of name: String, surname: String?, readings: [AmericanIPA], kind: EntryKind
     ) -> String? {
-        let words = name.split(whereSeparator: \.isWhitespace).map(String.init)
-        let candidates = Self.candidates(of: words, surname: surname)
+        let candidates = NameCandidates(name: name, surname: surname)
         for reading in readings {
-            if let part = part(
-                of: name, words: words.count, candidates: candidates, reading: reading)
-            {
+            if let part = part(of: candidates, reading: reading, kind: kind) {
                 return part
             }
         }
         return nil
     }
 
-    /// The candidates of a name, in order, each with the candidate index below which a choice
-    /// of it leaves the next choice: its own index, or the joined surname's for a candidate
-    /// inside the surname, so that the joined surname is never chosen with one of its own words
-    /// (D-176).
+    /// Whether a one-word pronunciation of an entry of this kind takes the first candidate that
+    /// fits: for a place, an organization, or a topic, the first; for a person or a name, the
+    /// last (D-202).
     ///
-    /// - Parameters:
-    ///   - words: The name's words.
-    ///   - surname: The surname before the comma, if any.
-    /// - Returns: The candidates and their floors.
-    private static func candidates(of words: [String], surname: String?) -> [(
-        text: String, floor: Int
-    )] {
-        let surnameWords = surname?.split(whereSeparator: \.isWhitespace).map(String.init) ?? []
-        let surnameStart =
-            surnameWords.count > 1
-            ? words.indices.first { start in words[start...].starts(with: surnameWords) } : nil
-        var candidates: [(text: String, floor: Int)] = []
-        var joinedIndex: Int?
-        for (position, word) in words.enumerated() {
-            if position == surnameStart {
-                joinedIndex = candidates.count
-                candidates.append((surnameWords.joined(separator: " "), candidates.count))
-            }
-            let isInSurname =
-                surnameStart.map { start in
-                    (start..<(start + surnameWords.count)).contains(position)
-                } ?? false
-            let floor = isInSurname ? joinedIndex : nil
-            let parts = word.split(whereSeparator: hyphens.contains).map(String.init)
-            for text in [word] + (parts.count > 1 ? parts : []) {
-                candidates.append((text, floor ?? candidates.count))
-            }
-        }
-        return candidates
+    /// - Parameter kind: The entry's kind.
+    /// - Returns: True when the first candidate wins.
+    internal static func takesFirst(_ kind: EntryKind) -> Bool {
+        [.place, .organization, .topic].contains(kind)
     }
 
     /// The part one reading of a pronunciation gives.
     ///
     /// - Parameters:
-    ///   - name: The whole name.
-    ///   - words: How many words the name has between spaces.
-    ///   - candidates: Its candidates, with their floors.
+    ///   - name: The name's candidates.
     ///   - reading: The reading.
+    ///   - kind: The entry's kind.
     /// - Returns: The part, or nil when nothing fits this reading.
-    private static func part(
-        of name: String,
-        words: Int,
-        candidates: [(text: String, floor: Int)],
-        reading: AmericanIPA
-    ) -> String? {
+    private static func part(of name: NameCandidates, reading: AmericanIPA, kind: EntryKind)
+        -> String?
+    {
         let phonemes = reading.phonemesByWord
         let syllables = reading.syllableCounts
-        guard let first = phonemes.first?.first else {
+        guard let first = phonemes.first?.first, let last = phonemes.last?.last else {
             return nil
         }
         // D-169: the whole name has no more words than the pronunciation.
-        if words <= phonemes.count, fits(name, firstSound: first, syllables: syllables.reduce(0, +))
+        if name.wordCount <= phonemes.count,
+            fits(
+                name.whole,
+                firstSound: first,
+                lastSound: last,
+                syllables: syllables.reduce(0, +),
+                joinsParticle: false
+            )
         {
-            return name
+            return name.whole
+        }
+        let fitting = { (candidate: NameCandidate, sounds: [String], count: Int) -> Bool in
+            guard let wordFirst = sounds.first, let wordLast = sounds.last else {
+                return false
+            }
+            return fits(
+                candidate.text,
+                firstSound: wordFirst,
+                lastSound: wordLast,
+                syllables: count,
+                joinsParticle: candidate.joinsParticle
+            )
         }
         if phonemes.count == 1 {
-            return candidates.last { candidate in
-                fits(candidate.text, firstSound: first, syllables: syllables[0])
-            }?.text
-        }
-        // D-165: a pronunciation of several words takes as many words, chosen from the last.
-        var chosen: [String] = []
-        var limit = candidates.count
-        for (wordPhonemes, count) in zip(phonemes, syllables).reversed() {
-            guard let sound = wordPhonemes.first,
-                let index = (0..<limit).last(where: { candidate in
-                    fits(candidates[candidate].text, firstSound: sound, syllables: count)
-                })
-            else {
-                return nil
+            // D-194: a particle never stands alone.
+            let found = name.candidates.filter { candidate in
+                !candidate.isParticle && fitting(candidate, phonemes[0], syllables[0])
             }
-            chosen.insert(candidates[index].text, at: 0)
-            limit = candidates[index].floor
+            // D-202, D-194, D-195: the first or the last that fits; at one place, the longest.
+            let best =
+                takesFirst(kind)
+                ? found.min { lhs, rhs in
+                    lhs.start != rhs.start ? lhs.start < rhs.start : lhs.length > rhs.length
+                }
+                : found.max { lhs, rhs in
+                    lhs.end != rhs.end ? lhs.end < rhs.end : lhs.length < rhs.length
+                }
+            return best?.text
         }
-        return chosen.joined(separator: " ")
+        // D-165: a pronunciation of several words takes as many candidates, chosen from the last
+        // back, none overlapping another (D-195).
+        let fitted = zip(phonemes, syllables).map { sounds, count in
+            name.candidates.filter { fitting($0, sounds, count) }
+                .sorted { lhs, rhs in
+                    lhs.end != rhs.end ? lhs.end > rhs.end : lhs.length > rhs.length
+                }
+        }
+        let chosen = choose(fitted, before: nil, in: name)
+        return chosen.isEmpty ? nil : name.joined(chosen)
     }
 
-    /// Whether a candidate fits a first sound and a syllable count (REQ-IMP-4).
+    /// Chooses a candidate for each word of a pronunciation, from the last word back: for each,
+    /// the one that ends latest, and at one place the longest, that leaves the earlier words a
+    /// choice too.
+    ///
+    /// - Parameters:
+    ///   - fitted: For each word of the pronunciation still to place, the candidates that fit it,
+    ///     best first.
+    ///   - next: The candidate chosen for the word after them, if any.
+    ///   - name: The name's candidates.
+    /// - Returns: The candidates chosen, in order, or none when the words cannot all be placed.
+    private static func choose(
+        _ fitted: [[NameCandidate]], before next: NameCandidate?, in name: NameCandidates
+    ) -> [NameCandidate] {
+        guard let options = fitted.last else {
+            return []
+        }
+        for candidate in options where candidate.end < next?.start ?? Int.max {
+            // D-194: a particle is taken only with the word after it.
+            if candidate.isParticle, !(next.map { name.follows($0, particle: candidate) } ?? false)
+            {
+                continue
+            }
+            if fitted.count == 1 {
+                return [candidate]
+            }
+            let earlier = choose(Array(fitted.dropLast()), before: candidate, in: name)
+            if !earlier.isEmpty {
+                return earlier + [candidate]
+            }
+        }
+        return []
+    }
+
+    /// Whether a candidate fits a pronunciation's first and last sounds and its syllable count
+    /// (REQ-IMP-4, D-202).
     ///
     /// - Parameters:
     ///   - candidate: The candidate.
     ///   - firstSound: The pronunciation's first phoneme.
+    ///   - lastSound: Its last phoneme.
     ///   - syllables: Its syllables.
-    /// - Returns: True when its letters can begin the sound and its vowel groups are close.
-    internal static func fits(_ candidate: String, firstSound: String, syllables: Int) -> Bool {
+    ///   - joinsParticle: Whether it begins with a particle joined to the next word, which then
+    ///     fits only when that word cannot begin the pronunciation by itself (D-194): *of Omni*
+    ///     never fits /ˈɑmnaɪ/, *de Gaulle* fits /dəˈɡoʊl/.
+    /// - Returns: True when its letters can begin and end the sounds and its vowel groups are
+    ///   close.
+    internal static func fits(
+        _ candidate: String,
+        firstSound: String,
+        lastSound: String,
+        syllables: Int,
+        joinsParticle: Bool
+    ) -> Bool {
         let letters = SpellingKeys.searchKey(candidate).filter(\.isLetter)
-        guard canBegin(letters, firstSound: firstSound) else {
+        guard canBegin(letters, firstSound: firstSound), canEnd(letters, lastSound: lastSound)
+        else {
+            return false
+        }
+        // D-194: a joined particle is part of the pronunciation only when its word cannot begin
+        // it.
+        if joinsParticle,
+            let word = candidate.split(whereSeparator: \.isWhitespace).last,
+            canBegin(
+                SpellingKeys.searchKey(String(word)).filter(\.isLetter), firstSound: firstSound)
+        {
             return false
         }
         return abs(vowelGroups(letters) - syllables) <= PipelineConstants.vowelGroupTolerance
@@ -166,6 +214,41 @@ internal enum PronouncedPart {
         let silent = PipelineConstants.silentLetterBeforeVowel
         return letters.hasPrefix(silent)
             && entries.contains { letters.dropFirst(silent.count).hasPrefix($0) }
+    }
+
+    /// Whether letters can end a sound, by table 3.3 (D-202).
+    ///
+    /// A final e is skipped when the letters before it end the sound. Then a final s or t may be
+    /// silent after any sound's letters, and a final x, d, z, h, or gh after a vowel's.
+    ///
+    /// - Parameters:
+    ///   - letters: The candidate's folded letters.
+    ///   - lastSound: The sound.
+    /// - Returns: True when they end with one of the sound's entries, allowing those silent
+    ///   letters.
+    internal static func canEnd(_ letters: String, lastSound: String) -> Bool {
+        let entries = PipelineConstants.lastLetters[lastSound] ?? []
+        let silent =
+            AmericanIPA.isVowel(lastSound)
+            ? PipelineConstants.silentAfterVowel : PipelineConstants.silentAfterAnySound
+        let endsSound = { (form: Substring) -> Bool in
+            entries.contains { form.hasSuffix($0) }
+        }
+        let withoutE = { (form: Substring) -> [Substring] in
+            form.count > 1 && form.hasSuffix(PipelineConstants.silentFinalE)
+                ? [form, form.dropLast(PipelineConstants.silentFinalE.count)] : [form]
+        }
+        for form in withoutE(Substring(letters)) {
+            if endsSound(form) {
+                return true
+            }
+            for ending in silent where form.hasSuffix(ending) {
+                if withoutE(form.dropLast(ending.count)).contains(where: endsSound) {
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     /// The number of runs of vowel letters (a, e, i, o, u, y) in folded letters.

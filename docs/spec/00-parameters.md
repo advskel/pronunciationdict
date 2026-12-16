@@ -63,6 +63,10 @@ each other. A source that is not case-aware gives no capital letters.
 
 Wiktionary above CMUdict is *provisional*.
 
+| ID | Parameter | Value |
+|---|---|---|
+| P-SRC-1 | Wiktionary's language codes for an original that are not the BCP 47 code of the language its entries are under (D-219) | `cmn` (Mandarin, whose entries Wiktionary files under Chinese): `zh`; `nan-hbl` (Hokkien): `nan`. Any other code is stored only when it is BCP 47 as written: a language subtag of two or three letters, then at most a script and a region. Wiktionary's own codes, such as `zlw-opl` (Old Polish) and `azc-caz` (Cazcan), are refused and counted |
+
 In the dictionary's `source` table, the lists the merge uses (the name
 lists and the word frequency list) follow these sources, ranked from 12
 in manifest order (D-117).
@@ -85,7 +89,7 @@ in manifest order (D-117).
 | ID | Parameter | Value |
 |---|---|---|
 | P-KEY-1 | Letters replaced before marks are stripped | ß→ss, æ→ae, œ→oe, ø→o, đ→d, ð→d, þ→th, ł→l, ı→i, each letter in either case (D-72) |
-| P-KEY-2 | Characters deleted | apostrophes (`'` `’` `‘` `ʼ` `` ` `` `´`, and the ʻokina `ʻ`, D-164) and periods |
+| P-KEY-2 | Characters deleted | apostrophes (`'` `’` `‘` `ʼ` `` ` `` `´`, the ʻokina `ʻ`, D-164, and `ʾ` `ʿ` `ʽ`, U+02BE, U+02BF, U+02BD, D-213) and periods |
 | P-KEY-3 | Alternate spelling key | ä→ae, ö→oe, ü→ue, each letter in either case (D-72) |
 | P-KEY-4 | Place alias | the postal abbreviation of each US state and of the District of Columbia |
 | P-KEY-5 | Spaces and hyphens, in a merge key and in a query's tokens (D-73) | spaces: every Unicode space character. Hyphens: the hyphen-minus `-`, the Unicode hyphens and dashes `‐` `‑` `‒` `–` `—` `―`, and the minus sign `−` |
@@ -157,3 +161,10 @@ in manifest order (D-117).
 | ID | Parameter | Value |
 |---|---|---|
 | P-CONV-1 | Most distinct readings one General IPA string, or one variant of a Wikipedia template, gives through its optional parts (`03` §3.1, §3.4, D-85, D-153, D-161) | 4 |
+| P-CONV-2 | Vowel pairs that mark a transcription of another accent (`03` §3.1, D-141, D-198) | əʊ ʌɪ ɔʊ ɛɪ ɑɪ ɑʊ ʌʊ anywhere; ɛə anywhere except before an r that no vowel follows; ɪə and ʊə before an r that a vowel follows |
+
+## 13. Names (P-NAME)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-NAME-1 | The particles of a name, which never stand alone as a candidate of REQ-IMP-4 and join the word after them (`05` §3, D-194) | de, del, della, der, des, di, du, la, le, les, van, von, of, the (any capitals) |

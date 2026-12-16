@@ -50,7 +50,8 @@ public enum RespellingConverter {
     }
 
     /// Moves consonants into stressed syllables for the respelling: REQ-SYL-4, which never takes
-    /// h, j, w, or ɹ (D-80), and the "rr" of D-81.
+    /// h, j, w, or ɹ (D-80) nor the one consonant that opens a syllable with primary stress
+    /// (D-214), and the "rr" of D-81.
     ///
     /// - Parameter word: The syllables of one word.
     /// - Returns: The syllables after the moves, and the positions of the syllables whose
@@ -67,7 +68,11 @@ public enum RespellingConverter {
             else {
                 continue
             }
-            if !RespellingTables.neverTaken.contains(first) {
+            let next = syllables[index + 1]
+            // D-214: the one consonant that begins a syllable with primary stress stays there:
+            // Des Moines ˌdɛˈmɔɪn is deh-MOYN.
+            let opensPrimary = next.stress == .primary && next.onset.count == 1
+            if !RespellingTables.neverTaken.contains(first), !opensPrimary {
                 // REQ-SYL-4: PIT, not PIH, in epitome.
                 syllables[index].coda = [first]
                 syllables[index + 1].onset.removeFirst()

@@ -13,7 +13,9 @@ public enum VOAReader {
             "u": uhSound,
         ],
         closingLetters: Set("bcdfgjklmnpqstvxz"),
-        syllableEnds: ["o": .fixed(["oʊ"])]
+        syllableEnds: ["o": .fixed(["oʊ"])],
+        // D-197: y as a syllable's only vowel is aɪ, as in *DRY-foos*.
+        syllabicY: .fixed(["aɪ"])
     )
 
     /// "uh": ʌ in a stressed syllable and ə otherwise (`03` §3.6).

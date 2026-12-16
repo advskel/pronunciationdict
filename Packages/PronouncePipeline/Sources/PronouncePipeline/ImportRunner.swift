@@ -73,7 +73,7 @@ internal struct ImportRunner {
 
     /// Imports one source, reads one name list, or checks one of the other lists.
     ///
-    /// - Parameter code: The source's code. as the manifest has it.
+    /// - Parameter code: The source's code, as the manifest has it.
     /// - Returns: The lines to print: what was read, written, and rejected.
     /// - Throws: `PipelineError` when the source is unknown or has no importer, its file is
     ///   missing, unreadable, or not the manifest's, or an output cannot be written.

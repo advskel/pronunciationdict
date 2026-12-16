@@ -16,7 +16,8 @@ internal struct PronouncedPartWordsTests {
     private static func part(_ name: String, _ ipa: String, surname: String? = nil) throws
         -> String?
     {
-        PronouncedPart.part(of: name, surname: surname, readings: [try AmericanIPA(ipa)])
+        PronouncedPart.part(
+            of: name, surname: surname, readings: [try AmericanIPA(ipa)], kind: .person)
     }
 
     @Test
@@ -31,7 +32,8 @@ internal struct PronouncedPartWordsTests {
     @Test
     internal func `D-176 a surname of several words is one candidate`() throws {
         #expect(try Self.part("Robert De Niro", "dəˈnɪɹoʊ", surname: "De Niro") == "De Niro")
-        #expect(try Self.part("Robert De Niro", "dəˈnɪɹoʊ") == nil)
+        // D-194: without the comma, the particle joins the word after it.
+        #expect(try Self.part("Robert De Niro", "dəˈnɪɹoʊ") == "De Niro")
         #expect(
             try Self.part("Robert De Niro", "ˈɹɑbɚt dəˈnɪɹoʊ", surname: "De Niro")
                 == "Robert De Niro")

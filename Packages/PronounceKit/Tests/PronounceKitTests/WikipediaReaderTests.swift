@@ -63,8 +63,33 @@ internal struct WikipediaReaderTests {
     }
 
     @Test
-    internal func `REQ-CONV-4 the glottal stop is removed`() throws {
-        #expect(try Self.read("ˈ k ɑː ʔ ən") == ["ˈkɑən"])
+    internal func `D-222 the glottal stop is t before a syllabic consonant, else removed`() throws {
+        #expect(try Self.read("ˈ h oʊ ʔ n̩") == ["ˈhoʊtən"])
+        #expect(try Self.read("ˈ b ʌ ʔ əl") == ["ˈbʌtəl"])
+        #expect(try Self.read("ˈ k ɑː ʔ ən") == ["ˈkɑtən"])
+        #expect(try Self.read("ʔ aʊ m ɑː ˈ k uː ə") == ["aʊmɑˈkuə"])
+        #expect(try Self.read("ˈ l ɛ ʔ _ w eɪ") == ["ˈlɛ weɪ"])
+    }
+
+    @Test
+    internal func `D-187 a nasal vowel before m, n, or ŋ loses its mark`() throws {
+        // Bellingham, Massachusetts.
+        #expect(try Self.read("ˈ b ɛ l ɪ ŋ ˌ h æ̃ m") == ["ˈbɛlɪŋˌhæm"])
+        #expect(try Self.read("ˈ k ɒ̃ n") == ["kɑn"])
+        #expect(try Self.read("ˈ k ɒ̃ . m ə") == ["ˈkɑmə"])
+        #expect(try Self.read("ˌ m ɒ̃ ˈ b l ɒ̃") == ["ˌmɑnˈblɑn"])
+        #expect(try Self.read("ɒ̃ ˈ ʒ uː") == ["ɑnˈʒu"])
+    }
+
+    @Test
+    internal func `D-216 unmarked one-syllable words of a Wikipedia name are each stressed`() throws
+    {
+        #expect(try Self.read("h ʊ n _ s ɛ n") == ["ˈhʊn ˈsɛn"])
+        #expect(try Self.read("h ʊ n") == ["hʊn"])
+        // A word of more syllables without a mark still rejects (REQ-IPA-6).
+        #expect(Self.error("h ʊ n _ s ɛ n ə") == .invalid(.noPrimaryStress))
+        // A mark anywhere leaves the others as they are.
+        #expect(try Self.read("h ʊ n _ ˈ s ɛ n") == ["hʊn ˈsɛn"])
     }
 
     @Test

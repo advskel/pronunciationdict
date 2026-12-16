@@ -91,7 +91,8 @@ internal struct WikitextTests {
         ]
         for ((lead, title), kind) in kinds {
             #expect(
-                WikipediaKind.kind(title: title, templates: Self.templates(lead)) == kind,
+                WikipediaKind.kind(
+                    title: title, templates: Self.templates(lead), shortDescription: nil) == kind,
                 "\(lead) \(title)")
         }
         #expect(
@@ -99,6 +100,85 @@ internal struct WikitextTests {
         #expect(WikipediaKind.reportName(of: try Self.template("{{Drugbox}}")) == "drugbox")
         #expect(WikipediaKind.isInfobox("speciesbox"))
         #expect(!WikipediaKind.isInfobox("ipac-en"))
+    }
+
+    @Test
+    internal func `D-167 only real infoboxes give a kind, and the first of them (R2-35)`() {
+        #expect(!WikipediaKind.isInfobox("quote box"))
+        #expect(!WikipediaKind.isInfobox("succession box"))
+        #expect(WikipediaKind.isInfobox("football club infobox"))
+        #expect(WikipediaKind.isInfobox("chembox"))
+        let lead = "{{Quote box|quote=x}}{{Infobox person/Wikidata}}{{Infobox settlement}}"
+        #expect(
+            WikipediaKind.kind(title: "A", templates: Self.templates(lead), shortDescription: nil)
+                == .person)
+        let first = WikipediaKind.firstInfobox(in: Self.templates(lead))
+        #expect(first.map(WikipediaKind.reportName) == "person/wikidata")
+    }
+
+    @Test
+    internal func `D-167 a comma inside the title's parentheses is not a place's comma (R2-35)`() {
+        #expect(
+            WikipediaKind.kind(
+                title: "John Smith (economist, born 1922)", templates: [], shortDescription: nil)
+                == .topic)
+        #expect(
+            WikipediaKind.kind(
+                title: "Salem (Ohio, US), Ohio", templates: [], shortDescription: nil) == .place)
+        #expect(WikipediaKind.withoutParentheses("Knute Rockne (coach)") == "Knute Rockne")
+    }
+
+    @Test
+    internal func `D-220 a musical artist without a background is a group by its description`() {
+        let lead = Self.templates("{{Infobox musical artist|name=ABBA}}")
+        #expect(
+            WikipediaKind.kind(
+                title: "ABBA", templates: lead, shortDescription: "Swedish pop group")
+                == .organization)
+        #expect(
+            WikipediaKind.kind(
+                title: "Ed Sheeran", templates: lead, shortDescription: "English singer")
+                == .person)
+        #expect(
+            WikipediaKind.kind(title: "Ed Sheeran", templates: lead, shortDescription: nil)
+                == .person)
+    }
+
+    @Test
+    internal func `D-221 rows of table 3.2 and the peerage words`() {
+        let kinds: [((lead: String, title: String), EntryKind)] = [
+            (("{{Infobox given name2}}", "Siobhan"), .topic),
+            (("{{Infobox family name}}", "Koch (surname)"), .name),
+            (("{{Infobox family name}}{{Infobox person}}", "A"), .person),
+            (("{{Infobox Russian inhabited locality}}", "A"), .place),
+            (("{{Infobox New Zealand suburb}}", "A"), .place),
+            (("{{Infobox Roman emperor}}", "A"), .person),
+            (("{{Infobox author}}", "A"), .person),
+            (("", "Sir John Smith, 1st Baronet"), .person),
+            (("", "Henri, comte de Paris"), .person),
+            (("", "Louis, vicomte de Noailles"), .person),
+            (("", "Anne, comtesse de Ségur"), .person),
+            (("", "Ferdinand, King of Bulgaria"), .person),
+            (("", "Mary, Queen of Scots"), .person),
+            (("", "Harold, son of Godwin"), .person),
+            (("", "Margaret, daughter of Henry"), .person),
+            (("", "Kingston, Jamaica"), .place),
+        ]
+        for ((lead, title), kind) in kinds {
+            #expect(
+                WikipediaKind.kind(
+                    title: title, templates: Self.templates(lead), shortDescription: nil) == kind,
+                "\(lead) \(title)")
+        }
+    }
+
+    @Test
+    internal func `D-203 a template knows the infobox field it stands in`() {
+        let lead =
+            "{{Infobox planet|adjectives={{IPAc-en|j|ʊ}}|pronunciation={{IPAc-en|p}}"
+            + "|module={{Infobox person|pronounced={{IPA|en|x}}}}}}{{IPAc-en|z}}"
+        let fields = Self.templates(lead).filter { $0.key.hasPrefix("ipa") }.map(\.field)
+        #expect(fields == ["adjectives", "pronunciation", "pronounced", nil])
     }
 
     @Test
@@ -128,6 +208,8 @@ internal struct WikitextTests {
         #expect(try read("{{IPA|es|ˈponse|label=Spanish:}}") == .failure(.otherLanguage("es")))
         #expect(try read("{{IPA|/ˈpibədi/}}") == .failure(.otherLanguage("/ˈpibədi/")))
         #expect(try read("{{IPA|en|ˈx|label=UK:}}") == .failure(.freeTextLabel("UK:")))
+        // D-222: a British-only label skips an {{IPA}} as it does an {{IPAc-en}}.
+        #expect(try read("{{IPA|en|ˈwɪstə|UK}}") == .failure(.britishOnly))
         let general = try read("{{IPA|en|ˈwɪstə}}").get()
         #expect(general.variants == [.generalIPA("ˈwɪstə")])
         #expect(

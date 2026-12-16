@@ -41,8 +41,7 @@ internal struct WikipediaImporter {
             records += article.records
             rejects += article.rejects
             if let infobox = article.infobox {
-                infoboxes[infobox.name, default: InfoboxTally(count: 0, kind: infobox.kind)]
-                    .count += 1
+                infoboxes[infobox.name, default: InfoboxTally()].add(infobox.kind)
             }
         }
         var result = ImportResult(

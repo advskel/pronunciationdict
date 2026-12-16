@@ -14,16 +14,18 @@ internal struct CoverageResult: Equatable {
 
     /// Whether the coverage is at or above the floor (P-DEV-1).
     ///
-    /// A package with no line that can run has nothing to cover, and passes.
+    /// Every package has code, so a report that measured no line of its sources failed to
+    /// measure them (a changed layout, or a report from another build), and fails (R2-12).
     internal var meetsFloor: Bool {
-        covered * Self.wholePercent >= GateConstants.coverageFloorPercent * lines
+        lines > 0 && covered * Self.wholePercent >= GateConstants.coverageFloorPercent * lines
     }
 
     /// The result as a line for the developer.
     internal var text: String {
         let floor = "floor \(GateConstants.coverageFloorPercent)%, P-DEV-1"
         if lines == 0 {
-            return "coverage: no line of the package's sources can run (\(floor))"
+            return "coverage: error: the report measured no line of the package's sources "
+                + "(\(floor))"
         }
         let perMille = covered * Self.wholePercent * Self.tenths / lines
         let percent = "\(perMille / Self.tenths).\(perMille % Self.tenths)%"

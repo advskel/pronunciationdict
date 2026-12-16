@@ -26,6 +26,17 @@ internal struct WiktionaryLinkTests {
     }
 
     @Test
+    internal func `D-148 a borrowing keyword counts wherever it stands in an etymon`() {
+        let link = WiktionaryLink.first(in: [
+            WiktionaryTemplate(
+                name: "etymon",
+                args: ["1": "en", "2": ":inh", "3": "enm:instant", "4": ":bor", "5": "fr:instant"]
+            )
+        ])
+        #expect(link == WiktionaryLink(language: "fr", word: "instant", romanizations: []))
+    }
+
+    @Test
     internal func `D-148 a derivation or a cognate is not a borrowing`() {
         let link = WiktionaryLink.first(in: [
             WiktionaryTemplate(name: "der", args: ["2": "la", "3": "pīca"]),

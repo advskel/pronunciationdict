@@ -85,9 +85,14 @@ internal struct VOAImporter: SourceImporter {
         guard let name = RespelledName(VOACapitals.capitalized(page.name)) else {
             throw .unreadableName
         }
+        let kind = kind(of: name)
+        // D-196: a respelling with more pieces than the name has words.
+        guard let lined = name.lined(page.respelling) else {
+            throw .nothingFits
+        }
         let ipa: AmericanIPA
         do {
-            ipa = try VOAReader.read(page.respelling)
+            ipa = try VOAReader.read(lined)
         } catch {
             throw .notation(error)
         }
@@ -95,7 +100,8 @@ internal struct VOAImporter: SourceImporter {
             let spelling = PronouncedPart.part(
                 of: name.context,
                 surname: name.surname,
-                readings: [ipa]
+                readings: [ipa],
+                kind: kind
             )
         else {
             throw .nothingFits
@@ -103,7 +109,7 @@ internal struct VOAImporter: SourceImporter {
         do {
             return try Record(
                 spelling: spelling,
-                kind: kind(of: name),
+                kind: kind,
                 pronunciations: [RecordPronunciation(ipa: ipa.text)],
                 context: name.context,
                 detail: page.region.isEmpty ? nil : page.region

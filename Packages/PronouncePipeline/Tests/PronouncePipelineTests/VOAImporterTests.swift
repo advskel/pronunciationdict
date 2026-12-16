@@ -52,9 +52,13 @@ internal struct VOAImporterTests {
     }
 
     @Test
-    internal func `REQ-IMP-4 the region is the detail, and a page without one has none`() throws {
+    internal func `D-177 the region is the detail, and a page without one has none`() throws {
         #expect(try Self.record("Xi Jinping").detail == "China")
         #expect(try Self.record("Ramadan").detail == nil)
+    }
+
+    @Test
+    internal func `REQ-IMP-4 the spelling is the part of the name pronounced`() throws {
         #expect(try Self.record("Robben Island").spelling == "Robben")
     }
 
@@ -68,8 +72,8 @@ internal struct VOAImporterTests {
         let reasons = try Self.result().rejects.map(\.reason)
         #expect(reasons.contains(.noRespelling))
         #expect(reasons.contains(.notation(.mixedCaseSyllable("ZHAH(n)"))))
-        #expect(reasons.contains(.notation(.unreadableSymbol("/"))))
-        #expect(reasons.contains(.nothingFits))
+        // D-196: "DEN iss / SHMY hall" has more pieces than "Denys Shmyhal" has words.
+        #expect(reasons.filter { $0 == .nothingFits }.count == 2)
         #expect(reasons.count == 4)
     }
 }

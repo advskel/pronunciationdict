@@ -5,7 +5,7 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of `build` and `report` (`05` §1, REQ-OUT-1 to -4, REQ-PIPE-2, REQ-PIPE-3).
+/// Tests of `build` and `report` (`05` §1, REQ-OUT-1 to -4, REQ-MRG-10, REQ-PIPE-2, REQ-PIPE-3).
 internal struct BuildRunnerTests {
     @Test
     internal func `REQ-PIPE-2 two builds give the same bytes`() throws {
@@ -179,5 +179,65 @@ internal struct BuildRunnerTests {
         #expect(
             PipelineError.missingInput("data/overrides.jsonl").description
                 == "data/overrides.jsonl is missing.")
+    }
+
+    @Test
+    internal func `REQ-MRG-10 the build removes what the drop list names and reports it`()
+        async throws
+    {
+        let root = try BuildFixture.root()
+        let row = { (ipa: String) in
+            [
+                "lead", "word", "", "en-US", ipa, "cmudict", "the metal",
+                "https://example.org/a#L2", "2026-12-16",
+            ]
+        }
+        try root.write(
+            Data(BuildFixture.dropList([row("lɛd")]).utf8), to: PipelineConstants.dropListPath)
+        _ = try BuildRunner(root: root.url).run()
+        let reader = try DictionaryReader(url: BuildFixture.dictionary(root))
+        #expect(
+            try await reader.entries(forKey: "lead").map { $0.pronunciations.map(\.ipa) } == [
+                ["lid"]
+            ])
+        let report = try ReportCommand.text(root: root.url)
+        #expect(report.contains("1 rows of `data/drops.tsv`.\n"))
+        #expect(
+            report.contains(
+                "| lead | word |  | en-US | lɛd | cmudict | kept | the metal | "
+                    + "https://example.org/a#L2 |\n"))
+        // D-188: a row that matches nothing fails the build, and the old dictionary stays.
+        let old = try Data(contentsOf: BuildFixture.dictionary(root))
+        try root.write(
+            Data(BuildFixture.dropList([row("lɪd")]).utf8), to: PipelineConstants.dropListPath)
+        #expect {
+            try BuildRunner(root: root.url).run()
+        } throws: { error in
+            guard case PipelineError.invalidRecord("data/drops.tsv", 2, let reason) = error else {
+                return false
+            }
+            return reason.contains("cmudict does not give the word lead")
+        }
+        #expect(try Data(contentsOf: BuildFixture.dictionary(root)) == old)
+    }
+
+    @Test
+    internal func `REQ-PIPE-3 a missing or malformed drop list fails the build plainly`() throws {
+        let root = try BuildFixture.root()
+        try root.write(Data("spelling\tkind\n".utf8), to: PipelineConstants.dropListPath)
+        #expect {
+            try BuildRunner(root: root.url).run()
+        } throws: { error in
+            guard case PipelineError.invalidRecord("data/drops.tsv", 1, _) = error else {
+                return false
+            }
+            return true
+        }
+        try FileManager.default.removeItem(
+            at: root.url.appendingPathComponent(PipelineConstants.dropListPath))
+        #expect(throws: PipelineError.missingInput("data/drops.tsv")) {
+            try BuildRunner(root: root.url).run()
+        }
+        #expect(!FileManager.default.fileExists(atPath: BuildFixture.dictionary(root).path))
     }
 }

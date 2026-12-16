@@ -10,8 +10,10 @@ internal enum KitConstants {
     ]
 
     /// P-KEY-2: the apostrophes, deleted from a search key and written `'` in a merge key, the
-    /// ʻokina among them (D-164).
-    internal static let apostrophes: Set<Character> = ["'", "’", "‘", "ʼ", "`", "´", "ʻ"]
+    /// ʻokina among them (D-164), and ʾ, ʿ, and ʽ (D-213).
+    internal static let apostrophes: Set<Character> = [
+        "'", "’", "‘", "ʼ", "`", "´", "ʻ", "\u{02BE}", "\u{02BF}", "\u{02BD}",
+    ]
 
     /// P-KEY-2: the period, deleted from a search key.
     internal static let period: Character = "."
@@ -79,4 +81,15 @@ internal enum KitConstants {
     /// P-CONV-1: the most readings one General IPA string gives through its optional parts
     /// (D-85).
     internal static let mostReadings = 4
+
+    /// P-CONV-2: the vowel pairs that mark a transcription of another accent wherever they stand,
+    /// əʊ (D-141) and the pairs of D-198. ɛə is also a centering pair: before an r that no vowel
+    /// follows it is read as ɛɹ (D-216).
+    internal static let foreignVowelPairs: Set<String> = [
+        "əʊ", "ɛə", "ʌɪ", "ɔʊ", "ɛɪ", "ɑɪ", "ɑʊ", "ʌʊ",
+    ]
+
+    /// P-CONV-2: the centering vowel pairs, which mark another accent before an r that a vowel
+    /// follows (D-198), and are read as ɪɹ, ʊɹ, ɛɹ before an r that none follows (D-216).
+    internal static let centeringVowelPairs: Set<String> = ["ɪə", "ʊə", "ɛə"]
 }

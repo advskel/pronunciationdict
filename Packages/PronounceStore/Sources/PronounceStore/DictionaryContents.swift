@@ -1,6 +1,7 @@
 /// Everything the writer puts into a dictionary file (`04` §3).
 public struct DictionaryContents: Sendable, Hashable {
-    /// The date of the source manifest, written as `data_version` (REQ-DB-2).
+    /// The source manifest's data version, its date or its date and revision, written as
+    /// `data_version` (REQ-DB-2, D-212).
     public let dataVersion: String
 
     /// The sources, in any order.

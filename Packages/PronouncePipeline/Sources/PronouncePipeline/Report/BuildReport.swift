@@ -3,7 +3,8 @@ import PronounceStore
 
 /// The build's report, `data/out/report.md` (REQ-OUT-2, REQ-OUT-3).
 internal struct BuildReport {
-    /// The manifest's date, the dictionary's data version.
+    /// The dictionary's data version: the manifest's date, with its revision when it has one
+    /// (D-97, D-212).
     internal let dataVersion: String
 
     /// What each source gave, in import order.
@@ -121,7 +122,8 @@ internal struct BuildReport {
     }
 
     /// The merge's section: entries by kind, in the order of P-ENT-1 (R1-54), pronunciations by
-    /// label and by number of source families.
+    /// label and by number of source families, what was left out or set apart, and what the
+    /// drop list removed.
     ///
     /// - Returns: The section's lines.
     private func mergeSection() -> [String] {
@@ -147,7 +149,43 @@ internal struct BuildReport {
             "",
             "Original-language pronunciations left out, their entry having no American one "
                 + "(D-150): \(merged.originalsLeftOut).",
+            "",
+            "Entries that stand apart from another of their merge key and kind, sharing no "
+                + "American pronunciation with it: in capitals only (D-189) "
+                + "\(merged.capitalsApart); with accents (D-227) \(merged.accentsApart).",
         ]
+        return lines + [""] + dropSection()
+    }
+
+    /// The drop list's section: every row with the pronunciation it removed and each source
+    /// that gave it (REQ-OUT-2, REQ-MRG-10, D-188).
+    ///
+    /// A row removes every form of its sound (D-208), so the forms removed are listed where
+    /// there is more than the row's own.
+    ///
+    /// - Returns: The section's lines.
+    private func dropSection() -> [String] {
+        var lines = [
+            "### Pronunciations removed by the drop list (REQ-MRG-10, D-188)", "",
+            "\(merged.dropped.count) rows of `\(PipelineConstants.dropListPath)`.", "",
+        ]
+        guard !merged.dropped.isEmpty else {
+            return lines
+        }
+        lines += [
+            "| Spelling | Kind | Context | Language | Removed | Sources | Entry | Reason | Link |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+        for drop in merged.dropped {
+            let row = drop.row
+            let cells = [
+                row.spelling, row.kind.code, row.context, row.language.code,
+                drop.texts.joined(separator: ", "),
+                drop.sources.map(\.rawValue).joined(separator: ", "),
+                drop.leftNothing ? "not made: nothing was left" : "kept", row.reason, row.link,
+            ]
+            lines.append("| " + cells.joined(separator: " | ") + " |")
+        }
         return lines + [""]
     }
 

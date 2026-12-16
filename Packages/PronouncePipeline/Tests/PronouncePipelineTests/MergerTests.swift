@@ -78,7 +78,7 @@ internal struct MergerTests {
     }
 
     @Test
-    internal func `REQ-MRG-2 the stored form is the highest-ranked source's`() throws {
+    internal func `REQ-MRG-2 of texts one source each gives, the best source's is stored`() throws {
         let result = try MergeFixture.merge([
             try MergeFixture.word("cmudict", "affixes", ["ˈæˌfɪksɪz"]),
             try MergeFixture.word("misaki_gold", "affixes", ["ˈæfəksəz"]),

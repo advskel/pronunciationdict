@@ -292,7 +292,7 @@ files in git, and the documents.
 - [x] **M10** Wikipedia — 2026-12-15, commit "M10: Wikipedia"
 - [x] **M11** Say How?, VOA, and Moby — 2026-12-15, commit "M11: Say How?, VOA, and Moby"
 - [x] **M12** The override list and the full dictionary — 2026-12-16, commit "M12: The override list and the full dictionary"
-- [ ] **R2** Review: the pipeline and the data (M9–M12) *(review)*
+- [x] **R2** Review: the pipeline and the data (M9–M12) *(review)* — 2026-12-16, commit "R2: review fixes"
 - [ ] **M13** Suggestions while typing
 - [ ] **M14** The rest of the lookup: full-text, word forms, typo correction
 - [ ] **M15** Recent searches, favorites, settings, and credits
@@ -967,7 +967,7 @@ loanword's pronunciations labeled `american` and `original`.
 nouns that the row `wiktionary` makes names. The rebuilt dictionary is
 committed (D-122).
 
-**Setup:** a download of about 2.9 GB, and the disk space to work on
+**Setup:** a download of about 3.1 GB, and the disk space to work on
 it.
 
 **Manual verification:** the Wiktionary section of the report; in the
@@ -1147,19 +1147,20 @@ six reviewers at once, one for each area, with about ten small web
 reads for the license and reader-table checks, and every finding is
 reproduced before it enters the report (D-186).
 
-- [ ] Whole codebase reviewed against the §4.1 checklist
-- [ ] D-187 to D-189 (O-122, O-102), decided in planning, made with the
+- [x] Whole codebase reviewed against the §4.1 checklist
+- [x] D-187 to D-189 (O-122, O-102), decided in planning, made with the
   approved fixes: the Wikipedia reader's nasal rule (D-187); the drop
   list `data/drops.tsv`, its checks, and its report section, with its
   first rows approved by the owner (D-188, REQ-MRG-10); and the
   capitals rule of REQ-MRG-1 (D-189); each with tests, and the fixture
   and the dictionary rebuilt once after all fixes and committed (D-122)
-- [ ] `docs/reviews/R2.md` written and presented; spec problems added
-  to `OPEN_QUESTIONS.md`
-- [ ] Small findings fixed with regression tests after the go-ahead
+- [x] `docs/reviews/R2.md` written and presented; spec problems added
+  to `OPEN_QUESTIONS.md` (the owner decided all 31 during R2 instead:
+  D-190 to D-234)
+- [x] Small findings fixed with regression tests after the go-ahead
   (except any rejected)
-- [ ] Each large finding asked about; approved fixes made
-- [ ] `make check` green, each finding's outcome recorded, committed
+- [x] Each large finding asked about; approved fixes made
+- [x] `make check` green, each finding's outcome recorded, committed
   (`R2: review fixes`)
 
 ### M13 — Suggestions while typing
@@ -1787,3 +1788,4 @@ against the code.
 | 2026-12-15 | R1 done: its findings fixed (`docs/reviews/R1.md`), D-133 to D-138 from its answers, O-83 to O-94 for later milestones. M8's box no longer claims P-DEV-4, which M22 measures (R1-29). M9's Decisions name D-131's test for Wiktionary. |
 | 2026-12-15 | M10's planning (D-154 to D-168), after a sample of 2,035 Wikipedia leads was fetched and measured: the User-Agent's contact (O-8); one compressed snapshot (O-103); SwiftSoup on its 2.15 line for the HTML inside wikitext; a person's context is the article's title (O-53); the record field `ref` (O-54); the card's article line (O-105); names without context or detail (O-104); variants, partial forms, and six tokens of `{{IPAc-en}}` (O-106); the English `{{IPA}}` templates read (O-107); a local ær and ʌr kept (O-45); the ʻokina and format characters (O-87); REQ-IMP-4's table and additions (O-108); templates in infobox fields (O-109); the kinds of table 3.2 (O-110, A-21); no slashes on originals and US places unchanged (O-91). M10's entry cites them and gains boxes for SwiftSoup, the record field, the folding and text checks, the originals' display, and the report's infobox list. Its `local` fixture becomes Worcester, with Boise, since Peabody's article has no local label, and its count of articles is the measured 51,212. |
 | 2026-12-16 | R2's planning (D-186 to D-189): R2 runs as six reviewers at once, with about ten small web reads (D-186); its entry gains a box for the decisions made with the approved fixes: the Wikipedia reader's nasal rule (O-122, part 1), the drop list `data/drops.tsv` (O-122, part 2), and the capitals rule of REQ-MRG-1 (O-102). |
+| 2026-12-16 | R2 done: its findings fixed (`docs/reviews/R2.md`), and its 31 spec problems decided with the owner (D-190 to D-234, O-83 answered by D-226). The drop list holds 38 rows. R2's entry notes that no spec problem was left for `OPEN_QUESTIONS.md`. |

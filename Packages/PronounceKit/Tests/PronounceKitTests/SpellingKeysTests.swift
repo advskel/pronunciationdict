@@ -14,11 +14,13 @@ internal struct SpellingKeysTests {
         FoldingVector("we're", "were", nil, "we're"),
         FoldingVector("Łódź", "lodz", nil, "lodz"),
         FoldingVector("Kauaʻi", "kauai", nil, "kaua'i"),
+        FoldingVector("Geʽez", "geez", nil, "ge'ez"),
     ]
 
     /// The apostrophes of P-KEY-2, written out from `00` and not read from the constants (R1-61).
     private static let apostrophes = [
-        "'", "\u{2019}", "\u{2018}", "\u{02BC}", "`", "\u{00B4}", "\u{02BB}",
+        "'", "\u{2019}", "\u{2018}", "\u{02BC}", "`", "\u{00B4}", "\u{02BB}", "\u{02BE}",
+        "\u{02BF}", "\u{02BD}",
     ]
 
     /// The hyphens of P-KEY-5, written out from `00` and not read from the constants (R1-61).
@@ -63,7 +65,7 @@ internal struct SpellingKeysTests {
 
     @Test
     internal func `REQ-KEY-1 the apostrophes and periods of P-KEY-2 are deleted`() {
-        #expect(Self.apostrophes.count == 7)
+        #expect(Self.apostrophes.count == 10)
         for apostrophe in Self.apostrophes {
             #expect(SpellingKeys.searchKey("O\(apostrophe)Neil") == "oneil", "\(apostrophe)")
         }
@@ -213,9 +215,17 @@ internal struct SpellingKeysTests {
         // A mark on the character does not hide it.
         #expect(SpellingKeys.isApostrophe("\u{2019}\u{0301}"))
         #expect(SpellingKeys.isPeriod(".\u{0301}"))
-        for other: Character in ["a", "-", ",", "\u{02BD}", "\u{2032}", "\"", "·"] {
+        for other: Character in ["a", "-", ",", "\u{02B9}", "\u{2032}", "\"", "·"] {
             #expect(!SpellingKeys.isApostrophe(other) && !SpellingKeys.isPeriod(other), "\(other)")
         }
+    }
+
+    @Test
+    internal func `D-213 ʾ ʿ and ʽ are folded away as the ʻokina is`() {
+        #expect(SpellingKeys.searchKey("Geʽez") == "geez")
+        #expect(SpellingKeys.searchKey("Aqabaʾ") == "aqaba")
+        #expect(SpellingKeys.searchKey("ʿAyn") == "ayn")
+        #expect(SpellingKeys.mergeKey("Aqabaʾ") == "aqaba'")
     }
 
     @Test

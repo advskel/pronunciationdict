@@ -32,13 +32,27 @@ internal enum PronunciationNote {
         return kept
     }
 
-    /// Tags without the parts of speech, for the note of an entry with only one American
-    /// pronunciation; usages, `stressed`, and the verb forms stay (REQ-MRG-6, D-147).
+    /// Tags without the parts of speech, for the notes of an entry whose American pronunciations
+    /// they do not tell apart; usages, `stressed`, and the verb forms stay (REQ-MRG-6, D-147,
+    /// D-229).
     ///
     /// - Parameter tags: The tags.
     /// - Returns: Those that are not parts of speech, in order.
     internal static func withoutPartsOfSpeech(_ tags: [PronunciationTag]) -> [PronunciationTag] {
         tags.filter { !partsOfSpeech.contains($0) }
+    }
+
+    /// Whether parts of speech tell an entry's American pronunciations apart, so that their notes
+    /// name them (REQ-MRG-6, D-147, D-229).
+    ///
+    /// They do when the entry has more than one American pronunciation and these do not all
+    /// carry the same parts of speech: the only pronunciation of *polish* has no note, and
+    /// neither have the two of *secreted*, both verbs.
+    ///
+    /// - Parameter pronunciations: The tags of each American pronunciation of an entry.
+    /// - Returns: True when the notes keep their parts of speech.
+    internal static func partsOfSpeechTellApart(_ pronunciations: [[PronunciationTag]]) -> Bool {
+        Set(pronunciations.map { tags in Set(tags.filter(partsOfSpeech.contains)) }).count > 1
     }
 
     /// The note of a pronunciation with these tags.

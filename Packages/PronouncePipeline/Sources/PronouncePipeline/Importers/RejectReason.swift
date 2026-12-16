@@ -6,14 +6,22 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// Wiktionary gives the entry as an affix, which is skipped (D-142).
     case affix
 
+    /// An entry has sounds tagged US, all skipped, so its untagged ones are not taken (D-217).
+    case americanSkipped
+
     /// A bold term holds markup that cannot be read as plain text (D-156).
     case boldMarkup
 
     /// A Wikipedia template is marked British only (`05` §3).
     case britishOnly
 
-    /// The pronunciation is written for British English (D-141).
-    case britishTranscription
+    /// The pronunciation is written for another accent, not American: the evidence (D-141,
+    /// D-198).
+    case britishTranscription(BritishEvidence)
+
+    /// A Wikipedia short description fails the record's text check, so the record is kept
+    /// without its detail (D-222).
+    case detailDropped
 
     /// The page is a disambiguation page, which is skipped (D-167).
     case disambiguationPage
@@ -21,14 +29,25 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// An `{{IPA}}` template has a free-text label other than "locally" (D-162).
     case freeTextLabel(String)
 
+    /// A Wikipedia template stands in an infobox field other than the pronunciation field: the
+    /// field (D-203).
+    case infoboxField(String)
+
     /// The row does not have the shape its format requires.
     case malformedRow
+
+    /// A Wiktionary transcription opens with a slash but is neither `/…/` nor `/…/ […]` (R2-28).
+    case malformedTranscription
 
     /// AmEPD marks the row as a place or a company (D-99).
     case namesPlaceOrCompany
 
     /// No bold term comes before the template (`05` §3).
     case noBoldTerm
+
+    /// The original language's code is neither BCP 47 nor in P-SRC-1's table: the code
+    /// (D-219).
+    case nonstandardLanguage(String)
 
     /// A Say How? or VOA row gives no respelling (`05` §3).
     case noRespelling
@@ -63,6 +82,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// AmEPD marks the row only for varieties of English other than American (D-100).
     case otherVarietyOfEnglish
 
+    /// A Wiktionary pronunciation gives only part of a headword of several words (D-200).
+    case partialPhrase
+
     /// A qualifier skips the pronunciation: the qualifier (D-140).
     case qualifier(String)
 
@@ -80,6 +102,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
         switch self {
         case .affix:
             "affix (D-142)"
+
+        case .americanSkipped:
+            "US-tagged ones skipped, untagged not taken (D-217)"
 
         case .boldMarkup:
             "bold term with markup (D-156)"
@@ -111,11 +136,19 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
         case .otherLanguage(let language):
             "another language, \(language) (D-162)"
 
-        case .britishTranscription:
-            "British transcription (D-141)"
+        case .britishTranscription(.vowelPair(let pair)):
+            "another accent, vowel pair \(pair) (D-198)"
+
+        case .britishTranscription(.missingR):
+            // The spelling's word is in the log's location; leaving it out here keeps the
+            // report's count by reason short.
+            "another accent, no r sound (D-141)"
 
         case .malformedRow:
             "malformed row"
+
+        case .nonstandardLanguage(let code):
+            "original language not BCP 47: \(code) (D-219)"
 
         case .namesPlaceOrCompany:
             "place or company (D-99)"
@@ -138,6 +171,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
         case .otherVarietyOfEnglish:
             "other variety of English (D-100)"
 
+        case .partialPhrase:
+            "part of a phrase (D-200)"
+
         case .qualifier(let tag):
             "skipped qualifier \(tag) (D-140)"
 
@@ -147,8 +183,17 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
         case .unknownTag(let tag):
             "unknown tag \(tag)"
 
+        case .malformedTranscription:
+            "malformed transcription (R2-28)"
+
         case .unreadableName:
             "name not read (D-176)"
+
+        case .infoboxField(let field):
+            "infobox field \(field) (D-203)"
+
+        case .detailDropped:
+            "short description left out, record kept (D-222)"
         }
     }
 
@@ -157,7 +202,8 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
         switch self {
         case .notation(.unreadableSymbol(let symbol)), .notation(.britishOnlySymbol(let symbol)),
             .notation(.invalid(.unknownSymbol(let symbol))),
-            .originalIPA(.disallowedSymbol(let symbol)):
+            .originalIPA(.disallowedSymbol(let symbol)),
+            .britishTranscription(.vowelPair(let symbol)):
             symbol
 
         default:

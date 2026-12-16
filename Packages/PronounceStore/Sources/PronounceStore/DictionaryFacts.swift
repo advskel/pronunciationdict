@@ -4,7 +4,8 @@ public struct DictionaryFacts: Sendable, Hashable {
     /// The schema version, the only one this code supports (REQ-DB-3).
     public let schemaVersion: Int
 
-    /// The date of the source manifest, shown in About (REQ-UI-20).
+    /// The source manifest's data version, its date or its date and revision, shown in About
+    /// (REQ-UI-20, D-212).
     public let dataVersion: String
 
     /// The dictionary's license (D-22).

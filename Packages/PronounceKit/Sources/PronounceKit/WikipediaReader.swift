@@ -16,7 +16,26 @@ public enum WikipediaReader {
 
     /// The symbols that are read as nothing: a syllable boundary, which only keeps phonemes apart,
     /// the morpheme break, and the prosodic breaks (`03` §3.4).
-    private static let silent: Set<String> = [".", "#", "!", "!!", "ʔ"]
+    private static let silent: Set<String> = [syllableBoundary, "#", "!", "!!"]
+
+    /// The syllable boundary.
+    private static let syllableBoundary = "."
+
+    /// The glottal stop: t before a syllabic consonant, and otherwise removed (D-222).
+    private static let glottalStop = "ʔ"
+
+    /// The t a glottal stop before a syllabic consonant is read as (D-153, D-222).
+    private static let glottalT = "t"
+
+    /// The syllabic consonants of the module, after its aliases (l̩ is əl).
+    private static let syllabicConsonants: Set<String> = ["əl", "ən", "əm"]
+
+    /// The nasal vowels and the vowel each is before m, n, or ŋ (D-187); elsewhere the table
+    /// reads them with n.
+    private static let nasalVowels: [String: String] = ["ɒ̃": "ɑ", "æ̃": "æ"]
+
+    /// The nasal consonants before which a nasal vowel loses its mark (D-187).
+    private static let nasalConsonants: Set<String> = ["m", "n", "ŋ"]
 
     /// The parentheses of an optional part.
     private static let openPart = "("
@@ -99,8 +118,10 @@ public enum WikipediaReader {
     /// - Returns: From one to P-CONV-1 distinct pronunciations, normalized (REQ-IPA-8).
     /// - Throws: `NotationError.partialPronunciation` for a partial variant,
     ///   `.unreadableSymbol` for a parameter that is not Wikipedia's code,
-    ///   `.malformedOptionalPart` or `.tooManyReadings` for its optional parts, and the first
-    ///   reading's error when no reading is valid.
+    ///   `.malformedOptionalPart` for a malformed optional part, `.tooManyReadings` when its
+    ///   valid readings are more than P-CONV-1 once alike ones are counted once, or when it has
+    ///   more optional parts than P-CONV-1 (more than 2 to that power readings before counting),
+    ///   and the first reading's error when no reading is valid.
     public static func readings(
         of parameters: [String], form: IPAForm = .generalAmerican, spelling: String = ""
     ) throws(NotationError) -> [AmericanIPA] {
@@ -149,7 +170,9 @@ public enum WikipediaReader {
     /// - Parameter symbols: The variant's symbols.
     /// - Returns: Each reading's symbols.
     /// - Throws: `NotationError.malformedOptionalPart` for a nested, empty, or unclosed part, and
-    ///   `.tooManyReadings` when the parts alone would give more than P-CONV-1 readings.
+    ///   `.tooManyReadings` when there are more optional parts than P-CONV-1: a bound on the
+    ///   work, since 2 to that power readings can still give no more than P-CONV-1 distinct
+    ///   ones, which `readings(of:form:spelling:)` counts (R2-37).
     private static func expand(_ symbols: [String]) throws(NotationError) -> [[String]] {
         let pieces = try self.pieces(of: symbols)
         let optionalCount = pieces.filter(\.isOptional).count
@@ -216,6 +239,9 @@ public enum WikipediaReader {
 
     /// Turns one reading's symbols into the tokens of each word.
     ///
+    /// A pronunciation whose words are all of one syllable and that has no stress mark stresses
+    /// each word (D-216): *Hun Sen* `h ʊ n _ s ɛ n` is ˈhʊn ˈsɛn.
+    ///
     /// - Parameters:
     ///   - symbols: The reading's symbols, all Wikipedia's code.
     ///   - form: The form, which decides how ær and ʌr read (D-163).
@@ -225,17 +251,66 @@ public enum WikipediaReader {
         -> [[IPAToken]]
     {
         var words: [[IPAToken]] = [[]]
-        for symbol in symbols {
+        for (index, symbol) in symbols.enumerated() {
             if wordSpaces.contains(symbol) {
                 words.append([])
             } else if let stress = stressMarks[symbol] {
                 words[words.count - 1].append(.stress(stress))
+            } else if symbol == glottalStop {
+                // D-222: ʔ before a syllabic consonant is t (D-153), and is removed elsewhere.
+                if index + 1 < symbols.count, syllabicConsonants.contains(symbols[index + 1]) {
+                    words[words.count - 1].append(.phoneme(glottalT))
+                }
+            } else if let vowel = nasalVowels[symbol], isBeforeNasal(symbols, after: index) {
+                // D-187: a nasal vowel before m, n, or ŋ loses its nasal mark.
+                words[words.count - 1].append(.phoneme(vowel))
             } else if !silent.contains(symbol) {
                 words[words.count - 1] += tokens(
                     for: symbol, form: form, isLotBeforeRWord: isLotBeforeRWord)
             }
         }
-        return words.filter { !$0.isEmpty }
+        let nonEmpty = words.filter { !$0.isEmpty }
+        return withOneSyllableWordsStressed(nonEmpty)
+    }
+
+    /// Whether a nasal consonant follows a symbol, with only stress marks and syllable dots
+    /// between (D-187).
+    ///
+    /// - Parameters:
+    ///   - symbols: The reading's symbols.
+    ///   - index: Where the nasal vowel stands.
+    /// - Returns: True when the next other symbol is m, n, or ŋ.
+    private static func isBeforeNasal(_ symbols: [String], after index: Int) -> Bool {
+        let next = symbols.dropFirst(index + 1).first { symbol in
+            stressMarks[symbol] == nil && symbol != syllableBoundary
+        }
+        return next.map(nasalConsonants.contains) ?? false
+    }
+
+    /// Gives each word a primary stress when every word has one syllable and none is marked
+    /// (D-216), as Moby's phrases are read (D-179).
+    ///
+    /// A word of more syllables without a mark still rejects the pronunciation (REQ-IPA-6).
+    ///
+    /// - Parameter words: The tokens of each word.
+    /// - Returns: The tokens, each word stressed when the rule applies.
+    private static func withOneSyllableWordsStressed(_ words: [[IPAToken]]) -> [[IPAToken]] {
+        let isUnmarked = !words.joined().contains { token in
+            if case .stress = token { true } else { false }
+        }
+        let areOneSyllable = words.allSatisfy { word in
+            word.count { token in
+                if case .phoneme(let phoneme) = token {
+                    AmericanIPA.isVowel(phoneme)
+                } else {
+                    false
+                }
+            } == 1
+        }
+        guard words.count > 1, isUnmarked, areOneSyllable else {
+            return words
+        }
+        return words.map { [.stress(.primary)] + $0 }
     }
 
     /// The American tokens of one symbol (`03` §3.4).

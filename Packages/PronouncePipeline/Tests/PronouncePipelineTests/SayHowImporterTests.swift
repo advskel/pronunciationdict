@@ -47,6 +47,25 @@ internal struct SayHowImporterTests {
     }
 
     @Test
+    internal func `D-197 a stray character after the parenthesis is trimmed`() throws {
+        let plain = try SayHowImporter.record(from: "Picoult, Jodi (PĒ-kō)")
+        #expect(try SayHowImporter.record(from: "Picoult, Jodi (PĒ-kō)\u{F020}") == plain)
+        #expect(try SayHowImporter.record(from: "Picoult, Jodi (PĒ-kō)_") == plain)
+        #expect(try SayHowImporter.record(from: "Picoult, Jodi (PĒ-kō) \u{F020}") == plain)
+    }
+
+    @Test
+    internal func `D-196 more pieces than words are joined for one word, refused otherwise`()
+        throws
+    {
+        let bono = try SayHowImporter.record(from: "Bono (BAH nō)")
+        #expect(bono.pronunciations.map(\.ipa) == [try SayHowReader.read("BAH-nō").text])
+        #expect(throws: RejectReason.nothingFits) {
+            try SayHowImporter.record(from: "Picoult, Jodi (JŌ dee pē kō)")
+        }
+    }
+
+    @Test
     internal func `D-169 a two-word name never takes a one-word pronunciation`() throws {
         #expect(try Self.record("Sean Penn").spelling == "Sean")
     }

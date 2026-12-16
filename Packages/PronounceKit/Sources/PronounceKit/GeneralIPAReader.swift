@@ -12,6 +12,13 @@ public enum GeneralIPAReader {
     /// The parenthesis that closes an optional part.
     private static let closePart: Unicode.Scalar = ")"
 
+    /// The schwa that, optional before n, l, or m, is read as always there (D-199).
+    private static let schwa: Unicode.Scalar = "ə"
+
+    /// The consonants before which an optional schwa is read as always there: *Russian*
+    /// /ˈɹʌʃ(ə)n/ is ˈɹʌʃən only (D-199).
+    private static let consonantsAfterSchwa: Set<Unicode.Scalar> = ["n", "l", "m"]
+
     /// The space that is trimmed from either end.
     private static let space: Unicode.Scalar = " "
 
@@ -48,10 +55,10 @@ public enum GeneralIPAReader {
     /// Reads a string, such as `/dɪˈluː.luː/`, into each of its readings.
     ///
     /// An optional part `(x)` gives two readings, with and without x, except that `(ɹ)` or `(r)`
-    /// after a vowel is ɹ (D-141). Readings come with before without, the leftmost part changing
-    /// slowest, and readings that normalize alike are given once. Two transcriptions joined by
-    /// `~` are each read, the first first (D-143). A reading that cannot be read is left out when
-    /// another one can be (D-153).
+    /// after a vowel is ɹ (D-141) and `(ə)` before n, l, or m is ə (D-199). Readings come with
+    /// before without, the leftmost part changing slowest, and readings that normalize alike are
+    /// given once. Two transcriptions joined by `~` are each read, the first first (D-143). A
+    /// reading that cannot be read is left out when another one can be (D-153).
     ///
     /// - Parameters:
     ///   - text: The string.
@@ -251,7 +258,7 @@ public enum GeneralIPAReader {
         var pieces: [GeneralIPAPiece] = []
         var current: [Unicode.Scalar] = []
         var isInPart = false
-        for scalar in scalars {
+        for (index, scalar) in scalars.enumerated() {
             switch scalar {
             case openPart:
                 guard !isInPart else {
@@ -265,7 +272,11 @@ public enum GeneralIPAReader {
                 guard isInPart, !current.isEmpty else {
                     throw .malformedOptionalPart
                 }
-                pieces.append(GeneralIPAPiece(scalars: current, isOptional: true))
+                // D-199: (ə) before n, l, or m is the syllable, and is no optional part.
+                let next = scalars.dropFirst(index + 1).first
+                let isSyllable =
+                    current == [schwa] && next.map(consonantsAfterSchwa.contains) == true
+                pieces.append(GeneralIPAPiece(scalars: current, isOptional: !isSyllable))
                 current = []
                 isInPart = false
 

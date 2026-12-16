@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "sources": [
     {
       "code": "override",
@@ -24,7 +24,7 @@
       "name": "Say How? (Library of Congress)",
       "url": "https://example.org/fixture",
       "version": "fixture",
-      "license": "CC0-1.0",
+      "license": "Public domain (US government work, Library of Congress)",
       "credit": "Fixture: Say How? entries cut from the real import (M11)",
       "files": []
     },
