@@ -290,7 +290,7 @@ files in git, and the documents.
 - [x] **R1** Review: from sources to screen (M0–M8) *(review)* — 2026-12-15, commit "R1: review fixes"
 - [x] **M9** Wiktionary — 2026-12-15, commit "M9: Wiktionary"
 - [x] **M10** Wikipedia — 2026-12-15, commit "M10: Wikipedia"
-- [ ] **M11** Say How?, VOA, and Moby
+- [x] **M11** Say How?, VOA, and Moby — 2026-12-15, commit "M11: Say How?, VOA, and Moby"
 - [ ] **M12** The override list and the full dictionary
 - [ ] **R2** Review: the pipeline and the data (M9–M12) *(review)*
 - [ ] **M13** Suggestions while typing
@@ -1064,19 +1064,19 @@ Wikipedia line opens its article.
 §3.5, §3.6 (REQ-CONV-5, -6); REQ-SRC-1, -2; REQ-PIPE-1; REQ-SEC-5; `09`
 §2; P-SRC; P-VER-9; D-26; A-21; O-14.
 
-- [ ] The manifest rows and `fetch` for the three sources: the Say How?
+- [x] The manifest rows and `fetch` for the three sources: the Say How?
   page, Moby's file, and the VOA guide. M1's snapshot is entered as the
   pinned input, with its hashes (REQ-SRC-1, -2, REQ-PIPE-1, REQ-SEC-5).
-- [ ] Say How?: the reader for its key; `person` entries with the
+- [x] Say How?: the reader for its key; `person` entries with the
   context "First Last"; a row marked [D], [N], or [R] rejected.
-- [ ] VOA, from M1's snapshot: the reader for its informal key, where a
+- [x] VOA, from M1's snapshot: the reader for its informal key, where a
   syllable that does not parse rejects the row; `person` or `topic`;
   the region as the detail; third-party material left out (`09` §2).
-- [ ] Moby: the file's encoding confirmed (O-14); the reader of
+- [x] Moby: the file's encoding confirmed (O-14); the reader of
   REQ-CONV-5; headword spaces and part-of-speech marks.
-- [ ] The two key tables of `03` §3.6 fixed against the saved pages.
+- [x] The two key tables of `03` §3.6 fixed against the saved pages.
   Each change is approved by the owner.
-- [ ] SwiftSoup pinned, if a page needs it (P-VER-9, D-26).
+- [x] SwiftSoup pinned, if a page needs it (P-VER-9, D-26).
 
 **Tests:** each row of the three reader tables; fixtures cut from each
 saved source, with rows that must be rejected (a foreign sound in Moby,
@@ -1091,11 +1091,11 @@ from VOA.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M12 — The override list and the full dictionary
 

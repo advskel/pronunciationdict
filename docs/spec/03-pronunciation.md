@@ -156,31 +156,55 @@ aliases. Any other token rejects the variant it is in (D-161).
 
 ### 3.5 Moby (REQ-CONV-5)
 
+Fixed against Moby's file in M11 (D-179).
+
 - Vowels: `/&/` æ, `/(@)/` ɛ, `/A/` ɑ, `/eI/` eɪ, `/E/` ɛ, `/i/` i,
   `/I/` ɪ, `/aI/` aɪ, `/Oi/` ɔɪ, `/AU/` aʊ, `/O/` ɔ, `/oU/` oʊ, `/u/` u,
-  `/U/` ʊ, `/-/` ə. `/@/` is ʌ in a stressed syllable and ə otherwise.
-  `/@r/` and `/[@]/r` are ɝ in a stressed syllable and ɚ otherwise.
+  `/U/` ʊ, `/-/` ə, `/ju/` ju. `/@/` is ʌ in a stressed syllable and ə
+  otherwise. `/@r/` and `/[@]/r` are ɝ in a stressed syllable and ɚ
+  otherwise.
 - Consonants: `/tS/` tʃ, `/dZ/` dʒ, `/S/` ʃ, `/Z/` ʒ, `/T/` θ, `/D/` ð,
-  `/N/` ŋ, `/hw/` w, `/j/` j. Bare b d f h k l m n p s t v w z are
-  themselves; bare g is ɡ and bare r is ɹ.
-- `'` is ˈ and `,` is ˌ. `_` is a word space. A doubled slash reads as a
-  single one.
+  `/N/` ŋ, `/hw/` w, `/j/` j, `/z/` z, `/x/` k (as §3.1 reads x). Bare
+  b d f h k l m n p s t v w z are themselves; bare g is ɡ and bare r
+  is ɹ.
+- Each symbol in slashes has its own pair of slashes, so two in a row
+  are written `/eI//S/`. ɔɪ is written `//Oi//`.
+- `'` is ˈ and `,` is ˌ, each applying to the next vowel. `_` is a word
+  space. A pronunciation of several words with no stress mark at all
+  stresses each word of one syllable: Moby leaves one-syllable words
+  unmarked (*bass horn* `b/&/s_h/O/rn` is ˈbæs ˈhɔɹn).
 - Any other token rejects the row, including the foreign sounds.
 
 ### 3.6 Respelling keys (REQ-CONV-6)
 
 Both sources write syllables with hyphens and put the stressed syllable
-in capitals. These are starting tables; the importer's tests fix them
-against the saved pages.
+in capitals. The tables were fixed against M1's saved pages in M11
+(D-173 to D-175). A syllable is read by taking the longest spelling of
+its table first.
 
 - **Say How?** ā eɪ, ä ɑ, a æ, â ɛ, ē i, e ɛ, ī aɪ, i ɪ, ō oʊ, o ɑ, ô ɔ,
   oo u, ü ʊ, u ʌ, ûr ɝ, yoo ju, ə ə, ər ɚ, ch tʃ, j dʒ, kh k, oi ɔɪ,
-  ou aʊ, sh ʃ, zh ʒ, th θ, ng ŋ, g ɡ, y j, r ɹ. Other consonant letters
-  are themselves. A row marked [D], [N], or [R] is rejected.
+  ou aʊ, sh ʃ, zh ʒ, th θ, ng ŋ, g ɡ, y j, r ɹ; x ks and c k, and the
+  look-alike schwas ǝ (U+01DD) and ә (U+04D9) are ə (D-174). Other
+  consonant letters are themselves. A row marked [D], [N], or [R] is
+  rejected.
 - **VOA** ah ɑ, eh ɛ, ih ɪ, ay eɪ, ee i, eye aɪ, oh oʊ, yoo ju, aa æ,
   oo u, oy ɔɪ, ow aʊ, aw ɔ, ss s, zh ʒ, sh ʃ, ch tʃ, j dʒ, th θ, ng ŋ.
-  "uh" is ʌ in a stressed syllable and ə otherwise. The key is informal,
-  so a syllable that does not parse rejects the row.
+  "uh" is ʌ in a stressed syllable and ə otherwise. From VOA's own key:
+  a syllable that is only *a* is eɪ, eee i, aah æ, sss s, and c k. Also
+  gh ɡ, kh k, ck k, and air ɛɹ; er, err, ir, and ur are ɝ in a stressed
+  syllable and ɚ otherwise; or is ɔɹ and ar ɑɹ. A vowel letter a, e, i,
+  o, or u before a consonant letter other than h, r, w, or y in its
+  syllable is æ, ɛ, ɪ, ɑ, or, as "uh" is, ʌ or ə; o that ends a syllable
+  is oʊ. Other consonant letters are themselves, with g ɡ, r ɹ, and y j
+  (D-173). The key is informal, so a syllable that does not parse
+  rejects the row.
+- **Both** (D-174, D-175): a consonant written twice in a row, in a
+  syllable or across a hyphen, is one (*JEFF*, *an-NEE*); tch is tʃ;
+  n before k in the same syllable is ŋ (*BLANK*); hw is w, as in §3.1
+  (*HWÄN* is wɑn). A capitalized syllable without a vowel adds no stress
+  of its own (*T-ERR-K*), and every capitalized syllable of a word is a
+  primary stress, so a word can have several (*GÔR-bä-CHOF*).
 
 ## 4. Syllables (REQ-SYL)
 

@@ -5,7 +5,8 @@ import PronounceKit
 /// `fetch [source]`: downloads the sources into `data/raw/` and checks them (`05` §1).
 ///
 /// Each file is checked against the manifest's SHA-256 (REQ-SRC-1, REQ-SEC-5). Wikipedia's
-/// snapshot is crawled only with `--crawl`, since a crawl cannot be downloaded again (D-155). It
+/// snapshot is crawled only with `--crawl`, since a crawl cannot be downloaded again (D-155), and
+/// M1's archives of the two respelling sources are never downloaded (D-170). It
 /// is the only command that uses the network (REQ-PIPE-1).
 internal struct FetchCommand: AsyncParsableCommand {
     /// The command's name and summary.
@@ -49,7 +50,7 @@ internal struct FetchCommand: AsyncParsableCommand {
     ///   - pause: What waits when a server asks to; tests give one that does not wait.
     ///   - date: The date of a new snapshot.
     /// - Throws: `PipelineError` when the manifest, a download, or a file fails, or when
-    ///   Wikipedia's pinned snapshot is missing and it is asked for by name.
+    ///   a pinned snapshot is missing and its source is asked for by name.
     internal func run(transport: any Transport, pause: any Pause, date: String)
         async throws(PipelineError)
     {

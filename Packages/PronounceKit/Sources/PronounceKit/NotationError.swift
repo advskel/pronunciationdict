@@ -7,11 +7,18 @@ public enum NotationError: Error, Sendable, Hashable {
     /// A Misaki symbol used only for British English (REQ-CONV-2).
     case britishOnlySymbol(String)
 
+    /// A respelling has a hyphen with no syllable on one side of it (`03` §3.6).
+    case emptySyllable
+
     /// The phonemes read could not be normalized (REQ-IPA-8).
     case invalid(IPAError)
 
     /// A parenthesis that is nested, empty, or never closed (REQ-CONV-1).
     case malformedOptionalPart
+
+    /// A respelling syllable mixes capitals and small letters, so its stress cannot be told
+    /// (`03` §3.6): the syllable.
+    case mixedCaseSyllable(String)
 
     /// A partial pronunciation: a Wikipedia variant with omitted syllables (D-161).
     case partialPronunciation

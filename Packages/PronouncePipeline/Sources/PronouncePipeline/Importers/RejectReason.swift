@@ -30,6 +30,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// No bold term comes before the template (`05` §3).
     case noBoldTerm
 
+    /// A Say How? or VOA row gives no respelling (`05` §3).
+    case noRespelling
+
     /// The notation reader refused the pronunciation (`03` §3).
     case notation(NotationError)
 
@@ -69,6 +72,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// A tag the source's rules do not map: the tag.
     case unknownTag(String)
 
+    /// A Say How? or VOA name that D-176 cannot read, such as one with a parenthesis.
+    case unreadableName
+
     /// The reason as a short code, the first column of the log.
     internal var description: String {
         switch self {
@@ -89,6 +95,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
 
         case .noBoldTerm:
             "no bold term before the template"
+
+        case .noRespelling:
+            "no respelling"
 
         case .noTemplate:
             "no pronunciation template in the lead"
@@ -137,6 +146,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
 
         case .unknownTag(let tag):
             "unknown tag \(tag)"
+
+        case .unreadableName:
+            "name not read (D-176)"
         }
     }
 

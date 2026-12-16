@@ -37,6 +37,15 @@ internal struct ImportRunner {
         case PipelineConstants.misakiSilver:
             MisakiImporter(isGold: false)
 
+        case PipelineConstants.sayHow:
+            SayHowImporter()
+
+        case PipelineConstants.voa:
+            VOAImporter()
+
+        case PipelineConstants.moby:
+            MobyImporter()
+
         default:
             nil
         }

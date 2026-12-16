@@ -93,10 +93,10 @@ internal struct WordOrNameTests {
         #expect(result.entries.map(\.entry.kind) == [.name, .name])
         #expect(result.entries.map(\.entry.spelling) == ["Jordan", "O'Neal"])
         #expect(result.entries.map(\.entry.detail) == ["surname and given name", "surname"])
-        // Only Misaki gold's and Wiktionary's names are checked: another source's name needs no
-        // list (D-144).
+        // Only Misaki gold's, Moby's, and Wiktionary's names are checked: another source's
+        // name needs no list (D-144, D-180).
         let other = try MergeFixture.merge([
-            try MergeFixture.name("moby", "Moscow", ["ˈmɑskoʊ"]),
+            try MergeFixture.name("wikipedia", "Moscow", ["ˈmɑskoʊ"]),
             try MergeFixture.name("amepd", "moscow", ["ˈmɑskoʊ"]),
         ])
         #expect(other.entries.map(\.entry.kind) == [.name])

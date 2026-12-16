@@ -19,7 +19,7 @@ None of this is legal advice.
 | Wikipedia | CC BY-SA 4.0 (also GFDL) | Credit Wikipedia's contributors, link each entry to its article, say the data was changed, keep derived data under CC BY-SA |
 | Wiktionary, through kaikki.org | CC BY-SA 4.0 (also GFDL) | Credit Wiktionary's contributors and kaikki.org; keep derived data under CC BY-SA |
 | Say How? | US government work, offered by the Library of Congress under CC0 | Credit |
-| VOA Pronunciation Guide | Public domain where VOA produced it | Credit; leave out any third-party material |
+| VOA Pronunciation Guide | Public domain where VOA produced it | Credit; leave out any third-party material: only the entry pages, with VOA's own respellings, are read (D-177) |
 | Misaki dictionaries | Apache 2.0 | Include the license and notice |
 | AmEPD | BSD 2-clause | Include the license with its copyright lines |
 | CMUdict | BSD 2-clause | Include the license with its copyright lines |

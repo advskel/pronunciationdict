@@ -17,6 +17,36 @@
       ]
     },
     {
+      "code": "sayhow",
+      "name": "Say How? (Library of Congress)",
+      "url": "https://www.loc.gov/nls/who-we-are/guidelines-and-specifications/say-how/",
+      "version": "the Say How? page (updated January 2025), retrieved 2026-12-12 (M1's snapshot)",
+      "license": "Public domain (US government work, offered by the Library of Congress under CC0)",
+      "credit": "Say How? A Pronunciation Guide to Names of Public Figures, National Library Service for the Blind and Print Disabled, Library of Congress",
+      "files": [
+        {
+          "name": "sayhow-2026-12-12.tar.gz",
+          "url": "https://www.loc.gov/nls/who-we-are/guidelines-and-specifications/say-how/",
+          "sha256": "102948fe0e0357bd941e61d6f63045b812fbebd34792d37e47a46a0617157df6"
+        }
+      ]
+    },
+    {
+      "code": "voa",
+      "name": "VOA Pronunciation Guide",
+      "url": "https://pronounce.voanews.com/",
+      "version": "the guide's 6,986 entries, retrieved 2026-12-12 (M1's snapshot)",
+      "license": "Public domain (US government work, where VOA produced it)",
+      "credit": "VOA Pronunciation Guide, Voice of America",
+      "files": [
+        {
+          "name": "voa-2026-12-12.tar.gz",
+          "url": "https://pronounce.voanews.com/",
+          "sha256": "dfc38748429ab82b370444c358db5220823c53193a2a61b167d05a59b966bdf1"
+        }
+      ]
+    },
+    {
       "code": "misaki_gold",
       "name": "Misaki (gold)",
       "url": "https://github.com/hexgrad/misaki",
@@ -88,6 +118,21 @@
           "name": "cmudict.dict",
           "url": "https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict",
           "sha256": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22"
+        }
+      ]
+    },
+    {
+      "code": "moby",
+      "name": "Moby Pronunciator II",
+      "url": "https://www.gutenberg.org/ebooks/3205",
+      "version": "Project Gutenberg ebook 3205",
+      "license": "Public domain",
+      "credit": "Moby Pronunciator II by Grady Ward, Project Gutenberg ebook 3205, in the public domain",
+      "files": [
+        {
+          "name": "mpron.txt",
+          "url": "https://gutenberg.pglaf.org/3/2/0/3205/files/mpron.txt",
+          "sha256": "55580c3b258873723fed33497fe3a438b26167370bbe016431b3fc65fea67f2d"
         }
       ]
     },

@@ -25,7 +25,7 @@
       "url": "https://example.org/fixture",
       "version": "fixture",
       "license": "CC0-1.0",
-      "credit": "Fixture: a hand-written Say How? entry",
+      "credit": "Fixture: Say How? entries cut from the real import (M11)",
       "files": []
     },
     {
@@ -34,7 +34,7 @@
       "url": "https://example.org/fixture",
       "version": "fixture",
       "license": "Public domain (US government work)",
-      "credit": "Fixture: hand-written VOA entries",
+      "credit": "Fixture: VOA entries cut from the real import (M11)",
       "files": []
     },
     {
@@ -80,6 +80,15 @@
       "version": "fixture",
       "license": "BSD-2-Clause",
       "credit": "Fixture: cut from CMUdict",
+      "files": []
+    },
+    {
+      "code": "moby",
+      "name": "Moby Pronunciator II",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "Public domain",
+      "credit": "Fixture: cut from the Moby import (M11)",
       "files": []
     },
     {

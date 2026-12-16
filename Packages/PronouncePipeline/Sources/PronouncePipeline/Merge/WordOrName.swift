@@ -44,10 +44,11 @@ internal struct WordOrName: Sendable {
     /// The kind a record that is not decided here enters the merge with (D-131).
     ///
     /// It is the record's own kind, except that a `name` from Misaki gold stays one only when a
-    /// name list has its spelling, looked up as D-108 says. Otherwise it is a `word`, which keeps
-    /// the record's spelling with its capitals: D-102 makes every capitalized key of gold a
-    /// name, *Moscow* and *American* among them. A Wiktionary proper noun stays a `name` when a
-    /// name list has it or Wiktionary gives it as a given name or surname (D-144).
+    /// name list has its spelling, looked up as D-108 says, and so does one from Moby (D-180).
+    /// Otherwise it is a `word`, which keeps the record's spelling with its capitals: D-102
+    /// makes every capitalized key of gold a name, *Moscow* and *American* among them. A
+    /// Wiktionary proper noun stays a `name` when a name list has it or Wiktionary gives it as a
+    /// given name or surname (D-144).
     ///
     /// - Parameters:
     ///   - record: The record.
@@ -58,7 +59,8 @@ internal struct WordOrName: Sendable {
             return record.kind
         }
         switch source {
-        case PipelineConstants.misakiGold:
+        case PipelineConstants.misakiGold, PipelineConstants.moby:
+            // D-180: Moby's capitalized headwords are confirmed as Misaki gold's are.
             return .word
 
         case PipelineConstants.wiktionary:

@@ -140,7 +140,7 @@ internal enum PipelineConstants {
     internal static let wikipediaSnapshotExtension = ".jsonl.gz"
 
     /// `05` table 3.1 (REQ-IMP-4, D-165): the letters that can begin each first sound, matched on
-    /// a candidate's search key.
+    /// a candidate's search key; w also begins with j and hu (D-175).
     internal static let firstLetters: [String: [String]] = [
         "p": ["p"], "b": ["b"], "t": ["t", "pt"], "d": ["d"], "k": ["k", "c", "q"], "ɡ": ["g"],
         "f": ["f", "ph"], "v": ["v", "w"], "θ": ["th"], "ð": ["th"],
@@ -148,7 +148,8 @@ internal enum PipelineConstants {
         "ʒ": ["z", "j", "g"], "h": ["h", "j", "g", "x", "wh"],
         "tʃ": ["ch", "ce", "ci", "cz", "tch", "q"], "dʒ": ["j", "g", "dj", "dzh"], "m": ["m"],
         "n": ["n", "kn", "gn", "mn", "pn"], "ŋ": ["n"], "l": ["l"], "ɹ": ["r", "wr"],
-        "j": ["y", "j", "u", "eu", "ew"], "w": ["w", "o", "u"], "i": ["e", "i", "y", "ae", "oe"],
+        "j": ["y", "j", "u", "eu", "ew"], "w": ["w", "o", "u", "j", "hu"],
+        "i": ["e", "i", "y", "ae", "oe"],
         "ɪ": ["i", "e", "y"], "eɪ": ["a", "e"], "ɛ": ["e", "a"], "æ": ["a"], "ɑ": ["a", "o"],
         "ɔ": ["o", "a"], "oʊ": ["o", "au", "eau"], "ʊ": ["u", "o"], "u": ["u", "o"],
         "ʌ": ["u", "o"], "ə": ["a", "e", "i", "o", "u", "y"], "ɚ": ["a", "e", "i", "o", "u", "y"],
@@ -245,6 +246,10 @@ internal enum PipelineConstants {
 
     /// P-SRC: Moby Pronunciator II.
     internal static let moby = SourceCode(rawValue: "moby")
+
+    /// The sources pinned by a snapshot that cannot be downloaded again: Wikipedia's crawl
+    /// (D-155) and M1's archives of the two respelling sources, `sayhow` and `voa` (D-170).
+    internal static let snapshotSources: Set<SourceCode> = [wikipedia, sayHow, voa]
 
     /// P-SRC: the sources in rank order; the first has rank 1.
     internal static let sourcesByRank: [SourceCode] = [

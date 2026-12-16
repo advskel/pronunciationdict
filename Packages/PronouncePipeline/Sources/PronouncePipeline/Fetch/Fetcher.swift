@@ -40,8 +40,9 @@ internal struct Fetcher {
                 outcomes.append(.skipped(path))
                 continue
             }
-            if SourceCode(rawValue: source.code) == PipelineConstants.wikipedia {
-                // D-155: a crawl cannot be downloaded again; only `--crawl` makes a new one.
+            if PipelineConstants.snapshotSources.contains(SourceCode(rawValue: source.code)) {
+                // D-155, D-170: a snapshot cannot be downloaded again; only Wikipedia's
+                // `--crawl` makes a new one.
                 outcomes.append(.missingSnapshot(path))
                 continue
             }
