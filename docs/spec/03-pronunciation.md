@@ -143,7 +143,7 @@ aliases. Any other token rejects the variant it is in (D-161).
 | ɜːr, ʌr, ɜː; ər | ɝ; ɚ; ʌr is ʌɹ in a `local` pronunciation (D-163) |
 | aɪər aʊər ɔɪər | aɪɚ aʊɚ ɔɪɚ |
 | juː; jʊər | ju; jʊɹ |
-| ɒ̃; æ̃ | ɑn; æn |
+| ɒ̃; æ̃ | ɑn; æn; before m, n, or ŋ, with only a stress mark or a `.` between, ɑ; æ (D-187) |
 
 - `_` and `nbsp` are word spaces (D-161). `.` is a syllable boundary, as
   in §3.1. `#`, `!`, and `!!` are ignored.

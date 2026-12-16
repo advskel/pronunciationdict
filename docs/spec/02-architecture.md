@@ -59,6 +59,7 @@ data/
   sources.json               the source manifest
   overrides.jsonl            hand-written entries
   overrides-sources.tsv      the two sources each override pronunciation was checked against (D-182)
+  drops.tsv                  hand-checked pronunciations the merge removes from their source (D-188)
   generated/                 bulk AI answers and their instructions
   eval/                      the test set and results
   fixtures/                  fixture records, lists, and manifest, and the fixture dictionary (D-119, D-123)

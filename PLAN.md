@@ -1142,9 +1142,18 @@ report's totals.
 Per §4. Special attention: importers that guess where they should
 reject (REQ-IMP-2); the reader tables against the saved pages; what the
 report's rejection counts and disagreements show; licenses and credits
-against `09` §2, row by row; the manifest's pins and hashes.
+against `09` §2, row by row; the manifest's pins and hashes. It runs as
+six reviewers at once, one for each area, with about ten small web
+reads for the license and reader-table checks, and every finding is
+reproduced before it enters the report (D-186).
 
 - [ ] Whole codebase reviewed against the §4.1 checklist
+- [ ] D-187 to D-189 (O-122, O-102), decided in planning, made with the
+  approved fixes: the Wikipedia reader's nasal rule (D-187); the drop
+  list `data/drops.tsv`, its checks, and its report section, with its
+  first rows approved by the owner (D-188, REQ-MRG-10); and the
+  capitals rule of REQ-MRG-1 (D-189); each with tests, and the fixture
+  and the dictionary rebuilt once after all fixes and committed (D-122)
 - [ ] `docs/reviews/R2.md` written and presented; spec problems added
   to `OPEN_QUESTIONS.md`
 - [ ] Small findings fixed with regression tests after the go-ahead
@@ -1777,3 +1786,4 @@ against the code.
 | 2026-12-15 | R1's planning (D-131, D-132): Misaki gold's names are checked against the Census name lists (O-70), so R1's entry gains that change, made with the approved fixes, and M9's entry names the same test for Wiktionary's proper nouns; R1 runs as six reviewers at once (D-132). O-83 added for M13. |
 | 2026-12-15 | R1 done: its findings fixed (`docs/reviews/R1.md`), D-133 to D-138 from its answers, O-83 to O-94 for later milestones. M8's box no longer claims P-DEV-4, which M22 measures (R1-29). M9's Decisions name D-131's test for Wiktionary. |
 | 2026-12-15 | M10's planning (D-154 to D-168), after a sample of 2,035 Wikipedia leads was fetched and measured: the User-Agent's contact (O-8); one compressed snapshot (O-103); SwiftSoup on its 2.15 line for the HTML inside wikitext; a person's context is the article's title (O-53); the record field `ref` (O-54); the card's article line (O-105); names without context or detail (O-104); variants, partial forms, and six tokens of `{{IPAc-en}}` (O-106); the English `{{IPA}}` templates read (O-107); a local ær and ʌr kept (O-45); the ʻokina and format characters (O-87); REQ-IMP-4's table and additions (O-108); templates in infobox fields (O-109); the kinds of table 3.2 (O-110, A-21); no slashes on originals and US places unchanged (O-91). M10's entry cites them and gains boxes for SwiftSoup, the record field, the folding and text checks, the originals' display, and the report's infobox list. Its `local` fixture becomes Worcester, with Boise, since Peabody's article has no local label, and its count of articles is the measured 51,212. |
+| 2026-12-16 | R2's planning (D-186 to D-189): R2 runs as six reviewers at once, with about ten small web reads (D-186); its entry gains a box for the decisions made with the approved fixes: the Wikipedia reader's nasal rule (O-122, part 1), the drop list `data/drops.tsv` (O-122, part 2), and the capitals rule of REQ-MRG-1 (O-102). |
