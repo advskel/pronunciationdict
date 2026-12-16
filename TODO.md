@@ -29,6 +29,17 @@ repository, and the budgets (M22).
       A crawl cannot be fetched again, so this copy is the only way to rebuild the dictionary
       (D-66).
 
+## Any time
+
+- [ ] Look for second sources for the override list's candidates that M12's planning left out
+      (D-182, D-185). Sources disagree for Raynham (rain-ham or rain-um), Mattapoisett, Tewksbury,
+      Chelmsford, Harwich, Nahant, Petersham, Wareham, Monson, Marlborough, and Cotuit, and for
+      *graham*, *Sharon*, *Joseph*, and *Chavez*. Only one acceptable source was found for Rehoboth,
+      Assonet, Montague, Norfolk, Acushnet, Orleans, Truro, Whately, and Cochituate. None was found
+      for Siasconset, Housatonic, Belchertown, Tisbury, and Leverett. The research is in
+      `docs/prep/M12-override-list.md` until M12's commit; a line that passes goes in with its row in
+      `data/overrides-sources.tsv` and a new manifest date (D-183).
+
 ## Recurring, once the app is live
 
 - [ ] Check AI answers that shipped unreviewed, and copy the good ones

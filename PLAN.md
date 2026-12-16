@@ -291,7 +291,7 @@ files in git, and the documents.
 - [x] **M9** Wiktionary — 2026-12-15, commit "M9: Wiktionary"
 - [x] **M10** Wikipedia — 2026-12-15, commit "M10: Wikipedia"
 - [x] **M11** Say How?, VOA, and Moby — 2026-12-15, commit "M11: Say How?, VOA, and Moby"
-- [ ] **M12** The override list and the full dictionary
+- [x] **M12** The override list and the full dictionary — 2026-12-16, commit "M12: The override list and the full dictionary"
 - [ ] **R2** Review: the pipeline and the data (M9–M12) *(review)*
 - [ ] **M13** Suggestions while typing
 - [ ] **M14** The rest of the lookup: full-text, word forms, typo correction
@@ -1105,14 +1105,18 @@ list on top, measured against its size budget.
 **Spec:** `05` §3 (the row `override`), §6 (REQ-OUT-1, -2); REQ-UI-12;
 REQ-DB-8; REQ-DEV-9; P-CONF-1; P-DEV-5; P-SRC; O-24.
 
-- [ ] The first entries of `data/overrides.jsonl`, each one checked by
-  hand (O-24).
-- [ ] The full build, from all ten dictionary sources. The report is
+- [x] The first entries of `data/overrides.jsonl`, each one checked by
+  hand (O-24): 71 lines, each with two sources in
+  `data/overrides-sources.tsv` (D-181 to D-185).
+- [x] The full build, from all ten dictionary sources. The report is
   read with the owner: what each source rejects and why, and where the
   sources disagree.
-- [ ] The file's size measured against P-DEV-5 (REQ-DB-8, REQ-DEV-9),
-  and the number of keys recorded for M13.
-- [ ] The full dictionary committed through Git LFS.
+- [x] The file's size measured against P-DEV-5 (REQ-DB-8, REQ-DEV-9),
+  and the number of keys recorded for M13: 448,736 entries, 87,449,600
+  bytes against 150 MB; 442,630 search keys (4,201,431 bytes of key
+  text, 4,400,102 of display text, the longest 75 characters) and
+  489,647 `entry_key` rows.
+- [x] The full dictionary committed through Git LFS.
 
 **Tests:** an override entry outranks every other source, has the
 confidence of P-CONF-1, and carries what the "Checked" mark needs; the
@@ -1127,11 +1131,11 @@ report's totals.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### R2 — Review: the pipeline and the data (M9–M12)
 

@@ -65,6 +65,25 @@ internal enum PipelineConstants {
     /// The override list, from the repository's root (`05` §3).
     internal static let overridesPath = "data/overrides.jsonl"
 
+    /// The two sources each line of the override list was checked against, from the
+    /// repository's root (D-182).
+    internal static let overrideEvidencePath = "data/overrides-sources.tsv"
+
+    /// The columns of the override list's evidence file, in order (D-182).
+    internal static let overrideEvidenceColumns = [
+        "spelling", "kind", "context", "pronunciations", "source_1", "link_1", "says_1",
+        "source_2", "link_2", "says_2", "checked", "notes",
+    ]
+
+    /// What joins a line's pronunciations in its evidence row (D-182).
+    internal static let overrideEvidenceSeparator = ", "
+
+    /// The sources of which a line may have at most one (D-182).
+    internal static let overrideWikis: Set<String> = ["Wikipedia", "Wiktionary"]
+
+    /// How a link of the evidence file begins (D-182).
+    internal static let overrideLinkPrefix = "https://"
+
     /// The dictionary the build writes, from the repository's root (REQ-DB-9).
     internal static let dictionaryPath = "App/Resources/dictionary.sqlite"
 

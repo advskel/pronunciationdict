@@ -42,13 +42,14 @@ internal struct ManifestTests {
     }
 
     @Test
-    internal func `REQ-SRC-1 the repository's manifest lists every source of M11 with its date`()
+    internal func `REQ-SRC-1 the repository's manifest lists every source of M12 with its date`()
         throws
     {
         let manifest = try Manifest.read(root: Self.repository)
         #expect(
             manifest.sources.map(\.code) == [
-                "wikipedia", "sayhow", "voa", "misaki_gold", "misaki_silver", "wiktionary", "amepd",
+                "override", "wikipedia", "sayhow", "voa", "misaki_gold", "misaki_silver",
+                "wiktionary", "amepd",
                 "cmudict", "moby", "census_last_names",
                 "census_first_names", "word_frequency", "test_surnames", "test_given_names",
                 "test_cities",
@@ -56,6 +57,11 @@ internal struct ManifestTests {
         #expect(manifest.date.count == "YYYY-MM-DD".count)
         #expect(manifest.sources.allSatisfy { !$0.license.isEmpty && !$0.credit.isEmpty })
         #expect(manifest.sources.allSatisfy { $0.url.hasPrefix("https://") && !$0.version.isEmpty })
+        // D-183: the override list has no files, and its version is the date it last changed,
+        // which moved the manifest's date too, so it is never later than the manifest's.
+        let override = try #require(manifest.sources.first)
+        #expect(override.files.isEmpty)
+        #expect(override.version.count == manifest.date.count && override.version <= manifest.date)
     }
 
     @Test

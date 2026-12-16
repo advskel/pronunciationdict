@@ -1,6 +1,15 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "sources": [
+    {
+      "code": "override",
+      "name": "Override list",
+      "url": "https://github.com/advskel/pronunciation-dict/blob/main/data/overrides.jsonl",
+      "version": "2026-12-16",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Written and checked by hand for this dictionary",
+      "files": []
+    },
     {
       "code": "wikipedia",
       "name": "Wikipedia",

@@ -189,6 +189,8 @@ check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail
 		sed -i '' 's/ˈpibədi/ˈpibɑdi/' data/fixtures/wikipedia.jsonl)
 	$(call fault,a committed dictionary that is not a database,test-PronouncePipeline,'REQ-DEV-8 the committed dictionary.*(failed|recorded an issue)', \
 		printf '%s\n' 'version https://git-lfs.github.com/spec/v1' > App/Resources/dictionary.sqlite)
+	$(call fault,an override pronunciation changed without a new check,test-PronouncePipeline,'D-182 every override line has its row.*(failed|recorded an issue)', \
+		sed -i '' 's/ˈkwɪnzi/ˈkwɪnsi/' data/overrides.jsonl)
 	$(call fault,another SwiftLint version,versions,'SwiftLint \(P-VER-9\) is "0.0.0"', \
 		mkdir fault-bin && printf '%s\n' '$(HASH)!/bin/sh' 'echo 0.0.0' > fault-bin/swiftlint && \
 		chmod +x fault-bin/swiftlint)

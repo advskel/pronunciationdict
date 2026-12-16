@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M11 and the review R1 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M12 and the review R1 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 on December 16). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -66,9 +66,11 @@ M10 added Wikipedia (`05` §3), with D-154 to D-168 from its planning. `fetch wi
 
 M11 added Say How?, VOA, and Moby (`05` §3), with D-169 to D-180 from its planning. `PronounceKit` gained `SayHowReader` and `VOAReader` on one engine (`RespellingKey`: syllables at hyphens, capitals as a primary stress each, longest spelling first, doubled consonants as one, n before k as ŋ, hw as w; VOA's table fixed against its pages, D-173 to D-175) and `MobyReader` (slashed symbols in pairs, `//Oi//`, a phrase with no mark stresses its one-syllable words, D-179). M1's two archives are the pinned snapshots, read inside by `Lists/TarArchive.swift`, and `fetch` never downloads them (D-170). The Say How? and VOA importers clean names into "Given Surname" contexts (`RespelledName`, D-176); VOA's capitals come from `VOACapitals` (D-171) and its kinds from comma and word count (D-172), and only its detail pages are read (D-177). Moby's file is Mac Roman (D-178), from Gutenberg's mirror, and its capitalized headwords are names only when a Census list confirms them (D-180, `WordOrName`). REQ-IMP-4 changed for every source: a whole name fits only a pronunciation with at least as many words (D-169), a surname of several words is a candidate for Say How? and VOA (D-176), and w may begin with j or hu (D-175). Say How? gave 11,187 records from 11,605 items, VOA 6,212 from 6,986 pages, and Moby 172,300 from 177,267 lines. The dictionary has 448,724 entries (87.4 MB), 114,662 more than M10's, the same bytes on a second build; REQ-IMP-4's change moved 157 Wikipedia records to rejections (45,615 records).
 
+M12 filled the override list and built the full dictionary, with D-181 to D-185 from its planning. `data/overrides.jsonl` has 71 lines approved by the owner: 56 Massachusetts towns whose spelling misleads, each a `place` with the context "<Town>, Massachusetts", labeled `local` and written in General American with r's sounded (D-184), and 15 fixes of words and names (the, gnocchi, Palmer, Jose, and others). Each line has one row in `data/overrides-sources.tsv`: two independent published sources, at most one of them Wikipedia or Wiktionary, with links, quotes, and the date checked (D-182); `OverrideEvidence` compares the two files, and a gate test fails when a line and its row disagree. The 29 candidates left out wait in `TODO.md`. The list has a manifest entry with no files, its version the date it last changed, which moves the manifest's date too (D-183). The dictionary has 448,736 entries (87,449,600 bytes against P-DEV-5's 150 MB), 442,630 search keys, and 489,647 `entry_key` rows; every override line is first in its entry with confidence 1.00.
+
 `PronounceFallback` does not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
-The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (M12, the override list and the full dictionary: `/prep M12`, then `/go M12`). Do not start a milestone or add feature code until asked.
+The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (R2, the review of the pipeline and the data, M9 to M12: `/prep R2`, then `/go-review R2`). Do not start a milestone or add feature code until asked.
 
 ## Commands
 

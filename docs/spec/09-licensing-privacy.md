@@ -16,6 +16,7 @@ None of this is legal advice.
 
 | Item | License | What we must do |
 |---|---|---|
+| The override list, our own (D-117, D-183) | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | Nothing more; credited on the data sources screen like every source |
 | Wikipedia | CC BY-SA 4.0 (also GFDL) | Credit Wikipedia's contributors, link each entry to its article, say the data was changed, keep derived data under CC BY-SA |
 | Wiktionary, through kaikki.org | CC BY-SA 4.0 (also GFDL) | Credit Wiktionary's contributors and kaikki.org; keep derived data under CC BY-SA |
 | Say How? | US government work, offered by the Library of Congress under CC0 | Credit |
