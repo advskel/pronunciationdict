@@ -229,6 +229,30 @@
         }
       }
     },
+    "Search %@ ms; key list %@ ms, %@ MB" : {
+      "comment" : "REQ-UI-24: the Debug line with the key list's load time and size",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search %@ ms; key list %@ ms, %@ MB"
+          }
+        }
+      }
+    },
+    "Search %@ ms; key list loading" : {
+      "comment" : "REQ-UI-24: the Debug line while the key list loads",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search %@ ms; key list loading"
+          }
+        }
+      }
+    },
     "The dictionary is missing or damaged. Reinstall the app." : {
       "comment" : "D-130: the dictionary is missing or unreadable",
       "extractionState" : "manual",

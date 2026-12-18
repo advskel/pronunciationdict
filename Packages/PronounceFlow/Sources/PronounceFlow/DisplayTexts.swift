@@ -9,6 +9,19 @@ import PronounceKit
 /// from the dictionary is only ever placed into these as an argument, never used as a key or read
 /// as Markdown (REQ-SEC-4).
 public enum DisplayTexts {
+    /// Bytes in a megabyte, for the Debug line.
+    private static let bytesPerMegabyte = 1_000_000.0
+
+    /// Milliseconds in a second.
+    private static let millisecondsPerSecond = 1_000.0
+
+    /// Attoseconds in a millisecond.
+    private static let attosecondsPerMillisecond = 1e15
+
+    /// Numbers with one decimal place.
+    private static let oneDecimal = FloatingPointFormatStyle<Double>.number.precision(
+        .fractionLength(1))
+
     /// D-130: the search field's placeholder (REQ-UI-5).
     public static var placeholder: LocalizedStringResource {
         LocalizedStringResource("Word or name", comment: "D-130: the search field's placeholder")
@@ -184,5 +197,37 @@ public enum DisplayTexts {
         String(
             localized: "Wikipedia article: \(article.title)",
             comment: "D-159: the line that opens a pronunciation's Wikipedia article")
+    }
+
+    /// The Debug line under the suggestions: the last search's time and the key list's load
+    /// time and size (REQ-UI-24, D-240).
+    ///
+    /// A Release build never shows it.
+    ///
+    /// - Parameter times: The figures.
+    /// - Returns: The line, such as "Search 1.2 ms; key list 176.0 ms, 11.3 MB".
+    public static func suggestionLine(of times: SuggestionTimes) -> String {
+        let search = milliseconds(times.search)
+        guard let load = times.listLoad, let bytes = times.listBytes else {
+            return String(
+                localized: "Search \(search) ms; key list loading",
+                comment: "REQ-UI-24: the Debug line while the key list loads")
+        }
+        let size = (Double(bytes) / bytesPerMegabyte).formatted(oneDecimal)
+        return String(
+            localized: "Search \(search) ms; key list \(milliseconds(load)) ms, \(size) MB",
+            comment: "REQ-UI-24: the Debug line with the key list's load time and size")
+    }
+
+    /// A duration in milliseconds, with one decimal place.
+    ///
+    /// - Parameter duration: The duration.
+    /// - Returns: The number, without its unit.
+    private static func milliseconds(_ duration: Duration) -> String {
+        let (seconds, attoseconds) = duration.components
+        let value =
+            Double(seconds) * millisecondsPerSecond
+            + Double(attoseconds) / attosecondsPerMillisecond
+        return value.formatted(oneDecimal)
     }
 }

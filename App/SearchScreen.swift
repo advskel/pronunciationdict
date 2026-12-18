@@ -6,9 +6,8 @@ internal struct SearchScreen: View {
     /// The state behind the screen, on the dictionary in the app bundle (REQ-DB-1, D-124).
     ///
     /// Each window has a screen of its own, so each has its own state: on iPad, typing in one
-    /// window changes nothing in another (R1-24).
-    @State private var model = SearchModel(
-        dictionaryURL: Bundle.main.url(forResource: "dictionary", withExtension: "sqlite"))
+    /// window changes nothing in another (R1-24, REQ-UI-3).
+    @State private var model: SearchModel
 
     /// The field and the content area.
     internal var body: some View {
@@ -49,10 +48,50 @@ internal struct SearchScreen: View {
         case .nothingFound:
             message(DisplayTexts.nothingFound)
 
+        case .suggestions(let texts):
+            suggestions(texts)
+
         case .cards(let cards):
             List(cards, id: \.position) { card in
                 EntryCardView(card: card)
             }
+        }
+    }
+
+    /// Makes the screen.
+    ///
+    /// - Parameter keyList: The key list, loaded once and shared by every window (REQ-SRCH-1,
+    ///   REQ-UI-3).
+    internal init(keyList: KeyListLoader) {
+        _model = State(
+            initialValue: SearchModel(
+                dictionaryURL: Bundle.main.url(forResource: "dictionary", withExtension: "sqlite"),
+                keyList: keyList))
+    }
+
+    /// The suggestions, each a button that looks its text up, and in a Debug build the line of
+    /// their times (REQ-UI-6, REQ-UI-24).
+    ///
+    /// - Parameter texts: The suggestions' texts, which come from the dictionary.
+    /// - Returns: The list.
+    private func suggestions(_ texts: [String]) -> some View {
+        List {
+            ForEach(texts, id: \.self) { text in
+                Button {
+                    Task { await model.submit(suggestion: text) }
+                } label: {
+                    // REQ-SEC-4: dictionary text is shown as it is, never read as Markdown.
+                    Text(verbatim: text)
+                }
+            }
+            #if DEBUG
+                // REQ-UI-24, D-240: the times, in Debug builds only; nothing is logged.
+                if let times = model.suggestionTimes {
+                    Text(verbatim: DisplayTexts.suggestionLine(of: times))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            #endif
         }
     }
 

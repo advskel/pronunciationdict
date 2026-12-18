@@ -3,9 +3,6 @@ import PronounceKit
 /// The Census name lists as the merge looks spellings up in them (REQ-IMP-5, REQ-ENT-6,
 /// REQ-IDX-2, D-108).
 internal struct NameLists: Sendable {
-    /// The letter that ends a possessive after its apostrophe.
-    private static let possessiveLetter: Character = "s"
-
     /// The ranks of each name, by its search key.
     private let ranks: [String: NameRanks]
 
@@ -40,18 +37,15 @@ internal struct NameLists: Sendable {
     /// - Parameter spelling: A spelling.
     /// - Returns: True when the lists are not searched for it.
     private static func isNeverFound(_ spelling: String) -> Bool {
-        guard let first = spelling.first, let last = spelling.last else {
+        guard let last = spelling.last else {
             return true
         }
-        let beforeLast = spelling.dropLast().last
-        let isPossessive =
-            last == possessiveLetter && beforeLast.map(SpellingKeys.isApostrophe) == true
         let pairs = zip(spelling, spelling.dropFirst())
         let hasPeriodBeforeLetter = pairs.contains { character, next in
             SpellingKeys.isPeriod(character) && !next.isWhitespace
         }
-        return SpellingKeys.isApostrophe(first) || SpellingKeys.isApostrophe(last) || isPossessive
-            || hasPeriodBeforeLetter || SpellingKeys.isPeriod(last)
+        return ShortenedSpelling.isPossessiveOrClipped(spelling) || hasPeriodBeforeLetter
+            || SpellingKeys.isPeriod(last)
     }
 
     /// Looks a spelling up by its search key, which has no periods, and then by its alternate

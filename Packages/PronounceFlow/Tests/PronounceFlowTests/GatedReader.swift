@@ -1,4 +1,5 @@
 import PronounceKit
+import PronounceStore
 
 @testable import PronounceFlow
 
@@ -60,5 +61,26 @@ internal actor GatedReader: EntryReading {
     internal func release() {
         gate?.resume()
         gate = nil
+    }
+
+    /// No keys: the held lookups are what this reader tests.
+    ///
+    /// - Returns: None.
+    internal func searchKeys(after _: String?, limit _: Int) -> [SearchKeyRow] {
+        []
+    }
+
+    /// No keys.
+    ///
+    /// - Returns: None.
+    internal func searchKeys(startingWith _: String, limit _: Int) -> [SearchKeyRow] {
+        []
+    }
+
+    /// No full-text matches.
+    ///
+    /// - Returns: None.
+    internal func fullTextMatches(for _: String, limit _: Int?) -> [Entry] {
+        []
     }
 }

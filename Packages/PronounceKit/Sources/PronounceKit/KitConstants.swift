@@ -92,4 +92,35 @@ internal enum KitConstants {
     /// P-CONV-2: the centering vowel pairs, which mark another accent before an r that a vowel
     /// follows (D-198), and are read as ɪɹ, ʊɹ, ɛɹ before an r that none follows (D-216).
     internal static let centeringVowelPairs: Set<String> = ["ɪə", "ʊə", "ɛə"]
+
+    /// P-SRCH-3: the shortest query, in letters and digits of its search key, that may take one
+    /// edit (D-236).
+    internal static let oneEditLength = 3
+
+    /// P-SRCH-3: the shortest query, in letters and digits of its search key, that may take two
+    /// edits (D-236).
+    internal static let twoEditLength = 5
+
+    /// P-SRCH-3: the most edits a query may take, for five or more letters and digits.
+    internal static let mostEdits = 2
+
+    /// P-SRCH-4: the cost of an edit, 1.0, in half-points so that costs stay whole numbers.
+    internal static let editCost = 2
+
+    /// P-SRCH-4: the cost of a cheap edit, 0.5, in half-points: a swap of neighboring letters, a
+    /// substitution between neighboring keys, or a doubled or undoubled letter.
+    internal static let cheapEditCost = 1
+
+    /// P-SRCH-4: what a changed first letter adds, once, 0.5, in half-points (D-236).
+    internal static let firstLetterCost = 1
+
+    /// P-SRCH-9: the keys that touch each key on a QWERTY keyboard (D-236).
+    ///
+    /// Digits and other letters have none.
+    internal static let keyboardNeighbors: [Character: String] = [
+        "q": "wa", "w": "qeas", "e": "wrsd", "r": "etdf", "t": "ryfg", "y": "tugh", "u": "yihj",
+        "i": "uojk", "o": "ipkl", "p": "ol", "a": "qwsz", "s": "weadzx", "d": "ersfxc",
+        "f": "rtdgcv", "g": "tyfhvb", "h": "yugjbn", "j": "uihknm", "k": "iojlm", "l": "opk",
+        "z": "asx", "x": "zcsd", "c": "xvdf", "v": "cbfg", "b": "vngh", "n": "bmhj", "m": "njk",
+    ]
 }

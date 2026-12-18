@@ -293,7 +293,7 @@ files in git, and the documents.
 - [x] **M11** Say How?, VOA, and Moby — 2026-12-15, commit "M11: Say How?, VOA, and Moby"
 - [x] **M12** The override list and the full dictionary — 2026-12-16, commit "M12: The override list and the full dictionary"
 - [x] **R2** Review: the pipeline and the data (M9–M12) *(review)* — 2026-12-16, commit "R2: review fixes"
-- [ ] **M13** Suggestions while typing
+- [x] **M13** Suggestions while typing — 2026-12-18, commit "M13: Suggestions while typing"
 - [ ] **M14** The rest of the lookup: full-text, word forms, typo correction
 - [ ] **M15** Recent searches, favorites, settings, and credits
 - [ ] **M16** The small model and saved answers
@@ -1168,47 +1168,80 @@ reproduced before it enters the report (D-186).
 **Goal:** search that predicts and forgives, inside its time budget on
 the full dictionary.
 
-**Spec:** `07` §2 (REQ-SRCH-1, -2, -3, -5); `06` §2 (REQ-UI-6);
-REQ-READ-2, -3; P-SRCH-1 to -4, -7; P-DEV-3, -6; D-31, D-32; A-11;
-O-22, O-26, O-52.
+**Spec:** `07` §2 (REQ-SRCH-1, -2, -3, -5); `06` §1 to §4 and §8
+(REQ-UI-3, -6, -23, -24; the states table; REQ-UITEST IDs);
+REQ-READ-2, -3, -6; REQ-IDX-4; P-SRCH-1 to -4, -7, -9; P-DEV-3, -6;
+P-FB-1; D-31, D-32, D-235 to D-241; A-11.
 
-- [ ] The matcher, in `PronounceKit`: edit distance over folded
-  letters, with swaps (REQ-SRCH-3); the costs of P-SRCH-4; the edits
-  that P-SRCH-3 allows; keys that start with the text, and keys whose
-  beginning is within the allowed edits of it; ranked by cost, then
-  popularity, then length (REQ-SRCH-2).
-- [ ] The key list loaded at launch, off the main thread, within
-  P-DEV-6. Until it is ready, suggestions are plain prefix matches read
-  from the database, through the read O-26 settled (REQ-SRCH-1).
-- [ ] Suggestions in the content area after the pause of P-SRCH-1, up
-  to P-SRCH-2, each as its display text. A new keystroke cancels the
-  search in progress, and a tap submits (REQ-UI-6, REQ-SRCH-5).
-- [ ] For two or more words, full-text matches among the suggestions
-  (REQ-SRCH-2).
-- [ ] The time for suggestions, and the memory of the key list,
-  measured on the full dictionary and recorded (P-DEV-3, -6,
-  REQ-DEV-9).
+- [x] The matcher, in `PronounceKit`: edit distance over folded
+  letters, with swaps (REQ-SRCH-3); the costs of P-SRCH-4 with the
+  neighbors of P-SRCH-9; the edits that P-SRCH-3 allows, counted as
+  D-236 says; keys that start with the text, and keys whose beginning
+  is within the allowed edits of it, each costing its cheapest
+  beginning; ranked by cost, then popularity, then length, then code
+  points (REQ-SRCH-2, D-236).
+- [x] The key list loaded at launch, off the main thread, once for the
+  whole app, within P-DEV-6. Until it is ready, suggestions are plain
+  prefix matches read from the database through the new read,
+  REQ-READ-6 (REQ-SRCH-1, D-235).
+- [x] Suggestions in the content area after the pause of P-SRCH-1, up
+  to P-SRCH-2, each as its display text; during the pause the area
+  keeps what it showed, and with no match it shows nothing. A new
+  keystroke cancels the search in progress. A tap puts the text in the
+  field, cut to P-FB-1, and looks up the whole text (REQ-UI-6,
+  REQ-SRCH-5, D-241).
+- [x] For two or more words, full-text matches among the suggestions,
+  as exact matches after the keys that start with the text, each
+  showing its entry's context or spelling; no text listed twice
+  (REQ-SRCH-2, D-237).
+- [x] A key's display text puts a `name` entry's text before a
+  possessive or clipped word that ties with it (REQ-IDX-4, D-238), in
+  the pipeline; the fixture and the dictionary rebuilt once and
+  committed (D-122).
+- [x] The Debug-only line with the last search's time and the key
+  list's load time and size (REQ-UI-24, D-240).
+- [x] The time for suggestions, and the memory of the key list,
+  measured on the full dictionary, on the owner's iPhone 16 Pro Max
+  and with the Mac benchmark, and recorded here (P-DEV-3, -6,
+  REQ-DEV-9, D-240). The measurement on an A12 iPhone waits for M22
+  (O-22). Mac benchmark, release build, December 18, 2026: the key
+  list holds 441,334 keys in 11.3 MB and loads in 179 ms; 3,239
+  searches (prefixes of 2 to 8 letters, four kinds of typo, two-word
+  queries) take p50 1.4 ms, p95 8.9 ms, p99 10.3 ms, worst 12.0 ms;
+  before the list loads, REQ-READ-6 takes p95 0.5 ms. The iPhone
+  reading is the owner's manual check.
 
 **Tests:** each kind of edit and its cost (a swap, a neighboring key, a
-doubled letter, a changed first letter); queries of 2, 3, 4, and 5
-letters against P-SRCH-3; ties in the ranking; cancellation; the
-matcher on a key list as large as the full dictionary's, as a benchmark
-outside the gate.
+doubled letter, a changed first letter, each beside its plain-edit
+case); queries of 2, 3, 4, and 5 letters against P-SRCH-3; a beginning
+cheaper than the whole key; ties in the ranking down to code points;
+full-text matches placed after the true prefixes and before the typo
+matches, and a text listed once; the prefix read's order and limit;
+the display text of a key where a name ties with a possessive
+(*james*, *roberts*), of one spelled as its key (*brown*, *smith*,
+*cant*), and of tied words (*in*); the pause, measured on a
+test clock, and cancellation; a tapped text longer than P-FB-1; the
+matcher on a key list as large as the full dictionary's, as a
+benchmark outside the gate.
 
-**Decisions:** O-22 (which iPhone is the slowest supported, and whether
-one is at hand); O-26, which M4 left open (the prefix read); O-52 (how
-full-text suggestions rank, since a full-text match has no popularity).
+**Decisions:** asked and recorded in planning, December 18, 2026:
+D-235 (the prefix read, O-26), D-236 (edits and costs, O-124), D-237
+(full-text matches and duplicate texts, O-52, O-125), D-238 (display
+text, O-90 (a), O-126), D-239 (popularity kept, O-90 (b)), D-240 (the
+slowest iPhone and the Debug line, O-22's first part, O-128), D-241
+(`06`'s unwritten rules, O-92, O-127). O-22 stays open for M22.
 
-**Manual verification:** on the phone: type *worc*, *peabody ma*, and a
-misspelling, slowly; watch the suggestions and the measured times.
+**Manual verification:** on the phone, in a Debug build: type *worc*,
+*peabody ma*, *ja*, *koch ed*, and a misspelling, slowly; watch the
+suggestions and the measured times on the Debug line.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M14 — The rest of the lookup: full-text, word forms, typo correction
 
@@ -1741,16 +1774,16 @@ against the code.
 | REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
 | REQ-ENT-1 to -8, REQ-REC-1 to -3 | M3; M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164) |
 | REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8) |
-| REQ-READ-1 to -5 | M4 |
+| REQ-READ-1 to -6 | M4 (-1 to -5), M13 (-6, D-235) |
 | REQ-USR-1 to -6 | M15 (-1 to -6), M16 (-3) |
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
 | REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2) |
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
-| REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6; M10 (REQ-MRG-2, references, D-158) |
+| REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6; M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238) |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2) |
-| REQ-UI-1 to -22 | M8 (-1, -2, -4, -5, -8 to -12, -16), M10 (-11, -13), M12 (-12), M13 (-6), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4), M1 (-21; -22 removed by D-70) |
+| REQ-UI-1 to -24 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4), M1 (-21; -22 removed by D-70) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole |
-| REQ-UITEST (`06` §8), flow tests 1 to 5 | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
+| REQ-UITEST-1 to -5 (`06` §8, flow tests 1 to 5) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
 | REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
 | REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4) |
 | REQ-WF-1 to -6 | M14 |
@@ -1789,3 +1822,5 @@ against the code.
 | 2026-12-15 | M10's planning (D-154 to D-168), after a sample of 2,035 Wikipedia leads was fetched and measured: the User-Agent's contact (O-8); one compressed snapshot (O-103); SwiftSoup on its 2.15 line for the HTML inside wikitext; a person's context is the article's title (O-53); the record field `ref` (O-54); the card's article line (O-105); names without context or detail (O-104); variants, partial forms, and six tokens of `{{IPAc-en}}` (O-106); the English `{{IPA}}` templates read (O-107); a local ær and ʌr kept (O-45); the ʻokina and format characters (O-87); REQ-IMP-4's table and additions (O-108); templates in infobox fields (O-109); the kinds of table 3.2 (O-110, A-21); no slashes on originals and US places unchanged (O-91). M10's entry cites them and gains boxes for SwiftSoup, the record field, the folding and text checks, the originals' display, and the report's infobox list. Its `local` fixture becomes Worcester, with Boise, since Peabody's article has no local label, and its count of articles is the measured 51,212. |
 | 2026-12-16 | R2's planning (D-186 to D-189): R2 runs as six reviewers at once, with about ten small web reads (D-186); its entry gains a box for the decisions made with the approved fixes: the Wikipedia reader's nasal rule (O-122, part 1), the drop list `data/drops.tsv` (O-122, part 2), and the capitals rule of REQ-MRG-1 (O-102). |
 | 2026-12-16 | R2 done: its findings fixed (`docs/reviews/R2.md`), and its 31 spec problems decided with the owner (D-190 to D-234, O-83 answered by D-226). The drop list holds 38 rows. R2's entry notes that no spec problem was left for `OPEN_QUESTIONS.md`. |
+| 2026-12-18 | M13's planning (D-235 to D-241), after the suggestions were measured on the full dictionary: the prefix read REQ-READ-6 (O-26); edits and costs, with P-SRCH-9's neighbors (O-124); full-text matches as exact, and no text twice (O-52, O-125); a name's text before a possessive's in a key's display text, so M13 changes the pipeline and rebuilds the dictionary (O-90 (a), O-126); P-SRCH-7 kept (O-90 (b)); measured on the owner's iPhone 16 Pro Max and the Mac, with a Debug-only line, the A12 waiting for M22 (O-22, O-128); `06`'s unwritten rules written (O-92, O-127). M13's entry gains boxes for the display text with the rebuild and for the Debug line; its Spec, Tests, Decisions, and Manual verification match. |
+| 2026-12-18 | M13 done: the matcher, the key list, suggestions with full-text matches, the Debug line, and the display rule of D-238 (435 keys changed in the rebuilt dictionary). Measured on the Mac: p95 8.9 ms, the key list 11.3 MB. |

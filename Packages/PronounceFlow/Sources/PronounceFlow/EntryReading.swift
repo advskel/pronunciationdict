@@ -1,8 +1,8 @@
 import PronounceKit
 import PronounceStore
 
-/// The one read the lookup makes of the dictionary, so that tests can stand in for it
-/// (REQ-READ-1).
+/// The reads the lookup and the suggestions make of the dictionary, so that tests can stand in
+/// for them (`04` §4).
 public protocol EntryReading: Sendable {
     /// The entries for a search key, in `sort` order (REQ-READ-1).
     ///
@@ -10,4 +10,36 @@ public protocol EntryReading: Sendable {
     /// - Returns: The entries.
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
     func entries(forKey key: String) async throws(DictionaryReadError) -> [Entry]
+
+    /// One page of the search keys in key order, for the in-memory key list (REQ-READ-2).
+    ///
+    /// - Parameters:
+    ///   - key: The last key of the page before, or nil for the first page.
+    ///   - limit: The most rows in the page.
+    /// - Returns: The rows after `key`.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    func searchKeys(after key: String?, limit: Int) async throws(DictionaryReadError)
+        -> [SearchKeyRow]
+
+    /// The search keys that start with some text, most popular first, then shortest, then by
+    /// code points (REQ-READ-6).
+    ///
+    /// - Parameters:
+    ///   - prefix: The start of a search key.
+    ///   - limit: The most rows.
+    /// - Returns: The rows.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    func searchKeys(startingWith prefix: String, limit: Int) async throws(DictionaryReadError)
+        -> [SearchKeyRow]
+
+    /// The entries whose spelling and context hold every word of a query as a prefix, in `sort`
+    /// order (REQ-READ-3).
+    ///
+    /// - Parameters:
+    ///   - query: What the user typed.
+    ///   - limit: The most entries, or nil for all.
+    /// - Returns: The entries.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    func fullTextMatches(for query: String, limit: Int?) async throws(DictionaryReadError)
+        -> [Entry]
 }

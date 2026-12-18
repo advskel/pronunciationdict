@@ -14,12 +14,10 @@
     {
       "kind": "local",
       "path": "Packages/PronounceKit",
-    },
-    {
+    }, {
       "kind": "local",
       "path": "Packages/PronounceStore",
-    },
-    {
+    }, {
       "kind": "local",
       "path": "Packages/PronounceFlow",
     },
@@ -47,15 +45,13 @@
       ],
       "package-product-members": [
         {
+          "product-name": "PronounceFlow",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "PronounceKit",
           "build-phase": { "build-phase": "frameworks" },
-        },
-        {
+        }, {
           "product-name": "PronounceStore",
-          "build-phase": { "build-phase": "frameworks" },
-        },
-        {
-          "product-name": "PronounceFlow",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],

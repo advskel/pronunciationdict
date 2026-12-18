@@ -15,7 +15,10 @@ internal struct SearchModelTests {
     ///
     /// - Returns: The model.
     private static func started() async -> SearchModel {
-        let model = SearchModel(dictionaryURL: FixtureDictionary.url)
+        // A clock that never moves: these tests are of the lookup, not the suggestions.
+        let model = SearchModel(clock: FlowClock(ManualClock())) {
+            await OpenedDictionary.open(url: FixtureDictionary.url)
+        }
         await model.start()
         return model
     }
@@ -25,7 +28,9 @@ internal struct SearchModelTests {
     /// - Parameter reader: The reader.
     /// - Returns: The model.
     private static func started(reader: any EntryReading) async -> SearchModel {
-        let model = SearchModel { .success(OpenedDictionary(reader: reader, sources: [])) }
+        let model = SearchModel(clock: FlowClock(ManualClock())) {
+            .success(OpenedDictionary(reader: reader, sources: []))
+        }
         await model.start()
         return model
     }
@@ -70,7 +75,7 @@ internal struct SearchModelTests {
         await model.start()
         #expect(model.content == .hint)
         // R1-28: a lookup started by typing would read, fail, and show the problem; give one
-        // the time to end before looking.
+        // the time to end before looking. The suggestions wait on a clock that does not move.
         let failing = await Self.started(reader: StubReader([:], error: .damaged("read")))
         failing.query = "lead"
         try await Task.sleep(for: Self.settling)

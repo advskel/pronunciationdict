@@ -6,22 +6,32 @@ internal enum DisplayText {
     private static let keptHyphen = "-"
 
     /// Whether one text is a better display text for a key than another: the one spelled
-    /// exactly as the key, else the one with fewer capitals, apostrophes, hyphens, and periods.
+    /// exactly as the key, else the one with fewer capitals, apostrophes, hyphens, and periods,
+    /// else a `name` entry's text over a possessive or a clipped word (D-238).
     ///
-    /// Texts that tie keep the order they came in, which is `sort` order, so "in" shows *in*
-    /// and not *i'n*, and "up" *up* and not *UP*.
+    /// Texts that still tie keep the order they came in, which is `sort` order, so "in" shows
+    /// *in* and not *i'n*, and "up" *up* and not *UP*; "james" shows *James*, not *james'*.
     ///
     /// - Parameters:
     ///   - candidate: A text.
     ///   - current: The text chosen so far.
     ///   - key: The search key.
+    ///   - isName: Whether `candidate` is the spelling of a `name` entry.
     /// - Returns: True when `candidate` is to replace `current`.
-    internal static func isBetter(_ candidate: String, than current: String, key: String) -> Bool {
+    internal static func isBetter(
+        _ candidate: String, than current: String, key: String, isName: Bool
+    ) -> Bool {
         let isKey = (ExactText(candidate) == ExactText(key), ExactText(current) == ExactText(key))
         if isKey.0 != isKey.1 {
             return isKey.0
         }
-        return marks(in: candidate) < marks(in: current)
+        let counts = (marks(in: candidate), marks(in: current))
+        if counts.0 != counts.1 {
+            return counts.0 < counts.1
+        }
+        // D-238: of texts as plain, a name's comes before a possessive or a clipped word.
+        return isName && !isKey.1 && ShortenedSpelling.isPossessiveOrClipped(current)
+            && !ShortenedSpelling.isPossessiveOrClipped(candidate)
     }
 
     /// How many capitals, apostrophes, hyphens, and periods a text has (D-226).

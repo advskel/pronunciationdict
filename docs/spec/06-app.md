@@ -11,7 +11,7 @@ holds the logic behind its screens (D-124), and `PronounceKit`,
 |---|---|
 | REQ-UI-1 | The app has three screens. **Search** is the root: a search field with one content area below it. **Favorites** and **Settings** open from buttons on Search. Settings leads to Data sources, Licenses, and About. |
 | REQ-UI-2 | The content area shows one thing at a time: recent searches (empty field), suggestions (while typing), or a result (after a submit). |
-| REQ-UI-3 | On iPad the same screens are used, with the content kept to a readable width. Every orientation is supported. |
+| REQ-UI-3 | On iPad the same screens are used, with the content kept to a readable width. Every orientation is supported. Each window has its own search field and content area; the key list of REQ-SRCH-1 is loaded once and shared by every window (D-241). |
 | REQ-UI-4 | Version 1 is in English. Every string is in a String Catalog. |
 
 ## 2. Searching (REQ-UI)
@@ -19,9 +19,10 @@ holds the logic behind its screens (D-124), and `PronounceKit`,
 | ID | Rule |
 |---|---|
 | REQ-UI-5 | The search field has autocorrection and autocapitalization off, a clear button, and a return key labeled Search. Its placeholder is "Word or name" (D-130). |
-| REQ-UI-6 | While the user types, the area shows suggestions (REQ-SRCH-2), computed after the pause of P-SRCH-1. Tapping one submits it. |
+| REQ-UI-6 | While the user types, the area shows suggestions (REQ-SRCH-2), computed after the pause of P-SRCH-1; during the pause it keeps what it showed until the new suggestions arrive, and when nothing matches it shows nothing. Tapping one submits it: its text goes in the field, cut to P-FB-1, and the lookup runs on the whole text (D-241). |
 | REQ-UI-7 | With an empty field, the area shows recent searches (REQ-USR-1). Tapping one submits it. A swipe deletes one, and a Clear button deletes all. |
 | REQ-UI-8 | A submit runs the lookup flow (`07` §1) and meets P-DEV-4 when the dictionary has the word. |
+| REQ-UI-24 | In Debug builds only, a line under the suggestions shows the time of the last suggestion search (P-DEV-3) and the key list's load time and size (P-DEV-6), so they can be read on a phone. A Release build never shows it, and nothing is logged (REQ-PRIV-6, D-240). |
 
 ## 3. Results (REQ-UI)
 
@@ -39,8 +40,9 @@ holds the logic behind its screens (D-124), and `PronounceKit`,
 
 | State | The area shows |
 |---|---|
+| Opening | A progress mark while the dictionary opens; search is disabled (D-241) |
 | Empty field | Recent searches, or a one-line hint when there are none: "Type a word or a name, then tap Search." (D-130) |
-| Typing | Suggestions |
+| Typing | Suggestions, or nothing when none match (REQ-UI-6) |
 | Found, derived, or saved | Entry cards |
 | Corrected | The correction line, then entry cards |
 | Guessing | The small model's card at once, and a quiet progress mark while Apple's on-phone model answers. Cards update in place (REQ-FB-6) |
@@ -49,6 +51,10 @@ holds the logic behind its screens (D-124), and `PronounceKit`,
 
 REQ-UI-16: the app shows no error from a model or from Apple's services
 (REQ-FB-1). The only error the user can see is the dictionary problem.
+
+REQ-UI-23: a submitted query that no step of the lookup answers shows
+the Nothing state: "No pronunciation found", with any "Did you mean"
+words (REQ-FLOW-3, D-241).
 
 ## 5. Favorites, settings, and credits (REQ-UI)
 
@@ -116,6 +122,9 @@ below the screen instead: a Swift Testing test of the logic behind the
 screen, in `PronounceFlow`, run on the Mac against the fixture
 dictionary and stub engines (D-59, D-124). The screen itself is checked by hand, as exact steps in the
 report of the milestone that builds the flow.
+
+Each flow's ID is `REQ-UITEST-` followed by its number, so flow 1 is
+REQ-UITEST-1 (D-241).
 
 1. Type a word, submit, and see its card with IPA and respelling.
 2. Submit a word with one typo and see the correction line.

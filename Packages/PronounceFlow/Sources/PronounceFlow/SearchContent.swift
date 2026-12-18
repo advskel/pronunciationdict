@@ -14,4 +14,8 @@ public enum SearchContent: Sendable, Hashable {
 
     /// The dictionary cannot be used; search is disabled (REQ-DB-3, REQ-UI-16).
     case problem(DictionaryProblem)
+
+    /// While typing: the suggestions for the text so far, none when nothing matches
+    /// (REQ-UI-6, REQ-SRCH-2).
+    case suggestions([String])
 }

@@ -12,7 +12,7 @@ internal struct DictionaryReaderTests {
     ///
     /// - Returns: The reader.
     /// - Throws: An error if writing or opening fails.
-    private static func sample() throws -> DictionaryReader {
+    internal static func sample() throws -> DictionaryReader {
         try DictionaryReader(url: try SampleDictionary.written())
     }
 
@@ -180,6 +180,10 @@ internal struct DictionaryReaderTests {
             var errors: [DictionaryReadError?] = []
             errors.append(await Self.error { _ = try await reader.entries(forKey: "lead") })
             errors.append(await Self.error { _ = try await reader.searchKeys() })
+            errors.append(
+                await Self.error { _ = try await reader.searchKeys(after: nil, limit: 1) })
+            errors.append(
+                await Self.error { _ = try await reader.searchKeys(startingWith: "j", limit: 1) })
             errors.append(await Self.error { _ = try await reader.fullTextMatches(for: "mass") })
             errors.append(await Self.error { _ = try await reader.sources() })
             return errors

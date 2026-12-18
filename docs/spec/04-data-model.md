@@ -126,6 +126,7 @@ check (REQ-DB-7); the app never uses it (D-120).
 | REQ-READ-3 | Full-text match | entries whose spelling and context together contain every word of the query (its tokens, REQ-KEY-5) as a prefix, in `sort` order (D-91) |
 | REQ-READ-4 | Sources | every `source` row, for the data sources screen |
 | REQ-READ-5 | The dictionary's facts, read once when it is opened | the `meta` values: a file of another schema version is refused (REQ-DB-3), and the others, such as `data_version` for About (REQ-UI-20), are kept for the app (D-93) |
+| REQ-READ-6 | Search keys by prefix | the `search_key` rows whose key starts with given text, most popular first, then shortest, then by code points, at most a given number: the suggestions until the key list is in memory (REQ-SRCH-1, D-235) |
 
 ## 5. The phone's own data (REQ-USR)
 

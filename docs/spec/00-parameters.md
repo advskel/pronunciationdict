@@ -100,12 +100,13 @@ in manifest order (D-117).
 |---|---|---|
 | P-SRCH-1 | Pause after the last keystroke before suggestions are computed | 100 ms |
 | P-SRCH-2 | Suggestions shown | up to 8 |
-| P-SRCH-3 | Edits allowed, by query length in letters | 1–2: none; 3–4: one; 5 or more: two |
-| P-SRCH-4 | Cost of an edit | 1.0. It is 0.5 for a swap of two neighboring letters, a substitution between neighboring keys on a QWERTY keyboard, or a doubled or undoubled letter. Add 0.5 when the first letter changes |
+| P-SRCH-3 | Edits allowed, by query length in letters: the letters and digits of the query's search key, so "peabody ma" has 9 (D-236). The limit counts edits, whatever they cost; costs only rank | 1–2: none; 3–4: one; 5 or more: two |
+| P-SRCH-4 | Cost of an edit | 1.0. It is 0.5 for a swap of two neighboring letters, a substitution between neighboring keys on a QWERTY keyboard (P-SRCH-9), or a doubled or undoubled letter: a letter inserted beside the same letter, or one of two same letters side by side deleted. Add 0.5, once, when the first letter changes: the match's first letter is not the query's (D-236) |
 | P-SRCH-5 | Automatic correction | exactly one match has the lowest cost, that cost is at most 1.0, and every other match costs at least 0.5 more or is less popular by 32 or more |
 | P-SRCH-6 | "Did you mean" entries | up to 3 |
 | P-SRCH-7 | Popularity | 1–255. From a rank r in a frequency list: 255 − 42 × log10(r), rounded, at least 1. A `place`, `person`, `organization`, or `topic` entry with no better figure: 64. No data: 1 |
 | P-SRCH-8 | Recent searches kept | 50 |
+| P-SRCH-9 | Neighboring keys on a QWERTY keyboard (P-SRCH-4, D-236): the keys that touch, left and right in a row and above and below | q: w a; w: q e a s; e: w r s d; r: e t d f; t: r y f g; y: t u g h; u: y i h j; i: u o j k; o: i p k l; p: o l; a: q w s z; s: w e a d z x; d: e r s f x c; f: r t d g c v; g: t y f h v b; h: y u g j b n; j: u i h k n m; k: i o j l m; l: o p k; z: a s x; x: z c s d; c: x v d f; v: c b f g; b: v n g h; n: b m h j; m: n j k. Digits and other letters have none |
 
 ## 7. Word forms (P-WF)
 
@@ -119,7 +120,7 @@ in manifest order (D-117).
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-FB-1 | Longest query given to a model | 64 characters |
+| P-FB-1 | Longest query given to a model | 64 characters, counted as a reader sees them, as P-ENT-6 counts (D-241) |
 | P-FB-2 | Time limit | Apple's on-phone model 5 s |
 | P-FB-3 | Order shown | the small model first, then Apple's on-phone model |
 | P-FB-4 | Apple's on-phone model in a release build | off until it passes the evaluation (P-EVAL-4) |
@@ -150,7 +151,7 @@ in manifest order (D-117).
 |---|---|---|
 | P-DEV-1 | Line coverage floor, each package | 90% |
 | P-DEV-2 | UI smoke tests run on | Withdrawn: the gate runs no UI tests (D-56). It was one simulator: iPhone 16, iOS 18.0 |
-| P-DEV-3 | Suggestions | 95% within 50 ms on the slowest supported iPhone, with the full dictionary |
+| P-DEV-3 | Suggestions | 95% within 50 ms on the slowest supported iPhone, with the full dictionary, timed from the end of the pause of P-SRCH-1 until the suggestions are ready. The slowest supported iPhone is the iPhone XR, XS, or XS Max (A12 chip), the oldest that runs iOS 18 (D-240) |
 | P-DEV-4 | Exact lookup to results on screen | within 100 ms |
 | P-DEV-5 | Dictionary file | at most 150 MB |
 | P-DEV-6 | Key list held in memory | at most 30 MB |

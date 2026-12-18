@@ -202,6 +202,22 @@ internal struct DisplayTextsTests {
     }
 
     @Test
+    internal func `REQ-UI-24 the Debug line gives the search's time and the key list's`() throws {
+        let loading = SuggestionTimes(search: .microseconds(1_300), listLoad: nil, listBytes: nil)
+        #expect(DisplayTexts.suggestionLine(of: loading) == "Search 1.3 ms; key list loading")
+        #expect(
+            try Self.filled("Search %@ ms; key list loading", "1.3")
+                == "Search 1.3 ms; key list loading")
+        let loaded = SuggestionTimes(
+            search: .milliseconds(2), listLoad: .milliseconds(176), listBytes: 11_321_184)
+        #expect(
+            DisplayTexts.suggestionLine(of: loaded) == "Search 2.0 ms; key list 176.0 ms, 11.3 MB")
+        #expect(
+            try Self.filled("Search %@ ms; key list %@ ms, %@ MB", "2.0", "176.0", "11.3")
+                == "Search 2.0 ms; key list 176.0 ms, 11.3 MB")
+    }
+
+    @Test
     internal func `D-130 the screen's texts are the spec's and in the catalog (R2-14)`() throws {
         #expect(try Self.shown(DisplayTexts.placeholder) == "Word or name")
         #expect(

@@ -7,6 +7,12 @@ internal enum FlowConstants {
     /// (REQ-FLOW-2).
     internal static let longestQuery = 64
 
+    /// P-SRCH-1: the pause after the last keystroke before suggestions are computed.
+    internal static let suggestionPause = Duration.milliseconds(100)
+
+    /// P-SRCH-2: the most suggestions shown.
+    internal static let suggestionCount = 8
+
     /// P-SRC: Wikipedia, whose references are articles' titles (REQ-DB-10).
     internal static let wikipedia = SourceCode(rawValue: "wikipedia")
 

@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M12 and the reviews R1 and R2 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M13 and the reviews R1 and R2 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 on December 18). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -70,9 +70,11 @@ M12 filled the override list and built the full dictionary, with D-181 to D-185 
 
 R2 reviewed M9 to M12 (`docs/reviews/R2.md`: 45 findings and 31 spec problems, all decided with the owner as D-190 to D-234 and fixed with regression tests). The main changes: t then ʃ is tʃ unless the spelling has t before sh (`AmericanIPA.joiningAffricates`, D-190); Moby's stress and letters as Moby means them (D-191, D-192); a name's pronounced part must also end as its last sound can (table 3.3, D-202), with particles joined to their surname (`NameCandidates`, D-194); British-looking Wiktionary transcriptions, partial phrases, and foreign-only records are refused or ignored (D-198, D-200, D-201); same-sound forms join across word spaces and extra primaries, grouped within an entry by `SameSoundKey.keys(of:)` (D-215, `Merge/SoundGroups.swift`); capitals-only and accented spellings stand apart only when they share no sound (D-189, D-207, D-227); and a key shows its plainest spelling (D-226). The drop list `data/drops.tsv` removes named wrong pronunciations after the merge (REQ-MRG-10, D-188, D-208): 38 rows, 34 of them Moby lines of another word (D-234), and the build fails on a row that matches nothing. The manifest has a `revision` beside its date, and the data version is `date.revision` (D-212); a gate test fails when `data/sources.json`, `data/overrides.jsonl`, or `data/drops.tsv` changed without moving it, and another when the committed dictionary does not carry it (D-228). `licenses/DATA.md` lists every data file's license (REQ-LIC-6, D-205). The dictionary has 447,594 entries (86,712,320 bytes), 441,334 search keys, and data version 2026-12-16.2.
 
+M13 built suggestions while typing (`07` §2), with D-235 to D-241 from its planning. `PronounceKit` holds the matcher: `SearchKeyList` packs every key, its popularity, and its display text where it differs (one UTF-8 buffer with offsets, in code-point order, 11.3 MB for the full dictionary), and `KeyMatcher` gives the true prefixes (one binary search, then the best by popularity, length, and code points) and, separately, the typo matches: `TypoWalk` walks the sorted keys as a trie over code points with one column of costs per step, kept only within the allowed edits of the diagonal, with a cost for each edit count, since P-SRCH-3 limits edits and P-SRCH-4's costs only rank (D-236); a key costs its cheapest beginning, a changed first letter adds 0.5, and P-SRCH-9's QWERTY neighbors are in `KitConstants`. Costs are whole half-points. `MatchPicks` keeps the best, each text once (D-237). `PronounceStore` gained REQ-READ-6, keys by prefix (D-235), and the keys in pages. In `PronounceFlow`, `KeyListLoader` loads the list once for the app, in pages, off the main actor, and every window's `SearchModel` shares it (REQ-UI-3); `SuggestionSearch` gives the true prefixes, then for two or more words the full-text matches (context, else spelling), then the typo matches, at most P-SRCH-2, with REQ-READ-6 alone until the list is loaded; `SearchModel` waits P-SRCH-1 on an injected `FlowClock` (tests use `ManualClock`), a keystroke cancels the search, a tapped suggestion fills the field cut to P-FB-1 and is looked up whole (D-241), and `SuggestionTimes` feeds the app's Debug-only line (REQ-UI-24, D-240). The pipeline puts a `name` entry's text before a possessive or clipped word that ties with it (`ShortenedSpelling`, D-238): 435 keys changed, such as *james* showing *James*; the data version stays 2026-12-16.2. On the Mac, in release, a search takes p95 8.9 ms and the list loads in 179 ms; the A12 waits for M22 (O-22).
+
 `PronounceFallback` does not exist yet. `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
-The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (M13, suggestions while typing: `/prep M13`, then `/go M13`). Do not start a milestone or add feature code until asked.
+The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (M14, the rest of the lookup: `/prep M14`, then `/go M14`). Do not start a milestone or add feature code until asked.
 
 ## Commands
 
@@ -96,6 +98,7 @@ PRONOUNCE_STORE_SAMPLE=/path/to/sample.sqlite swift test --package-path Packages
 
 # PronounceFlow (the logic behind the screens; runs on the Mac against data/fixtures/dictionary.sqlite)
 swift test --package-path Packages/PronounceFlow
+PRONOUNCE_FLOW_BENCHMARK=/tmp/bench.txt swift test -c release -Xswiftc -enable-testing --package-path Packages/PronounceFlow --filter benchmark   # suggestion times on the full dictionary, outside the gate (P-DEV-3)
 
 # PronouncePipeline (command-line tool; also builds PronounceKit)
 swift test --package-path Packages/PronouncePipeline

@@ -198,9 +198,10 @@ internal struct Merger: Sendable {
             for key in keys {
                 let own = key.isFromSpelling ? entry.spelling : entry.context
                 var display = rows[key.key]?.display ?? own
-                // REQ-IDX-4, D-226: the text spelled as the key, else the plainest one; of
-                // equals, the first entry in sort order keeps its place.
-                if DisplayText.isBetter(own, than: display, key: key.key) {
+                // REQ-IDX-4, D-226, D-238: the text spelled as the key, else the plainest one,
+                // else a name's over a possessive; of equals, the first in sort order.
+                let isName = key.isFromSpelling && entry.kind == .name
+                if DisplayText.isBetter(own, than: display, key: key.key, isName: isName) {
                     display = own
                 }
                 let popularity = max(rows[key.key]?.popularity ?? figure, figure)

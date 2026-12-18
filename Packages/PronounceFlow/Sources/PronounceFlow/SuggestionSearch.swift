@@ -1,0 +1,66 @@
+import PronounceKit
+import PronounceStore
+
+/// The suggestions for the text typed so far (`07` §2, REQ-SRCH-1, REQ-SRCH-2, D-235, D-237).
+internal struct SuggestionSearch: Sendable {
+    /// Where the dictionary is read.
+    private let reader: any EntryReading
+
+    /// The key list, or nil while it loads.
+    private let keyList: LoadedKeyList?
+
+    /// Makes a search.
+    ///
+    /// - Parameters:
+    ///   - reader: Where the dictionary is read.
+    ///   - keyList: The key list, or nil while it loads.
+    internal init(reader: any EntryReading, keyList: LoadedKeyList?) {
+        self.reader = reader
+        self.keyList = keyList
+    }
+
+    /// Texts with each repeat after the first left out (D-237).
+    ///
+    /// - Parameter texts: The texts.
+    /// - Returns: The texts, each once, in their order.
+    private static func distinct(_ texts: [String]) -> [String] {
+        var seen: Set<String> = []
+        return texts.filter { seen.insert($0).inserted }
+    }
+
+    /// The texts to suggest, up to P-SRCH-2, each once (REQ-SRCH-2).
+    ///
+    /// With the key list loaded: the keys that start with the text; then, for two or more words,
+    /// the full-text matches, which count as exact (D-237); then the keys within the allowed
+    /// edits. Before it is loaded, only the keys that start with the text, read from the
+    /// dictionary (REQ-SRCH-1, D-235).
+    ///
+    /// - Parameter text: What the user typed.
+    /// - Returns: The texts, best first; none for a text whose search key is empty.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    internal func suggestions(for text: String) async throws(DictionaryReadError) -> [String] {
+        let key = SpellingKeys.searchKey(text)
+        guard !key.isEmpty else {
+            return []
+        }
+        let count = FlowConstants.suggestionCount
+        guard let matcher = keyList?.matcher else {
+            // Room for repeats, which the read cannot leave out.
+            let rows = try await reader.searchKeys(startingWith: key, limit: count + count)
+            return Array(Self.distinct(rows.map(\.display)).prefix(count))
+        }
+        var texts = matcher.prefixMatches(of: text, count: count).map(\.text)
+        if texts.count < count, SpellingKeys.tokens(text).count > 1 {
+            // Room for the texts already listed and for repeats among the matches.
+            let entries = try await reader.fullTextMatches(
+                for: text, limit: count + texts.count + count)
+            let shown = entries.map { $0.context.isEmpty ? $0.spelling : $0.context }
+            texts = Array(Self.distinct(texts + shown).prefix(count))
+        }
+        if texts.count < count, !Task.isCancelled {
+            texts += matcher.typoMatches(of: text, count: count - texts.count, skipping: Set(texts))
+                .map(\.text)
+        }
+        return texts
+    }
+}

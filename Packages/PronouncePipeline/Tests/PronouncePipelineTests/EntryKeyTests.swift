@@ -116,6 +116,40 @@ internal struct EntryKeyTests {
     }
 
     @Test
+    internal func `D-238 a name's text comes before a possessive's that is as plain`() throws {
+        let result = try MergeFixture.merge([
+            try MergeFixture.word("misaki_gold", "james'", ["dʒeɪmz"]),
+            try MergeFixture.name("misaki_gold", "James", ["dʒeɪmz"]),
+            try MergeFixture.word("moby", "robert's", ["ˈɹɑbɚts"]),
+            try MergeFixture.word("moby", "roberts'", ["ˈɹɑbɚts"]),
+            try MergeFixture.name("misaki_gold", "Roberts", ["ˈɹɑbɚts"]),
+            // A word spelled as its key keeps its small letters.
+            try MergeFixture.word("misaki_gold", "brown", ["bɹaʊn"]),
+            try MergeFixture.name("misaki_gold", "Brown", ["bɹaʊn"]),
+            try MergeFixture.word("misaki_gold", "can't", ["kænt"]),
+            try MergeFixture.word("moby", "cant", ["kænt"]),
+            // Only a `name` entry: a person's spelling leaves the possessive in place.
+            try MergeFixture.word("moby", "uri's", ["ˈjʊɹiz"]),
+            try MergeFixture.specific(
+                "wikipedia", "Uris", .person, ["ˈjʊɹɪs"], context: "Leon Uris"),
+        ])
+        let display = Dictionary(
+            uniqueKeysWithValues: result.searchKeys.map { ($0.key, $0.display) })
+        #expect(display["james"] == "James")
+        #expect(display["roberts"] == "Roberts")
+        #expect(display["brown"] == "brown")
+        #expect(display["cant"] == "cant")
+        #expect(display["uris"] == "uri's")
+        #expect(DisplayText.isBetter("James", than: "james'", key: "james", isName: true))
+        #expect(!DisplayText.isBetter("James", than: "james'", key: "james", isName: false))
+        #expect(!DisplayText.isBetter("james'", than: "James", key: "james", isName: false))
+        #expect(!DisplayText.isBetter("Brown", than: "brown", key: "brown", isName: true))
+        #expect(ShortenedSpelling.isPossessiveOrClipped("’bout"))
+        #expect(ShortenedSpelling.isPossessiveOrClipped("walkin'"))
+        #expect(!ShortenedSpelling.isPossessiveOrClipped("o'clock"))
+    }
+
+    @Test
     internal func `D-226 capitals, apostrophes, hyphens, and periods are what a text is marked by`()
     {
         #expect(DisplayText.marks(in: "in") == 0)
@@ -126,13 +160,13 @@ internal struct EntryKeyTests {
         // knows them; a space and an accent do not.
         #expect(DisplayText.marks(in: "a\u{2010}b\u{2013}c\u{02BC}d\u{2019}e") == 4)
         #expect(DisplayText.marks(in: "à la carte") == 0)
-        #expect(DisplayText.isBetter("up", than: "UP", key: "up"))
-        #expect(!DisplayText.isBetter("UP", than: "up", key: "up"))
-        #expect(DisplayText.isBetter("to-day", than: "To-Day", key: "today"))
+        #expect(DisplayText.isBetter("up", than: "UP", key: "up", isName: false))
+        #expect(!DisplayText.isBetter("UP", than: "up", key: "up", isName: false))
+        #expect(DisplayText.isBetter("to-day", than: "To-Day", key: "today", isName: false))
         // Texts that are as plain keep the one that came first, the first in sort order.
-        #expect(!DisplayText.isBetter("to day", than: "today", key: "x"))
-        #expect(!DisplayText.isBetter("today", than: "to day", key: "x"))
+        #expect(!DisplayText.isBetter("to day", than: "today", key: "x", isName: false))
+        #expect(!DisplayText.isBetter("today", than: "to day", key: "x", isName: false))
         // The text spelled as the key wins over a plainer one.
-        #expect(DisplayText.isBetter("UP", than: "up", key: "UP"))
+        #expect(DisplayText.isBetter("UP", than: "up", key: "UP", isName: false))
     }
 }

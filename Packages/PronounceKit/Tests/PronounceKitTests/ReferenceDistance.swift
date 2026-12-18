@@ -1,0 +1,113 @@
+@testable import PronounceKit
+
+/// A plain, slow statement of what the matcher computes for one key, to check its walk
+/// (REQ-SRCH-3, P-SRCH-3, P-SRCH-4, D-236).
+internal struct ReferenceDistance {
+    /// A cost too high for any match.
+    private static let unreachable = Int(Int32.max)
+
+    /// The query's code points.
+    private let typed: [Unicode.Scalar]
+
+    /// The key's code points.
+    private let letters: [Unicode.Scalar]
+
+    /// The edits allowed.
+    private let limit: Int
+
+    /// The cells: the query's first `count` against the key's first `length`, with exactly
+    /// `edits` edits, at `table[count][length][edits]`.
+    private var table: [[[Int]]]
+
+    /// Prepares the table for a query and a key.
+    ///
+    /// - Parameters:
+    ///   - query: The query, already folded.
+    ///   - key: The key.
+    private init(query: String, key: String) {
+        typed = Array(query.unicodeScalars)
+        letters = Array(key.unicodeScalars)
+        limit = KeyMatcher.allowedEdits(for: query)
+        table = [[[Int]]](
+            repeating: [[Int]](
+                repeating: [Int](repeating: Self.unreachable, count: limit + 1),
+                count: letters.count + 1),
+            count: typed.count + 1)
+    }
+
+    /// The cheapest cost, in half-points, of a beginning of a key within the allowed edits of a
+    /// query, the changed first letter included.
+    ///
+    /// - Parameters:
+    ///   - query: The query, already folded.
+    ///   - key: The key.
+    /// - Returns: The cost, or nil when no beginning is within the allowed edits.
+    internal static func cost(of query: String, beginningOf key: String) -> Int? {
+        var distance = Self(query: query, key: key)
+        return distance.cheapest()
+    }
+
+    /// Fills the table and gives the cheapest beginning.
+    ///
+    /// - Returns: The cost, or nil when none is within the allowed edits.
+    private mutating func cheapest() -> Int? {
+        for count in 0...typed.count {
+            for length in 0...letters.count {
+                for edits in 0...limit {
+                    table[count][length][edits] = best(count, length, edits)
+                }
+            }
+        }
+        var cheapest = Self.unreachable
+        let penalty = letters[0] == typed[0] ? 0 : KitConstants.firstLetterCost
+        for length in 1...letters.count {
+            cheapest = min(
+                cheapest, (table[typed.count][length].min() ?? Self.unreachable) + penalty)
+        }
+        return cheapest < Self.unreachable ? cheapest : nil
+    }
+
+    /// One cell of the table, from the cells before it.
+    ///
+    /// - Parameters:
+    ///   - count: How many of the query's code points.
+    ///   - length: How many of the key's.
+    ///   - edits: How many edits.
+    /// - Returns: The cell's cost.
+    private func best(_ count: Int, _ length: Int, _ edits: Int) -> Int {
+        if count == 0, length == 0 {
+            return edits == 0 ? 0 : Self.unreachable
+        }
+        var cost = Self.unreachable
+        let full = KitConstants.editCost
+        let cheap = KitConstants.cheapEditCost
+        if edits > 0, length > 0 {
+            let doubled = length > 1 && letters[length - 1 - 1] == letters[length - 1]
+            cost = min(cost, table[count][length - 1][edits - 1] + (doubled ? cheap : full))
+        }
+        if edits > 0, count > 0 {
+            let place = count - 1
+            let doubled =
+                (place > 0 && typed[place - 1] == typed[place])
+                || (place + 1 < typed.count && typed[place + 1] == typed[place])
+            cost = min(cost, table[count - 1][length][edits - 1] + (doubled ? cheap : full))
+        }
+        if count > 0, length > 0 {
+            let pair = (typed[count - 1], letters[length - 1])
+            if pair.0 == pair.1 {
+                cost = min(cost, table[count - 1][length - 1][edits])
+            } else if edits > 0 {
+                let near =
+                    KitConstants.keyboardNeighbors[Character(pair.0)]?
+                    .unicodeScalars.contains(pair.1) == true
+                cost = min(cost, table[count - 1][length - 1][edits - 1] + (near ? cheap : full))
+            }
+        }
+        if edits > 0, count > 1, length > 1, typed[count - 1] == letters[length - 1 - 1],
+            typed[count - 1 - 1] == letters[length - 1], typed[count - 1] != typed[count - 1 - 1]
+        {
+            cost = min(cost, table[count - 1 - 1][length - 1 - 1][edits - 1] + cheap)
+        }
+        return min(cost, Self.unreachable)
+    }
+}
