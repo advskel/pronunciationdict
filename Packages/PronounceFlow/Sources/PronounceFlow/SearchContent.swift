@@ -7,6 +7,10 @@ public enum SearchContent: Sendable, Hashable {
     /// A corrected result: the correction line, then its cards (REQ-UI-15, REQ-FLOW-6).
     case corrected(SearchCorrection, [EntryCard])
 
+    /// Step 7 under way with no guess yet: the progress mark alone, below any "Did you mean"
+    /// words, until Apple's on-phone model answers (`06` §4, D-269).
+    case guessing(didYouMean: [String])
+
     /// The field is empty: the recent searches, or the one-line hint when there are none
     /// (REQ-UI-7, D-130).
     case hint

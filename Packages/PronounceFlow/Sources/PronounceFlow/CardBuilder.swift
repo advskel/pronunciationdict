@@ -121,8 +121,12 @@ public struct CardBuilder: Sendable {
         for source in forms.flatMap(\.sources) where !sources.contains(source) {
             sources.append(source)
         }
+        // P-SRC's rank order; sources with no rank, the engines, keep their order, P-FB-3's
+        // (D-267).
+        let firstSeen = sources
         sources.sort { lhs, rhs in
-            (ranks[lhs] ?? Int.max, lhs.rawValue) < (ranks[rhs] ?? Int.max, rhs.rawValue)
+            (ranks[lhs] ?? Int.max, firstSeen.firstIndex(of: lhs) ?? 0)
+                < (ranks[rhs] ?? Int.max, firstSeen.firstIndex(of: rhs) ?? 0)
         }
         let references = Array(Set(forms.flatMap(\.references))).sorted()
         var flags: [PronunciationFlag] = []

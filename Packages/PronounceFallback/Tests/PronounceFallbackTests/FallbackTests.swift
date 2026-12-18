@@ -40,6 +40,7 @@ internal struct FallbackTests {
         let twice = StubEngine("one", replies: [.invalid, Self.reply()])
         #expect(await Fallback(engines: [twice]).answers(for: "blorf").count == 1)
         #expect(twice.queries.count == 2)
+        #expect(twice.attempts == [0, 1])
         let never = StubEngine("two", replies: [.invalid, .invalid, Self.reply()])
         #expect(await Fallback(engines: [never]).answers(for: "blorf").isEmpty)
         #expect(never.queries.count == 2)
@@ -100,6 +101,82 @@ internal struct FallbackTests {
         let fallback = Fallback(engines: [engine])
         #expect(fallback.confidence(of: SourceCode(rawValue: "apple")) == 0.3)
         #expect(fallback.confidence(of: SourceCode(rawValue: "gone")) == 0.25)
-        #expect(Fallback.onPhone().engines.map(\.source) == [FallbackConstants.smallModelSource])
+        #expect(
+            Fallback.onPhone(includingAppleModel: false).engines.map(\.source)
+                == [FallbackConstants.smallModelSource])
+    }
+
+    @Test
+    internal func `P-FB-4 a Debug build adds Apple's on-phone model after the small model`() {
+        let engines = Fallback.onPhone(includingAppleModel: true).engines
+        #expect(engines.map(\.source) == [SmallModelEngine.code, AppleModelEngine.code])
+        #expect(engines.map(\.timeLimit) == [nil, .seconds(5)])
+    }
+
+    @Test
+    internal func `REQ-FB-6 answers come as each engine finishes, then in P-FB-3's order`() async {
+        let (gate, open) = AsyncStream<Void>.makeStream()
+        let slow = GatedEngine("slow", reply: Self.reply(), gate: gate, limit: nil, gatesFrom: 0)
+        let fast = StubEngine("fast", replies: [Self.reply("blorf", "blɔɹv")])
+        let fallback = Fallback(engines: [slow, fast])
+        var arrived: [String] = []
+        for await answer in fallback.answerStream(for: "blorf") {
+            arrived.append(answer.source.rawValue)
+            open.yield()
+        }
+        #expect(arrived == ["fast", "slow"])
+        #expect(await fallback.answers(for: "blorf").map(\.source.rawValue) == ["slow", "fast"])
+    }
+
+    @Test
+    internal func `D-270 an ask goes on when the answers are no longer read`() async {
+        let (gate, open) = AsyncStream<Void>.makeStream()
+        let engine = GatedEngine("late", reply: Self.reply(), gate: gate, limit: nil, gatesFrom: 0)
+        _ = Fallback(engines: [engine]).answerStream(for: "blorf")
+        open.yield()
+        await engine.finished()
+        #expect(engine.attempts == [0])
+        #expect(engine.queries == ["blorf"])
+    }
+
+    @Test
+    internal func `D-266 an answer after the time limit is nothing`() async {
+        let (gate, _) = AsyncStream<Void>.makeStream()
+        let engine = GatedEngine(
+            "timed", reply: Self.reply(), gate: gate, limit: .seconds(5), gatesFrom: 0)
+        let waited = Waits()
+        let fallback = Fallback(engines: [engine]) { duration in
+            waited.add(duration)
+        }
+        #expect(await fallback.answers(for: "blorf").isEmpty)
+        #expect(waited.all == [.seconds(5)])
+    }
+
+    @Test
+    internal func `D-266 an answer within the time limit is kept`() async {
+        let engine = StubTimedEngine(replies: [Self.reply()])
+        let fallback = Fallback(engines: [engine]) { _ in
+            try await Task.sleep(for: .seconds(3_600))
+        }
+        #expect(await fallback.answers(for: "blorf").count == 1)
+    }
+
+    @Test
+    internal func `D-266 the retry runs only in the time left`() async {
+        let (gate, _) = AsyncStream<Void>.makeStream()
+        let (timeUp, endTime) = AsyncStream<Void>.makeStream()
+        let engine = GatedEngine(
+            "timed", reply: .invalid, gate: gate, limit: .seconds(5), gatesFrom: 1)
+        let fallback = Fallback(engines: [engine]) { _ in
+            for await _ in timeUp {
+                return
+            }
+        }
+        Task {
+            await engine.asked(times: 2)
+            endTime.yield()
+        }
+        #expect(await fallback.answers(for: "blorf").isEmpty)
+        #expect(engine.attempts == [0, 1])
     }
 }

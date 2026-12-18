@@ -11,6 +11,9 @@ internal final class GuessEngine: FallbackEngine {
     /// The engine's confidence alone.
     internal let confidence = 0.3
 
+    /// No time limit.
+    internal let timeLimit: Duration? = nil
+
     /// The pronunciation it gives.
     private let ipa: String
 
@@ -69,6 +72,19 @@ internal final class GuessEngine: FallbackEngine {
             return .nothing
         }
         return .records([record])
+    }
+
+    /// The next reply, the same way on every attempt.
+    ///
+    /// - Parameters:
+    ///   - query: The query.
+    ///   - attempt: The attempt; a retry gives nothing, as the answer would not change.
+    /// - Returns: The reply.
+    internal func reply(to query: String, attempt: Int) async -> EngineReply {
+        guard attempt == 0 else {
+            return .nothing
+        }
+        return await reply(to: query)
     }
 
     /// Lets the stand-in go when the test does.

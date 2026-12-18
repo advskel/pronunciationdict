@@ -1,24 +1,40 @@
 import PronounceKit
 
-/// The engines, asked in turn when the dictionary has no entry (`07` §1 step 7, §4), and how
+/// The engines, asked together when the dictionary has no entry (`07` §1 step 7, §4), and how
 /// their answers become entries.
 public struct Fallback: Sendable {
+    /// The way the runner waits, for an engine's time limit: the system's clock in the app, a
+    /// test's own in tests, so that no test waits on real time (REQ-DEV-5).
+    public typealias Sleeper = @Sendable (Duration) async throws -> Void
+
     /// The engines, in P-FB-3's order.
     public let engines: [any FallbackEngine]
 
+    /// Waits for an engine's time limit.
+    private let sleep: Sleeper
+
     /// Makes the runner.
     ///
-    /// - Parameter engines: The engines, in P-FB-3's order: the small model first.
-    public init(engines: [any FallbackEngine]) {
+    /// - Parameters:
+    ///   - engines: The engines, in P-FB-3's order: the small model first.
+    ///   - sleep: Waits for a duration, or throws when cancelled; by default on the system's
+    ///     clock.
+    public init(
+        engines: [any FallbackEngine],
+        sleep: @escaping Sleeper = { try await ContinuousClock().sleep(for: $0) }
+    ) {
         self.engines = engines
+        self.sleep = sleep
     }
 
-    /// The engines the app ships: the small model alone until Apple's on-phone model is added
-    /// (REQ-FB-2, P-FB-3).
+    /// The engines the app ships, in P-FB-3's order: the small model, then Apple's on-phone
+    /// model where P-FB-4 allows it (REQ-FB-2, REQ-FB-3).
     ///
+    /// - Parameter includingAppleModel: Whether P-FB-4 allows Apple's on-phone model: in a
+    ///   Debug build, not in a Release build until the evaluation passes it.
     /// - Returns: The runner.
-    public static func onPhone() -> Self {
-        Self(engines: [SmallModelEngine()])
+    public static func onPhone(includingAppleModel: Bool) -> Self {
+        Self(engines: [SmallModelEngine()] + (includingAppleModel ? [AppleModelEngine()] : []))
     }
 
     /// An engine's checked answer: asked once, then once more after an invalid answer
@@ -31,8 +47,11 @@ public struct Fallback: Sendable {
     private static func checkedReply(of engine: any FallbackEngine, to query: String) async
         -> [Record]
     {
-        for _ in 0...FallbackConstants.retries {
-            switch await engine.reply(to: query) {
+        for attempt in 0...FallbackConstants.retries {
+            guard !Task.isCancelled else {
+                return []
+            }
+            switch await engine.reply(to: query, attempt: attempt) {
             case .nothing:
                 return []
 
@@ -49,8 +68,89 @@ public struct Fallback: Sendable {
         return []
     }
 
-    /// Asks each available engine for an answer, in P-FB-3's order (REQ-FB-1, REQ-FB-5,
-    /// REQ-FB-9).
+    /// An engine's checked answer within its time limit, the retry included (P-FB-2, D-266):
+    /// when the time is up first, the ask is cancelled and the answer is nothing.
+    ///
+    /// - Parameters:
+    ///   - engine: The engine.
+    ///   - query: The query.
+    /// - Returns: The checked records; none for nothing.
+    private func limitedReply(of engine: any FallbackEngine, to query: String) async -> [Record] {
+        guard let limit = engine.timeLimit else {
+            return await Self.checkedReply(of: engine, to: query)
+        }
+        let race = FirstResult<[Record]>()
+        return await withCheckedContinuation { continuation in
+            race.start(continuation)
+            let work = Task {
+                race.finish(with: await Self.checkedReply(of: engine, to: query))
+            }
+            let timer = Task { [sleep] in
+                do {
+                    try await sleep(limit)
+                } catch {
+                    return
+                }
+                work.cancel()
+                race.finish(with: [])
+            }
+            race.onFinish { timer.cancel() }
+        }
+    }
+
+    /// One engine's answer, when it is available (REQ-FB-5).
+    ///
+    /// - Parameters:
+    ///   - engine: The engine.
+    ///   - query: The query.
+    /// - Returns: The answer, or nil when the engine is unavailable or gave nothing.
+    private func answer(of engine: any FallbackEngine, to query: String) async -> EngineAnswer? {
+        guard await engine.isAvailable() else {
+            return nil
+        }
+        let records = await limitedReply(of: engine, to: query)
+        guard !records.isEmpty else {
+            return nil
+        }
+        return EngineAnswer(source: engine.source, confidence: engine.confidence, records: records)
+    }
+
+    /// Asks every available engine at once, and gives each answer as it comes (REQ-FB-5,
+    /// REQ-FB-6, REQ-FB-9).
+    ///
+    /// The small model's answer shows at once and Apple's joins it later (REQ-FB-6). The asks go
+    /// on when the one reading the answers stops: an answer still saves (D-270).
+    ///
+    /// - Parameters:
+    ///   - query: The query as typed.
+    ///   - skipping: Engines not to ask, such as those that answered before (REQ-SAVE-2).
+    /// - Returns: The checked answers as they come; none when the query is longer than P-FB-1.
+    public func answerStream(for query: String, skipping: Set<SourceCode> = [])
+        -> AsyncStream<EngineAnswer>
+    {
+        let (stream, continuation) = AsyncStream.makeStream(of: EngineAnswer.self)
+        let trimmed = query.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty, trimmed.count <= FallbackConstants.longestQuery else {
+            continuation.finish()
+            return stream
+        }
+        let asked = engines.filter { !skipping.contains($0.source) }
+        Task {
+            await withTaskGroup(of: Void.self) { group in
+                for engine in asked {
+                    group.addTask {
+                        if let answer = await answer(of: engine, to: trimmed) {
+                            continuation.yield(answer)
+                        }
+                    }
+                }
+            }
+            continuation.finish()
+        }
+        return stream
+    }
+
+    /// Asks every available engine and waits for all of them (REQ-FB-1, REQ-FB-5, REQ-FB-9).
     ///
     /// An unavailable engine is skipped silently; an invalid answer is discarded and the engine
     /// asked once more, never twice.
@@ -63,26 +163,25 @@ public struct Fallback: Sendable {
     public func answers(for query: String, skipping: Set<SourceCode> = []) async
         -> [EngineAnswer]
     {
-        let trimmed = query.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty, trimmed.count <= FallbackConstants.longestQuery else {
-            return []
-        }
         var answers: [EngineAnswer] = []
-        for engine in engines where !skipping.contains(engine.source) {
-            guard !Task.isCancelled else {
-                return []
-            }
-            guard await engine.isAvailable() else {
-                continue
-            }
-            let records = await Self.checkedReply(of: engine, to: trimmed)
-            if !records.isEmpty {
-                answers.append(
-                    EngineAnswer(
-                        source: engine.source, confidence: engine.confidence, records: records))
-            }
+        for await answer in answerStream(for: query, skipping: skipping) {
+            answers.append(answer)
         }
-        return answers
+        return ordered(answers)
+    }
+
+    /// Answers in P-FB-3's order, an engine no longer shipped last.
+    ///
+    /// - Parameter answers: The answers.
+    /// - Returns: The answers in the engines' order.
+    public func ordered(_ answers: [EngineAnswer]) -> [EngineAnswer] {
+        let order = engines.map(\.source)
+        let sorted = answers.enumerated().sorted { lhs, rhs in
+            let left = order.firstIndex(of: lhs.element.source) ?? order.count
+            let right = order.firstIndex(of: rhs.element.source) ?? order.count
+            return (left, lhs.offset) < (right, rhs.offset)
+        }
+        return sorted.map(\.element)
     }
 
     /// The engines available now that are not among those given (REQ-SAVE-2).

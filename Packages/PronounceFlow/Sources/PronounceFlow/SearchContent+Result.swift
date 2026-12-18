@@ -7,7 +7,7 @@ extension SearchContent {
         case .cards(let cards, _), .corrected(_, let cards):
             !cards.isEmpty
 
-        case .hint, .nothingFound, .opening, .problem, .suggestions:
+        case .guessing, .hint, .nothingFound, .opening, .problem, .suggestions:
             false
         }
     }

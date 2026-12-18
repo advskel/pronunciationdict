@@ -12,6 +12,37 @@ internal enum FallbackConstants {
     /// REQ-FB-9: how many more times an engine is asked after an invalid answer.
     internal static let retries = 1
 
+    /// P-CONF-8: the confidence of Apple's on-phone model's pronunciation alone.
+    internal static let appleModelConfidence = 0.30
+
+    /// P-CONF-7: the confidence of a pronunciation the small model and Apple's on-phone model
+    /// agree on.
+    internal static let agreedConfidence = 0.35
+
+    /// P-FB-2: the time Apple's on-phone model has for its whole answer, REQ-FB-9's retry
+    /// included (D-266).
+    internal static let appleModelTimeLimit = Duration.seconds(appleModelSeconds)
+
+    /// P-FB-2: Apple's on-phone model's time limit, in seconds.
+    internal static let appleModelSeconds = 5
+
+    /// P-FB-6: how many of its likeliest choices Apple's on-phone model samples from on
+    /// REQ-FB-9's retry (D-265).
+    internal static let appleModelRetryChoices = 20
+
+    /// P-FB-6: the fixed seed of Apple's on-phone model's sampled retry, so it too gives the
+    /// same answer every time (D-265).
+    internal static let appleModelRetrySeed: UInt64 = 42
+
+    /// The most tokens Apple's on-phone model may write for one answer: an answer is one IPA
+    /// string and a kind, so a longer one is runaway text, cut short within P-FB-2 (D-266).
+    internal static let appleModelResponseTokens = 200
+
+    /// Apple's on-phone model's source code (D-267).
+    ///
+    /// It is never shown: the card names the engine in words.
+    internal static let appleModelSource = SourceCode(rawValue: "apple-model")
+
     /// The small model's source code (D-259).
     ///
     /// It is never shown: the card names the engine in words.

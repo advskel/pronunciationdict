@@ -59,6 +59,7 @@ internal struct RepositoryRulesTests {
     private static let screenTexts = [
         "Common US", "Also heard", "Local", "Own pronunciation", "American English",
         "%@ (original)", "From its parts", "AI answer", "On-phone guess", "Small on-phone model",
+        "Apple Intelligence",
         "Word", "Name", "Place", "Person", "Organization", "Topic",
         "Word or name", "Type a word or a name, then tap Search.", "No pronunciation found",
         "May be wrong", "Checked", "The dictionary is missing or damaged. Reinstall the app.",

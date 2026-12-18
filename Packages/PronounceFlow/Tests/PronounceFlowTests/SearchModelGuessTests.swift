@@ -166,7 +166,8 @@ internal struct SearchModelGuessTests {
         await model.submit()
         // The saved answer shows at once; the refresh may finish before or after this point.
         await model.refreshing?.value
-        #expect(Self.cards(model).map { $0.pronunciations.map(\.ipa) } == [["blɔɹf"], ["blɔɹv"]])
+        // D-268: the answers share one card, in the engines' order.
+        #expect(Self.cards(model).map { $0.pronunciations.map(\.ipa) } == [["blɔɹf", "blɔɹv"]])
         #expect(first.askCount == 1)
         #expect(second.askCount == 1)
         // The saved answer now names both engines, so a third look asks neither.

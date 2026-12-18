@@ -31,17 +31,21 @@ internal struct GuessLookup: Sendable {
         return answers
     }
 
-    /// Step 7: the engines' answers, saved under the query's search key with the engines that
-    /// answered (REQ-SAVE-1).
-    ///
-    /// Nothing is saved when none answered.
+    /// Step 7: the engines' answers as they come (REQ-FB-6); the caller saves them once all
+    /// have come (REQ-SAVE-1).
     ///
     /// - Parameter query: The query as typed.
-    /// - Returns: The answers, in P-FB-3's order.
-    internal func asked(for query: String) async -> [EngineAnswer] {
-        let answers = await fallback.answers(for: query)
-        await save(answers, for: query)
-        return answers
+    /// - Returns: The answers, as each engine finishes.
+    internal func stream(for query: String) -> AsyncStream<EngineAnswer> {
+        fallback.answerStream(for: query)
+    }
+
+    /// Whether an engine that did not answer a saved answer is available now (REQ-SAVE-2).
+    ///
+    /// - Parameter saved: The answers saved before.
+    /// - Returns: True when one is.
+    internal func hasNewEngine(besides saved: [EngineAnswer]) async -> Bool {
+        await fallback.hasNewEngine(besides: Set(saved.map(\.source)))
     }
 
     /// REQ-SAVE-2: asks each available engine that did not answer before, and saves the answer
@@ -61,11 +65,7 @@ internal struct GuessLookup: Sendable {
         guard !added.isEmpty else {
             return []
         }
-        let order = fallback.engines.map(\.source)
-        let all = (saved + added).sorted { lhs, rhs in
-            (order.firstIndex(of: lhs.source) ?? order.count)
-                < (order.firstIndex(of: rhs.source) ?? order.count)
-        }
+        let all = fallback.ordered(saved + added)
         await save(all, for: query)
         return all
     }
@@ -81,12 +81,13 @@ internal struct GuessLookup: Sendable {
         try? await store.deleteSavedAnswers(keys: known)
     }
 
-    /// Saves answers under the query's search key, when there are any.
+    /// Saves answers under the query's search key, with the engines that answered, when there
+    /// are any (REQ-SAVE-1).
     ///
     /// - Parameters:
-    ///   - answers: The answers.
+    ///   - answers: The answers, in P-FB-3's order.
     ///   - query: The query as typed.
-    private func save(_ answers: [EngineAnswer], for query: String) async {
+    internal func save(_ answers: [EngineAnswer], for query: String) async {
         let key = SpellingKeys.searchKey(query)
         guard let store, !answers.isEmpty, !key.isEmpty else {
             return

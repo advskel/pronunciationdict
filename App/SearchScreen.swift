@@ -113,6 +113,15 @@ internal struct SearchScreen: View {
         case .suggestions(let texts):
             suggestions(texts)
 
+        case .guessing(let words):
+            // D-269: the quiet progress mark alone, below any "Did you mean" words.
+            List {
+                if !words.isEmpty {
+                    didYouMean(words)
+                }
+                guessingMark
+            }
+
         case .cards(let cards, let words):
             List {
                 if !words.isEmpty {
@@ -120,6 +129,9 @@ internal struct SearchScreen: View {
                 }
                 ForEach(cards, id: \.position) { card in
                     cardView(card)
+                }
+                if model.isGuessing {
+                    guessingMark
                 }
             }
 
@@ -131,6 +143,13 @@ internal struct SearchScreen: View {
                 }
             }
         }
+    }
+
+    /// The quiet progress mark while Apple's on-phone model answers (`06` §4, REQ-FB-6, D-269).
+    private var guessingMark: some View {
+        ProgressView()
+            .frame(maxWidth: .infinity)
+            .listRowSeparator(.hidden)
     }
 
     /// The recent searches, newest first, each a button that looks it up, with a swipe to

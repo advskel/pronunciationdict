@@ -13,6 +13,9 @@ internal final class StubEngine: FallbackEngine {
     /// The engine's confidence alone.
     internal let confidence: Double
 
+    /// No time limit.
+    internal let timeLimit: Duration? = nil
+
     /// Whether the engine is available.
     private let available: Bool
 
@@ -21,6 +24,12 @@ internal final class StubEngine: FallbackEngine {
 
     /// The queries asked, in order.
     private let asked = Mutex<[String]>([])
+
+    /// The attempts asked, in order.
+    private let attemptLog = Mutex<[Int]>([])
+
+    /// The attempts asked, in order.
+    internal var attempts: [Int] { attemptLog.withLock { $0 } }
 
     /// The queries asked, in order.
     internal var queries: [String] { asked.withLock { $0 } }
@@ -64,6 +73,17 @@ internal final class StubEngine: FallbackEngine {
         return replies.withLock { replies in
             replies.count > 1 ? replies.removeFirst() : replies.first ?? .nothing
         }
+    }
+
+    /// The next reply, the same way on every attempt.
+    ///
+    /// - Parameters:
+    ///   - query: The query.
+    ///   - attempt: The attempt, which is logged.
+    /// - Returns: The reply.
+    internal func reply(to query: String, attempt: Int) -> EngineReply {
+        attemptLog.withLock { $0.append(attempt) }
+        return reply(to: query)
     }
 
     /// Lets the stand-in go when the test does.

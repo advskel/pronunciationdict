@@ -11,14 +11,21 @@ public protocol FallbackEngine: Sendable {
     /// The confidence of the engine's pronunciation when no other engine agrees (P-CONF-8).
     var confidence: Double { get }
 
+    /// The time the engine has for its whole answer, REQ-FB-9's retry included (P-FB-2, D-266);
+    /// nil for none.
+    var timeLimit: Duration? { get }
+
     /// Whether the engine can answer now, checked at each lookup (REQ-FB-5).
     ///
     /// - Returns: True when it can.
     func isAvailable() async -> Bool
 
-    /// Answers a query.
+    /// Answers a query on a given attempt: the first, or REQ-FB-9's retry after an invalid
+    /// answer, which an engine may ask differently (D-265).
     ///
-    /// - Parameter query: The query as typed, without spaces at its ends.
+    /// - Parameters:
+    ///   - query: The query as typed, without spaces at its ends.
+    ///   - attempt: 0 for the first ask, 1 for the retry.
     /// - Returns: The answer; every failure is `.nothing` or `.invalid` (REQ-FB-1).
-    func reply(to query: String) async -> EngineReply
+    func reply(to query: String, attempt: Int) async -> EngineReply
 }

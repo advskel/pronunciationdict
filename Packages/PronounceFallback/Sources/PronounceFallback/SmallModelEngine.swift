@@ -16,6 +16,9 @@ public actor SmallModelEngine: FallbackEngine {
     /// The engine's confidence alone (P-CONF-8).
     nonisolated public let confidence = FallbackConstants.smallModelConfidence
 
+    /// No time limit: only Apple's on-phone model has one (P-FB-2).
+    nonisolated public let timeLimit: Duration? = nil
+
     /// Loads the model.
     private let load: @Sendable () -> sending (any WordPredicting)?
 
@@ -73,6 +76,20 @@ public actor SmallModelEngine: FallbackEngine {
             return .nothing
         }
         return .records([record])
+    }
+
+    /// Predicts the query on the first attempt only: the model gives the same answer every
+    /// time, so a retry would only repeat it (REQ-FB-9 asks at most once more).
+    ///
+    /// - Parameters:
+    ///   - query: The query.
+    ///   - attempt: 0 for the first ask, 1 for the retry.
+    /// - Returns: The reply; `.nothing` for a retry.
+    public func reply(to query: String, attempt: Int) -> EngineReply {
+        guard attempt == 0 else {
+            return .nothing
+        }
+        return reply(to: query)
     }
 
     /// The model, loaded if it is not yet.

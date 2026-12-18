@@ -15,7 +15,11 @@ public final class SearchModel {
     public typealias Opener = @Sendable () async -> Result<OpenedDictionary, DictionaryProblem>?
 
     /// What the content area shows.
-    public private(set) var content: SearchContent = .opening
+    public internal(set) var content: SearchContent = .opening
+
+    /// Whether the quiet progress mark shows: an engine is still answering for the result on
+    /// screen, in step 7 or in REQ-SAVE-2's background ask (`06` §4, D-269).
+    public internal(set) var isGuessing = false
 
     /// The figures of the last suggestion search, for the Debug line (REQ-UI-24, D-240).
     public private(set) var suggestionTimes: SuggestionTimes?
@@ -47,7 +51,7 @@ public final class SearchModel {
     private var dictionary: OpenedDictionary?
 
     /// The number of the latest lookup, so that an earlier one that ends later is ignored.
-    private var latest = 0
+    internal private(set) var latest = 0
 
     /// The opening under way, which a second `start()` waits for instead of opening again
     /// (R1-24).
@@ -65,8 +69,12 @@ public final class SearchModel {
     /// The engines of step 7 (`07` §4).
     @ObservationIgnored private let fallback: Fallback
 
+    /// Step 7's engines for the last lookup that reached it, if any: it goes on when the user
+    /// moves on, and saves the answers (D-270).
+    @ObservationIgnored internal var guessing: Task<Void, Never>?
+
     /// The background ask of REQ-SAVE-2 for the saved answer last shown, if any.
-    @ObservationIgnored internal private(set) var refreshing: Task<Void, Never>?
+    @ObservationIgnored internal var refreshing: Task<Void, Never>?
 
     /// The deletion of saved answers the dictionary has, once the key list has loaded
     /// (REQ-SAVE-3).
@@ -114,7 +122,7 @@ public final class SearchModel {
         case .opening, .problem:
             false
 
-        case .hint, .cards, .corrected, .nothingFound, .suggestions:
+        case .hint, .cards, .corrected, .guessing, .nothingFound, .suggestions:
             true
         }
     }
@@ -285,6 +293,12 @@ public final class SearchModel {
         switch outcome {
         case .success(let result):
             content = result.content
+            if case .guessing(let didYouMean) = result.content {
+                guess(text, didYouMean: didYouMean, guesses: guesses, sources: opened.sources)
+                // The screen shows each answer as it comes; the submit ends with the last.
+                await guessing?.value
+                return
+            }
             if !result.saved.isEmpty {
                 refresh(text, saved: result.saved, guesses: guesses, sources: opened.sources)
             }
@@ -300,40 +314,13 @@ public final class SearchModel {
         }
     }
 
-    /// REQ-SAVE-2: asks, in the background, each available engine that did not answer the saved
-    /// answer just shown; the cards change only while that result is still on screen.
-    ///
-    /// - Parameters:
-    ///   - text: The query.
-    ///   - saved: The saved answer shown.
-    ///   - guesses: Steps 6 and 7.
-    ///   - sources: The dictionary's sources, for the cards.
-    private func refresh(
-        _ text: String,
-        saved: [EngineAnswer],
-        guesses: GuessLookup,
-        sources: [DictionarySource]
-    ) {
-        let shown = latest
-        guard case .cards(_, let didYouMean) = content else {
-            return
-        }
-        refreshing = Task {
-            let all = await guesses.refreshed(for: text, saved: saved)
-            guard !all.isEmpty, shown == latest else {
-                return
-            }
-            content = Self.guessContent(
-                all, builder: CardBuilder(sources: sources), didYouMean: didYouMean)
-        }
-    }
-
     /// Cancels the suggestion search waiting or under way, and makes any result still to come
     /// stale (REQ-SRCH-5).
     private func stopSuggesting() {
         suggesting?.cancel()
         suggesting = nil
         latest += 1
+        isGuessing = false
     }
 
     /// Starts the suggestion search for a text after the pause of P-SRCH-1 (REQ-UI-6).

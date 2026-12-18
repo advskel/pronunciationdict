@@ -297,7 +297,7 @@ files in git, and the documents.
 - [x] **M14** The rest of the lookup: full-text, word forms, typo correction — 2026-12-18, commit "M14: The rest of the lookup: full-text, word forms, typo correction"
 - [x] **M15** Recent searches, favorites, settings, and credits — 2026-12-18, commit "M15: Recent searches, favorites, settings, and credits"
 - [x] **M16** The small model and saved answers — 2026-12-18, commit "M16: The small model and saved answers"
-- [ ] **M17** Apple's on-phone model
+- [x] **M17** Apple's on-phone model — 2026-12-18, commit "M17: Apple's on-phone model"
 - [ ] **R3** Review: the app (M13–M17) *(review)*
 - [ ] **M18** The evaluation set and the scoring tool
 - [ ] **M19** The evaluation, and what it settles
@@ -1420,22 +1420,22 @@ difference on phones that do not. Nothing leaves the phone (D-49).
 REQ-ARCH-7; `06` §4, §8 (flow test 5); P-VER-3; P-FB-2, -3, -4;
 P-CONF-7, -8; D-33, D-49, D-50.
 
-- [ ] The on-phone engine, behind an availability check with a working
+- [x] The on-phone engine, behind an availability check with a working
   path on iOS 18 (REQ-ARCH-7): guided generation for the fixed shape;
   instructions with the symbol set and a few examples, inside the
   model's context window; the answer read as General IPA; the time
   limit of P-FB-2 (REQ-FB-3, -8).
-- [ ] Availability checked at each lookup. An unavailable engine is
+- [x] Availability checked at each lookup. An unavailable engine is
   skipped silently (REQ-FB-5). There is no switch in Settings (D-50).
-- [ ] Combining (REQ-FB-6): the small model's answer at once; an equal
+- [x] Combining (REQ-FB-6): the small model's answer at once; an equal
   on-phone answer joins it, with both as sources (P-CONF-7), and a
   different one is shown second (P-FB-3). A late answer changes only a
   result still on screen (REQ-FB-8).
-- [ ] A saved answer that only the small model gave gains Apple's
+- [x] A saved answer that only the small model gave gains Apple's
   answer once Apple's model is available (REQ-SAVE-2).
-- [ ] The engine off in a release build until the evaluation passes it
+- [x] The engine off in a release build until the evaluation passes it
   (P-FB-4).
-- [ ] Flow test 5 of `06` §8: a stub of Apple's model answers, and its
+- [x] Flow test 5 of `06` §8: a stub of Apple's model answers, and its
   answer joins the small model's guess (D-59).
 
 **Tests:** combining for both orders of arrival, with stub engines; the
@@ -1455,10 +1455,10 @@ airplane mode.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
 - [ ] Report given (§2.3)
 
 ### R3 — Review: the app (M13–M17)

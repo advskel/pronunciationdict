@@ -15,7 +15,7 @@ extension SearchModel {
     ///   - turnedDown: The correction turned down after "Search instead", which looks up the
     ///     text without correcting it (REQ-FLOW-6); nil otherwise.
     /// - Returns: The content, with step 6's saved answer when it gave it (else none), or the
-    ///   error of a failed read.
+    ///   error of a failed read; `.guessing` when step 7 is still to run.
     @concurrent
     nonisolated internal static func look(
         up text: String,
@@ -36,8 +36,11 @@ extension SearchModel {
                 return .success((.cards(cards, didYouMean: outcome.didYouMean), []))
             }
             let saved = await guesses.saved(for: text)
-            let answers = saved.isEmpty ? await guesses.asked(for: text) : saved
-            let shown = guessContent(answers, builder: builder, didYouMean: outcome.didYouMean)
+            guard !saved.isEmpty else {
+                // Step 7 runs on the main actor, so each answer shows as it comes (REQ-FB-6).
+                return .success((.guessing(didYouMean: outcome.didYouMean), []))
+            }
+            let shown = guessContent(saved, builder: builder, didYouMean: outcome.didYouMean)
             return .success((shown, saved))
         } catch {
             return .failure(error)

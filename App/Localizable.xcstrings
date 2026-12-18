@@ -169,6 +169,18 @@
         }
       }
     },
+    "Apple Intelligence" : {
+      "comment" : "D-267: Apple's on-phone model, as a guess's source",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        }
+      }
+    },
     "BSD 2-Clause License" : {
       "comment" : "D-257: the license BSD-2-Clause",
       "extractionState" : "manual",

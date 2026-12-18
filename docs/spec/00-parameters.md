@@ -121,10 +121,11 @@ in manifest order (D-117).
 | ID | Parameter | Value |
 |---|---|---|
 | P-FB-1 | Longest query given to a model | 64 characters, counted as a reader sees them, as P-ENT-6 counts (D-241) |
-| P-FB-2 | Time limit | Apple's on-phone model 5 s |
-| P-FB-3 | Order shown | the small model first, then Apple's on-phone model |
+| P-FB-2 | Time limit | Apple's on-phone model 5 s, for its whole answer, REQ-FB-9's retry included (D-266) |
+| P-FB-3 | Order shown | the small model first, then Apple's on-phone model, on a card and on a source line (D-267, D-268) |
 | P-FB-4 | Apple's on-phone model in a release build | off until it passes the evaluation (P-EVAL-4) |
 | P-FB-5 | Saved answers kept | 5,000; the least recently used are removed first. An answer is used when it is saved and each time step 6 shows it (D-262) |
+| P-FB-6 | How Apple's on-phone model chooses its answer | greedy; REQ-FB-9's retry samples from the 20 likeliest choices with the seed 42, as tested in M17's planning (D-265) |
 
 ## 9. Bulk generation (P-GEN)
 

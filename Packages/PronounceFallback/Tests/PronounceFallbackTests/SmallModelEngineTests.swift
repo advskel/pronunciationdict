@@ -115,4 +115,13 @@ internal struct SmallModelEngineTests {
         #expect(engine.source == FallbackConstants.smallModelSource)
         #expect(engine.confidence == FallbackConstants.smallModelConfidence)
     }
+
+    @Test
+    internal func `REQ-FB-9 the small model is not asked again, and has no time limit`() async {
+        let (engine, words) = Self.engine()
+        #expect(Self.ipa(await engine.reply(to: "blorf", attempt: 0)) == "blɔɹf")
+        #expect(await engine.reply(to: "blorf", attempt: 1) == .nothing)
+        #expect(words.all == ["blorf"])
+        #expect(engine.timeLimit == nil)
+    }
 }

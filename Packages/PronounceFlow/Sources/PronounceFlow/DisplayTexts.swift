@@ -190,14 +190,23 @@ public enum DisplayTexts {
     /// An engine's name on a guess's source line (D-259).
     ///
     /// - Parameter source: A source code.
-    /// - Returns: "Small on-phone model" for the small model; nil for any other code.
+    /// - Returns: "Small on-phone model" for the small model (D-259), "Apple Intelligence" for
+    ///   Apple's on-phone model (D-267); nil for any other code.
     public static func engineName(of source: SourceCode) -> String? {
-        guard source == SmallModelEngine.code else {
-            return nil
+        switch source {
+        case SmallModelEngine.code:
+            String(
+                localized: "Small on-phone model",
+                comment: "D-259: the small model, as a guess's source")
+
+        case AppleModelEngine.code:
+            String(
+                localized: "Apple Intelligence",
+                comment: "D-267: Apple's on-phone model, as a guess's source")
+
+        default:
+            nil
         }
-        return String(
-            localized: "Small on-phone model",
-            comment: "D-259: the small model, as a guess's source")
     }
 
     /// A pronunciation's source names, in their order, joined by commas (REQ-UI-12, D-130).
