@@ -122,6 +122,9 @@ Used for the Misaki dictionaries and for the small model's output.
 - A stress mark applies to the next vowel, wherever it stands. The
   dictionaries put it directly before the vowel; the small model's
   override table sometimes puts it before the consonants.
+- Several stress marks before one vowel count as one mark, the primary
+  if any of them is: the small model writes *Druck* as dɹˈˌʌk and *Ray*
+  as ɹˈˈA. The dictionaries have none (D-261).
 - The flap is always t. In the dictionary files it never stands for d
   (A-6).
 - h followed by w is w (D-133), as in §3.1.

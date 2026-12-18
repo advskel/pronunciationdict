@@ -34,4 +34,8 @@ internal enum StoreConstants {
 
     /// REQ-USR-7, D-255: what follows the base name of a damaged file set aside.
     internal static let damagedSuffix = "-damaged"
+
+    /// P-FB-5: the most saved answers kept, the least recently used removed first (REQ-USR-3,
+    /// D-262).
+    internal static let savedAnswerLimit = 5_000
 }

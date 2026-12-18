@@ -13,6 +13,9 @@
   "packages": [
     {
       "kind": "local",
+      "path": "Packages/PronounceFallback",
+    }, {
+      "kind": "local",
       "path": "Packages/PronounceKit",
     }, {
       "kind": "local",
@@ -33,6 +36,7 @@
         { "path": "CMUdict.txt", "target-membership": [ "PronunciationDict/resources" ] },
         { "path": "GRDB.txt", "target-membership": [ "PronunciationDict/resources" ] },
         { "path": "Misaki.txt", "target-membership": [ "PronunciationDict/resources" ] },
+        { "path": "swift-bart-g2p.txt", "target-membership": [ "PronunciationDict/resources" ] },
         { "path": "Wikipedia.txt", "target-membership": [ "PronunciationDict/resources" ] },
         { "path": "Wiktionary.txt", "target-membership": [ "PronunciationDict/resources" ] },
         { "path": "wordfreq.txt", "target-membership": [ "PronunciationDict/resources" ] },
@@ -59,6 +63,9 @@
       ],
       "package-product-members": [
         {
+          "product-name": "PronounceFallback",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "PronounceFlow",
           "build-phase": { "build-phase": "frameworks" },
         }, {

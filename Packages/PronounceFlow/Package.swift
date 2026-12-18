@@ -6,7 +6,7 @@ import PackageDescription
 // asks of a top-level constant.
 
 /// The logic behind the app's screens: the lookup flow, the state of each screen, and the result
-/// cards built from entries (D-124).
+/// cards built from entries (D-124). Steps 6 and 7 ask `PronounceFallback`'s engines (A-12).
 ///
 /// It sits between the app and the packages it uses, so that its flows are tested on the Mac,
 /// below the screen (D-59). It never imports GRDB: database code stays in `PronounceStore`
@@ -24,13 +24,14 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
         )
     ],
     dependencies: [
+        .package(path: "../PronounceFallback"),
         .package(path: "../PronounceKit"),
         .package(path: "../PronounceStore"),
     ],
     targets: [
         .target(
             name: "PronounceFlow",
-            dependencies: ["PronounceKit", "PronounceStore"],
+            dependencies: ["PronounceFallback", "PronounceKit", "PronounceStore"],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),
                 // Warnings are errors in every target (REQ-DEV-7).
@@ -39,7 +40,7 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
         ),
         .testTarget(
             name: "PronounceFlowTests",
-            dependencies: ["PronounceFlow", "PronounceKit", "PronounceStore"],
+            dependencies: ["PronounceFallback", "PronounceFlow", "PronounceKit", "PronounceStore"],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),
                 // Warnings are errors in every target (REQ-DEV-7).

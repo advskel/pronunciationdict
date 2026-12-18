@@ -293,7 +293,7 @@ public final class UserStore: Sendable {
     /// - Parameter body: The read.
     /// - Returns: What the read returns.
     /// - Throws: `UserStoreError.database`.
-    private func read<Value: Sendable>(_ body: @escaping @Sendable (Database) throws -> Value)
+    internal func read<Value: Sendable>(_ body: @escaping @Sendable (Database) throws -> Value)
         async throws(UserStoreError) -> Value
     {
         do {
@@ -309,7 +309,7 @@ public final class UserStore: Sendable {
     ///
     /// - Parameter body: The write.
     /// - Throws: `UserStoreError.database`.
-    private func write(_ body: @escaping @Sendable (Database) throws -> Void)
+    internal func write(_ body: @escaping @Sendable (Database) throws -> Void)
         async throws(UserStoreError)
     {
         do {

@@ -1,4 +1,5 @@
 import Foundation
+import PronounceFallback
 import PronounceKit
 
 /// Every text the screens show, each a key of the app's String Catalog (REQ-UI-4).
@@ -184,6 +185,19 @@ public enum DisplayTexts {
         case .topic:
             LocalizedStringResource("Topic", comment: "D-130: the kind topic")
         }
+    }
+
+    /// An engine's name on a guess's source line (D-259).
+    ///
+    /// - Parameter source: A source code.
+    /// - Returns: "Small on-phone model" for the small model; nil for any other code.
+    public static func engineName(of source: SourceCode) -> String? {
+        guard source == SmallModelEngine.code else {
+            return nil
+        }
+        return String(
+            localized: "Small on-phone model",
+            comment: "D-259: the small model, as a guess's source")
     }
 
     /// A pronunciation's source names, in their order, joined by commas (REQ-UI-12, D-130).

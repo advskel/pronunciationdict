@@ -9,6 +9,7 @@ public struct LicenseItem: Sendable, Hashable {
     public static let all: [Self] = [
         Self(name: nil, fileName: "LICENSE"),
         Self(name: "GRDB", fileName: "GRDB.txt"),
+        Self(name: "swift-bart-g2p", fileName: "swift-bart-g2p.txt"),
         Self(name: "Wikipedia", fileName: "Wikipedia.txt"),
         Self(name: "Misaki", fileName: "Misaki.txt"),
         Self(name: "Wiktionary", fileName: "Wiktionary.txt"),

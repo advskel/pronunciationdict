@@ -1,4 +1,5 @@
 import Foundation
+import PronounceFallback
 import PronounceFlow
 import SwiftUI
 
@@ -14,10 +15,14 @@ internal struct PronunciationDictApp: App {
     @State private var userData = UserData(
         url: URL.applicationSupportDirectory.appending(path: "user.sqlite"))
 
+    /// The engines that guess a word the dictionary lacks, the small model loaded once and
+    /// shared by every window (REQ-FB-2, A-12).
+    @State private var fallback = Fallback.onPhone()
+
     /// The app's windows, each with a search screen of its own (REQ-UI-1, R1-24).
     internal var body: some Scene {
         WindowGroup {
-            SearchScreen(keyList: keyList, userData: userData)
+            SearchScreen(keyList: keyList, userData: userData, fallback: fallback)
         }
     }
 }

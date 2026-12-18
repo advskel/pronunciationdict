@@ -9,7 +9,7 @@ import Testing
 /// the repository's own files.
 internal struct RepositoryRulesTests {
     /// The repository's folder, found from this file's place in it.
-    private static let root = URL(fileURLWithPath: #filePath)
+    internal static let root = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
         .deletingLastPathComponent()
         .deletingLastPathComponent()
@@ -58,7 +58,7 @@ internal struct RepositoryRulesTests {
     /// (REQ-UI-10, REQ-UI-11, D-159), as DisplayTexts in PronounceFlow uses them (R2-14).
     private static let screenTexts = [
         "Common US", "Also heard", "Local", "Own pronunciation", "American English",
-        "%@ (original)", "From its parts", "AI answer", "On-phone guess",
+        "%@ (original)", "From its parts", "AI answer", "On-phone guess", "Small on-phone model",
         "Word", "Name", "Place", "Person", "Organization", "Topic",
         "Word or name", "Type a word or a name, then tap Search.", "No pronunciation found",
         "May be wrong", "Checked", "The dictionary is missing or damaged. Reinstall the app.",
@@ -84,7 +84,7 @@ internal struct RepositoryRulesTests {
     /// - Parameter path: The file's path from the repository's folder.
     /// - Returns: The file's text.
     /// - Throws: An error if the file cannot be read.
-    private static func text(of path: String) throws -> String {
+    internal static func text(of path: String) throws -> String {
         try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
     }
 
@@ -92,7 +92,7 @@ internal struct RepositoryRulesTests {
     ///
     /// - Parameter node: The code.
     /// - Returns: The name of each imported module.
-    private static func imports(in node: Syntax) -> [String] {
+    internal static func imports(in node: Syntax) -> [String] {
         if let declaration = node.as(ImportDeclSyntax.self) {
             return [declaration.path.trimmedDescription]
         }
@@ -216,12 +216,11 @@ internal struct RepositoryRulesTests {
     }
 
     @Test
-    internal func `REQ-ARCH-3 PronounceFlow depends only on PronounceKit and PronounceStore`()
-        throws
-    {
+    internal func `REQ-ARCH-3 PronounceFlow depends only on our other packages`() throws {
         let manifest = try Self.text(of: "Packages/PronounceFlow/Package.swift")
         let packages = manifest.components(separatedBy: ".package(").dropFirst()
-        #expect(packages.count == 2)
+        #expect(packages.count == 3)
+        #expect(packages.contains { $0.hasPrefix("path: \"../PronounceFallback\")") })
         #expect(packages.contains { $0.hasPrefix("path: \"../PronounceKit\")") })
         #expect(packages.contains { $0.hasPrefix("path: \"../PronounceStore\")") })
     }
@@ -261,7 +260,10 @@ internal struct RepositoryRulesTests {
             try Self.appFiles().compactMap { path in
                 path.components(separatedBy: "/Packages/").last?.components(separatedBy: "/").first
             })
-        #expect(folders.isSuperset(of: ["PronounceFlow", "PronounceKit", "PronounceStore"]))
+        #expect(
+            folders.isSuperset(of: [
+                "PronounceFallback", "PronounceFlow", "PronounceKit", "PronounceStore",
+            ]))
     }
 
     @Test

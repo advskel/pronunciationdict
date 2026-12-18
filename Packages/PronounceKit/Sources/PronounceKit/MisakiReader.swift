@@ -39,7 +39,8 @@ public enum MisakiReader {
     /// The symbols used only for British English, which reject the string.
     private static let britishOnly: Set<Unicode.Scalar> = ["a", "Q", "ɒ", "ː"]
 
-    /// The stress marks; each applies to the next vowel, wherever it stands.
+    /// The stress marks; each applies to the next vowel, wherever it stands, and several before one
+    /// vowel count as one, the primary if any is (D-261).
     private static let stressMarks: [Unicode.Scalar: Stress] = ["ˈ": .primary, "ˌ": .secondary]
 
     /// Reads a string, such as `pˈibˌɑdi`.
@@ -64,6 +65,51 @@ public enum MisakiReader {
         }
     }
 
+    /// Reads the small model's answer for a query of several words, one Misaki string for each
+    /// word, as one pronunciation (REQ-FB-2).
+    ///
+    /// When there are several words, a word of one syllable without a primary stress takes it,
+    /// in place of any secondary stress it had (D-261): *Dad Gruhn*, `dˌæd` and `ɡɹˌʌn`, is
+    /// ˈdæd ˈɡɹʌn.
+    ///
+    /// - Parameter words: Each word's answer, in order.
+    /// - Returns: The pronunciation, normalized (REQ-IPA-8).
+    /// - Throws: `NotationError` as `read(_:form:)` throws it.
+    public static func read(words: [String]) throws(NotationError) -> AmericanIPA {
+        var tokenWords: [[IPAToken]] = []
+        for word in words {
+            for part in word.decomposedStringWithCanonicalMapping.split(separator: " ") {
+                tokenWords.append(try tokens(of: Array(part.unicodeScalars)))
+            }
+        }
+        if tokenWords.count > 1 {
+            tokenWords = tokenWords.map(stressingOneSyllable)
+        }
+        do {
+            return try AmericanIPA(tokens: tokenWords)
+        } catch {
+            throw .invalid(error)
+        }
+    }
+
+    /// A word of one syllable with the primary stress in place of any other mark (D-261); any
+    /// other word unchanged.
+    ///
+    /// - Parameter word: The word's tokens.
+    /// - Returns: The tokens.
+    private static func stressingOneSyllable(_ word: [IPAToken]) -> [IPAToken] {
+        let vowels = word.filter { token in
+            if case .phoneme(let phoneme) = token {
+                return IPASymbols.isVowel(phoneme)
+            }
+            return false
+        }
+        guard vowels.count == 1, !word.contains(.stress(.primary)) else {
+            return word
+        }
+        return [.stress(.primary)] + word.filter { $0 != .stress(.secondary) }
+    }
+
     /// Reads one word into its tokens, before normalizing.
     ///
     /// - Parameter scalars: The word's symbols, split into letters and marks.
@@ -71,21 +117,45 @@ public enum MisakiReader {
     /// - Throws: `NotationError` for a symbol the table does not hold.
     internal static func tokens(of scalars: [Unicode.Scalar]) throws(NotationError) -> [IPAToken] {
         var tokens: [IPAToken] = []
+        // Where the mark waiting for its vowel stands, if one does (D-261).
+        var waitingMark: Int?
         var index = 0
         while index < scalars.count {
             let scalar = scalars[index]
             if index + 1 < scalars.count,
                 let phonemes = pairs[String(scalar) + String(scalars[index + 1])]
             {
-                tokens += phonemes.map(IPAToken.phoneme)
+                for phoneme in phonemes {
+                    tokens.append(.phoneme(phoneme))
+                    if IPASymbols.isVowel(phoneme) {
+                        waitingMark = nil
+                    }
+                }
                 index += Self.pairLength
                 continue
             }
             guard let token = try Self.token(for: scalar) else {
                 throw .unreadableLetter(in: scalars, at: index)
             }
-            tokens.append(token)
             index += 1
+            switch token {
+            case .stress(let stress):
+                // D-261: several marks before one vowel count as one, the primary if any is.
+                if let waiting = waitingMark {
+                    if stress == .primary {
+                        tokens[waiting] = .stress(.primary)
+                    }
+                } else {
+                    waitingMark = tokens.count
+                    tokens.append(token)
+                }
+
+            case .phoneme(let phoneme):
+                tokens.append(token)
+                if IPASymbols.isVowel(phoneme) {
+                    waitingMark = nil
+                }
+            }
         }
         return tokens
     }

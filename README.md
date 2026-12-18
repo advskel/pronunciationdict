@@ -42,20 +42,18 @@ is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 | `Packages/PronounceStore/` | The dictionary file: its schema, writer, and read-only reader, on GRDB |
 | `Packages/PronouncePipeline/` | Swift command-line tool that builds the dictionary: `fetch`, `import`, `build`, `fixture`, and `report` so far |
 | `Packages/PronounceFlow/` | The logic behind the app's screens: the lookup, the screen's state, and the result cards (D-124) |
+| `Packages/PronounceFallback/` | The model engines that guess a word the dictionary lacks: the small on-phone model, swift-bart-g2p, so far |
 | `Packages/PronounceGate/` | The gate's own tool: the doc-comment, coverage, and version checks |
 | `Makefile` | `make check`, the gate; `make help` lists the rest |
 | `licenses/` | Third-party license texts, and `DATA.md`: the license of each data file in git |
 | `data/` | The source manifest (`sources.json`), the override list, the fixture records and the fixture dictionary (`fixtures/`), and other inputs; downloads, importer output, and build output are not in git |
 
-One more package is specified and not created yet: `PronounceFallback`
-(the on-phone models).
-
 ## Tools
 
 Xcode 27.3 (Swift 6.4, with swift-format inside), SwiftLint 0.65.1, and
 Git LFS. Nothing else. `make check` refuses to run with another Xcode or
-SwiftLint. Its first run downloads the pinned packages: GRDB,
-swift-argument-parser and SwiftSoup for the pipeline, and swift-syntax
+SwiftLint. Its first run downloads the pinned packages: GRDB and
+swift-bart-g2p for the app, swift-argument-parser and SwiftSoup for the pipeline, and swift-syntax
 for the gate's tool. Run it from a folder that is not under `/tmp` or `/var`:
 the analyzer lane cannot read the app's build log there, and fails. The project file uses Xcode 27's JSON format.
 

@@ -145,4 +145,36 @@ internal struct MisakiReaderTests {
         #expect(try MisakiReader.read("mˈæɹi", form: .keepingVowelsBeforeR).text == "ˈmæɹi")
         #expect(try Self.read("mˈæɹi") == "ˈmɛɹi")
     }
+
+    @Test
+    internal func `D-261 marks before one vowel count as one, the primary if any is`() throws {
+        #expect(try Self.read("dɹˈˌʌk") == "dɹʌk")
+        #expect(try Self.read("ɹˈˈA") == "ɹeɪ")
+        #expect(try Self.read("wˌˈɑkˌi") == "ˈwɑˌki")
+        #expect(try Self.read("ˌkˌæbˈIn") == "ˌkæˈbaɪn")
+        // Marks with consonants between them still wait for the same vowel.
+        #expect(try Self.read("ˈstˌɹɔŋɡˈɪŋ") == "ˈstɹɔŋˈɡɪŋ")
+        // A mark with no vowel after it in its word is still refused (D-79).
+        #expect(Self.error("stˈivˈAˈIˈIˈˈˈ") == .invalid(.markWithoutVowel))
+    }
+
+    @Test
+    internal func `REQ-CONV-2 a mark before consonants applies to the next vowel`() throws {
+        #expect(try Self.read("ˈʤɑvəˌskɹɪpt") == "ˈdʒɑvəˌskɹɪpt")
+        #expect(try Self.read("ˈkubˌkʌtᵊl") == "ˈkubˌkʌtəl")
+    }
+
+    @Test
+    internal func `D-261 a one-syllable word of an answer of several is stressed`() throws {
+        #expect(try MisakiReader.read(words: ["dˌæd", "ɡɹˌʌn"]).text == "ˈdæd ˈɡɹʌn")
+        #expect(try MisakiReader.read(words: ["lɑ", "lɑ"]).text == "ˈlɑ ˈlɑ")
+        #expect(try MisakiReader.read(words: ["ʤˈA", "blˈɔɹf"]).text == "ˈdʒeɪ ˈblɔɹf")
+        #expect(try MisakiReader.read(words: ["lɑ", "pˈibˌɑdi"]).text == "ˈlɑ ˈpiˌbɑdi")
+        // One word keeps the rules of one word: its one syllable has no mark.
+        #expect(try MisakiReader.read(words: ["dˌæd"]).text == "dæd")
+        // Two syllables without a primary are still refused (D-78).
+        #expect(throws: NotationError.self) {
+            try MisakiReader.read(words: ["jæki"])
+        }
+    }
 }

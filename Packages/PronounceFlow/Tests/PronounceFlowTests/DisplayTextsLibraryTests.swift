@@ -156,10 +156,12 @@ internal struct DisplayTextsLibraryTests {
     }
 
     @Test
-    internal func `REQ-UI-20 Licenses lists the app's code, GRDB, then the sources`() {
+    internal func `REQ-UI-20 Licenses lists the app's code, the packages, then the sources`() {
+        // D-259: swift-bart-g2p, the small model, is a package in the app.
         #expect(
             LicenseItem.all.map(\.fileName) == [
-                "LICENSE", "GRDB.txt", "Wikipedia.txt", "Misaki.txt", "Wiktionary.txt",
+                "LICENSE", "GRDB.txt", "swift-bart-g2p.txt", "Wikipedia.txt", "Misaki.txt",
+                "Wiktionary.txt",
                 "AmEPD.txt", "CMUdict.txt", "wordfreq.txt",
             ])
         #expect(LicenseItem.all.first?.title == "This app's code")

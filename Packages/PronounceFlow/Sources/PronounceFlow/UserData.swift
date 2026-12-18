@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PronounceFallback
 import PronounceKit
 import PronounceStore
 
@@ -97,6 +98,15 @@ public final class UserData {
         }
         try? await store.addRecentSearch(query, key: key, at: clock.now())
         await reload()
+    }
+
+    /// Steps 6 and 7 on the phone's own data (`07` §1, §5).
+    ///
+    /// - Parameter fallback: The engines.
+    /// - Returns: The steps, with no saved answers when the store cannot be used (REQ-USR-7).
+    internal func guesses(asking fallback: Fallback) async -> GuessLookup {
+        await start()
+        return GuessLookup(fallback: fallback, store: store, clock: clock)
     }
 
     /// Deletes one recent search (REQ-UI-7).

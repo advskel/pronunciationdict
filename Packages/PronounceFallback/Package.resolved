@@ -1,0 +1,15 @@
+{
+  "originHash" : "6ebe622b10531afb2ca6663ec7e3b93d65e9cf814b9d2bcd7060fd51550f7905",
+  "pins" : [
+    {
+      "identity" : "swift-bart-g2p",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Jud/swift-bart-g2p.git",
+      "state" : {
+        "revision" : "1ed781e05fba7b4042212aecb6124a3aab83ce45",
+        "version" : "0.4.0"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -1,3 +1,4 @@
+import PronounceFallback
 import PronounceFlow
 import PronounceStore
 import SwiftUI
@@ -172,12 +173,14 @@ internal struct SearchScreen: View {
     ///   - keyList: The key list, loaded once and shared by every window (REQ-SRCH-1,
     ///     REQ-UI-3).
     ///   - userData: The phone's own data, shared by every window (REQ-UI-3).
-    internal init(keyList: KeyListLoader, userData: UserData) {
+    ///   - fallback: The engines of step 7, shared by every window (REQ-FB-2).
+    internal init(keyList: KeyListLoader, userData: UserData, fallback: Fallback) {
         _model = State(
             initialValue: SearchModel(
                 dictionaryURL: Bundle.main.url(forResource: "dictionary", withExtension: "sqlite"),
                 keyList: keyList,
-                userData: userData
+                userData: userData,
+                fallback: fallback
             ))
     }
 

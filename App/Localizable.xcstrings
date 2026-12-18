@@ -637,6 +637,18 @@
         }
       }
     },
+    "Small on-phone model" : {
+      "comment" : "D-259: the small model, as a guess's source",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small on-phone model"
+          }
+        }
+      }
+    },
     "Source code" : {
       "comment" : "D-257: About's link to the repository",
       "extractionState" : "manual",

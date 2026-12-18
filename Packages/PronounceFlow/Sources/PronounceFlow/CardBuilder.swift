@@ -143,9 +143,18 @@ public struct CardBuilder: Sendable {
             language: first.language,
             note: american ? first.note : nil,
             sources: sources,
-            sourceNames: sources.map { names[$0] ?? $0.rawValue },
+            // D-259: an engine is named in words; it is no source of the dictionary.
+            sourceNames: sources.map(name(of:)),
             references: references,
             flags: flags
         )
+    }
+
+    /// A source's name: the dictionary's name for it, else an engine's (D-259), else its code.
+    ///
+    /// - Parameter source: The source.
+    /// - Returns: The name.
+    private func name(of source: SourceCode) -> String {
+        names[source] ?? DisplayTexts.engineName(of: source) ?? source.rawValue
     }
 }

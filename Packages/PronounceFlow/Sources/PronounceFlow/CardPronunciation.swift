@@ -43,6 +43,10 @@ public struct CardPronunciation: Sendable, Hashable {
     /// The marks added to the source names (REQ-UI-12, D-126).
     public let flags: [PronunciationFlag]
 
+    /// Whether tapping the source line opens Data sources: not for a guess, whose sources are
+    /// engines that screen does not list (REQ-UI-13, D-259).
+    public var opensDataSources: Bool { label != .guess }
+
     /// Makes a card's pronunciation.
     ///
     /// - Parameters:

@@ -20,7 +20,7 @@ the evaluation (`08` §3).
 | P-VER-5 | Xcode and Swift | Xcode 27.3 (D-138), Swift 6.4, Swift 6 language mode in every target |
 | P-VER-6 | Pipeline host | macOS 15 or later. Running Apple's on-phone model in the evaluation needs macOS 26 or later. Checked in M1: a command-line tool on macOS 27.2 calls the model, with guided generation (`docs/early-checks.md` §3) |
 | P-VER-7 | GRDB.swift | 7.12.x: 7.12.1 or a later 7.12 release, with the resolved-versions files in git fixing the one in use, 7.12.1 (D-89). Checked in M1: 7.12.1 creates and reads the whole schema of `04` §3 on iOS 18.0 (`docs/early-checks.md` §4) |
-| P-VER-8 | swift-bart-g2p | 0.4.0. Checked in M1: it builds for iOS 18 without change and answers on the iOS 18.0 simulator, about 3 ms a word there (`docs/early-checks.md` §2) |
+| P-VER-8 | swift-bart-g2p | 0.4.x: 0.4.0 or a later 0.4 release, with the resolved-versions files in git fixing the one in use, 0.4.0 (D-258). Checked in M1: it builds for iOS 18 without change and answers on the iOS 18.0 simulator, about 3 ms a word there (`docs/early-checks.md` §2) |
 | P-VER-9 | swift-argument-parser, SwiftSoup, SwiftLint | SwiftLint: 0.65.1 (D-58). swift-argument-parser: 1.8.x: 1.8.2 or a later 1.8 release, with the resolved-versions files in git fixing the one in use, 1.8.2 (D-95). SwiftSoup: 2.15.x: 2.15.0 or a later 2.15 release, with the resolved-versions files in git fixing the one in use, 2.15.0 (D-156) |
 | P-VER-10 | Bundle identifier | `io.github.advskel.pronunciationdict` |
 | P-VER-11 | swift-syntax, for `PronounceGate` only | 604.0.0 (D-51) |
@@ -124,7 +124,7 @@ in manifest order (D-117).
 | P-FB-2 | Time limit | Apple's on-phone model 5 s |
 | P-FB-3 | Order shown | the small model first, then Apple's on-phone model |
 | P-FB-4 | Apple's on-phone model in a release build | off until it passes the evaluation (P-EVAL-4) |
-| P-FB-5 | Saved answers kept | 5,000; the least recently used are removed first |
+| P-FB-5 | Saved answers kept | 5,000; the least recently used are removed first. An answer is used when it is saved and each time step 6 shows it (D-262) |
 
 ## 9. Bulk generation (P-GEN)
 

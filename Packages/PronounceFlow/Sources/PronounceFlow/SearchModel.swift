@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PronounceFallback
 import PronounceKit
 import PronounceStore
 
@@ -61,6 +62,16 @@ public final class SearchModel {
     /// The clock of the pause and of the timings (P-SRCH-1, REQ-DEV-5).
     @ObservationIgnored private let clock: FlowClock
 
+    /// The engines of step 7 (`07` §4).
+    @ObservationIgnored private let fallback: Fallback
+
+    /// The background ask of REQ-SAVE-2 for the saved answer last shown, if any.
+    @ObservationIgnored internal private(set) var refreshing: Task<Void, Never>?
+
+    /// The deletion of saved answers the dictionary has, once the key list has loaded
+    /// (REQ-SAVE-3).
+    @ObservationIgnored internal private(set) var sweeping: Task<Void, Never>?
+
     /// The suggestion search waiting or under way, which a new keystroke cancels (REQ-SRCH-5).
     @ObservationIgnored internal private(set) var suggesting: Task<Void, Never>?
 
@@ -114,17 +125,20 @@ public final class SearchModel {
     ///   - keyList: The key list, shared by every window (REQ-UI-3).
     ///   - userData: The phone's own data, shared by every window; by default none is kept.
     ///   - clock: The clock of the pause and the timings.
+    ///   - fallback: The engines of step 7; by default none, so nothing is guessed.
     ///   - opener: Opens the dictionary, or gives the problem that stops its use, or nil when
     ///     the opening was cancelled.
     public init(
         keyList: KeyListLoader = KeyListLoader(),
         userData: UserData = UserData(),
         clock: FlowClock = .continuous,
+        fallback: Fallback = Fallback(engines: []),
         opener: @escaping Opener
     ) {
         self.keyList = keyList
         self.userData = userData
         self.clock = clock
+        self.fallback = fallback
         self.opener = opener
     }
 
@@ -134,76 +148,16 @@ public final class SearchModel {
     ///   - dictionaryURL: The file, or nil when the app bundle has none.
     ///   - keyList: The key list, shared by every window (REQ-UI-3).
     ///   - userData: The phone's own data, shared by every window.
+    ///   - fallback: The engines of step 7, shared by every window; by default none.
     public convenience init(
         dictionaryURL: URL?,
         keyList: KeyListLoader = KeyListLoader(),
-        userData: UserData = UserData()
+        userData: UserData = UserData(),
+        fallback: Fallback = Fallback(engines: [])
     ) {
-        self.init(keyList: keyList, userData: userData) {
+        self.init(keyList: keyList, userData: userData, fallback: fallback) {
             await OpenedDictionary.open(url: dictionaryURL)
         }
-    }
-
-    /// Runs steps 1 to 5 of the lookup and builds what the area shows, off the main actor
-    /// (`07` §1, REQ-ARCH-5).
-    ///
-    /// - Parameters:
-    ///   - text: What the user submitted.
-    ///   - opened: The dictionary.
-    ///   - keyList: The key list, which the typo steps wait for (D-249).
-    ///   - correcting: False after "Search instead" (REQ-FLOW-6).
-    ///   - turnedDown: The correction turned down, if any.
-    /// - Returns: The content, or the error of a failed read.
-    @concurrent
-    nonisolated private static func look(
-        up text: String,
-        in opened: OpenedDictionary,
-        keyList: KeyListLoader,
-        correcting: Bool,
-        turnedDown: String?
-    ) async -> Result<SearchContent, DictionaryReadError> {
-        do throws(DictionaryReadError) {
-            let outcome = try await Lookup(reader: opened.reader, keyList: keyList).outcome(
-                for: text, correcting: correcting, turnedDown: turnedDown)
-            let cards = CardBuilder(sources: opened.sources).cards(for: outcome.entries)
-            if let correction = outcome.correction {
-                return .success(.corrected(correction, cards))
-            }
-            if cards.isEmpty {
-                return .success(.nothingFound(didYouMean: outcome.didYouMean))
-            }
-            return .success(.cards(cards, didYouMean: outcome.didYouMean))
-        } catch {
-            return .failure(error)
-        }
-    }
-
-    /// Finds the suggestions for a text and the time they took, off the main actor
-    /// (REQ-SRCH-5).
-    ///
-    /// - Parameters:
-    ///   - text: What the user typed.
-    ///   - opened: The dictionary.
-    ///   - keyList: The key list's loader.
-    ///   - clock: The clock the search is timed on.
-    /// - Returns: The suggestions, or the error of a failed read, with the figures.
-    @concurrent
-    nonisolated private static func suggestions(
-        for text: String, in opened: OpenedDictionary, keyList: KeyListLoader, clock: FlowClock
-    ) async -> (Result<[String], DictionaryReadError>, SuggestionTimes) {
-        let elapsed = clock.start()
-        let loaded = await keyList.loaded
-        let search = SuggestionSearch(reader: opened.reader, keyList: loaded)
-        let outcome: Result<[String], DictionaryReadError>
-        do throws(DictionaryReadError) {
-            outcome = .success(try await search.suggestions(for: text))
-        } catch {
-            outcome = .failure(error)
-        }
-        // P-DEV-3: timed from the end of the pause until the suggestions are ready (D-240).
-        let times = SuggestionTimes(
-            search: elapsed(), listLoad: loaded?.loadTime, listBytes: loaded?.byteCount)
-        return (outcome, times)
     }
 
     /// Opens the dictionary, once, and shows the hint or the dictionary problem (REQ-DB-3).
@@ -234,6 +188,13 @@ public final class SearchModel {
             content = .hint
             // REQ-SRCH-1: the key list loads once for the whole app, off the main actor.
             await keyList.start(reading: opened.reader)
+            // REQ-SAVE-3: once the key list has loaded, saved answers the dictionary has go.
+            sweeping = Task { [keyList, fallback, userData] in
+                guard let loaded = await keyList.finished() else {
+                    return
+                }
+                await userData.guesses(asking: fallback).sweep(keyList: loaded)
+            }
 
         case .failure(let problem):
             content = .problem(problem)
@@ -294,29 +255,28 @@ public final class SearchModel {
         guard case .corrected(let correction, _) = content else {
             return
         }
-        await lookUp(correction.typed, correcting: false, turnedDown: correction.shown)
+        await lookUp(correction.typed, turnedDown: correction.shown)
     }
 
     /// Runs the lookup for a text, and shows its result (REQ-FLOW-1, REQ-UI-8).
     ///
     /// - Parameters:
     ///   - text: The text.
-    ///   - correcting: False after "Search instead".
-    ///   - turnedDown: The correction turned down, if any.
-    private func lookUp(_ text: String, correcting: Bool = true, turnedDown: String? = nil)
-        async
-    {
+    ///   - turnedDown: The correction turned down after "Search instead", which looks the text
+    ///     up without correcting it (REQ-FLOW-6); nil otherwise.
+    private func lookUp(_ text: String, turnedDown: String? = nil) async {
         guard isSearchEnabled, let opened = dictionary, !SpellingKeys.searchKey(text).isEmpty
         else {
             return
         }
         stopSuggesting()
         let lookup = latest
+        let guesses = await userData.guesses(asking: fallback)
         let outcome = await Self.look(
             up: text,
             in: opened,
             keyList: keyList,
-            correcting: correcting,
+            guesses: guesses,
             turnedDown: turnedDown
         )
         guard lookup == latest else {
@@ -324,8 +284,11 @@ public final class SearchModel {
         }
         switch outcome {
         case .success(let result):
-            content = result
-            if result.givesResult {
+            content = result.content
+            if !result.saved.isEmpty {
+                refresh(text, saved: result.saved, guesses: guesses, sources: opened.sources)
+            }
+            if result.content.givesResult {
                 // REQ-USR-1, D-253: a query that gave a result is kept, as submitted.
                 await userData.remember(text)
             }
@@ -334,6 +297,34 @@ public final class SearchModel {
             if let problem = DictionaryProblem(error) {
                 content = .problem(problem)
             }
+        }
+    }
+
+    /// REQ-SAVE-2: asks, in the background, each available engine that did not answer the saved
+    /// answer just shown; the cards change only while that result is still on screen.
+    ///
+    /// - Parameters:
+    ///   - text: The query.
+    ///   - saved: The saved answer shown.
+    ///   - guesses: Steps 6 and 7.
+    ///   - sources: The dictionary's sources, for the cards.
+    private func refresh(
+        _ text: String,
+        saved: [EngineAnswer],
+        guesses: GuessLookup,
+        sources: [DictionarySource]
+    ) {
+        let shown = latest
+        guard case .cards(_, let didYouMean) = content else {
+            return
+        }
+        refreshing = Task {
+            let all = await guesses.refreshed(for: text, saved: saved)
+            guard !all.isEmpty, shown == latest else {
+                return
+            }
+            content = Self.guessContent(
+                all, builder: CardBuilder(sources: sources), didYouMean: didYouMean)
         }
     }
 

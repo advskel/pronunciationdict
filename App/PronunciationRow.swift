@@ -47,19 +47,30 @@ internal struct PronunciationRow: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The source names, joined by commas (REQ-UI-12).
+    private var sourceLine: some View {
+        Text(verbatim: DisplayTexts.sourceLine(of: pronunciation))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+    }
+
     /// The source line, a button that opens Data Sources, and the Wikipedia article links
     /// (REQ-UI-12, REQ-UI-13).
+    ///
+    /// A guess's line names its engines and is plain text (D-259).
     ///
     /// - Parameter showSources: Opens Data Sources.
     /// - Returns: The lines.
     private func sources(_ showSources: @escaping () -> Void) -> some View {
         VStack(alignment: .leading) {
-            Button(action: showSources) {
-                Text(verbatim: DisplayTexts.sourceLine(of: pronunciation))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            if pronunciation.opensDataSources {
+                Button(action: showSources) {
+                    sourceLine
+                }
+                .buttonStyle(.borderless)
+            } else {
+                sourceLine
             }
-            .buttonStyle(.borderless)
             // REQ-UI-13, D-159: each Wikipedia article opens in the browser (REQ-PRIV-3).
             ForEach(pronunciation.wikipediaArticles, id: \.self) { article in
                 if let url = article.url {

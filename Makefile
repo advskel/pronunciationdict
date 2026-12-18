@@ -7,7 +7,7 @@
 # Everything that holds Swift code.
 SWIFT_PATHS := App Packages
 # Every package. Each gets a lane of its own: its tests, then its coverage floor (REQ-DEV-6).
-PACKAGES := PronounceFlow PronounceGate PronounceKit PronouncePipeline PronounceStore
+PACKAGES := PronounceFallback PronounceFlow PronounceGate PronounceKit PronouncePipeline PronounceStore
 # Each lane of `make check` writes its log here (REQ-DEV-2, D-60).
 GATE_LOGS := .gate
 # The gate's own tool (D-57), built apart from the package's tests, so that the lanes can run it

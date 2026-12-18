@@ -296,7 +296,7 @@ files in git, and the documents.
 - [x] **M13** Suggestions while typing — 2026-12-18, commit "M13: Suggestions while typing"
 - [x] **M14** The rest of the lookup: full-text, word forms, typo correction — 2026-12-18, commit "M14: The rest of the lookup: full-text, word forms, typo correction"
 - [x] **M15** Recent searches, favorites, settings, and credits — 2026-12-18, commit "M15: Recent searches, favorites, settings, and credits"
-- [ ] **M16** The small model and saved answers
+- [x] **M16** The small model and saved answers — 2026-12-18, commit "M16: The small model and saved answers"
 - [ ] **M17** Apple's on-phone model
 - [ ] **R3** Review: the app (M13–M17) *(review)*
 - [ ] **M18** The evaluation set and the scoring tool
@@ -1364,24 +1364,25 @@ network, labeled as a guess.
 P-FB-1,
 -5; P-CONF-8; P-VER-8; D-9, D-10, D-33; A-12.
 
-- [ ] The `PronounceFallback` package: swift-bart-g2p pinned (P-VER-8);
+- [x] The `PronounceFallback` package: swift-bart-g2p pinned (P-VER-8);
   added to the gate, and linked into the app.
-- [ ] The engine interface: a query in, records or nothing out. A
+- [x] The engine interface: a query in, records or nothing out. A
   failure, a refusal, a timeout, or an invalid answer is "nothing"
   (REQ-FB-1). Stub engines for tests (REQ-DEV-5).
-- [ ] Answer validation (REQ-ANS-1 to -5). An answer that fails is
+- [x] Answer validation (REQ-ANS-1 to -5). An answer that fails is
   discarded, and the engine is asked at most once more (REQ-FB-9).
-- [ ] The small-model engine: each word lowercased and predicted on its
+- [x] The small-model engine: each word lowercased and predicted on its
   own, its Misaki output read by the Misaki reader, and one `word`
   pronunciation labeled `guess` (REQ-FB-2, -7).
-- [ ] Steps 6 and 7 of the lookup flow. Saved answers are written after
+- [x] Steps 6 and 7 of the lookup flow. Saved answers are written after
   step 7, shown with their labels, refreshed in the background when an
   engine that did not answer becomes available, deleted once the
   dictionary has the key, and kept to P-FB-5 (REQ-SAVE-1 to -3,
   REQ-USR-3).
-- [ ] The Guessing state and the flagged guess card (REQ-UI-12). No
-  engine's error is ever shown (REQ-UI-16).
-- [ ] Flow test 3 of `06` §8, with a stub engine (D-59).
+- [x] The Guessing state and the flagged guess card (REQ-UI-12). No
+  engine's error is ever shown (REQ-UI-16). The small model's card
+  shows at once; the progress mark is for Apple's model (M17).
+- [x] Flow test 3 of `06` §8, with a stub engine (D-59).
 
 **Tests:** each way an engine can fail gives "nothing"; each rule of
 REQ-ANS, on an answer that breaks it; one retry and no more; a stress
@@ -1390,8 +1391,13 @@ does, read correctly; saved answers at P-FB-5, the least recently used
 removed first; a saved answer deleted when the dictionary gains its
 key; flow test 3.
 
-**Decisions:** none known, unless M1 found that the small model needs
-changes to run on iOS.
+**Decisions:** asked and recorded in planning, December 18, 2026:
+D-258 (swift-bart-g2p's 0.4 line, A-12 confirmed, O-143), D-259 ("Small
+on-phone model" as a guess's plain source line, O-144), D-260 (only a
+to z, apostrophes, and periods go to the small model, O-145), D-261
+(stress marks in a row count as one; a one-syllable word of several
+takes the primary, O-146), D-262 (A-13 for saved answers, P-FB-5 kept
+at 5,000).
 
 **Manual verification:** on the phone, in airplane mode: a made-up word
 and a rare surname; the guess, its warning, and the same answer at once
@@ -1399,11 +1405,11 @@ the second time.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M17 — Apple's on-phone model
 

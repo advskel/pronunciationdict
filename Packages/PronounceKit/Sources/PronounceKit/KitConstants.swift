@@ -165,4 +165,7 @@ internal enum KitConstants {
         "f": "rtdgcv", "g": "tyfhvb", "h": "yugjbn", "j": "uihknm", "k": "iojlm", "l": "opk",
         "z": "asx", "x": "zcsd", "c": "xvdf", "v": "cbfg", "b": "vngh", "n": "bmhj", "m": "njk",
     ]
+
+    /// The most records one answer from a model may have (REQ-ANS-1).
+    internal static let mostAnswerRecords = 3
 }

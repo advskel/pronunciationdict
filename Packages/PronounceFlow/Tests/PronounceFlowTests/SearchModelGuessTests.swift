@@ -1,0 +1,236 @@
+import Foundation
+import PronounceFallback
+import PronounceKit
+import PronounceStore
+import Testing
+
+@testable import PronounceFlow
+
+/// Tests of steps 6 and 7 on the screen's state (`07` §1, §4, §5, `06` §8), below the screen
+/// (D-59), with a stand-in small model.
+@MainActor
+internal struct SearchModelGuessTests {
+    /// A fixed time, December 18, 2026, 14:03:22 UTC.
+    nonisolated private static let start = Date(timeIntervalSince1970: 1_797_602_602)
+
+    /// The stand-in small model's answers, in Misaki notation.
+    nonisolated private static let answers = ["zxqvort": "zˈikvˌɔɹt", "blorf": "blˈɔɹf"]
+
+    /// A new, empty folder's `user.sqlite`.
+    ///
+    /// - Returns: The file's place.
+    private static func newFile() -> URL {
+        FileManager.default.temporaryDirectory
+            .appendingPathComponent("PronounceFlowGuessTests-\(UUID().uuidString)")
+            .appendingPathComponent("user.sqlite")
+    }
+
+    /// Deletes a test's folder.
+    ///
+    /// - Parameter url: The file whose folder goes.
+    private static func remove(_ url: URL) {
+        try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+    }
+
+    /// The small model on a stand-in.
+    ///
+    /// - Parameter log: Where the words it is given are logged.
+    /// - Returns: The engine.
+    private static func smallModel(log: WordLog) -> SmallModelEngine {
+        SmallModelEngine { StubPredictor(answers, log: log) }
+    }
+
+    /// A model on the fixture dictionary, keeping its data in a file, started.
+    ///
+    /// - Parameters:
+    ///   - url: The data's file.
+    ///   - engines: The engines of step 7.
+    /// - Returns: The model.
+    private static func started(at url: URL, engines: [any FallbackEngine]) async
+        -> SearchModel
+    {
+        let data = UserData(clock: WallClock { start }) { UserStore.open(url: url) }
+        let model = SearchModel(
+            userData: data,
+            clock: FlowClock(ManualClock()),
+            fallback: Fallback(engines: engines)
+        ) {
+            await OpenedDictionary.open(url: FixtureDictionary.url)
+        }
+        await model.start()
+        return model
+    }
+
+    /// The cards a model shows.
+    ///
+    /// - Parameter model: The model.
+    /// - Returns: The cards; none when it shows none.
+    private static func cards(_ model: SearchModel) -> [EntryCard] {
+        guard case .cards(let cards, _) = model.content else {
+            return []
+        }
+        return cards
+    }
+
+    @Test
+    internal func `REQ-UITEST-3 a word the dictionary lacks gets a guess, saved for next time`()
+        async throws
+    {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let log = WordLog()
+        let model = await Self.started(at: url, engines: [Self.smallModel(log: log)])
+        model.query = "Zxqvort"
+        await model.submit()
+        let card = try #require(Self.cards(model).first)
+        #expect(Self.cards(model).count == 1)
+        #expect(card.spelling == "Zxqvort")
+        #expect(card.kinds == [.word])
+        let pronunciation = try #require(card.pronunciations.first)
+        #expect(pronunciation.label == .guess)
+        #expect(pronunciation.ipa == "ˈzikˌvɔɹt")
+        #expect(pronunciation.respelling != nil)
+        #expect(pronunciation.flags == [.mayBeWrong])
+        // D-259: the engine is named in words, and the line opens nothing.
+        #expect(pronunciation.sourceNames == ["Small on-phone model"])
+        #expect(DisplayTexts.sourceLine(of: pronunciation) == "Small on-phone model")
+        #expect(!pronunciation.opensDataSources)
+        #expect(DisplayTexts.label(of: pronunciation) == "On-phone guess")
+        #expect(log.all == ["zxqvort"])
+        // REQ-SAVE-1, step 6: the second time, the saved answer shows without asking.
+        model.query = "zxqvort"
+        await model.submit()
+        #expect(Self.cards(model).first?.pronunciations.first?.ipa == "ˈzikˌvɔɹt")
+        #expect(log.all == ["zxqvort"])
+        // REQ-USR-1: a guessed query is kept in the recent searches.
+        #expect(model.userData.recentSearches.map(\.query) == ["zxqvort"])
+    }
+
+    @Test
+    internal func `REQ-UI-23 nothing found when no engine answers, and nothing is saved`()
+        async throws
+    {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let log = WordLog()
+        let model = await Self.started(at: url, engines: [Self.smallModel(log: log)])
+        model.query = "Zoëlla"
+        await model.submit()
+        #expect(model.content == .nothingFound(didYouMean: []))
+        #expect(log.all.isEmpty)
+        let store = try #require(UserStore.open(url: url))
+        #expect(try await store.savedAnswerKeys().isEmpty)
+    }
+
+    @Test
+    internal func `REQ-FLOW-3 Did you mean words stay above a guess`() async {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let model = await Self.started(at: url, engines: [GuessEngine("one", ipa: "ˈpɔɹsɛstɚ")])
+        model.query = "porcester"
+        await model.submit()
+        guard case .cards(let cards, let didYouMean) = model.content else {
+            Issue.record("no cards: \(model.content)")
+            return
+        }
+        #expect(didYouMean == ["Worcester"])
+        #expect(cards.first?.pronunciations.first?.label == .guess)
+    }
+
+    @Test
+    internal func `REQ-FLOW-3 the dictionary's answer comes before any engine`() async {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let engine = GuessEngine("one", ipa: "blɔɹf")
+        let model = await Self.started(at: url, engines: [engine])
+        model.query = "Peabody"
+        await model.submit()
+        #expect(Self.cards(model).allSatisfy { $0.pronunciations.first?.label != .guess })
+        #expect(engine.askCount == 0)
+    }
+
+    @Test
+    internal func `REQ-SAVE-2 an engine that did not answer before is asked in the background`()
+        async throws
+    {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let first = GuessEngine("first", ipa: "blɔɹf")
+        let before = await Self.started(at: url, engines: [first])
+        before.query = "blorf"
+        await before.submit()
+        #expect(first.askCount == 1)
+        let second = GuessEngine("second", ipa: "blɔɹv")
+        let model = await Self.started(at: url, engines: [first, second])
+        model.query = "blorf"
+        await model.submit()
+        // The saved answer shows at once; the refresh may finish before or after this point.
+        await model.refreshing?.value
+        #expect(Self.cards(model).map { $0.pronunciations.map(\.ipa) } == [["blɔɹf"], ["blɔɹv"]])
+        #expect(first.askCount == 1)
+        #expect(second.askCount == 1)
+        // The saved answer now names both engines, so a third look asks neither.
+        let store = try #require(UserStore.open(url: url))
+        #expect(try await store.savedAnswer(key: "blorf")?.engines == "first,second")
+        await model.submit()
+        await model.refreshing?.value
+        #expect(second.askCount == 1)
+    }
+
+    @Test
+    internal func `REQ-SAVE-2 a late answer changes nothing once the result is gone`()
+        async
+    {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let first = GuessEngine("first", ipa: "blɔɹf")
+        let before = await Self.started(at: url, engines: [first])
+        before.query = "blorf"
+        await before.submit()
+        let (gate, open) = AsyncStream<Void>.makeStream()
+        let late = GuessEngine("second", ipa: "blɔɹv", gate: gate)
+        let model = await Self.started(at: url, engines: [first, late])
+        model.query = "blorf"
+        await model.submit()
+        let shown = model.content
+        #expect(Self.cards(model).map { $0.pronunciations.map(\.ipa) } == [["blɔɹf"]])
+        model.query = "blorfs"
+        open.yield()
+        await model.refreshing?.value
+        #expect(late.askCount == 1)
+        #expect(model.content == shown)
+    }
+
+    @Test
+    internal func `REQ-SAVE-3 a saved answer goes once the dictionary has its key`() async throws {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let store = try #require(UserStore.open(url: url))
+        for key in ["peabody", "zxqvort"] {
+            try await store.saveAnswer(
+                key: key, query: key, records: "[]", engines: "", at: Self.start)
+        }
+        let model = await Self.started(at: url, engines: [])
+        await model.sweeping?.value
+        #expect(try await store.savedAnswerKeys() == ["zxqvort"])
+    }
+
+    @Test
+    internal func `REQ-USR-7 without the phone's data, a guess still shows and nothing is saved`()
+        async
+    {
+        let log = WordLog()
+        let model = SearchModel(
+            clock: FlowClock(ManualClock()),
+            fallback: Fallback(engines: [Self.smallModel(log: log)])
+        ) {
+            await OpenedDictionary.open(url: FixtureDictionary.url)
+        }
+        await model.start()
+        model.query = "blorf"
+        await model.submit()
+        await model.submit()
+        #expect(Self.cards(model).first?.pronunciations.first?.ipa == "blɔɹf")
+        #expect(log.all == ["blorf", "blorf"])
+    }
+}
