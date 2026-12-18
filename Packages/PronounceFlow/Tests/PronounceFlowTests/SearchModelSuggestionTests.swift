@@ -118,7 +118,7 @@ internal struct SearchModelSuggestionTests {
         let model = await Self.started(reader, clock: ManualClock())
         await model.submit(suggestion: long)
         #expect(model.query == String(long.prefix(64)))
-        guard case .cards(let cards) = model.content else {
+        guard case .cards(let cards, _) = model.content else {
             Issue.record("no cards: \(model.content)")
             return
         }

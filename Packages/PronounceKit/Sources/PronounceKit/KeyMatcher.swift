@@ -77,9 +77,92 @@ public struct KeyMatcher: Sendable {
             list: list,
             query: key.unicodeScalars.map(\.value),
             edits: edits,
-            picks: MatchPicks(list: list, capacity: count, skipping: skipping)
+            picks: MatchPicks(list: list, capacity: count, skipping: skipping),
+            wholeKeys: false
         )
         return walk.run()
+    }
+
+    /// The whole keys within the edits P-SRCH-3 allows of a query's whole search key, for typo
+    /// correction on submit, best first: by cost, then popularity, then length, then code
+    /// points, each display text once at its lowest cost (REQ-SRCH-4, D-249).
+    ///
+    /// The query's own key costs nothing and is never given. A cancelled task gets no matches.
+    ///
+    /// - Parameters:
+    ///   - query: What the user submitted.
+    ///   - count: The most matches to give.
+    ///   - skipping: Texts that are not given, such as a correction turned down (D-249).
+    /// - Returns: The matches; none when no edit is allowed.
+    public func correctionMatches(of query: String, count: Int, skipping: Set<String> = [])
+        -> [KeyMatch]
+    {
+        let key = SpellingKeys.searchKey(query)
+        let edits = Self.allowedEdits(for: query)
+        guard edits > 0, count > 0 else {
+            return []
+        }
+        var walk = TypoWalk(
+            list: list,
+            query: key.unicodeScalars.map(\.value),
+            edits: edits,
+            picks: MatchPicks(list: list, capacity: count, skipping: skipping),
+            wholeKeys: true
+        )
+        return walk.run()
+    }
+
+    /// The match to correct to automatically, if P-SRCH-5 allows one: exactly one match has the
+    /// lowest cost, that cost is at most 1.0, and the match has a popularity of at least 64
+    /// (D-245).
+    ///
+    /// - Parameter matches: Matches from `correctionMatches`, best first, with room for at
+    ///   least two.
+    /// - Returns: The correction, or nil.
+    public func automaticCorrection(in matches: [KeyMatch]) -> KeyMatch? {
+        guard let best = matches.first, best.cost <= KitConstants.automaticCorrectionCost,
+            list.popularity(at: best.index) >= KitConstants.automaticCorrectionPopularity
+        else {
+            return nil
+        }
+        // Costs come in steps of a half-point, so one lowest cost is always a step below the
+        // rest (D-245).
+        if matches.count > 1, matches[1].cost <= best.cost {
+            return nil
+        }
+        return best
+    }
+
+    /// The popularity of a key, if the list has it (P-SRCH-7), as D-246 ranks a compound's
+    /// parts.
+    ///
+    /// - Parameter key: A search key.
+    /// - Returns: Its popularity, or nil when the list has no such key.
+    public func popularity(ofKey key: String) -> Int? {
+        let bytes = Array(key.utf8)
+        let index = list.firstIndex(in: 0..<list.count) { index in
+            !list.keyBytes(at: index).lexicographicallyPrecedes(bytes)
+        }
+        guard index < list.count, list.keyBytes(at: index).elementsEqual(bytes) else {
+            return nil
+        }
+        return list.popularity(at: index)
+    }
+
+    /// The search key of a match, to read its entries.
+    ///
+    /// - Parameter match: A match from this matcher.
+    /// - Returns: Its key.
+    public func key(of match: KeyMatch) -> String {
+        list.key(at: match.index)
+    }
+
+    /// Whether the list has a key.
+    ///
+    /// - Parameter key: A search key.
+    /// - Returns: True when the list has it.
+    public func contains(key: String) -> Bool {
+        popularity(ofKey: key) != nil
     }
 
     /// The places of the keys that start with some bytes.

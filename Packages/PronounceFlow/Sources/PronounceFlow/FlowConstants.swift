@@ -18,4 +18,11 @@ internal enum FlowConstants {
 
     /// REQ-UI-13, D-159: the address an article's title follows.
     internal static let wikipediaArticleBase = "https://en.wikipedia.org/wiki/"
+
+    /// P-SRCH-6: the most "Did you mean" words shown.
+    internal static let didYouMeanCount = 3
+
+    /// P-WF-2: the fewest letters of a part of a compound, for reading the parts' popularity
+    /// when the key list did not load.
+    internal static let shortestCompoundPart = 3
 }

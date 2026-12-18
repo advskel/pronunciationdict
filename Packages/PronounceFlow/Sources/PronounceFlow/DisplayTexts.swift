@@ -38,6 +38,32 @@ public enum DisplayTexts {
         LocalizedStringResource("No pronunciation found", comment: "06 section 4: nothing matched")
     }
 
+    /// REQ-UI-15: the correction line's start, before the text shown in italics.
+    public static var showingResultsFor: LocalizedStringResource {
+        LocalizedStringResource(
+            "Showing results for", comment: "REQ-UI-15: the correction line, before the correction")
+    }
+
+    /// REQ-UI-15: the correction line's button, before the query as typed in italics.
+    public static var searchInsteadFor: LocalizedStringResource {
+        LocalizedStringResource(
+            "Search instead for", comment: "REQ-UI-15: the correction line, before the typed query")
+    }
+
+    /// REQ-UI-15: the heading of the "Did you mean" words.
+    public static var didYouMean: LocalizedStringResource {
+        LocalizedStringResource("Did you mean", comment: "REQ-UI-15: before the offered words")
+    }
+
+    /// REQ-UI-15: a built card's detail, before what it was built from in italics (D-248).
+    public static var builtFrom: LocalizedStringResource {
+        LocalizedStringResource(
+            "from", comment: "REQ-UI-15: a built card, before its base or parts")
+    }
+
+    /// REQ-UI-15: what joins the parts a composed card names (D-248).
+    public static let partJoin = " + "
+
     /// The message of a dictionary problem (REQ-DB-3, D-130).
     ///
     /// - Parameter problem: The problem.

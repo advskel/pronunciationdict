@@ -109,6 +109,30 @@
         }
       }
     },
+    "Did you mean" : {
+      "comment" : "REQ-UI-15: before the offered words",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did you mean"
+          }
+        }
+      }
+    },
+    "from" : {
+      "comment" : "REQ-UI-15: a built card, before its base or parts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from"
+          }
+        }
+      }
+    },
     "From its parts" : {
       "comment" : "P-ENT-2: the label derived",
       "extractionState" : "manual",
@@ -249,6 +273,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search %@ ms; key list loading"
+          }
+        }
+      }
+    },
+    "Search instead for" : {
+      "comment" : "REQ-UI-15: the correction line, before the typed query",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search instead for"
+          }
+        }
+      }
+    },
+    "Showing results for" : {
+      "comment" : "REQ-UI-15: the correction line, before the correction",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing results for"
           }
         }
       }

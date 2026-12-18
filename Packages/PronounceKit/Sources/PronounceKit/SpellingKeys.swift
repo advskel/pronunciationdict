@@ -131,6 +131,15 @@ public enum SpellingKeys {
         words(query).map { searchKey($0) }.filter { !$0.isEmpty }
     }
 
+    /// A query's words as typed, split as `tokens` splits them, without those whose key is empty
+    /// (REQ-KEY-5): what the lookup corrects or composes word by word (REQ-FLOW-5, REQ-WF-5).
+    ///
+    /// - Parameter query: What the user typed.
+    /// - Returns: The words, unfolded, one for each token.
+    public static func typedWords(_ query: String) -> [String] {
+        words(query).filter { !searchKey($0).isEmpty }
+    }
+
     /// The words the full-text table holds for a spelling or a context: each word's token, then
     /// its alternate key when it has one (REQ-DB-6, D-90).
     ///

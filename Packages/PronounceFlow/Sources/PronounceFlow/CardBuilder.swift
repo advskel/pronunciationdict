@@ -82,7 +82,8 @@ public struct CardBuilder: Sendable {
             kinds: [entry.kind],
             context: entry.context,
             detail: entry.detail,
-            pronunciations: entry.pronunciations.map { pronunciation(for: [$0]) }
+            pronunciations: entry.pronunciations.map { pronunciation(for: [$0]) },
+            builtFrom: WordForms.builtFrom(entry)
         )
     }
 
@@ -127,7 +128,8 @@ public struct CardBuilder: Sendable {
         if first.label == .aiAnswer || first.label == .guess {
             flags.append(.mayBeWrong)
         }
-        if sources.contains(.override) {
+        // D-248: nobody checked a form the lookup built, so it is never marked checked.
+        if sources.contains(.override), first.label != .derived {
             flags.append(.checked)
         }
         let american = first.language.isAmericanEnglish

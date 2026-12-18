@@ -21,6 +21,10 @@ public struct EntryCard: Sendable, Hashable {
     /// The pronunciations, in display order.
     public let pronunciations: [CardPronunciation]
 
+    /// For an entry the lookup built, the spellings it was built from, which the card names as
+    /// "from *base*" or "from *part* + *part*" (REQ-UI-15, D-248); empty otherwise.
+    public let builtFrom: [String]
+
     /// Makes a card.
     ///
     /// - Parameters:
@@ -30,13 +34,15 @@ public struct EntryCard: Sendable, Hashable {
     ///   - context: The context.
     ///   - detail: The detail, if any.
     ///   - pronunciations: The pronunciations.
+    ///   - builtFrom: What a built entry was built from; empty for others.
     public init(
         position: Int,
         spelling: String,
         kinds: [EntryKind],
         context: String,
         detail: String?,
-        pronunciations: [CardPronunciation]
+        pronunciations: [CardPronunciation],
+        builtFrom: [String] = []
     ) {
         self.position = position
         self.spelling = spelling
@@ -44,5 +50,6 @@ public struct EntryCard: Sendable, Hashable {
         self.context = context
         self.detail = detail
         self.pronunciations = pronunciations
+        self.builtFrom = builtFrom
     }
 }

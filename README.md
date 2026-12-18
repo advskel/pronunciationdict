@@ -4,9 +4,10 @@ An iOS app that shows how to say a word or name, as IPA and as a
 plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** M0 to M13 and the reviews R1 and R2 are done (R2 checked the
+**Status:** M0 to M14 and the reviews R1 and R2 are done (R2 checked the
 pipeline and the data, and added a hand-checked drop list of wrong
-source rows); next is M14, the rest of the lookup. Built so far: the
+source rows); next is M15, recent searches, favorites, settings, and
+credits. Built so far: the
 quality gate, the early checks (results in
 [docs/early-checks.md](docs/early-checks.md)), the core logic, the
 dictionary file, the pipeline with a dictionary from ten sources
@@ -18,7 +19,10 @@ three lists that carry no pronunciations (the 2020 Census's last names
 and first names, and wordfreq's word frequencies), and an app that
 suggests words and names while you type, forgiving typos, looks a word
 up, shows its cards, and links each Wikipedia pronunciation to its
-article.
+article. When a word is missing, the app matches the words of a longer
+query, builds plurals, pasts, and -ing forms from their base, corrects
+a typo or offers "Did you mean", and builds compounds and names from
+their parts.
 What version 1 is lives in [docs/spec/](docs/spec/README.md).
 The order of the work is in [PLAN.md](PLAN.md). What is still undecided
 is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in

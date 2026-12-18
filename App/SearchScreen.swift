@@ -45,15 +45,33 @@ internal struct SearchScreen: View {
         case .hint:
             message(DisplayTexts.hint)
 
-        case .nothingFound:
-            message(DisplayTexts.nothingFound)
+        case .nothingFound(let words):
+            VStack {
+                message(DisplayTexts.nothingFound)
+                if !words.isEmpty {
+                    List { didYouMean(words) }
+                }
+            }
 
         case .suggestions(let texts):
             suggestions(texts)
 
-        case .cards(let cards):
-            List(cards, id: \.position) { card in
-                EntryCardView(card: card)
+        case .cards(let cards, let words):
+            List {
+                if !words.isEmpty {
+                    didYouMean(words)
+                }
+                ForEach(cards, id: \.position) { card in
+                    EntryCardView(card: card)
+                }
+            }
+
+        case .corrected(let correction, let cards):
+            List {
+                correctionLine(correction)
+                ForEach(cards, id: \.position) { card in
+                    EntryCardView(card: card)
+                }
             }
         }
     }
@@ -67,6 +85,44 @@ internal struct SearchScreen: View {
             initialValue: SearchModel(
                 dictionaryURL: Bundle.main.url(forResource: "dictionary", withExtension: "sqlite"),
                 keyList: keyList))
+    }
+
+    /// The correction line: "Showing results for *Worcester*. Search instead for *worcseter*.",
+    /// whose second sentence is a button that looks up the query as typed (REQ-UI-15,
+    /// REQ-FLOW-6).
+    ///
+    /// - Parameter correction: The correction.
+    /// - Returns: The line.
+    private func correctionLine(_ correction: SearchCorrection) -> some View {
+        VStack(alignment: .leading) {
+            // REQ-SEC-4: dictionary text and the typed query are shown as they are.
+            Text(DisplayTexts.showingResultsFor) + Text(verbatim: " ")
+                + Text(verbatim: correction.shown).italic() + Text(verbatim: ".")
+            Button {
+                Task { await model.searchInstead() }
+            } label: {
+                Text(DisplayTexts.searchInsteadFor) + Text(verbatim: " ")
+                    + Text(verbatim: correction.typed).italic() + Text(verbatim: ".")
+            }
+        }
+    }
+
+    /// The "Did you mean" words, each a button that looks it up (REQ-UI-15, D-249).
+    ///
+    /// - Parameter words: The words, from the dictionary.
+    /// - Returns: The section.
+    private func didYouMean(_ words: [String]) -> some View {
+        Section {
+            ForEach(words, id: \.self) { word in
+                Button {
+                    Task { await model.submit(didYouMean: word) }
+                } label: {
+                    Text(verbatim: word)
+                }
+            }
+        } header: {
+            Text(DisplayTexts.didYouMean)
+        }
     }
 
     /// The suggestions, each a button that looks its text up, and in a Debug build the line of

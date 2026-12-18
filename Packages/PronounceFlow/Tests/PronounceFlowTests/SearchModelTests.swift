@@ -40,7 +40,7 @@ internal struct SearchModelTests {
     /// - Parameter model: The model.
     /// - Returns: The spellings.
     private static func spellings(_ model: SearchModel) -> [String] {
-        guard case .cards(let cards) = model.content else {
+        guard case .cards(let cards, _) = model.content else {
             return []
         }
         return cards.map(\.spelling)
@@ -53,7 +53,7 @@ internal struct SearchModelTests {
         let model = await Self.started()
         model.query = "Peabody"
         await model.submit()
-        guard case .cards(let cards) = model.content else {
+        guard case .cards(let cards, _) = model.content else {
             Issue.record("no cards: \(model.content)")
             return
         }
@@ -87,7 +87,7 @@ internal struct SearchModelTests {
         let model = await Self.started()
         model.query = "blorptastic"
         await model.submit()
-        #expect(model.content == .nothingFound)
+        #expect(model.content == .nothingFound(didYouMean: []))
     }
 
     @Test

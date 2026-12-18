@@ -25,8 +25,23 @@ public struct ExactLookup: Sendable {
         guard !key.isEmpty else {
             return []
         }
+        return try await entries(forKey: key, typed: query)
+    }
+
+    /// The entries of a key, those spelled as some text first, ignoring case, then the rest,
+    /// each group in `sort` order (REQ-FLOW-4): step 1's order, also for a base (D-248) and a
+    /// correction.
+    ///
+    /// - Parameters:
+    ///   - key: The search key.
+    ///   - text: The text the spellings are compared with.
+    /// - Returns: The entries, in order.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    internal func entries(forKey key: String, typed text: String) async throws(DictionaryReadError)
+        -> [Entry]
+    {
         let found = try await reader.entries(forKey: key)
-        let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let asTyped = found.filter { SpellingKeys.sameIgnoringCase($0.spelling, typed) }
         let others = found.filter { !SpellingKeys.sameIgnoringCase($0.spelling, typed) }
         return asTyped + others

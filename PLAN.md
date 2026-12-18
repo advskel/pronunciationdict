@@ -294,7 +294,7 @@ files in git, and the documents.
 - [x] **M12** The override list and the full dictionary — 2026-12-16, commit "M12: The override list and the full dictionary"
 - [x] **R2** Review: the pipeline and the data (M9–M12) *(review)* — 2026-12-16, commit "R2: review fixes"
 - [x] **M13** Suggestions while typing — 2026-12-18, commit "M13: Suggestions while typing"
-- [ ] **M14** The rest of the lookup: full-text, word forms, typo correction
+- [x] **M14** The rest of the lookup: full-text, word forms, typo correction — 2026-12-18, commit "M14: The rest of the lookup: full-text, word forms, typo correction"
 - [ ] **M15** Recent searches, favorites, settings, and credits
 - [ ] **M16** The small model and saved answers
 - [ ] **M17** Apple's on-phone model
@@ -1250,32 +1250,41 @@ answer the dictionary can give.
 
 **Spec:** `07` §1, steps 2 to 5 (REQ-FLOW-3, -5, -6), §2 (REQ-SRCH-4),
 §3 (REQ-WF-1 to -6); `06` §3 (REQ-UI-15), §4, §8 (flow test 2);
-REQ-READ-3; REQ-KEY-5; P-SRCH-3, -5, -6; P-WF-1 to -3; P-CONF-4, -5;
-A-10.
+REQ-READ-3; REQ-KEY-5; REQ-IPA-10; REQ-UI-12; P-SRCH-3, -5, -6; P-WF-1
+to -3; P-CONF-4, -5; A-10; D-242 to D-249.
 
-- [ ] Step 2: full-text match for a query of two or more words. If
-  nothing matches, each word is corrected and the match is tried once
-  more (REQ-FLOW-5).
-- [ ] Step 3: inflection. Bases in the order of REQ-WF-1, the ending's
-  sound added and normalized, and one `derived` entry (REQ-WF-1 to -3).
-- [ ] Step 4: typo correction on whole keys (REQ-SRCH-4). P-SRCH-5
-  decides an automatic correction. Otherwise up to P-SRCH-6 "Did you
-  mean" words are shown above whatever a later step gives (REQ-FLOW-3).
-- [ ] Step 5: a compound of two words, or a name made of known words
-  (REQ-WF-4 to -6).
-- [ ] The correction line with "search instead", which continues at
-  step 5 (REQ-FLOW-6); "from *base*" and "from *part* + *part*" on a
-  derived card; "Did you mean" words as buttons (REQ-UI-15).
-- [ ] Flow test 2 of `06` §8 (D-59).
+- [x] Step 2: full-text match for a query of two or more words. If
+  nothing matches, each word that is not a key takes its best
+  whole-key match and the match is tried once more, shown as a
+  correction (REQ-FLOW-5, D-249).
+- [x] Step 3: inflection. Bases in the order of REQ-WF-1 (D-244), the
+  ending's sound added with D-242's stress and normalized, and one
+  `derived` entry with the base's notes and sources (REQ-WF-1 to -3,
+  D-243, D-248).
+- [x] Step 4: typo correction on whole keys (REQ-SRCH-4). P-SRCH-5
+  (D-245) decides an automatic correction. Otherwise up to P-SRCH-6
+  "Did you mean" words are shown above whatever a later step gives
+  (REQ-FLOW-3). A submit waits for the key list (D-249).
+- [x] Step 5: a compound of two words, split by D-246, or a name made
+  of known words (REQ-WF-4 to -6, D-242, D-248).
+- [x] The correction line with "search instead", which goes on without
+  correcting (REQ-FLOW-6, D-249); "from *base*" and "from *part* +
+  *part*" on a derived card, with no "Checked" mark (REQ-UI-12, D-248);
+  "Did you mean" words as buttons (REQ-UI-15).
+- [x] Flow test 2 of `06` §8 (D-59).
 
 **Tests:** one word for each base rule of REQ-WF-1, in its order, and
-both doubled-consonant cases; each sound class of REQ-WF-2; P-WF-1 and
-P-WF-2 at their boundaries; the split whose shorter part is longest;
-the second part's stress; each clause of P-SRCH-5 at and beside its
-limit; the order of the steps, and which step ends the lookup; flow
-test 2.
+both doubled-consonant cases; a `word` base before a `name` base; each
+sound class of REQ-WF-2; the stress of D-242 for an inflection, a
+compound, and a name; a base that keeps its vowel before ɹ (D-243);
+P-WF-1 and P-WF-2 at their boundaries; the split by popularity, then
+the one whose shorter part is longest, then the first; the second
+part's stress; each clause of P-SRCH-5 at and beside its limit,
+popularity 64 included; the details of D-248 and D-249; the order of
+the steps, and which step ends the lookup; flow test 2.
 
-**Decisions:** none known.
+**Decisions:** D-242 to D-249, from M14's planning (O-46, O-129 to
+O-134, A-10).
 
 **Manual verification:** on the phone: *worcseter*, *peabodys*,
 *running*, a compound, "ed koch", and a query that only "Did you mean"
@@ -1283,11 +1292,11 @@ can help.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M15 — Recent searches, favorites, settings, and credits
 
@@ -1770,7 +1779,7 @@ against the code.
 | REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15 and M21 (-9), M8 and M22 (-10), M15 and M22 (-12) |
 | REQ-ARCH-1 to -7 | M0 (-1, -3, -5), M2 (-1, -6), M4 (-6, as does each new package), M8 (-4, -5), M17 (-7); -2 in every milestone and review |
 | REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9) |
-| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164) |
+| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243) |
 | REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
 | REQ-ENT-1 to -8, REQ-REC-1 to -3 | M3; M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164) |
 | REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8) |
@@ -1781,7 +1790,7 @@ against the code.
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
 | REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6; M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238) |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2) |
-| REQ-UI-1 to -24 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4), M1 (-21; -22 removed by D-70) |
+| REQ-UI-1 to -24 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4), M1 (-21; -22 removed by D-70) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole |
 | REQ-UITEST-1 to -5 (`06` §8, flow tests 1 to 5) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
 | REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
@@ -1824,3 +1833,4 @@ against the code.
 | 2026-12-16 | R2 done: its findings fixed (`docs/reviews/R2.md`), and its 31 spec problems decided with the owner (D-190 to D-234, O-83 answered by D-226). The drop list holds 38 rows. R2's entry notes that no spec problem was left for `OPEN_QUESTIONS.md`. |
 | 2026-12-18 | M13's planning (D-235 to D-241), after the suggestions were measured on the full dictionary: the prefix read REQ-READ-6 (O-26); edits and costs, with P-SRCH-9's neighbors (O-124); full-text matches as exact, and no text twice (O-52, O-125); a name's text before a possessive's in a key's display text, so M13 changes the pipeline and rebuilds the dictionary (O-90 (a), O-126); P-SRCH-7 kept (O-90 (b)); measured on the owner's iPhone 16 Pro Max and the Mac, with a Debug-only line, the A12 waiting for M22 (O-22, O-128); `06`'s unwritten rules written (O-92, O-127). M13's entry gains boxes for the display text with the rebuild and for the Debug line; its Spec, Tests, Decisions, and Manual verification match. |
 | 2026-12-18 | M13 done: the matcher, the key list, suggestions with full-text matches, the Debug line, and the display rule of D-238 (435 keys changed in the rebuilt dictionary). Measured on the Mac: p95 8.9 ms, the key list 11.3 MB. |
+| 2026-12-18 | M14's planning (D-242 to D-249), after the lookup's rules were measured on the full dictionary: stress for built pronunciations (O-129); their vowel before ɹ (O-46); REQ-WF-1's base order and words before names (O-130); P-SRCH-5 with a popularity floor of 64 (O-131); a compound's split by its parts' popularity (O-132); A-10 confirmed; built entries' details and no "Checked" mark on them (O-133, O-134); the lookup screen's details (O-134). M14's entry now cites the decisions, REQ-IPA-10, and REQ-UI-12. O-135 added for M19. |

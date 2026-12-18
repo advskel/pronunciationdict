@@ -36,9 +36,9 @@ has a suggested answer; none is settled.
 
 | ID | Gap | Suggested answer | Needed by |
 |---|---|---|---|
-| O-46 | A pronunciation derived from a base word (REQ-WF-2) is labeled `derived`. Is it written in General American even when its base pronunciation keeps its vowels before ɹ (REQ-IPA-10: `local`, `self`, or from the override list), as in *Harry's* from a local ˈhæɹi? Found in M2's planning. | It keeps its base's vowels before ɹ. | M14 |
 | O-93 | Rank and confidence disagree: Misaki silver is rank 6 with confidence 0.60, AmEPD and CMUdict ranks 8 and 9 with 0.75, and REQ-MRG-3 orders by rank, so in 1,180 entries a silver-only form is "Common US" ahead of a better-supported one (*Carlos* /ˈkɑɹloʊz/, *Colin* /ˈkɑlɪn/). Also, `generated` counts as a family, so Moby and an AI answer that agree get 0.90. Found in R1. | Settle with the evaluation (P-SRC, A-16). | M19 |
 | O-94 | An AI answer that carries `local`, `self`, or `original` keeps that label (REQ-MRG-4, REQ-MRG-7), so it is not labeled `ai` and the app shows no warning (REQ-UI-12), though REQ-GEN-7 says generated answers are labeled `ai`. Found in R1. | A pronunciation whose only source is `generated` is labeled `ai` whatever it carries, and an original-language one gets the warning too. | M20 |
+| O-135 | Compounds and names built from parts (step 5 of `07` §1) come before the on-phone models (steps 6 and 7), so a wrong split stops the lookup before a model can answer. Of 3,029 frequent English words of six or more letters that the dictionary lacks and that reach step 5, 1,182 are composed, some from rare short entries (*masashi* as *masa* + *shi*, *goreng* as *gor* + *eng*, *mornin* as *mor* + *nin*). A popularity floor on the parts loses real compounds (64 loses 510 of 4,935) and still keeps some of these. Found in M14's planning. | Settle with the evaluation: compare step 5's answers with the models' on the evaluation set, and limit step 5 or move it after the models if they do better. | M19 |
 
 ## Settled by the evaluation
 

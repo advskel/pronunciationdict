@@ -31,6 +31,10 @@ public struct Pronunciation: Sendable, Hashable {
     /// language.
     public let americanIPA: AmericanIPA?
 
+    /// Whether it keeps the vowel its source gives before ɹ (REQ-IPA-10): labeled `local` or
+    /// `self`, given by the override list, or built from such a pronunciation (D-243).
+    public let keepsVowelsBeforeR: Bool
+
     /// Makes a pronunciation, checking the rules of `04` §1.
     ///
     /// - Parameters:
@@ -42,6 +46,8 @@ public struct Pronunciation: Sendable, Hashable {
     ///   - note: Its note, if any.
     ///   - reviewed: Whether a person has checked it.
     ///   - references: The sources' own references, each of a source it has (REQ-DB-10).
+    ///   - builtFromKeptVowels: Whether it was built from a pronunciation that keeps the vowel
+    ///     before ɹ, so that it keeps it too (D-243).
     /// - Throws: `EntryError` when it breaks a rule: a language that is no original language
     ///   (D-151), IPA not valid in its form (REQ-ENT-4, REQ-IPA-10), a label that contradicts its
     ///   language (REQ-ENT-7), no source or a source twice, a confidence outside 0 to 1, or a
@@ -54,7 +60,8 @@ public struct Pronunciation: Sendable, Hashable {
         confidence: Double,
         note: String? = nil,
         reviewed: Bool = true,
-        references: [SourceReference] = []
+        references: [SourceReference] = [],
+        builtFromKeptVowels: Bool = false
     ) throws(EntryError) {
         try PronunciationCheck.language(language)
         try PronunciationCheck.label(label, language: language)
@@ -68,7 +75,8 @@ public struct Pronunciation: Sendable, Hashable {
             throw .confidenceOutOfRange(confidence)
         }
         try PronunciationCheck.references(references, sources: sources)
-        let keepsVowels = label.keepsVowelsBeforeR || sources.contains(.override)
+        let keepsVowels =
+            label.keepsVowelsBeforeR || sources.contains(.override) || builtFromKeptVowels
         self.americanIPA = try PronunciationCheck.ipa(
             ipa, language: language, keepsVowelsBeforeR: keepsVowels)
         self.ipa = ipa
@@ -79,5 +87,6 @@ public struct Pronunciation: Sendable, Hashable {
         self.confidence = confidence
         self.reviewed = reviewed
         self.references = references.sorted()
+        self.keepsVowelsBeforeR = keepsVowels
     }
 }

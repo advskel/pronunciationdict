@@ -1,0 +1,113 @@
+import Testing
+
+@testable import PronounceKit
+
+/// Tests of typo correction on whole keys (`07` §1 step 4, REQ-SRCH-4, P-SRCH-5, D-245).
+internal struct KeyMatcherCorrectionTests {
+    /// A list of keys, each its own display text, with popularity 1 unless given.
+    ///
+    /// - Parameter keys: The keys and their popularity, in any order.
+    /// - Returns: The list.
+    /// - Throws: `SearchKeyListError` for an empty or repeated key.
+    private static func list(_ keys: [String: Int]) throws -> SearchKeyList {
+        var list = SearchKeyList()
+        for key in keys.keys.sorted(by: { Array($0.utf8).lexicographicallyPrecedes($1.utf8) }) {
+            try list.append(key: key, popularity: keys[key] ?? 1, display: key)
+        }
+        return list
+    }
+
+    /// The texts and costs of the whole-key matches of a query.
+    ///
+    /// - Parameters:
+    ///   - query: The query.
+    ///   - keys: The keys and their popularity.
+    ///   - count: The most matches.
+    /// - Returns: "text cost" for each match.
+    /// - Throws: `SearchKeyListError` for an empty key.
+    private static func corrections(_ query: String, _ keys: [String: Int], count: Int)
+        throws -> [String]
+    {
+        let matches = KeyMatcher(list: try list(keys)).correctionMatches(of: query, count: count)
+        return matches.map { match in "\(match.text) \(match.cost)" }
+    }
+
+    /// The texts and costs of up to four whole-key matches of a query.
+    ///
+    /// - Parameters:
+    ///   - query: The query.
+    ///   - keys: The keys and their popularity.
+    /// - Returns: "text cost" for each match.
+    /// - Throws: `SearchKeyListError` for an empty key.
+    private static func corrections(_ query: String, _ keys: [String: Int]) throws -> [String] {
+        try corrections(query, keys, count: 4)
+    }
+
+    /// The automatic correction of a query, if any.
+    ///
+    /// - Parameters:
+    ///   - query: The query.
+    ///   - keys: The keys and their popularity.
+    /// - Returns: The correction's text.
+    /// - Throws: `SearchKeyListError` for an empty key.
+    private static func automatic(_ query: String, _ keys: [String: Int]) throws -> String? {
+        let matcher = KeyMatcher(list: try list(keys))
+        return matcher.automaticCorrection(
+            in: matcher.correctionMatches(of: query, count: 2))?.text
+    }
+
+    @Test
+    internal func `REQ-SRCH-4 typo correction compares whole keys, not beginnings`() throws {
+        let keys = ["worcester": 82, "worcesterma": 64, "worcestershire": 90]
+        #expect(try Self.corrections("worcseter", keys) == ["worcester 1"])
+        // The query's own key is no correction.
+        #expect(try Self.corrections("worcester", keys) == ["worcesterma 4"])
+        #expect(try Self.corrections("ab", ["abc": 100]).isEmpty)
+    }
+
+    @Test
+    internal func `REQ-SRCH-4 whole-key matches rank by cost, popularity, length, code points`()
+        throws
+    {
+        let keys = ["kotch": 70, "koch": 135, "ketch": 53, "notch": 87, "kitsch": 60]
+        #expect(
+            try Self.corrections("kotchh", keys, count: 3) == ["kotch 1", "koch 3", "ketch 3"])
+    }
+
+    @Test
+    internal func `P-SRCH-5 one lowest cost of at most 1.0 corrects automatically`() throws {
+        #expect(try Self.automatic("worcseter", ["worcester": 82]) == "worcester")
+        // A cost of 1.0 still corrects; 1.5 does not.
+        #expect(try Self.automatic("worcster", ["worcester": 82]) == "worcester")
+        #expect(try Self.automatic("porcester", ["worcester": 82]) == nil)
+        // Two matches at the lowest cost: no automatic correction.
+        #expect(try Self.automatic("kotch", ["koch": 135, "ketch": 135]) == nil)
+        #expect(try Self.automatic("kotch", ["koch": 135, "ketch": 53, "batch": 255]) == nil)
+    }
+
+    @Test
+    internal func `D-245 an automatic correction has a popularity of at least 64`() throws {
+        #expect(try Self.automatic("worcseter", ["worcester": 64]) == "worcester")
+        #expect(try Self.automatic("worcseter", ["worcester": 63]) == nil)
+    }
+
+    @Test
+    internal func `D-249 two keys with one display text count once for P-SRCH-5`() throws {
+        var list = SearchKeyList()
+        try list.append(key: "einspaenner", popularity: 70, display: "Einspänner")
+        try list.append(key: "einspanner", popularity: 70, display: "Einspänner")
+        let matcher = KeyMatcher(list: list)
+        let matches = matcher.correctionMatches(of: "einspaner", count: 2)
+        #expect(matches.map(\.text) == ["Einspänner"])
+        #expect(matcher.automaticCorrection(in: matches)?.text == "Einspänner")
+    }
+
+    @Test
+    internal func `D-246 a key's popularity is found by key`() throws {
+        let matcher = KeyMatcher(list: try Self.list(["web": 117, "webs": 69, "store": 128]))
+        #expect(matcher.popularity(ofKey: "web") == 117)
+        #expect(matcher.popularity(ofKey: "we") == nil)
+        #expect(matcher.popularity(ofKey: "zzz") == nil)
+        #expect(matcher.contains(key: "store"))
+    }
+}

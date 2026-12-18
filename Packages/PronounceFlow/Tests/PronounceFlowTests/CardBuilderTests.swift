@@ -240,4 +240,17 @@ internal struct CardBuilderTests {
             Self.cards([TestEntries.entry("rose", .word, [pronunciation])]).first)
         #expect(card.pronunciations.first?.sourceNames == ["CMUdict", "zz_new"])
     }
+
+    @Test
+    internal func `D-248 a built pronunciation is never checked, though its base was`() throws {
+        let palmer = try TestEntries.entry(
+            "Palmer", .name, [TestEntries.american("ˈpɑmɚ", ["override", "cmudict"])])
+        let built = try #require(
+            WordForms.inflection(spelling: "Palmers", base: palmer, ending: .plural))
+        let card = try #require(Self.cards([built]).first)
+        #expect(card.pronunciations.first?.flags.isEmpty == true)
+        #expect(card.pronunciations.first?.sourceNames == ["Override list", "CMUdict"])
+        #expect(card.builtFrom == ["Palmer"])
+        #expect(Self.cards([palmer]).first?.builtFrom.isEmpty == true)
+    }
 }

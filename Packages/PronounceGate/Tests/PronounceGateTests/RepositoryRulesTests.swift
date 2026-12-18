@@ -62,6 +62,7 @@ internal struct RepositoryRulesTests {
         "This dictionary is too new for this version of the app. Update the app.",
         "%@ · %@", "%@, %@", "/%@/", "Wikipedia article: %@",
         "Search %@ ms; key list loading", "Search %@ ms; key list %@ ms, %@ MB",
+        "Showing results for", "Search instead for", "Did you mean", "from",
     ]
 
     /// Reads a text file of the repository.

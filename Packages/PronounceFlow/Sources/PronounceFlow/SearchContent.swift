@@ -1,13 +1,17 @@
 /// What the search screen's one content area shows (REQ-UI-2, `06` §4).
 public enum SearchContent: Sendable, Hashable {
-    /// A result: its cards (REQ-UI-9).
-    case cards([EntryCard])
+    /// A result: its cards (REQ-UI-9), below step 4's "Did you mean" words when a later step
+    /// gave it (REQ-FLOW-3).
+    case cards([EntryCard], didYouMean: [String])
+
+    /// A corrected result: the correction line, then its cards (REQ-UI-15, REQ-FLOW-6).
+    case corrected(SearchCorrection, [EntryCard])
 
     /// The field is empty: the one-line hint (D-130). Recent searches join it in M15.
     case hint
 
-    /// Nothing matched: "No pronunciation found".
-    case nothingFound
+    /// Nothing matched: "No pronunciation found", with any "Did you mean" words (REQ-UI-23).
+    case nothingFound(didYouMean: [String])
 
     /// The dictionary is being opened.
     case opening

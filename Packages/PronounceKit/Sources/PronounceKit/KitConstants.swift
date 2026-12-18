@@ -114,6 +114,48 @@ internal enum KitConstants {
     /// P-SRCH-4: what a changed first letter adds, once, 0.5, in half-points (D-236).
     internal static let firstLetterCost = 1
 
+    /// P-SRCH-5: the highest cost of an automatic correction, 1.0, in half-points.
+    internal static let automaticCorrectionCost = 2
+
+    /// P-SRCH-5: the lowest popularity of an automatic correction (D-245).
+    internal static let automaticCorrectionPopularity = 64
+
+    /// P-WF-1: the fewest letters of a base word, counted in its search key.
+    internal static let shortestBase = 3
+
+    /// P-WF-2: the fewest letters of a part of a compound, counted in its search key.
+    internal static let shortestCompoundPart = 3
+
+    /// P-WF-3: how many of a base's pronunciations are carried over.
+    internal static let carriedPronunciations = 2
+
+    /// P-CONF-4: a derived pronunciation's confidence, as a share of its base's.
+    internal static let inflectionConfidence = 0.9
+
+    /// P-CONF-5: a composed pronunciation's confidence, as a share of its lowest part's.
+    internal static let compositionConfidence = 0.7
+
+    /// REQ-WF-3, REQ-WF-6: how a built entry's detail starts, before what it was built from.
+    internal static let builtDetailStart = "from "
+
+    /// REQ-WF-6: what joins the parts in a composed entry's detail.
+    internal static let builtDetailJoin = " + "
+
+    /// REQ-WF-2: the sounds after which a plural or possessive adds ɪz.
+    internal static let sibilants: Set<String> = ["s", "z", "ʃ", "ʒ", "tʃ", "dʒ"]
+
+    /// REQ-WF-2: the sounds after which a plural or possessive adds s.
+    internal static let voicelessBeforePlural: Set<String> = ["p", "t", "k", "f", "θ"]
+
+    /// REQ-WF-2: the sounds after which a past adds ɪd.
+    internal static let alveolarStops: Set<String> = ["t", "d"]
+
+    /// REQ-WF-2: the sounds after which a past adds t.
+    internal static let voicelessBeforePast: Set<String> = ["p", "k", "f", "θ", "s", "ʃ", "tʃ"]
+
+    /// REQ-WF-1: the letters that are not consonants, for a doubled final consonant (D-244).
+    internal static let vowelLetters: Set<Character> = ["a", "e", "i", "o", "u"]
+
     /// P-SRCH-9: the keys that touch each key on a QWERTY keyboard (D-236).
     ///
     /// Digits and other letters have none.

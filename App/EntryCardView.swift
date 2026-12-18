@@ -7,6 +7,14 @@ internal struct EntryCardView: View {
     /// The card.
     internal let card: EntryCard
 
+    /// "from *base*" or "from *part* + *part*", the spellings in italics (REQ-UI-15).
+    private var builtFromLine: Text {
+        card.builtFrom.enumerated().reduce(Text(DisplayTexts.builtFrom)) { line, part in
+            line + Text(verbatim: part.offset == 0 ? " " : DisplayTexts.partJoin)
+                + Text(verbatim: part.element).italic()
+        }
+    }
+
     /// The card's lines.
     internal var body: some View {
         VStack(alignment: .leading) {
@@ -16,7 +24,12 @@ internal struct EntryCardView: View {
             Text(verbatim: DisplayTexts.kindLine(of: card))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            if let detail = card.detail {
+            if !card.builtFrom.isEmpty {
+                // REQ-UI-15: a built card names what it was built from, in italics (D-248).
+                builtFromLine
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else if let detail = card.detail {
                 Text(verbatim: detail)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

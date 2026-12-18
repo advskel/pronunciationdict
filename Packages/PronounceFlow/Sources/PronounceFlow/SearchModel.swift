@@ -83,7 +83,7 @@ public final class SearchModel {
         case .opening, .problem:
             false
 
-        case .hint, .cards, .nothingFound, .suggestions:
+        case .hint, .cards, .corrected, .nothingFound, .suggestions:
             true
         }
     }
@@ -114,19 +114,35 @@ public final class SearchModel {
         self.init(keyList: keyList) { await OpenedDictionary.open(url: dictionaryURL) }
     }
 
-    /// Runs step 1 of the lookup and builds the cards, off the main actor (REQ-ARCH-5).
+    /// Runs steps 1 to 5 of the lookup and builds what the area shows, off the main actor
+    /// (`07` §1, REQ-ARCH-5).
     ///
     /// - Parameters:
-    ///   - text: What the user typed.
+    ///   - text: What the user submitted.
     ///   - opened: The dictionary.
-    /// - Returns: The cards, or the error of a failed read.
+    ///   - keyList: The key list, which the typo steps wait for (D-249).
+    ///   - correcting: False after "Search instead" (REQ-FLOW-6).
+    ///   - turnedDown: The correction turned down, if any.
+    /// - Returns: The content, or the error of a failed read.
     @concurrent
-    nonisolated private static func look(up text: String, in opened: OpenedDictionary)
-        async -> Result<[EntryCard], DictionaryReadError>
-    {
+    nonisolated private static func look(
+        up text: String,
+        in opened: OpenedDictionary,
+        keyList: KeyListLoader,
+        correcting: Bool,
+        turnedDown: String?
+    ) async -> Result<SearchContent, DictionaryReadError> {
         do throws(DictionaryReadError) {
-            let entries = try await ExactLookup(reader: opened.reader).entries(for: text)
-            return .success(CardBuilder(sources: opened.sources).cards(for: entries))
+            let outcome = try await Lookup(reader: opened.reader, keyList: keyList).outcome(
+                for: text, correcting: correcting, turnedDown: turnedDown)
+            let cards = CardBuilder(sources: opened.sources).cards(for: outcome.entries)
+            if let correction = outcome.correction {
+                return .success(.corrected(correction, cards))
+            }
+            if cards.isEmpty {
+                return .success(.nothingFound(didYouMean: outcome.didYouMean))
+            }
+            return .success(.cards(cards, didYouMean: outcome.didYouMean))
         } catch {
             return .failure(error)
         }
@@ -217,23 +233,50 @@ public final class SearchModel {
         await lookUp(suggestion)
     }
 
-    /// Runs the lookup for a text, and shows its cards (REQ-FLOW-1, REQ-UI-8).
+    /// Submits a "Did you mean" word, as a suggestion is submitted (REQ-UI-15, D-249).
     ///
-    /// - Parameter text: The text.
-    private func lookUp(_ text: String) async {
+    /// - Parameter word: The word's text.
+    public func submit(didYouMean word: String) async {
+        await submit(suggestion: word)
+    }
+
+    /// After a correction, looks up the query as typed without correcting it: step 4 only
+    /// offers "Did you mean", leaving out the correction turned down (REQ-FLOW-6, D-249).
+    public func searchInstead() async {
+        guard case .corrected(let correction, _) = content else {
+            return
+        }
+        await lookUp(correction.typed, correcting: false, turnedDown: correction.shown)
+    }
+
+    /// Runs the lookup for a text, and shows its result (REQ-FLOW-1, REQ-UI-8).
+    ///
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - correcting: False after "Search instead".
+    ///   - turnedDown: The correction turned down, if any.
+    private func lookUp(_ text: String, correcting: Bool = true, turnedDown: String? = nil)
+        async
+    {
         guard isSearchEnabled, let opened = dictionary, !SpellingKeys.searchKey(text).isEmpty
         else {
             return
         }
         stopSuggesting()
         let lookup = latest
-        let outcome = await Self.look(up: text, in: opened)
+        let outcome = await Self.look(
+            up: text,
+            in: opened,
+            keyList: keyList,
+            correcting: correcting,
+            turnedDown: turnedDown
+        )
         guard lookup == latest else {
             return
         }
         switch outcome {
-        case .success(let cards):
-            content = cards.isEmpty ? .nothingFound : .cards(cards)
+        case .success(let result):
+            content = result
 
         case .failure(let error):
             if let problem = DictionaryProblem(error) {

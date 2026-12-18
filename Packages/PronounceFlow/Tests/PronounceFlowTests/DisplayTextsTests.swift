@@ -232,4 +232,15 @@ internal struct DisplayTextsTests {
             try Self.shown(DisplayTexts.message(for: .tooNew))
                 == "This dictionary is too new for this version of the app. Update the app.")
     }
+
+    @Test
+    internal func `REQ-UI-15 the correction line, Did you mean, and a built card have texts`()
+        throws
+    {
+        #expect(try Self.shown(DisplayTexts.showingResultsFor) == "Showing results for")
+        #expect(try Self.shown(DisplayTexts.searchInsteadFor) == "Search instead for")
+        #expect(try Self.shown(DisplayTexts.didYouMean) == "Did you mean")
+        #expect(try Self.shown(DisplayTexts.builtFrom) == "from")
+        #expect(DisplayTexts.partJoin == " + ")
+    }
 }

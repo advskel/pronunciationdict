@@ -5,7 +5,8 @@
 /// Each cell of a column holds, for a number of the query's code points and for each number of
 /// edits up to the limit, the cheapest cost in half-points of turning them into the path. The
 /// limit counts edits and the costs only rank (P-SRCH-3), so a cell keeps a cost for each count.
-/// A key costs its cheapest beginning that uses the whole query; a branch stops when no cell can
+/// For suggestions a key costs its cheapest beginning that uses the whole query; for typo
+/// correction on submit only the whole key counts (REQ-SRCH-4). A branch stops when no cell can
 /// make any key in it cheaper.
 internal struct TypoWalk {
     /// How many steps pass between checks for a cancelled task (REQ-SRCH-5).
@@ -35,6 +36,9 @@ internal struct TypoWalk {
 
     /// The most edits allowed (P-SRCH-3).
     private let edits: Int
+
+    /// Whether a key counts only as a whole (REQ-SRCH-4), not by its cheapest beginning.
+    private let wholeKeys: Bool
 
     /// What deleting each of the query's code points costs: less beside the same letter.
     private let deletionCosts: [Int]
@@ -68,10 +72,18 @@ internal struct TypoWalk {
     ///   - query: The query's search key, as code points; not empty.
     ///   - edits: The most edits allowed.
     ///   - picks: Where the matches go.
-    internal init(list: SearchKeyList, query: [UInt32], edits: Int, picks: MatchPicks) {
+    ///   - wholeKeys: Whether a key counts only as a whole (REQ-SRCH-4).
+    internal init(
+        list: SearchKeyList,
+        query: [UInt32],
+        edits: Int,
+        picks: MatchPicks,
+        wholeKeys: Bool
+    ) {
         self.list = list
         self.query = query
         self.edits = edits
+        self.wholeKeys = wholeKeys
         self.picks = picks
         cellCount = (query.count + 1) * (edits + 1)
         deletionCosts = query.indices.map { place in
@@ -149,7 +161,8 @@ internal struct TypoWalk {
     ///   - range: The keys, which share their first `byteOffset` bytes.
     ///   - byteOffset: The length of the path in bytes.
     ///   - depth: The length of the path in code points.
-    ///   - best: The cheapest cost of a beginning on the path, the first letter's included.
+    ///   - best: The cheapest cost of a beginning on the path, the first letter's included; for
+    ///     whole keys, the cost of the whole query into exactly the path.
     ///   - penalty: What the first letter adds (P-SRCH-4).
     private mutating func visit(
         _ range: Range<Int>, byteOffset: Int, depth: Int, best: Int, penalty: Int
@@ -165,13 +178,28 @@ internal struct TypoWalk {
             let childPenalty =
                 depth == 0 && point.value != query[0] ? KitConstants.firstLetterCost : penalty
             let (whole, lowest) = fillColumn(depth + 1, letter: point.value)
-            let childBest = min(best, whole + childPenalty)
+            let childBest =
+                wholeKeys
+                ? min(whole, Self.unreachable - childPenalty) + childPenalty
+                : min(best, whole + childPenalty)
             // A swap reaches back past this column to the one before, so that one bounds
             // deeper costs too.
             let reachable =
                 min(lowest, lowests[depth] + KitConstants.cheapEditCost) + childPenalty
             if let worst = picks.worstCost, min(childBest, reachable) > worst {
                 // Nothing here can rank among the picks.
+            } else if wholeKeys {
+                // REQ-SRCH-4: a key counts where it ends, at the cost of the whole query.
+                if reachable < Self.unreachable || childBest < Self.unreachable {
+                    setPath(depth, letter: point.value, lowest: lowest)
+                    visit(
+                        start..<end,
+                        byteOffset: byteOffset + point.length,
+                        depth: depth + 1,
+                        best: childBest,
+                        penalty: childPenalty
+                    )
+                }
             } else if reachable < childBest {
                 setPath(depth, letter: point.value, lowest: lowest)
                 visit(

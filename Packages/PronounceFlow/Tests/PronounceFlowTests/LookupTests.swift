@@ -1,0 +1,173 @@
+import PronounceKit
+import PronounceStore
+import Testing
+
+@testable import PronounceFlow
+
+/// Tests of steps 1 to 5 of the lookup (`07` §1, REQ-FLOW-3, REQ-FLOW-5, REQ-SRCH-4, `07` §3).
+internal struct LookupTests {
+    /// A lookup on the fixture dictionary, with its key list loaded.
+    ///
+    /// - Returns: The lookup.
+    /// - Throws: An issue when the fixture cannot be opened.
+    private static func fixture() async throws -> Lookup {
+        let opened = try await FixtureDictionary.opened()
+        let keyList = KeyListLoader()
+        await keyList.start(reading: opened.reader)
+        return Lookup(reader: opened.reader, keyList: keyList)
+    }
+
+    /// A stand-in dictionary: *black*, *bird*, and the person *Blackbeard*.
+    ///
+    /// - Returns: The reader.
+    /// - Throws: `EntryError` for a broken rule.
+    private static func blackbirdReader() throws -> StubReader {
+        let black = try TestEntries.entry(
+            "black", .word, [TestEntries.american("blæk", ["cmudict"])])
+        let bird = try TestEntries.entry("bird", .word, [TestEntries.american("bɝd", ["amepd"])])
+        let beard = try TestEntries.entry(
+            "Blackbeard",
+            .person,
+            [TestEntries.american("ˈblækˌbɪɹd", ["wikipedia"])],
+            context: "Blackbeard",
+            detail: nil
+        )
+        return StubReader(
+            ["black": [black], "bird": [bird], "blackbeard": [beard]],
+            error: nil,
+            keys: [
+                SearchKeyRow(key: "bird", popularity: 129, display: "bird"),
+                SearchKeyRow(key: "black", popularity: 161, display: "black"),
+                SearchKeyRow(key: "blackbeard", popularity: 64, display: "Blackbeard"),
+            ])
+    }
+
+    @Test
+    internal func `REQ-FLOW-3 an exact entry ends the lookup at step 1`() async throws {
+        let outcome = try await Self.fixture().outcome(
+            for: "walk", correcting: true, turnedDown: nil)
+        #expect(outcome.entries.map(\.spelling) == ["walk"])
+        #expect(outcome.correction == nil)
+    }
+
+    @Test
+    internal func `REQ-FLOW-5 several words match by full text`() async throws {
+        let outcome = try await Self.fixture().outcome(
+            for: "ed koch", correcting: true, turnedDown: nil)
+        #expect(outcome.entries.map(\.context) == ["Ed Koch"])
+        #expect(outcome.correction == nil)
+    }
+
+    @Test
+    internal func `D-249 a word that is not a key takes its best match, shown as a correction`()
+        async throws
+    {
+        let outcome = try await Self.fixture().outcome(
+            for: "peabdoy massachusetts", correcting: true, turnedDown: nil)
+        #expect(outcome.entries.map(\.context) == ["Peabody, Massachusetts"])
+        #expect(
+            outcome.correction
+                == SearchCorrection(
+                    shown: "Peabody massachusetts", typed: "peabdoy massachusetts"))
+        let asTyped = try await Self.fixture().outcome(
+            for: "peabdoy massachusetts", correcting: false, turnedDown: nil)
+        #expect(asTyped.correction == nil)
+    }
+
+    @Test
+    internal func `REQ-WF-3 step 3 builds an inflection from its base`() async throws {
+        let walking = try await Self.fixture().outcome(
+            for: "walking", correcting: true, turnedDown: nil)
+        let entry = try #require(walking.entries.first)
+        #expect(entry.spelling == "walking")
+        #expect(entry.detail == "from walk")
+        #expect(entry.pronunciations.map(\.ipa) == ["ˈwɔkɪŋ", "ˈwɑkɪŋ"])
+        let peabodys = try await Self.fixture().outcome(
+            for: "peabodys", correcting: true, turnedDown: nil)
+        #expect(peabodys.entries.first?.kind == .name)
+        #expect(peabodys.entries.first?.pronunciations.first?.ipa == "ˈpiˌbɑdiz")
+    }
+
+    @Test
+    internal func `D-244 a word base comes before a name base`() async throws {
+        let outcome = try await Self.fixture().outcome(
+            for: "Polishes", correcting: true, turnedDown: nil)
+        let entry = try #require(outcome.entries.first)
+        #expect(entry.kind == .word)
+        #expect(entry.pronunciations.first?.ipa == "ˈpɑlɪʃɪz")
+    }
+
+    @Test
+    internal func `D-247 word forms come before typo correction`() async throws {
+        // A typo-first order would correct *reads* to *read* (one deletion, popularity 153).
+        let outcome = try await Self.fixture().outcome(
+            for: "reads", correcting: true, turnedDown: nil)
+        #expect(outcome.correction == nil)
+        #expect(outcome.entries.first?.detail == "from read")
+        #expect(outcome.entries.first?.pronunciations.map(\.ipa) == ["ɹidz", "ɹɛdz"])
+    }
+
+    @Test
+    internal func `REQ-SRCH-4 a lowest cost over 1.0 offers Did you mean`() async throws {
+        let outcome = try await Self.fixture().outcome(
+            for: "porcester", correcting: true, turnedDown: nil)
+        #expect(outcome.entries.isEmpty)
+        #expect(outcome.didYouMean == ["Worcester"])
+    }
+
+    @Test
+    internal func `REQ-WF-4 step 5 composes a compound of two words`() async throws {
+        let outcome = try await Self.fixture().outcome(
+            for: "walkroute", correcting: true, turnedDown: nil)
+        let entry = try #require(outcome.entries.first)
+        #expect(entry.detail == "from walk + route")
+        // Normalizing moves the k into the second syllable's onset (REQ-SYL-3).
+        #expect(entry.pronunciations.map(\.ipa) == ["ˈwɔˌkɹut"])
+    }
+
+    @Test
+    internal func `REQ-WF-5 step 5 composes a name of known words`() async throws {
+        let outcome = try await Self.fixture().outcome(
+            for: "Mary Peabody", correcting: true, turnedDown: nil)
+        let entry = try #require(outcome.entries.first)
+        #expect(entry.kind == .name)
+        #expect(entry.spelling == "Mary Peabody")
+        #expect(entry.pronunciations.map(\.ipa) == ["ˈmɛɹi ˈpiˌbɑdi"])
+    }
+
+    @Test
+    internal func `REQ-FLOW-3 Did you mean shows above what a later step gives`() async throws {
+        let reader = try Self.blackbirdReader()
+        let keyList = KeyListLoader()
+        await keyList.start(reading: reader)
+        let outcome = try await Lookup(reader: reader, keyList: keyList).outcome(
+            for: "blackbird", correcting: true, turnedDown: nil)
+        #expect(outcome.didYouMean == ["Blackbeard"])
+        #expect(outcome.entries.first?.pronunciations.first?.ipa == "ˈblækˌbɝd")
+    }
+
+    @Test
+    internal func `D-249 without the key list the typo steps are skipped`() async throws {
+        let reader = try Self.blackbirdReader()
+        let outcome = try await Lookup(reader: reader, keyList: nil).outcome(
+            for: "blackbird", correcting: true, turnedDown: nil)
+        #expect(outcome.didYouMean.isEmpty)
+        #expect(outcome.entries.first?.detail == "from black + bird")
+    }
+
+    @Test
+    internal func `D-249 after Search instead the turned-down correction is not offered`()
+        async throws
+    {
+        let lookup = try await Self.fixture()
+        let corrected = try await lookup.outcome(
+            for: "worcseter", correcting: true, turnedDown: nil)
+        #expect(corrected.correction?.shown == "Worcester")
+        let asTyped = try await lookup.outcome(
+            for: "worcseter", correcting: false, turnedDown: "Worcester")
+        #expect(asTyped.entries.isEmpty)
+        #expect(asTyped.didYouMean.isEmpty)
+        let offered = try await lookup.outcome(for: "worcseter", correcting: false, turnedDown: nil)
+        #expect(offered.didYouMean == ["Worcester"])
+    }
+}

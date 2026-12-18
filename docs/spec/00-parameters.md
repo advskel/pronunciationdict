@@ -102,7 +102,7 @@ in manifest order (D-117).
 | P-SRCH-2 | Suggestions shown | up to 8 |
 | P-SRCH-3 | Edits allowed, by query length in letters: the letters and digits of the query's search key, so "peabody ma" has 9 (D-236). The limit counts edits, whatever they cost; costs only rank | 1–2: none; 3–4: one; 5 or more: two |
 | P-SRCH-4 | Cost of an edit | 1.0. It is 0.5 for a swap of two neighboring letters, a substitution between neighboring keys on a QWERTY keyboard (P-SRCH-9), or a doubled or undoubled letter: a letter inserted beside the same letter, or one of two same letters side by side deleted. Add 0.5, once, when the first letter changes: the match's first letter is not the query's (D-236) |
-| P-SRCH-5 | Automatic correction | exactly one match has the lowest cost, that cost is at most 1.0, and every other match costs at least 0.5 more or is less popular by 32 or more |
+| P-SRCH-5 | Automatic correction | exactly one match has the lowest cost, that cost is at most 1.0, and that match has a popularity (P-SRCH-7) of at least 64 (D-245) |
 | P-SRCH-6 | "Did you mean" entries | up to 3 |
 | P-SRCH-7 | Popularity | 1–255. From a rank r in a frequency list: 255 − 42 × log10(r), rounded, at least 1. A `place`, `person`, `organization`, or `topic` entry with no better figure: 64. No data: 1 |
 | P-SRCH-8 | Recent searches kept | 50 |
