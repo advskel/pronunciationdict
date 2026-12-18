@@ -20,7 +20,7 @@ holds the logic behind its screens (D-124), and `PronounceKit`,
 |---|---|
 | REQ-UI-5 | The search field has autocorrection and autocapitalization off, a clear button, and a return key labeled Search. Its placeholder is "Word or name" (D-130). |
 | REQ-UI-6 | While the user types, the area shows suggestions (REQ-SRCH-2), computed after the pause of P-SRCH-1; during the pause it keeps what it showed until the new suggestions arrive, and when nothing matches it shows nothing. Tapping one submits it: its text goes in the field, cut to P-FB-1, and the lookup runs on the whole text (D-241). |
-| REQ-UI-7 | With an empty field, the area shows recent searches (REQ-USR-1). Tapping one submits it. A swipe deletes one, and a Clear button deletes all. |
+| REQ-UI-7 | With an empty field, the area shows recent searches (REQ-USR-1). Tapping one submits it. A swipe deletes one, and a Clear button deletes all without asking (D-253). |
 | REQ-UI-8 | A submit runs the lookup flow (`07` §1) and meets P-DEV-4 when the dictionary has the word. |
 | REQ-UI-24 | In Debug builds only, a line under the suggestions shows the time of the last suggestion search (P-DEV-3) and the key list's load time and size (P-DEV-6), so they can be read on a phone. A Release build never shows it, and nothing is logged (REQ-PRIV-6, D-240). |
 
@@ -33,7 +33,7 @@ holds the logic behind its screens (D-124), and `PronounceKit`,
 | REQ-UI-11 | An American English pronunciation shows its label (P-ENT-2), its IPA between slashes, its respelling (`03` §5), and its note. An original-language pronunciation shows its label and its IPA, without slashes, respelling, or note (D-168). Its label names the language in English, from the system's locale data, without region or script ("Italian (original)"); a code the system cannot name is shown as the code (D-129). |
 | REQ-UI-12 | **Weak answers are flagged, and only they are** (D-36). Every pronunciation, an original-language one included, shows its source names, in rank order (P-SRC), joined by commas (D-126, D-130). A pronunciation labeled `ai` or `guess` adds a clear warning in words, with an icon: "May be wrong" (D-130). A pronunciation that has the override list among its sources adds a small "Checked" mark, unless it is `derived`: nobody checked a form the lookup built (D-248). Nothing else is added. |
 | REQ-UI-13 | Tapping a source name opens the data sources screen. A pronunciation from Wikipedia links to its article: under its source names, a line for each article that gives it, "Wikipedia article: Peabody, Massachusetts", opens the article in the browser at `https://en.wikipedia.org/wiki/` followed by the title, its spaces written as underscores and percent-encoded (D-159). |
-| REQ-UI-14 | Each card has a favorite button, and Copy and Share actions (D-14). The copied text is one line: `Peabody (Peabody, Massachusetts): /ˈpibədi/, PEE-buh-dee`. |
+| REQ-UI-14 | Each card has a favorite button, and Copy and Share actions (D-14): a star at its top right, and beside it a menu with Copy and Share; a long press on the card offers all three (D-254). The copied and shared text is one line, with the card's first pronunciation only: the spelling, the context in parentheses when there is one, a colon, the IPA between slashes, a comma, and the respelling, as in `Peabody (Peabody, Massachusetts): /ˈpibədi/, PEE-buh-dee` and `live: /laɪv/, LYV`. A pronunciation labeled `ai` or `guess` ends the line with " (may be wrong)" (D-252). |
 | REQ-UI-15 | A derived result names what it was built from ("from *delulu*"). A corrected result has a line above it: "Showing results for *Worcester*. Search instead for *worcseter*."; the field keeps the query as typed (REQ-FLOW-6, D-249). A "Did you mean" list shows its words as buttons; tapping one puts it in the field, cut to P-FB-1, and looks it up whole, as tapping a suggestion does (D-249). |
 
 ## 4. States (REQ-UI)
@@ -60,10 +60,10 @@ words (REQ-FLOW-3, D-241).
 
 | ID | Rule |
 |---|---|
-| REQ-UI-17 | Favorites lists saved entries, newest first, each with its first pronunciation. Tapping one runs a lookup of its spelling. A swipe removes one (REQ-USR-2). |
-| REQ-UI-18 | Settings has a Clear History button, which deletes all recent searches and saved answers after a confirmation. It has no switch: Apple's on-phone model answers whenever it is available (D-50). |
-| REQ-UI-19 | Data sources lists every source from the dictionary's `source` table, with its license and credit and a link. It says that the dictionary is CC BY-SA 4.0 and where to download it (`09` §2). |
-| REQ-UI-20 | About shows the app version, the dictionary's data version, and links to the repository and the privacy policy. Licenses shows the license text of each bundled package and data source. |
+| REQ-UI-17 | Favorites lists saved entries, newest first, each with its spelling, the line of its kinds and context, and its first pronunciation as a card shows it without the source line and the article links: its label, respelling, IPA, and note, and any "May be wrong" or "Checked" mark (D-251). Tapping one runs a lookup of its spelling. A swipe removes one (REQ-USR-2). |
+| REQ-UI-18 | Settings has a Clear History button, which deletes all recent searches and saved answers after a confirmation; favorites are kept (D-257). It has no switch: Apple's on-phone model answers whenever it is available (D-50). |
+| REQ-UI-19 | Data sources lists every source from the dictionary's `source` table, with its license, named in words (D-257), and its credit and a link. It says that the dictionary is CC BY-SA 4.0 and where to download it, with a link to the repository's latest release (`09` §2, D-250). |
+| REQ-UI-20 | About shows the app version, the dictionary's data version, and links to the repository and the privacy policy (D-250). Licenses shows the license text of each bundled package and data source: this app's code, each package in the app, and each data source that has a license text (D-257). |
 
 ## 6. Audio (REQ-UI): not in version 1
 

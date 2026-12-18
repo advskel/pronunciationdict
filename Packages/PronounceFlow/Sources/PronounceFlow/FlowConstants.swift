@@ -25,4 +25,25 @@ internal enum FlowConstants {
     /// P-WF-2: the fewest letters of a part of a compound, for reading the parts' popularity
     /// when the key list did not load.
     internal static let shortestCompoundPart = 3
+
+    /// D-250: the repository, which About links to (REQ-UI-20).
+    internal static let repository = "https://github.com/advskel/pronunciation-dict"
+
+    /// D-250: the privacy policy, which About links to (REQ-PRIV-4).
+    internal static let privacyPolicy =
+        "https://github.com/advskel/pronunciation-dict/blob/main/PRIVACY.md"
+
+    /// D-250: the latest release, with the dictionary attached, where Data sources says to
+    /// download it (REQ-LIC-3, REQ-UI-19).
+    internal static let dictionaryDownload =
+        "https://github.com/advskel/pronunciation-dict/releases/latest"
+
+    /// D-257: the code of the license CC BY-SA 4.0, as the `source` table stores it (D-117).
+    internal static let ccBySALicense = "CC-BY-SA-4.0"
+
+    /// D-257: the code of the Apache License 2.0.
+    internal static let apacheLicense = "Apache-2.0"
+
+    /// D-257: the code of the BSD 2-Clause License.
+    internal static let bsdLicense = "BSD-2-Clause"
 }

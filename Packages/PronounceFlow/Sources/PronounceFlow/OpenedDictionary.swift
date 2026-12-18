@@ -9,14 +9,19 @@ public struct OpenedDictionary: Sendable {
     /// Every source, in rank order, for the names shown on cards (REQ-UI-12).
     public let sources: [DictionarySource]
 
+    /// The dictionary's data version, shown in About (REQ-READ-5, REQ-UI-20).
+    public let dataVersion: String
+
     /// Wraps an opened dictionary.
     ///
     /// - Parameters:
     ///   - reader: Where the lookup reads its entries.
     ///   - sources: Every source, in rank order.
-    public init(reader: any EntryReading, sources: [DictionarySource]) {
+    ///   - dataVersion: The dictionary's data version.
+    public init(reader: any EntryReading, sources: [DictionarySource], dataVersion: String = "") {
         self.reader = reader
         self.sources = sources
+        self.dataVersion = dataVersion
     }
 
     /// Opens the dictionary read-only and reads its sources, off the main actor (REQ-ARCH-5,
@@ -32,7 +37,12 @@ public struct OpenedDictionary: Sendable {
         }
         do throws(DictionaryReadError) {
             let opened = try DictionaryReader(url: url)
-            return .success(Self(reader: opened, sources: try await opened.sources()))
+            return .success(
+                Self(
+                    reader: opened,
+                    sources: try await opened.sources(),
+                    dataVersion: opened.facts.dataVersion
+                ))
         } catch {
             return DictionaryProblem(error).map(Result.failure)
         }

@@ -50,6 +50,9 @@ internal struct RepositoryRulesTests {
     /// The app's String Catalog (REQ-UI-4).
     private static let catalogPath = "App/Localizable.xcstrings"
 
+    /// The app target's resources build phase, as the project file names it (REQ-LIC-4).
+    private static let resourcesPhase = "PronunciationDict/resources"
+
     /// Every key of the String Catalog, each its own English text: the labels (P-ENT-2), the
     /// kinds and the screen's other texts (D-130), and the patterns that place dictionary text
     /// (REQ-UI-10, REQ-UI-11, D-159), as DisplayTexts in PronounceFlow uses them (R2-14).
@@ -63,6 +66,17 @@ internal struct RepositoryRulesTests {
         "%@ · %@", "%@, %@", "/%@/", "Wikipedia article: %@",
         "Search %@ ms; key list loading", "Search %@ ms; key list %@ ms, %@ MB",
         "Showing results for", "Search instead for", "Did you mean", "from",
+        "Favorites", "Settings", "Recent searches", "Clear", "Delete", "Add to Favorites",
+        "Remove from Favorites", "Copy", "Share", "More",
+        "No favorites yet. Tap the star on a card to add one.", "Remove", "Clear History",
+        "Clear your recent searches and saved answers? Favorites are kept.", "Cancel",
+        "Data Sources", "Licenses", "About",
+        "The dictionary is published under the Creative Commons Attribution-ShareAlike 4.0 "
+            + "license (CC BY-SA 4.0), and anyone may download it.",
+        "Download the dictionary", "This app's code", "Source code", "Privacy policy",
+        "License: %@", "CC BY-SA 4.0", "Apache License 2.0", "BSD 2-Clause License",
+        "App version %@ (%@)", "Dictionary version %@", "%@: %@", "%@ (%@): %@",
+        "%@ (may be wrong)",
     ]
 
     /// Reads a text file of the repository.
@@ -273,5 +287,25 @@ internal struct RepositoryRulesTests {
             #expect(english == key, "\(key) is \(english ?? "missing") in the catalog")
         }
         #expect(Set(catalog.strings.keys) == Set(Self.screenTexts))
+    }
+
+    @Test
+    internal func `REQ-LIC-4 each license text Licenses shows is in the repository and the app`()
+        throws
+    {
+        let items = try Self.text(
+            of: "Packages/PronounceFlow/Sources/PronounceFlow/LicenseItem.swift")
+        let names = items.matches(of: #/fileName: "([^"]+)"\)/#).map { String($0.1) }
+        #expect(names.count > 1)
+        let project = try Self.text(of: "PronunciationDict.xcodeproj/project.xcproj")
+        for name in names {
+            let path = name == "LICENSE" ? name : "licenses/\(name)"
+            let exists = FileManager.default.fileExists(
+                atPath: Self.root.appendingPathComponent(path).path)
+            #expect(exists, "\(path) is missing")
+            let member =
+                #"{ "path": "\#(name)", "target-membership": [ "\#(Self.resourcesPhase)" ] }"#
+            #expect(project.contains(member), "\(name) is not a resource of the app")
+        }
     }
 }

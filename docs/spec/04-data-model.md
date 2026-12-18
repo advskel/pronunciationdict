@@ -139,7 +139,7 @@ CREATE TABLE recent (
 ) WITHOUT ROWID;
 CREATE TABLE favorite (
   id INTEGER PRIMARY KEY, spelling TEXT NOT NULL, kind TEXT NOT NULL,
-  context TEXT NOT NULL, record TEXT NOT NULL, added_at TEXT NOT NULL,
+  context TEXT NOT NULL, entries TEXT NOT NULL, added_at TEXT NOT NULL,
   UNIQUE (spelling, kind, context));
 CREATE TABLE saved_answer (
   key TEXT PRIMARY KEY, query TEXT NOT NULL, records TEXT NOT NULL,
@@ -149,9 +149,10 @@ CREATE TABLE saved_answer (
 
 | ID | Rule |
 |---|---|
-| REQ-USR-1 | `recent` keeps the last P-SRCH-8 submitted queries that gave a result, newest first. Searching again moves a query to the top. |
-| REQ-USR-2 | `favorite` keeps a copy of the entry as a record (§2), so a favorite still shows after the dictionary changes. Opening a favorite runs a fresh lookup of its spelling. |
+| REQ-USR-1 | `recent` keeps the last P-SRCH-8 submitted queries that gave a result (cards, a built entry, or a correction; not "No pronunciation found"), newest first. A query is kept as typed, under its search key (REQ-KEY-1), so a later query with the same key replaces it: "Peabody" and then "peabody" leave one row, the newer. Searching again moves a query to the top (D-253). |
+| REQ-USR-2 | `favorite` keeps a copy of what its card showed, so a favorite still shows after the dictionary changes: in `entries`, JSON that keeps every field of the entry and of each pronunciation (§1: its IPA, language, label, note, sources with their references, confidence, and whether it was reviewed), not a record (§2), which cannot hold most labels, the notes, or the sources. A card that a word and a name share (REQ-UI-9) is one favorite, with the name's spelling, kind, and context and a copy of both entries (D-251). Opening a favorite runs a fresh lookup of its spelling. |
 | REQ-USR-3 | `saved_answer` keeps the records the models gave for a query, and which engines answered. It holds at most P-FB-5 rows. |
 | REQ-USR-4 | Times are ISO 8601 in UTC. |
 | REQ-USR-5 | Version 1 has no stored setting (D-50). A setting added later lives in `UserDefaults`. |
-| REQ-USR-6 | This data never leaves the phone and is not synced. Replacing the dictionary does not touch it. |
+| REQ-USR-6 | This data is not synced and never reaches the project. It leaves the phone only in the backups iOS makes for the user, which keep it as they keep any app's Application Support folder (D-256). Replacing the dictionary does not touch it. |
+| REQ-USR-7 | When `user.sqlite` cannot be used, the app shows no message (REQ-UI-16). A file that SQLite reports as damaged or as not a database is renamed `user-damaged.sqlite`, kept and never deleted, and an empty file is started. Any other failure, such as a full phone or a file that a newer version of the app has migrated, leaves the file as it is: the app runs without saving recent searches or favorites, and the next launch tries again (D-255). |

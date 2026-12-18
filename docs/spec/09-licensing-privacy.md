@@ -8,7 +8,7 @@ None of this is legal advice.
 |---|---|
 | REQ-LIC-1 | The repository's code is under the MIT license (D-41), stated in a `LICENSE` file at the root. |
 | REQ-LIC-2 | The dictionary file is published as a whole under CC BY-SA 4.0 (D-22). The override list and the AI answers are part of it. |
-| REQ-LIC-3 | Anyone can get the dictionary without restriction: it is in the public repository, through Git LFS, and the data sources screen says where. This keeps the share-alike data available outside the App Store's copy protection (A-17). |
+| REQ-LIC-3 | Anyone can get the dictionary without restriction: it is in the public repository, through Git LFS, and from the release (M22) on, each release of the app on GitHub has the dictionary file attached, which the data sources screen links to (D-250). This keeps the share-alike data available outside the App Store's copy protection (A-17). |
 | REQ-LIC-4 | The app's Licenses screen shows the full license text of every bundled item that requires it. The data sources screen shows each source's credit line from the manifest (REQ-OUT-4). |
 | REQ-LIC-5 | A source or a package is added only with the owner's approval, a stated license, and a row in §2. Nothing is imported while its license is unconfirmed (REQ-SRC-3). |
 | REQ-LIC-6 | The repository marks the licenses of its data (D-205). README has a section on them, and `licenses/DATA.md` maps every data file in git (the two dictionaries, the override and drop lists and the override list's sources file, `data/fixtures/`, and the packages' test fixtures) to its license and credit, and says how each excerpt was changed (CC BY-SA 4.0 §3(a)(1)(B), Apache 2.0 §4(b)). A gate test fails when a data file tracked in git has no row there. |
@@ -46,7 +46,7 @@ MisakiSwift.
 | REQ-PRIV-1 | The app has no account, no analytics, no advertising, and no server (D-28). |
 | REQ-PRIV-2 | What the user types stays on the phone. Every model that answers it runs on the phone (D-49). |
 | REQ-PRIV-3 | The app makes no network request of its own. Links to a Wikipedia article, the repository, or the privacy policy open in the browser. |
-| REQ-PRIV-4 | The App Store privacy label is "Data Not Collected". A short privacy policy that says the above is published with the repository and linked from About. |
+| REQ-PRIV-4 | The App Store privacy label is "Data Not Collected". A short privacy policy that says the above is published with the repository, as `PRIVACY.md` at its root, and linked from About (D-250). |
 | REQ-PRIV-5 | The user can delete what the app keeps: recent searches (REQ-UI-7), favorites (REQ-UI-17), and, from Settings, all history and saved answers at once (REQ-UI-18). |
 | REQ-PRIV-6 | Query text is not written to logs. |
 

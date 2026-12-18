@@ -7,6 +7,10 @@ internal struct PronunciationRow: View {
     /// The pronunciation.
     internal let pronunciation: CardPronunciation
 
+    /// Opens Data Sources for a tapped source name (REQ-UI-13); nil where the row shows no
+    /// source line or article links, as in Favorites (D-251).
+    internal let showSources: (() -> Void)?
+
     /// The pronunciation's lines.
     internal var body: some View {
         VStack(alignment: .leading) {
@@ -23,17 +27,8 @@ internal struct PronunciationRow: View {
                 flagLabel(flag)
                     .font(.footnote)
             }
-            Text(verbatim: DisplayTexts.sourceLine(of: pronunciation))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            // REQ-UI-13, D-159: each Wikipedia article opens in the browser (REQ-PRIV-3).
-            ForEach(pronunciation.wikipediaArticles, id: \.self) { article in
-                if let url = article.url {
-                    Link(destination: url) {
-                        Text(verbatim: DisplayTexts.articleLine(of: article))
-                    }
-                    .font(.footnote)
-                }
+            if let showSources {
+                sources(showSources)
             }
         }
     }
@@ -50,6 +45,32 @@ internal struct PronunciationRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// The source line, a button that opens Data Sources, and the Wikipedia article links
+    /// (REQ-UI-12, REQ-UI-13).
+    ///
+    /// - Parameter showSources: Opens Data Sources.
+    /// - Returns: The lines.
+    private func sources(_ showSources: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading) {
+            Button(action: showSources) {
+                Text(verbatim: DisplayTexts.sourceLine(of: pronunciation))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.borderless)
+            // REQ-UI-13, D-159: each Wikipedia article opens in the browser (REQ-PRIV-3).
+            ForEach(pronunciation.wikipediaArticles, id: \.self) { article in
+                if let url = article.url {
+                    Link(destination: url) {
+                        Text(verbatim: DisplayTexts.articleLine(of: article))
+                    }
+                    .font(.footnote)
+                    .buttonStyle(.borderless)
+                }
+            }
+        }
     }
 
     /// A mark in words with an icon, never color alone (REQ-UI-12, REQ-A11Y-3).

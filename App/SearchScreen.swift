@@ -1,4 +1,5 @@
 import PronounceFlow
+import PronounceStore
 import SwiftUI
 
 /// The search screen: the field, and one content area below it (REQ-UI-1, REQ-UI-2).
@@ -8,6 +9,15 @@ internal struct SearchScreen: View {
     /// Each window has a screen of its own, so each has its own state: on iPad, typing in one
     /// window changes nothing in another (R1-24, REQ-UI-3).
     @State private var model: SearchModel
+
+    /// Whether Favorites is open (REQ-UI-17).
+    @State private var showsFavorites = false
+
+    /// Whether Settings is open (REQ-UI-18).
+    @State private var showsSettings = false
+
+    /// Whether Data Sources is open from a tapped source name (REQ-UI-13).
+    @State private var showsDataSources = false
 
     /// The field and the content area.
     internal var body: some View {
@@ -28,8 +38,50 @@ internal struct SearchScreen: View {
                 }
                 // `06` §4: search is disabled while the dictionary cannot be used.
                 .disabled(!model.isSearchEnabled)
+                .toolbar { toolbar }
         }
         .task { await model.start() }
+        .sheet(isPresented: $showsFavorites) {
+            FavoritesScreen(userData: model.userData) { favorite in
+                // REQ-UI-17: a tapped favorite is looked up afresh, as a recent search is.
+                showsFavorites = false
+                Task { await model.submit(favorite: favorite) }
+            }
+        }
+        .sheet(isPresented: $showsSettings) {
+            SettingsScreen(model: model)
+        }
+        .sheet(isPresented: $showsDataSources) {
+            NavigationStack {
+                DataSourcesScreen(sources: model.sources)
+            }
+        }
+    }
+
+    /// The Favorites and Settings buttons (D-257).
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                showsSettings = true
+            } label: {
+                Label {
+                    Text(DisplayTexts.settings)
+                } icon: {
+                    Image(systemName: "gearshape")
+                }
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                showsFavorites = true
+            } label: {
+                Label {
+                    Text(DisplayTexts.favorites)
+                } icon: {
+                    Image(systemName: "star")
+                }
+            }
+        }
     }
 
     /// What the content area shows (REQ-UI-2, `06` §4).
@@ -43,7 +95,11 @@ internal struct SearchScreen: View {
             message(DisplayTexts.message(for: problem))
 
         case .hint:
-            message(DisplayTexts.hint)
+            if model.showsRecentSearches {
+                recentSearches
+            } else {
+                message(DisplayTexts.hint)
+            }
 
         case .nothingFound(let words):
             VStack {
@@ -62,7 +118,7 @@ internal struct SearchScreen: View {
                     didYouMean(words)
                 }
                 ForEach(cards, id: \.position) { card in
-                    EntryCardView(card: card)
+                    cardView(card)
                 }
             }
 
@@ -70,7 +126,41 @@ internal struct SearchScreen: View {
             List {
                 correctionLine(correction)
                 ForEach(cards, id: \.position) { card in
-                    EntryCardView(card: card)
+                    cardView(card)
+                }
+            }
+        }
+    }
+
+    /// The recent searches, newest first, each a button that looks it up, with a swipe to
+    /// delete one and a button that deletes them all without asking (REQ-UI-7, D-253).
+    private var recentSearches: some View {
+        List {
+            Section {
+                ForEach(model.userData.recentSearches, id: \.key) { search in
+                    Button {
+                        Task { await model.submit(recent: search) }
+                    } label: {
+                        // REQ-SEC-4: the query is shown as typed, never read as Markdown.
+                        Text(verbatim: search.query)
+                    }
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            Task { await model.userData.delete(search) }
+                        } label: {
+                            Text(DisplayTexts.delete)
+                        }
+                    }
+                }
+            } header: {
+                HStack {
+                    Text(DisplayTexts.recentSearches)
+                    Spacer()
+                    Button {
+                        Task { await model.userData.clearRecentSearches() }
+                    } label: {
+                        Text(DisplayTexts.clear)
+                    }
                 }
             }
         }
@@ -78,13 +168,31 @@ internal struct SearchScreen: View {
 
     /// Makes the screen.
     ///
-    /// - Parameter keyList: The key list, loaded once and shared by every window (REQ-SRCH-1,
-    ///   REQ-UI-3).
-    internal init(keyList: KeyListLoader) {
+    /// - Parameters:
+    ///   - keyList: The key list, loaded once and shared by every window (REQ-SRCH-1,
+    ///     REQ-UI-3).
+    ///   - userData: The phone's own data, shared by every window (REQ-UI-3).
+    internal init(keyList: KeyListLoader, userData: UserData) {
         _model = State(
             initialValue: SearchModel(
                 dictionaryURL: Bundle.main.url(forResource: "dictionary", withExtension: "sqlite"),
-                keyList: keyList))
+                keyList: keyList,
+                userData: userData
+            ))
+    }
+
+    /// A card with its star, its menu, and its source names that open Data Sources
+    /// (REQ-UI-13, REQ-UI-14).
+    ///
+    /// - Parameter card: The card.
+    /// - Returns: The card's view.
+    private func cardView(_ card: EntryCard) -> some View {
+        EntryCardView(
+            card: card,
+            isFavorite: model.userData.isFavorite(card),
+            toggleFavorite: { Task { await model.userData.toggleFavorite(card) } },
+            showSources: { showsDataSources = true }
+        )
     }
 
     /// The correction line: "Showing results for *Worcester*. Search instead for *worcseter*.",

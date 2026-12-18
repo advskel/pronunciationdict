@@ -1,0 +1,72 @@
+import PronounceFlow
+import SwiftUI
+
+/// Settings: Clear History, and the ways to Data Sources, Licenses, and About (REQ-UI-18 to
+/// -20, D-257).
+internal struct SettingsScreen: View {
+    /// The search screen's state, for its data, sources, and data version.
+    internal let model: SearchModel
+
+    /// Whether Clear History is asking first.
+    @State private var asksToClear = false
+
+    /// The screen.
+    internal var body: some View {
+        NavigationStack {
+            List {
+                clearSection
+                creditsSection
+            }
+            .navigationTitle(Text(DisplayTexts.settings))
+        }
+    }
+
+    /// Clear History, which asks first, then clears recents and saved answers at once
+    /// (REQ-UI-18).
+    private var clearSection: some View {
+        Section {
+            Button(role: .destructive) {
+                asksToClear = true
+            } label: {
+                Text(DisplayTexts.clearHistory)
+            }
+            .confirmationDialog(
+                Text(DisplayTexts.clearHistoryQuestion),
+                isPresented: $asksToClear,
+                titleVisibility: .visible
+            ) {
+                Button(role: .destructive) {
+                    Task { await model.userData.clearHistory() }
+                } label: {
+                    Text(DisplayTexts.clearHistory)
+                }
+                Button(role: .cancel) {
+                    asksToClear = false
+                } label: {
+                    Text(DisplayTexts.cancel)
+                }
+            }
+        }
+    }
+
+    /// The rows of Data Sources, Licenses, and About (REQ-UI-19, REQ-UI-20).
+    private var creditsSection: some View {
+        Section {
+            NavigationLink {
+                DataSourcesScreen(sources: model.sources)
+            } label: {
+                Text(DisplayTexts.dataSources)
+            }
+            NavigationLink {
+                LicensesScreen()
+            } label: {
+                Text(DisplayTexts.licenses)
+            }
+            NavigationLink {
+                AboutScreen(dataVersion: model.dataVersion)
+            } label: {
+                Text(DisplayTexts.about)
+            }
+        }
+    }
+}

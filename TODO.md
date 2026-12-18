@@ -15,8 +15,9 @@ repository, and the budgets (M22).
 
 - [ ] Create the GitHub repository under the owner's account, private
       until the release (D-121), add it as the remote, and approve the
-      first push, which uploads the dictionary through Git LFS. M15's
-      About screen needs its address.
+      first push, which uploads the dictionary through Git LFS. Its
+      address is `https://github.com/advskel/pronunciation-dict`, which the
+      app's links use (D-250).
 
 ## Any time
 

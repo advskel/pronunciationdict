@@ -24,6 +24,20 @@
   ],
   "files": [
     { "kind": "folder", "path": "App", "target-membership": [ "PronunciationDict" ] },
+    { "path": "LICENSE", "target-membership": [ "PronunciationDict/resources" ] },
+    {
+      "kind": "group",
+      "path": "licenses",
+      "children": [
+        { "path": "AmEPD.txt", "target-membership": [ "PronunciationDict/resources" ] },
+        { "path": "CMUdict.txt", "target-membership": [ "PronunciationDict/resources" ] },
+        { "path": "GRDB.txt", "target-membership": [ "PronunciationDict/resources" ] },
+        { "path": "Misaki.txt", "target-membership": [ "PronunciationDict/resources" ] },
+        { "path": "Wikipedia.txt", "target-membership": [ "PronunciationDict/resources" ] },
+        { "path": "Wiktionary.txt", "target-membership": [ "PronunciationDict/resources" ] },
+        { "path": "wordfreq.txt", "target-membership": [ "PronunciationDict/resources" ] },
+      ],
+    },
     {
       "kind": "group",
       "name": "Products",

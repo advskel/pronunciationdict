@@ -19,6 +19,26 @@ public final class SearchModel {
     /// The figures of the last suggestion search, for the Debug line (REQ-UI-24, D-240).
     public private(set) var suggestionTimes: SuggestionTimes?
 
+    /// The phone's own data, shared by every window (REQ-UI-3, `04` §5).
+    public let userData: UserData
+
+    /// Whether the empty field shows the hint: only when there is no recent search (REQ-UI-7,
+    /// D-130).
+    public var showsHint: Bool {
+        content == .hint && userData.recentSearches.isEmpty
+    }
+
+    /// Whether the empty field shows the recent searches (REQ-UI-7).
+    public var showsRecentSearches: Bool {
+        content == .hint && !userData.recentSearches.isEmpty
+    }
+
+    /// Every source of the dictionary, in rank order, for Data sources (REQ-READ-4, REQ-UI-19).
+    public var sources: [DictionarySource] { dictionary?.sources ?? [] }
+
+    /// The dictionary's data version, for About (REQ-UI-20); nil until it is open.
+    public var dataVersion: String? { dictionary?.dataVersion }
+
     /// What the field holds, kept as typed.
     private var typed = ""
 
@@ -92,15 +112,18 @@ public final class SearchModel {
     ///
     /// - Parameters:
     ///   - keyList: The key list, shared by every window (REQ-UI-3).
+    ///   - userData: The phone's own data, shared by every window; by default none is kept.
     ///   - clock: The clock of the pause and the timings.
     ///   - opener: Opens the dictionary, or gives the problem that stops its use, or nil when
     ///     the opening was cancelled.
     public init(
         keyList: KeyListLoader = KeyListLoader(),
+        userData: UserData = UserData(),
         clock: FlowClock = .continuous,
         opener: @escaping Opener
     ) {
         self.keyList = keyList
+        self.userData = userData
         self.clock = clock
         self.opener = opener
     }
@@ -110,8 +133,15 @@ public final class SearchModel {
     /// - Parameters:
     ///   - dictionaryURL: The file, or nil when the app bundle has none.
     ///   - keyList: The key list, shared by every window (REQ-UI-3).
-    public convenience init(dictionaryURL: URL?, keyList: KeyListLoader = KeyListLoader()) {
-        self.init(keyList: keyList) { await OpenedDictionary.open(url: dictionaryURL) }
+    ///   - userData: The phone's own data, shared by every window.
+    public convenience init(
+        dictionaryURL: URL?,
+        keyList: KeyListLoader = KeyListLoader(),
+        userData: UserData = UserData()
+    ) {
+        self.init(keyList: keyList, userData: userData) {
+            await OpenedDictionary.open(url: dictionaryURL)
+        }
     }
 
     /// Runs steps 1 to 5 of the lookup and builds what the area shows, off the main actor
@@ -198,6 +228,8 @@ public final class SearchModel {
         defer { opening = nil }
         switch await opener() {
         case .success(let opened):
+            // REQ-UI-7: the empty field's recent searches are read before it shows.
+            await userData.start()
             dictionary = opened
             content = .hint
             // REQ-SRCH-1: the key list loads once for the whole app, off the main actor.
@@ -240,6 +272,22 @@ public final class SearchModel {
         await submit(suggestion: word)
     }
 
+    /// Submits a recent search: its text goes in the field and is looked up (REQ-UI-7,
+    /// REQ-FLOW-1).
+    ///
+    /// - Parameter search: The recent search.
+    public func submit(recent search: RecentSearch) async {
+        await submit(suggestion: search.query)
+    }
+
+    /// Runs a fresh lookup of a favorite's spelling, as a tapped recent search does (REQ-UI-17,
+    /// REQ-USR-2).
+    ///
+    /// - Parameter favorite: The favorite.
+    public func submit(favorite: FavoriteItem) async {
+        await submit(suggestion: favorite.key.spelling)
+    }
+
     /// After a correction, looks up the query as typed without correcting it: step 4 only
     /// offers "Did you mean", leaving out the correction turned down (REQ-FLOW-6, D-249).
     public func searchInstead() async {
@@ -277,6 +325,10 @@ public final class SearchModel {
         switch outcome {
         case .success(let result):
             content = result
+            if result.givesResult {
+                // REQ-USR-1, D-253: a query that gave a result is kept, as submitted.
+                await userData.remember(text)
+            }
 
         case .failure(let error):
             if let problem = DictionaryProblem(error) {

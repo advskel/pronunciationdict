@@ -83,7 +83,8 @@ public struct CardBuilder: Sendable {
             context: entry.context,
             detail: entry.detail,
             pronunciations: entry.pronunciations.map { pronunciation(for: [$0]) },
-            builtFrom: WordForms.builtFrom(entry)
+            builtFrom: WordForms.builtFrom(entry),
+            entries: [entry]
         )
     }
 
@@ -104,7 +105,8 @@ public struct CardBuilder: Sendable {
             detail: name.detail,
             pronunciations: zip(word.pronunciations, name.pronunciations).map { pair in
                 pronunciation(for: [pair.0, pair.1])
-            }
+            },
+            entries: [word, name]
         )
     }
 

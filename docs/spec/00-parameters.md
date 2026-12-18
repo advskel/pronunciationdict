@@ -105,7 +105,7 @@ in manifest order (D-117).
 | P-SRCH-5 | Automatic correction | exactly one match has the lowest cost, that cost is at most 1.0, and that match has a popularity (P-SRCH-7) of at least 64 (D-245) |
 | P-SRCH-6 | "Did you mean" entries | up to 3 |
 | P-SRCH-7 | Popularity | 1–255. From a rank r in a frequency list: 255 − 42 × log10(r), rounded, at least 1. A `place`, `person`, `organization`, or `topic` entry with no better figure: 64. No data: 1 |
-| P-SRCH-8 | Recent searches kept | 50 |
+| P-SRCH-8 | Recent searches kept | 50 (D-253) |
 | P-SRCH-9 | Neighboring keys on a QWERTY keyboard (P-SRCH-4, D-236): the keys that touch, left and right in a row and above and below | q: w a; w: q e a s; e: w r s d; r: e t d f; t: r y f g; y: t u g h; u: y i h j; i: u o j k; o: i p k l; p: o l; a: q w s z; s: w e a d z x; d: e r s f x c; f: r t d g c v; g: t y f h v b; h: y u g j b n; j: u i h k n m; k: i o j l m; l: o p k; z: a s x; x: z c s d; c: x v d f; v: c b f g; b: v n g h; n: b m h j; m: n j k. Digits and other letters have none |
 
 ## 7. Word forms (P-WF)

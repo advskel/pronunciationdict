@@ -25,6 +25,11 @@ public struct EntryCard: Sendable, Hashable {
     /// "from *base*" or "from *part* + *part*" (REQ-UI-15, D-248); empty otherwise.
     public let builtFrom: [String]
 
+    /// The entries the card shows: one, or a word and then a name that share it (D-125).
+    ///
+    /// A favorite keeps a copy of them (REQ-USR-2, D-251).
+    public let entries: [Entry]
+
     /// Makes a card.
     ///
     /// - Parameters:
@@ -35,6 +40,7 @@ public struct EntryCard: Sendable, Hashable {
     ///   - detail: The detail, if any.
     ///   - pronunciations: The pronunciations.
     ///   - builtFrom: What a built entry was built from; empty for others.
+    ///   - entries: The entries the card shows.
     public init(
         position: Int,
         spelling: String,
@@ -42,7 +48,8 @@ public struct EntryCard: Sendable, Hashable {
         context: String,
         detail: String?,
         pronunciations: [CardPronunciation],
-        builtFrom: [String] = []
+        builtFrom: [String] = [],
+        entries: [Entry] = []
     ) {
         self.position = position
         self.spelling = spelling
@@ -51,5 +58,6 @@ public struct EntryCard: Sendable, Hashable {
         self.detail = detail
         self.pronunciations = pronunciations
         self.builtFrom = builtFrom
+        self.entries = entries
     }
 }

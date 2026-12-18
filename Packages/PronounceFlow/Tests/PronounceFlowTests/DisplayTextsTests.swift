@@ -27,7 +27,7 @@ internal struct DisplayTextsTests {
     /// - Parameter key: The key.
     /// - Returns: Its English text, or nil when the catalog lacks the key or its English text.
     /// - Throws: An error if the catalog cannot be read.
-    private static func catalogText(_ key: String) throws -> String? {
+    internal static func catalogText(_ key: String) throws -> String? {
         let catalog = try JSONDecoder().decode(
             StringCatalog.self, from: Data(contentsOf: catalogURL))
         // The keys are written in the catalog's source language, English.
@@ -39,7 +39,7 @@ internal struct DisplayTextsTests {
     /// - Parameter resource: The text, as `DisplayTexts` gives it.
     /// - Returns: The catalog's English text for its key, or nil when the catalog lacks it.
     /// - Throws: An error if the catalog cannot be read.
-    private static func shown(_ resource: LocalizedStringResource) throws -> String? {
+    internal static func shown(_ resource: LocalizedStringResource) throws -> String? {
         try catalogText(resource.key)
     }
 
@@ -50,7 +50,7 @@ internal struct DisplayTextsTests {
     ///   - arguments: The text for each argument, in order.
     /// - Returns: The filled text, or nil when the catalog lacks the pattern.
     /// - Throws: An error if the catalog cannot be read.
-    private static func filled(_ key: String, _ arguments: String...) throws -> String? {
+    internal static func filled(_ key: String, _ arguments: String...) throws -> String? {
         guard let pattern = try catalogText(key) else {
             return nil
         }

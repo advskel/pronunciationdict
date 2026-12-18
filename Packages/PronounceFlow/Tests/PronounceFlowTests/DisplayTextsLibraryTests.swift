@@ -1,0 +1,168 @@
+import Foundation
+import PronounceKit
+import Testing
+
+@testable import PronounceFlow
+
+/// Tests of the texts of recent searches, favorites, Copy and Share, Settings, and the credits
+/// (`06` §2, §3, §5, D-250, D-252, D-257), against the app's String Catalog.
+internal struct DisplayTextsLibraryTests {
+    /// A card with no pronunciation.
+    private static let emptyCard = EntryCard(
+        position: 0,
+        spelling: "Rose",
+        kinds: [.word],
+        context: "",
+        detail: nil,
+        pronunciations: []
+    )
+
+    /// A card of one pronunciation, for the copied line.
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - ipa: The IPA.
+    ///   - respelling: The respelling.
+    ///   - context: The context.
+    ///   - flags: The marks.
+    /// - Returns: The card.
+    private static func copyCard(
+        _ spelling: String,
+        ipa: String,
+        respelling: String?,
+        context: String = "",
+        flags: [PronunciationFlag] = []
+    ) -> EntryCard {
+        EntryCard(
+            position: 0,
+            spelling: spelling,
+            kinds: [context.isEmpty ? .word : .place],
+            context: context,
+            detail: nil,
+            pronunciations: [
+                CardPronunciation(
+                    label: .common,
+                    ipa: ipa,
+                    respelling: respelling,
+                    language: .americanEnglish,
+                    note: nil,
+                    sources: [],
+                    sourceNames: [],
+                    references: [],
+                    flags: flags
+                ),
+                CardPronunciation(
+                    label: .also,
+                    ipa: "lɪv",
+                    respelling: "LIV",
+                    language: .americanEnglish,
+                    note: nil,
+                    sources: [],
+                    sourceNames: [],
+                    references: [],
+                    flags: []
+                ),
+            ]
+        )
+    }
+
+    @Test
+    internal func `D-252 the copied line is the first pronunciation, with any context`() throws {
+        let place = Self.copyCard(
+            "Peabody",
+            ipa: "ˈpibədi",
+            respelling: "PEE-buh-dee",
+            context: "Peabody, Massachusetts"
+        )
+        #expect(
+            DisplayTexts.copiedLine(of: place)
+                == "Peabody (Peabody, Massachusetts): /ˈpibədi/, PEE-buh-dee")
+        let live = Self.copyCard("live", ipa: "laɪv", respelling: "LYV")
+        #expect(DisplayTexts.copiedLine(of: live) == "live: /laɪv/, LYV")
+        let guess = Self.copyCard(
+            "delulu", ipa: "dəˈlulu", respelling: "duh-LOO-loo", flags: [.mayBeWrong])
+        #expect(
+            DisplayTexts.copiedLine(of: guess) == "delulu: /dəˈlulu/, duh-LOO-loo (may be wrong)")
+        #expect(DisplayTexts.copiedLine(of: Self.emptyCard) == "Rose")
+        #expect(try DisplayTextsTests.filled("%@: %@", "live", "x") == "live: x")
+        #expect(try DisplayTextsTests.filled("%@ (%@): %@", "a", "b", "c") == "a (b): c")
+        #expect(try DisplayTextsTests.filled("%@ (may be wrong)", "a") == "a (may be wrong)")
+    }
+
+    @Test(arguments: [
+        ("CC-BY-SA-4.0", "CC BY-SA 4.0"), ("Apache-2.0", "Apache License 2.0"),
+        ("BSD-2-Clause", "BSD 2-Clause License"),
+        ("Public domain (US government work)", "Public domain (US government work)"),
+    ])
+    internal func `D-257 each license is named in words`(_ code: String, _ name: String) throws {
+        #expect(DisplayTexts.licenseName(of: code) == name)
+        #expect(DisplayTexts.licenseLine(of: code) == "License: \(name)")
+        #expect(try DisplayTextsTests.filled("License: %@", name) == "License: \(name)")
+        if code != name {
+            #expect(try DisplayTextsTests.catalogText(name) == name)
+        }
+    }
+
+    @Test
+    internal func `D-257 the texts of recents, favorites, settings, and credits`() throws {
+        let texts: [(LocalizedStringResource, String)] = [
+            (DisplayTexts.favorites, "Favorites"), (DisplayTexts.settings, "Settings"),
+            (DisplayTexts.recentSearches, "Recent searches"), (DisplayTexts.clear, "Clear"),
+            (DisplayTexts.delete, "Delete"), (DisplayTexts.addToFavorites, "Add to Favorites"),
+            (DisplayTexts.removeFromFavorites, "Remove from Favorites"),
+            (DisplayTexts.copy, "Copy"), (DisplayTexts.share, "Share"),
+            (DisplayTexts.moreActions, "More"),
+            (DisplayTexts.noFavorites, "No favorites yet. Tap the star on a card to add one."),
+            (DisplayTexts.remove, "Remove"), (DisplayTexts.clearHistory, "Clear History"),
+            (
+                DisplayTexts.clearHistoryQuestion,
+                "Clear your recent searches and saved answers? Favorites are kept."
+            ),
+            (DisplayTexts.cancel, "Cancel"), (DisplayTexts.dataSources, "Data Sources"),
+            (DisplayTexts.licenses, "Licenses"), (DisplayTexts.about, "About"),
+            (
+                DisplayTexts.dictionaryLicense,
+                "The dictionary is published under the Creative Commons Attribution-ShareAlike "
+                    + "4.0 license (CC BY-SA 4.0), and anyone may download it."
+            ),
+            (DisplayTexts.downloadDictionary, "Download the dictionary"),
+            (DisplayTexts.appCode, "This app's code"), (DisplayTexts.sourceCode, "Source code"),
+            (DisplayTexts.privacyPolicy, "Privacy policy"),
+        ]
+        for (resource, text) in texts {
+            #expect(try DisplayTextsTests.shown(resource) == text)
+        }
+        #expect(DisplayTexts.appVersionLine(version: "1.0", build: "1") == "App version 1.0 (1)")
+        #expect(
+            try DisplayTextsTests.filled("App version %@ (%@)", "1.0", "1") == "App version 1.0 (1)"
+        )
+        #expect(
+            DisplayTexts.dictionaryVersionLine("2026-12-16.2") == "Dictionary version 2026-12-16.2")
+        #expect(
+            try DisplayTextsTests.filled("Dictionary version %@", "x") == "Dictionary version x")
+    }
+
+    @Test
+    internal func `D-250 the app's links`() {
+        #expect(
+            DisplayTexts.repositoryURL?.absoluteString
+                == "https://github.com/advskel/pronunciation-dict")
+        #expect(
+            DisplayTexts.privacyPolicyURL?.absoluteString
+                == "https://github.com/advskel/pronunciation-dict/blob/main/PRIVACY.md")
+        #expect(
+            DisplayTexts.dictionaryDownloadURL?.absoluteString
+                == "https://github.com/advskel/pronunciation-dict/releases/latest")
+    }
+
+    @Test
+    internal func `REQ-UI-20 Licenses lists the app's code, GRDB, then the sources`() {
+        #expect(
+            LicenseItem.all.map(\.fileName) == [
+                "LICENSE", "GRDB.txt", "Wikipedia.txt", "Misaki.txt", "Wiktionary.txt",
+                "AmEPD.txt", "CMUdict.txt", "wordfreq.txt",
+            ])
+        #expect(LicenseItem.all.first?.title == "This app's code")
+        #expect(LicenseItem.all.last?.title == "wordfreq")
+    }
+}

@@ -1,6 +1,30 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ (%@): %@" : {
+      "comment" : "D-252: the copied line of a card with a context",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@): %@"
+          }
+        }
+      }
+    },
+    "%@ (may be wrong)" : {
+      "comment" : "D-252: the end of the copied line of a guess or an AI answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (may be wrong)"
+          }
+        }
+      }
+    },
     "%@ (original)" : {
       "comment" : "P-ENT-2: the label original, after the language's name",
       "extractionState" : "manual",
@@ -26,13 +50,25 @@
       }
     },
     "%@, %@" : {
-      "comment" : "D-130: between two source names",
+      "comment" : "D-130, D-252: a comma between two parts",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@"
+          }
+        }
+      }
+    },
+    "%@: %@" : {
+      "comment" : "D-252: the copied line of a card without a context",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
           }
         }
       }
@@ -61,6 +97,30 @@
         }
       }
     },
+    "About" : {
+      "comment" : "D-257: the About row and title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        }
+      }
+    },
+    "Add to Favorites" : {
+      "comment" : "D-257: the star, off",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Favorites"
+          }
+        }
+      }
+    },
     "Also heard" : {
       "comment" : "P-ENT-2: the label also",
       "extractionState" : "manual",
@@ -85,6 +145,66 @@
         }
       }
     },
+    "Apache License 2.0" : {
+      "comment" : "D-257: the license Apache-2.0",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apache License 2.0"
+          }
+        }
+      }
+    },
+    "App version %@ (%@)" : {
+      "comment" : "D-257: About",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App version %@ (%@)"
+          }
+        }
+      }
+    },
+    "BSD 2-Clause License" : {
+      "comment" : "D-257: the license BSD-2-Clause",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSD 2-Clause License"
+          }
+        }
+      }
+    },
+    "CC BY-SA 4.0" : {
+      "comment" : "D-257: the license CC-BY-SA-4.0",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CC BY-SA 4.0"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "D-257: keeps the history",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
     "Checked" : {
       "comment" : "REQ-UI-12: the mark on a hand-checked pronunciation",
       "extractionState" : "manual",
@@ -93,6 +213,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checked"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "comment" : "D-257: deletes every recent search",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        }
+      }
+    },
+    "Clear History" : {
+      "comment" : "D-257: Settings' Clear History",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear History"
+          }
+        }
+      }
+    },
+    "Clear your recent searches and saved answers? Favorites are kept." : {
+      "comment" : "D-257: the confirmation of Clear History",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear your recent searches and saved answers? Favorites are kept."
           }
         }
       }
@@ -109,6 +265,54 @@
         }
       }
     },
+    "Copy" : {
+      "comment" : "D-257: copies a card's line",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        }
+      }
+    },
+    "Data Sources" : {
+      "comment" : "D-257: the Data Sources row and title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Sources"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "comment" : "D-257: deletes one recent search",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Dictionary version %@" : {
+      "comment" : "D-257: About",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictionary version %@"
+          }
+        }
+      }
+    },
     "Did you mean" : {
       "comment" : "REQ-UI-15: before the offered words",
       "extractionState" : "manual",
@@ -121,14 +325,26 @@
         }
       }
     },
-    "from" : {
-      "comment" : "REQ-UI-15: a built card, before its base or parts",
+    "Download the dictionary" : {
+      "comment" : "D-257: the link to the latest release",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "from"
+            "value" : "Download the dictionary"
+          }
+        }
+      }
+    },
+    "Favorites" : {
+      "comment" : "D-257: the Favorites button and title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
           }
         }
       }
@@ -141,6 +357,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "From its parts"
+          }
+        }
+      }
+    },
+    "License: %@" : {
+      "comment" : "D-257: a source's license",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "License: %@"
+          }
+        }
+      }
+    },
+    "Licenses" : {
+      "comment" : "D-257: the Licenses row and title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenses"
           }
         }
       }
@@ -169,6 +409,18 @@
         }
       }
     },
+    "More" : {
+      "comment" : "D-254: the menu of Copy and Share on a card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
     "Name" : {
       "comment" : "D-130: the kind name",
       "extractionState" : "manual",
@@ -177,6 +429,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        }
+      }
+    },
+    "No favorites yet. Tap the star on a card to add one." : {
+      "comment" : "D-257: Favorites with none",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favorites yet. Tap the star on a card to add one."
           }
         }
       }
@@ -253,6 +517,54 @@
         }
       }
     },
+    "Privacy policy" : {
+      "comment" : "D-257: About's link to the policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy policy"
+          }
+        }
+      }
+    },
+    "Recent searches" : {
+      "comment" : "D-257: above the recent searches",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent searches"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "comment" : "D-257: removes a favorite",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "Remove from Favorites" : {
+      "comment" : "D-257: the star, on",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Favorites"
+          }
+        }
+      }
+    },
     "Search %@ ms; key list %@ ms, %@ MB" : {
       "comment" : "REQ-UI-24: the Debug line with the key list's load time and size",
       "extractionState" : "manual",
@@ -289,6 +601,30 @@
         }
       }
     },
+    "Settings" : {
+      "comment" : "D-257: the Settings button and title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Share" : {
+      "comment" : "D-257: shares a card's line",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        }
+      }
+    },
     "Showing results for" : {
       "comment" : "REQ-UI-15: the correction line, before the correction",
       "extractionState" : "manual",
@@ -301,6 +637,18 @@
         }
       }
     },
+    "Source code" : {
+      "comment" : "D-257: About's link to the repository",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source code"
+          }
+        }
+      }
+    },
     "The dictionary is missing or damaged. Reinstall the app." : {
       "comment" : "D-130: the dictionary is missing or unreadable",
       "extractionState" : "manual",
@@ -309,6 +657,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The dictionary is missing or damaged. Reinstall the app."
+          }
+        }
+      }
+    },
+    "The dictionary is published under the Creative Commons Attribution-ShareAlike 4.0 license (CC BY-SA 4.0), and anyone may download it." : {
+      "comment" : "D-257: the dictionary's license on Data Sources",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dictionary is published under the Creative Commons Attribution-ShareAlike 4.0 license (CC BY-SA 4.0), and anyone may download it."
+          }
+        }
+      }
+    },
+    "This app's code" : {
+      "comment" : "D-257: the app's own license",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app's code"
           }
         }
       }
@@ -381,6 +753,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Word or name"
+          }
+        }
+      }
+    },
+    "from" : {
+      "comment" : "REQ-UI-15: a built card, before its base or parts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from"
           }
         }
       }

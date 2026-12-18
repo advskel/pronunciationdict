@@ -25,4 +25,13 @@ internal enum StoreConstants {
 
     /// REQ-DB-2: the `meta` key of the number of pronunciations.
     internal static let pronCountKey = "pron_count"
+
+    /// P-SRCH-8: the most recent searches kept (REQ-USR-1, D-253).
+    internal static let recentSearchLimit = 50
+
+    /// REQ-USR-1 to -4: the identifier of the phone's own data's first numbered migration.
+    internal static let firstUserMigration = "1"
+
+    /// REQ-USR-7, D-255: what follows the base name of a damaged file set aside.
+    internal static let damagedSuffix = "-damaged"
 }

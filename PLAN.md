@@ -295,7 +295,7 @@ files in git, and the documents.
 - [x] **R2** Review: the pipeline and the data (M9–M12) *(review)* — 2026-12-16, commit "R2: review fixes"
 - [x] **M13** Suggestions while typing — 2026-12-18, commit "M13: Suggestions while typing"
 - [x] **M14** The rest of the lookup: full-text, word forms, typo correction — 2026-12-18, commit "M14: The rest of the lookup: full-text, word forms, typo correction"
-- [ ] **M15** Recent searches, favorites, settings, and credits
+- [x] **M15** Recent searches, favorites, settings, and credits — 2026-12-18, commit "M15: Recent searches, favorites, settings, and credits"
 - [ ] **M16** The small model and saved answers
 - [ ] **M17** Apple's on-phone model
 - [ ] **R3** Review: the app (M13–M17) *(review)*
@@ -1303,30 +1303,30 @@ can help.
 **Goal:** the app remembers what its user asks it to, and says where
 its answers come from.
 
-**Spec:** `04` §5 (REQ-USR-1 to -6); `06` §1, §2, §3, §5 (REQ-UI-1,
--7, -13, -14, -17 to -20), §8 (flow test 4); REQ-READ-4; REQ-LIC-4;
-REQ-PRIV-5; REQ-SEC-3; P-SRCH-8; P-FB-5; D-14, D-34, D-50, D-117,
+**Spec:** `04` §5 (REQ-USR-1 to -7); `06` §1, §2, §3, §5 (REQ-UI-1,
+-7, -13, -14, -17 to -20), §8 (flow test 4); REQ-READ-4; REQ-LIC-3, -4;
+REQ-PRIV-4, -5; REQ-SEC-3; P-SRCH-8; P-FB-5; D-14, D-34, D-50, D-117,
 D-121; A-13.
 
-- [ ] `user.sqlite` in Application Support, its three tables created by
+- [x] `user.sqlite` in Application Support, its three tables created by
   the first numbered migration; times in ISO 8601 UTC, from an injected
   clock (REQ-USR-1 to -4, -6).
-- [ ] Recent searches in the empty state: a tap submits, a swipe
+- [x] Recent searches in the empty state: a tap submits, a swipe
   deletes one, and Clear deletes all. M8's hint still shows when there
   are none (REQ-UI-7, REQ-USR-1).
-- [ ] On each card: the favorite button, Copy, and Share, with the
+- [x] On each card: the favorite button, Copy, and Share, with the
   copied line as `06` writes it (REQ-UI-14).
-- [ ] Favorites: newest first, each with its first pronunciation, kept
+- [x] Favorites: newest first, each with its first pronunciation, kept
   as a copy of the entry. A tap runs a fresh lookup, and a swipe
   removes one (REQ-UI-17, REQ-USR-2).
-- [ ] Settings, with Clear History after a confirmation (REQ-UI-18,
+- [x] Settings, with Clear History after a confirmation (REQ-UI-18,
   REQ-PRIV-5). It has no switch and stores no setting (REQ-USR-5,
   D-50).
-- [ ] Data sources, from the dictionary's `source` table, with the
+- [x] Data sources, from the dictionary's `source` table, with the
   CC BY-SA statement and where to download the dictionary (REQ-UI-19,
   REQ-LIC-4); Licenses and About (REQ-UI-20). A source name on a card
   opens Data sources (REQ-UI-13).
-- [ ] Flow test 4 of `06` §8 (D-59).
+- [x] Flow test 4 of `06` §8 (D-59).
 
 **Tests:** P-SRCH-8 at, below, and above its limit; a repeated search
 moves to the top; a favorite still shows after the dictionary changes;
@@ -1334,19 +1334,24 @@ Clear History empties the recent searches and the saved answers; the
 migration on an empty file and on an existing one; the copied line for
 an entry with and without a context; flow test 4.
 
-**Decisions:** the addresses of the repository on GitHub (D-121) and
-of the privacy policy that About links to.
+**Decisions:** asked and recorded in planning, December 18, 2026:
+D-250 (the repository's, the privacy policy's, and the latest
+release's addresses, O-142), D-251 (a favorite's full copy and its row,
+A-13 for favorites, O-136), D-252 (the copied line, O-137), D-253 (A-13
+for recent searches, P-SRCH-8 kept at 50), D-254 (a star and a menu on
+each card, O-140), D-255 (a damaged `user.sqlite`, O-138), D-256 (the
+phone's data in iOS's backups, O-139), D-257 (the screen texts, O-141).
 
 **Manual verification:** on the phone: search, favorite, quit, and
 reopen; clear the history; read Data sources against `09` §2.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M16 — The small model and saved answers
 
@@ -1666,8 +1671,12 @@ REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-PROD-10, -12; P-DEV-3 to
 
 - [ ] Every row of `09` §2 met: the license and notice texts on the
   Licenses screen, and the credits on Data sources (REQ-LIC-4).
-- [ ] The privacy policy written, published with the repository, and
-  linked from About (REQ-PRIV-4).
+- [ ] The privacy policy written, published with the repository as
+  `PRIVACY.md` at its root, the address About links to (REQ-PRIV-4,
+  D-250).
+- [ ] The dictionary file attached to the GitHub release, where Data
+  sources links (`releases/latest`), so that downloads do not count
+  against Git LFS's monthly limit (REQ-LIC-3, D-250).
 - [ ] The final build, with every chunk accepted so far, committed. The
   raw snapshots behind it are kept (REQ-SRC-2, D-66).
 - [ ] The budgets measured on the final dictionary, the time budgets on
@@ -1784,7 +1793,7 @@ against the code.
 | REQ-ENT-1 to -8, REQ-REC-1 to -3 | M3; M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164) |
 | REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8) |
 | REQ-READ-1 to -6 | M4 (-1 to -5), M13 (-6, D-235) |
-| REQ-USR-1 to -6 | M15 (-1 to -6), M16 (-3) |
+| REQ-USR-1 to -7 | M15 (-1 to -7), M16 (-3) |
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
 | REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2) |
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |

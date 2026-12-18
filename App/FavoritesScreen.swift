@@ -1,0 +1,72 @@
+import PronounceFlow
+import SwiftUI
+
+/// Favorites: every starred card, newest first, each showing its first pronunciation, with a
+/// swipe to remove it (REQ-UI-17, D-251).
+internal struct FavoritesScreen: View {
+    /// The phone's own data.
+    internal let userData: UserData
+
+    /// Looks up a tapped favorite afresh (REQ-UI-17).
+    internal let open: (FavoriteItem) -> Void
+
+    /// The list, or the line that says there is none.
+    internal var body: some View {
+        NavigationStack {
+            Group {
+                if userData.favorites.isEmpty {
+                    Text(DisplayTexts.noFavorites)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                } else {
+                    list
+                }
+            }
+            .navigationTitle(Text(DisplayTexts.favorites))
+        }
+    }
+
+    /// The favorites.
+    private var list: some View {
+        List {
+            ForEach(userData.favorites, id: \.key) { item in
+                Button {
+                    open(item)
+                } label: {
+                    row(item)
+                }
+                .foregroundStyle(.primary)
+                .swipeActions {
+                    Button(role: .destructive) {
+                        Task { await userData.remove(item) }
+                    } label: {
+                        Text(DisplayTexts.remove)
+                    }
+                }
+            }
+        }
+    }
+
+    /// A favorite's row: the spelling, the kind and context line, and the first pronunciation as
+    /// a card shows it, without its source line or article links (D-251).
+    ///
+    /// - Parameter item: The favorite.
+    /// - Returns: The row.
+    private func row(_ item: FavoriteItem) -> some View {
+        VStack(alignment: .leading) {
+            // REQ-SEC-4: the copy's text is shown as plain text only.
+            Text(verbatim: item.key.spelling)
+                .font(.headline)
+            if let card = item.card {
+                Text(verbatim: DisplayTexts.kindLine(of: card))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                if let first = card.pronunciations.first {
+                    PronunciationRow(pronunciation: first, showSources: nil)
+                }
+            }
+        }
+    }
+}

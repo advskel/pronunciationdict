@@ -194,7 +194,8 @@ public enum DisplayTexts {
         let names = pronunciation.sourceNames
         // R1-25: the comma is in the String Catalog, as a pattern of two names.
         return names.dropFirst().reduce(names.first ?? "") { line, name in
-            String(localized: "\(line), \(name)", comment: "D-130: between two source names")
+            String(
+                localized: "\(line), \(name)", comment: "D-130, D-252: a comma between two parts")
         }
     }
 

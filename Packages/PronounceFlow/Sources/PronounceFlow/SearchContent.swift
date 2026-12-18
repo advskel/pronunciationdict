@@ -7,7 +7,8 @@ public enum SearchContent: Sendable, Hashable {
     /// A corrected result: the correction line, then its cards (REQ-UI-15, REQ-FLOW-6).
     case corrected(SearchCorrection, [EntryCard])
 
-    /// The field is empty: the one-line hint (D-130). Recent searches join it in M15.
+    /// The field is empty: the recent searches, or the one-line hint when there are none
+    /// (REQ-UI-7, D-130).
     case hint
 
     /// Nothing matched: "No pronunciation found", with any "Did you mean" words (REQ-UI-23).
