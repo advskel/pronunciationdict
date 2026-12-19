@@ -27,6 +27,12 @@ internal final class StubAppleModel: AppleModelAsking {
     /// The asks, in order.
     internal var asks: [Ask] { log.withLock { $0 } }
 
+    /// The warm-ups, in order: each one's instructions and opening.
+    private let warmUpLog = Mutex<[[String]]>([])
+
+    /// The warm-ups, in order: each one's instructions and opening.
+    internal var prewarms: [[String]] { warmUpLog.withLock { $0 } }
+
     /// Makes a stand-in.
     ///
     /// - Parameters:
@@ -70,6 +76,15 @@ internal final class StubAppleModel: AppleModelAsking {
             throw CancellationError()
         }
         return next
+    }
+
+    /// Records a warm-up.
+    ///
+    /// - Parameters:
+    ///   - instructions: The instructions.
+    ///   - opening: The prompt's opening.
+    internal func prewarm(instructions: String, opening: String) {
+        warmUpLog.withLock { $0.append([instructions, opening]) }
     }
 
     /// Lets the stand-in go when the test does.

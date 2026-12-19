@@ -110,7 +110,7 @@ internal struct FallbackTests {
     internal func `P-FB-4 a Debug build adds Apple's on-phone model after the small model`() {
         let engines = Fallback.onPhone(includingAppleModel: true).engines
         #expect(engines.map(\.source) == [SmallModelEngine.code, AppleModelEngine.code])
-        #expect(engines.map(\.timeLimit) == [nil, .seconds(5)])
+        #expect(engines.map(\.timeLimit) == [nil, .seconds(10)])
     }
 
     @Test
@@ -178,5 +178,14 @@ internal struct FallbackTests {
         }
         #expect(await fallback.answers(for: "blorf").isEmpty)
         #expect(engine.attempts == [0, 1])
+    }
+
+    @Test
+    internal func `REQ-FB-11 a warm-up reaches every engine, available or not`() async {
+        let available = StubEngine("one", replies: [Self.reply()])
+        let unavailable = StubEngine("two", confidence: 0.3, available: false, replies: [.nothing])
+        await Fallback(engines: [available, unavailable]).prewarm()
+        #expect([available.prewarms, unavailable.prewarms] == [1, 1])
+        #expect(available.queries.isEmpty)
     }
 }

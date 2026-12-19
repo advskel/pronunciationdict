@@ -47,6 +47,11 @@ internal final class GuessEngine: FallbackEngine {
         self.init(code, ipa: ipa, gate: nil)
     }
 
+    /// Nothing to load.
+    internal func prewarm() {
+        // Nothing: a stand-in has nothing to load.
+    }
+
     /// Always available.
     ///
     /// - Returns: True.

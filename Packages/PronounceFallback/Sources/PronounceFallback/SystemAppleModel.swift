@@ -4,8 +4,13 @@ import FoundationModels
 /// (D-49).
 ///
 /// Each ask has a session of its own, since a session takes one request at a time. The first
-/// ask is greedy and the retry samples with a fixed seed (P-FB-6, D-265).
+/// ask is greedy and the retry samples with a fixed seed (P-FB-6, D-265). A warm-up prepares the
+/// next greedy ask's session, which that ask then takes (REQ-FB-11, D-273).
 public struct SystemAppleModel: AppleModelAsking {
+    /// The session a warm-up prepared, with its instructions, until an ask takes it; an
+    /// `AnyObject` since the session's type needs P-VER-3.
+    private let prepared = PreparedSession()
+
     /// Makes the system's model.
     public init() {
         // Nothing to set: the system's model is shared.
@@ -64,6 +69,21 @@ public struct SystemAppleModel: AppleModelAsking {
         return Self.availability(of: SystemLanguageModel.default.availability)
     }
 
+    /// Makes a session, loads the model, and has it read the instructions and the prompt's
+    /// opening, keeping the session for the next greedy ask (REQ-FB-11, D-273).
+    ///
+    /// - Parameters:
+    ///   - instructions: The instructions.
+    ///   - opening: The prompt's opening.
+    public func prewarm(instructions: String, opening: String) {
+        guard #available(iOS 26, macOS 26, *) else {
+            return
+        }
+        let session = LanguageModelSession(model: .default, instructions: instructions)
+        session.prewarm(promptPrefix: Prompt(opening))
+        prepared.keep(session, instructions: instructions)
+    }
+
     /// Asks the model once (REQ-FB-3).
     ///
     /// - Parameters:
@@ -78,7 +98,12 @@ public struct SystemAppleModel: AppleModelAsking {
         guard #available(iOS 26, macOS 26, *) else {
             throw CancellationError()
         }
-        let session = LanguageModelSession(model: .default, instructions: instructions)
+        // D-273: a greedy ask takes the session a warm-up prepared with the same instructions; it
+        // has asked nothing, so it is still a session of its own.
+        let warm = sampled ? nil : prepared.take(instructions: instructions)
+        let session =
+            warm as? LanguageModelSession
+            ?? LanguageModelSession(model: .default, instructions: instructions)
         let response = try await session.respond(
             to: prompt, generating: GuidedAnswer.self, options: Self.options(sampled: sampled))
         return response.content.answer

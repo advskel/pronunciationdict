@@ -13,7 +13,7 @@ public struct AppleModelEngine: FallbackEngine {
     /// The engine's confidence alone (P-CONF-8).
     public let confidence = FallbackConstants.appleModelConfidence
 
-    /// The time the engine has for its whole answer, the retry included (P-FB-2, D-266).
+    /// The time the engine has for its whole answer, the retry included (P-FB-2, D-266, D-273).
     public let timeLimit: Duration? = FallbackConstants.appleModelTimeLimit
 
     /// The way the model is asked.
@@ -31,6 +31,15 @@ public struct AppleModelEngine: FallbackEngine {
     /// - Returns: True when the system reports it available on P-VER-3.
     public func isAvailable() -> Bool {
         model.availability() == .available
+    }
+
+    /// Has the model load and read its instructions when it is available (REQ-FB-11, D-273).
+    public func prewarm() {
+        guard isAvailable() else {
+            return
+        }
+        model.prewarm(
+            instructions: AppleModelPrompt.instructions, opening: AppleModelPrompt.opening)
     }
 
     /// Asks the model greedily (D-265).

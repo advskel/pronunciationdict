@@ -34,6 +34,12 @@ internal final class StubEngine: FallbackEngine {
     /// The queries asked, in order.
     internal var queries: [String] { asked.withLock { $0 } }
 
+    /// How many warm-ups the engine was asked for.
+    private let warmUps = Mutex(0)
+
+    /// How many warm-ups the engine was asked for.
+    internal var prewarms: Int { warmUps.withLock { $0 } }
+
     /// Makes an engine.
     ///
     /// - Parameters:
@@ -55,6 +61,11 @@ internal final class StubEngine: FallbackEngine {
     ///   - replies: Its replies, in order.
     internal convenience init(_ code: String, replies: [EngineReply]) {
         self.init(code, confidence: Self.usualConfidence, available: true, replies: replies)
+    }
+
+    /// Counts a warm-up.
+    internal func prewarm() {
+        warmUps.withLock { $0 += 1 }
     }
 
     /// Whether the engine is available.

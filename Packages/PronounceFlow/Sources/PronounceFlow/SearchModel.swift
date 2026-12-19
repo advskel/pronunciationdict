@@ -102,6 +102,7 @@ public final class SearchModel {
             guard kept != typed else {
                 return
             }
+            let wasEmpty = typed.isEmpty
             typed = kept
             guard isSearchEnabled else {
                 return
@@ -110,6 +111,9 @@ public final class SearchModel {
             if typed.isEmpty {
                 content = .hint
             } else {
+                if wasEmpty {
+                    warmUp()
+                }
                 suggest(for: typed)
             }
         }
@@ -311,6 +315,15 @@ public final class SearchModel {
             if let problem = DictionaryProblem(error) {
                 content = .problem(problem)
             }
+        }
+    }
+
+    /// Has the engines get ready as the user starts typing (REQ-FB-11, D-273).
+    ///
+    /// A guess that may follow then comes sooner. Typing still starts no lookup (REQ-FLOW-1).
+    private func warmUp() {
+        Task { [fallback] in
+            await fallback.prewarm()
         }
     }
 

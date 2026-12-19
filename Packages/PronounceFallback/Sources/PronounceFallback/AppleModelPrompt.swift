@@ -34,12 +34,14 @@ public enum AppleModelPrompt {
         Saoirse: ˈsɪɹʃə; a name
         Worcester: ˈwʊstɚ; a place: Worcester, Massachusetts
         """
+    /// The opening of every prompt, which a warm-up hands the model ahead of the query (D-273).
+    public static let opening = "Word or name: "
 
     /// The prompt for a query (D-264).
     ///
     /// - Parameter query: The query as typed, without spaces at its ends.
     /// - Returns: "Word or name: " followed by the query.
     public static func prompt(for query: String) -> String {
-        "Word or name: \(query)"
+        opening + query
     }
 }

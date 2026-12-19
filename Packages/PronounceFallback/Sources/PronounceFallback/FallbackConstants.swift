@@ -20,11 +20,11 @@ internal enum FallbackConstants {
     internal static let agreedConfidence = 0.35
 
     /// P-FB-2: the time Apple's on-phone model has for its whole answer, REQ-FB-9's retry
-    /// included (D-266).
+    /// included (D-266, D-273).
     internal static let appleModelTimeLimit = Duration.seconds(appleModelSeconds)
 
     /// P-FB-2: Apple's on-phone model's time limit, in seconds.
-    internal static let appleModelSeconds = 5
+    internal static let appleModelSeconds = 10
 
     /// P-FB-6: how many of its likeliest choices Apple's on-phone model samples from on
     /// REQ-FB-9's retry (D-265).

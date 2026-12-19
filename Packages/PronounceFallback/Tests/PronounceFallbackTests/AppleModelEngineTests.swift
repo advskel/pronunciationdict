@@ -140,4 +140,26 @@ internal struct AppleModelEngineTests {
         #expect(read.map(\.context) == ["", "", "A, B", "C D", "E", "F"])
         #expect(read.allSatisfy { $0.ipa == "blɔɹf" })
     }
+
+    @Test
+    internal func `REQ-FB-11 a warm-up hands the model its instructions and the prompt's opening`()
+    {
+        let model = StubAppleModel(answers: [])
+        AppleModelEngine(model: model).prewarm()
+        #expect(model.prewarms == [[AppleModelPrompt.instructions, "Word or name: "]])
+        #expect(AppleModelPrompt.prompt(for: "Blorf") == "Word or name: Blorf")
+        #expect(model.asks.isEmpty)
+    }
+
+    @Test
+    internal func `REQ-FB-11 an unavailable model is not warmed up`() {
+        let model = StubAppleModel(.appleIntelligenceOff, answers: [])
+        AppleModelEngine(model: model).prewarm()
+        #expect(model.prewarms.isEmpty)
+    }
+
+    @Test
+    internal func `P-FB-2 Apple's model has 10 seconds, the retry included`() {
+        #expect(AppleModelEngine(model: StubAppleModel(answers: [])).timeLimit == .seconds(10))
+    }
 }

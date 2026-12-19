@@ -38,6 +38,11 @@ public actor SmallModelEngine: FallbackEngine {
         self.load = load
     }
 
+    /// Nothing ahead of a query: the warm-up is for Apple's on-phone model (REQ-FB-11, D-273).
+    nonisolated public func prewarm() {
+        // Nothing: the model loads on first use (REQ-FB-5).
+    }
+
     /// Whether the model is loaded, loading it if it is not yet (REQ-FB-5).
     ///
     /// - Returns: True when it is.

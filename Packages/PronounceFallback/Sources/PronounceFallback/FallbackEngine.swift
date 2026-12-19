@@ -20,6 +20,10 @@ public protocol FallbackEngine: Sendable {
     /// - Returns: True when it can.
     func isAvailable() async -> Bool
 
+    /// Gets ready for a query that may come within seconds, as the user starts typing; an
+    /// engine with nothing to load does nothing (REQ-FB-11, D-273).
+    func prewarm() async
+
     /// Answers a query on a given attempt: the first, or REQ-FB-9's retry after an invalid
     /// answer, which an engine may ask differently (D-265).
     ///

@@ -66,9 +66,10 @@ the phone (D-33, D-49). The engines live in `PronounceFallback` (A-12).
 | REQ-FB-5 | Availability is checked at each lookup. An unavailable engine is skipped silently, whatever the reason. |
 | REQ-FB-6 | **Combining.** The small model's answer is shown at once. When the on-phone Apple answer arrives: if it is the same (REQ-MRG-2), the two become one pronunciation with both as sources (P-CONF-7); if not, it is shown second (P-FB-3). Both engines' answers make one card, with the kind and context Apple's model gave, if any (D-268). |
 | REQ-FB-7 | The small model's and the on-phone Apple model's pronunciations are labeled `guess`. |
-| REQ-FB-8 | Apple's on-phone engine has the time limit of P-FB-2, for its whole answer, REQ-FB-9's retry included (D-266). A late answer updates the result only if that result is still on screen. When the user moves on, the engine's work goes on within the limit, and its answer is saved (REQ-SAVE-1, D-270). |
+| REQ-FB-8 | Apple's on-phone engine has the time limit of P-FB-2, for its whole answer, REQ-FB-9's retry included (D-266, D-273). A late answer updates the result only if that result is still on screen. When the user moves on, the engine's work goes on within the limit, and its answer is saved (REQ-SAVE-1, D-270). |
 | REQ-FB-9 | An answer that fails validation (`08` §1) is discarded. The engine is asked at most once more; Apple's on-phone model is then asked with sampling (P-FB-6, D-265). |
 | REQ-FB-10 | The evaluation runs these same engines, instructions, and checks (`08` §3), so what is measured is what ships. |
+| REQ-FB-11 | When the search field goes from empty to holding text, each engine gets ready for a query that may follow: Apple's on-phone model, when available, loads and reads its instructions and the prompt's opening, and the next greedy ask uses that session. Nothing is asked, and typing still starts no lookup (REQ-FLOW-1, D-273). |
 
 ## 5. Saved answers (REQ-SAVE)
 

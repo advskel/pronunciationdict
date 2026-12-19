@@ -184,6 +184,14 @@ public struct Fallback: Sendable {
         return sorted.map(\.element)
     }
 
+    /// Has every engine get ready for a query that may come within seconds, as the user starts
+    /// typing (REQ-FB-11, D-273).
+    public func prewarm() async {
+        for engine in engines {
+            await engine.prewarm()
+        }
+    }
+
     /// The engines available now that are not among those given (REQ-SAVE-2).
     ///
     /// - Parameter answered: The engines that answered before.

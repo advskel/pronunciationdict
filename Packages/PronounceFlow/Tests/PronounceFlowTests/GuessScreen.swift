@@ -15,6 +15,9 @@ internal enum GuessScreen {
     /// The stand-in small model's answers, in Misaki notation.
     private static let answers = ["zxqvort": "zˈikvˌɔɹt", "blorf": "blˈɔɹf"]
 
+    /// How many turns a test gives other tasks to show that nothing more happens.
+    internal static let settleTurns = 1_000
+
     /// How many turns `until` gives other tasks before giving up.
     private static let waitTurns = 100_000
 

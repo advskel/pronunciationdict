@@ -151,4 +151,25 @@ internal struct SearchModelAppleTests {
         #expect(GuessScreen.shown(model) == [["blɔɹf", "blɔɹv"]])
         #expect(!model.isGuessing)
     }
+
+    @Test
+    internal func `REQ-FB-11 Apple's model warms up as typing starts in an empty field`() async {
+        let url = GuessScreen.newFile()
+        defer { GuessScreen.remove(url) }
+        let stand = StandInAppleModel(AppleModelAnswer(ipa: "ˈzikvɔɹt", kind: .word))
+        let model = await GuessScreen.started(
+            at: url,
+            engines: [GuessScreen.smallModel(log: WordLog()), AppleModelEngine(model: stand)])
+        model.query = "Z"
+        await GuessScreen.until { stand.prewarms == 1 }
+        model.query = "Zx"
+        model.query = "Zxq"
+        model.query = ""
+        model.query = "Q"
+        await GuessScreen.until { stand.prewarms == 2 }
+        for _ in 0..<GuessScreen.settleTurns {
+            await Task.yield()
+        }
+        #expect(stand.prewarms == 2)
+    }
 }

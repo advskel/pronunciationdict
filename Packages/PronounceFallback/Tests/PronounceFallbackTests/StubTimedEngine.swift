@@ -23,6 +23,11 @@ internal struct StubTimedEngine: FallbackEngine {
         self.replies = replies
     }
 
+    /// Nothing to load.
+    internal func prewarm() {
+        // Nothing: a stand-in has nothing to load.
+    }
+
     /// Whether the engine is available.
     ///
     /// - Returns: True.

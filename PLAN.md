@@ -1532,8 +1532,8 @@ D-49.
 - [ ] `data/generated/INSTRUCTIONS.md`: the symbol set, the record
   format, and worked examples (REQ-GEN-3). It is written here, so that
   the generator is scored with the instructions the bulk run will use.
-- [ ] Scored: the small model; Apple's on-phone model, run on the Mac
-  as M1 found possible; the bulk generator (Claude Opus 5.5 at medium
+- [ ] Scored: the small model; Apple's on-phone model, its answers made
+  on an iPhone, since a Mac's differ (D-272); the bulk generator (Claude Opus 5.5 at medium
   effort in Claude Code, P-GEN-1), which sees only the spelling and the
   context; and each dictionary source on its own (REQ-EVAL-2).
 - [ ] The engines, instructions, and checks are the ones that ship

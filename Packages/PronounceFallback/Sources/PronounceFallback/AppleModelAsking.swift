@@ -6,6 +6,15 @@ public protocol AppleModelAsking: Sendable {
     /// - Returns: The model's availability.
     func availability() -> AppleModelAvailability
 
+    /// Loads the model and reads the instructions and the prompt's opening ahead of an ask
+    /// (REQ-FB-11, D-273). Nothing is asked; the next greedy ask with these instructions may use
+    /// the session so prepared.
+    ///
+    /// - Parameters:
+    ///   - instructions: The instructions.
+    ///   - opening: The opening of the coming prompt.
+    func prewarm(instructions: String, opening: String)
+
     /// Asks the model once, in a session of its own, through guided generation (REQ-FB-3).
     ///
     /// - Parameters:
