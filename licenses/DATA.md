@@ -31,6 +31,7 @@ How?, VOA, Moby, and the Census lists are in the public domain and need no licen
 | `data/drops.tsv` | CC BY-SA 4.0, as part of the dictionary's making | This project ("Drop list") | Written by hand (D-188); it only removes pronunciations |
 | `data/eval/testset.jsonl` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each item names and links | Written for the evaluation and checked against two published sources an item (D-287); each quote is a pronunciation copied as the source prints it |
 | `data/eval/results/` | CC BY-SA 4.0 | This project; the answers are the engines' (the small model's weights are credited in Licenses) | Written by `evaluate` (REQ-EVAL-4) |
+| `data/generated/INSTRUCTIONS.md` | CC BY-SA 4.0 | This project | Written for the bulk generator (REQ-GEN-3, D-295) |
 
 ## The fixture records (`data/fixtures/`)
 

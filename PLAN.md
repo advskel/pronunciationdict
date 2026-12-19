@@ -301,7 +301,7 @@ files in git, and the documents.
 - [x] **R3** Review: the app (M13–M17) *(review)* — 2026-12-18, commit "R3: review fixes"
 - [x] **M18** The evaluation set and the scoring tool — 2026-12-18, commit "M18: The evaluation set and the scoring tool"
 - [x] **M19** The evaluation, and what it settles — 2026-12-19, commit "M19: The evaluation, and what it settles"
-- [ ] **M24** A trial of DeepPhonemizer (D-304)
+- [x] **M24** A trial of DeepPhonemizer (D-304), ended without a build (D-311) — 2026-12-19, commit "M24: A trial of DeepPhonemizer"
 - [ ] **M20** Bulk AI answers
 - [ ] **M21** Accessibility, iPad, and the icon
 - [ ] **R4** Final review *(review)*
@@ -1571,44 +1571,52 @@ instructions, read by the owner.
 - [x] Committed on `main` (no push)
 - [x] Report given (§2.3)
 
- — A trial of DeepPhonemizer
+### M24 — A trial of DeepPhonemizer
 
 **Goal:** know whether DeepPhonemizer guesses American pronunciations
 better than the small model that ships (swift-bart-g2p), on the same
 evaluation, and ship the better one (D-304).
 
-**Spec:** `07` §4 (REQ-FB-1 to -11); `08` §3 (REQ-EVAL-2 to -5);
-P-FB-3, P-CONF-8, P-EVAL-3; D-260, D-261, D-294, D-299, D-304.
+**Outcome of planning (D-311):** none of DeepPhonemizer's English models
+marks stress, so every answer of two or more syllables would fail
+REQ-IPA-6; its downloads are gone, and its weights' license is unstated.
+The owner ended the trial: no engine is built, nothing is evaluated or
+removed, and the small model ships as it is. M24 records the decision.
 
-- [ ] Find how DeepPhonemizer's model can run on the phone from Swift
+**Spec:** `07` §4 (REQ-FB-1 to -11); `08` §3 (REQ-EVAL-2 to -5);
+P-FB-3, P-CONF-8, P-EVAL-3; D-260, D-261, D-294, D-299, D-304, D-311.
+
+- [x] Find how DeepPhonemizer's model can run on the phone from Swift
   (a converted model, its size, its license), and put the choice of
   package and model to the owner (a new dependency needs approval).
-- [ ] If the owner approves: an engine for it in `PronounceFallback`,
-  behind the same protocol and checks as the small model, with tests on
-  stand-ins.
-- [ ] `evaluate --engine` runs it on the Mac, and the report compares
-  it with the small model by category, half, and names.
-- [ ] The owner decides which ships; the other is removed, with its
-  license file.
+  Done in planning: no model of it marks stress (O-185, D-311).
+- Dropped by D-311: an engine for it in `PronounceFallback`, behind the
+  same protocol and checks as the small model, with tests on stand-ins.
+- Dropped by D-311: `evaluate --engine` running it on the Mac, and the
+  report comparing it with the small model by category, half, and names.
+- Dropped by D-311: the owner's choice of which ships. The small model
+  ships; nothing was added, so nothing is removed.
+- [x] D-311 recorded: the spec (`01` §2, REQ-EVAL-5, the change log),
+  this entry, and `CLAUDE.md`.
 
-**Tests:** the engine's word handling and reading of its notation, on a
-stand-in; the answers checked as any engine's (`08` §1).
+**Tests:** none: M24 changes only documents. The gate runs as for any
+milestone.
 
-**Decisions:** the package and model; what bar the winner must clear, asked
-with the figures.
+**Decisions:** O-185 (how to go on, once DeepPhonemizer was found to
+mark no stress), answered by D-311.
 
-**Setup:** none known yet.
+**Setup:** none.
 
-**Manual verification:** on the iPhone, a word the dictionary lacks
-gets the chosen engine's guess quickly.
+**Manual verification:** none on the phone, since the app does not
+change; the owner reads D-311 in `docs/spec/01-requirements.md`.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M20 — Bulk AI answers
 
@@ -1909,3 +1917,6 @@ against the code.
 | 2026-12-18 | R3 done: 37 findings (none high, 9 medium, 28 low), all fixed with regression tests; D-276 to D-286 with the owner; the dictionary rebuilt without one wrong row, data version 2026-12-18; `make check-faults` now covers PronounceFallback's lanes, the Release build, and the Swift version. |
 | 2026-12-18 | M18's planning (D-287 to D-292): who checks the evaluation set and against what, how items are chosen, same-spelling items, close and stress, the pronunciation scored, and three readings. M18 gains a box for the build report's slang and loanword rows (D-116), and its manual check runs the real small model. |
 | 2026-12-18 | M18 done: the evaluation set (361 items, approved by the owner), the scores, `evaluate`, and the report's slang and loanword rows; D-293 while building (the place lists continue from the most populous places; slang's list is Merriam-Webster's new-words releases). The small model's first figures: 51.5% exact, 67.3% close. |
+| 2026-12-19 | M19 done (D-294 to D-302 from its planning, D-303 to D-310 from its figures), a line added in M24's planning, where it was found missing: Apple's on-phone model is off in every build (D-303), and M24, a trial of DeepPhonemizer, joins the plan before M20 (D-304). |
+| 2026-12-19 | M24's planning (D-311): none of DeepPhonemizer's English models marks stress, so the owner ended the trial. M24 builds nothing and records the decision; its scope items for the engine, the evaluation, and the choice of which ships are dropped. |
+| 2026-12-19 | M24 done: no build; D-311 recorded in the spec, this plan, and `CLAUDE.md`. M19's missing row for `data/generated/INSTRUCTIONS.md` in `licenses/DATA.md` added, which the gate's REQ-LIC-6 test required. |

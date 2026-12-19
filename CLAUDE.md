@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M19 and the reviews R1 to R3 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 to M18 and R3 on December 18; M19 on December 19). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M19, M24, and the reviews R1 to R3 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 to M18 and R3 on December 18; M19 and M24 on December 19). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -86,9 +86,11 @@ M18 built the evaluation set and the scoring tool (`08` §3), with D-287 to D-29
 
 M19 ran the evaluation and settled what it was for (`08` §3), with D-294 to D-302 from its planning and D-303 to D-310 from its figures (`data/eval/results/2026-12-19/report.md`, 358 items once D-297 leaves out the three examples of Apple's prompt). Fixes first: a one-word small-model answer with only a secondary stress takes the primary (D-299); Apple's unusable context is trimmed or dropped, not the answer (D-300); steps 3 and 5 treat a hyphen-joined query as one word (`SpellingKeys.isOneWordForWordForms`, D-301); a key's display text weighs a context with the same key (D-302, 23 keys). `PronounceFallback`'s `EvaluationQuery` and `EvaluationRun` are the one loop the Mac and the iPhone use; `evaluate` gained `--source <code>` (a source's own records from `data/work/`, D-296) and `--records <file>` (the generator's record lines), and the report gives halves, names (D-298), the exact share of answered, Wiktionary against CMUdict, and the items left out (`AppleModelPrompt.exampleSpellings`, D-297). A Debug-only Settings row, "Run evaluation" (`PhoneEvaluation`, `App/EvaluationScreen.swift`), asks Apple's model every item and shares the answers by AirDrop; only a Debug build carries `testset.jsonl` (`EXCLUDED_SOURCE_FILE_NAMES[config=Release]`, D-294). `data/generated/INSTRUCTIONS.md` (version 2) is the generator's brief, run by `.claude/agents/pronunciation-generator.md` (Write only, Opus, medium), and a gate test keeps its examples out of the set (D-295). Figures: small model 52.0% exact, 67.6% close; Apple's model 8.1% and 20.1%, so it is off in every build (D-303); the generator 93.0% and 96.9% (D-310); Wiktionary beats CMUdict 42 to 12 where they differ (D-305). The owner chose a trial of DeepPhonemizer, M24, before M20 (D-304); confidence values are now measured (D-306); step 5 runs after the models (`Lookup.composed(for:)`, D-308); automatic correction stops when a far more popular match is 0.5 dearer (D-307); ranks stay (D-309). The dictionary has 447,593 entries and data version 2026-12-19.
 
+M24, a trial of DeepPhonemizer (D-304), ended in its planning without a build (D-311): none of DeepPhonemizer's English models marks stress, so every guess of two or more syllables would fail REQ-IPA-6, and its downloads return 403 since November 2026. The small model ships as it is; no package, model, or download was added.
+
 `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
-The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (M24, a trial of DeepPhonemizer: `/prep M24`, then `/go M24`). Do not start a milestone or add feature code until asked.
+The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (M20, bulk AI answers: `/prep M20`, then `/go M20`). Do not start a milestone or add feature code until asked.
 
 ## Commands
 
