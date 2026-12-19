@@ -16,6 +16,11 @@ public final class SearchModel {
     /// What the content area shows.
     public internal(set) var content: SearchContent = .opening
 
+    /// How many submits have had their answer shown, counted once for each submit: VoiceOver
+    /// moves to the answer when it grows, and not when a guess changes a card in place
+    /// (REQ-A11Y-1, REQ-FB-6, D-331).
+    public internal(set) var answersShown = 0
+
     /// Whether the quiet progress mark shows: an engine is still answering for the result on
     /// screen, in step 7 or in REQ-SAVE-2's background ask (`06` §4, D-269).
     public internal(set) var isGuessing = false
@@ -42,6 +47,9 @@ public final class SearchModel {
 
     /// The dictionary's data version, for About (REQ-UI-20); nil until it is open.
     public var dataVersion: String? { dictionary?.dataVersion }
+
+    /// The number of the lookup whose answer was last counted in `answersShown`.
+    @ObservationIgnored internal var answeredLookup: Int?
 
     /// What the field holds, kept as typed.
     private var typed = ""
@@ -288,6 +296,7 @@ public final class SearchModel {
         switch outcome {
         case .success(let result):
             content = result.content
+            noteAnswer()
             if case .guessing(let didYouMean) = result.content {
                 // The screen shows each answer as it comes; the submit ends with the last.
                 await guess(

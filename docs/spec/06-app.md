@@ -1,9 +1,10 @@
 # 06 — The app
 
-The SwiftUI app, target `PronunciationDict`: iOS 18 or later, iPhone and
-iPad, Swift 6 language mode (D-23). It links `PronounceFlow`, which
-holds the logic behind its screens (D-124), and `PronounceKit`,
-`PronounceStore`, and `PronounceFallback`.
+The SwiftUI app, target `PronunciationDict`, called Say Me on the home
+screen (REQ-UI-25, D-327): iOS 18 or later, iPhone and iPad, Swift 6
+language mode (D-23). It links `PronounceFlow`, which holds the logic
+behind its screens (D-124), and `PronounceKit`, `PronounceStore`, and
+`PronounceFallback`.
 
 ## 1. Screens (REQ-UI)
 
@@ -110,9 +111,9 @@ answer shows that the IPA was used. Rows 1 to 7 are from `03` §7.
 
 | ID | Rule |
 |---|---|
-| REQ-A11Y-1 | Every control and card works with VoiceOver. A pronunciation is read as its label, then its respelling; its IPA is a separate element, so VoiceOver does not read symbols in the middle of a sentence. |
+| REQ-A11Y-1 | Every control and card works with VoiceOver. A pronunciation is read as its label, then its respelling; its IPA is a separate element, so VoiceOver does not read symbols in the middle of a sentence, and it is read as "IPA", then the IPA without its slashes ("IPA, ˈpibədi"). A card's spelling is a heading, so VoiceOver's rotor moves card to card. Source names that open Data Sources carry the hint "Opens Data Sources". After a search, VoiceOver moves to the first card's spelling, the correction line, or "No pronunciation found" (D-331). |
 | REQ-A11Y-2 | Text follows Dynamic Type through the largest accessibility sizes without being cut off. |
-| REQ-A11Y-3 | No meaning is carried by color alone: a weak-answer flag has words and an icon. Light and dark appearance both meet system contrast. |
+| REQ-A11Y-3 | No meaning is carried by color alone: a weak-answer flag has words and an icon. Light and dark appearance both meet system contrast, and the accent color meets P-UI-1 against each background it stands on (REQ-UI-27, D-329). |
 | REQ-A11Y-4 | Reduce Motion is honored. |
 
 ## 8. Flow tests (REQ-UITEST)
@@ -133,3 +134,11 @@ REQ-UITEST-1 (D-241).
 5. Submit a word the dictionary lacks while a stub of Apple's on-phone
    model answers, and see its answer join the small model's guess
    (D-50).
+
+## 9. Name, icon, and look (REQ-UI)
+
+| ID | Rule |
+|---|---|
+| REQ-UI-25 | The app's name on the home screen is P-VER-13, Say Me (D-327). |
+| REQ-UI-26 | The app's icon is the schwa ə with a primary stress mark between slashes, /ˈə/, drawn from simple shapes, with no font and no symbol, on a background of the accent color, in the light, dark, and tinted versions iOS shows (D-328). |
+| REQ-UI-27 | Buttons, links, and the star use the accent color, the icon's main color, with a light and a dark variant that each meet P-UI-1. Every text is in the system font, the IPA included; no font is bundled (D-329). |

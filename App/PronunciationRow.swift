@@ -18,6 +18,8 @@ internal struct PronunciationRow: View {
             // REQ-A11Y-1: the IPA is an element of its own.
             // D-168: an original-language IPA stands without slashes.
             Text(verbatim: DisplayTexts.ipa(of: pronunciation))
+                // D-331: read as "IPA", then the IPA without slashes.
+                .accessibilityLabel(Text(verbatim: DisplayTexts.spokenIPA(pronunciation.ipa)))
             if let note = pronunciation.note {
                 Text(verbatim: note)
                     .font(.footnote)
@@ -68,6 +70,8 @@ internal struct PronunciationRow: View {
                     sourceLine
                 }
                 .buttonStyle(.borderless)
+                // D-331: VoiceOver says where the button goes.
+                .accessibilityHint(Text(DisplayTexts.opensDataSourcesHint))
             } else {
                 sourceLine
             }

@@ -12,3 +12,21 @@ extension SearchContent {
         }
     }
 }
+
+/// Whether a submit's answer is on screen, for VoiceOver (REQ-A11Y-1, D-331).
+extension SearchContent {
+    /// Whether the content answers a submit: cards, a correction, or "No pronunciation found";
+    /// not the progress mark alone, which comes before the answer.
+    internal var answersSubmit: Bool {
+        switch self {
+        case .cards(let cards, _):
+            !cards.isEmpty
+
+        case .corrected, .nothingFound:
+            true
+
+        case .guessing, .hint, .opening, .problem, .suggestions:
+            false
+        }
+    }
+}

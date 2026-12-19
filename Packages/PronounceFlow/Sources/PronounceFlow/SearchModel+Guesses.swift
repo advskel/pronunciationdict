@@ -101,6 +101,7 @@ extension SearchModel {
                 let builder = CardBuilder(sources: sources)
                 content = Self.guessContent(
                     joined.answers, builder: builder, didYouMean: didYouMean)
+                noteAnswer()
                 await rememberGuess(key)
             }
             await task.value
@@ -159,12 +160,14 @@ extension SearchModel {
             // D-308: step 5 builds from parts only when no model answered.
             isGuessing = false
             content = composed
+            noteAnswer()
             await userData.remember(ended.text, submitted: ended.submission)
             return
         }
         isGuessing = false
         // D-269: nothing within the time limit is "No pronunciation found".
         content = Self.guessContent(ended.answers, builder: builder, didYouMean: ended.didYouMean)
+        noteAnswer()
     }
 
     /// Keeps a guessed query among the recent searches, once for each submission, when it has
@@ -190,6 +193,7 @@ extension SearchModel {
             earlier = cards.first
         }
         content = new
+        noteAnswer()
         guard let earlier, case .cards(let cards, _) = new, let card = cards.first,
             card != earlier
         else {

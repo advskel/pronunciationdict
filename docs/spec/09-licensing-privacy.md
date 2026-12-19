@@ -6,7 +6,7 @@ None of this is legal advice.
 
 | ID | Rule |
 |---|---|
-| REQ-LIC-1 | The repository's code is under the MIT license (D-41), stated in a `LICENSE` file at the root. |
+| REQ-LIC-1 | The repository's code is under the MIT license (D-41), stated in a `LICENSE` file at the root. The app's name and icon are not: `README.md` and `LICENSE` say that they are reserved, all rights reserved (D-332). |
 | REQ-LIC-2 | The dictionary file is published as a whole under CC BY-SA 4.0 (D-22). The override list and the AI answers are part of it. |
 | REQ-LIC-3 | Anyone can get the dictionary without restriction: it is in the public repository, through Git LFS, and from the release (M22) on, each release of the app on GitHub has the dictionary file attached, which the data sources screen links to (D-250). This keeps the share-alike data available outside the App Store's copy protection (A-17). |
 | REQ-LIC-4 | The app's Licenses screen shows the full license text of every bundled item that requires it. The data sources screen shows each source's credit line from the manifest (REQ-OUT-4). |

@@ -11,6 +11,7 @@ internal struct PhoneEvaluationTextTests {
             (DisplayTexts.runEvaluation, "Run evaluation"), (DisplayTexts.startEvaluation, "Start"),
             (DisplayTexts.shareAnswers, "Share answers"),
             (DisplayTexts.evaluationFailed, "The answers file could not be written."),
+            (DisplayTexts.evaluationMissingSet, "testset.jsonl is not in this build."),
         ]
         for (resource, text) in texts {
             #expect(try DisplayTextsTests.shown(resource) == text)

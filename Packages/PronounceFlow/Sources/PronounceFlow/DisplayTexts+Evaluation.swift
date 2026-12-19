@@ -27,6 +27,13 @@ extension DisplayTexts {  // swiftlint:disable:this extension_access_modifier
             comment: "D-294: the evaluation run could not write its file")
     }
 
+    /// D-294: what the screen says when the build carries no evaluation set.
+    public static var evaluationMissingSet: LocalizedStringResource {
+        LocalizedStringResource(
+            "testset.jsonl is not in this build.",
+            comment: "D-294: a build without the evaluation set")
+    }
+
     /// D-294: how far the run has gone.
     ///
     /// - Parameters:

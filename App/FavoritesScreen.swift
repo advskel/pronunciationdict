@@ -32,19 +32,20 @@ internal struct FavoritesScreen: View {
     private var list: some View {
         List {
             ForEach(userData.favorites, id: \.key) { item in
-                Button {
-                    open(item)
-                } label: {
-                    row(item)
-                }
-                .foregroundStyle(.primary)
-                .swipeActions {
-                    Button(role: .destructive) {
-                        Task { await userData.remove(item) }
-                    } label: {
-                        Text(DisplayTexts.remove)
+                // The row holds VoiceOver elements of its own, its spelling a button.
+                // swiftlint:disable:next accessibility_trait_for_button
+                row(item)
+                    // REQ-A11Y-1: a tap anywhere opens the favorite, while VoiceOver reads
+                    // the spelling (a button) and the IPA apart, as on a card.
+                    .contentShape(Rectangle())
+                    .onTapGesture { open(item) }
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            Task { await userData.remove(item) }
+                        } label: {
+                            Text(DisplayTexts.remove)
+                        }
                     }
-                }
             }
         }
     }
@@ -60,14 +61,20 @@ internal struct FavoritesScreen: View {
     private func row(_ item: FavoriteItem) -> some View {
         VStack(alignment: .leading) {
             // REQ-SEC-4: the copy's text is shown as plain text only.
-            Text(verbatim: item.key.spelling)
-                .font(.headline)
-            Text(verbatim: DisplayTexts.kindLine(of: item))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading) {
+                Text(verbatim: item.key.spelling)
+                    .font(.headline)
+                Text(verbatim: DisplayTexts.kindLine(of: item))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { open(item) }
             if let first = item.card?.pronunciations.first {
                 PronunciationRow(pronunciation: first, showSources: nil)
             }
         }
+        .accessibilityElement(children: .contain)
     }
 }

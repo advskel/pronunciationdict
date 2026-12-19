@@ -1,13 +1,15 @@
-# pronunciation-dict
+# Say Me
 
-An iOS app that shows how to say a word or name, as IPA and as a
-plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
+Say Me (repository `pronunciation-dict`) is an iOS app that shows how
+to say a word or name, as IPA and as a plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** M0 to M17 and the reviews R1 to R3 are done (R2 checked the
-pipeline and the data, and added a hand-checked drop list of wrong
-source rows; R3 checked the app); next is M18, the evaluation set. Built
-so far: the
+**Status:** M0 to M21, M24, and the reviews R1 to R3 are done: the
+evaluation set and its scores (M18, M19), bulk AI answers for the words
+and places the sources lack (M20), and accessibility, iPad, the name,
+and the icon (M21). Next is M25, speech: a check in M21 found that the
+system voice says our IPA right when it is written in Apple's style.
+Built so far: the
 quality gate, the early checks (results in
 [docs/early-checks.md](docs/early-checks.md)), the core logic, the
 dictionary file, the pipeline with a dictionary from ten sources
@@ -63,8 +65,9 @@ the analyzer lane cannot read the app's build log there, and fails. The project 
 
 ## Licenses
 
-The code is under the MIT license ([LICENSE](LICENSE)). The data is
-not:
+The code is under the MIT license ([LICENSE](LICENSE)). The app's name,
+Say Me, and its icon are not: they are reserved, all rights reserved
+(D-332). The data is not under the MIT license either:
 
 - The dictionary (`App/Resources/dictionary.sqlite`), the fixture
   dictionary, the override list, and the drop list are under CC BY-SA

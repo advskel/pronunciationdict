@@ -57,6 +57,55 @@ extension DisplayTexts {
             comment: "D-159: the line that opens a pronunciation's Wikipedia article")
     }
 
+    /// REQ-UI-15: the correction line's first sentence, the correction in italics.
+    ///
+    /// - Parameter shown: The text the results are for.
+    /// - Returns: The text, such as "Showing results for Worcester.".
+    internal static func showingResultsText(_ shown: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "Showing results for \(shown).",
+            comment: "REQ-UI-15: the correction line, the correction in italics")
+    }
+
+    /// REQ-UI-15: the correction line's button, the query as typed in italics.
+    ///
+    /// - Parameter typed: The query as typed.
+    /// - Returns: The text, such as "Search instead for worcseter.".
+    internal static func searchInsteadText(_ typed: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "Search instead for \(typed).",
+            comment: "REQ-UI-15: the correction line's button, the typed query in italics")
+    }
+
+    /// REQ-UI-15: a built card's detail, what it was built from in italics (D-248).
+    ///
+    /// - Parameter parts: The base, or the parts joined by `partsJoin(_:_:)`.
+    /// - Returns: The text, such as "from walk".
+    internal static func builtFromText(_ parts: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "from \(parts)", comment: "REQ-UI-15: a built card, before its base or parts")
+    }
+
+    /// REQ-UI-15: two parts a composed card names (D-248).
+    ///
+    /// - Parameters:
+    ///   - first: The parts so far.
+    ///   - next: The next part.
+    /// - Returns: The text, such as "walk + route".
+    internal static func partsJoin(_ first: String, _ next: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(first) + \(next)", comment: "REQ-UI-15: between the parts of a composed card")
+    }
+
+    /// REQ-A11Y-1: what VoiceOver says for a pronunciation's IPA (D-331).
+    ///
+    /// - Parameter ipa: The IPA, without slashes.
+    /// - Returns: The text, such as "IPA, ˈpibədi".
+    internal static func spokenIPAText(_ ipa: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "IPA, \(ipa)", comment: "REQ-A11Y-1: VoiceOver's label of the IPA, then the IPA")
+    }
+
     /// D-294: how far the evaluation run has gone.
     ///
     /// - Parameters:

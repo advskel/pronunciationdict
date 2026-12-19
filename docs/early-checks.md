@@ -57,7 +57,7 @@ spelling was closer than the IPA reading, though not always right.
   symbols may be what it misreads, since both methods failed alike and
   the IPA renderings ran long. That check is O-31. A voice from a
   service the user holds a key for is O-30. Table 6.1 stays in the spec
-  for either rerun.
+  for either rerun. *Tried in M21, and it passed: §6 (D-333).*
 
 ## 2. The small model on iOS 18 (O-9, REQ-FB-2)
 
@@ -207,3 +207,24 @@ Drive.
   ("Operation not permitted", even outside the agent's sandbox). So the
   owner copies each archive there in Finder, and the agent checks the
   hashes.
+
+## 6. Audio again, with the IPA in Apple's style (O-31, D-330, M21)
+
+**Answer: yes.** On December 19, 2026 the owner judged the 20 words of table 6.1 spoken from
+IPA in Apple's style and found that they pass (D-65's 18 of 20) on the iPhone 16 simulator with
+iOS 18.0 and on the owner's iPhone 16 Pro Max. Speech comes back in a milestone of its own
+before R4 (D-333, reversing D-70).
+
+- **What changed from §1:** each word's IPA was given to its own word of the spelling, not
+  over the whole string, and written with a dot between syllables and a tie bar in each
+  two-letter sound (eɪ aɪ aʊ oʊ ɔɪ tʃ dʒ as e͡ɪ a͡ɪ a͡ʊ o͡ʊ ɔ͡ɪ t͡ʃ d͡ʒ), the stress marks where
+  our IPA has them. Example: *Mount Desert* ˌmaʊnt dɪˈzɝt became ˌma͡ʊnt on *Mount* and
+  dɪ.ˈzɝt on *Desert*. The style came from a published example (*iPhone* ˈa͡ɪ.ˈfo͡ʊn) and Apple's
+  forum's advice to mark each word.
+- **Method:** `AVSpeechSynthesisIPANotationAttribute` on each word's range of an attributed
+  string, `AVSpeechSynthesisVoice(language: "en-US")`, the audio session in the playback
+  category (so the silent switch does not mute it).
+- **Variants:** A as above; B the same with r for ɹ and g for ɡ; C our stored IPA, word by
+  word, unchanged. The owner heard A and B as "basically the same". The plain spelling also got
+  most words right, except where the word has a variant pronunciation, such as *Peabody*.
+- **Harness:** a throwaway screen in a separate worktree, never committed, deleted after.

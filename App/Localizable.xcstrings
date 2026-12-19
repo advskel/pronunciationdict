@@ -37,6 +37,18 @@
         }
       }
     },
+    "%@ + %@" : {
+      "comment" : "REQ-UI-15: between the parts of a composed card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ + %@"
+          }
+        }
+      }
+    },
     "%@ · %@" : {
       "comment" : "REQ-UI-10: between kind and context",
       "extractionState" : "manual",
@@ -385,6 +397,18 @@
         }
       }
     },
+    "IPA, %@" : {
+      "comment" : "REQ-A11Y-1: VoiceOver's label of the IPA, then the IPA",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IPA, %@"
+          }
+        }
+      }
+    },
     "License: %@" : {
       "comment" : "D-257: a source's license",
       "extractionState" : "manual",
@@ -489,6 +513,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On-phone guess"
+          }
+        }
+      }
+    },
+    "Opens Data Sources" : {
+      "comment" : "REQ-A11Y-1: the hint of a tappable source line",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Data Sources"
           }
         }
       }
@@ -625,14 +661,14 @@
         }
       }
     },
-    "Search instead for" : {
-      "comment" : "REQ-UI-15: the correction line, before the typed query",
+    "Search instead for %@." : {
+      "comment" : "REQ-UI-15: the correction line's button, the typed query in italics",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search instead for"
+            "value" : "Search instead for %@."
           }
         }
       }
@@ -673,14 +709,14 @@
         }
       }
     },
-    "Showing results for" : {
-      "comment" : "REQ-UI-15: the correction line, before the correction",
+    "Showing results for %@." : {
+      "comment" : "REQ-UI-15: the correction line, the correction in italics",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Showing results for"
+            "value" : "Showing results for %@."
           }
         }
       }
@@ -853,14 +889,26 @@
         }
       }
     },
-    "from" : {
+    "from %@" : {
       "comment" : "REQ-UI-15: a built card, before its base or parts",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "from"
+            "value" : "from %@"
+          }
+        }
+      }
+    },
+    "testset.jsonl is not in this build." : {
+      "comment" : "D-294: a build without the evaluation set",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "testset.jsonl is not in this build."
           }
         }
       }

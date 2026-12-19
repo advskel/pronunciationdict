@@ -20,6 +20,14 @@ internal struct SearchScreen: View {
     /// Whether Data Sources is open from a tapped source name (REQ-UI-13).
     @State private var showsDataSources = false
 
+    /// Whether VoiceOver is on the answer of the last search (REQ-A11Y-1, D-331).
+    @AccessibilityFocusState private var answerFocused: Bool
+
+    /// The text size, which at accessibility sizes stacks the recent searches' header
+    /// (REQ-A11Y-2).
+    @Environment(\.dynamicTypeSize)
+    private var typeSize
+
     /// The field and the content area.
     internal var body: some View {
         NavigationStack {
@@ -40,6 +48,12 @@ internal struct SearchScreen: View {
                 // `06` §4: search is disabled while the dictionary cannot be used.
                 .disabled(!model.isSearchEnabled)
                 .toolbar { toolbar }
+                // D-331: after each search VoiceOver moves to its answer, once; a guess that
+                // changes the card in place does not move it again.
+                .onChange(of: model.answersShown) {
+                    answerFocused = true
+                }
+                .readableContentWidth()
         }
         .task { await model.start() }
         .sheet(isPresented: $showsFavorites) {
@@ -105,6 +119,7 @@ internal struct SearchScreen: View {
         case .nothingFound(let words):
             VStack {
                 message(DisplayTexts.nothingFound)
+                    .accessibilityFocused($answerFocused)
                 if !words.isEmpty {
                     List { didYouMean(words) }
                 }
@@ -128,7 +143,7 @@ internal struct SearchScreen: View {
                     didYouMean(words)
                 }
                 ForEach(cards, id: \.position) { card in
-                    cardView(card)
+                    cardView(card, isFirst: card.position == cards.first?.position)
                 }
                 if model.isGuessing {
                     guessingMark
@@ -139,7 +154,7 @@ internal struct SearchScreen: View {
             List {
                 correctionLine(correction)
                 ForEach(cards, id: \.position) { card in
-                    cardView(card)
+                    cardView(card, isFirst: false)
                 }
             }
         }
@@ -173,7 +188,12 @@ internal struct SearchScreen: View {
                     }
                 }
             } header: {
-                HStack {
+                // REQ-A11Y-2: at accessibility sizes the button goes under the heading.
+                let layout =
+                    typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading))
+                    : AnyLayout(HStackLayout())
+                layout {
                     Text(DisplayTexts.recentSearches)
                     Spacer()
                     Button {
@@ -206,14 +226,17 @@ internal struct SearchScreen: View {
     /// A card with its star, its menu, and its source names that open Data Sources
     /// (REQ-UI-13, REQ-UI-14).
     ///
-    /// - Parameter card: The card.
+    /// - Parameters:
+    ///   - card: The card.
+    ///   - isFirst: Whether it is the first card, where VoiceOver goes after a search (D-331).
     /// - Returns: The card's view.
-    private func cardView(_ card: EntryCard) -> some View {
+    private func cardView(_ card: EntryCard, isFirst: Bool) -> some View {
         EntryCardView(
             card: card,
             isFavorite: model.userData.isFavorite(card),
             toggleFavorite: { Task { await model.userData.toggleFavorite(card) } },
-            showSources: { showsDataSources = true }
+            showSources: { showsDataSources = true },
+            focus: isFirst ? $answerFocused : nil
         )
     }
 
@@ -226,13 +249,12 @@ internal struct SearchScreen: View {
     private func correctionLine(_ correction: SearchCorrection) -> some View {
         VStack(alignment: .leading) {
             // REQ-SEC-4: dictionary text and the typed query are shown as they are.
-            Text(DisplayTexts.showingResultsFor) + Text(verbatim: " ")
-                + Text(verbatim: correction.shown).italic() + Text(verbatim: ".")
+            Text(DisplayTexts.showingResults(for: correction.shown))
+                .accessibilityFocused($answerFocused)
             Button {
                 Task { await model.searchInstead() }
             } label: {
-                Text(DisplayTexts.searchInsteadFor) + Text(verbatim: " ")
-                    + Text(verbatim: correction.typed).italic() + Text(verbatim: ".")
+                Text(DisplayTexts.searchInstead(for: correction.typed))
             }
         }
     }

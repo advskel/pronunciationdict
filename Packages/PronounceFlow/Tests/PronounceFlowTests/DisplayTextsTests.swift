@@ -234,13 +234,10 @@ internal struct DisplayTextsTests {
     }
 
     @Test
-    internal func `REQ-UI-15 the correction line, Did you mean, and a built card have texts`()
+    internal func `REQ-UI-15 Did you mean and the source hint have texts`()
         throws
     {
-        #expect(try Self.shown(DisplayTexts.showingResultsFor) == "Showing results for")
-        #expect(try Self.shown(DisplayTexts.searchInsteadFor) == "Search instead for")
         #expect(try Self.shown(DisplayTexts.didYouMean) == "Did you mean")
-        #expect(try Self.shown(DisplayTexts.builtFrom) == "from")
-        #expect(DisplayTexts.partJoin == " + ")
+        #expect(try Self.shown(DisplayTexts.opensDataSourcesHint) == "Opens Data Sources")
     }
 }

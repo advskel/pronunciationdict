@@ -25,6 +25,7 @@ the evaluation (`08` §3).
 | P-VER-10 | Bundle identifier | `io.github.advskel.pronunciationdict` |
 | P-VER-11 | swift-syntax, for `PronounceGate` only | 604.0.0 (D-51) |
 | P-VER-12 | swift-format | the version inside Xcode (P-VER-5): 6.4.4 with Xcode 27.3 |
+| P-VER-13 | The app's name, on the home screen and, from the release (M22), in the App Store | Say Me (D-327) |
 
 Exact versions are pinned in the milestone that first uses each package,
 and this table is updated in the same change. The gate checks Xcode and
@@ -176,3 +177,9 @@ in manifest order (D-117).
 | ID | Parameter | Value |
 |---|---|---|
 | P-NAME-1 | The particles of a name, which never stand alone as a candidate of REQ-IMP-4 and join the word after them (`05` §3, D-194) | de, del, della, der, des, di, du, la, le, les, van, von, of, the (any capitals) |
+
+## 14. Screens (P-UI)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-UI-1 | Smallest contrast between the accent color and each background it stands on, in light and in dark appearance (REQ-A11Y-3, REQ-UI-27, D-329) | 4.5:1, as WCAG 2 computes contrast |

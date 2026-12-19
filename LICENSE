@@ -19,3 +19,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+The MIT license above covers this repository's code. It does not cover the
+app's name, "Say Me", or its icon (the files under
+App/Assets.xcassets/AppIcon.appiconset/), which are reserved: all rights
+reserved. The dictionary and the project's data files are under their own
+licenses, listed in README.md and licenses/DATA.md.

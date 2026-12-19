@@ -12,4 +12,11 @@ internal enum GateConstants {
 
     /// P-VER-5: the Xcode version the gate runs with (D-58).
     internal static let xcodeVersion = "27.3"
+
+    /// P-VER-13: the app's name on the home screen (D-327).
+    internal static let appName = "Say Me"
+
+    /// P-UI-1: the smallest contrast between the accent color and each background it stands on,
+    /// as WCAG 2 computes it (D-329).
+    internal static let accentContrast = 4.5
 }

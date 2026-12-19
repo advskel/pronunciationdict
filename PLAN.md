@@ -305,7 +305,8 @@ files in git, and the documents.
 - [x] **M19** The evaluation, and what it settles — 2026-12-19, commit "M19: The evaluation, and what it settles"
 - [x] **M24** A trial of DeepPhonemizer (D-304), ended without a build (D-311) — 2026-12-19, commit "M24: A trial of DeepPhonemizer"
 - [x] **M20** Bulk AI answers — 2026-12-19, commit "M20: Bulk AI answers (the tools)", then one commit for each chunk and "M20: Bulk AI answers (the first five chunks)"
-- [ ] **M21** Accessibility, iPad, and the icon
+- [x] **M21** Accessibility, iPad, and the icon — 2026-12-19, commit "M21: Accessibility, iPad, and the icon"
+- [ ] **M25** Speech, with the IPA in Apple's style (D-333)
 - [ ] **R4** Final review *(review)*
 - [ ] **M22** Release
 - [ ] **M23** Bring your own key for AI answers (after version 1)
@@ -1714,29 +1715,83 @@ the app, a generated answer shows its warning.
 **Goal:** the whole app works for everyone it should, on every device
 it supports.
 
-**Spec:** `06` §1 (REQ-UI-3, -4), §7 (REQ-A11Y-1 to -4); P-VER-2; A-18;
-O-1, O-21. Audio left version 1 in M1 (D-70), so there is no speak
-button (REQ-UI-22 is removed).
+**Spec:** `06` §1 (REQ-UI-3, -4), §7 (REQ-A11Y-1 to -4), §9 (REQ-UI-25
+to -27); `09` §1 (REQ-LIC-1); P-VER-2, P-VER-13, P-UI-1; A-18; D-327 to
+D-332; O-31. Audio left version 1 in M1 (D-70), so there is no speak
+button (REQ-UI-22 is removed); O-31's check may bring it back in a
+milestone of its own (D-330).
 
-- [ ] VoiceOver over every screen and control (REQ-A11Y-1).
-- [ ] Dynamic Type through the largest accessibility sizes, with
+- [x] VoiceOver over every screen and control (REQ-A11Y-1), with
+  D-331's extras: each card's spelling a heading, "IPA" read before the
+  IPA, the hint "Opens Data Sources" on source names, and VoiceOver
+  moved to the result after a search. A favorite's IPA is read apart
+  from the rest of its row.
+- [x] Dynamic Type through the largest accessibility sizes, with
   nothing cut off (REQ-A11Y-2). Light and dark appearance both meet
-  system contrast, and no meaning rests on color alone (REQ-A11Y-3).
-  Reduce Motion is honored (REQ-A11Y-4).
-- [ ] iPad: the same screens at a readable width, in every orientation
+  system contrast, the accent color meets P-UI-1, and no meaning rests
+  on color alone (REQ-A11Y-3). Reduce Motion is honored (REQ-A11Y-4).
+- [x] iPad: the same screens at a readable width, in every orientation
   (REQ-UI-3).
-- [ ] No string outside the String Catalog (REQ-UI-4).
-- [ ] The app's name and icon (O-1, O-21).
+- [x] No string outside the String Catalog (REQ-UI-4): the
+  punctuation of the correction line and of a built card's "from" line,
+  and the Debug-only evaluation screen's line, move into it.
+- [x] The name Say Me on the home screen (REQ-UI-25, D-327).
+- [x] The icon: two or three drafts shown to the owner as preview
+  pictures, the chosen one in light, dark, and tinted versions
+  (REQ-UI-26, D-328).
+- [x] The accent color, the icon's main color, in light and dark
+  variants (REQ-UI-27, D-329).
+- [x] `README.md` and `LICENSE` say that the name and icon are
+  reserved (REQ-LIC-1, D-332).
+- [x] O-31's check: the 20 words of table 6.1 in Apple's IPA style,
+  applied word by word, judged by the owner on the iOS 18.0 simulator
+  and the iPhone; the throwaway screen not committed; the result
+  recorded, and O-31 answered (D-330).
 
 **Tests:** a check that every string the user sees comes from the
-catalog. The largest text size and both appearances are
-checked by hand, since the gate runs no UI tests (D-56).
+catalog: the app's Swift files hold no visible text of their own. The
+accent color against P-UI-1 in both appearances; the home-screen name;
+no animation that ignores Reduce Motion; the new texts in the catalog.
+The largest text size and both appearances are checked by hand, since
+the gate runs no UI tests (D-56).
 
-**Decisions:** O-1 (the name); O-21 (the icon, and any design beyond
-the system's look).
+**Decisions:** D-327 to D-332, from M21's planning: the name (O-1), the
+icon and the accent color (O-21), O-31's check, VoiceOver's extras
+(O-197), and the name and icon reserved (O-198). O-31 is answered by
+its check.
 
-**Manual verification:** the owner's pass with VoiceOver, the largest
-text size, dark mode, and an iPad in both orientations.
+**Setup:** the owner listens during the build for O-31's check, about
+30 minutes on the iOS 18.0 simulator and the iPhone, with about 10
+more for a second round if the first fails; and picks the icon from
+the drafts.
+
+**Manual verification:** the owner's pass with VoiceOver on the iPhone,
+the largest text size, dark mode, and an iPad simulator with iOS 27.3
+in both orientations.
+
+**Exit:**
+
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
+
+### M25 — Speech, with the IPA in Apple's style
+
+**Goal:** each American English pronunciation can be heard, spoken by the
+system's US English voice from its IPA (D-333, reversing D-70).
+
+**Spec:** to be written in this milestone's planning, from D-333 and
+`docs/early-checks.md` §6: REQ-UI-22's return (`06` §6), the converter to
+Apple's style in `PronounceKit` (REQ-ARCH-2), VoiceOver and the speak
+button, the audio session, REQ-PROD-9.
+
+- [ ] Planned with `/prep M25`: the rules, the button's texts, and what
+  VoiceOver says, decided with the owner.
+
+**Decisions:** everything about speech beyond D-333 (where the button
+stands, its words, the silent switch, originals not spoken, guesses).
 
 **Exit:**
 
@@ -1901,7 +1956,7 @@ against the code.
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
 | REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6; M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238) |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2) |
-| REQ-UI-1 to -24 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4), M1 (-21; -22 removed by D-70) |
+| REQ-UI-1 to -27 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole |
 | REQ-UITEST-1 to -5 (`06` §8, flow tests 1 to 5) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
 | REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
@@ -1912,7 +1967,7 @@ against the code.
 | REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
 | REQ-GEN-1 to -9 | M19 (-3, -9), M20 (-1 to -9) |
 | REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6) |
-| REQ-LIC-1 to -5 | M0 (-1), M7 (-2), M15 (-4), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package |
+| REQ-LIC-1 to -5 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package |
 | REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M22 (-1, -4) |
 | REQ-SEC-1 to -5 | M0 (-2), M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
 | `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated` |
@@ -1960,3 +2015,5 @@ against the code.
 | 2026-12-19 | M24's planning (D-311): none of DeepPhonemizer's English models marks stress, so the owner ended the trial. M24 builds nothing and records the decision; its scope items for the engine, the evaluation, and the choice of which ships are dropped. |
 | 2026-12-19 | M24 done: no build; D-311 recorded in the spec, this plan, and `CLAUDE.md`. M19's missing row for `data/generated/INSTRUCTIONS.md` in `licenses/DATA.md` added, which the gate's REQ-LIC-6 test required. |
 | 2026-12-19 | M20's planning (D-312 to D-323): the answers are published without naming Anthropic or its models; version 1's run covers every place, surname, and given name the dictionary lacks and the 100,000 most frequent words, about 760 chunks across milestones; the generator writes in parts of 50 lines; the Census Bureau's city and town estimates with townships; how `check-generated` counts; canaries of each kind; the generator's labels dropped; rebuilds in batches; chunk commits without the full gate, run by `/generate`. M20's scope gains the parts, the skill, the label fix, the card's flag, and five chunks with a rebuild; M22 waits for the whole run (D-313); §2.3 step 4 notes the chunk commits. |
+| 2026-12-19 | M21's planning (D-327 to D-332): the name Say Me (O-1); the icon, the schwa with a stress mark between slashes, drawn from simple shapes, and an accent color from it, with the system's fonts (O-21); O-31's check of the IPA in Apple's own style runs while M21 is built, and a pass brings speech back in a milestone of its own before R4 (D-330); VoiceOver's four extras (O-197); the name and icon reserved from the MIT license (O-198). M21's entry gains boxes for each, a setup line for the owner's listening, and tests for the catalog, the accent color's contrast, the name, and Reduce Motion; its manual check uses an iPad simulator with iOS 27.3. The coverage map counts REQ-UI-25 to -27 and REQ-LIC-1 for M21. |
+| 2026-12-19 | While M21 was built: O-31's check passed (D-333), so M25, speech with the IPA in Apple's style, joins the plan after M21 and before R4, as D-330 provided; its rules are written in its own planning. |

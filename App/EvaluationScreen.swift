@@ -9,10 +9,6 @@
     /// evaluation set, keeps the screen awake, shows how far it has gone, and offers the answers
     /// file to share by AirDrop (D-294).
     internal struct EvaluationScreen: View {
-        /// What the screen says when the build carries no set; only a Release build lacks it,
-        /// and a Release build has no such screen.
-        private static let missingSet = "testset.jsonl is not in this build."
-
         /// The run, made from the set the Debug build carries.
         @State private var run: PhoneEvaluation?
 
@@ -22,7 +18,7 @@
                 if let run {
                     rows(of: run)
                 } else {
-                    Text(verbatim: Self.missingSet)
+                    Text(DisplayTexts.evaluationMissingSet)
                 }
             }
             .navigationTitle(Text(DisplayTexts.runEvaluation))

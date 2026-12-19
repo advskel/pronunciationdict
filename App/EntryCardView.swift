@@ -24,23 +24,51 @@ internal struct EntryCardView: View {
 
     /// "from *base*" or "from *part* + *part*", the spellings in italics (REQ-UI-15).
     private var builtFromLine: Text {
-        card.builtFrom.enumerated().reduce(Text(DisplayTexts.builtFrom)) { line, part in
-            line + Text(verbatim: part.offset == 0 ? " " : DisplayTexts.partJoin)
-                + Text(verbatim: part.element).italic()
+        // REQ-SEC-4: the parts are dictionary text, placed in the sentence, never Markdown.
+        Text(DisplayTexts.builtFromLine(card.builtFrom))
+    }
+
+    /// Where VoiceOver goes after a search: the first card's spelling (D-331); nil for the
+    /// other cards.
+    internal var focus: AccessibilityFocusState<Bool>.Binding?
+
+    /// The text size, which at accessibility sizes stacks the header (REQ-A11Y-2).
+    @Environment(\.dynamicTypeSize)
+    private var typeSize
+
+    /// The spelling, a heading for VoiceOver (D-331).
+    private var spellingText: some View {
+        // REQ-SEC-4: dictionary text is shown as plain text only.
+        Text(verbatim: card.spelling)
+            .font(.title2.bold())
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// The spelling, then the star and the menu: in a row, or at accessibility sizes the
+    /// buttons under the spelling, so a long spelling keeps its room (REQ-A11Y-2).
+    @ViewBuilder private var header: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading) {
+                focused(spellingText)
+                HStack {
+                    starButton
+                    actionsMenu
+                }
+            }
+        } else {
+            HStack(alignment: .firstTextBaseline) {
+                focused(spellingText)
+                Spacer()
+                starButton
+                actionsMenu
+            }
         }
     }
 
     /// The card's lines.
     internal var body: some View {
         VStack(alignment: .leading) {
-            HStack(alignment: .firstTextBaseline) {
-                // REQ-SEC-4: dictionary text is shown as plain text only.
-                Text(verbatim: card.spelling)
-                    .font(.title2.bold())
-                Spacer()
-                starButton
-                actionsMenu
-            }
+            header
             Text(verbatim: DisplayTexts.kindLine(of: card))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -128,6 +156,19 @@ internal struct EntryCardView: View {
             } icon: {
                 Image(systemName: "square.and.arrow.up")
             }
+        }
+    }
+
+    /// A view that VoiceOver moves to after a search, when the card is the first (D-331).
+    ///
+    /// - Parameter view: The view.
+    /// - Returns: The view, bound to the screen's focus if the card has it.
+    @ViewBuilder
+    private func focused(_ view: some View) -> some View {
+        if let focus {
+            view.accessibilityFocused(focus)
+        } else {
+            view
         }
     }
 }
