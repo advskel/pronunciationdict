@@ -304,7 +304,7 @@ files in git, and the documents.
 - [x] **M18** The evaluation set and the scoring tool — 2026-12-18, commit "M18: The evaluation set and the scoring tool"
 - [x] **M19** The evaluation, and what it settles — 2026-12-19, commit "M19: The evaluation, and what it settles"
 - [x] **M24** A trial of DeepPhonemizer (D-304), ended without a build (D-311) — 2026-12-19, commit "M24: A trial of DeepPhonemizer"
-- [ ] **M20** Bulk AI answers
+- [x] **M20** Bulk AI answers — 2026-12-19, commit "M20: Bulk AI answers (the tools)", then one commit for each chunk and "M20: Bulk AI answers (the first five chunks)"
 - [ ] **M21** Accessibility, iPad, and the icon
 - [ ] **R4** Final review *(review)*
 - [ ] **M22** Release
@@ -1668,7 +1668,7 @@ D-29, D-35, D-39, D-312 to D-326; A-15.
 - [x] The `/generate <count>` skill: the power gate, `gaps` or a resumed
   chunk, the subagent, `check-generated`, the commit, and a stop after
   P-GEN-8 rejections of one chunk in a row (D-322).
-- [ ] The first five chunks generated (the 1,000 most populous places
+- [x] The first five chunks generated (the 1,000 most populous places
   that lack an entry), one Claude Code subagent for each (P-GEN-1),
   after the owner has seen the generator's accuracy from M19
   (REQ-GEN-9, D-310), with the time each took reported. Then the
@@ -1703,11 +1703,11 @@ the app, a generated answer shows its warning.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M21 — Accessibility, iPad, and the icon
 

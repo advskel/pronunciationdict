@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M19, M24, and the reviews R1 to R3 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 to M18 and R3 on December 18; M19 and M24 on December 19). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M20, M24, and the reviews R1 to R3 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 to M18 and R3 on December 18; M19, M24, and M20 on December 19). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -88,9 +88,11 @@ M19 ran the evaluation and settled what it was for (`08` §3), with D-294 to D-3
 
 M24, a trial of DeepPhonemizer (D-304), ended in its planning without a build (D-311): none of DeepPhonemizer's English models marks stress, so every guess of two or more syllables would fail REQ-IPA-6, and its downloads return 403 since November 2026. The small model ships as it is; no package, model, or download was added.
 
+M20 built bulk AI answers (`08` §2, `05` §1), with D-312 to D-323 from its planning and D-324 to D-326 while building. The Census Bureau's Vintage 2025 city and town estimates (`us_places`, `Lists/PlaceList.swift`) are in the manifest, read only by `gaps`, with no `source` row (D-315); a place's legal name loses its type word, a New England town its extra "Town", a Michigan charter township both words, an Alaska city and borough the phrase, and a bracketed common name becomes the name (D-323, D-325, D-326). `gaps` (`Generation/GapsRunner.swift`) writes chunks of P-GEN-2 lines with P-GEN-3 hidden canaries of their own kind, each an entry with an `en-US` pronunciation from two families, never an example of the instructions, placed by a seed from the chunk's name (D-319, `ChunkSeed`), under `data/work/gaps/`: places whose name has no entry (D-316), then the Census names in name capitals, then the frequent words the lookup does not answer (D-317, `DictionarySnapshot.lookupAnswers`); an entry only `generated` gives counts as none (D-324), and a spelling answered or waiting is skipped in every list (REQ-GEN-6). The generator subagent writes parts of 50 lines as it goes (D-314); `gaps --unanswered` gives the next one the lines no part answers. `check-generated` (`CheckGeneratedRunner`, `ChunkCheck`) joins the parts, matches each answer by search key and exact context, counts D-318's failures, and decides by P-GEN-4; an accepted chunk is saved, not reviewed and without its canaries, as `data/generated/<list>-<n>.jsonl` and logged in `log.jsonl`, and a rejected one's parts are deleted. Each accepted chunk is committed alone once `GeneratedDataTests` pass (D-322); `/generate <count>` (`.claude/skills/generate/`) runs it all. The `generated` importer reads only chunk files; its manifest entry has a fixed version and D-312's credit, naming neither company nor model, and the merge keeps none of its labels, so its `en-US` answers are `ai` (D-320, D-321). Cards flag an unreviewed original-language pronunciation as they flag `ai` (REQ-UI-12). The first five chunks, the 1,000 most populous places without an entry, were each accepted with no failure and 5 of 5 canaries close, in about 2.5 minutes a chunk. The dictionary has 448,593 entries (87,105,536 bytes) and data version 2026-12-19.3. Accepted chunks reach the app only at a rebuild (D-321).
+
 `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
-The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (M20, bulk AI answers: `/prep M20`, then `/go M20`). Do not start a milestone or add feature code until asked.
+The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (M21, accessibility, iPad, and the icon: `/prep M21`, then `/go M21`). The run of AI answers continues between milestones through `/generate <count>` (D-313); M22 waits for all of its chunks. Do not start a milestone or add feature code until asked.
 
 ## Commands
 
@@ -169,7 +171,7 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 | `Packages/PronouncePipeline/` | Swift command-line tool (`pronounce-pipeline`) run on a Mac: one importer per source, the merge, the dictionary build, bulk-generation checks, and the evaluation. Never linked into the app. |
 | `Packages/PronounceGate/` | The gate's own tools, as the command-line tool `pronounce-gate`: the doc-comment checker (on swift-syntax), the coverage check, the version check, and tests of the repository's rules (D-57). Never linked into the app. |
 | `App/` | SwiftUI app, target `PronunciationDict`: typo-tolerant search, results grouped by context, favorites, model guesses when the dictionary has no match. |
-| `data/` | The source manifest, `overrides.jsonl`, the drop list `drops.tsv`, bulk AI answers, the evaluation set, and fixtures are in git. `raw/`, `work/`, and `out/` are not. |
+| `data/` | The source manifest, `overrides.jsonl`, the drop list `drops.tsv`, bulk AI answers (`generated/`: accepted chunks, `log.jsonl`, the generator's `INSTRUCTIONS.md`), the evaluation set, and fixtures are in git. `raw/`, `work/`, and `out/` are not. |
 
 Rules that span components and are easy to break by accident (all from the spec):
 
