@@ -21,9 +21,11 @@ internal enum TestLists {
     ///   - words: The word frequency list.
     ///   - root: The repository's folder.
     ///   - manifest: The manifest, which names each list's file.
-    /// - Returns: The nine rows, in the design notes' order; the slang and loanword rows are empty
-    ///   until the evaluation set (M18).
-    /// - Throws: `PipelineError` when a list is missing or unreadable.
+    /// - Returns: The nine rows, in the design notes' order. The slang and loanword rows are the
+    ///   evaluation set's (D-116), empty when the repository has none; the notes measured their
+    ///   own lists, which are lost, so these rows carry no figures of the notes.
+    /// - Throws: `PipelineError` when a list is missing or unreadable, or the evaluation set
+    ///   cannot be read.
     internal static func read(words: WordFrequencyList, root: URL, manifest: Manifest)
         throws(PipelineError) -> [TestList]
     {
@@ -46,11 +48,13 @@ internal enum TestLists {
             ("US given names", distinct(givenColumn)),
             ("US city and town names", distinct(cityColumn)),
             ("Massachusetts place names", distinct(inMassachusetts.map(\.0))),
-            ("Recent slang terms", []),
-            ("Food and culture loanwords", []),
+            ("Slang of the evaluation set", evaluation(.slang, root: root)),
+            ("Loanwords of the evaluation set", evaluation(.loanword, root: root)),
         ]
         let places: Set = ["US city and town names", "Massachusetts place names"]
-        return zip(lists, PipelineConstants.notesCoverage).map { list, notes in
+        let fromNotes = PipelineConstants.notesCoverage.prefix(PipelineConstants.notesLists)
+        let notes = Array(fromNotes) + Array(repeating: [], count: lists.count - fromNotes.count)
+        return zip(lists, notes).map { list, notes in
             TestList(
                 title: list.title,
                 items: list.items,
@@ -58,6 +62,18 @@ internal enum TestLists {
                 notes: notes
             )
         }
+    }
+
+    /// The spellings of one category of the evaluation set, in code-point order (D-116).
+    ///
+    /// - Parameters:
+    ///   - category: The category.
+    ///   - root: The repository's folder.
+    /// - Returns: The spellings; none when the repository has no evaluation set, as a test's
+    ///   folder may not.
+    private static func evaluation(_ category: EvaluationCategory, root: URL) -> [String] {
+        let items = (try? EvaluationSet.read(root: root)) ?? []
+        return distinct(items.filter { $0.category == category }.map(\.record.spelling))
     }
 
     /// Reads one list's table from its folder under `data/raw/`.

@@ -16,7 +16,6 @@ question. Tasks that need no decision are in `TODO.md`. IDs such as
 |---|---|---|
 | O-1 | What is the app called? `PronunciationDict` is the working name for the target and module. No home-screen name is set. | M21 (the name with the icon); the App Store listing in M22 |
 | O-21 | What is the app's icon, and does the app get a visual design beyond the system's look (an accent color, the type used for IPA and respellings)? The spec gives structure only. | M21 |
-| O-23 | Who verifies the answers of the evaluation set, and against what (REQ-EVAL-1)? At least 300 items each need a checked pronunciation and a note of where it was checked. | M18 |
 | O-25 | How much of the bulk run belongs to version 1? By the design notes' coverage figures, the lists of P-GEN-5 lack on the order of 100,000 spellings, which is about 500 chunks on the weekly limit (D-35). | M20 |
 | O-30 | Should speech come back through a service the user holds a key for? The system voice cannot speak IPA (D-70). Of the providers M23 plans: Claude has no speech output; OpenAI's speech models take no IPA and shut down on January 6, 2027; Gemini's speech model is in preview and its IPA support is unconfirmed. Google Cloud Text-to-Speech documents IPA input but needs a Google Cloud key. Checked December 12, 2026. Whatever is chosen must pass the 20-word test of REQ-UI-21. | M23 |
 
@@ -44,6 +43,7 @@ suggested answer; none is settled.
 | O-167 | D-261 promotes a secondary stress to primary only in answers of several words, so a one-word answer with only a secondary stress fails and gives no guess (*daggy*: the small model's dˌæɡi). Found in R3. | Promote it in a one-word answer too. | M19 |
 | O-172 | P-SRCH-5's automatic correction was measured on words (D-245); on names the dictionary lacks it replaces 19.7% of the surnames tried, 30.0% of given names, and 6.4% of cities, sometimes with a rare key when a far more popular one is 0.5 dearer (*Arther* shows *aether*, popularity 64, cost 0.5, though *Arthur*, 153, costs 1.0). Found in R3. | Settle with the evaluation: no automatic correction when a far more popular match is within 0.5, if the evaluation bears it out. | M19 |
 | O-173 | REQ-IDX-4 is silent when one entry's spelling and context give the same key; the code shows the spelling, so 19 keys show capitals where the context is plainer (*aryzta* shows ARYZTA, context *Aryzta*; *badenpowell* shows Baden-Powell, context Baden Powell). Found in R3. | The plainer of the two, by D-226's rule; 19 keys change at the next build. | M19 |
+| O-179 | P-EVAL-4 switches Apple's on-phone model on when it beats the small model by 5 points "overall and on names", but does not say which of P-EVAL-2's categories count as names. Found in M18's planning. | The four name categories: Massachusetts places, other US places, people's own names, and surnames and given names. | M19 |
 
 ## Settled by the evaluation
 

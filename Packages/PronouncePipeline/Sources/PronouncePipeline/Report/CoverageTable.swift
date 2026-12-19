@@ -27,6 +27,9 @@ internal struct CoverageTable {
     /// Where the notes' "all five" stands in each row of `PipelineConstants.notesCoverage`.
     private static let notesAllFive = 2
 
+    /// How many columns of the notes' figures the table has.
+    private static let notesColumns = 3
+
     /// The columns: a title and the spellings, in small letters, that the column has.
     internal let columns: [(title: String, spellings: Set<String>)]
 
@@ -134,10 +137,12 @@ internal struct CoverageTable {
             "|" + String(repeating: "---|", count: titles.count),
         ]
         for list in lists {
-            let notes = list.notes
+            // A row the notes did not measure shows a dash in their columns (D-116).
+            let notes =
+                list.notes.isEmpty ? Array(repeating: "—", count: Self.notesColumns) : list.notes
             let items = list.items
             guard !items.isEmpty else {
-                let missing = Array(repeating: "missing until M18", count: columns.count)
+                let missing = Array(repeating: "no evaluation set", count: columns.count)
                 lines.append(
                     "| " + ([list.title, "—"] + missing + notes).joined(separator: " | ") + " |")
                 continue

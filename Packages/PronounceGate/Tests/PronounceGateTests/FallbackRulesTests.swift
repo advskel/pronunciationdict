@@ -23,6 +23,19 @@ internal struct FallbackRulesTests {
     }
 
     @Test
+    internal func `D-258 the pipeline resolves swift-bart-g2p on 0.4, as the app does`() throws {
+        // The evaluation runs the engine that ships (REQ-FB-10, D-292), so the pipeline's lock
+        // file pins the same line.
+        let resolved = try RepositoryRulesTests.text(
+            of: "Packages/PronouncePipeline/Package.resolved")
+        let entry = try #require(
+            resolved.components(separatedBy: "\"identity\" : \"swift-bart-g2p\"").dropFirst().first)
+        let version = try #require(
+            entry.components(separatedBy: "\"version\" : \"").dropFirst().first)
+        #expect(version.hasPrefix("0.4."))
+    }
+
+    @Test
     internal func `REQ-ARCH-3 the app links PronounceFallback`() throws {
         let project = try RepositoryRulesTests.text(
             of: "PronunciationDict.xcodeproj/project.xcproj")

@@ -29,6 +29,8 @@ How?, VOA, Moby, and the Census lists are in the public domain and need no licen
 | `data/overrides.jsonl` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project ("Override list") | Written and checked by hand (D-182) |
 | `data/overrides-sources.tsv` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each row names and links | Written by hand; each quote is a pronunciation copied as the source prints it |
 | `data/drops.tsv` | CC BY-SA 4.0, as part of the dictionary's making | This project ("Drop list") | Written by hand (D-188); it only removes pronunciations |
+| `data/eval/testset.jsonl` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each item names and links | Written for the evaluation and checked against two published sources an item (D-287); each quote is a pronunciation copied as the source prints it |
+| `data/eval/results/` | CC BY-SA 4.0 | This project; the answers are the engines' (the small model's weights are credited in Licenses) | Written by `evaluate` (REQ-EVAL-4) |
 
 ## The fixture records (`data/fixtures/`)
 

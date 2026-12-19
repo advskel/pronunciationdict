@@ -52,6 +52,11 @@ internal enum PipelineConstants {
     /// P-DEV-5: the largest dictionary file, 150 MB.
     internal static let largestDictionary = 150_000_000
 
+    /// How many rows of `notesCoverage` the report still compares: the notes' slang and
+    /// loanword lists are lost, so those two rows measure the evaluation set's instead and are
+    /// not compared (D-116).
+    internal static let notesLists = 7
+
     /// The design notes' coverage figures (§5 there), as the notes write them (REQ-OUT-3, D-116).
     ///
     /// For each of the nine test lists in order: Misaki only, CMUdict only, and all five, in

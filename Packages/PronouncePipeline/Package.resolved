@@ -1,5 +1,5 @@
 {
-  "originHash" : "abdadf89b35a116a3b45ccf9a40921506db25e6b2fe4827c4344aef4ecd4bb9f",
+  "originHash" : "1463d360b13aae16648c92f3e708e3680b29169a54fa3e50cbafebdf31f4220a",
   "pins" : [
     {
       "identity" : "grdb.swift",
@@ -17,6 +17,15 @@
       "state" : {
         "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
         "version" : "1.8.2"
+      }
+    },
+    {
+      "identity" : "swift-bart-g2p",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Jud/swift-bart-g2p.git",
+      "state" : {
+        "revision" : "1ed781e05fba7b4042212aecb6124a3aab83ce45",
+        "version" : "0.4.0"
       }
     },
     {

@@ -27,7 +27,7 @@ internal struct PipelineToolTests {
 
     @Test
     internal func `REQ-PIPE-3 a command not built yet says so and fails`() async {
-        let unbuilt = [("gaps", "M20"), ("check-generated", "M20"), ("evaluate", "M18")]
+        let unbuilt = [("gaps", "M20"), ("check-generated", "M20")]
         for (command, milestone) in unbuilt {
             await #expect(throws: PipelineError.notBuilt(command: command, milestone: milestone)) {
                 try await Self.run([command])

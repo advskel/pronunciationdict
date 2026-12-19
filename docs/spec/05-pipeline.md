@@ -3,7 +3,8 @@
 `PronouncePipeline` is a Swift command-line tool, `pronounce-pipeline`,
 run on a Mac from the repository root. It turns the sources into the
 dictionary file. It is never linked into the app. Its only third-party
-packages are GRDB (through `PronounceStore`), swift-argument-parser, and
+packages are GRDB (through `PronounceStore`), swift-bart-g2p (through
+`PronounceFallback`, from M18, D-292), swift-argument-parser, and
 SwiftSoup (D-26).
 
 ## 1. Commands (REQ-PIPE)
@@ -30,7 +31,7 @@ SwiftSoup (D-26).
 
 | ID | Rule |
 |---|---|
-| REQ-SRC-1 | `data/sources.json`, in git, lists every source: its code (P-SRC), URLs, version (a commit, a dump date, or a retrieval date), the SHA-256 of each file, its license, and its credit line. It also lists each list the pipeline reads (the name lists, the word frequency list, and the report's test lists, D-116), and, once they have lines, the override list and the AI answers, which are kept in git and have no files to fetch (D-117). At its top is the manifest's `date` (YYYY-MM-DD), changed whenever the manifest, the override list, or the drop list (REQ-MRG-10) changes (D-97, D-183, D-188). A second change on the same day sets `revision`, a whole number from 2, beside the date; the first change of a day has none. Both are set by hand. The dictionary's `data_version` is the date, or the date, a period, and the revision: `2026-12-16`, then `2026-12-16.2` (D-212). |
+| REQ-SRC-1 | `data/sources.json`, in git, lists every source: its code (P-SRC), URLs, version (a commit, a dump date, or a retrieval date), the SHA-256 of each file, its license, and its credit line. It also lists each list the pipeline reads (the name lists, the word frequency list, and the report's test lists, D-116), and, once they have lines, the override list and the AI answers, which are kept in git and have no files to fetch (D-117). At its top is the manifest's `date` (YYYY-MM-DD), changed whenever the manifest, the override list, or the drop list (REQ-MRG-10) changes (D-97, D-183, D-188). A second change on the same day sets `revision`, a whole number from 2, beside the date; the first change of a day has none. Both are set by hand. The dictionary's `data_version` is the date, or the date, a period, and the revision: `2026-12-16`, then `2026-12-16.2` (D-212). The evaluation set (`08` §3) has no entry, though the report's slang and loanword lists come from it: it is in git and changes only the report (D-292). |
 | REQ-SRC-2 | `data/raw/` is not in git. For a web source, the saved snapshot is the pinned input, so the owner keeps the snapshots of every released dictionary. They are kept in iCloud Drive, in the folder `pronunciation-dict/snapshots`, one compressed archive for each snapshot (D-66). |
 | REQ-SRC-3 | A source whose license is unconfirmed is not imported. GovTrack is not a source (D-25). WikiPron is not a source: its tables carry no stress marks. Wikidata is not a source: it has under a thousand English pronunciations. |
 | REQ-SRC-4 | Web requests identify the tool. The Wikipedia fetch sends one request at a time, in batches of 50 titles, with `maxlag=5`, gzip, and a User-Agent that names the tool and gives the project's contact: the owner's GitHub no-reply address (D-154), and, once the repository is public (M22), also its URL, as the way to reach the owner (D-210). |

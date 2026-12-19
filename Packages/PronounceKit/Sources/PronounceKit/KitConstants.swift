@@ -168,4 +168,8 @@ internal enum KitConstants {
 
     /// The most records one answer from a model may have (REQ-ANS-1).
     internal static let mostAnswerRecords = 3
+
+    /// P-EVAL-3: the most phonemes inserted, deleted, or substituted in an answer that is still
+    /// close, after the comparison of REQ-MRG-2 (D-290).
+    internal static let closeEdits = 1
 }

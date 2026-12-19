@@ -140,15 +140,17 @@ internal struct RepositoryRulesTests {
 
     @Test
     internal func `REQ-ARCH-3 PronouncePipeline depends only on its approved packages`() throws {
-        // `02` §1: PronounceKit and PronounceStore (M6); D-26 approves swift-argument-parser and
-        // SwiftSoup only; M5 uses the first (D-95), and M10 the second (D-156).
+        // `02` §1: PronounceKit and PronounceStore (M6), and PronounceFallback from M18 (D-136,
+        // D-292); D-26 approves swift-argument-parser and SwiftSoup only; M5 uses the first
+        // (D-95), and M10 the second (D-156).
         let manifest = try Self.text(of: "Packages/PronouncePipeline/Package.swift")
         let packages = manifest.components(separatedBy: ".package(").dropFirst()
         let parser = "url: \"https://github.com/apple/swift-argument-parser.git\""
         let soup = "url: \"https://github.com/scinfu/SwiftSoup.git\""
-        #expect(packages.count == 4)
+        #expect(packages.count == 5)
         #expect(packages.contains { $0.hasPrefix("path: \"../PronounceKit\")") })
         #expect(packages.contains { $0.hasPrefix("path: \"../PronounceStore\")") })
+        #expect(packages.contains { $0.hasPrefix("path: \"../PronounceFallback\")") })
         #expect(packages.contains { $0.hasPrefix(parser) })
         #expect(packages.contains { $0.hasPrefix(soup) })
     }

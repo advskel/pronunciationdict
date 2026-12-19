@@ -145,8 +145,8 @@ in manifest order (D-117).
 | ID | Parameter | Value |
 |---|---|---|
 | P-EVAL-1 | Test set size | at least 300 items |
-| P-EVAL-2 | Smallest count per category | Massachusetts place names 60; other US place names 40; people with a stated pronunciation of their own name 50; surnames and given names 50; slang 30; loanwords with both pronunciations 40; same-spelling words 30 |
-| P-EVAL-3 | "Close" | at most one phoneme inserted, deleted, or substituted, after the comparison of `05` §4 (REQ-MRG-2) |
+| P-EVAL-2 | Smallest count per category | Massachusetts place names 60; other US place names 40; people with a stated pronunciation of their own name 50; surnames and given names 50; slang 30; loanwords with both pronunciations 40; same-spelling words 30, each a word with every pronunciation it has by meaning accepted (D-289) |
+| P-EVAL-3 | "Close" | at most one phoneme inserted, deleted, or substituted, after the comparison of `05` §4 (REQ-MRG-2), with the primary stress on the right syllable (REQ-EVAL-3, D-290) |
 | P-EVAL-4 | Apple's on-phone model is switched on when | its rate of exact or close answers is at least 5 points above the small model's, overall and on names |
 
 ## 11. Quality gate and budgets (P-DEV)

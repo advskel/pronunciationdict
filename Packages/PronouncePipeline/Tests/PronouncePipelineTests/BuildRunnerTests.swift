@@ -128,7 +128,7 @@ internal struct BuildRunnerTests {
         #expect(report.contains("## Coverage (REQ-OUT-3, D-116)"))
         #expect(report.contains("| Massachusetts place names | 1 | 0.0 | 100.0 | 100.0 |"))
         #expect(report.contains("| Top 10,000 US surnames | 2 | 0.0 | 50.0 | 50.0 |"))
-        #expect(report.contains("missing until M18"))
+        #expect(report.contains("| Slang of the evaluation set | — | no evaluation set"))
     }
 
     @Test

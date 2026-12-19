@@ -27,6 +27,9 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
         // The dictionary writer's types, which the merge fills (`02` §1); GRDB comes with
         // it, on the line D-89 fixes.
         .package(path: "../PronounceStore"),
+        // The model engines, so the evaluation runs the engines and checks that ship (`02` §1,
+        // REQ-FB-10, D-136); swift-bart-g2p comes with it, on the line D-258 fixes.
+        .package(path: "../PronounceFallback"),
         // The command line (D-26), on its 1.8 line with 1.8.2 locked in Package.resolved (P-VER-9,
         // D-95).
         .package(url: "https://github.com/apple/swift-argument-parser.git", "1.8.2"..<"1.9.0"),
@@ -40,6 +43,7 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
             dependencies: [
                 .product(name: "PronounceKit", package: "PronounceKit"),
                 .product(name: "PronounceStore", package: "PronounceStore"),
+                .product(name: "PronounceFallback", package: "PronounceFallback"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "SwiftSoup", package: "SwiftSoup"),
             ],

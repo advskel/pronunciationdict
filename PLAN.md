@@ -299,7 +299,7 @@ files in git, and the documents.
 - [x] **M16** The small model and saved answers — 2026-12-18, commit "M16: The small model and saved answers"
 - [x] **M17** Apple's on-phone model — 2026-12-18, commit "M17: Apple's on-phone model"
 - [x] **R3** Review: the app (M13–M17) *(review)* — 2026-12-18, commit "R3: review fixes"
-- [ ] **M18** The evaluation set and the scoring tool
+- [x] **M18** The evaluation set and the scoring tool — 2026-12-18, commit "M18: The evaluation set and the scoring tool"
 - [ ] **M19** The evaluation, and what it settles
 - [ ] **M20** Bulk AI answers
 - [ ] **M21** Accessibility, iPad, and the icon
@@ -1491,18 +1491,20 @@ against it.
 **Spec:** `08` §3 (REQ-EVAL-1, -3, -4); REQ-MRG-2; P-EVAL-1, -2, -3;
 O-23.
 
-- [ ] `data/eval/testset.jsonl`: at least P-EVAL-1 items, with the
+- [x] `data/eval/testset.jsonl`: at least P-EVAL-1 items, with the
   floor of P-EVAL-2 in each category. Each item has its accepted
   pronunciations, and where its answer was verified (REQ-EVAL-1).
-- [ ] The scores, beside the comparison of REQ-MRG-2: exact, primary
+- [x] The scores, beside the comparison of REQ-MRG-2: exact, primary
   stress on the right syllable, close (P-EVAL-3), and no answer
   (REQ-EVAL-3).
-- [ ] `evaluate --engine <name>` runs an engine and saves its answers;
+- [x] `evaluate --engine <name>` runs an engine and saves its answers;
   `evaluate --answers <file>` scores answers made elsewhere. The
   answers and the report are kept under `data/eval/results/<date>/`
   (REQ-EVAL-4).
-- [ ] The report: for each engine and category, the four shares
+- [x] The report: for each engine and category, the four shares
   (REQ-EVAL-3).
+- [x] The build report's slang and loanword test lists come from the
+  evaluation set's items (D-116, REQ-OUT-3).
 
 **Tests:** each score on pairs made to sit at its edge (one phoneme
 inserted, deleted, or substituted; two; the stress moved); an item with
@@ -1511,19 +1513,21 @@ P-EVAL-2 and against the record rules; `evaluate`, end to end, with a
 stub engine.
 
 **Decisions:** O-23 (who verifies each answer, and against what).
+Asked in planning: D-287 to D-292.
 
 **Setup:** the owner's time, to check the set.
 
-**Manual verification:** the owner reads the set; `evaluate` on a stub
-engine prints a report.
+**Manual verification:** the owner reads the set; `evaluate --engine
+small-model` runs the real small model and prints a report (the stub
+stays in the tests).
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### M19 — The evaluation, and what it settles
 
@@ -1863,3 +1867,5 @@ against the code.
 | 2026-12-18 | M17 done, and its follow-up after the owner's check on the iPhone (D-272, D-273): Apple's model warms up when typing starts, 10 s for its whole answer, and M19 makes Apple's answers on an iPhone, so M19's entry changed. |
 | 2026-12-18 | R3's planning (D-274, D-275): R3 runs as six reviewers at once, as R1 and R2 did, with no web page read; the screen is checked by reading, with exact steps in the report for what the owner checks on the iPhone. |
 | 2026-12-18 | R3 done: 37 findings (none high, 9 medium, 28 low), all fixed with regression tests; D-276 to D-286 with the owner; the dictionary rebuilt without one wrong row, data version 2026-12-18; `make check-faults` now covers PronounceFallback's lanes, the Release build, and the Swift version. |
+| 2026-12-18 | M18's planning (D-287 to D-292): who checks the evaluation set and against what, how items are chosen, same-spelling items, close and stress, the pronunciation scored, and three readings. M18 gains a box for the build report's slang and loanword rows (D-116), and its manual check runs the real small model. |
+| 2026-12-18 | M18 done: the evaluation set (361 items, approved by the owner), the scores, `evaluate`, and the report's slang and loanword rows; D-293 while building (the place lists continue from the most populous places; slang's list is Merriam-Webster's new-words releases). The small model's first figures: 51.5% exact, 67.3% close. |
