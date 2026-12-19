@@ -1,0 +1,152 @@
+import Foundation
+
+/// Runs `gaps` (`05` §1, `08` §2): lists what the dictionary lacks, in chunk files of P-GEN-2
+/// lines with P-GEN-3 hidden canaries, under `data/work/gaps/` (REQ-GEN-1, REQ-GEN-2,
+/// REQ-GEN-6, D-313 to D-319, D-323, D-324).
+///
+/// It works offline, from the last build, `data/raw/`, and the accepted chunks (REQ-PIPE-1).
+internal struct GapsRunner {
+    /// The chunks waiting in `data/work/gaps/`.
+    private struct Waiting {
+        /// A line for each chunk, to print.
+        internal let output: [String]
+
+        /// Every waiting chunk's lines.
+        internal let lines: [GapLine]
+
+        /// Each list's highest waiting number.
+        internal let numbers: [GapList: Int]
+    }
+
+    /// The repository's folder.
+    internal let root: URL
+
+    /// The dictionary to read, by default the last build.
+    internal var dictionary: URL?
+
+    /// Picks a chunk's canaries by its seed (REQ-GEN-2, D-319).
+    ///
+    /// - Parameters:
+    ///   - name: The chunk's name.
+    ///   - lines: The chunk's lines.
+    ///   - pool: The canaries of its kind.
+    /// - Returns: P-GEN-3 canaries, or fewer when the pool holds fewer.
+    /// - Throws: `PipelineError.badChunk` when the pool is empty.
+    internal static func canaries(for name: ChunkName, lines: [GapLine], pool: [Canary])
+        throws(PipelineError) -> [Canary]
+    {
+        guard !pool.isEmpty else {
+            throw .badChunk("No entry of the kind of \(name) can be a canary (D-319).")
+        }
+        var seed = ChunkSeed(name: name)
+        let asked = Set(lines.map(\.match))
+        var picked: [Canary] = []
+        var seen: Set<GapMatch> = []
+        for canary in pool.shuffled(using: &seed)
+        where !asked.contains(canary.line.match) && seen.insert(canary.line.match).inserted {
+            picked.append(canary)
+            if picked.count == PipelineConstants.canariesPerChunk {
+                break
+            }
+        }
+        return picked
+    }
+
+    /// Places the canaries among a chunk's lines by its seed (REQ-GEN-2, D-319).
+    ///
+    /// - Parameters:
+    ///   - canaries: The canaries' lines.
+    ///   - lines: The chunk's lines.
+    ///   - name: The chunk's name.
+    /// - Returns: The lines with the canaries among them.
+    internal static func placing(_ canaries: [GapLine], among lines: [GapLine], name: ChunkName)
+        -> [GapLine]
+    {
+        var seed = ChunkSeed(name: name)
+        // The seed's first numbers picked the canaries; these place them.
+        _ = seed.next()
+        var mixed = lines
+        for canary in canaries {
+            mixed.insert(canary, at: Int.random(in: 0...mixed.count, using: &seed))
+        }
+        return mixed
+    }
+    /// Lists the chunks waiting, then writes new ones.
+    ///
+    /// - Parameter count: How many new chunks to write.
+    /// - Returns: The lines to print.
+    /// - Throws: `PipelineError` when an input is missing or unreadable or a file cannot be
+    ///   written.
+    internal func run(count: Int) async throws(PipelineError) -> [String] {
+        let waiting = try waiting()
+        var output = waiting.output
+        let pendingLines = waiting.lines
+        var pendingNumbers = waiting.numbers
+        guard count > 0 else {
+            return output
+        }
+        let accepted = try AcceptedChunks.read(root: root)
+        let instructions = try GeneratorInstructions.read(root: root)
+        let snapshot = try await DictionarySnapshot.read(
+            url: dictionary ?? root.appendingPathComponent(PipelineConstants.dictionaryPath),
+            answered: accepted.answeredKeys,
+            exampleKeys: instructions.exampleKeys)
+        var gaps = GapFilter(
+            snapshot: snapshot, accepted: accepted, pending: pendingLines)
+        let lists = try ListSource(root: root)
+        var written = 0
+        for list in GapList.ordered where written < count {
+            var candidates = try lists.lines(of: list).makeIterator()
+            while written < count {
+                var lines: [GapLine] = []
+                while lines.count < PipelineConstants.chunkLines, let line = candidates.next() {
+                    if try await gaps.takes(line, list: list) {
+                        lines.append(line)
+                    }
+                }
+                guard !lines.isEmpty else {
+                    break
+                }
+                let number =
+                    max(accepted.highestNumber(in: list), pendingNumbers[list] ?? 0) + 1
+                pendingNumbers[list] = number
+                let name = ChunkName(list: list, number: number)
+                let canaries = try Self.canaries(
+                    for: name, lines: lines, pool: snapshot.canaries[list.kind] ?? [])
+                let chunk = PendingChunk(name: name, root: root)
+                let mixed = Self.placing(canaries.map(\.line), among: lines, name: name)
+                try chunk.write(lines: mixed, canaries: canaries)
+                written += 1
+                output.append(
+                    "\(name): \(mixed.count) lines (\(lines.count) and \(canaries.count) "
+                        + "canaries), \(PipelineConstants.gapsFolder)/\(name)."
+                        + PipelineConstants.chunkLinesExtension)
+            }
+        }
+        if written < count {
+            output.append("No gaps are left in the lists of P-GEN-5.")
+        }
+        return output
+    }
+
+    /// The chunks waiting: a line for each, their lines, and each list's highest number.
+    ///
+    /// - Returns: The lines to print, the lines waiting, and the numbers.
+    /// - Throws: `PipelineError` when a waiting chunk cannot be read.
+    private func waiting() throws(PipelineError) -> Waiting {
+        var output: [String] = []
+        var pendingLines: [GapLine] = []
+        var pendingNumbers: [GapList: Int] = [:]
+        for name in PendingChunk.names(root: root) {
+            let chunk = PendingChunk(name: name, root: root)
+            let lines = try chunk.lines()
+            pendingLines += lines
+            pendingNumbers[name.list] = max(pendingNumbers[name.list] ?? 0, name.number)
+            let unanswered = try chunk.unanswered().count
+            output.append(
+                "\(name) waits: \(unanswered) of \(lines.count) lines unanswered, "
+                    + "next part \(chunk.nextPartNumber)")
+        }
+        return Waiting(output: output, lines: pendingLines, numbers: pendingNumbers)
+    }
+}

@@ -1,7 +1,8 @@
 import PronounceStore
 import Testing
 
-/// Tests of the reads of search keys: in pages, and by prefix (REQ-READ-2, REQ-READ-6).
+/// Tests of the reads of search keys, in pages and by prefix, and of entries by their sources
+/// (REQ-READ-2, REQ-READ-6, D-319).
 extension DictionaryReaderTests {
     @Test
     internal func `REQ-READ-2 the keys come in pages that cover every row once`() async throws {
@@ -40,5 +41,15 @@ extension DictionaryReaderTests {
             try await reader.searchKeys(startingWith: "jord", limit: 10).map(\.key) == ["jordan"])
         #expect(try await reader.searchKeys(startingWith: "", limit: 10).isEmpty)
         #expect(try await reader.searchKeys(startingWith: "zzzz", limit: 10).isEmpty)
+    }
+
+    @Test
+    internal func `D-319 entries with a pronunciation from enough sources`() async throws {
+        let reader = try Self.sample()
+        let all = try await reader.entries(withPronunciationSources: 1)
+        #expect(all.count > 1)
+        #expect(all.map(\.spelling).contains("Jordan"))
+        // Jordan's two references are of one source, which counts once.
+        #expect(try await reader.entries(withPronunciationSources: 2).isEmpty)
     }
 }

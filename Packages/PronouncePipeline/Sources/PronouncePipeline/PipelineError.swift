@@ -2,6 +2,9 @@
 ///
 /// The tool prints the description and exits with a non-zero status.
 internal enum PipelineError: Error, Equatable, CustomStringConvertible {
+    /// A chunk of AI answers cannot be made or checked as `08` §2 says: why.
+    case badChunk(String)
+
     /// The manifest cannot be read or breaks a rule of REQ-SRC-1: why.
     case badManifest(String)
 
@@ -30,9 +33,6 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
 
     /// No build has written a report yet.
     case noReport
-
-    /// A command whose milestone has not been built yet: the command and the milestone.
-    case notBuilt(command: String, milestone: String)
 
     /// The server asked to wait (HTTP 429 or 503): the address, and the seconds its
     /// `Retry-After` asked for, if it gave them (D-155).
@@ -89,8 +89,8 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
         case .noImporter(let code):
             "\(code) has no importer yet."
 
-        case .notBuilt(let command, let milestone):
-            "`\(command)` is not built yet; it comes in \(milestone) (PLAN.md)."
+        case .badChunk(let reason):
+            reason
 
         case .unknownSource(let code, let known):
             "no source is called \(code). The manifest has: \(known.joined(separator: ", "))."

@@ -26,22 +26,15 @@ internal struct PipelineToolTests {
     }
 
     @Test
-    internal func `REQ-PIPE-3 a command not built yet says so and fails`() async {
-        let unbuilt = [("gaps", "M20"), ("check-generated", "M20")]
-        for (command, milestone) in unbuilt {
-            await #expect(throws: PipelineError.notBuilt(command: command, milestone: milestone)) {
-                try await Self.run([command])
-            }
-        }
-        #expect(
-            PipelineError.notBuilt(command: "gaps", milestone: "M20").description
-                == "`gaps` is not built yet; it comes in M20 (PLAN.md).")
-    }
-
-    @Test
     internal func `REQ-PIPE-3 check-generated takes the chunk it will check`() throws {
-        let command = try PipelineTool.parseAsRoot(["check-generated", "chunk.jsonl"])
-        #expect((command as? CheckGeneratedCommand)?.file == "chunk.jsonl")
+        let command = try PipelineTool.parseAsRoot(["check-generated", "places-1"])
+        #expect((command as? CheckGeneratedCommand)?.chunk == "places-1")
+        #expect(throws: (any Error).self) {
+            _ = try PipelineTool.parseAsRoot(["check-generated", "chunk.jsonl"])
+        }
+        #expect(throws: (any Error).self) {
+            _ = try PipelineTool.parseAsRoot(["gaps", "--unanswered", "places"])
+        }
     }
 
     @Test

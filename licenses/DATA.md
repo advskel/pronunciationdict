@@ -8,7 +8,10 @@ file tracked in git has no row here (`DataLicensesTests` in `Packages/PronounceG
 The license texts are in this folder: `Wikipedia.txt`, `Wiktionary.txt`, `wordfreq.txt`
 (CC BY-SA 4.0), `Misaki.txt` (Apache 2.0), `AmEPD.txt` and `CMUdict.txt` (BSD 2-clause). Say
 How?, VOA, Moby, and the Census lists are in the public domain and need no license text
-(`docs/spec/09-licensing-privacy.md` §2); they are credited anyway. The full credit lines are in
+(`docs/spec/09-licensing-privacy.md` §2); they are credited anyway. The Census Bureau's city
+and town population estimates (Vintage 2025, `sub-est2025.csv`), US government data, are not in
+git: `gaps` reads them from `data/raw/` only to choose what to generate, so the dictionary
+holds nothing of them (D-315). The full credit lines are in
 `data/sources.json`.
 
 "Converted" below means changed into the dictionary's American English IPA
@@ -32,6 +35,7 @@ How?, VOA, Moby, and the Census lists are in the public domain and need no licen
 | `data/eval/testset.jsonl` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each item names and links | Written for the evaluation and checked against two published sources an item (D-287); each quote is a pronunciation copied as the source prints it |
 | `data/eval/results/` | CC BY-SA 4.0 | This project; the answers are the engines' (the small model's weights are credited in Licenses) | Written by `evaluate` (REQ-EVAL-4) |
 | `data/generated/INSTRUCTIONS.md` | CC BY-SA 4.0 | This project | Written for the bulk generator (REQ-GEN-3, D-295) |
+| `data/generated/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project ("AI answers": made by an AI model for this dictionary, not checked by a person, D-312) | Generated in bulk, checked by `check-generated`, and saved not reviewed (REQ-GEN-4, REQ-GEN-5); the log records how each chunk was made |
 
 ## The fixture records (`data/fixtures/`)
 

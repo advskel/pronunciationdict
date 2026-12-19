@@ -157,7 +157,9 @@ keeps it, and a typed reply ends it. After a typed reply, `/go <ID>`
 4. **Commit only when the gate is green,** on `main` (D-48). The
    message is `M<n>: <title>`, its body lists the requirement IDs
    covered, and it ends with the attribution trailer. A milestone that
-   rebuilt the dictionary commits it too (D-122). **Never push**
+   rebuilt the dictionary commits it too (D-122). A chunk of AI answers
+   is committed once `check-generated` accepts it and the tests of
+   `data/generated/` pass, without the full gate (D-322). **Never push**
    until the owner confirms. If the gate cannot be made green, do not
    commit: report what fails.
 5. **Report** to the owner, with the notification of §2.0, in this
@@ -1623,45 +1625,81 @@ change; the owner reads D-311 in `docs/spec/01-requirements.md`.
 **Goal:** the words the dictionaries lack, answered ahead of time,
 checked, and shipped as flagged AI answers.
 
-**Spec:** `08` §1 (REQ-ANS-6), §2 (REQ-GEN-1 to -9); `05` §1 (`gaps`,
-`check-generated`), §2, §3 (the row `generated`); REQ-MRG-4, -9;
-P-GEN-1 to -5; P-CONF-3; P-EVAL-3; D-29, D-35, D-39; A-15; O-12, O-25.
+**Spec:** `08` §1 (REQ-ANS-6), §2 (REQ-GEN-1 to -10); `05` §1 (`gaps`,
+`check-generated`), §2, §3 (the row `generated`); REQ-SRC-1;
+REQ-MRG-4, -9; REQ-UI-12; `09` §2; P-GEN-1 to -8; P-CONF-3; P-EVAL-3;
+D-29, D-35, D-39, D-312 to D-326; A-15.
 
-- [ ] The list of US place names added to the manifest and fetched
-  (`05` §2, REQ-SRC-1).
-- [ ] `gaps`: the spellings in the lists of P-GEN-5 that have no entry
+- [x] The Census Bureau's city and town population estimates (Vintage
+  2025, `sub-est2025.csv`) added to the manifest and fetched, with no
+  row in the `source` table, and listed in `licenses/DATA.md` (`05` §2,
+  REQ-SRC-1, REQ-LIC-6, D-315, D-323).
+- [x] `gaps`: the spellings in the lists of P-GEN-5 that have no entry
   in the last build, most popular first, in chunk files of P-GEN-2
-  words, each with P-GEN-3 hidden canaries. A place line carries its
-  state. A word that an accepted chunk answers is skipped (REQ-GEN-1,
-  -2, -6).
-- [ ] `check-generated`: every line a valid record, every word answered
-  once and no other word, and the canaries compared. P-GEN-4 decides. A
+  lines under `data/work/gaps/`, each with P-GEN-3 hidden canaries of
+  its own kind (D-319). The places are D-315's list, cleaned as D-323
+  says, each listed when its name has no entry (D-316); a place line
+  carries its state. The Census names are written with name capitals;
+  the words go up to P-GEN-7, without D-317's skips. A spelling that an
+  accepted chunk answers is skipped, in its own list and later ones
+  (REQ-GEN-1, -2, -6, D-323). An entry only `generated` gives counts as
+  none (D-324); charter townships, bracketed common names, and
+  Alaska's cities and boroughs as D-325 and D-326 say.
+- [x] `check-generated <chunk>`: the chunk's parts joined (D-314), every
+  line a valid record, each line asked answered once (by search key and
+  exact context) and nothing else, and the canaries compared in General
+  American form. P-GEN-4 decides, counting failures as D-318 says. A
   rejected chunk is discarded and generated again. An accepted chunk
-  loses its invalid lines, whose words go back to `gaps`, and its
+  loses the lines that failed, whose words go back to `gaps`, and its
   canaries (REQ-GEN-4).
-- [ ] An accepted chunk saved, committed, and logged in
-  `data/generated/log.jsonl` (REQ-GEN-5).
-- [ ] The `generated` importer: the lowest rank, labeled `ai`, not
-  reviewed (REQ-GEN-7, REQ-MRG-9).
-- [ ] The first chunks generated, one Claude Code subagent for each
-  chunk (P-GEN-1), given the chunk and the instructions written in M19
-  (REQ-GEN-3), after the owner has seen the generator's accuracy from
-  M19 (REQ-GEN-9). The run then continues between milestones, one chunk
-  at a time.
+- [x] An accepted chunk saved as `data/generated/<list>-<number>.jsonl`,
+  logged in `data/generated/log.jsonl` by `check-generated`, and
+  committed once the tests of `data/generated/` pass (REQ-GEN-5, D-322).
+- [x] The `generated` importer, reading only chunk files: the lowest
+  rank, not reviewed, the generator's labels not kept, and an `en-US`
+  pronunciation only it gives labeled `ai`. Its manifest entry has the
+  fixed version and D-312's credit line (REQ-GEN-7, REQ-MRG-4, -9,
+  D-320, D-321, D-323).
+- [x] The card flags an original-language pronunciation that is not
+  reviewed, as it flags `ai` (REQ-UI-12, D-320).
+- [x] The generator's definition and prompt: answers written as it goes,
+  in parts of P-GEN-6 lines, each a new file; after a cut-off, the next
+  subagent gets the lines no part answers (REQ-GEN-3, D-314).
+- [x] The `/generate <count>` skill: the power gate, `gaps` or a resumed
+  chunk, the subagent, `check-generated`, the commit, and a stop after
+  P-GEN-8 rejections of one chunk in a row (D-322).
+- [ ] The first five chunks generated (the 1,000 most populous places
+  that lack an entry), one Claude Code subagent for each (P-GEN-1),
+  after the owner has seen the generator's accuracy from M19
+  (REQ-GEN-9, D-310), with the time each took reported. Then the
+  dictionary rebuilt and committed, moving the data version
+  (REQ-GEN-10, D-321). The run continues between milestones through
+  `/generate` (D-313).
 
 **Tests:** `check-generated` at each edge of P-GEN-4 (three and four
-close canaries; 10% of lines failing, and just over); a chunk with a
-missing word, an extra word, and a word answered twice; `gaps` skipping
-answered words when it resumes; a generated answer in the merge, alone
-and beside other sources.
+close canaries; 20 failures of 205 lines, and 21); a chunk with a
+missing line, an extra answer, and a line answered twice; a place line
+answered as a name; two place lines with one spelling; parts joined,
+and a chunk resumed after a cut-off; `gaps` skipping answered spellings
+when it resumes and across lists; D-317's skips; D-323's cleaning of
+Census names (type words, "Town city", remainders, a comma, a slash, a
+digit); canaries of each kind, never an example of the instructions;
+the importer ignoring `log.jsonl`; a generated answer in the merge,
+alone and beside other sources, a `local` from the generator labeled
+`ai` and a generated original flagged (D-320); the fixed version
+moving no data version.
 
-**Decisions:** O-12 (whether the subscription's terms allow publishing
-the answers); O-25 (how much of the run belongs to version 1).
+**Decisions:** recorded in M20's planning as D-312 to D-323 (O-12,
+O-25, O-94, O-186 to O-193; A-15 confirmed), and while building as
+D-324 to D-326 (O-194 to O-196).
 
-**Setup:** the run uses the owner's weekly Claude limit.
+**Setup:** the run uses the owner's weekly Claude limit: five chunks in
+M20, then `/generate`. `fetch` downloads `sub-est2025.csv` (7.5 MB,
+census.gov) into `data/raw/`.
 
 **Manual verification:** the owner reads one accepted chunk and one
-rejected chunk; in the app, a generated answer shows its warning.
+rejected chunk (one the tests make, if no real chunk is rejected); in
+the app, a generated answer shows its warning.
 
 **Exit:**
 
@@ -1729,8 +1767,8 @@ every document against the code.
 **Goal:** version 1 in the App Store, and the dictionary public.
 
 **Spec:** `09` §1 to §4 (REQ-LIC-2, -3, -4; REQ-PRIV-1, -4; REQ-SEC-1);
-REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-PROD-10, -12; P-DEV-3 to
--6; P-FB-4; A-17; D-66, D-121; O-1, O-22.
+REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-GEN-10; REQ-PROD-10, -12; P-DEV-3
+to -6; P-FB-4; A-17; D-66, D-121, D-313; O-1, O-22.
 
 - [ ] Every row of `09` §2 met: the license and notice texts on the
   Licenses screen, and the credits on Data sources (REQ-LIC-4).
@@ -1740,8 +1778,9 @@ REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-PROD-10, -12; P-DEV-3 to
 - [ ] The dictionary file attached to the GitHub release, where Data
   sources links (`releases/latest`), so that downloads do not count
   against Git LFS's monthly limit (REQ-LIC-3, D-250).
-- [ ] The final build, with every chunk accepted so far, committed. The
-  raw snapshots behind it are kept (REQ-SRC-2, D-66).
+- [ ] Every chunk of version 1's run accepted (D-313, REQ-GEN-10), and
+  the final build, with all of them, committed. The raw snapshots
+  behind it are kept (REQ-SRC-2, D-66).
 - [ ] The budgets measured on the final dictionary, the time budgets on
   the slowest supported iPhone (REQ-DEV-9, P-DEV-3 to -6).
 - [ ] The repository made public, with the dictionary through Git LFS
@@ -1920,3 +1959,4 @@ against the code.
 | 2026-12-19 | M19 done (D-294 to D-302 from its planning, D-303 to D-310 from its figures), a line added in M24's planning, where it was found missing: Apple's on-phone model is off in every build (D-303), and M24, a trial of DeepPhonemizer, joins the plan before M20 (D-304). |
 | 2026-12-19 | M24's planning (D-311): none of DeepPhonemizer's English models marks stress, so the owner ended the trial. M24 builds nothing and records the decision; its scope items for the engine, the evaluation, and the choice of which ships are dropped. |
 | 2026-12-19 | M24 done: no build; D-311 recorded in the spec, this plan, and `CLAUDE.md`. M19's missing row for `data/generated/INSTRUCTIONS.md` in `licenses/DATA.md` added, which the gate's REQ-LIC-6 test required. |
+| 2026-12-19 | M20's planning (D-312 to D-323): the answers are published without naming Anthropic or its models; version 1's run covers every place, surname, and given name the dictionary lacks and the 100,000 most frequent words, about 760 chunks across milestones; the generator writes in parts of 50 lines; the Census Bureau's city and town estimates with townships; how `check-generated` counts; canaries of each kind; the generator's labels dropped; rebuilds in batches; chunk commits without the full gate, run by `/generate`. M20's scope gains the parts, the skill, the label fix, the card's flag, and five chunks with a rebuild; M22 waits for the whole run (D-313); §2.3 step 4 notes the chunk commits. |

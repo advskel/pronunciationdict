@@ -29,7 +29,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
   4. Finish: tick the boxes, update the documents, and commit only if the gate is green.
   5. Report, with a notification: what was done and the gate output, open questions, manual checks as exact steps the owner can follow, and the next milestone.
 - **The gate** is one command, `make check`, and the only definition of "green" (`docs/spec/02-architecture.md` §4). It first checks the versions of Xcode and SwiftLint (D-58), then runs its lanes in parallel: format, lint with complete doc comments, each package's tests with a coverage floor, the app build with warnings as errors, and SwiftLint's analyzer rules on a full rebuild (D-63). It runs no UI tests and needs no simulator (D-56).
-- **Commits.** Commit automatically when the gate is green, on `main` (D-48). Never push until the owner confirms.
+- **Commits.** Commit automatically when the gate is green, on `main` (D-48). Never push until the owner confirms. A chunk of AI answers that `check-generated` accepts is committed alone, once the tests of `data/generated/` pass (`swift test --package-path Packages/PronouncePipeline --filter GeneratedData`), without the full gate (D-322); `/generate <count>` runs chunks end to end.
 - **Subagents.** Use the latest Opus at medium effort for clearly specified work, a higher effort where planning is needed, and Fable for the hardest problems.
 - **Commands.** `/prep`, `/go`, and `/go-review` run these steps, as in the LEGO project. They are skills in `.claude/skills/`, written with the milestone plan (D-45). Each starts with a power gate (`.claude/scripts/power-gate.sh`): it does not start under 25% battery when the Mac is not charging, and otherwise keeps the Mac awake with Amphetamine until the work ends (D-42). Planning notes go to `docs/prep/`, which git ignores, and a hook (`.claude/hooks/reinject-prep.sh`) puts the planning output back after a compaction.
 - **Notifications.** A push notification goes out before each pause for questions and with a milestone's final report (D-44).
@@ -129,6 +129,9 @@ swift run -c release --package-path Packages/PronouncePipeline pronounce-pipelin
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline evaluate --answers <file> [--name <name>]   # scores answers made elsewhere (Apple's model's, from an iPhone)
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline evaluate --source <code>   # scores one dictionary source from data/work/<code>.jsonl (D-296)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline evaluate --records <file> --name generator   # scores the generator's record lines (D-295)
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --count <n>   # lists waiting chunks, then writes n new ones under data/work/gaps/ (0 lists only)
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --unanswered <chunk>   # a waiting chunk's lines no part answers yet, after a cut-off (D-314)
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-generated <chunk>   # judges a chunk's parts (P-GEN-4); accepted: data/generated/<chunk>.jsonl and log.jsonl
 
 # PronounceFallback (the model engines; tests use stand-ins, never the real model)
 swift test --package-path Packages/PronounceFallback

@@ -27,10 +27,11 @@ None of this is legal advice.
 | AmEPD | BSD 2-clause | Include the license with its copyright lines |
 | CMUdict | BSD 2-clause | Include the license with its copyright lines |
 | Moby Pronunciator II | Public domain | Nothing; credited anyway |
-| The 2020 Census's last names and first names (D-96), US place names | US government data | Nothing; credited anyway |
+| The 2020 Census's last names and first names (D-96) | US government data | Nothing; credited anyway |
+| The Census Bureau's city and town population estimates, Vintage 2025, the list of US places (D-315) | US government data | Nothing: only `gaps` reads it, to choose what to generate, so it has no row on Data Sources (D-323) |
 | wordfreq's English list, the word frequency list (D-115) | CC BY-SA 4.0 for its data; its code, which is not used, is Apache 2.0 | Credit wordfreq (Robyn Speer), the SUBTLEX authors (Brysbaert et al.), saying that SUBTLEX is freely available data, and OpenSubtitles; acknowledge Google Books Ngrams; say in the credit line how the data was changed (R2-4); keep derived data under CC BY-SA |
 | The report's test lists (D-116): FiveThirtyEight's copy of the 2000 Census surnames, Hadley Wickham's copy of the Social Security baby names, and the US Cities Database by kelvins | CC BY 4.0; public domain (US government data); MIT | Nothing: they are used only for the coverage table of the report, which is not published, and never reach the dictionary or the app |
-| AI answers | The owner's outputs under the Claude subscription's terms | Confirm that the terms allow publishing them |
+| AI answers | The owner's outputs: Anthropic's Consumer Terms assign its rights in them, if any, to the owner, and neither they nor its Usage Policy limit publishing them (D-312) | Mark them as AI answers, as the app does (REQ-UI-12); name neither Anthropic nor its models in the app or the credit line without Anthropic's written permission (Consumer Terms §12, D-312) |
 | swift-bart-g2p (in the app), with its weights `bart_g2p.safetensors` from Hugging Face's `PeterReid/graphemes_to_phonemes_en_us`, also Apache 2.0 | Apache 2.0 | Include the license and notice; the Licenses entry names the weights and their source (D-281) |
 | GRDB (in the app) | MIT | Include the license |
 | swift-argument-parser, SwiftSoup (pipeline only) | Apache 2.0, MIT | Not shipped in the app; licenses kept in `licenses/` (D-62) |

@@ -117,6 +117,27 @@ internal struct CardBuilderTests {
     }
 
     @Test
+    internal func `D-320 an original-language AI answer may be wrong, a reviewed one not`() throws {
+        let american = try TestEntries.american(
+            "ˈnoʊki", ["generated"], label: .aiAnswer, note: nil)
+        let generated = try Pronunciation(
+            ipa: "ˈɲɔk.ki",
+            language: try #require(LanguageTag("it")),
+            label: .original,
+            sources: [SourceCode(rawValue: "generated")],
+            confidence: 0.9,
+            reviewed: false
+        )
+        let unreviewed = try #require(
+            Self.cards([TestEntries.entry("gnoki", .word, [american, generated])]).first)
+        #expect(unreviewed.pronunciations.map(\.flags) == [[.mayBeWrong], [.mayBeWrong]])
+        let reviewed = try TestEntries.original("ˈɲɔk.ki", "it", note: nil)
+        let card = try #require(
+            Self.cards([TestEntries.entry("gnoki", .word, [american, reviewed])]).first)
+        #expect(card.pronunciations.last?.flags.isEmpty == true)
+    }
+
+    @Test
     internal func `REQ-UI-12 a guess may be wrong`() throws {
         let guess = try TestEntries.american("blɔɹp", ["cmudict"], label: .guess, note: nil)
         let card = try #require(Self.cards([TestEntries.entry("blorp", .word, [guess])]).first)

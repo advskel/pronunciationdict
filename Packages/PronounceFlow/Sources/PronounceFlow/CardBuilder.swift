@@ -130,8 +130,10 @@ public struct CardBuilder: Sendable {
         }
         let references = Array(Set(forms.flatMap(\.references))).sorted()
         var flags: [PronunciationFlag] = []
-        // REQ-UI-12: a weak answer is flagged; the override list's answer is checked (D-126).
-        if first.label == .aiAnswer || first.label == .guess {
+        // REQ-UI-12: a weak answer is flagged, an original-language one that nobody reviewed
+        // included (D-320); the override list's answer is checked (D-126).
+        let unreviewedOriginal = !first.language.isAmericanEnglish && !first.reviewed
+        if first.label == .aiAnswer || first.label == .guess || unreviewedOriginal {
             flags.append(.mayBeWrong)
         }
         // D-248: nobody checked a form the lookup built, so it is never marked checked.

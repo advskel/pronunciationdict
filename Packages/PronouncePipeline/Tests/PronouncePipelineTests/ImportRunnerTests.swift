@@ -23,6 +23,7 @@ internal struct ImportRunnerTests {
             "test_cities": ("us_cities.csv", Data("CITY,STATE_CODE\nPeabody,MA\nSalem,OR\n".utf8)),
             "sayhow": ("s.tar.gz", Data("{}".utf8)),
             "generated": ("g.jsonl", Data("{}".utf8)),
+            "unhandled": ("u.txt", Data("u".utf8)),
         ]
         try root.writeManifest(files)
         for (code, file) in files where code != "misaki_silver" {
@@ -73,13 +74,26 @@ internal struct ImportRunnerTests {
         #expect(throws: PipelineError.missingInput("data/raw/misaki_silver/us_silver.json")) {
             try runner.run("misaki_silver")
         }
-        #expect(throws: PipelineError.noImporter("generated")) { try runner.run("generated") }
+        #expect(throws: PipelineError.noImporter("unhandled")) { try runner.run("unhandled") }
         // D-170: Say How?'s file is an archive, which "{}" is not.
         #expect(
             throws: PipelineError.unreadableFile(
                 file: "data/raw/sayhow/s.tar.gz", reason: "not a gzip file")
         ) { try runner.run("sayhow") }
         #expect(throws: PipelineError.self) { try runner.run("moby") }
+    }
+
+    @Test
+    internal func `D-321 importing the AI answers reads the accepted chunks`() throws {
+        let root = try Self.root()
+        let chunk =
+            #"{"spelling": "Raynham", "kind": "place", "context": "Raynham, Massachusetts", "#
+            + #""prons": [{"ipa": "ˈɹeɪnəm", "reviewed": false}]}"# + "\n"
+        try root.write(Data(chunk.utf8), to: "data/generated/places-1.jsonl")
+        try root.write(Data("{}\n".utf8), to: "data/generated/log.jsonl")
+        let lines = try ImportRunner(root: root.url).run("generated")
+        #expect(lines.first?.hasPrefix("generated: 1 rows read, 1 records written") == true)
+        #expect(root.text("data/work/generated.jsonl")?.contains("Raynham") == true)
     }
 
     @Test

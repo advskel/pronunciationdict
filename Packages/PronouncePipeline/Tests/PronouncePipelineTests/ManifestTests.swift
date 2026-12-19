@@ -42,7 +42,7 @@ internal struct ManifestTests {
     }
 
     @Test
-    internal func `REQ-SRC-1 the repository's manifest lists every source of M12 with its date`()
+    internal func `REQ-SRC-1 the repository's manifest lists every source of M20 with its date`()
         throws
     {
         let manifest = try Manifest.read(root: Self.repository)
@@ -50,9 +50,9 @@ internal struct ManifestTests {
             manifest.sources.map(\.code) == [
                 "override", "wikipedia", "sayhow", "voa", "misaki_gold", "misaki_silver",
                 "wiktionary", "amepd",
-                "cmudict", "moby", "census_last_names",
-                "census_first_names", "word_frequency", "test_surnames", "test_given_names",
-                "test_cities",
+                "cmudict", "moby", "generated", "census_last_names",
+                "census_first_names", "word_frequency", "us_places", "test_surnames",
+                "test_given_names", "test_cities",
             ])
         #expect(manifest.date.count == "YYYY-MM-DD".count)
         #expect(manifest.sources.allSatisfy { !$0.license.isEmpty && !$0.credit.isEmpty })

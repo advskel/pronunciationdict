@@ -1,5 +1,6 @@
 {
   "date": "2026-12-19",
+  "revision": 2,
   "sources": [
     {
       "code": "override",
@@ -146,6 +147,15 @@
       ]
     },
     {
+      "code": "generated",
+      "name": "AI answers",
+      "url": "https://github.com/advskel/pronunciation-dict/tree/main/data/generated",
+      "version": "accepted chunks in data/generated/, listed in log.jsonl",
+      "license": "CC-BY-SA-4.0",
+      "credit": "Made by an AI model for this dictionary, not checked by a person",
+      "files": []
+    },
+    {
       "code": "census_last_names",
       "name": "2020 Census last names",
       "url": "https://www.census.gov/topics/population/genealogy/data/2020_names.html",
@@ -187,6 +197,21 @@
           "name": "large_en.msgpack.gz",
           "url": "https://raw.githubusercontent.com/rspeer/wordfreq/912caf64b657478d1dff1138efdc078947d54bb1/wordfreq/data/large_en.msgpack.gz",
           "sha256": "dffae8066b78dce0a6667cf5f58e567054f902674667090a7ac8a8a44628b05c"
+        }
+      ]
+    },
+    {
+      "code": "us_places",
+      "name": "US places (Census Bureau city and town population estimates)",
+      "url": "https://www.census.gov/data/tables/time-series/demo/popest/2020s-total-cities-and-towns.html",
+      "version": "Vintage 2025, released 2026-05-14",
+      "license": "Public domain (US government work)",
+      "credit": "City and Town Population Totals, Vintage 2025, U.S. Census Bureau",
+      "files": [
+        {
+          "name": "sub-est2025.csv",
+          "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv",
+          "sha256": "e3508f5201465913476d4ddf91740f191f7977c9f2614a2a7e30b5fd22027934"
         }
       ]
     },

@@ -163,6 +163,30 @@ public final class DictionaryReader: Sendable {
         }
     }
 
+    /// The entries with a pronunciation that at least so many sources give, in `sort` order,
+    /// for the pipeline's canaries (REQ-GEN-2, D-319); the app never asks for them.
+    ///
+    /// - Parameter minimum: The fewest sources, each counted once whatever its references.
+    /// - Returns: The entries, each whole.
+    /// - Throws: `DictionaryReadError.damaged` for a row the entry model refuses or a value of
+    ///   the wrong type, `DictionaryReadError.cancelled`, or `DictionaryReadError.database`.
+    public func entries(withPronunciationSources minimum: Int)
+        async throws(DictionaryReadError) -> [Entry]
+    {
+        try await read { database in
+            try EntryLoader.entries(
+                database,
+                sql: """
+                    SELECT \(EntryLoader.entryColumns) FROM entry WHERE entry.id IN (
+                        SELECT pron.entry_id FROM pron JOIN pron_source
+                        ON pron_source.pron_id = pron.id GROUP BY pron.id
+                        HAVING COUNT(DISTINCT pron_source.source_id) >= ?)
+                    ORDER BY entry.sort
+                    """,
+                arguments: [minimum])
+        }
+    }
+
     /// Every `source` row, in rank order, for the data sources screen (REQ-READ-4).
     ///
     /// - Returns: The sources.

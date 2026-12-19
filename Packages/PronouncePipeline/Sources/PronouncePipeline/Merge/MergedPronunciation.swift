@@ -111,14 +111,16 @@ internal struct MergedPronunciation: Sendable {
 
     /// The label the sources set on pronunciations that count as the same (REQ-MRG-4).
     ///
-    /// The highest-ranked source that set one wins (D-114). When that source set two, on two of
+    /// The highest-ranked source that set one wins (D-114); a label the AI answers set is not
+    /// kept (D-320). When that source set two, on two of
     /// its pronunciations, the first in code-point order of the label's code is kept, so the
     /// result is the same whichever arrived first (D-136, R1-46).
     ///
     /// - Parameter units: The pronunciations joined.
     /// - Returns: The label, or nil when no source set one.
     private static func label(of units: [MergeUnit]) -> PronunciationLabel? {
-        let labeled = units.compactMap { unit in
+        // D-320: the AI answers' labels are not kept.
+        let labeled = units.filter { $0.source != PipelineConstants.generated }.compactMap { unit in
             unit.pronunciation.label.map { (rank: unit.profile.rank, label: $0) }
         }
         let labelRank = labeled.map(\.rank).min()

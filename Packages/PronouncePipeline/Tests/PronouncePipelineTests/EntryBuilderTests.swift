@@ -80,6 +80,32 @@ internal struct EntryBuilderTests {
     }
 
     @Test
+    internal func `D-320 the AI answers' labels are not kept`() throws {
+        let place = try MergeFixture.specific(
+            "generated", "Raynham", .place, ["ˈɹeɪnəm"], context: "Raynham, Massachusetts")
+        let gnocchi = try MergeFixture.borrowed(
+            "generated", "gnoki", .word, ["ˈnoʊki"], original: (language: "it", ipa: "ˈɲɔk.ki"))
+        let result = try MergeFixture.merge([
+            try MergeFixture.labeled(place, .local),
+            gnocchi,
+            try MergeFixture.labeled(try MergeFixture.word("generated", "flarn", ["flɑɹn"]), .own),
+            try MergeFixture.word("cmudict", "flarn", ["flɑɹn"]),
+        ])
+        // A `local` from the generator alone is `ai`.
+        let raynham = try #require(MergeFixture.entry(result, "Raynham", .place))
+        #expect(raynham.pronunciations.map(\.label) == [.aiAnswer])
+        #expect(raynham.pronunciations.map(\.reviewed) == [false])
+        // A generated original is `original`, not reviewed, so the card flags it.
+        let word = try #require(MergeFixture.entry(result, "gnoki", .word))
+        #expect(word.pronunciations.map(\.label) == [.aiAnswer, .original])
+        #expect(word.pronunciations.map(\.reviewed) == [false, false])
+        // Beside another source, the label comes from the others (REQ-MRG-4).
+        let flarn = try #require(MergeFixture.entry(result, "flarn", .word))
+        #expect(flarn.pronunciations.map(\.label) == [.common])
+        #expect(flarn.pronunciations.map(\.reviewed) == [true])
+    }
+
+    @Test
     internal func `D-111 common goes to the first pronunciation without a label`() throws {
         let result = try MergeFixture.merge([
             try MergeFixture.labeled(

@@ -17,7 +17,7 @@ internal struct EvaluateCommand: AsyncParsableCommand {
     )
 
     /// Today's date in UTC, as YYYY-MM-DD.
-    private static var today: String {
+    internal static var today: String {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]
         return formatter.string(from: Date())

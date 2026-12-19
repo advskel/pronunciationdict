@@ -51,15 +51,18 @@ internal struct ImportRunner {
         }
     }
 
-    /// Whether a source has an importer: one of `importer(for:)`, or Wiktionary or Wikipedia,
-    /// which read their files as streams (D-139, D-155).
+    /// Whether a source has an importer: one of `importer(for:)`, Wiktionary or Wikipedia,
+    /// which read their files as streams (D-139, D-155), or the AI answers, kept in git (D-323).
     ///
     /// - Parameter code: The source's code.
     /// - Returns: True when `import` and `build` import it.
     internal static func hasImporter(_ code: String) -> Bool {
         importer(for: code) != nil
-            || [PipelineConstants.wiktionary, PipelineConstants.wikipedia]
-                .contains(SourceCode(rawValue: code))
+            || [
+                PipelineConstants.wiktionary, PipelineConstants.wikipedia,
+                PipelineConstants.generated,
+            ]
+            .contains(SourceCode(rawValue: code))
     }
 
     /// Whether a source gets the list of A-6's check (D-88): Misaki's two dictionaries.
@@ -82,6 +85,15 @@ internal struct ImportRunner {
         let work = "\(PipelineConstants.workFolder)/\(code)"
         if SourceCode(rawValue: code) == PipelineConstants.wordFrequency {
             return try wordFrequencyLines(manifest: manifest)
+        }
+        if SourceCode(rawValue: code) == PipelineConstants.usPlaces {
+            // D-315: only `gaps` reads the list of US places.
+            let file = try RawFile.read(code, root: root, manifest: manifest)
+            let places = try PlaceList.read(file.bytes, file: file.path).places
+            return [
+                "\(code): \(places.count) places read. It is a list, not a source: only `gaps` "
+                    + "reads it, to choose what to generate (D-315), so nothing is imported."
+            ]
         }
         if Self.testListCodes.contains(SourceCode(rawValue: code)) {
             return try testListLines(code, manifest: manifest)
@@ -171,6 +183,9 @@ internal struct ImportRunner {
             // D-139: the extract is read as a stream, never whole.
             let file = try RawFile.checked(code, root: root, manifest: manifest)
             result = try WiktionaryImporter().importRows(at: file.url, file: file.path)
+        } else if SourceCode(rawValue: code) == PipelineConstants.generated {
+            // D-323: the accepted chunks in git, with no file to fetch (REQ-SRC-1).
+            result = try GeneratedImporter.importChunks(root: root)
         } else if SourceCode(rawValue: code) == PipelineConstants.wikipedia {
             // D-155: the snapshot is read as a stream, one response a line.
             let file = try RawFile.checked(code, root: root, manifest: manifest)

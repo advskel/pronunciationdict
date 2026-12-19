@@ -1,15 +1,60 @@
 import ArgumentParser
+import Foundation
 
-/// `gaps`: lists the words the dictionary lacks, for bulk generation (`08` §2).
-///
-/// Not built yet (M20).
-internal struct GapsCommand: UnbuiltCommand {
+/// `gaps`: lists what the dictionary lacks, in chunks for the generator (`05` §1, `08` §2).
+internal struct GapsCommand: AsyncParsableCommand {
     /// The command's name and summary.
     internal static let configuration = CommandConfiguration(
         commandName: "gaps",
-        abstract: "List the words the dictionary lacks (not built yet)"
+        abstract: "List what the dictionary lacks, in chunks under data/work/gaps/.",
+        discussion: """
+            Lists the chunks waiting for answers, then writes --count new ones. With \
+            --unanswered <chunk> it prints only the lines of a waiting chunk that no answer \
+            part answers yet, after a line naming the next part (D-314).
+            """
     )
 
-    /// The milestone that builds it.
-    internal static let milestone = "M20"
+    /// How many new chunks to write.
+    @Option(
+        name: .customLong("count"),
+        help: "How many new chunks to write; 0 lists the waiting ones only.")
+    internal var newChunks = 1
+
+    /// A waiting chunk whose unanswered lines to print.
+    @Option(help: "A waiting chunk, such as places-1, whose unanswered lines to print.")
+    internal var unanswered: String?
+
+    /// The repository's folder.
+    @Option(help: "The repository's folder.")
+    internal var root = "."
+
+    /// Checks the arguments.
+    ///
+    /// - Throws: A validation error for a negative count or a name that is no chunk's.
+    internal func validate() throws {
+        guard newChunks >= 0 else {
+            throw ValidationError("--count is 0 or more.")
+        }
+        if let unanswered, ChunkName(unanswered) == nil {
+            throw ValidationError("\(unanswered) is not a chunk's name, such as places-1.")
+        }
+    }
+
+    /// Runs the command and prints what it did.
+    ///
+    /// - Throws: `PipelineError` when it fails (REQ-PIPE-3).
+    internal func run() async throws {
+        let folder = URL(fileURLWithPath: root)
+        if let unanswered, let name = ChunkName(unanswered) {
+            let chunk = PendingChunk(name: name, root: folder)
+            print("# next part \(chunk.nextPartNumber)")
+            for line in try chunk.unanswered() {
+                print(line.text)
+            }
+            return
+        }
+        for line in try await GapsRunner(root: folder).run(count: newChunks) {
+            print(line)
+        }
+    }
 }
