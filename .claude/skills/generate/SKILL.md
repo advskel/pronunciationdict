@@ -1,12 +1,14 @@
 ---
 name: generate
 description: Run chunks of bulk AI answers end to end (D-322) - gaps, one pronunciation-generator subagent per chunk, check-generated, and a commit for each accepted chunk. Use when the user types /generate.
-argument-hint: "[count of chunks; default 1]"
+argument-hint: "[count of chunks, or all; default 1]"
 effort: medium
 ---
 
 Run **$ARGUMENTS** chunks of AI answers (blank means 1), one after another, as D-322 and
-REQ-GEN-1 to -6 say (`docs/spec/08-ai-answers-evaluation.md` §2). Commands run from the
+REQ-GEN-1 to -6 say. `all` means no count: keep going until `gaps` has no gaps left, the weekly
+limit cuts the run off, or P-GEN-8 stops it (step 3), whichever comes first. Anything else that
+is not a whole number from 1 is refused in one line, before the power gate (`docs/spec/08-ai-answers-evaluation.md` §2). Commands run from the
 repository's root; `pp` below is
 `swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline`.
 
@@ -36,10 +38,13 @@ repository's root; `pp` below is
         This commit needs no `make check` (D-322). Never push.
       - **Rejected:** its parts were deleted; generate it again from step 3.1. After P-GEN-8
         (3) rejections of one chunk in a row, stop and report the three verdicts.
-   5. Note the minutes the chunk took. Then, if more chunks are due, run `pp gaps --count 1`.
+   5. Note the minutes the chunk took. Then, if more chunks are due (always, for `all`), run
+      `pp gaps --count 1`. When it prints `No gaps are left in the lists of P-GEN-5.`, the run
+      is finished: stop, whatever the count.
 4. Never rebuild the dictionary here: accepted chunks reach the app at a rebuild that the owner
    asks for, or the release's (REQ-GEN-10, D-321).
 5. Run `.claude/scripts/power-gate.sh --release`, then report, after a `PushNotification`
    such as `/generate: 3 chunks accepted, committed`: each chunk with its verdict, its time,
-   and its commit; any chunk waiting; and how many chunks of the run are left (`pp gaps`
+   and its commit; why the run stopped (the count reached, no gaps left, the weekly limit, or
+   P-GEN-8); any chunk waiting; and how many chunks of the run are left (`pp gaps`
    counts them only as it writes them, so give the lists' totals from D-313).
