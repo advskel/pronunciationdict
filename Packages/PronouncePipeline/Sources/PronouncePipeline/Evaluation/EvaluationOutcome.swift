@@ -48,15 +48,28 @@ internal struct EvaluationOutcome: Sendable, Hashable {
         else {
             return (nil, true)
         }
+        return (picked(from: records, for: item)?.ipa, false)
+    }
+
+    /// The record whose pronunciation is scored, and that pronunciation: of the records with an
+    /// American pronunciation, the one matching the item's kind and context, else its kind,
+    /// else the first (D-291, D-296).
+    ///
+    /// - Parameters:
+    ///   - records: An answer's or a source's records for the item's spelling.
+    ///   - item: The item.
+    /// - Returns: The record and its first American pronunciation, or nil when none has one.
+    internal static func picked(from records: [Record], for item: EvaluationItem)
+        -> (record: Record, ipa: AmericanIPA)?
+    {
         let american = records.compactMap { record in
             record.pronunciations.lazy.compactMap(EvaluationItem.american).first.map { ipa in
                 (record: record, ipa: ipa)
             }
         }
         let kind = item.record.kind
-        let chosen =
-            american.first { $0.record.kind == kind && $0.record.context == item.record.context }
-            ?? american.first { $0.record.kind == kind } ?? american.first
-        return (chosen?.ipa, false)
+        return american.first { candidate in
+            candidate.record.kind == kind && candidate.record.context == item.record.context
+        } ?? american.first { $0.record.kind == kind } ?? american.first
     }
 }

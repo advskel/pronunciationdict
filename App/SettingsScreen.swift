@@ -16,6 +16,16 @@ internal struct SettingsScreen: View {
             List {
                 clearSection
                 creditsSection
+                #if DEBUG
+                    // D-294: the evaluation run, in a Debug build only.
+                    Section {
+                        NavigationLink {
+                            EvaluationScreen()
+                        } label: {
+                            Text(DisplayTexts.runEvaluation)
+                        }
+                    }
+                #endif
             }
             .navigationTitle(Text(DisplayTexts.settings))
         }

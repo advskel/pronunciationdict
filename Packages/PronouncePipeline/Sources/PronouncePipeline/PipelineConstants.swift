@@ -204,35 +204,32 @@ internal enum PipelineConstants {
     /// P-SRC: the sources that give no capital letters.
     internal static let sourcesWithoutCapitals: Set<SourceCode> = [misakiSilver, amepd, cmudict]
 
-    /// P-CONF-3: Wikipedia's confidence alone.
+    /// P-CONF-3: Wikipedia's confidence alone, measured (D-306).
     internal static let wikipediaConfidence = 0.85
 
-    /// P-CONF-3: Misaki gold's confidence alone.
-    internal static let misakiGoldConfidence = 0.80
+    /// P-CONF-3: the confidence alone of Misaki gold and silver, Wiktionary, Moby, and the AI
+    /// answers, measured and capped at P-CONF-2 (D-306).
+    internal static let measuredHighConfidence = 0.90
 
-    /// P-CONF-3: the confidence alone of Wiktionary, AmEPD, and CMUdict.
-    internal static let dictionaryConfidence = 0.75
+    /// P-CONF-3: the confidence alone of AmEPD and CMUdict, measured (D-306).
+    internal static let dictionaryConfidence = 0.80
 
-    /// P-CONF-3: the confidence alone of Say How (the Library of Congress).
-    internal static let sayHowConfidence = 0.70
-
-    /// P-CONF-3: the confidence alone of VOA and Misaki silver.
+    /// P-CONF-3: the confidence alone of Say How (the Library of Congress) and of VOA, which
+    /// answers too few items to measure and keeps its value (D-306).
     internal static let respellingConfidence = 0.60
 
-    /// P-CONF-3: Moby's confidence alone.
-    internal static let mobyConfidence = 0.50
-
-    /// P-CONF-3: the AI answers' confidence alone.
-    internal static let generatedConfidence = 0.40
+    /// P-CONF-3: the confidence of a source with no value of its own.
+    internal static let generatedConfidence = measuredHighConfidence
 
     /// P-CONF-3: each source's confidence when its family is alone; the override list's is
     /// P-CONF-1.
     internal static let confidences: [SourceCode: Double] = [
-        override: overrideConfidence, wikipedia: wikipediaConfidence, sayHow: sayHowConfidence,
-        voa: respellingConfidence, misakiGold: misakiGoldConfidence,
-        misakiSilver: respellingConfidence, wiktionary: dictionaryConfidence,
-        amepd: dictionaryConfidence, cmudict: dictionaryConfidence, moby: mobyConfidence,
-        generated: generatedConfidence,
+        override: overrideConfidence, wikipedia: wikipediaConfidence,
+        sayHow: respellingConfidence, voa: respellingConfidence,
+        misakiGold: measuredHighConfidence, misakiSilver: measuredHighConfidence,
+        wiktionary: measuredHighConfidence, amepd: dictionaryConfidence,
+        cmudict: dictionaryConfidence, moby: measuredHighConfidence,
+        generated: measuredHighConfidence,
     ]
 
     /// P-SRC and P-CONF-3: each source's profile.

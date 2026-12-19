@@ -115,8 +115,8 @@ public struct KeyMatcher: Sendable {
     }
 
     /// The match to correct to automatically, if P-SRCH-5 allows one: exactly one match has the
-    /// lowest cost, that cost is at most 1.0, and the match has a popularity of at least 64
-    /// (D-245).
+    /// lowest cost, that cost is at most 1.0, the match has a popularity of at least 64 (D-245),
+    /// and no match at most 0.5 dearer is 42 or more more popular (D-307).
     ///
     /// - Parameter matches: Matches from `correctionMatches`, best first, with room for at
     ///   least two.
@@ -130,6 +130,15 @@ public struct KeyMatcher: Sendable {
         // Costs come in steps of a half-point, so one lowest cost is always a step below the
         // rest (D-245).
         if matches.count > 1, matches[1].cost <= best.cost {
+            return nil
+        }
+        // D-307: a far more popular match nearly as cheap is likely what was meant: *Arther*
+        // is not corrected to *aether* when *Arthur* is 0.5 dearer.
+        let floor = list.popularity(at: best.index) + KitConstants.automaticCorrectionRivalMargin
+        if matches.dropFirst().contains(where: { rival in
+            rival.cost <= best.cost + KitConstants.automaticCorrectionRivalCost
+                && list.popularity(at: rival.index) >= floor
+        }) {
             return nil
         }
         return best

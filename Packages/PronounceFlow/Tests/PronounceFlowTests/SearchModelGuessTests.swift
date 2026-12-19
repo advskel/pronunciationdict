@@ -15,7 +15,9 @@ internal struct SearchModelGuessTests {
     nonisolated private static let start = Date(timeIntervalSince1970: 1_797_602_602)
 
     /// The stand-in small model's answers, in Misaki notation.
-    nonisolated private static let answers = ["zxqvort": "zˈikvˌɔɹt", "blorf": "blˈɔɹf"]
+    nonisolated private static let answers = [
+        "zxqvort": "zˈikvˌɔɹt", "blorf": "blˈɔɹf", "walkroute": "wˈɔkɹut",
+    ]
 
     /// A new, empty folder's `user.sqlite`.
     ///
@@ -105,6 +107,31 @@ internal struct SearchModelGuessTests {
         #expect(log.all == ["zxqvort"])
         // REQ-USR-1: a guessed query is kept in the recent searches.
         #expect(model.userData.recentSearches.map(\.query) == ["zxqvort"])
+    }
+
+    @Test
+    internal func `D-308 a model's answer comes before a compound, built only without one`()
+        async throws
+    {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let model = await Self.started(at: url, engines: [Self.smallModel(log: WordLog())])
+        model.query = "walkroute"
+        await GuessScreen.submit(model)
+        let guessed = try #require(Self.cards(model).first?.pronunciations.first)
+        #expect(guessed.label == .guess)
+        #expect(guessed.ipa == "ˈwɔkɹut")
+        // With no engine to answer, step 5 builds it from its parts, and it is kept.
+        let other = Self.newFile()
+        defer { Self.remove(other) }
+        let alone = await Self.started(at: other, engines: [])
+        alone.query = "walkroute"
+        await GuessScreen.submit(alone)
+        let card = try #require(Self.cards(alone).first)
+        #expect(card.builtFrom == ["walk", "route"])
+        #expect(card.pronunciations.first?.ipa == "ˈwɔˌkɹut")
+        #expect(!alone.isGuessing)
+        #expect(alone.userData.recentSearches.map(\.query) == ["walkroute"])
     }
 
     @Test

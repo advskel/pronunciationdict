@@ -177,4 +177,15 @@ internal struct MisakiReaderTests {
             try MisakiReader.read(words: ["jæki"])
         }
     }
+
+    @Test
+    internal func `D-299 a one-word answer with only a secondary stress takes the primary`() throws
+    {
+        #expect(try MisakiReader.read(words: ["dˌæɡi"]).text == "ˈdæɡi")
+        #expect(try MisakiReader.read(words: ["kˌɑnəˌfæks"]).text == "ˈkɑnəˌfæks")
+        // A primary already there keeps every secondary as it is.
+        #expect(try MisakiReader.read(words: ["ˌæfɹəˈdIdi"]).text == "ˌæfɹəˈdaɪdi")
+        // In several words only D-261 applies: a word of two syllables keeps its marks.
+        #expect(try MisakiReader.read(words: ["dˌæɡi", "ˈlɑ"]).text == "ˌdæɡi ˈlɑ")
+    }
 }

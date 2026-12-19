@@ -25,7 +25,11 @@ internal struct PrivacyScanTests {
         // The URL is `Bundle.main.url(forResource:withExtension:)`'s (REQ-LIC-4).
         "App/LicenseTextScreen.swift": [
             #"return (try? String(contentsOf: url, encoding: .utf8)) ?? """#
-        ]
+        ],
+        // D-294: the URL is `Bundle.main.url(forResource:withExtension:)`'s, in a Debug build.
+        "App/EvaluationScreen.swift": [
+            #"let text = try? String(contentsOf: url, encoding: .utf8)"#
+        ],
     ]
 
     /// What writes text to a log or to a crash report: printing, the system's logs, the standard

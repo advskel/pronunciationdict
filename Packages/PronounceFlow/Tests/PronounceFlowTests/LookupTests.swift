@@ -45,7 +45,7 @@ internal struct LookupTests {
 
     @Test
     internal func `REQ-FLOW-3 an exact entry ends the lookup at step 1`() async throws {
-        let outcome = try await Self.fixture().outcome(
+        let outcome = try await Self.fixture().throughStep5(
             for: "walk", correcting: true, turnedDown: [])
         #expect(outcome.entries.map(\.spelling) == ["walk"])
         #expect(outcome.correction == nil)
@@ -53,7 +53,7 @@ internal struct LookupTests {
 
     @Test
     internal func `REQ-FLOW-5 several words match by full text`() async throws {
-        let outcome = try await Self.fixture().outcome(
+        let outcome = try await Self.fixture().throughStep5(
             for: "ed koch", correcting: true, turnedDown: [])
         #expect(outcome.entries.map(\.context) == ["Ed Koch"])
         #expect(outcome.correction == nil)
@@ -63,27 +63,27 @@ internal struct LookupTests {
     internal func `D-249 a word that is not a key takes its best match, shown as a correction`()
         async throws
     {
-        let outcome = try await Self.fixture().outcome(
+        let outcome = try await Self.fixture().throughStep5(
             for: "peabdoy massachusetts", correcting: true, turnedDown: [])
         #expect(outcome.entries.map(\.context) == ["Peabody, Massachusetts"])
         #expect(
             outcome.correction
                 == SearchCorrection(
                     shown: "Peabody massachusetts", typed: "peabdoy massachusetts"))
-        let asTyped = try await Self.fixture().outcome(
+        let asTyped = try await Self.fixture().throughStep5(
             for: "peabdoy massachusetts", correcting: false, turnedDown: [])
         #expect(asTyped.correction == nil)
     }
 
     @Test
     internal func `REQ-WF-3 step 3 builds an inflection from its base`() async throws {
-        let walking = try await Self.fixture().outcome(
+        let walking = try await Self.fixture().throughStep5(
             for: "walking", correcting: true, turnedDown: [])
         let entry = try #require(walking.entries.first)
         #expect(entry.spelling == "walking")
         #expect(entry.detail == "from walk")
         #expect(entry.pronunciations.map(\.ipa) == ["ˈwɔkɪŋ", "ˈwɑkɪŋ"])
-        let peabodys = try await Self.fixture().outcome(
+        let peabodys = try await Self.fixture().throughStep5(
             for: "peabodys", correcting: true, turnedDown: [])
         #expect(peabodys.entries.first?.kind == .name)
         #expect(peabodys.entries.first?.pronunciations.first?.ipa == "ˈpiˌbɑdiz")
@@ -91,7 +91,7 @@ internal struct LookupTests {
 
     @Test
     internal func `D-244 a word base comes before a name base`() async throws {
-        let outcome = try await Self.fixture().outcome(
+        let outcome = try await Self.fixture().throughStep5(
             for: "Polishes", correcting: true, turnedDown: [])
         let entry = try #require(outcome.entries.first)
         #expect(entry.kind == .word)
@@ -101,7 +101,7 @@ internal struct LookupTests {
     @Test
     internal func `D-247 word forms come before typo correction`() async throws {
         // A typo-first order would correct *reads* to *read* (one deletion, popularity 153).
-        let outcome = try await Self.fixture().outcome(
+        let outcome = try await Self.fixture().throughStep5(
             for: "reads", correcting: true, turnedDown: [])
         #expect(outcome.correction == nil)
         #expect(outcome.entries.first?.detail == "from read")
@@ -110,7 +110,7 @@ internal struct LookupTests {
 
     @Test
     internal func `REQ-SRCH-4 a lowest cost over 1.0 offers Did you mean`() async throws {
-        let outcome = try await Self.fixture().outcome(
+        let outcome = try await Self.fixture().throughStep5(
             for: "porcester", correcting: true, turnedDown: [])
         #expect(outcome.entries.isEmpty)
         #expect(outcome.didYouMean == ["Worcester"])
@@ -118,7 +118,7 @@ internal struct LookupTests {
 
     @Test
     internal func `REQ-WF-4 step 5 composes a compound of two words`() async throws {
-        let outcome = try await Self.fixture().outcome(
+        let outcome = try await Self.fixture().throughStep5(
             for: "walkroute", correcting: true, turnedDown: [])
         let entry = try #require(outcome.entries.first)
         #expect(entry.detail == "from walk + route")
@@ -128,7 +128,7 @@ internal struct LookupTests {
 
     @Test
     internal func `REQ-WF-5 step 5 composes a name of known words`() async throws {
-        let outcome = try await Self.fixture().outcome(
+        let outcome = try await Self.fixture().throughStep5(
             for: "Mary Peabody", correcting: true, turnedDown: [])
         let entry = try #require(outcome.entries.first)
         #expect(entry.kind == .name)
@@ -141,7 +141,7 @@ internal struct LookupTests {
         let reader = try Self.blackbirdReader()
         let keyList = KeyListLoader()
         await keyList.start(reading: reader)
-        let outcome = try await Lookup(reader: reader, keyList: keyList).outcome(
+        let outcome = try await Lookup(reader: reader, keyList: keyList).throughStep5(
             for: "blackbird", correcting: true, turnedDown: [])
         #expect(outcome.didYouMean == ["Blackbeard"])
         #expect(outcome.entries.first?.pronunciations.first?.ipa == "ˈblækˌbɝd")
@@ -152,7 +152,7 @@ internal struct LookupTests {
         async throws
     {
         let reader = try Self.blackbirdReader()
-        let outcome = try await Lookup(reader: reader, keyList: nil).outcome(
+        let outcome = try await Lookup(reader: reader, keyList: nil).throughStep5(
             for: "blackbird", correcting: true, turnedDown: [])
         #expect(outcome.didYouMean.isEmpty)
         // D-278: no read gives one key's popularity, so no compound is built either.
@@ -164,14 +164,15 @@ internal struct LookupTests {
         async throws
     {
         let lookup = try await Self.fixture()
-        let corrected = try await lookup.outcome(
+        let corrected = try await lookup.throughStep5(
             for: "worcseter", correcting: true, turnedDown: [])
         #expect(corrected.correction?.shown == "Worcester")
-        let asTyped = try await lookup.outcome(
+        let asTyped = try await lookup.throughStep5(
             for: "worcseter", correcting: false, turnedDown: ["Worcester"])
         #expect(asTyped.entries.isEmpty)
         #expect(asTyped.didYouMean.isEmpty)
-        let offered = try await lookup.outcome(for: "worcseter", correcting: false, turnedDown: [])
+        let offered = try await lookup.throughStep5(
+            for: "worcseter", correcting: false, turnedDown: [])
         #expect(offered.didYouMean == ["Worcester"])
     }
 }

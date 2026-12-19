@@ -44,9 +44,7 @@ internal struct EvaluationRunner {
         let items = try EvaluationSet.read(root: root)
         var lines: [String] = []
         for item in items {
-            let answers = await fallback.answers(for: item.record.spelling)
-            let records = answers.first?.records.map(RecordWriter.line(for:)) ?? []
-            lines.append(EvaluationAnswers.line(for: item.key, records: records))
+            lines.append(await EvaluationRun.answer(item.query, fallback: fallback))
         }
         let answers = lines.joined(separator: "\n") + "\n"
         try write(answers, name: name + "." + Self.answersExtension)
@@ -70,6 +68,82 @@ internal struct EvaluationRunner {
         }
         _ = try EvaluationAnswers.read(text, file: file.path)
         try write(text, name: name + "." + Self.answersExtension)
+        return try score(items: items)
+    }
+
+    /// Scores one dictionary source: each item's answer is the source's own records with the
+    /// item's search key, as its importer wrote them before the merge, of which the record D-291
+    /// picks is kept (REQ-EVAL-2, D-296).
+    ///
+    /// - Parameter source: The source's code; its records are `data/work/<code>.jsonl`.
+    /// - Returns: What was written, and each engine's and source's exact count.
+    /// - Throws: `PipelineError` when the set or the source's records cannot be read.
+    internal func evaluate(source: String) throws(PipelineError) -> [String] {
+        let items = try EvaluationSet.read(root: root)
+        let path = root.appendingPathComponent(PipelineConstants.workFolder)
+            .appendingPathComponent(source + "." + Self.answersExtension).path
+        guard let data = FileManager.default.contents(atPath: path),
+            let text = String(data: data, encoding: .utf8)
+        else {
+            throw .missingInput(path)
+        }
+        let keys = Set(items.map { SpellingKeys.searchKey($0.record.spelling) })
+        var records: [String: [Record]] = [:]
+        for (index, line) in text.split(whereSeparator: \.isNewline).enumerated() {
+            let record: Record
+            do {
+                record = try RecordReader.read(String(line))
+            } catch {
+                throw .invalidRecord(file: path, line: index + 1, reason: "\(error)")
+            }
+            let key = SpellingKeys.searchKey(record.spelling)
+            if keys.contains(key) {
+                records[key, default: []].append(record)
+            }
+        }
+        let lines = items.map { item in
+            let found = records[SpellingKeys.searchKey(item.record.spelling)] ?? []
+            let picked = EvaluationOutcome.picked(from: found, for: item)
+            return EvaluationRun.line(
+                for: item.query, records: picked.map { [RecordWriter.line(for: $0.record)] } ?? [])
+        }
+        try write(lines.joined(separator: "\n") + "\n", name: source + "." + Self.answersExtension)
+        return try score(items: items)
+    }
+
+    /// Scores answers written one record a line, as the bulk generator writes them (REQ-GEN-3,
+    /// D-295): each item's answer is every line whose spelling has the item's search key, and
+    /// the scorer checks it as any answer (`08` §1, D-291).
+    ///
+    /// - Parameters:
+    ///   - file: The record lines; several files may be joined first.
+    ///   - name: The name to keep the answers under.
+    /// - Returns: What was written, and each engine's and source's exact count.
+    /// - Throws: `PipelineError` when the set or the file cannot be read.
+    internal func evaluate(recordLines file: URL, name: String) throws(PipelineError) -> [String] {
+        let items = try EvaluationSet.read(root: root)
+        guard let data = FileManager.default.contents(atPath: file.path),
+            let text = String(data: data, encoding: .utf8)
+        else {
+            throw .missingInput(file.path)
+        }
+        var lines: [String: [String]] = [:]
+        for line in text.split(whereSeparator: \.isNewline) {
+            // A line with no spelling answers nothing; any other fault is the scorer's to find.
+            guard
+                let object = (try? JSONSerialization.jsonObject(with: Data(line.utf8)))
+                    as? [String: Any],
+                let spelling = object["spelling"] as? String
+            else {
+                continue
+            }
+            lines[SpellingKeys.searchKey(spelling), default: []].append(String(line))
+        }
+        let answers = items.map { item in
+            EvaluationRun.line(
+                for: item.query, records: lines[SpellingKeys.searchKey(item.record.spelling)] ?? [])
+        }
+        try write(answers.joined(separator: "\n") + "\n", name: name + "." + Self.answersExtension)
         return try score(items: items)
     }
 

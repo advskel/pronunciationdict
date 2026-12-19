@@ -82,7 +82,7 @@ internal struct Lookup: Sendable {
         return String(part.drop(while: ignored).reversed().drop(while: ignored).reversed())
     }
 
-    /// Looks a query up.
+    /// Looks a query up in steps 1 to 4; step 5 waits for the models (D-308).
     ///
     /// - Parameters:
     ///   - query: What the user submitted.
@@ -113,8 +113,10 @@ internal struct Lookup: Sendable {
                 return corrected
             }
         }
+        // D-301: words joined only by hyphens are one word for steps 3 and 5.
+        let isOneWord = SpellingKeys.isOneWordForWordForms(typed)
         // Step 3 (REQ-WF-1 to -3).
-        if words.count == 1, let derived = try await inflection(of: typed) {
+        if isOneWord, let derived = try await inflection(of: typed) {
             return LookupOutcome(entries: [derived], correction: nil, didYouMean: [])
         }
         // Step 4 (REQ-SRCH-4): it ends the lookup only when it corrects automatically.
@@ -136,13 +138,26 @@ internal struct Lookup: Sendable {
             // P-SRCH-6: at most so many words.
             didYouMean = matches.prefix(FlowConstants.didYouMeanCount).map(\.text)
         }
-        // Step 5 (REQ-WF-4 to -6).
-        let composed =
-            words.count == 1
+        // D-308: step 5 runs only after the models give nothing (`composed(for:)`).
+        return LookupOutcome(entries: [], correction: nil, didYouMean: didYouMean)
+    }
+
+    /// Step 5, which runs after steps 6 and 7 gave nothing (REQ-WF-4 to -6, D-308): a
+    /// compound for one word, words joined only by hyphens included (D-301), or a name made of
+    /// known words for several.
+    ///
+    /// - Parameter query: What the user submitted.
+    /// - Returns: The composed entry, or nil.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    internal func composed(for query: String) async throws(DictionaryReadError) -> Entry? {
+        let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let words = SpellingKeys.typedWords(typed)
+        guard !words.isEmpty else {
+            return nil
+        }
+        return SpellingKeys.isOneWordForWordForms(typed)
             ? try await compound(of: typed)
             : try await name(of: typed, words: words)
-        return LookupOutcome(
-            entries: composed.map { [$0] } ?? [], correction: nil, didYouMean: didYouMean)
     }
 
     /// The key list's matcher, once the list has loaded (REQ-SRCH-4).

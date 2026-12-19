@@ -57,6 +57,19 @@ extension DisplayTexts {
             comment: "D-159: the line that opens a pronunciation's Wikipedia article")
     }
 
+    /// D-294: how far the evaluation run has gone.
+    ///
+    /// - Parameters:
+    ///   - done: The items answered.
+    ///   - total: The items in the set.
+    /// - Returns: The text, such as "Asked 12 of 361".
+    internal static func evaluationProgressText(_ done: String, total: String)
+        -> LocalizedStringResource
+    {
+        LocalizedStringResource(
+            "Asked \(done) of \(total)", comment: "D-294: how far the evaluation run has gone")
+    }
+
     /// REQ-UI-24: the Debug line while the key list loads.
     ///
     /// - Parameter search: The last search's milliseconds.

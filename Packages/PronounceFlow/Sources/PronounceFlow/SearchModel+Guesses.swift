@@ -151,6 +151,17 @@ extension SearchModel {
         guard let ended = guesses.removeValue(forKey: key), ended.lookup == latest else {
             return
         }
+        if ended.answers.isEmpty, let opened = dictionary,
+            let composed = await Self.composedContent(
+                for: ended.text, in: opened, keyList: keyList, didYouMean: ended.didYouMean),
+            ended.lookup == latest
+        {
+            // D-308: step 5 builds from parts only when no model answered.
+            isGuessing = false
+            content = composed
+            await userData.remember(ended.text, submitted: ended.submission)
+            return
+        }
         isGuessing = false
         // D-269: nothing within the time limit is "No pronunciation found".
         content = Self.guessContent(ended.answers, builder: builder, didYouMean: ended.didYouMean)

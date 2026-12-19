@@ -68,3 +68,17 @@ extension PipelineConstants {
     /// model, since Apple's model's answers for the evaluation are made on an iPhone (D-272).
     internal static let evaluationMacEngines = [SmallModelEngine.code.rawValue]
 }
+
+/// The groups of the evaluation report: the names and the sources compared (D-296, D-298).
+extension PipelineConstants {
+    /// P-EVAL-4's "names": the four name categories taken together (D-298).
+    internal static let evaluationNameCategories: Set<EvaluationCategory> = [
+        .massachusettsPlace, .usPlace, .ownName, .name,
+    ]
+
+    /// The sources whose order is in question, compared item by item in the report (D-296,
+    /// REQ-EVAL-5).
+    internal static let evaluationHeadToHead: [(first: String, second: String)] = [
+        ("wiktionary", "cmudict")
+    ]
+}

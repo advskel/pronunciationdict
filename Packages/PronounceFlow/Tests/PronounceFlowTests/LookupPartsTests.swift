@@ -10,7 +10,9 @@ import Testing
 internal struct LookupPartsTests {
     /// The stand-in dictionary's keys, in key order, with their popularity.
     private static let keys = [
-        ("bill", 150, "Bill"), ("delulu", 1, "delulu"), ("hud", 80, "HUD"), ("pad", 110, "PAD"),
+        ("bill", 150, "Bill"), ("delulu", 1, "delulu"), ("hud", 80, "HUD"),
+        ("motherinlaw", 90, "mother-in-law"),
+        ("pad", 110, "PAD"),
         ("pads", 120, "pads"), ("stand", 140, "stand"), ("start", 160, "START"),
     ]
 
@@ -40,6 +42,7 @@ internal struct LookupPartsTests {
                 "bill": [try word("bill", "bɪl"), bill],
                 "delulu": [try word("delulu", "dɪˈlulu")],
                 "hud": huds,
+                "motherinlaw": [try word("mother-in-law", "ˈmʌðəɹɪnˌlɔ")],
                 "pad": [try word("PAD", "ˌpiˌeɪˈdi"), try word("pad", "pæd")],
                 "pads": [try word("pads", "pædz")],
                 "stand": [try word("stand", "stænd")],
@@ -68,7 +71,7 @@ internal struct LookupPartsTests {
     ///   entry.
     /// - Throws: An error for a broken rule or a failed read.
     private static func built(_ query: String) async throws -> [String] {
-        let outcome = try await lookup(on: reader()).outcome(
+        let outcome = try await lookup(on: reader()).throughStep5(
             for: query, correcting: true, turnedDown: [])
         guard let entry = outcome.entries.first else {
             return []
@@ -84,7 +87,8 @@ internal struct LookupPartsTests {
             // Neither is spelled so: both are, ignoring case, and keep `sort` order.
             ("Start", ["START", "start"]),
         ] {
-            let outcome = try await lookup.outcome(for: query, correcting: true, turnedDown: [])
+            let outcome = try await lookup.throughStep5(
+                for: query, correcting: true, turnedDown: [])
             #expect(outcome.entries.map(\.spelling) == order)
         }
     }
@@ -95,7 +99,7 @@ internal struct LookupPartsTests {
         #expect(try await Self.built("HUDDING") == ["from HUD", "ˈhʊdɪŋ"])
         // Without the plain word, the capitals-only entry is the base.
         let capitalsOnly = await Self.lookup(on: try Self.reader(plainHud: false))
-        let outcome = try await capitalsOnly.outcome(
+        let outcome = try await capitalsOnly.throughStep5(
             for: "hudding", correcting: true, turnedDown: [])
         #expect(outcome.entries.first?.detail == "from HUD")
     }
@@ -129,26 +133,26 @@ internal struct LookupPartsTests {
         for lookup in [
             Lookup(reader: failing, keyList: keyList), Lookup(reader: failing, keyList: nil),
         ] {
-            let compound = try await lookup.outcome(
+            let compound = try await lookup.throughStep5(
                 for: "padstand", correcting: true, turnedDown: [])
             #expect(compound.entries.isEmpty)
             #expect(compound.didYouMean.isEmpty)
             // D-249: step 4 needs the list too: no correction and no "Did you mean".
-            let typo = try await lookup.outcome(for: "strat", correcting: true, turnedDown: [])
+            let typo = try await lookup.throughStep5(for: "strat", correcting: true, turnedDown: [])
             #expect(typo.entries.isEmpty)
             #expect(typo.correction == nil)
             #expect(typo.didYouMean.isEmpty)
             // Step 3 and a name of several words need no key list.
-            let inflected = try await lookup.outcome(
+            let inflected = try await lookup.throughStep5(
                 for: "hudding", correcting: true, turnedDown: [])
             #expect(inflected.entries.first?.detail == "from hud")
-            let name = try await lookup.outcome(
+            let name = try await lookup.throughStep5(
                 for: "start delulu", correcting: true, turnedDown: [])
             #expect(name.entries.first?.detail == "from start + delulu")
         }
         // With the list, the same reader's compound is built, and the typo corrected.
         #expect(try await Self.built("padstand").first == "from pad + stand")
-        let corrected = try await Self.lookup(on: try Self.reader()).outcome(
+        let corrected = try await Self.lookup(on: try Self.reader()).throughStep5(
             for: "strat", correcting: true, turnedDown: [])
         #expect(corrected.correction?.shown == "START")
     }
@@ -157,7 +161,7 @@ internal struct LookupPartsTests {
     internal func `REQ-WF-5 a word with a name entry and a word entry gives the name`()
         async throws
     {
-        let outcome = try await Self.lookup(on: try Self.reader()).outcome(
+        let outcome = try await Self.lookup(on: try Self.reader()).throughStep5(
             for: "bill delulu", correcting: true, turnedDown: [])
         let entry = try #require(outcome.entries.first)
         #expect(entry.kind == .name)
@@ -167,15 +171,25 @@ internal struct LookupPartsTests {
 
     @Test
     internal func `REQ-WF-5 a part known only by inflection joins a name`() async throws {
-        let outcome = try await Self.lookup(on: try Self.reader()).outcome(
+        let outcome = try await Self.lookup(on: try Self.reader()).throughStep5(
             for: "Bill delulus", correcting: true, turnedDown: [])
         let entry = try #require(outcome.entries.first)
         #expect(entry.kind == .name)
         #expect(entry.pronunciations.map(\.ipa) == ["ˈbɪl dɪˈluluz"])
         // A word no rule gives stops the name.
-        let unknown = try await Self.lookup(on: try Self.reader()).outcome(
+        let unknown = try await Self.lookup(on: try Self.reader()).throughStep5(
             for: "Bill zzyzx", correcting: true, turnedDown: [])
         #expect(unknown.entries.isEmpty)
+    }
+
+    @Test
+    internal func `D-301 words joined only by hyphens are one word in steps 3 and 5`() async throws
+    {
+        // Step 3 inflects the whole, not three words each stressed (O-158).
+        #expect(try await Self.built("mother-in-law's") == ["from mother-in-law", "ˈmʌðəɹɪnˌlɔz"])
+        // Step 5 builds a compound of the parts, not a name of two words.
+        #expect(try await Self.built("pad-stand") == ["from pad + stand", "ˈpædˌstænd"])
+        #expect(try await Self.built("pad stand") == ["from pad + stand", "ˈpæd ˈstænd"])
     }
 
     @Test
@@ -188,7 +202,7 @@ internal struct LookupPartsTests {
         #expect(try await Self.built("pad.stand") == ["from pad + stand", "ˈpædˌstænd"])
         #expect(try await Self.built("start delulu.") == ["from start + delulu", "ˈstɑɹt dɪˈlulu"])
         let fixture = try await FixtureDictionary.opened()
-        let outcome = try await Self.lookup(on: fixture.reader).outcome(
+        let outcome = try await Self.lookup(on: fixture.reader).throughStep5(
             for: "delulus.", correcting: true, turnedDown: [])
         #expect(outcome.correction == nil)
         #expect(outcome.entries.first?.detail == "from delulu")

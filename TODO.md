@@ -32,8 +32,6 @@ repository, and the budgets (M22).
       Joses hō-SĀ). The sources M12's planning found were not kept, so each search starts again; a
       line that passes goes in with its row in `data/overrides-sources.tsv` and a new data version
       in the manifest (D-183).
-- [ ] Look at the respelling's syllable split before an s and a consonant: *Pittsfield*
-      ˈpɪtˌsfild respells PIT-sfeeld, not PITS-feeld (found in M18; for R4).
 
 ## Recurring, once the app is live
 

@@ -120,6 +120,14 @@ internal enum KitConstants {
     /// P-SRCH-5: the lowest popularity of an automatic correction (D-245).
     internal static let automaticCorrectionPopularity = 64
 
+    /// P-SRCH-5: how much more popular a match at most 0.5 dearer must be to stop an automatic
+    /// correction, 42, ten times as frequent (P-SRCH-7, D-307).
+    internal static let automaticCorrectionRivalMargin = 42
+
+    /// P-SRCH-5: how much dearer a match that stops an automatic correction may be, 0.5, in
+    /// half-points (D-307).
+    internal static let automaticCorrectionRivalCost = 1
+
     /// P-WF-1: the fewest letters of a base word, counted in its search key.
     internal static let shortestBase = 3
 

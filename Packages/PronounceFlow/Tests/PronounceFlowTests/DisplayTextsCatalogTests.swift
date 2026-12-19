@@ -45,6 +45,7 @@ internal struct DisplayTextsCatalogTests {
             (DisplayTexts.slashedText("ɹoʊz"), "/ɹoʊz/"),
             (DisplayTexts.articleText("Peabody"), "Wikipedia article: Peabody"),
             (DisplayTexts.searchLoadingText("1.2"), "Search 1.2 ms; key list loading"),
+            (DisplayTexts.evaluationProgressText("12", total: "361"), "Asked 12 of 361"),
             (
                 DisplayTexts.searchLoadedText("1.2", load: "176.0", size: "11.3"),
                 "Search 1.2 ms; key list 176.0 ms, 11.3 MB"

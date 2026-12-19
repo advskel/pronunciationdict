@@ -154,7 +154,7 @@ internal struct FallbackTests {
         let engine = StubEngine("apple", confidence: 0.3, available: true, replies: [])
         let fallback = Fallback(engines: [engine])
         #expect(fallback.confidence(of: SourceCode(rawValue: "apple")) == 0.3)
-        #expect(fallback.confidence(of: SourceCode(rawValue: "gone")) == 0.25)
+        #expect(fallback.confidence(of: SourceCode(rawValue: "gone")) == 0.10)
         #expect(
             Fallback.onPhone(includingAppleModel: false).engines.map(\.source)
                 == [FallbackConstants.smallModelSource])

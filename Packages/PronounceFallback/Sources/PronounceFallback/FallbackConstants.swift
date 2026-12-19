@@ -9,18 +9,18 @@ internal enum FallbackConstants {
     /// (REQ-ARCH-6, D-276).
     internal static let longestQuery = 64
 
-    /// P-CONF-8: the confidence of the small model's pronunciation alone.
-    internal static let smallModelConfidence = 0.25
+    /// P-CONF-8: the confidence of the small model's pronunciation alone, measured (D-306).
+    internal static let smallModelConfidence = 0.65
 
     /// REQ-FB-9: how many more times an engine is asked after an invalid answer.
     internal static let retries = 1
 
     /// P-CONF-8: the confidence of Apple's on-phone model's pronunciation alone.
-    internal static let appleModelConfidence = 0.30
+    internal static let appleModelConfidence = 0.10
 
     /// P-CONF-7: the confidence of a pronunciation the small model and Apple's on-phone model
     /// agree on.
-    internal static let agreedConfidence = 0.35
+    internal static let agreedConfidence = 0.80
 
     /// P-FB-2: the time Apple's on-phone model has for its whole answer, REQ-FB-9's retry
     /// included (D-266, D-273).

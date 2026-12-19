@@ -181,6 +181,18 @@
         }
       }
     },
+    "Asked %@ of %@" : {
+      "comment" : "D-294: how far the evaluation run has gone",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked %@ of %@"
+          }
+        }
+      }
+    },
     "BSD 2-Clause License" : {
       "comment" : "D-257: the license BSD-2-Clause",
       "extractionState" : "manual",
@@ -577,6 +589,18 @@
         }
       }
     },
+    "Run evaluation" : {
+      "comment" : "D-294: the Debug-only Settings row and its screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run evaluation"
+          }
+        }
+      }
+    },
     "Search %@ ms; key list %@ ms, %@ MB" : {
       "comment" : "REQ-UI-24: the Debug line with the key list's load time and size",
       "extractionState" : "manual",
@@ -637,6 +661,18 @@
         }
       }
     },
+    "Share answers" : {
+      "comment" : "D-294: shares the answers file",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share answers"
+          }
+        }
+      }
+    },
     "Showing results for" : {
       "comment" : "REQ-UI-15: the correction line, before the correction",
       "extractionState" : "manual",
@@ -669,6 +705,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Source code"
+          }
+        }
+      }
+    },
+    "Start" : {
+      "comment" : "D-294: starts the evaluation run",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "The answers file could not be written." : {
+      "comment" : "D-294: the evaluation run could not write its file",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answers file could not be written."
           }
         }
       }

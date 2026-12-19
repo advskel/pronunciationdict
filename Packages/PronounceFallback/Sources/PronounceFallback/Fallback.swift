@@ -231,6 +231,7 @@ public struct Fallback: Sendable {
     /// - Parameter source: The engine's source code.
     /// - Returns: Its confidence; the lowest of P-CONF-8 for an engine no longer shipped.
     public func confidence(of source: SourceCode) -> Double {
-        engines.first { $0.source == source }?.confidence ?? FallbackConstants.smallModelConfidence
+        engines.first { $0.source == source }?.confidence
+            ?? min(FallbackConstants.smallModelConfidence, FallbackConstants.appleModelConfidence)
     }
 }

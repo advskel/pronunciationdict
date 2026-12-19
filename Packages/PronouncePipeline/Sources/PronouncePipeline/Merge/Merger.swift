@@ -204,6 +204,13 @@ internal struct Merger: Sendable {
                 if DisplayText.isBetter(own, than: display, key: key.key, isName: isName) {
                     display = own
                 }
+                // D-302: when the context gives the key too, it is weighed as well.
+                if key.isFromSpelling, !entry.context.isEmpty,
+                    SpellingKeys.searchKey(entry.context) == key.key,
+                    DisplayText.isBetter(entry.context, than: display, key: key.key, isName: false)
+                {
+                    display = entry.context
+                }
                 let popularity = max(rows[key.key]?.popularity ?? figure, figure)
                 rows[key.key] = SearchKeyRow(key: key.key, popularity: popularity, display: display)
             }

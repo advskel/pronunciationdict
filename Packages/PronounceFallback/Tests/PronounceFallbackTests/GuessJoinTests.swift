@@ -77,7 +77,7 @@ internal struct GuessJoinTests {
         #expect(entry.kind == .word)
         #expect(entry.pronunciations.map(\.ipa) == ["ˈlɛmɪnˌstɚ"])
         #expect(entry.pronunciations.first?.sources == [small.source, apple.source])
-        #expect(entry.pronunciations.first?.confidence == 0.35)
+        #expect(entry.pronunciations.first?.confidence == 0.80)
         #expect(entry.pronunciations.first?.label == .guess)
     }
 

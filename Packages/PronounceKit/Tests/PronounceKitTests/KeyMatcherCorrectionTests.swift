@@ -92,6 +92,25 @@ internal struct KeyMatcherCorrectionTests {
     }
 
     @Test
+    internal func `D-307 a far more popular match 0.5 dearer stops an automatic correction`()
+        throws
+    {
+        let matcher = KeyMatcher(list: try Self.list(["aether": 64, "arthur": 153]))
+        #expect(
+            matcher.automaticCorrection(in: matcher.correctionMatches(of: "arther", count: 4))
+                == nil)
+        // 41 more popular is not enough; 1.0 dearer is too dear.
+        let close = KeyMatcher(list: try Self.list(["aether": 64, "arthur": 105]))
+        #expect(
+            close.automaticCorrection(in: close.correctionMatches(of: "arther", count: 4))?.text
+                == "aether")
+        let dear = KeyMatcher(list: try Self.list(["worcester": 82, "porchester": 255]))
+        #expect(
+            dear.automaticCorrection(in: dear.correctionMatches(of: "worcseter", count: 4))?.text
+                == "worcester")
+    }
+
+    @Test
     internal func `D-249 two keys with one display text count once for P-SRCH-5`() throws {
         var list = SearchKeyList()
         try list.append(key: "einspaenner", popularity: 70, display: "Einspänner")

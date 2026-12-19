@@ -80,9 +80,12 @@ internal struct EvaluateCommandTests {
         let report = try #require(root.text(folder + "report.md"))
         #expect(
             report.contains(
-                "| Massachusetts place names | 1 | 0 (0.0%) | 1 (100.0%) | 1 (100.0%) | 0 (0.0%) |")
+                "| Massachusetts place names | 1 | 0 (0.0%) | 1 (100.0%) | 1 (100.0%) | 0 (0.0%) | "
+                    + "0 (0.0%) |")
         )
-        #expect(report.contains("| All items | 2 | 0 (0.0%) | 1 (50.0%) | 1 (50.0%) | 1 (50.0%) |"))
+        #expect(
+            report.contains(
+                "| All items | 2 | 0 (0.0%) | 1 (50.0%) | 1 (50.0%) | 1 (50.0%) | 0 (0.0%) |"))
         let table = try #require(root.text(folder + "small-model.tsv"))
         #expect(
             table.contains(

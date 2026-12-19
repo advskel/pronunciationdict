@@ -70,7 +70,8 @@ public enum MisakiReader {
     ///
     /// When there are several words, a word of one syllable without a primary stress takes it,
     /// in place of any secondary stress it had (D-261): *Dad Gruhn*, `dˌæd` and `ɡɹˌʌn`, is
-    /// ˈdæd ˈɡɹʌn.
+    /// ˈdæd ˈɡɹʌn. An answer of one word that has a secondary stress and no primary takes the
+    /// primary where its first secondary stands (D-299): *daggy* `dˌæɡi` is ˈdæɡi.
     ///
     /// - Parameter words: Each word's answer, in order.
     /// - Returns: The pronunciation, normalized (REQ-IPA-8).
@@ -84,12 +85,32 @@ public enum MisakiReader {
         }
         if tokenWords.count > 1 {
             tokenWords = tokenWords.map(stressingOneSyllable)
+        } else {
+            tokenWords = tokenWords.map(promotingFirstSecondary)
         }
         do {
             return try AmericanIPA(tokens: tokenWords)
         } catch {
             throw .invalid(error)
         }
+    }
+
+    /// A word with a secondary stress and no primary, with the primary where its first secondary
+    /// stands (D-299).
+    ///
+    /// *daggy* `dˌæɡi` is ˈdæɡi. Any other word is unchanged.
+    ///
+    /// - Parameter word: The word's tokens.
+    /// - Returns: The tokens.
+    private static func promotingFirstSecondary(_ word: [IPAToken]) -> [IPAToken] {
+        guard !word.contains(.stress(.primary)),
+            let first = word.firstIndex(of: .stress(.secondary))
+        else {
+            return word
+        }
+        var promoted = word
+        promoted[first] = .stress(.primary)
+        return promoted
     }
 
     /// A word of one syllable with the primary stress in place of any other mark (D-261); any

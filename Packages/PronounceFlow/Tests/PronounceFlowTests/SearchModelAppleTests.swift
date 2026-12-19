@@ -56,7 +56,7 @@ internal struct SearchModelAppleTests {
         #expect(
             DisplayTexts.sourceLine(of: pronunciation) == "Small on-phone model, Apple Intelligence"
         )
-        #expect(card.entries.first?.pronunciations.first?.confidence == 0.35)
+        #expect(card.entries.first?.pronunciations.first?.confidence == 0.80)
     }
 
     @Test

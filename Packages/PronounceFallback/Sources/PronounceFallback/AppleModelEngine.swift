@@ -26,6 +26,34 @@ public struct AppleModelEngine: FallbackEngine {
         self.model = model
     }
 
+    /// The record of an answer, its context trimmed of spaces at its ends (D-300).
+    ///
+    /// A context the record format still refuses, or one left empty, is dropped with its kind:
+    /// the pronunciation is kept in a `word`, or in a `name` when the model said person, so a
+    /// valid pronunciation is not lost with its context.
+    ///
+    /// - Parameters:
+    ///   - answer: The model's answer.
+    ///   - query: The query, which spells the record.
+    ///   - pronunciations: The answer's readings.
+    /// - Returns: The record, or nil when even without a context it is not one.
+    internal static func record(
+        of answer: AppleModelAnswer, query: String, pronunciations: [RecordPronunciation]
+    ) -> Record? {
+        let context = answer.context.trimmingCharacters(in: .whitespaces)
+        if let record = try? Record(
+            spelling: query, kind: answer.kind, pronunciations: pronunciations, context: context)
+        {
+            return record
+        }
+        guard !context.isEmpty || answer.kind != .word && answer.kind != .name else {
+            return nil
+        }
+        // D-300: the context is dropped, not the pronunciation.
+        let kind: EntryKind = answer.kind == .person ? .name : .word
+        return try? Record(spelling: query, kind: kind, pronunciations: pronunciations)
+    }
+
     /// Whether the model can answer now, checked at each lookup (REQ-FB-5).
     ///
     /// - Returns: True when the system reports it available on P-VER-3.
@@ -71,13 +99,11 @@ public struct AppleModelEngine: FallbackEngine {
         }
         // REQ-FB-3: the answer is read as General IPA (`03` §3.1), each reading of an optional
         // part a pronunciation; a symbol outside the table makes it invalid (REQ-FB-9).
-        guard let readings = try? GeneralIPAReader.readings(of: answer.ipa),
-            let record = try? Record(
-                spelling: query,
-                kind: answer.kind,
-                pronunciations: readings.map { RecordPronunciation(ipa: $0.text, reviewed: false) },
-                context: answer.context
-            )
+        guard let readings = try? GeneralIPAReader.readings(of: answer.ipa) else {
+            return .invalid
+        }
+        let pronunciations = readings.map { RecordPronunciation(ipa: $0.text, reviewed: false) }
+        guard let record = Self.record(of: answer, query: query, pronunciations: pronunciations)
         else {
             return .invalid
         }

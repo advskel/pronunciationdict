@@ -41,8 +41,13 @@
         { "path": "Wiktionary.txt", "target-membership": [ "PronunciationDict/resources" ] },
         { "path": "wordfreq.txt", "target-membership": [ "PronunciationDict/resources" ] },
       ],
-    },
-    {
+    }, {
+      "kind": "group",
+      "path": "data/eval",
+      "children": [
+        { "path": "testset.jsonl", "target-membership": [ "PronunciationDict/resources" ] },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
@@ -81,6 +86,7 @@
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "CQXJ63JH48",
         "ENABLE_PREVIEWS": "YES",
+        "EXCLUDED_SOURCE_FILE_NAMES[config=Release]": "testset.jsonl",
         "GCC_TREAT_WARNINGS_AS_ERRORS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",

@@ -50,6 +50,9 @@ internal struct RepositoryRulesTests {
         "With the model's weights, bart_g2p.safetensors, from "
             + "PeterReid/graphemes_to_phonemes_en_us on Hugging Face, also under the Apache "
             + "License 2.0.",
+        // D-294: the Debug-only evaluation run.
+        "Run evaluation", "Start", "Share answers", "The answers file could not be written.",
+        "Asked %@ of %@",
     ]
 
     /// Reads a text file of the repository.

@@ -18,7 +18,7 @@ the evaluation (`08` §3).
 | P-VER-3 | Apple's on-phone model | iOS 26.0 or later, where the system reports the model available |
 | P-VER-4 | Apple's cloud model | Not used in version 1 (D-49). It was iOS 27.0 or later, with the Private Cloud Compute entitlement |
 | P-VER-5 | Xcode and Swift | Xcode 27.3 (D-138), Swift 6.4, Swift 6 language mode in every target |
-| P-VER-6 | Pipeline host | macOS 15 or later. Running Apple's on-phone model in the evaluation needs macOS 26 or later. Checked in M1: a command-line tool on macOS 27.2 calls the model, with guided generation (`docs/early-checks.md` §3) |
+| P-VER-6 | Pipeline host | macOS 15 or later. The evaluation does not run Apple's on-phone model on the Mac: a Mac's answers differ from an iPhone's, so they are made on an iPhone in a Debug build (D-272, D-294) |
 | P-VER-7 | GRDB.swift | 7.12.x: 7.12.1 or a later 7.12 release, with the resolved-versions files in git fixing the one in use, 7.12.1 (D-89). Checked in M1: 7.12.1 creates and reads the whole schema of `04` §3 on iOS 18.0 (`docs/early-checks.md` §4) |
 | P-VER-8 | swift-bart-g2p | 0.4.x: 0.4.0 or a later 0.4 release, with the resolved-versions files in git fixing the one in use, 0.4.0 (D-258). Checked in M1: it builds for iOS 18 without change and answers on the iOS 18.0 simulator, about 3 ms a word there (`docs/early-checks.md` §2) |
 | P-VER-9 | swift-argument-parser, SwiftSoup, SwiftLint | SwiftLint: 0.65.1 (D-58). swift-argument-parser: 1.8.x: 1.8.2 or a later 1.8 release, with the resolved-versions files in git fixing the one in use, 1.8.2 (D-95). SwiftSoup: 2.15.x: 2.15.0 or a later 2.15 release, with the resolved-versions files in git fixing the one in use, 2.15.0 (D-156) |
@@ -61,7 +61,7 @@ each other. A source that is not case-aware gives no capital letters.
 | 10 | `moby` | Moby Pronunciator II | moby | yes | Project Gutenberg ebook 3205 |
 | 11 | `generated` | AI answers | generated | yes | git |
 
-Wiktionary above CMUdict is *provisional*.
+Wiktionary above CMUdict is confirmed by the evaluation (D-305), and the other ranks by D-309.
 
 | ID | Parameter | Value |
 |---|---|---|
@@ -71,18 +71,18 @@ In the dictionary's `source` table, the lists the merge uses (the name
 lists and the word frequency list) follow these sources, ranked from 12
 in manifest order (D-117).
 
-## 4. Confidence (P-CONF), provisional
+## 4. Confidence (P-CONF)
 
 | ID | Case | Value |
 |---|---|---|
 | P-CONF-1 | The override list is among the sources | 1.00 |
 | P-CONF-2 | Two or more source families agree | 0.90 |
-| P-CONF-3 | One family only | `wikipedia` 0.85; `misaki_gold` 0.80; `wiktionary`, `amepd`, `cmudict` 0.75; `sayhow` 0.70; `voa`, `misaki_silver` 0.60; `moby` 0.50; `generated` 0.40 |
+| P-CONF-3 | One family only | `wikipedia` 0.85; `misaki_gold`, `misaki_silver`, `wiktionary`, `moby`, `generated` 0.90; `amepd`, `cmudict` 0.80; `sayhow`, `voa` 0.60. Measured on December 19, 2026: the exact share of the list-half items each answers, rounded to 0.05, at most P-CONF-2 (D-306): Wikipedia 84.7%, Misaki gold 88.8%, silver 94.6%, Wiktionary 88.5%, Moby 88.5%, AmEPD 82.3%, CMUdict 80.0%, Say How? 61.5%, the generator 93.1%; VOA answers no list-half item and keeps its value |
 | P-CONF-4 | Derived by an inflection rule | 0.9 × the base pronunciation's value |
 | P-CONF-5 | Composed from parts | 0.7 × the lowest part's value |
 | P-CONF-6 | Apple's cloud model | Not used in version 1 (D-49). It was 0.40 |
-| P-CONF-7 | The small model and Apple's on-phone model agree | 0.35 |
-| P-CONF-8 | Apple's on-phone model alone; the small model alone | 0.30; 0.25 |
+| P-CONF-7 | The small model and Apple's on-phone model agree | 0.80 (11 of 14 list-half items, December 19, 2026, D-306) |
+| P-CONF-8 | Apple's on-phone model alone; the small model alone | 0.10; 0.65 (11.3% and 64.5% of the list-half items each answers, December 19, 2026, D-306) |
 
 ## 5. Key folding (P-KEY)
 
@@ -102,7 +102,7 @@ in manifest order (D-117).
 | P-SRCH-2 | Suggestions shown | up to 8 |
 | P-SRCH-3 | Edits allowed, by query length in letters: the letters and digits of the query's search key, so "peabody ma" has 9 (D-236). The limit counts edits, whatever they cost; costs only rank | 1–2: none; 3–4: one; 5 or more: two |
 | P-SRCH-4 | Cost of an edit | 1.0. It is 0.5 for a swap of two neighboring letters, a substitution between neighboring keys on a QWERTY keyboard (P-SRCH-9), or a doubled or undoubled letter: a letter inserted beside the same letter, or one of two same letters side by side deleted. Add 0.5, once, when the first letter changes: the match's first letter is not the query's (D-236) |
-| P-SRCH-5 | Automatic correction | exactly one match has the lowest cost, that cost is at most 1.0, and that match has a popularity (P-SRCH-7) of at least 64 (D-245) |
+| P-SRCH-5 | Automatic correction | exactly one match has the lowest cost, that cost is at most 1.0, and that match has a popularity (P-SRCH-7) of at least 64 (D-245); and no other match at most 0.5 dearer has a popularity at least 42 higher (D-307) |
 | P-SRCH-6 | "Did you mean" entries | up to 3 |
 | P-SRCH-7 | Popularity | 1–255. From a rank r in a frequency list: 255 − 42 × log10(r), rounded, at least 1. A `place`, `person`, `organization`, or `topic` entry with no better figure: 64. No data: 1 |
 | P-SRCH-8 | Recent searches kept | 50 (D-253) |
@@ -124,7 +124,7 @@ in manifest order (D-117).
 | P-FB-1 | Longest query given to a model | 64 characters, counted as a reader sees them, as P-ENT-6 counts (D-241) |
 | P-FB-2 | Time limit | Apple's on-phone model 10 s, for its whole answer, REQ-FB-9's retry included (D-266, D-273) |
 | P-FB-3 | Order shown | the small model first, then Apple's on-phone model, on a card and on a source line (D-267, D-268) |
-| P-FB-4 | Apple's on-phone model in a release build | off until it passes the evaluation (P-EVAL-4) |
+| P-FB-4 | Apple's on-phone model in the app | off in every build, Debug included: it failed P-EVAL-4 on December 19, 2026 (D-303). Only the Debug-only evaluation run asks it (D-294) |
 | P-FB-5 | Saved answers kept | 5,000; the least recently used are removed first. An answer is used when it is saved and each time step 6 shows it (D-262) |
 | P-FB-6 | How Apple's on-phone model chooses its answer | greedy; REQ-FB-9's retry samples from the 20 likeliest choices with the seed 42, as tested in M17's planning (D-265) |
 | P-FB-7 | Longest answer of Apple's on-phone model | 200 tokens, more than an answer of the guided shape needs (D-263, D-276) |
@@ -147,7 +147,7 @@ in manifest order (D-117).
 | P-EVAL-1 | Test set size | at least 300 items |
 | P-EVAL-2 | Smallest count per category | Massachusetts place names 60; other US place names 40; people with a stated pronunciation of their own name 50; surnames and given names 50; slang 30; loanwords with both pronunciations 40; same-spelling words 30, each a word with every pronunciation it has by meaning accepted (D-289) |
 | P-EVAL-3 | "Close" | at most one phoneme inserted, deleted, or substituted, after the comparison of `05` §4 (REQ-MRG-2), with the primary stress on the right syllable (REQ-EVAL-3, D-290) |
-| P-EVAL-4 | Apple's on-phone model is switched on when | its rate of exact or close answers is at least 5 points above the small model's, overall and on names |
+| P-EVAL-4 | Apple's on-phone model is switched on when | its rate of exact or close answers is at least 5 points above the small model's, overall and on names: the four name categories of P-EVAL-2 taken together, Massachusetts place names, other US place names, people with a stated pronunciation of their own name, and surnames and given names (D-298) |
 
 ## 11. Quality gate and budgets (P-DEV)
 

@@ -1,3 +1,4 @@
+import PronounceFallback
 import PronounceKit
 
 /// One item of the evaluation set: a record with its accepted pronunciations, its category,
@@ -24,6 +25,11 @@ internal struct EvaluationItem: Sendable, Hashable {
     /// The accepted `en-US` pronunciations, each in its own form (REQ-IPA-10).
     internal var accepted: [AmericanIPA] {
         record.pronunciations.compactMap(Self.american)
+    }
+
+    /// The item as an engine is asked it (REQ-EVAL-2, D-294).
+    internal var query: EvaluationQuery {
+        EvaluationQuery(spelling: record.spelling, kind: record.kind.code, context: record.context)
     }
 
     /// The item's key: its spelling, kind, and context (REQ-ENT-1).

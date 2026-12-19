@@ -81,10 +81,14 @@ internal struct DataLicensesTests {
     /// - Parameters:
     ///   - files: The files tracked in git, by path from the repository's folder.
     ///   - map: The map's text.
-    /// - Returns: Each data file with no row, in the order given.
+    /// - Returns: Each data file with no row, in the order given; a row for a folder, ending in
+    ///   a slash, covers every file under it.
     private static func uncovered(_ files: [String], map: String) -> [String] {
         let covered = coveredPaths(in: map)
-        return files.filter { isData($0) && !covered.contains($0) }
+        let folders = covered.filter { path in path.hasSuffix("/") }
+        return files.filter { file in
+            isData(file) && !covered.contains(file) && !folders.contains(where: file.hasPrefix)
+        }
     }
 
     @Test(.enabled(if: Self.isRepository))
@@ -108,16 +112,19 @@ internal struct DataLicensesTests {
             |---|---|
             | `data/overrides.jsonl` | CC BY-SA 4.0 |
             | `Packages/P/Tests/PTests/Fixtures/a.json` | Apache 2.0 |
+            | `data/eval/results/` | CC BY-SA 4.0 |
             """
         let files = [
             "data/overrides.jsonl", "data/new.tsv", "data/raw/.gitkeep", "App/Resources/x.sqlite",
             "App/View.swift", "Packages/P/Tests/PTests/Fixtures/a.json",
             "Packages/P/Tests/PTests/Fixtures/b.gz", "Packages/P/Tests/PTests/ATests.swift",
             "Packages/P/Tests/.swiftlint.yml", "Packages/P/Sources/P/A.swift", "README.md",
+            "data/eval/results/2026-12-19/report.md", "data/eval/resultsheet.tsv",
         ]
         #expect(
             Self.uncovered(files, map: map) == [
                 "data/new.tsv", "App/Resources/x.sqlite", "Packages/P/Tests/PTests/Fixtures/b.gz",
+                "data/eval/resultsheet.tsv",
             ])
     }
 }

@@ -116,6 +116,24 @@ internal struct EntryKeyTests {
     }
 
     @Test
+    internal func `D-302 a spelling and a context with one key are weighed together`() throws {
+        let result = try MergeFixture.merge([
+            try MergeFixture.specific(
+                "wikipedia", "ARYZTA", .organization, ["əˈɹɪztə"], context: "Aryzta"),
+            try MergeFixture.specific(
+                "wikipedia", "Baden-Powell", .person, ["ˈbeɪdən ˈpoʊəl"], context: "Baden Powell"),
+            // The spelling stays when it is the plainer of the two.
+            try MergeFixture.specific(
+                "wikipedia", "Koch", .person, ["kɑtʃ"], context: "KOCH"),
+        ])
+        let display = Dictionary(
+            uniqueKeysWithValues: result.searchKeys.map { ($0.key, $0.display) })
+        #expect(display["aryzta"] == "Aryzta")
+        #expect(display["badenpowell"] == "Baden Powell")
+        #expect(display["koch"] == "Koch")
+    }
+
+    @Test
     internal func `D-238 a name's text comes before a possessive's that is as plain`() throws {
         let result = try MergeFixture.merge([
             try MergeFixture.word("misaki_gold", "james'", ["dʒeɪmz"]),

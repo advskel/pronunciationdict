@@ -152,6 +152,19 @@ public enum SpellingKeys {
         words(query).filter { !searchKey($0).isEmpty }
     }
 
+    /// Whether a query is one word for the word-form rules: it has words, and only hyphens
+    /// (P-KEY-5) join them, so *mother-in-law's* is one word, but *Ed Peabody* and *blorf, druck*
+    /// are not (REQ-WF-1, REQ-WF-4, REQ-WF-5, D-301).
+    ///
+    /// - Parameter query: What the user typed.
+    /// - Returns: True when no space, comma, or slash parts two of its words.
+    public static func isOneWordForWordForms(_ query: String) -> Bool {
+        let parts = query.unicodeScalars.split { scalar in
+            !isHyphen(scalar) && (isSpaceOrHyphen(scalar) || wordBreaks.contains(scalar))
+        }
+        return parts.filter { !searchKey(String($0)).isEmpty }.count == 1
+    }
+
     /// The words the full-text table holds for a spelling or a context: each word's token, then
     /// its alternate key when it has one (REQ-DB-6, D-90).
     ///

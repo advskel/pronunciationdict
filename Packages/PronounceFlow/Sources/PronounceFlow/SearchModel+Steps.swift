@@ -4,8 +4,9 @@ import PronounceStore
 /// The steps that run off the main actor (REQ-ARCH-5): the lookup and the suggestions.
 extension SearchModel {
     /// Runs the steps of the lookup and builds what the area shows, off the main actor
-    /// (`07` §1, REQ-ARCH-5): steps 1 to 5 in the dictionary, then, when they give nothing,
-    /// step 6's saved answer or step 7's engines, below any "Did you mean" words (REQ-FLOW-3).
+    /// (`07` §1, REQ-ARCH-5): steps 1 to 4 in the dictionary, then, when they give nothing,
+    /// step 6's saved answer or step 7's engines, below any "Did you mean" words (REQ-FLOW-3);
+    /// step 5 follows the engines (D-308).
     ///
     /// - Parameters:
     ///   - text: What the user submitted.
@@ -45,6 +46,29 @@ extension SearchModel {
         } catch {
             return .failure(error)
         }
+    }
+
+    /// Step 5, after steps 6 and 7 gave nothing, off the main actor (REQ-WF-4 to -6, D-308).
+    ///
+    /// - Parameters:
+    ///   - text: What the user submitted.
+    ///   - opened: The dictionary.
+    ///   - keyList: The key list, which a compound waits for (D-278).
+    ///   - didYouMean: Step 4's "Did you mean" words, shown above (REQ-FLOW-3).
+    /// - Returns: The composed entry's card, or nil when step 5 builds nothing or a read fails.
+    @concurrent
+    nonisolated internal static func composedContent(
+        for text: String,
+        in opened: OpenedDictionary,
+        keyList: KeyListLoader,
+        didYouMean: [String]
+    ) async -> SearchContent? {
+        let lookup = Lookup(reader: opened.reader, keyList: keyList)
+        guard let entry = try? await lookup.composed(for: text) else {
+            return nil
+        }
+        let cards = CardBuilder(sources: opened.sources).cards(for: [entry])
+        return cards.isEmpty ? nil : .cards(cards, didYouMean: didYouMean)
     }
 
     /// What the area shows for the engines' answers (REQ-UI-12, REQ-UI-23).

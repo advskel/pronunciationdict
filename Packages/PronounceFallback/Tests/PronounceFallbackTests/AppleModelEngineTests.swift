@@ -63,9 +63,32 @@ internal struct AppleModelEngineTests {
         #expect(await engine.reply(to: "others", attempt: 1) == .invalid)
     }
 
+    @Test(arguments: [
+        (EntryKind.place, "", EntryKind.word, ""),
+        (.place, "  Leominster, Massachusetts ", .place, "Leominster, Massachusetts"),
+        (.organization, "   ", .word, ""),
+        (.person, "Saoirse\nRonan", .name, ""),
+        (.topic, "Blo\u{200B}rf", .word, ""),
+    ])
+    internal func `D-300 a context the record refuses is trimmed, else dropped with its kind`(
+        kind: EntryKind, context: String, keptKind: EntryKind, keptContext: String
+    ) async {
+        let model = StubAppleModel(answers: [
+            AppleModelAnswer(ipa: "blɔɹf", kind: kind, context: context)
+        ])
+        guard case .records(let records) = await AppleModelEngine(model: model).reply(to: "Blorf")
+        else {
+            Issue.record("no record")
+            return
+        }
+        #expect(records.map(\.kind) == [keptKind])
+        #expect(records.map(\.context) == [keptContext])
+        #expect(records.first?.pronunciations.map(\.ipa) == ["blɔɹf"])
+    }
+
     @Test
-    internal func `REQ-ENT-2 a kind without the context it needs is an invalid answer`() async {
-        let model = StubAppleModel(answers: [AppleModelAnswer(ipa: "blɔɹf", kind: .place)])
+    internal func `D-300 an unreadable pronunciation stays invalid whatever its context`() async {
+        let model = StubAppleModel(answers: [AppleModelAnswer(ipa: "ˈoθərz", kind: .place)])
         #expect(await AppleModelEngine(model: model).reply(to: "Blorf") == .invalid)
     }
 
@@ -84,7 +107,7 @@ internal struct AppleModelEngineTests {
         let answers = await Fallback(engines: [AppleModelEngine(model: model)]).answers(
             for: "golden")
         #expect(answers.map(\.source) == [AppleModelEngine.code])
-        #expect(answers.first?.confidence == 0.30)
+        #expect(answers.first?.confidence == 0.10)
         #expect(model.asks.map(\.sampled) == [false, true])
     }
 

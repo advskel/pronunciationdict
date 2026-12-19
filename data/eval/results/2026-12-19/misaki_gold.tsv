@@ -1,0 +1,362 @@
+category	half	spelling	kind	context	answer	exact	stress	close	no_answer
+massachusetts-place	misleading	Agawam	place	Agawam, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Amesbury	place	Amesbury, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Amherst	place	Amherst, Massachusetts	ˈæmhɚst	0	1	1	0
+name	misleading	Anderson	name		ˈændɚsən	1	1	1	0
+massachusetts-place	misleading	Athol	place	Athol, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Barre	place	Barre, Massachusetts	bɑɹ	0	1	0	0
+massachusetts-place	misleading	Berlin	place	Berlin, Massachusetts	bɚˈlɪn	0	0	0	0
+massachusetts-place	misleading	Billerica	place	Billerica, Massachusetts	bɪlˈɹɪkə	1	1	1	0
+massachusetts-place	misleading	Chatham	place	Chatham, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Chicopee	place	Chicopee, Massachusetts	ˈtʃɪkəˌpi	1	1	1	0
+massachusetts-place	misleading	Concord	place	Concord, Massachusetts	ˈkɑŋkɚd	1	1	1	0
+massachusetts-place	misleading	Dedham	place	Dedham, Massachusetts	ˈdɛdəm	1	1	1	0
+massachusetts-place	misleading	Dracut	place	Dracut, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Duxbury	place	Duxbury, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Falmouth	place	Falmouth, Massachusetts	ˈfælməθ	1	1	1	0
+massachusetts-place	misleading	Framingham	place	Framingham, Massachusetts	ˈfɹeɪmɪŋˌhæm	1	1	1	0
+massachusetts-place	misleading	Gloucester	place	Gloucester, Massachusetts	ˈɡlɔstɚ	0	1	1	0
+massachusetts-place	misleading	Haverhill	place	Haverhill, Massachusetts	ˈheɪvəɹəl	0	1	1	0
+massachusetts-place	misleading	Hingham	place	Hingham, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Holyoke	place	Holyoke, Massachusetts	ˈhoʊlioʊk	0	1	1	0
+name	misleading	Jacob	name		ˈdʒeɪkəb	1	1	1	0
+name	misleading	Jeremy	name			0	0	0	1
+name	misleading	Kathleen	name			0	0	0	1
+massachusetts-place	misleading	Leicester	place	Leicester, Massachusetts	ˈlɛstɚ	1	1	1	0
+massachusetts-place	misleading	Leominster	place	Leominster, Massachusetts	ˈlɛmənstɚ	1	1	1	0
+name	misleading	Long	name		lɔŋ	1	1	1	0
+massachusetts-place	misleading	Marblehead	place	Marblehead, Massachusetts	ˈmɑɹbəlhɛd	1	1	1	0
+massachusetts-place	misleading	Methuen	place	Methuen, Massachusetts		0	0	0	1
+name	misleading	Morris	name			0	0	0	1
+massachusetts-place	misleading	Natick	place	Natick, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Needham	place	Needham, Massachusetts		0	0	0	1
+name	misleading	Palmer	name		ˈpɑlmɚ	0	1	1	0
+massachusetts-place	misleading	Peabody	place	Peabody, Massachusetts	ˈpiˌbɑdi	0	1	1	0
+massachusetts-place	misleading	Quincy	place	Quincy, Massachusetts	ˈkwɪnsi	0	1	1	0
+name	misleading	Richard	name		ˈɹɪtʃɚd	1	1	1	0
+name	misleading	Samuel	name		ˈsæmjəwəl	0	1	0	0
+massachusetts-place	misleading	Saugus	place	Saugus, Massachusetts	ˈsɔɡəs	1	1	1	0
+massachusetts-place	misleading	Scituate	place	Scituate, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Seekonk	place	Seekonk, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Stoneham	place	Stoneham, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Stoughton	place	Stoughton, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Swampscott	place	Swampscott, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Swansea	place	Swansea, Massachusetts	ˈswɑnzi	1	1	1	0
+massachusetts-place	misleading	Taunton	place	Taunton, Massachusetts	ˈtɔntən	1	1	1	0
+massachusetts-place	misleading	Tyngsborough	place	Tyngsborough, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Waltham	place	Waltham, Massachusetts	ˈwɔlθəm	0	1	1	0
+massachusetts-place	misleading	Wellesley	place	Wellesley, Massachusetts	ˈwɛlzli	1	1	1	0
+massachusetts-place	misleading	Weymouth	place	Weymouth, Massachusetts	ˈweɪməθ	1	1	1	0
+massachusetts-place	misleading	Wilbraham	place	Wilbraham, Massachusetts		0	0	0	1
+massachusetts-place	misleading	Woburn	place	Woburn, Massachusetts	ˈwubɚn	1	1	1	0
+massachusetts-place	misleading	Worcester	place	Worcester, Massachusetts	ˈwʊstɚ	1	1	1	0
+massachusetts-place	misleading	Yarmouth	place	Yarmouth, Massachusetts	ˈjɑɹməθ	1	1	1	0
+massachusetts-place	list	Andover	place	Andover, Massachusetts	ˈændoʊvɚ	1	1	1	0
+massachusetts-place	list	Attleboro	place	Attleboro, Massachusetts	ˈætəlˌbɝoʊ	1	1	1	0
+massachusetts-place	list	Ayer	place	Ayer, Massachusetts		0	0	0	1
+massachusetts-place	list	Boston	place	Boston, Massachusetts	ˈbɔstən	1	1	1	0
+massachusetts-place	list	Brockton	place	Brockton, Massachusetts	ˈbɹɑktən	1	1	1	0
+massachusetts-place	list	Everett	place	Everett, Massachusetts	ˈɛvəɹɪt	1	1	1	0
+massachusetts-place	list	Lawrence	place	Lawrence, Massachusetts	ˈlɔɹəns	1	1	1	0
+massachusetts-place	list	Marlborough	place	Marlborough, Massachusetts	ˈmɑɹlbəɹoʊ	0	1	0	0
+massachusetts-place	list	Milton	place	Milton, Massachusetts		0	0	0	1
+massachusetts-place	list	Nantucket	place	Nantucket, Massachusetts	nænˈtʌkət	1	1	1	0
+massachusetts-place	list	Newton	place	Newton, Massachusetts	ˈnutən	1	1	1	0
+massachusetts-place	list	Norwood	place	Norwood, Massachusetts		0	0	0	1
+massachusetts-place	list	Watertown	place	Watertown, Massachusetts	ˈwɔtɚtaʊn	1	1	1	0
+massachusetts-place	list	Springfield	place	Springfield, Massachusetts	ˈspɹɪŋˌfild	1	1	1	0
+massachusetts-place	list	Cambridge	place	Cambridge, Massachusetts	ˈkeɪmˌbɹɪdʒ	1	1	1	0
+massachusetts-place	list	Lowell	place	Lowell, Massachusetts	ˈloʊəl	1	1	1	0
+massachusetts-place	list	Lynn	place	Lynn, Massachusetts	lɪn	1	1	1	0
+massachusetts-place	list	Revere	place	Revere, Massachusetts	ɹəˈvɪɹ	1	1	1	0
+massachusetts-place	list	Plymouth	place	Plymouth, Massachusetts	ˈplɪməθ	1	1	1	0
+massachusetts-place	list	Medford	place	Medford, Massachusetts		0	0	0	1
+massachusetts-place	list	Barnstable	place	Barnstable, Massachusetts	ˈbɑɹnstəbəl	1	1	1	0
+massachusetts-place	list	Salem	place	Salem, Massachusetts	ˈseɪləm	1	1	1	0
+massachusetts-place	list	Pittsfield	place	Pittsfield, Massachusetts	ˈpɪtsfild	1	1	1	0
+massachusetts-place	list	Beverly	place	Beverly, Massachusetts	ˈbɛvɚli	1	1	1	0
+massachusetts-place	list	Lexington	place	Lexington, Massachusetts	ˈlɛksɪŋtən	1	1	1	0
+massachusetts-place	list	Dartmouth	place	Dartmouth, Massachusetts		0	0	0	1
+massachusetts-place	list	Reading	place	Reading, Massachusetts	ˈɹidɪŋ	0	1	1	0
+massachusetts-place	list	Canton	place	Canton, Massachusetts	ˌkænˈtɑn	0	0	0	0
+massachusetts-place	list	Acton	place	Acton, Massachusetts		0	0	0	1
+massachusetts-place	list	Winchester	place	Winchester, Massachusetts	ˈwɪnˌtʃɛstɚ	1	1	1	0
+massachusetts-place	list	Bourne	place	Bourne, Massachusetts		0	0	0	1
+massachusetts-place	list	Winthrop	place	Winthrop, Massachusetts		0	0	0	1
+massachusetts-place	list	Norton	place	Norton, Massachusetts		0	0	0	1
+massachusetts-place	list	Rockland	place	Rockland, Massachusetts		0	0	0	1
+massachusetts-place	list	Abington	place	Abington, Massachusetts	ˈæbɪŋtən	1	1	1	0
+massachusetts-place	list	Auburn	place	Auburn, Massachusetts	ˈɔbɚn	1	1	1	0
+massachusetts-place	list	Fairhaven	place	Fairhaven, Massachusetts		0	0	0	1
+massachusetts-place	list	Clinton	place	Clinton, Massachusetts	ˈklɪntən	1	1	1	0
+us-place	misleading	Boise	place	Boise, Idaho	ˈbɔɪzi	1	1	1	0
+us-place	misleading	Spokane	place	Spokane, Washington	spoʊˈkæn	1	1	1	0
+us-place	misleading	Des Moines	place	Des Moines, Iowa		0	0	0	1
+us-place	misleading	Tucson	place	Tucson, Arizona	ˈtuˌsɑn	1	1	1	0
+us-place	misleading	Poughkeepsie	place	Poughkeepsie, New York	pəˈkɪpsi	1	1	1	0
+us-place	misleading	Schenectady	place	Schenectady, New York	skəˈnɛktədi	1	1	1	0
+us-place	misleading	Kissimmee	place	Kissimmee, Florida	kɪˈsɪmi	1	1	1	0
+us-place	misleading	Pierre	place	Pierre, South Dakota	pɪɹ	1	1	1	0
+us-place	misleading	Biloxi	place	Biloxi, Mississippi	bəˈlʌksi	1	1	1	0
+us-place	misleading	Coeur d'Alene	place	Coeur d'Alene, Idaho		0	0	0	1
+us-place	misleading	Louisville	place	Louisville, Kentucky	ˈluiˌvɪl	1	1	1	0
+us-place	misleading	Wilkes-Barre	place	Wilkes-Barre, Pennsylvania		0	0	0	1
+us-place	misleading	Eau Claire	place	Eau Claire, Wisconsin		0	0	0	1
+us-place	misleading	Terre Haute	place	Terre Haute, Indiana		0	0	0	1
+us-place	misleading	Helena	place	Helena, Montana	ˈhɛlənə	1	1	1	0
+us-place	misleading	Bangor	place	Bangor, Maine	ˈbæŋɡɚ	0	1	0	0
+us-place	misleading	Valdez	place	Valdez, Alaska		0	0	0	1
+us-place	misleading	Mackinac	place	Mackinac Island, Michigan		0	0	0	1
+us-place	misleading	Norfolk	place	Norfolk, Virginia	ˈnɔɹfək	1	1	1	0
+us-place	misleading	Greenwich	place	Greenwich, Connecticut	ˈɡɹɛnɪtʃ	1	1	1	0
+us-place	misleading	Hilo	place	Hilo, Hawaii	ˈhaɪloʊ	0	1	1	0
+us-place	misleading	Puyallup	place	Puyallup, Washington		0	0	0	1
+us-place	misleading	Kearney	place	Kearney, Nebraska	ˈkɑɹni	1	1	1	0
+us-place	misleading	Montpelier	place	Montpelier, Vermont	mɑntˈpiliɚ	0	1	1	0
+us-place	list	Ames	place	Ames, Iowa	eɪmz	1	1	1	0
+us-place	list	Du Quoin	place	Du Quoin, Illinois		0	0	0	1
+us-place	list	Hopkinsville	place	Hopkinsville, Kentucky	ˈhɑpkɪnzˌvɪl	1	1	1	0
+us-place	list	Absecon	place	Absecon, New Jersey		0	0	0	1
+us-place	list	Brooklyn	place	Brooklyn, New York	ˈbɹʊklən	1	1	1	0
+us-place	list	Lazbuddie	place	Lazbuddie, Texas		0	0	0	1
+us-place	list	New York	place	New York, New York		0	0	0	1
+us-place	list	Los Angeles	place	Los Angeles, California		0	0	0	1
+us-place	list	Chicago	place	Chicago, Illinois	ʃɪˈkɑɡoʊ	1	1	1	0
+us-place	list	Houston	place	Houston, Texas	ˈhjustən	1	1	1	0
+us-place	list	Phoenix	place	Phoenix, Arizona	ˈfinɪks	1	1	1	0
+us-place	list	Philadelphia	place	Philadelphia, Pennsylvania	ˌfɪləˈdɛlfiə	1	1	1	0
+us-place	list	San Antonio	place	San Antonio, Texas		0	0	0	1
+us-place	list	San Diego	place	San Diego, California		0	0	0	1
+us-place	list	Dallas	place	Dallas, Texas	ˈdæləs	1	1	1	0
+us-place	list	San Jose	place	San Jose, California		0	0	0	1
+us-place	list	Austin	place	Austin, Texas	ˈɔstən	1	1	1	0
+us-place	list	Jacksonville	place	Jacksonville, Florida	ˈdʒæksənˌvɪl	1	1	1	0
+us-place	list	Columbus	place	Columbus, Ohio	kəˈlʌmbəs	1	1	1	0
+us-place	list	Indianapolis	place	Indianapolis, Indiana	ˌɪndiəˈnæpələs	1	1	1	0
+us-place	list	Charlotte	place	Charlotte, North Carolina	ˈʃɑɹlət	1	1	1	0
+us-place	list	San Francisco	place	San Francisco, California		0	0	0	1
+us-place	list	Seattle	place	Seattle, Washington	siˈætəl	1	1	1	0
+us-place	list	Nashville	place	Nashville, Tennessee	ˈnæʃˌvɪl	1	1	1	0
+us-place	list	Denver	place	Denver, Colorado	ˈdɛnvɚ	1	1	1	0
+us-place	list	Washington	place	Washington, District of Columbia	ˈwɔʃɪŋtən	1	1	1	0
+own-name	misleading	Kamala	person	Kamala Harris		0	0	0	1
+own-name	misleading	Boehner	person	John Boehner		0	0	0	1
+own-name	misleading	Gaiman	person	Neil Gaiman		0	0	0	1
+own-name	misleading	Rowling	person	J.K. Rowling		0	0	0	1
+own-name	misleading	Cabot	person	Meg Cabot	ˈkæbət	1	1	1	0
+own-name	misleading	Chabon	person	Michael Chabon		0	0	0	1
+own-name	misleading	Chaffetz	person	Jason Chaffetz		0	0	0	1
+own-name	misleading	Bucshon	person	Larry Bucshon		0	0	0	1
+own-name	misleading	Saoirse	person	Saoirse Ronan		0	0	0	1
+own-name	misleading	Ralph Fiennes	person	Ralph Fiennes		0	0	0	1
+own-name	misleading	Pugh	person	Florence Pugh		0	0	0	1
+own-name	misleading	Domhnall	person	Domhnall Gleeson		0	0	0	1
+own-name	misleading	McConaughey	person	Matthew McConaughey		0	0	0	1
+own-name	misleading	Hozier	person	Hozier		0	0	0	1
+own-name	misleading	Kroeger	person	Chad Kroeger		0	0	0	1
+own-name	misleading	Simu	person	Simu Liu		0	0	0	1
+own-name	misleading	Fraser	person	Brendan Fraser	ˈfɹeɪzɚ	1	1	1	0
+own-name	misleading	Saquon	person	Saquon Barkley		0	0	0	1
+own-name	misleading	Penei	person	Penei Sewell		0	0	0	1
+own-name	misleading	Mahomes	person	Patrick Mahomes		0	0	0	1
+own-name	misleading	Thibodeaux	person	Kayvon Thibodeaux		0	0	0	1
+own-name	misleading	Njigba	person	Jaxon Smith-Njigba		0	0	0	1
+own-name	misleading	Puka Nacua	person	Puka Nacua		0	0	0	1
+own-name	misleading	Kweisi Mfume	person	Kweisi Mfume		0	0	0	1
+own-name	misleading	Speier	person	Jackie Speier		0	0	0	1
+own-name	misleading	Åberg	person	Ludvig Åberg		0	0	0	1
+own-name	list	Vít	person	Vít Krejčí		0	0	0	1
+own-name	list	Asa	person	Asa Newell		0	0	0	1
+own-name	list	Xavier	person	Xavier Tillman Sr.		0	0	0	1
+own-name	list	Amari	person	Amari Williams	əˈmɑɹi	1	1	1	0
+own-name	list	Liddell	person	E.J. Liddell		0	0	0	1
+own-name	list	Connaughton	person	Pat Connaughton		0	0	0	1
+own-name	list	Sion	person	Sion James		0	0	0	1
+own-name	list	Kalkbrenner	person	Ryan Kalkbrenner		0	0	0	1
+own-name	list	Knueppel	person	Kon Knueppel		0	0	0	1
+own-name	list	Buzelis	person	Matas Buzelis		0	0	0	1
+own-name	list	Jevon	person	Jevon Carter		0	0	0	1
+own-name	list	Ayo Dosunmu	person	Ayo Dosunmu		0	0	0	1
+own-name	list	Noa	person	Noa Essengue		0	0	0	1
+own-name	list	Okoro	person	Isaac Okoro		0	0	0	1
+own-name	list	Dalen	person	Dalen Terry		0	0	0	1
+own-name	list	Nikola	person	Nikola Vučević		0	0	0	1
+own-name	list	Strus	person	Max Strus		0	0	0	1
+own-name	list	Jaylon	person	Jaylon Tyson		0	0	0	1
+own-name	list	Dalano Banton	person	Dalano Banton		0	0	0	1
+own-name	list	Moussa Cissé	person	Moussa Cissé		0	0	0	1
+own-name	list	Braun	person	Christian Braun		0	0	0	1
+own-name	list	Jokić	person	Nikola Jokić		0	0	0	1
+own-name	list	Nnaji	person	Zeke Nnaji		0	0	0	1
+own-name	list	Lanier	person	Chaz Lanier		0	0	0	1
+own-name	list	Stephen	person	Stephen Curry	ˈstivən	0	1	0	0
+own-name	list	Tari	person	Tari Eason		0	0	0	1
+own-name	list	Kevon	person	Kevon Harris		0	0	0	1
+name	misleading	Yeats	name			0	0	0	1
+name	misleading	Pepys	name			0	0	0	1
+name	misleading	Nietzsche	name		ˈnitʃə	1	1	1	0
+name	misleading	Doughty	name		ˈdaʊti	1	1	1	0
+name	misleading	Schuyler	name			0	0	0	1
+name	misleading	Pulitzer	name			0	0	0	1
+name	misleading	Thoreau	name			0	0	0	1
+name	misleading	Vaughan	name			0	0	0	1
+name	misleading	Maugham	name			0	0	0	1
+name	misleading	Sean	name			0	0	0	1
+name	misleading	Hermione	name			0	0	0	1
+name	misleading	Phoebe	name		ˈfiˌbi	1	1	1	0
+name	misleading	Chloe	name			0	0	0	1
+name	misleading	Zoe	name			0	0	0	1
+name	misleading	Geoffrey	name			0	0	0	1
+name	misleading	Stephen	name		ˈstivən	1	1	1	0
+name	misleading	Rhys	name			0	0	0	1
+name	misleading	Ian	name			0	0	0	1
+name	misleading	Leigh	name			0	0	0	1
+name	misleading	Hugh	name			0	0	0	1
+name	misleading	Louis	name		ˈlui	1	1	1	0
+name	misleading	Graham	name		ɡɹæm	1	1	1	0
+name	misleading	Persephone	name		pɚˈsɛfəni	1	1	1	0
+name	misleading	Penelope	name		pəˈnɛləpi	1	1	1	0
+name	misleading	Xavier	name			0	0	0	1
+name	list	Carter	name		ˈkɑɹtɚ	1	1	1	0
+name	list	Fleming	name		ˈflɛmɪŋ	1	1	1	0
+name	list	Blake	name			0	0	0	1
+name	list	Britton	name			0	0	0	1
+name	list	Darby	name			0	0	0	1
+name	list	Prescott	name		ˈpɹɛskɑt	1	1	1	0
+name	list	Andrew	name		ˈændɹu	1	1	1	0
+name	list	Herrick	name			0	0	0	1
+name	list	Forman	name			0	0	0	1
+name	list	Garnett	name			0	0	0	1
+name	list	Pearl	name		pɝl	1	1	1	0
+name	list	Dana	name			0	0	0	1
+name	list	Burbank	name		ˈbɝˌbæŋk	1	1	1	0
+name	list	Caine	name			0	0	0	1
+name	list	Dominick	name			0	0	0	1
+name	list	Eddington	name			0	0	0	1
+name	list	Brian	name			0	0	0	1
+name	list	Terry	name		ˈtɛɹi	1	1	1	0
+name	list	Rodney	name			0	0	0	1
+name	list	Ray	name		ɹeɪ	1	1	1	0
+name	list	Irma	name			0	0	0	1
+name	list	Pauline	name		ˈpɔˌlaɪn	0	0	0	0
+name	list	Keegan	name			0	0	0	1
+name	list	Brennan	name			0	0	0	1
+name	list	Cade	name			0	0	0	1
+same-spelling	misleading	lead	word		lid	1	1	1	0
+same-spelling	misleading	tear	word		tɪɹ	1	1	1	0
+same-spelling	misleading	wind	word		wɪnd	1	1	1	0
+same-spelling	misleading	wound	word		wund	1	1	1	0
+same-spelling	misleading	sow	word		soʊ	1	1	1	0
+same-spelling	misleading	row	word		ɹoʊ	1	1	1	0
+same-spelling	misleading	minute	word		ˈmɪnət	1	1	1	0
+same-spelling	misleading	live	word		laɪv	1	1	1	0
+same-spelling	misleading	sewer	word		ˈsuɚ	1	1	1	0
+same-spelling	misleading	aged	word		eɪdʒd	1	1	1	0
+same-spelling	misleading	gill	word		ɡɪl	1	1	1	0
+same-spelling	misleading	pasty	word		ˈpæsti	1	1	1	0
+same-spelling	misleading	entrance	word		ˈɛntɹəns	1	1	1	0
+same-spelling	misleading	mow	word		moʊ	1	1	1	0
+same-spelling	misleading	refuse	word		ɹəˈfjuz	1	1	1	0
+same-spelling	misleading	tarry	word		ˈtɑɹi	1	1	1	0
+same-spelling	misleading	invalid	word		ɪnˈvælɪd	1	1	1	0
+same-spelling	misleading	raven	word		ˈɹeɪvən	1	1	1	0
+same-spelling	list	affect	word		ˈæˌfɛkt	1	1	1	0
+same-spelling	list	alternate	word		ˈɔltɚnət	1	1	1	0
+same-spelling	list	are	word		ɑɹ	1	1	1	0
+same-spelling	list	attribute	word		ˈætɹəˌbjut	1	1	1	0
+same-spelling	list	axes	word		ˈækˌsiz	1	1	1	0
+same-spelling	list	bass	word		bæs	1	1	1	0
+same-spelling	list	bow	word		boʊ	1	1	1	0
+same-spelling	list	buffet	word		bʊˈfeɪ	0	1	1	0
+same-spelling	list	close	word		kloʊs	1	1	1	0
+same-spelling	list	combine	word		kəmˈbaɪn	1	1	1	0
+same-spelling	list	conduct	word		ˈkɑnˌdʌkt	1	1	1	0
+same-spelling	list	conflict	word		ˈkɑnˌflɪkt	1	1	1	0
+same-spelling	list	console	word		ˈkɑnˌsoʊl	1	1	1	0
+same-spelling	list	content	word		kənˈtɛnt	1	1	1	0
+same-spelling	list	contest	word		ˈkɑnˌtɛst	1	1	1	0
+same-spelling	list	contract	word		ˈkɑnˌtɹækt	1	1	1	0
+same-spelling	list	convert	word		kənˈvɝt	1	1	1	0
+same-spelling	list	converse	word		kənˈvɝs	1	1	1	0
+slang	list	looksmaxxing	word			0	0	0	1
+slang	list	whack-a-mole	word		ˈwækəˌmoʊl	1	1	1	0
+slang	list	copium	word			0	0	0	1
+slang	list	snog	word		snɑɡ	1	1	1	0
+slang	list	creepy-crawly	word		ˌkɹipiˈkɹɔli	1	1	1	0
+slang	list	doggo	word		ˈdɔɡoʊ	1	1	1	0
+slang	list	rizz	word			0	0	0	1
+slang	list	GOATED	word			0	0	0	1
+slang	list	cromulent	word		ˈkɹɑmjələnt	1	1	1	0
+slang	list	finsta	word			0	0	0	1
+slang	list	nerf	word		nɝf	1	1	1	0
+slang	list	yeet	word		jit	1	1	1	0
+slang	list	janky	word		ˈdʒæŋki	1	1	1	0
+slang	list	sus	word		sʌs	1	1	1	0
+slang	list	pwn	word		poʊn	1	1	1	0
+slang	list	MacGyver	word		məˈɡaɪvɚ	1	1	1	0
+slang	list	dad bod	word			0	0	0	1
+slang	list	amirite	word		ˌæməˈɹaɪt	0	1	1	0
+slang	misleading	GIF	word		ɡɪf	1	1	1	0
+slang	misleading	bae	word		beɪ	1	1	1	0
+slang	misleading	bougie	word		ˈbudʒi	0	1	1	0
+slang	misleading	cheugy	word			0	0	0	1
+slang	misleading	skibidi	word			0	0	0	1
+slang	misleading	delulu	word			0	0	0	1
+slang	misleading	bussin'	word			0	0	0	1
+slang	misleading	zhuzh	word		ʒʊʒ	1	1	1	0
+slang	misleading	adorbs	word		əˈdɔɹbz	1	1	1	0
+slang	misleading	GOAT	word		ɡoʊt	1	1	1	0
+slang	misleading	lewk	word			0	0	0	1
+slang	misleading	FOMO	word		ˈfoʊmoʊ	1	1	1	0
+slang	misleading	YOLO	word		ˈjoʊˌloʊ	1	1	1	0
+slang	misleading	finna	word		ˈfɪnə	1	1	1	0
+slang	misleading	meme	word		mim	1	1	1	0
+slang	misleading	legit	word		ləˈdʒɪt	1	1	1	0
+slang	misleading	emo	word		ˈimoʊ	1	1	1	0
+slang	misleading	gnarly	word		ˈnɑɹli	1	1	1	0
+loanword	misleading	gnocchi	word		ˈnjɑki	0	1	1	0
+loanword	misleading	bologna	word		bəˈloʊnjə	1	1	1	0
+loanword	misleading	maraschino	word		ˌmɛɹəˈʃiˌnoʊ	1	1	1	0
+loanword	misleading	croissant	word		ˌkɹwɑˈsɑnt	0	1	0	0
+loanword	misleading	hors d'oeuvre	word			0	0	0	1
+loanword	misleading	bouillabaisse	word		ˌbuljəˈbeɪs	0	1	1	0
+loanword	misleading	beignet	word		bɛnˈjeɪ	1	1	1	0
+loanword	misleading	lingerie	word		ˌlɑndʒəˈɹeɪ	0	1	1	0
+loanword	misleading	sommelier	word		ˌsʌməlˈjeɪ	1	1	1	0
+loanword	misleading	rendezvous	word		ˈɹɑndəˌvu	1	1	1	0
+loanword	misleading	potpourri	word		ˌpoʊpəˈɹi	0	1	1	0
+loanword	misleading	coup	word		ku	1	1	1	0
+loanword	misleading	ballet	word		bæˈleɪ	1	1	1	0
+loanword	misleading	genre	word		ˈʒɑnɹə	1	1	1	0
+loanword	misleading	façade	word		fəˈsɑd	1	1	1	0
+loanword	misleading	jalapeño	word			0	0	0	1
+loanword	misleading	quesadilla	word		ˌkeɪsəˈdiə	0	1	1	0
+loanword	misleading	jicama	word		ˈhɪkəmə	1	1	1	0
+loanword	misleading	tortilla	word		tɔɹˈtijə	1	1	1	0
+loanword	misleading	fajita	word			0	0	0	1
+loanword	misleading	karaoke	word		ˌkɛɹiˈoʊki	1	1	1	0
+loanword	misleading	sake	word		seɪk	0	1	0	0
+loanword	misleading	edamame	word		ˌɛdəˈmɑˌmeɪ	1	1	1	0
+loanword	list	broccoli	word			0	0	0	1
+loanword	list	bruschetta	word		bɹʊˈskɛtə	0	1	1	0
+loanword	list	calzone	word		kælˈzoʊni	1	1	1	0
+loanword	list	ciabatta	word		sɪˈbɑtə	0	1	1	0
+loanword	list	espresso	word		ɛˈspɹɛsoʊ	1	1	1	0
+loanword	list	focaccia	word		foʊˈkɑtʃiə	0	1	1	0
+loanword	list	gelato	word		dʒəˈlɑtoʊ	1	1	1	0
+loanword	list	lasagna	word		ləˈzɑnjə	1	1	1	0
+loanword	list	latte	word		ˈlɑˌteɪ	1	1	1	0
+loanword	list	minestrone	word		ˌmɪnəˈstɹoʊni	1	1	1	0
+loanword	list	mozzarella	word		ˌmɑtsəˈɹɛlə	1	1	1	0
+loanword	list	panettone	word		ˌpænəˈtoʊni	1	1	1	0
+loanword	list	Parmesan	word		ˈpɑɹməˌzɑn	1	1	1	0
+loanword	list	pasta	word		ˈpɑstə	1	1	1	0
+loanword	list	pesto	word		ˈpɛstoʊ	1	1	1	0
+loanword	list	pizza	word		ˈpitsə	1	1	1	0
+loanword	list	prosciutto	word		pɹəˈʃutoʊ	0	1	1	0
+loanword	list	ragu	word		ɹæˈɡu	1	1	1	0
+loanword	list	ravioli	word		ˌɹæviˈoʊli	1	1	1	0
+loanword	list	risotto	word		ɹəˈzɔtoʊ	0	1	0	0
+loanword	list	spaghetti	word		spəˈɡɛti	1	1	1	0
+loanword	list	tiramisu	word		ˌtɪɹəˈmisu	1	1	1	0
+loanword	list	zucchini	word		zuˈkini	1	1	1	0

@@ -34,6 +34,17 @@ public enum AppleModelPrompt {
         Saoirse: ˈsɪɹʃə; a name
         Worcester: ˈwʊstɚ; a place: Worcester, Massachusetts
         """
+
+    /// The spellings the instructions use as examples, which the evaluation leaves out of every
+    /// figure (D-297): an engine shown the answer is not measured on it.
+    public static var exampleSpellings: [String] {
+        let lines = instructions.split(separator: "\n").drop { $0 != examplesHeading }.dropFirst()
+        return lines.compactMap { line in line.split(separator: ":").first.map(String.init) }
+    }
+
+    /// The line that opens the instructions' examples.
+    private static let examplesHeading = "Examples:"
+
     /// The opening of every prompt, which a warm-up hands the model ahead of the query (D-273).
     public static let opening = "Word or name: "
 

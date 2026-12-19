@@ -300,7 +300,8 @@ files in git, and the documents.
 - [x] **M17** Apple's on-phone model — 2026-12-18, commit "M17: Apple's on-phone model"
 - [x] **R3** Review: the app (M13–M17) *(review)* — 2026-12-18, commit "R3: review fixes"
 - [x] **M18** The evaluation set and the scoring tool — 2026-12-18, commit "M18: The evaluation set and the scoring tool"
-- [ ] **M19** The evaluation, and what it settles
+- [x] **M19** The evaluation, and what it settles — 2026-12-19, commit "M19: The evaluation, and what it settles"
+- [ ] **M24** A trial of DeepPhonemizer (D-304)
 - [ ] **M20** Bulk AI answers
 - [ ] **M21** Accessibility, iPad, and the icon
 - [ ] **R4** Final review *(review)*
@@ -1538,20 +1539,20 @@ provisional values with the figures.
 P-EVAL-4; P-GEN-1; P-FB-3, -4; P-CONF-1 to -8; P-SRC; P-VER-6; A-16;
 D-49.
 
-- [ ] `data/generated/INSTRUCTIONS.md`: the symbol set, the record
+- [x] `data/generated/INSTRUCTIONS.md`: the symbol set, the record
   format, and worked examples (REQ-GEN-3). It is written here, so that
   the generator is scored with the instructions the bulk run will use.
-- [ ] Scored: the small model; Apple's on-phone model, its answers made
+- [x] Scored: the small model; Apple's on-phone model, its answers made
   on an iPhone, since a Mac's differ (D-272); the bulk generator (Claude Opus 5.5 at medium
   effort in Claude Code, P-GEN-1), which sees only the spelling and the
   context; and each dictionary source on its own (REQ-EVAL-2).
-- [ ] The engines, instructions, and checks are the ones that ship
+- [x] The engines, instructions, and checks are the ones that ship
   (REQ-FB-10).
-- [ ] The five questions of REQ-EVAL-5 put to the owner with their
+- [x] The five questions of REQ-EVAL-5 put to the owner with their
   figures: Apple's on-phone model on or off, and the order shown; the
   small model, or a trial of DeepPhonemizer; Wiktionary or CMUdict
   first; the confidence values; the generator's accuracy.
-- [ ] Each changed value updated in `00`, with the date and the figure
+- [x] Each changed value updated in `00`, with the date and the figure
   behind it (REQ-EVAL-6), and the dictionary rebuilt.
 
 **Tests:** the tests of each changed value updated with it.
@@ -1561,6 +1562,45 @@ instructions, read by the owner.
 
 **Manual verification:** the owner reads the report under
 `data/eval/results/`.
+
+**Exit:**
+
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
+
+ — A trial of DeepPhonemizer
+
+**Goal:** know whether DeepPhonemizer guesses American pronunciations
+better than the small model that ships (swift-bart-g2p), on the same
+evaluation, and ship the better one (D-304).
+
+**Spec:** `07` §4 (REQ-FB-1 to -11); `08` §3 (REQ-EVAL-2 to -5);
+P-FB-3, P-CONF-8, P-EVAL-3; D-260, D-261, D-294, D-299, D-304.
+
+- [ ] Find how DeepPhonemizer's model can run on the phone from Swift
+  (a converted model, its size, its license), and put the choice of
+  package and model to the owner (a new dependency needs approval).
+- [ ] If the owner approves: an engine for it in `PronounceFallback`,
+  behind the same protocol and checks as the small model, with tests on
+  stand-ins.
+- [ ] `evaluate --engine` runs it on the Mac, and the report compares
+  it with the small model by category, half, and names.
+- [ ] The owner decides which ships; the other is removed, with its
+  license file.
+
+**Tests:** the engine's word handling and reading of its notation, on a
+stand-in; the answers checked as any engine's (`08` §1).
+
+**Decisions:** the package and model; what bar the winner must clear, asked
+with the figures.
+
+**Setup:** none known yet.
+
+**Manual verification:** on the iPhone, a word the dictionary lacks
+gets the chosen engine's guess quickly.
 
 **Exit:**
 

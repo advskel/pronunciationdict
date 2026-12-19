@@ -3,33 +3,11 @@ import Foundation
 /// The answers file of one engine: one JSON line for each item asked, naming the item by its
 /// spelling, kind, and context, with the answer's records in the form of `04` §2 (REQ-EVAL-4).
 ///
-/// `evaluate --engine` writes it, and `evaluate --answers` reads one made elsewhere, such as
+/// `EvaluationRun` writes it for `evaluate --engine` and on an iPhone (D-294), and
+/// `evaluate --answers` reads one made elsewhere, such as
 /// Apple's model's on an iPhone (D-272) or the generator's (M19). An item with no line, or with
 /// an empty answer, has no answer.
 internal enum EvaluationAnswers {
-    /// The line of one item's answer.
-    ///
-    /// - Parameters:
-    ///   - key: The item.
-    ///   - records: The answer's records, each a line of the record format.
-    /// - Returns: The line, without its line feed.
-    internal static func line(for key: EvaluationKey, records: [String]) -> String {
-        let fields = [("spelling", key.spelling), ("kind", key.kind), ("context", key.context)]
-            .map { name, value in "\"\(name)\": \(quoted(value))" }
-        return "{" + fields.joined(separator: ", ") + ", \"answer\": ["
-            + records.joined(separator: ", ") + "]}"
-    }
-
-    /// A text as a JSON string.
-    ///
-    /// - Parameter text: The text.
-    /// - Returns: The JSON string, with its quotes.
-    private static func quoted(_ text: String) -> String {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.withoutEscapingSlashes]
-        return (try? encoder.encode(text)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"\""
-    }
-
     /// Reads an answers file.
     ///
     /// - Parameters:

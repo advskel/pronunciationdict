@@ -45,7 +45,7 @@ internal struct SavedAnswerTextTests {
         #expect(read.answers.map(\.source.rawValue) == ["small-model", "other"])
         #expect(read.answers.map(\.records) == [[record], [record]])
         // P-CONF-8: an engine the app does not ship takes the lowest confidence.
-        #expect(read.answers.map(\.confidence) == [0.25, 0.25])
+        #expect(read.answers.map(\.confidence) == [0.10, 0.10])
         #expect(read.asked == [Self.source("small-model"), Self.source("other")])
     }
 

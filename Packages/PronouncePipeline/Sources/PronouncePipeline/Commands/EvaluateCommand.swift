@@ -1,6 +1,7 @@
 import ArgumentParser
 import Foundation
 import PronounceFallback
+import PronounceKit
 
 /// `evaluate`: scores an engine's answers against the evaluation set and keeps them
 /// (`05` §1, `08` §3, REQ-EVAL-3, REQ-EVAL-4).
@@ -30,8 +31,16 @@ internal struct EvaluateCommand: AsyncParsableCommand {
     @Option(help: "A file of answers made elsewhere, one JSON line for each item.")
     internal var answers: String?
 
+    /// A file of record lines, as the bulk generator writes them (D-295).
+    @Option(help: "A file of record lines, one record a line, as the generator writes them.")
+    internal var records: String?
+
+    /// A dictionary source to score on its own (D-296).
+    @Option(help: "A dictionary source to score from data/work/<code>.jsonl, such as cmudict.")
+    internal var source: String?
+
     /// The name to keep answers under.
-    @Option(help: "The name to keep --answers under; by default the file's name.")
+    @Option(help: "The name to keep --answers or --records under; by default the file's name.")
     internal var name: String?
 
     /// The run's date, which names its folder.
@@ -54,12 +63,17 @@ internal struct EvaluateCommand: AsyncParsableCommand {
                 + PipelineConstants.evaluationMacEngines.joined(separator: ", ") + "."
     }
 
-    /// Checks that exactly one of `--engine` and `--answers` is given.
+    /// Checks that exactly one of `--engine`, `--answers`, `--records`, and `--source` is given,
+    /// and that the override list is not scored (D-296).
     ///
     /// - Throws: A validation error naming the problem.
     internal func validate() throws {
-        guard (engine == nil) != (answers == nil) else {
-            throw ValidationError("Give either --engine or --answers.")
+        guard [engine, answers, source, records].count(where: { $0 != nil }) == 1 else {
+            throw ValidationError("Give one of --engine, --answers, --records, and --source.")
+        }
+        if source == SourceCode.override.rawValue {
+            // D-296: most override lines share their sources with the set.
+            throw ValidationError("The override list is not scored (D-296).")
         }
         if let engine, !PipelineConstants.evaluationMacEngines.contains(engine) {
             throw ValidationError(Self.refusal(engine))
@@ -72,7 +86,13 @@ internal struct EvaluateCommand: AsyncParsableCommand {
     internal func run() async throws {
         let runner = EvaluationRunner(root: URL(fileURLWithPath: root), date: date ?? Self.today)
         let lines: [String]
-        if let answers {
+        if let source {
+            lines = try runner.evaluate(source: source)
+        } else if let records {
+            let file = URL(fileURLWithPath: records)
+            lines = try runner.evaluate(
+                recordLines: file, name: name ?? file.deletingPathExtension().lastPathComponent)
+        } else if let answers {
             let file = URL(fileURLWithPath: answers)
             lines = try runner.evaluate(
                 answers: file, name: name ?? file.deletingPathExtension().lastPathComponent)

@@ -72,7 +72,7 @@ internal struct MergerTests {
         #expect(lead.pronunciations.map(\.ipa) == ["lid", "lɛd"])
         #expect(lead.pronunciations.map(\.label) == [.common, .also])
         #expect(lead.pronunciations.map(\.note) == ["noun, verb", "noun: metal"])
-        #expect(lead.pronunciations.map(\.confidence) == [0.90, 0.75])
+        #expect(lead.pronunciations.map(\.confidence) == [0.90, 0.80])
         #expect(
             lead.pronunciations[0].sources.map(\.rawValue) == ["misaki_gold", "amepd", "cmudict"])
     }
@@ -130,11 +130,11 @@ internal struct MergerTests {
         let confidence = { (spelling: String) in
             MergeFixture.entry(result, spelling, .word)?.pronunciations.first?.confidence
         }
-        #expect(confidence("one") == 0.75)
-        #expect(confidence("two") == 0.80)
+        #expect(confidence("one") == 0.80)
+        #expect(confidence("two") == 0.90)
         #expect(confidence("three") == 0.90)
         #expect(confidence("four") == 1.00)
-        #expect(confidence("five") == 0.50)
+        #expect(confidence("five") == 0.90)
     }
 
     @Test
@@ -223,7 +223,7 @@ internal struct MergerTests {
         ])
         let zorbly = try #require(MergeFixture.entry(result, "zorbly", .word)?.pronunciations.first)
         #expect(!zorbly.reviewed)
-        #expect(zorbly.confidence == 0.40)
+        #expect(zorbly.confidence == 0.90)
         let flarn = try #require(MergeFixture.entry(result, "flarn", .word)?.pronunciations.first)
         #expect(flarn.reviewed)
         #expect(flarn.confidence == 0.90)

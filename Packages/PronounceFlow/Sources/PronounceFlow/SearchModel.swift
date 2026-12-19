@@ -47,7 +47,7 @@ public final class SearchModel {
     private var typed = ""
 
     /// The dictionary, once opened.
-    private var dictionary: OpenedDictionary?
+    internal private(set) var dictionary: OpenedDictionary?
 
     /// The number of the latest lookup, so that an earlier one that ends later is ignored.
     internal private(set) var latest = 0
@@ -60,7 +60,7 @@ public final class SearchModel {
     @ObservationIgnored private let opener: Opener
 
     /// The key list, shared by every window (REQ-SRCH-1, REQ-UI-3).
-    @ObservationIgnored private let keyList: KeyListLoader
+    @ObservationIgnored internal let keyList: KeyListLoader
 
     /// The clock of the pause and of the timings (P-SRCH-1, REQ-DEV-5).
     @ObservationIgnored private let clock: FlowClock

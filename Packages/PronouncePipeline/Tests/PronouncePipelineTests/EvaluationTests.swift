@@ -7,7 +7,7 @@ import Testing
 /// Tests of the evaluation set and `evaluate` (`08` §3).
 internal struct EvaluationTests {
     /// The repository's folder, found from this file's place in it.
-    private static let repository = URL(fileURLWithPath: #filePath)
+    internal static let repository = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
         .deletingLastPathComponent()
         .deletingLastPathComponent()

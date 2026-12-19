@@ -9,7 +9,7 @@ internal struct SmallModelEngineTests {
     /// The stand-in's answers.
     private static let answers = [
         "blorf": "blˈɔɹf", "dad": "dˌæd", "gruhn": "ɡɹˌʌn", "o'brien": "ˈObɹiən", "j": "ʤˈA",
-        "la": "lɑ", "druck": "dɹˈˌʌk", "le": "l", "yakky": "jæki",
+        "la": "lɑ", "druck": "dɹˈˌʌk", "le": "l", "yakky": "jæki", "daggy": "dˌæɡi",
     ]
 
     /// An engine on a stand-in model.
@@ -93,6 +93,13 @@ internal struct SmallModelEngineTests {
         #expect(Self.ipa(await engine.reply(to: "Dad Gruhn")) == "ˈdæd ˈɡɹʌn")
         #expect(Self.ipa(await engine.reply(to: "la la")) == "ˈlɑ ˈlɑ")
         #expect(Self.ipa(await engine.reply(to: "dad")) == "dæd")
+    }
+
+    @Test
+    internal func `D-299 a one-word answer with only a secondary stress takes the primary`() async {
+        let (engine, _) = Self.engine()
+        #expect(Self.ipa(await engine.reply(to: "daggy")) == "ˈdæɡi")
+        #expect(Self.ipa(await engine.reply(to: "daggy dad")) == "ˌdæɡi ˈdæd")
     }
 
     @Test

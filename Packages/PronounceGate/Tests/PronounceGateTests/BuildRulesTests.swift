@@ -174,6 +174,20 @@ internal struct BuildRulesTests {
     }
 
     @Test
+    internal func `D-294 the evaluation set is bundled in a Debug build only`() throws {
+        // The set is one of the app's resources, left out of a Release build by name.
+        let project = try String(
+            contentsOf: RepositoryRulesTests.root.appendingPathComponent(Self.projectPath),
+            encoding: .utf8)
+        #expect(project.contains(#"{ "path": "testset.jsonl", "target-membership""#))
+        let excluded = try Self.appSettings().compactMap { settings in
+            settings["EXCLUDED_SOURCE_FILE_NAMES[config=Release]"] as? String
+        }
+        #expect(excluded == ["testset.jsonl"])
+        #expect(try Self.appValues(of: "EXCLUDED_SOURCE_FILE_NAMES").count == 1)
+    }
+
+    @Test
     internal func `REQ-DEV-7 no declaration carries @preconcurrency (D-276)`() throws {
         let root = RepositoryRulesTests.root
         let folders =
