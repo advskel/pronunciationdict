@@ -1,0 +1,190 @@
+import Foundation
+import PronounceFallback
+import PronounceKit
+
+/// The screen texts that hold a value, each made here as a key of the String Catalog with a
+/// place for the value (REQ-UI-4, R3-8).
+///
+/// Every text `DisplayTexts` gives as a `String` is filled from one of these, so a test can read
+/// the key the code makes and fail when the catalog lacks it.
+extension DisplayTexts {
+    /// P-ENT-2: the label `original`, after its language's name (D-129).
+    ///
+    /// - Parameter language: The language's name.
+    /// - Returns: The text, such as "Italian (original)".
+    internal static func originalLabel(_ language: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(language) (original)",
+            comment: "P-ENT-2: the label original, after the language's name")
+    }
+
+    /// REQ-UI-10: two parts of the line under a spelling, a kind and a kind or context.
+    ///
+    /// - Parameters:
+    ///   - line: The line so far.
+    ///   - part: The next part.
+    /// - Returns: The text, such as "Place · Peabody, Massachusetts".
+    internal static func kindJoin(_ line: String, _ part: String) -> LocalizedStringResource {
+        LocalizedStringResource("\(line) · \(part)", comment: "REQ-UI-10: between kind and context")
+    }
+
+    /// D-130, D-252: two parts with a comma between them (R1-25).
+    ///
+    /// - Parameters:
+    ///   - first: The first part.
+    ///   - second: The second part.
+    /// - Returns: The text, such as "AmEPD, CMUdict".
+    internal static func commaJoin(_ first: String, _ second: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(first), \(second)", comment: "D-130, D-252: a comma between two parts")
+    }
+
+    /// REQ-UI-11: IPA between slashes.
+    ///
+    /// - Parameter ipa: The IPA.
+    /// - Returns: The text, such as "/ɹoʊz/".
+    internal static func slashedText(_ ipa: String) -> LocalizedStringResource {
+        LocalizedStringResource("/\(ipa)/", comment: "REQ-UI-11: IPA between slashes")
+    }
+
+    /// D-159: the line that opens a pronunciation's Wikipedia article.
+    ///
+    /// - Parameter title: The article's title.
+    /// - Returns: The text, such as "Wikipedia article: Peabody, Massachusetts".
+    internal static func articleText(_ title: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "Wikipedia article: \(title)",
+            comment: "D-159: the line that opens a pronunciation's Wikipedia article")
+    }
+
+    /// REQ-UI-24: the Debug line while the key list loads.
+    ///
+    /// - Parameter search: The last search's milliseconds.
+    /// - Returns: The text, such as "Search 1.2 ms; key list loading".
+    internal static func searchLoadingText(_ search: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "Search \(search) ms; key list loading",
+            comment: "REQ-UI-24: the Debug line while the key list loads")
+    }
+
+    /// REQ-UI-24: the Debug line with the key list's load time and size.
+    ///
+    /// - Parameters:
+    ///   - search: The last search's milliseconds.
+    ///   - load: The key list's load time in milliseconds.
+    ///   - size: The key list's size in megabytes.
+    /// - Returns: The text, such as "Search 1.2 ms; key list 176.0 ms, 11.3 MB".
+    internal static func searchLoadedText(_ search: String, load: String, size: String)
+        -> LocalizedStringResource
+    {
+        LocalizedStringResource(
+            "Search \(search) ms; key list \(load) ms, \(size) MB",
+            comment: "REQ-UI-24: the Debug line with the key list's load time and size")
+    }
+
+    /// D-257: a source's license line on Data Sources.
+    ///
+    /// - Parameter name: The license's name.
+    /// - Returns: The text, such as "License: CC BY-SA 4.0".
+    internal static func licenseText(_ name: String) -> LocalizedStringResource {
+        LocalizedStringResource("License: \(name)", comment: "D-257: a source's license")
+    }
+
+    /// D-257: About's line of the app's version.
+    ///
+    /// - Parameters:
+    ///   - version: The version.
+    ///   - build: The build.
+    /// - Returns: The text, such as "App version 1.0 (1)".
+    internal static func appVersionText(_ version: String, build: String)
+        -> LocalizedStringResource
+    {
+        LocalizedStringResource("App version \(version) (\(build))", comment: "D-257: About")
+    }
+
+    /// D-257: About's line of the dictionary's data version.
+    ///
+    /// - Parameter version: The data version.
+    /// - Returns: The text, such as "Dictionary version 2026-12-16.2".
+    internal static func dictionaryVersionText(_ version: String) -> LocalizedStringResource {
+        LocalizedStringResource("Dictionary version \(version)", comment: "D-257: About")
+    }
+
+    /// D-252: the copied line of a card without a context.
+    ///
+    /// - Parameters:
+    ///   - spelling: The card's spelling.
+    ///   - said: Its first pronunciation, as `saidPart(of:)` writes it.
+    /// - Returns: The text, such as "live: /laɪv/, LYV".
+    internal static func copiedText(_ spelling: String, said: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(spelling): \(said)", comment: "D-252: the copied line of a card without a context")
+    }
+
+    /// D-252: the copied line of a card with a context.
+    ///
+    /// - Parameters:
+    ///   - spelling: The card's spelling.
+    ///   - context: Its context.
+    ///   - said: Its first pronunciation, as `saidPart(of:)` writes it.
+    /// - Returns: The text, such as "Peabody (Peabody, Massachusetts): /ˈpibədi/, PEE-buh-dee".
+    internal static func copiedText(_ spelling: String, context: String, said: String)
+        -> LocalizedStringResource
+    {
+        LocalizedStringResource(
+            "\(spelling) (\(context)): \(said)",
+            comment: "D-252: the copied line of a card with a context")
+    }
+
+    /// D-252: the copied line of a guess or an AI answer, with its warning at the end.
+    ///
+    /// - Parameter line: The copied line.
+    /// - Returns: The text, such as "blorf: /blɔɹf/, BLORF (may be wrong)".
+    internal static func mayBeWrongEnding(_ line: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(line) (may be wrong)",
+            comment: "D-252: the end of the copied line of a guess or an AI answer")
+    }
+
+    /// An engine's name on a guess's source line (D-259, D-267).
+    ///
+    /// - Parameter source: A source code.
+    /// - Returns: The name's text; nil for a code that is no engine's.
+    internal static func engineNameText(of source: SourceCode) -> LocalizedStringResource? {
+        switch source {
+        case SmallModelEngine.code:
+            LocalizedStringResource(
+                "Small on-phone model", comment: "D-259: the small model, as a guess's source")
+
+        case AppleModelEngine.code:
+            LocalizedStringResource(
+                "Apple Intelligence",
+                comment: "D-267: Apple's on-phone model, as a guess's source")
+
+        default:
+            nil
+        }
+    }
+
+    /// A license's name in words (D-257).
+    ///
+    /// - Parameter code: The license as the dictionary's `source` table stores it.
+    /// - Returns: The name's text; nil for a code the manifest does not use.
+    internal static func licenseNameText(of code: String) -> LocalizedStringResource? {
+        switch code {
+        case FlowConstants.ccBySALicense:
+            LocalizedStringResource("CC BY-SA 4.0", comment: "D-257: the license CC-BY-SA-4.0")
+
+        case FlowConstants.apacheLicense:
+            LocalizedStringResource(
+                "Apache License 2.0", comment: "D-257: the license Apache-2.0")
+
+        case FlowConstants.bsdLicense:
+            LocalizedStringResource(
+                "BSD 2-Clause License", comment: "D-257: the license BSD-2-Clause")
+
+        default:
+            nil
+        }
+    }
+}

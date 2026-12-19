@@ -122,8 +122,19 @@ internal struct AppleModelEngineTests {
         guard #available(iOS 26, macOS 26, *) else {
             return
         }
-        #expect(SystemAppleModel.options(sampled: false).maximumResponseTokens == 200)
-        #expect(SystemAppleModel.options(sampled: true).maximumResponseTokens == 200)
+        // R3-23: the sampling of both asks, with P-FB-6's values, not only the cap.
+        let greedy = SystemAppleModel.options(sampled: false)
+        let sampled = SystemAppleModel.options(sampled: true)
+        #expect(greedy.samplingMode == .greedy)
+        #expect(sampled.samplingMode == .random(top: 20, seed: 42))
+        #expect(
+            sampled.samplingMode
+                == .random(
+                    top: FallbackConstants.appleModelRetryChoices,
+                    seed: FallbackConstants.appleModelRetrySeed))
+        #expect(greedy.maximumResponseTokens == 200)
+        #expect(sampled.maximumResponseTokens == 200)
+        #expect(FallbackConstants.appleModelResponseTokens == 200)
     }
 
     @Test

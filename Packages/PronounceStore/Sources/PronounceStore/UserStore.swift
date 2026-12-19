@@ -1,11 +1,15 @@
 import Foundation
 import GRDB
-import PronounceKit
+import Synchronization
 
 /// The phone's own data, `user.sqlite`: recent searches, favorites, and saved answers (`04` §5).
 ///
 /// Its schema changes only through numbered migrations. Opening is synchronous, so a caller opens
 /// it off the main actor; each read and write after that runs off the main actor (REQ-ARCH-5).
+///
+/// A file SQLite reports damaged or not a database, on opening or on any later read or write, is
+/// set aside and an empty one started; the read or write then runs on the new file, so no error
+/// reaches the caller for it (REQ-USR-7, D-255, D-276).
 public final class UserStore: Sendable {
     /// What came of one try to open the file.
     private enum Opening {
@@ -47,14 +51,33 @@ public final class UserStore: Sendable {
         return numbered
     }
 
-    /// The connection.
-    private let queue: DatabaseQueue
+    /// The result of `PRAGMA quick_check` on a sound file.
+    private static let soundFile = "ok"
+
+    /// The connection's settings: SQLite overwrites what is deleted, so that text the user
+    /// deleted does not stay in the file's free pages (REQ-PRIV-5, D-276).
+    private static var configuration: Configuration {
+        var settings = Configuration()
+        settings.prepareDatabase { database in
+            try database.execute(sql: "PRAGMA secure_delete = ON")
+        }
+        return settings
+    }
+
+    /// The file.
+    private let url: URL
+
+    /// The connection, replaced when the file is found damaged after opening (D-276).
+    private let connection: Mutex<DatabaseQueue>
 
     /// Wraps an open, migrated connection.
     ///
-    /// - Parameter queue: The connection.
-    private init(queue: DatabaseQueue) {
-        self.queue = queue
+    /// - Parameters:
+    ///   - url: The file.
+    ///   - queue: The connection.
+    private init(url: URL, queue: DatabaseQueue) {
+        self.url = url
+        self.connection = Mutex(queue)
     }
 
     /// Opens the file, creating it and its folder if needed, and brings its schema up to date
@@ -69,45 +92,81 @@ public final class UserStore: Sendable {
     public static func open(url: URL) -> UserStore? {
         try? FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        guard let queue = openOrStartAgain(url) else {
+            return nil
+        }
+        return UserStore(url: url, queue: queue)
+    }
+
+    /// Opens the file, or sets it aside and starts an empty one when SQLite reports it damaged
+    /// (REQ-USR-7, D-255).
+    ///
+    /// - Parameter url: The file.
+    /// - Returns: The connection, or nil when the file cannot be used this time.
+    private static func openOrStartAgain(_ url: URL) -> DatabaseQueue? {
         switch tryOpening(url) {
         case .opened(let queue):
-            return UserStore(queue: queue)
+            return queue
 
         case .unavailable:
             return nil
 
         case .damaged:
-            guard setAside(url) else {
+            guard setAside(url), case .opened(let queue) = tryOpening(url) else {
                 return nil
             }
-            if case .opened(let queue) = tryOpening(url) {
-                return UserStore(queue: queue)
-            }
-            return nil
+            return queue
         }
     }
 
-    /// Opens and migrates the file once.
+    /// Opens, checks, and migrates the file once.
+    ///
+    /// The check reads every page, so that damage in any table is seen on opening and not only
+    /// on a later read (D-276).
     ///
     /// - Parameter url: The file.
     /// - Returns: What came of it.
     private static func tryOpening(_ url: URL) -> Opening {
+        let queue: DatabaseQueue
         do {
-            let connection = try DatabaseQueue(path: url.path)
+            queue = try DatabaseQueue(path: url.path, configuration: configuration)
+        } catch {
+            return isDamage(error) ? .damaged : .unavailable
+        }
+        do {
             let migrations = migrator
+            let (check, superseded) = try queue.read { database in
+                (
+                    try String.fetchAll(database, sql: "PRAGMA quick_check"),
+                    try migrations.hasBeenSuperseded(database)
+                )
+            }
+            guard check == [soundFile] else {
+                try? queue.close()
+                return .damaged
+            }
             // D-255: a newer version's file is left alone; migrating it would fail its checks.
-            if try connection.read({ database in try migrations.hasBeenSuperseded(database) }) {
+            if superseded {
+                try? queue.close()
                 return .unavailable
             }
-            try migrations.migrate(connection)
-            return .opened(connection)
-        } catch let error as DatabaseError
-            where error.resultCode == .SQLITE_NOTADB || error.resultCode == .SQLITE_CORRUPT
-        {
-            return .damaged
+            try migrations.migrate(queue)
+            return .opened(queue)
         } catch {
-            return .unavailable
+            try? queue.close()
+            return isDamage(error) ? .damaged : .unavailable
         }
+    }
+
+    /// Whether SQLite reports the file damaged or not a database (REQ-USR-7).
+    ///
+    /// - Parameter error: The error.
+    /// - Returns: True for SQLITE_CORRUPT and SQLITE_NOTADB.
+    private static func isDamage(_ error: any Error) -> Bool {
+        guard let failure = error as? DatabaseError else {
+            return false
+        }
+        return failure.resultCode == .SQLITE_NOTADB || failure.resultCode == .SQLITE_CORRUPT
     }
 
     /// Renames a damaged file aside, with the files SQLite keeps beside it, to the first free
@@ -170,20 +229,8 @@ public final class UserStore: Sendable {
         async throws(UserStoreError)
     {
         try await write { database in
-            let newest = try String.fetchOne(database, sql: "SELECT MAX(used_at) FROM recent")
-            try database.execute(
-                sql: """
-                    INSERT INTO recent (key, query, used_at) VALUES (?, ?, ?)
-                    ON CONFLICT (key) DO UPDATE SET query = excluded.query,
-                        used_at = excluded.used_at
-                    """,
-                arguments: [key, query, UserTime.text(of: date, after: newest)])
-            try database.execute(
-                sql: """
-                    DELETE FROM recent WHERE key NOT IN
-                        (SELECT key FROM recent ORDER BY used_at DESC, key LIMIT ?)
-                    """,
-                arguments: [StoreConstants.recentSearchLimit])
+            try Self.keep(query, key: key, at: date, in: database)
+            try Self.trimRecentSearches(in: database)
         }
     }
 
@@ -216,78 +263,6 @@ public final class UserStore: Sendable {
         }
     }
 
-    /// The favorites, newest first (REQ-UI-17).
-    ///
-    /// - Returns: The rows.
-    /// - Throws: `UserStoreError.database`, also for a kind code that names nothing.
-    public func favorites() async throws(UserStoreError) -> [StoredFavorite] {
-        try await read { database in
-            let rows = try Row.fetchAll(
-                database,
-                sql: """
-                    SELECT spelling, kind, context, entries, added_at FROM favorite
-                    ORDER BY added_at DESC, id DESC
-                    """)
-            return try rows.map { row in
-                let code = try row.decode(String.self, forColumn: "kind")
-                guard let kind = EntryKind(code: code) else {
-                    throw UserStoreError.database("favorite.kind: \(code)")
-                }
-                return StoredFavorite(
-                    spelling: try row.decode(String.self, forColumn: "spelling"),
-                    kind: kind,
-                    context: try row.decode(String.self, forColumn: "context"),
-                    entries: try row.decode(String.self, forColumn: "entries"),
-                    addedAt: try row.decode(String.self, forColumn: "added_at"))
-            }
-        }
-    }
-
-    /// Adds a favorite, or replaces the copy of one with the same spelling, kind, and context
-    /// and moves it to the top (REQ-USR-2, D-251).
-    ///
-    /// - Parameters:
-    ///   - spelling: The spelling.
-    ///   - kind: The kind.
-    ///   - context: The context.
-    ///   - entries: The copy of the card's entries.
-    ///   - date: When it was added.
-    /// - Throws: `UserStoreError.database`.
-    public func addFavorite(
-        spelling: String, kind: EntryKind, context: String, entries: String, at date: Date
-    ) async throws(UserStoreError) {
-        try await write { database in
-            let newest = try String.fetchOne(database, sql: "SELECT MAX(added_at) FROM favorite")
-            try database.execute(
-                sql: """
-                    INSERT INTO favorite (spelling, kind, context, entries, added_at)
-                    VALUES (?, ?, ?, ?, ?)
-                    ON CONFLICT (spelling, kind, context) DO UPDATE SET
-                        entries = excluded.entries, added_at = excluded.added_at
-                    """,
-                arguments: [
-                    spelling, kind.code, context, entries, UserTime.text(of: date, after: newest),
-                ])
-        }
-    }
-
-    /// Removes a favorite (REQ-UI-17).
-    ///
-    /// - Parameters:
-    ///   - spelling: Its spelling.
-    ///   - kind: Its kind.
-    ///   - context: Its context.
-    /// - Throws: `UserStoreError.database`.
-    public func removeFavorite(spelling: String, kind: EntryKind, context: String)
-        async throws(UserStoreError)
-    {
-        try await write { database in
-            try database.execute(
-                sql: "DELETE FROM favorite WHERE spelling = ? AND kind = ? AND context = ?",
-                arguments: [spelling, kind.code, context])
-        }
-    }
-
     /// Runs one read off the main actor and gives its errors the store's type.
     ///
     /// - Parameter body: The read.
@@ -296,13 +271,7 @@ public final class UserStore: Sendable {
     internal func read<Value: Sendable>(_ body: @escaping @Sendable (Database) throws -> Value)
         async throws(UserStoreError) -> Value
     {
-        do {
-            return try await queue.read(body)
-        } catch let error as UserStoreError {
-            throw error
-        } catch {
-            throw .database(String(describing: error))
-        }
+        try await run { queue in try await queue.read(body) }
     }
 
     /// Runs one write, in a transaction, off the main actor and gives its errors the store's type.
@@ -312,10 +281,53 @@ public final class UserStore: Sendable {
     internal func write(_ body: @escaping @Sendable (Database) throws -> Void)
         async throws(UserStoreError)
     {
+        try await run { queue in try await queue.write(body) }
+    }
+
+    /// Runs one read or write on the connection; when SQLite reports the file damaged, sets it
+    /// aside, starts an empty one, and runs it once more there (REQ-USR-7, D-276).
+    ///
+    /// - Parameter operation: The read or write.
+    /// - Returns: What it returns.
+    /// - Throws: `UserStoreError.database`.
+    private func run<Value: Sendable>(
+        _ operation: @Sendable (DatabaseQueue) async throws -> Value
+    ) async throws(UserStoreError) -> Value {
+        let used = connection.withLock { $0 }
         do {
-            try await queue.write(body)
+            return try await operation(used)
+        } catch let error as UserStoreError {
+            throw error
         } catch {
-            throw .database(String(describing: error))
+            guard Self.isDamage(error), let fresh = startAgain(after: used) else {
+                throw .database(String(describing: error))
+            }
+            do {
+                return try await operation(fresh)
+            } catch let error as UserStoreError {
+                throw error
+            } catch {
+                throw .database(String(describing: error))
+            }
+        }
+    }
+
+    /// Sets the damaged file aside and opens an empty one in its place, once for each damaged
+    /// connection, however many reads and writes found it (REQ-USR-7, D-276).
+    ///
+    /// - Parameter used: The connection that found the damage.
+    /// - Returns: The connection to use now, or nil when no new file could be started.
+    private func startAgain(after used: DatabaseQueue) -> DatabaseQueue? {
+        connection.withLock { current in
+            guard current === used else {
+                return current
+            }
+            try? used.close()
+            guard Self.setAside(url), case .opened(let fresh) = Self.tryOpening(url) else {
+                return nil
+            }
+            current = fresh
+            return fresh
         }
     }
 

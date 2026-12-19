@@ -5,6 +5,7 @@ import Testing
 @testable import PronounceFlow
 
 /// Tests of opening the dictionary and the problems that stop its use (REQ-DB-3, `06` §4).
+@Suite(.timeLimit(.minutes(1)))
 internal struct OpenedDictionaryTests {
     /// A new file path in the temporary folder.
     ///

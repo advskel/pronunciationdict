@@ -137,10 +137,15 @@ internal struct DropListTests {
             ])
         // D-234: Moby's 32 rows of another word follow, among them *Anderson* suˈlɑm,
         // then *Husseini* and *Pavin*, which a dictionary shows wrong.
-        let others = list.rows.dropFirst(4)
+        let others = list.rows.dropFirst(4).prefix(34)
         #expect(others.count == 34)
         #expect(others.allSatisfy { $0.source == PipelineConstants.moby })
         #expect(others.contains { $0.spelling == "Anderson" && $0.ipa == "suˈlɑm" })
+        // D-276: R3-37's row, Wikipedia's *Jonesboro* under the spelling *Jones*, is last.
+        #expect(
+            list.rows.dropFirst(38).map { "\($0.spelling) \($0.context) \($0.source)" } == [
+                "Jones Jonesboro, Arkansas wikipedia"
+            ])
         let american = list.rows.allSatisfy(\.language.isAmericanEnglish)
         #expect(american)
         // D-188: a link to a file names the line.

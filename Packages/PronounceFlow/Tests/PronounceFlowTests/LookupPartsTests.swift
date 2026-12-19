@@ -1,0 +1,196 @@
+import PronounceKit
+import PronounceStore
+import Testing
+
+@testable import PronounceFlow
+
+/// Tests of which entry the lookup takes for a base or a part, and of what it does without the
+/// key list (`07` §1, §3, REQ-FLOW-4, REQ-WF-1, REQ-WF-4, REQ-WF-5, D-277, D-278).
+@Suite(.timeLimit(.minutes(1)))
+internal struct LookupPartsTests {
+    /// The stand-in dictionary's keys, in key order, with their popularity.
+    private static let keys = [
+        ("bill", 150, "Bill"), ("delulu", 1, "delulu"), ("hud", 80, "HUD"), ("pad", 110, "PAD"),
+        ("pads", 120, "pads"), ("stand", 140, "stand"), ("start", 160, "START"),
+    ]
+
+    /// A `word` entry with one American pronunciation.
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - ipa: The pronunciation.
+    /// - Returns: The entry.
+    /// - Throws: `EntryError` for a broken rule.
+    private static func word(_ spelling: String, _ ipa: String) throws -> Entry {
+        try TestEntries.entry(spelling, .word, [TestEntries.american(ipa, ["cmudict"])])
+    }
+
+    /// A stand-in dictionary where capitals-only entries sort before the plain words, as `sort`
+    /// order has them: START and start, PAD and pad, HUD and maybe hud, the word and the name
+    /// Bill, and *pads*, a key under *pad* that is more popular than it (R3-2).
+    ///
+    /// - Parameter plainHud: Whether the small-letter word *hud* is there.
+    /// - Returns: The reader.
+    /// - Throws: `EntryError` for a broken rule.
+    private static func reader(plainHud: Bool = true) throws -> StubReader {
+        let bill = try TestEntries.entry("Bill", .name, [TestEntries.american("bɪl", ["cmudict"])])
+        let huds = [try word("HUD", "hʊd")] + (plainHud ? [try word("hud", "hʌd")] : [])
+        return StubReader(
+            [
+                "bill": [try word("bill", "bɪl"), bill],
+                "delulu": [try word("delulu", "dɪˈlulu")],
+                "hud": huds,
+                "pad": [try word("PAD", "ˌpiˌeɪˈdi"), try word("pad", "pæd")],
+                "pads": [try word("pads", "pædz")],
+                "stand": [try word("stand", "stænd")],
+                "start": [try word("START", "stɑt"), try word("start", "stɑɹt")],
+            ],
+            error: nil,
+            keys: keys.map { SearchKeyRow(key: $0.0, popularity: $0.1, display: $0.2) }
+        )
+    }
+
+    /// A lookup on a reader, with its key list loaded.
+    ///
+    /// - Parameter reader: The reader.
+    /// - Returns: The lookup.
+    private static func lookup(on reader: any EntryReading) async -> Lookup {
+        let keyList = KeyListLoader()
+        await keyList.start(reading: reader)
+        _ = await keyList.finished()
+        return Lookup(reader: reader, keyList: keyList)
+    }
+
+    /// What a lookup on the stand-in dictionary gives a query.
+    ///
+    /// - Parameter query: The query.
+    /// - Returns: The first entry's detail and first pronunciation; nothing when there is no
+    ///   entry.
+    /// - Throws: An error for a broken rule or a failed read.
+    private static func built(_ query: String) async throws -> [String] {
+        let outcome = try await lookup(on: reader()).outcome(
+            for: query, correcting: true, turnedDown: [])
+        guard let entry = outcome.entries.first else {
+            return []
+        }
+        return [entry.detail ?? "", entry.pronunciations.first?.ipa ?? ""]
+    }
+
+    @Test
+    internal func `D-277 step 1 shows the entry spelled exactly as typed first`() async throws {
+        let lookup = await Self.lookup(on: try Self.reader())
+        for (query, order) in [
+            ("start", ["start", "START"]), ("START", ["START", "start"]),
+            // Neither is spelled so: both are, ignoring case, and keep `sort` order.
+            ("Start", ["START", "start"]),
+        ] {
+            let outcome = try await lookup.outcome(for: query, correcting: true, turnedDown: [])
+            #expect(outcome.entries.map(\.spelling) == order)
+        }
+    }
+
+    @Test
+    internal func `D-277 an inflection's base is the entry spelled as typed`() async throws {
+        #expect(try await Self.built("hudding") == ["from hud", "ˈhʌdɪŋ"])
+        #expect(try await Self.built("HUDDING") == ["from HUD", "ˈhʊdɪŋ"])
+        // Without the plain word, the capitals-only entry is the base.
+        let capitalsOnly = await Self.lookup(on: try Self.reader(plainHud: false))
+        let outcome = try await capitalsOnly.outcome(
+            for: "hudding", correcting: true, turnedDown: [])
+        #expect(outcome.entries.first?.detail == "from HUD")
+    }
+
+    @Test
+    internal func `D-277 a compound's parts are the entries spelled as the query has them`()
+        async throws
+    {
+        #expect(try await Self.built("padstand") == ["from pad + stand", "ˈpædˌstænd"])
+        #expect(try await Self.built("PADstand") == ["from PAD + stand", "ˌpiˌeɪˈdiˌstænd"])
+        #expect(try await Self.built("startpad") == ["from start + pad", "ˈstɑɹtˌpæd"])
+        // R3-14: punctuation the search key ignores is no part of how a part is typed.
+        #expect(try await Self.built("start.pad") == ["from start + pad", "ˈstɑɹtˌpæd"])
+    }
+
+    @Test
+    internal func `D-277 a name's part is the entry spelled as typed`() async throws {
+        #expect(try await Self.built("start delulu") == ["from start + delulu", "ˈstɑɹt dɪˈlulu"])
+        #expect(try await Self.built("START delulu") == ["from START + delulu", "ˈstɑt dɪˈlulu"])
+    }
+
+    @Test
+    internal func `D-278 when the key list failed to load, no compound is built`() async throws {
+        let failing = KeyListProbeReader(try Self.reader(), failsKeyList: true, gate: nil)
+        let keyList = KeyListLoader()
+        await keyList.start(reading: failing)
+        #expect(await keyList.finished() == nil)
+        #expect(failing.loads == 1)
+        // R3-2: *pad* is not the most popular key that starts with "pad", and no read gives
+        // one key's popularity, so in this state compounds are skipped, as step 4 is.
+        for lookup in [
+            Lookup(reader: failing, keyList: keyList), Lookup(reader: failing, keyList: nil),
+        ] {
+            let compound = try await lookup.outcome(
+                for: "padstand", correcting: true, turnedDown: [])
+            #expect(compound.entries.isEmpty)
+            #expect(compound.didYouMean.isEmpty)
+            // D-249: step 4 needs the list too: no correction and no "Did you mean".
+            let typo = try await lookup.outcome(for: "strat", correcting: true, turnedDown: [])
+            #expect(typo.entries.isEmpty)
+            #expect(typo.correction == nil)
+            #expect(typo.didYouMean.isEmpty)
+            // Step 3 and a name of several words need no key list.
+            let inflected = try await lookup.outcome(
+                for: "hudding", correcting: true, turnedDown: [])
+            #expect(inflected.entries.first?.detail == "from hud")
+            let name = try await lookup.outcome(
+                for: "start delulu", correcting: true, turnedDown: [])
+            #expect(name.entries.first?.detail == "from start + delulu")
+        }
+        // With the list, the same reader's compound is built, and the typo corrected.
+        #expect(try await Self.built("padstand").first == "from pad + stand")
+        let corrected = try await Self.lookup(on: try Self.reader()).outcome(
+            for: "strat", correcting: true, turnedDown: [])
+        #expect(corrected.correction?.shown == "START")
+    }
+
+    @Test
+    internal func `REQ-WF-5 a word with a name entry and a word entry gives the name`()
+        async throws
+    {
+        let outcome = try await Self.lookup(on: try Self.reader()).outcome(
+            for: "bill delulu", correcting: true, turnedDown: [])
+        let entry = try #require(outcome.entries.first)
+        #expect(entry.kind == .name)
+        #expect(entry.spelling == "bill delulu")
+        #expect(entry.detail == "from Bill + delulu")
+    }
+
+    @Test
+    internal func `REQ-WF-5 a part known only by inflection joins a name`() async throws {
+        let outcome = try await Self.lookup(on: try Self.reader()).outcome(
+            for: "Bill delulus", correcting: true, turnedDown: [])
+        let entry = try #require(outcome.entries.first)
+        #expect(entry.kind == .name)
+        #expect(entry.pronunciations.map(\.ipa) == ["ˈbɪl dɪˈluluz"])
+        // A word no rule gives stops the name.
+        let unknown = try await Self.lookup(on: try Self.reader()).outcome(
+            for: "Bill zzyzx", correcting: true, turnedDown: [])
+        #expect(unknown.entries.isEmpty)
+    }
+
+    @Test
+    internal func `REQ-KEY-1 punctuation the search key ignores does not stop steps 3 to 5`()
+        async throws
+    {
+        // R3-12, R3-14: the same built forms as without the period or the question mark.
+        #expect(try await Self.built("hudding.") == ["from hud", "ˈhʌdɪŋ"])
+        #expect(try await Self.built("padstand?") == ["from pad + stand", "ˈpædˌstænd"])
+        #expect(try await Self.built("pad.stand") == ["from pad + stand", "ˈpædˌstænd"])
+        #expect(try await Self.built("start delulu.") == ["from start + delulu", "ˈstɑɹt dɪˈlulu"])
+        let fixture = try await FixtureDictionary.opened()
+        let outcome = try await Self.lookup(on: fixture.reader).outcome(
+            for: "delulus.", correcting: true, turnedDown: [])
+        #expect(outcome.correction == nil)
+        #expect(outcome.entries.first?.detail == "from delulu")
+    }
+}

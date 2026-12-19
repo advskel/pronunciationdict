@@ -8,6 +8,9 @@ internal final class ChangeCount: Sendable {
     /// The number of changes so far.
     internal var count: Int { value.withLock { $0 } }
 
+    /// Whether nothing was counted.
+    internal var isEmpty: Bool { value.withLock { $0 < 1 } }
+
     /// Counts one more change.
     internal func add() {
         value.withLock { $0 += 1 }

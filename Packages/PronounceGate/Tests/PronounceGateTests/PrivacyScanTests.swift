@@ -1,0 +1,162 @@
+import Foundation
+import Testing
+
+@testable import PronounceGate
+
+/// Tests that the app, and every package it links, holds no networking or logging code
+/// (REQ-ARCH-4, REQ-PRIV-3, REQ-PRIV-6), by scanning their Swift code (R1-6, R3-9).
+internal struct PrivacyScanTests {
+    /// What reaches the network from Swift (REQ-ARCH-4, REQ-PRIV-3, R1-6, R3-9).
+    ///
+    /// The URL loading system and its relatives, the Network framework, web views, CloudKit, remote
+    /// images, and Foundation's own ways of reading a URL: its `lines` and `resourceBytes`, and a
+    /// type made from the contents of any URL, such as `Data(contentsOf:)`. The last cannot tell a
+    /// remote URL from a file's, so each read of a local file is named in `localReads`.
+    private static let networkingPattern =
+        #"URLSession|URLRequest|NSURLConnection|NWConnection|CFNetwork|"#
+        + #"import\s+(Network|WebKit|CloudKit)\b|AsyncImage|\.(lines|resourceBytes)(?!\w)|"#
+        + #"(^|\W)[A-Z]\w*\s*\(\s*contentsOf:|\.init\s*\(\s*contentsOf:"#
+
+    /// The app's reads of a URL's contents that read a file of its own bundle, never the network.
+    ///
+    /// Each line as it stands, trimmed, by the file's path from the repository's folder. A new read
+    /// of a file is added here after a look at where its URL comes from (R3-9).
+    private static let localReads = [
+        // The URL is `Bundle.main.url(forResource:withExtension:)`'s (REQ-LIC-4).
+        "App/LicenseTextScreen.swift": [
+            #"return (try? String(contentsOf: url, encoding: .utf8)) ?? """#
+        ]
+    ]
+
+    /// What writes text to a log or to a crash report: printing, the system's logs, the standard
+    /// error stream, and a fatal error whose message holds interpolated text (REQ-PRIV-6, R1-6).
+    private static let loggingPattern =
+        #"\b(print|debugPrint|NSLog|os_log|dump|fputs|syslog)\(|\bLogger\b|import\s+os\b|OSLog|"#
+        + #"standardError|(fatalError|preconditionFailure|assertionFailure)\("[^"]*\\\("#
+
+    /// One sample of each alternative of the two patterns, which the scans must see (R1-6).
+    private static let samplesTheScansSee = [
+        "let s = URLSession.shared", "var r = URLRequest(url: u)", "NSURLConnection(request: r)",
+        "NWConnection(host: h, port: p)", "CFNetworkCopySystemProxySettings()",
+        "import  Network", "import WebKit", "import CloudKit", "AsyncImage(url: u)",
+        "Data(contentsOf: URL(string: s)!)", "for try await line in url.lines {",
+        "let (bytes, _) = try await URL(string: s)!.resourceBytes",
+        "String(contentsOf: remoteURL, encoding: .utf8)", "try? Data(contentsOf: remote)",
+        "self.init(contentsOf: u)", "NSData (contentsOf: u)",
+        "let first = url.lines.makeAsyncIterator()", "Foundation.Data(contentsOf: u)",
+        "print(query)", "debugPrint(query)",
+        "NSLog(query)", "os_log(query)", "dump(query)", "fputs(query, stderr)",
+        "syslog(3, query)", "let l = Logger()", "import os", "import OSLog",
+        "FileHandle.standardError.write(d)", #"fatalError("no \(query)")"#,
+        #"preconditionFailure("no \(query)")"#, #"assertionFailure("no \(query)")"#,
+    ]
+
+    /// Code like the scans' samples that they must not take for networking or logging.
+    private static let samplesTheScansLeave = [
+        "import NetworkStatus", "fingerprint(x)", #"fatalError("unreachable")"#,
+        "keys.append(contentsOf: more)", "list.insert(contentsOf: more, at: 0)",
+        "let n = headlines.count", "text.linesOfCode", "Data(count: 4)",
+        "keys.appendSorted(contentsOf: more)",
+    ]
+
+    /// The Swift files of the app and of every package the Xcode project links, read from the
+    /// project file, so that a package linked later is scanned too (R1-6).
+    ///
+    /// - Returns: Each file's path.
+    /// - Throws: An error if the project file or a folder cannot be read.
+    private static func appFiles() throws -> [String] {
+        let project = try RepositoryRulesTests.text(
+            of: "PronunciationDict.xcodeproj/project.xcproj")
+        let linked = project.matches(of: #/"path": "(Packages/[A-Za-z]+)"/#).map { match in
+            "\(match.1)/Sources"
+        }
+        let folders = ["App"] + Set(linked).sorted()
+        return try SourceFiles.swiftFiles(
+            under: folders.map { RepositoryRulesTests.root.appendingPathComponent($0).path })
+    }
+
+    /// The files among the app's whose code matches a pattern.
+    ///
+    /// - Parameter pattern: A regular expression.
+    /// - Returns: Each matching file's path.
+    /// - Throws: An error if a file cannot be read or the pattern is not valid.
+    private static func appFiles(matching pattern: String) throws -> [String] {
+        let expression = try Regex(pattern)
+        return try appFiles().filter { file in
+            try String(contentsOfFile: file, encoding: .utf8).contains(expression)
+        }
+    }
+
+    /// The lines of the app's files that match the networking pattern, leaving out the reads of
+    /// local files that `localReads` names.
+    ///
+    /// - Returns: Each line found, as its file's path, its number, and its text.
+    /// - Throws: An error if a file cannot be read or the pattern is not valid.
+    private static func networkingLines() throws -> [String] {
+        let expression = try Regex(networkingPattern)
+        let prefix = RepositoryRulesTests.root.path + "/"
+        var found: [String] = []
+        for file in try appFiles() {
+            let path = file.hasPrefix(prefix) ? String(file.dropFirst(prefix.count)) : file
+            let allowed = localReads[path] ?? []
+            let lines = try String(contentsOfFile: file, encoding: .utf8)
+                .split(separator: "\n", omittingEmptySubsequences: false)
+            for (index, line) in lines.enumerated() where line.contains(expression) {
+                let text = line.trimmingCharacters(in: .whitespaces)
+                if !allowed.contains(text) {
+                    found.append("\(path):\(index + 1): \(text)")
+                }
+            }
+        }
+        return found
+    }
+
+    @Test
+    internal func `REQ-ARCH-4 the app has no networking code`() throws {
+        #expect(try Self.appFiles().count > 1)
+        let found = try Self.networkingLines()
+        #expect(found.isEmpty, "\(found)")
+    }
+
+    @Test
+    internal func `REQ-ARCH-4 each local read the scan leaves out is still in its file (R3-9)`()
+        throws
+    {
+        let expression = try Regex(Self.networkingPattern)
+        for (path, lines) in Self.localReads {
+            let code = try RepositoryRulesTests.text(of: path)
+            for line in lines {
+                #expect(line.contains(expression), "the scan would not see \(line)")
+                #expect(code.contains(line), "\(path) no longer has \(line)")
+            }
+        }
+    }
+
+    @Test
+    internal func `REQ-PRIV-6 the app writes nothing to a log`() throws {
+        #expect(try Self.appFiles(matching: Self.loggingPattern).isEmpty)
+    }
+
+    @Test
+    internal func `REQ-ARCH-4 the scans see what they look for (R1-6)`() throws {
+        let either = try Regex(Self.networkingPattern + "|" + Self.loggingPattern)
+        for sample in Self.samplesTheScansSee {
+            #expect(sample.contains(either), "not seen: \(sample)")
+        }
+        for sample in Self.samplesTheScansLeave {
+            #expect(!sample.contains(either), "taken wrongly: \(sample)")
+        }
+    }
+
+    @Test
+    internal func `REQ-ARCH-4 the scans cover every package the app links (R1-6)`() throws {
+        let folders = Set(
+            try Self.appFiles().compactMap { path in
+                path.components(separatedBy: "/Packages/").last?.components(separatedBy: "/").first
+            })
+        #expect(
+            folders.isSuperset(of: [
+                "PronounceFallback", "PronounceFlow", "PronounceKit", "PronounceStore",
+            ]))
+    }
+}

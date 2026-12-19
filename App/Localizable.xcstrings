@@ -757,6 +757,18 @@
         }
       }
     },
+    "With the model's weights, bart_g2p.safetensors, from PeterReid/graphemes_to_phonemes_en_us on Hugging Face, also under the Apache License 2.0." : {
+      "comment" : "D-281: the weights bundled with swift-bart-g2p, on Licenses",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the model's weights, bart_g2p.safetensors, from PeterReid/graphemes_to_phonemes_en_us on Hugging Face, also under the Apache License 2.0."
+          }
+        }
+      }
+    },
     "Word" : {
       "comment" : "D-130: the kind word",
       "extractionState" : "manual",

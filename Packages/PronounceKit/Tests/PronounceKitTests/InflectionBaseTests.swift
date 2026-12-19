@@ -49,6 +49,18 @@ internal struct InflectionBaseTests {
     }
 
     @Test
+    internal func `REQ-WF-1 the ending is judged without what the search key ignores (R3-12)`() {
+        let plain = Self.bases("delulus")
+        #expect(plain == ["delulu +s"])
+        #expect(Self.bases("delulus.") == plain)
+        #expect(Self.bases("delulus?") == plain)
+        #expect(Self.bases("delulus!\"") == plain)
+        #expect(Self.bases("running…") == Self.bases("running"))
+        // An apostrophe after the s is the possessive's, not punctuation.
+        #expect(Self.bases("boys'.") == ["boy +s"])
+    }
+
+    @Test
     internal func `P-WF-1 a base has at least three letters`() {
         #expect(Self.bases("cats") == ["cat +s"])
         #expect(Self.bases("bus").isEmpty)

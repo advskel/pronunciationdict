@@ -17,82 +17,99 @@ internal struct GuessLookup: Sendable {
     /// Step 6: the saved answer under the query's search key, marked used (D-262).
     ///
     /// - Parameter query: The query as typed.
-    /// - Returns: The answers; none when none is saved or it cannot be read.
-    internal func saved(for query: String) async -> [EngineAnswer] {
+    /// - Returns: The saved answer; nil when none is saved or it cannot be read.
+    internal func saved(for query: String) async -> SavedAnswer? {
         let key = SpellingKeys.searchKey(query)
-        guard let store, !key.isEmpty, let row = try? await store.savedAnswer(key: key) else {
-            return []
+        guard let store, !key.isEmpty, let row = try? await store.savedAnswer(key: key),
+            let saved = SavedAnswerText.answer(
+                from: row.records, engines: row.engines, query: query, fallback: fallback)
+        else {
+            return nil
         }
-        let answers = SavedAnswerText.answers(from: row.records, query: query, fallback: fallback)
-        guard !answers.isEmpty else {
-            return []
-        }
+        // D-262: an answer that was shown is the last to go when P-FB-5 is reached.
         try? await store.markAnswerUsed(key: key, at: clock.now())
-        return answers
+        return saved
     }
 
-    /// Step 7: the engines' answers as they come (REQ-FB-6); the caller saves them once all
-    /// have come (REQ-SAVE-1).
+    /// Step 7: what comes of asking each available engine, as it finishes (REQ-FB-6); the
+    /// caller saves the answers once all have come (REQ-SAVE-1).
     ///
     /// - Parameter query: The query as typed.
-    /// - Returns: The answers, as each engine finishes.
-    internal func stream(for query: String) -> AsyncStream<EngineAnswer> {
-        fallback.answerStream(for: query)
+    /// - Returns: One ask for each engine that was available, as it finishes.
+    internal func stream(for query: String) -> AsyncStream<EngineAsk> {
+        fallback.askStream(for: query)
     }
 
-    /// Whether an engine that did not answer a saved answer is available now (REQ-SAVE-2).
+    /// Whether an engine that was not asked for a saved answer is available now (REQ-SAVE-2,
+    /// D-284), checked off the main actor (REQ-ARCH-5).
     ///
-    /// - Parameter saved: The answers saved before.
+    /// - Parameter saved: The saved answer.
     /// - Returns: True when one is.
-    internal func hasNewEngine(besides saved: [EngineAnswer]) async -> Bool {
-        await fallback.hasNewEngine(besides: Set(saved.map(\.source)))
+    @concurrent
+    internal func hasNewEngine(besides saved: SavedAnswer) async -> Bool {
+        await fallback.hasNewEngine(besides: saved.asked)
     }
 
-    /// REQ-SAVE-2: asks each available engine that did not answer before, and saves the answer
-    /// with what it adds.
+    /// REQ-SAVE-2: asks each available engine that was not asked for a saved answer, off the
+    /// main actor (REQ-ARCH-5, D-284).
     ///
     /// - Parameters:
     ///   - query: The query as typed.
-    ///   - saved: The answers saved before.
-    /// - Returns: The answers with the new ones, in P-FB-3's order; none when no engine added
-    ///   one.
-    internal func refreshed(for query: String, saved: [EngineAnswer]) async -> [EngineAnswer] {
-        let answered = Set(saved.map(\.source))
-        guard await fallback.hasNewEngine(besides: answered) else {
-            return []
+    ///   - saved: The saved answer.
+    /// - Returns: The saved answer with the engines now asked and what they answered, in
+    ///   P-FB-3's order; nil when no engine was asked.
+    @concurrent
+    internal func asking(_ query: String, beyond saved: SavedAnswer) async -> SavedAnswer? {
+        var answers = saved.answers
+        var asked = saved.asked
+        for await ask in fallback.askStream(for: query, skipping: saved.asked) {
+            asked.insert(ask.source)
+            if let answer = ask.answer {
+                answers.append(answer)
+            }
         }
-        let added = await fallback.answers(for: query, skipping: answered)
-        guard !added.isEmpty else {
-            return []
+        guard asked != saved.asked else {
+            return nil
         }
-        let all = fallback.ordered(saved + added)
-        await save(all, for: query)
-        return all
+        return SavedAnswer(answers: fallback.ordered(answers), asked: asked)
     }
 
     /// REQ-SAVE-3: deletes every saved answer whose key the dictionary has.
     ///
     /// - Parameter keyList: The dictionary's search keys.
     internal func sweep(keyList: LoadedKeyList) async {
+        await sweep { keyList.matcher.contains(key: $0) }
+    }
+
+    /// REQ-SAVE-3: deletes every saved answer whose key is known, the keys matched off the main
+    /// actor (REQ-ARCH-5).
+    ///
+    /// - Parameter isKnown: Whether the dictionary has a key.
+    @concurrent
+    internal func sweep(isKnown: @Sendable (String) -> Bool) async {
         guard let store, let keys = try? await store.savedAnswerKeys() else {
             return
         }
-        let known = keys.filter { keyList.matcher.contains(key: $0) }
+        let known = keys.filter(isKnown)
         try? await store.deleteSavedAnswers(keys: known)
     }
 
-    /// Saves answers under the query's search key, with the engines that answered, when there
-    /// are any (REQ-SAVE-1).
+    /// Saves answers under the query's search key, with every engine that was asked, when there
+    /// are any answers (REQ-SAVE-1, D-284).
     ///
     /// - Parameters:
     ///   - answers: The answers, in P-FB-3's order.
+    ///   - asked: The engines that were asked, whether they answered or not.
     ///   - query: The query as typed.
-    internal func save(_ answers: [EngineAnswer], for query: String) async {
+    internal func save(_ answers: [EngineAnswer], asked: Set<SourceCode>, for query: String) async {
         let key = SpellingKeys.searchKey(query)
         guard let store, !answers.isEmpty, !key.isEmpty else {
             return
         }
-        let text = SavedAnswerText.text(of: answers)
+        // P-FB-3's order, then an engine this build does not have, by its code.
+        let order = fallback.engines.map(\.source)
+        let others = asked.subtracting(order).sorted { $0.rawValue < $1.rawValue }
+        let text = SavedAnswerText.text(of: answers, asked: order.filter(asked.contains) + others)
         try? await store.saveAnswer(
             key: key,
             query: query,

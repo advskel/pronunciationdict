@@ -6,7 +6,8 @@ import Testing
 @testable import PronouncePipeline
 
 /// Tests that tie the committed dictionary, `App/Resources/dictionary.sqlite`, to the inputs it
-/// is built from, and the data version to those inputs (REQ-DEV-8, D-212, D-228).
+/// is built from, and the data version to those inputs and to the dictionary itself (REQ-DEV-8,
+/// D-212, D-228, D-282).
 ///
 /// The gate has no time for a full build, so these are the cheap checks that a change to the
 /// manifest, the override list, or the drop list was followed by one.
@@ -60,6 +61,42 @@ internal struct CommittedDictionaryTests {
         }
         let dropped = try AmericanIPA(row.ipa)
         return entry.pronunciations.contains { $0.americanIPA?.isSameSound(as: dropped) == true }
+    }
+
+    /// Whether the committed dictionary differs from the one the last commit holds (D-282).
+    ///
+    /// - Returns: True when it differs; false when it is the same or there is no last commit to
+    ///   compare with (the other test of D-212 reports that).
+    private static func dictionaryChanged() -> Bool {
+        guard
+            case .file(let committed) = LastCommit.file(
+                PipelineConstants.dictionaryPath, in: repository)
+        else {
+            return false
+        }
+        return committedHash(of: committed) != FileHash.sha256(of: dictionary)
+    }
+
+    /// The SHA-256 of a committed file: the one its Git LFS pointer names, or its own when git
+    /// holds the file itself.
+    ///
+    /// - Parameter committed: What git holds for the file.
+    /// - Returns: The SHA-256, in lowercase hexadecimal.
+    private static func committedHash(of committed: Data) -> String? {
+        let prefix = "oid sha256:"
+        if let text = String(bytes: committed, encoding: .utf8),
+            text.hasPrefix("version https://git-lfs"),
+            let line = text.split(separator: "\n").first(where: { $0.hasPrefix(prefix) })
+        {
+            return String(line.dropFirst(prefix.count))
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "committed-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: url) }
+        guard (try? committed.write(to: url)) != nil else {
+            return nil
+        }
+        return FileHash.sha256(of: url)
     }
 
     @Test
@@ -148,18 +185,41 @@ internal struct CommittedDictionaryTests {
             return
         }
         let last = try Manifest.read(data)
-        let changed = Self.pinnedInputs.filter { path in
+        var changed = Self.pinnedInputs.filter { path in
             let working = FileManager.default.contents(
                 atPath: Self.repository.appendingPathComponent(path).path)
             return LastCommit.file(path, in: Self.repository)
                 != working.map(LastCommit.Answer.file) ?? .absent
+        }
+        // D-282: a rebuilt dictionary moves the data version too, so that no two dictionaries
+        // carry one version.
+        if Self.dictionaryChanged() {
+            changed.append(PipelineConstants.dictionaryPath)
         }
         #expect(
             changed.isEmpty || Self.version(of: manifest) > Self.version(of: last),
             """
             \(changed.joined(separator: ", ")) changed since the last commit, and the data \
             version is still \(last.dataVersion): set a later `date` in data/sources.json, or \
-            the next `revision` for a change on the same day (D-97, D-183, D-188, D-212)
+            the next `revision` for a change on the same day (D-97, D-183, D-188, D-212, D-282)
             """)
+    }
+
+    @Test
+    internal func `D-282 a committed dictionary is known by the SHA-256 of its Git LFS pointer`() {
+        let pointer = Data(
+            """
+            version https://git-lfs.github.com/spec/v1
+            oid sha256:3cfea8c6eaf14f8d5dcc5f2cbf6f73448bd4c67e9edfeae480b4fc3ca5e309f3
+            size 86712320
+
+            """.utf8)
+        #expect(
+            Self.committedHash(of: pointer)
+                == "3cfea8c6eaf14f8d5dcc5f2cbf6f73448bd4c67e9edfeae480b4fc3ca5e309f3")
+        // A file stored without Git LFS is hashed as it is.
+        #expect(
+            Self.committedHash(of: Data("abc".utf8))
+                == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
     }
 }

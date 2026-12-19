@@ -15,9 +15,6 @@ internal actor GatedReader: EntryReading {
     /// Lets the held read go on.
     private var gate: CheckedContinuation<Void, Never>?
 
-    /// Wakes a test waiting for the held read to start.
-    private var startWaiter: CheckedContinuation<Void, Never>?
-
     /// Whether the held read has started.
     private var started = false
 
@@ -38,8 +35,6 @@ internal actor GatedReader: EntryReading {
     internal func entries(forKey key: String) async -> [Entry] {
         if key == heldKey {
             started = true
-            startWaiter?.resume()
-            startWaiter = nil
             await withCheckedContinuation { continuation in
                 gate = continuation
             }
@@ -47,14 +42,10 @@ internal actor GatedReader: EntryReading {
         return entriesByKey[key] ?? []
     }
 
-    /// Waits until the held read has started.
+    /// Waits until the held read has started, giving up with an issue after a bound, so that
+    /// a test whose rule broke fails instead of waiting for good (R3-27).
     internal func waitUntilHeld() async {
-        guard !started else {
-            return
-        }
-        await withCheckedContinuation { continuation in
-            startWaiter = continuation
-        }
+        await TestWait.until("the held read starts") { started }
     }
 
     /// Lets the held read go on.

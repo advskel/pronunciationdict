@@ -12,7 +12,7 @@ internal struct DataSourcesScreen: View {
     internal var body: some View {
         List {
             Section {
-                Text(DisplayTexts.dictionaryLicense)
+                licenseSentence
                 if let url = DisplayTexts.dictionaryDownloadURL {
                     Link(destination: url) {
                         Text(DisplayTexts.downloadDictionary)
@@ -26,6 +26,19 @@ internal struct DataSourcesScreen: View {
             }
         }
         .navigationTitle(Text(DisplayTexts.dataSources))
+    }
+
+    /// The sentence on the dictionary's license, which opens the text of CC BY-SA 4.0 in the
+    /// browser (REQ-UI-19, D-281).
+    @ViewBuilder private var licenseSentence: some View {
+        if let url = DisplayTexts.dictionaryLicenseURL {
+            Link(destination: url) {
+                Text(DisplayTexts.dictionaryLicense)
+                    .multilineTextAlignment(.leading)
+            }
+        } else {
+            Text(DisplayTexts.dictionaryLicense)
+        }
     }
 
     /// A source's name, license, credit, and link.

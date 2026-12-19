@@ -4,6 +4,9 @@ internal enum GateConstants {
     /// P-DEV-1: the least share of a package's lines that its tests must cover, in percent.
     internal static let coverageFloorPercent = 90
 
+    /// P-VER-5: the Swift version the gate runs with, its major and minor numbers (D-283).
+    internal static let swiftVersion = "6.4"
+
     /// P-VER-9: the SwiftLint version the gate runs with (D-58).
     internal static let swiftLintVersion = "0.65.1"
 

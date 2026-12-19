@@ -36,7 +36,6 @@ public struct FlowClock: Sendable {
     /// Starts timing.
     ///
     /// - Returns: What reads the time since the start.
-    @preconcurrency
     public func start() -> @Sendable () -> Duration {
         starter()
     }

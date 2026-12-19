@@ -5,6 +5,7 @@ import Testing
 @testable import PronounceFlow
 
 /// Tests of the suggestions for the text typed so far (`07` §2, REQ-SRCH-1, REQ-SRCH-2).
+@Suite(.timeLimit(.minutes(1)))
 internal struct SuggestionSearchTests {
     /// The keys of the stand-in reader, in key order.
     private static let keys = [
@@ -84,6 +85,33 @@ internal struct SuggestionSearchTests {
         await #expect(throws: DictionaryReadError.damaged("read")) {
             try await failing.suggestions(for: "joh")
         }
+    }
+
+    @Test
+    internal func `P-SRCH-2 at most eight suggestions show, the best first`() async throws {
+        // R3-34: twelve keys start with "wor", ten more are one letter from it.
+        let starts = (0..<12).map { index in
+            SearchKeyRow(
+                key: "wor\(index + 10)", popularity: 100 + index, display: "wor\(index + 10)")
+        }
+        let near = (0..<10).map { index in
+            SearchKeyRow(key: "wxr\(index + 10)", popularity: 50, display: "wxr\(index + 10)")
+        }
+        let rows = (starts + near).sorted { $0.key < $1.key }
+        let search = SuggestionSearch(
+            reader: StubReader([:], error: nil, keys: rows), keyList: try Self.loaded(rows))
+        let prefixes = try await search.suggestions(for: "wor")
+        #expect(prefixes.count == FlowConstants.suggestionCount)
+        #expect(FlowConstants.suggestionCount == 8)
+        // The most popular eight of the twelve.
+        #expect(prefixes == (14...21).reversed().map { "wor\($0)" })
+        // Two true prefixes, then typo matches up to eight in all.
+        let mixed = try await search.suggestions(for: "wor2")
+        #expect(mixed.prefix(2) == ["wor21", "wor20"])
+        #expect(mixed.count == FlowConstants.suggestionCount)
+        // Before the list loads, the prefix read gives at most eight too.
+        let early = SuggestionSearch(reader: StubReader([:], error: nil, keys: rows), keyList: nil)
+        #expect(try await early.suggestions(for: "wor").count == FlowConstants.suggestionCount)
     }
 
     @Test

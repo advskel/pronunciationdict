@@ -6,6 +6,7 @@ import Testing
 /// Tests of the corrections, "Did you mean", and built cards the screen shows (REQ-UI-15,
 /// REQ-FLOW-6, D-249), below the screen (D-59).
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 internal struct SearchModelCorrectionTests {
     /// A model on the fixture dictionary, started, with its key list loaded.
     ///
@@ -60,6 +61,27 @@ internal struct SearchModelCorrectionTests {
         // Without a correction on screen, it does nothing.
         await model.searchInstead()
         #expect(model.content == .nothingFound(didYouMean: []))
+    }
+
+    @Test
+    internal func `D-285 after Search instead, the entry turned down is not offered again`()
+        async
+    {
+        let model = await Self.started()
+        model.query = "peabdoy, massachusetts"
+        await model.submit()
+        guard case .corrected(let correction, let cards) = model.content else {
+            Issue.record("not corrected: \(model.content)")
+            return
+        }
+        // R3-13: the query as typed, with only the corrected word replaced.
+        #expect(correction.shown == "Peabody, massachusetts")
+        #expect(cards.map(\.context) == ["Peabody, Massachusetts"])
+        await model.searchInstead()
+        // O-171: the correction's text is no key's display text, but its entry's context is:
+        // "Peabody, Massachusetts" is one edit from the query, and was just turned down.
+        #expect(model.content == .nothingFound(didYouMean: []))
+        #expect(model.query == "peabdoy, massachusetts")
     }
 
     @Test

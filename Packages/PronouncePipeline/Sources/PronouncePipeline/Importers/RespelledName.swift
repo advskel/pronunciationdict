@@ -1,3 +1,5 @@
+import PronounceKit
+
 /// A name as the two respelling sources write it before its respelling, read as D-176 says.
 ///
 /// "Surname, Given" gives the context "Given Surname" (P-ENT-5). Text in brackets or quotes and a
@@ -121,10 +123,10 @@ internal struct RespelledName: Equatable {
     /// - Returns: The word, empty when it was only dashes.
     private static func withoutEdgeDashes(_ word: Substring) -> String {
         var kept = word
-        while let first = kept.first, PipelineConstants.nameHyphens.contains(first) {
+        while let first = kept.first, SpellingKeys.isHyphen(first) {
             kept.removeFirst()
         }
-        while let last = kept.last, PipelineConstants.nameHyphens.contains(last) {
+        while let last = kept.last, SpellingKeys.isHyphen(last) {
             kept.removeLast()
         }
         return String(kept)
@@ -145,7 +147,7 @@ internal struct RespelledName: Equatable {
     internal func lined(_ respelling: String) -> String? {
         let pieces = respelling.split(whereSeparator: \.isWhitespace)
             .filter { $0.contains(where: \.isLetter) }
-        let words = context.split { $0.isWhitespace || PipelineConstants.nameHyphens.contains($0) }
+        let words = context.split { $0.isWhitespace || SpellingKeys.isHyphen($0) }
             .count
         guard pieces.count > words else {
             return respelling

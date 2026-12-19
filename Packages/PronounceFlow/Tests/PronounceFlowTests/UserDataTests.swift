@@ -7,6 +7,7 @@ import Testing
 
 /// Tests of recent searches and favorites below the screen (`04` §5, `06` §2, §3, §8, D-59).
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 internal struct UserDataTests {
     /// A fixed time, December 18, 2026, 14:03:22 UTC.
     nonisolated private static let start = Date(timeIntervalSince1970: 1_797_602_602)
@@ -169,6 +170,27 @@ internal struct UserDataTests {
         #expect(item.card?.pronunciations.first?.note == "a made-up name")
         await data.remove(item)
         #expect(data.favorites.isEmpty)
+    }
+
+    @Test
+    internal func `REQ-UI-17 a stored favorite whose copy cannot be read is still listed`()
+        async throws
+    {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let store = try #require(UserStore.open(url: url))
+        try await store.addFavorite(
+            spelling: "Peabody",
+            kind: .place,
+            context: "Peabody, Massachusetts",
+            entries: "not a copy",
+            at: Self.start
+        )
+        // R3-7: the row has no card, and shows its kind and context from its key.
+        let data = await Self.data(at: url)
+        let item = try #require(data.favorites.first)
+        #expect(item.card == nil)
+        #expect(DisplayTexts.kindLine(of: item) == "Place · Peabody, Massachusetts")
     }
 
     @Test

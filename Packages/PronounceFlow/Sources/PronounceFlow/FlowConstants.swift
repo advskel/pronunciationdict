@@ -3,10 +3,6 @@ import PronounceKit
 /// The values of `docs/spec/00-parameters.md` that PronounceFlow uses, each cited by its ID
 /// (REQ-ARCH-6), and the fixed names of `06` it needs.
 internal enum FlowConstants {
-    /// P-FB-1: the longest query, in characters, which is also the most the search field takes
-    /// (REQ-FLOW-2).
-    internal static let longestQuery = 64
-
     /// P-SRCH-1: the pause after the last keystroke before suggestions are computed.
     internal static let suggestionPause = Duration.milliseconds(100)
 
@@ -22,9 +18,8 @@ internal enum FlowConstants {
     /// P-SRCH-6: the most "Did you mean" words shown.
     internal static let didYouMeanCount = 3
 
-    /// P-WF-2: the fewest letters of a part of a compound, for reading the parts' popularity
-    /// when the key list did not load.
-    internal static let shortestCompoundPart = 3
+    /// P-SRCH-10: the search keys read at once while the key list loads (REQ-READ-2, D-276).
+    internal static let keyListPageSize = 4_096
 
     /// D-250: the repository, which About links to (REQ-UI-20).
     internal static let repository = "https://github.com/advskel/pronunciation-dict"
@@ -37,6 +32,10 @@ internal enum FlowConstants {
     /// download it (REQ-LIC-3, REQ-UI-19).
     internal static let dictionaryDownload =
         "https://github.com/advskel/pronunciation-dict/releases/latest"
+
+    /// D-281: the text of CC BY-SA 4.0, which Data sources' sentence about the dictionary's
+    /// license links to (REQ-UI-19).
+    internal static let ccBySADeed = "https://creativecommons.org/licenses/by-sa/4.0/"
 
     /// D-257: the code of the license CC BY-SA 4.0, as the `source` table stores it (D-117).
     internal static let ccBySALicense = "CC-BY-SA-4.0"

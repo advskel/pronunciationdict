@@ -9,7 +9,8 @@ public struct LicenseItem: Sendable, Hashable {
     public static let all: [Self] = [
         Self(name: nil, fileName: "LICENSE"),
         Self(name: "GRDB", fileName: "GRDB.txt"),
-        Self(name: "swift-bart-g2p", fileName: "swift-bart-g2p.txt"),
+        // D-281: the small model's weights ship with its package, and its row says so.
+        Self(name: "swift-bart-g2p", fileName: "swift-bart-g2p.txt", bundlesWeights: true),
         Self(name: "Wikipedia", fileName: "Wikipedia.txt"),
         Self(name: "Misaki", fileName: "Misaki.txt"),
         Self(name: "Wiktionary", fileName: "Wiktionary.txt"),
@@ -25,9 +26,18 @@ public struct LicenseItem: Sendable, Hashable {
     /// root, the others in `licenses/` (D-62).
     public let fileName: String
 
+    /// Whether the item ships model weights that its row names (`09` §2, D-281).
+    public let bundlesWeights: Bool
+
     /// The name the row shows.
     public var title: String {
         name ?? String(localized: DisplayTexts.appCode)
+    }
+
+    /// The line under the name: for swift-bart-g2p, its bundled weights and their source
+    /// (D-281); nil for the others.
+    public var detail: String? {
+        bundlesWeights ? String(localized: DisplayTexts.bundledWeights) : nil
     }
 
     /// Makes a row.
@@ -35,8 +45,10 @@ public struct LicenseItem: Sendable, Hashable {
     /// - Parameters:
     ///   - name: The item's name, or nil for this app's code.
     ///   - fileName: The file of its license text.
-    private init(name: String?, fileName: String) {
+    ///   - bundlesWeights: Whether it ships model weights that its row names.
+    private init(name: String?, fileName: String, bundlesWeights: Bool = false) {
         self.name = name
         self.fileName = fileName
+        self.bundlesWeights = bundlesWeights
     }
 }

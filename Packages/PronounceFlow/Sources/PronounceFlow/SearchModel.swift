@@ -6,7 +6,6 @@ import PronounceStore
 
 /// The state behind the search screen, and the lookup it runs on a submit (`06` §2 to §4,
 /// `07` §1, D-124).
-@preconcurrency  // SwiftLint asks it of a public main-actor type; every caller is Swift 6 (R1-31).
 @MainActor
 @Observable
 public final class SearchModel {
@@ -69,12 +68,19 @@ public final class SearchModel {
     /// The engines of step 7 (`07` §4).
     @ObservationIgnored private let fallback: Fallback
 
-    /// Step 7's engines for the last lookup that reached it, if any: it goes on when the user
-    /// moves on, and saves the answers (D-270).
-    @ObservationIgnored internal var guessing: Task<Void, Never>?
+    /// Step 7 under way, by the query's search key: it goes on when the user moves on, and
+    /// saves the answers (D-270); a second submit of the query joins it (D-284).
+    @ObservationIgnored internal var guesses: [String: RunningGuess] = [:]
+
+    /// REQ-SAVE-2's background asks under way, by the query's search key; a second submit of
+    /// the query joins its ask (D-284).
+    @ObservationIgnored internal var refreshes: [String: RunningRefresh] = [:]
 
     /// The background ask of REQ-SAVE-2 for the saved answer last shown, if any.
     @ObservationIgnored internal var refreshing: Task<Void, Never>?
+
+    /// The warm-up last started, if any (REQ-FB-11).
+    @ObservationIgnored internal private(set) var warming: Task<Void, Never>?
 
     /// The deletion of saved answers the dictionary has, once the key list has loaded
     /// (REQ-SAVE-3).
@@ -91,7 +97,8 @@ public final class SearchModel {
     public var query: String {
         get { typed }
         set {
-            let kept = String(newValue.prefix(FlowConstants.longestQuery))
+            // P-FB-1, read where the rule is (REQ-ARCH-6, D-276).
+            let kept = String(newValue.prefix(Fallback.longestQuery))
             if kept == typed, kept != newValue {
                 // R1-23: the field holds more than was kept, and an equal value tells observers
                 // nothing, so tell them anyway: the field then shows only what was kept.
@@ -210,6 +217,9 @@ public final class SearchModel {
 
         case .failure(let problem):
             content = .problem(problem)
+            // R3-4: the phone's own data needs no dictionary: Favorites lists its rows and
+            // Clear History deletes what it says, whatever state the dictionary is in.
+            await userData.start()
 
         case nil:
             // R1-10: a cancelled opening says nothing about the file; stay opening.
@@ -223,7 +233,7 @@ public final class SearchModel {
     /// dictionary problem, the only error a user sees (REQ-UI-16); a cancelled one changes
     /// nothing (R1-10).
     public func submit() async {
-        await lookUp(typed)
+        await lookUp(typed, turnedDown: [])
     }
 
     /// Submits a suggestion: its text goes in the field, cut to P-FB-1, and the lookup runs on
@@ -231,64 +241,45 @@ public final class SearchModel {
     ///
     /// - Parameter suggestion: The suggestion's text.
     public func submit(suggestion: String) async {
-        let kept = String(suggestion.prefix(FlowConstants.longestQuery))
+        // R3-4: a field that takes no input is not filled either (`06` §4).
+        guard isSearchEnabled else {
+            return
+        }
+        let kept = String(suggestion.prefix(Fallback.longestQuery))
+        let wasEmpty = typed.isEmpty
         if kept != typed {
             typed = kept
         }
-        await lookUp(suggestion)
-    }
-
-    /// Submits a "Did you mean" word, as a suggestion is submitted (REQ-UI-15, D-249).
-    ///
-    /// - Parameter word: The word's text.
-    public func submit(didYouMean word: String) async {
-        await submit(suggestion: word)
-    }
-
-    /// Submits a recent search: its text goes in the field and is looked up (REQ-UI-7,
-    /// REQ-FLOW-1).
-    ///
-    /// - Parameter search: The recent search.
-    public func submit(recent search: RecentSearch) async {
-        await submit(suggestion: search.query)
-    }
-
-    /// Runs a fresh lookup of a favorite's spelling, as a tapped recent search does (REQ-UI-17,
-    /// REQ-USR-2).
-    ///
-    /// - Parameter favorite: The favorite.
-    public func submit(favorite: FavoriteItem) async {
-        await submit(suggestion: favorite.key.spelling)
-    }
-
-    /// After a correction, looks up the query as typed without correcting it: step 4 only
-    /// offers "Did you mean", leaving out the correction turned down (REQ-FLOW-6, D-249).
-    public func searchInstead() async {
-        guard case .corrected(let correction, _) = content else {
-            return
+        if wasEmpty, !typed.isEmpty {
+            // REQ-FB-11: the field went from empty to holding text, as when typing starts
+            // (R3-30).
+            warmUp()
         }
-        await lookUp(correction.typed, turnedDown: correction.shown)
+        await lookUp(suggestion, turnedDown: [])
     }
 
     /// Runs the lookup for a text, and shows its result (REQ-FLOW-1, REQ-UI-8).
     ///
     /// - Parameters:
     ///   - text: The text.
-    ///   - turnedDown: The correction turned down after "Search instead", which looks the text
-    ///     up without correcting it (REQ-FLOW-6); nil otherwise.
-    private func lookUp(_ text: String, turnedDown: String? = nil) async {
+    ///   - turnedDown: After "Search instead", which looks the text up without correcting it
+    ///     (REQ-FLOW-6), the texts step 4 leaves out (D-285); none otherwise.
+    internal func lookUp(_ text: String, turnedDown: Set<String>) async {
         guard isSearchEnabled, let opened = dictionary, !SpellingKeys.searchKey(text).isEmpty
         else {
             return
         }
         stopSuggesting()
         let lookup = latest
-        let guesses = await userData.guesses(asking: fallback)
+        // REQ-USR-1, D-276: a query is kept at the moment it was submitted, also when its
+        // result comes later, from step 7.
+        let submission = userData.submission()
+        let steps = await userData.guesses(asking: fallback)
         let outcome = await Self.look(
             up: text,
             in: opened,
             keyList: keyList,
-            guesses: guesses,
+            guesses: steps,
             turnedDown: turnedDown
         )
         guard lookup == latest else {
@@ -298,17 +289,28 @@ public final class SearchModel {
         case .success(let result):
             content = result.content
             if case .guessing(let didYouMean) = result.content {
-                guess(text, didYouMean: didYouMean, guesses: guesses, sources: opened.sources)
                 // The screen shows each answer as it comes; the submit ends with the last.
-                await guessing?.value
+                await guess(
+                    text,
+                    didYouMean: didYouMean,
+                    steps: steps,
+                    sources: opened.sources,
+                    submission: submission
+                )
                 return
             }
-            if !result.saved.isEmpty {
-                refresh(text, saved: result.saved, guesses: guesses, sources: opened.sources)
+            if let saved = result.saved {
+                refresh(
+                    text,
+                    saved: saved,
+                    steps: steps,
+                    sources: opened.sources,
+                    submission: submission
+                )
             }
             if result.content.givesResult {
                 // REQ-USR-1, D-253: a query that gave a result is kept, as submitted.
-                await userData.remember(text)
+                await userData.remember(text, submitted: submission)
             }
 
         case .failure(let error):
@@ -321,8 +323,9 @@ public final class SearchModel {
     /// Has the engines get ready as the user starts typing (REQ-FB-11, D-273).
     ///
     /// A guess that may follow then comes sooner. Typing still starts no lookup (REQ-FLOW-1).
+    /// The engines get ready off the main actor (REQ-ARCH-5).
     private func warmUp() {
-        Task { [fallback] in
+        warming = Task { [fallback] in
             await fallback.prewarm()
         }
     }
@@ -340,18 +343,27 @@ public final class SearchModel {
     ///
     /// The area keeps what it shows until the suggestions arrive; a search that a newer
     /// keystroke or a lookup overtook shows nothing, and a read that fails shows the dictionary
-    /// problem (REQ-UI-16), unless it was cancelled.
+    /// problem (REQ-UI-16), unless it was cancelled. A text with no letter or digit matches
+    /// nothing, so after the pause the area shows nothing (`06` §4, R3-28).
     ///
     /// - Parameter text: The text typed so far.
     private func suggest(for text: String) {
-        guard let opened = dictionary, !SpellingKeys.searchKey(text).isEmpty else {
+        guard let opened = dictionary else {
             return
         }
         let search = latest
+        let hasKey = !SpellingKeys.searchKey(text).isEmpty
         suggesting = Task { [keyList, clock] in
             do {
                 try await clock.sleep(for: FlowConstants.suggestionPause)
             } catch {
+                return
+            }
+            guard hasKey else {
+                // R3-28: no progress mark, old suggestion, or result stays under such a text.
+                if search == latest, !Task.isCancelled {
+                    content = .suggestions([])
+                }
                 return
             }
             let (outcome, times) = await Self.suggestions(

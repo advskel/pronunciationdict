@@ -141,7 +141,7 @@ internal struct NameCandidates {
         var text = ""
         var hyphen = ""
         for character in word {
-            if PipelineConstants.nameHyphens.contains(character) {
+            if SpellingKeys.isHyphen(character) {
                 hyphen.append(character)
                 continue
             }

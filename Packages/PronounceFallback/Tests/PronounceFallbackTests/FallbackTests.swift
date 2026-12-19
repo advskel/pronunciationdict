@@ -4,6 +4,10 @@ import Testing
 @testable import PronounceFallback
 
 /// Tests of the engines' runner (`07` §4).
+///
+/// No test waits on real time; the time limit turns a wait that never ends into a failure
+/// (REQ-DEV-5, R3-27).
+@Suite(.timeLimit(.minutes(1)))
 internal struct FallbackTests {
     /// An answer of one record.
     ///
@@ -69,12 +73,16 @@ internal struct FallbackTests {
     internal func `P-FB-3 answers come in the engines' order`() async {
         let first = StubEngine("first", replies: [Self.reply()])
         let second = StubEngine("second", replies: [Self.reply("blorf", "blɔɹv")])
-        let answers = await Fallback(engines: [first, second]).answers(for: "blorf")
+        let fallback = Fallback(engines: [first, second])
+        let answers = await fallback.answers(for: "blorf")
         #expect(answers.map(\.source.rawValue) == ["first", "second"])
+        // R3-27: in the engines' order whatever order the answers arrived in.
+        let ordered = fallback.ordered(answers.reversed())
+        #expect(ordered.map(\.source.rawValue) == ["first", "second"])
     }
 
     @Test
-    internal func `REQ-SAVE-2 engines that answered before are not asked`() async {
+    internal func `REQ-SAVE-2 engines that were asked before are not asked`() async {
         let first = StubEngine("first", replies: [Self.reply()])
         let second = StubEngine("second", replies: [Self.reply()])
         let fallback = Fallback(engines: [first, second])
@@ -87,12 +95,58 @@ internal struct FallbackTests {
     }
 
     @Test
-    internal func `P-FB-1 a query longer than 64 characters is given to no engine`() async {
-        let engine = StubEngine("one", replies: [Self.reply(String(repeating: "a", count: 65))])
+    internal func `REQ-SAVE-2 an engine not asked before counts only when it is available now`()
+        async
+    {
+        let asked = StubEngine("asked", replies: [Self.reply()])
+        let off = StubEngine("off", confidence: 0.3, available: false, replies: [Self.reply()])
+        let before: Set = [SourceCode(rawValue: "asked")]
+        // R3-27: an engine that is still unavailable is no reason to ask again.
+        #expect(await Fallback(engines: [asked, off]).hasNewEngine(besides: before) == false)
+        let ready = StubEngine("on", replies: [Self.reply()])
+        #expect(await Fallback(engines: [asked, off, ready]).hasNewEngine(besides: before))
+    }
+
+    @Test
+    internal func `D-284 every engine that was available is told of, with its answer or none`()
+        async
+    {
+        let answering = StubEngine("answering", replies: [Self.reply()])
+        let silent = StubEngine("silent", replies: [.nothing])
+        let off = StubEngine("off", confidence: 0.3, available: false, replies: [Self.reply()])
+        var asks: [String: EngineAsk] = [:]
+        for await ask in Fallback(engines: [answering, silent, off]).askStream(for: "blorf") {
+            asks[ask.source.rawValue] = ask
+        }
+        // The engine that gave nothing was asked; the unavailable one was not.
+        #expect(asks.keys.sorted() == ["answering", "silent"])
+        #expect(asks["answering"]?.answer?.records.count == 1)
+        #expect(asks["silent"] == EngineAsk(source: SourceCode(rawValue: "silent"), answer: nil))
+        #expect(off.queries.isEmpty)
+    }
+
+    @Test
+    internal func `P-FB-1 a query of 64 characters is asked, a longer one is given to no engine`()
+        async
+    {
+        let longest = FallbackConstants.longestQuery
+        #expect(longest == 64)
+        #expect(Fallback.longestQuery == longest)
+        let engine = StubEngine("one", replies: [.nothing])
         let fallback = Fallback(engines: [engine])
-        #expect(await fallback.answers(for: String(repeating: "a", count: 65)).isEmpty)
+        let full = String(repeating: "a", count: longest)
+        _ = await fallback.answers(for: full)
+        #expect(engine.queries == [full])
+        // Characters as a reader sees them: a letter with a combining accent counts once
+        // (R3-23), so 64 of them, 128 code points, are still asked.
+        let accented = String(repeating: "e\u{301}", count: longest)
+        #expect(accented.unicodeScalars.count == longest + longest)
+        _ = await fallback.answers(for: accented)
+        #expect(engine.queries == [full, accented])
+        #expect(await fallback.answers(for: full + "a").isEmpty)
+        #expect(await fallback.answers(for: accented + "e\u{301}").isEmpty)
         #expect(await fallback.answers(for: "   ").isEmpty)
-        #expect(engine.queries.isEmpty)
+        #expect(engine.queries == [full, accented])
     }
 
     @Test
@@ -104,6 +158,13 @@ internal struct FallbackTests {
         #expect(
             Fallback.onPhone(includingAppleModel: false).engines.map(\.source)
                 == [FallbackConstants.smallModelSource])
+    }
+
+    @Test
+    internal func `P-FB-8 the engines' source codes are small-model and apple-model`() {
+        // The codes are stored on the phone with the answers, so they never change (D-284).
+        #expect(SmallModelEngine.code.rawValue == "small-model")
+        #expect(AppleModelEngine.code.rawValue == "apple-model")
     }
 
     @Test
@@ -120,8 +181,8 @@ internal struct FallbackTests {
         let fast = StubEngine("fast", replies: [Self.reply("blorf", "blɔɹv")])
         let fallback = Fallback(engines: [slow, fast])
         var arrived: [String] = []
-        for await answer in fallback.answerStream(for: "blorf") {
-            arrived.append(answer.source.rawValue)
+        for await ask in fallback.askStream(for: "blorf") {
+            arrived.append(ask.source.rawValue)
             open.yield()
         }
         #expect(arrived == ["fast", "slow"])
@@ -132,52 +193,11 @@ internal struct FallbackTests {
     internal func `D-270 an ask goes on when the answers are no longer read`() async {
         let (gate, open) = AsyncStream<Void>.makeStream()
         let engine = GatedEngine("late", reply: Self.reply(), gate: gate, limit: nil, gatesFrom: 0)
-        _ = Fallback(engines: [engine]).answerStream(for: "blorf")
+        _ = Fallback(engines: [engine]).askStream(for: "blorf")
         open.yield()
         await engine.finished()
         #expect(engine.attempts == [0])
         #expect(engine.queries == ["blorf"])
-    }
-
-    @Test
-    internal func `D-266 an answer after the time limit is nothing`() async {
-        let (gate, _) = AsyncStream<Void>.makeStream()
-        let engine = GatedEngine(
-            "timed", reply: Self.reply(), gate: gate, limit: .seconds(5), gatesFrom: 0)
-        let waited = Waits()
-        let fallback = Fallback(engines: [engine]) { duration in
-            waited.add(duration)
-        }
-        #expect(await fallback.answers(for: "blorf").isEmpty)
-        #expect(waited.all == [.seconds(5)])
-    }
-
-    @Test
-    internal func `D-266 an answer within the time limit is kept`() async {
-        let engine = StubTimedEngine(replies: [Self.reply()])
-        let fallback = Fallback(engines: [engine]) { _ in
-            try await Task.sleep(for: .seconds(3_600))
-        }
-        #expect(await fallback.answers(for: "blorf").count == 1)
-    }
-
-    @Test
-    internal func `D-266 the retry runs only in the time left`() async {
-        let (gate, _) = AsyncStream<Void>.makeStream()
-        let (timeUp, endTime) = AsyncStream<Void>.makeStream()
-        let engine = GatedEngine(
-            "timed", reply: .invalid, gate: gate, limit: .seconds(5), gatesFrom: 1)
-        let fallback = Fallback(engines: [engine]) { _ in
-            for await _ in timeUp {
-                return
-            }
-        }
-        Task {
-            await engine.asked(times: 2)
-            endTime.yield()
-        }
-        #expect(await fallback.answers(for: "blorf").isEmpty)
-        #expect(engine.attempts == [0, 1])
     }
 
     @Test

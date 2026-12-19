@@ -9,7 +9,7 @@ internal struct Lookup: Sendable {
     /// Where the entries come from.
     private let reader: any EntryReading
 
-    /// The key list, which steps 2, 4, and 5 wait for (D-249).
+    /// The key list, which steps 2, 4, and 5 wait for (D-249, D-278).
     private let keyList: KeyListLoader?
 
     /// Step 1's reads.
@@ -25,16 +25,75 @@ internal struct Lookup: Sendable {
         self.keyList = keyList
     }
 
+    /// The query with some of its words replaced, and everything between them kept: its
+    /// commas, hyphens, slashes, and spaces (REQ-FLOW-5, D-249, D-285).
+    ///
+    /// - Parameters:
+    ///   - words: The query's words as typed, in order.
+    ///   - texts: The text to write for each word, in the same order.
+    ///   - typed: The query as typed.
+    /// - Returns: The query with each word written as its text.
+    private static func replacing(_ words: [String], with texts: [String], in typed: String)
+        -> String
+    {
+        var result = String.UnicodeScalarView()
+        var rest = typed.unicodeScalars[...]
+        for (word, text) in zip(words, texts) {
+            // The words are the query's own, in order, so each is found after the one before.
+            guard let range = rest.firstRange(of: word.unicodeScalars) else {
+                continue
+            }
+            result.append(contentsOf: rest[..<range.lowerBound])
+            result.append(contentsOf: text.unicodeScalars)
+            rest = rest[range.upperBound...]
+        }
+        result.append(contentsOf: rest)
+        return String(result)
+    }
+
+    /// The two parts of a compound as the query spells them, so that each part's entries come
+    /// in step 1's order for what was typed (D-277): *padstand* is built from *pad*, not PAD.
+    ///
+    /// - Parameters:
+    ///   - typed: The query as typed.
+    ///   - split: The split of its search key.
+    /// - Returns: The parts as typed, without the characters at their ends that a search key
+    ///   ignores; the keys themselves when the query's letters do not part at the split.
+    private static func typedParts(of typed: String, split: CompoundSplit)
+        -> (first: String, second: String)
+    {
+        var end = typed.startIndex
+        while end < typed.endIndex {
+            typed.formIndex(after: &end)
+            if SpellingKeys.searchKey(String(typed[..<end])) == split.first {
+                return (keyed(typed[..<end]), keyed(typed[end...]))
+            }
+        }
+        return (split.first, split.second)
+    }
+
+    /// A part of a query without the characters at its ends that a search key ignores, such as
+    /// a period (REQ-KEY-1).
+    ///
+    /// - Parameter part: The part as typed.
+    /// - Returns: The part from its first to its last character that the search key keeps.
+    private static func keyed(_ part: Substring) -> String {
+        let ignored: (Character) -> Bool = { SpellingKeys.searchKey(String($0)).isEmpty }
+        return String(part.drop(while: ignored).reversed().drop(while: ignored).reversed())
+    }
+
     /// Looks a query up.
     ///
     /// - Parameters:
     ///   - query: What the user submitted.
     ///   - correcting: False after "Search instead": nothing is corrected, and step 4 only
     ///     offers "Did you mean" (REQ-FLOW-6, D-249).
-    ///   - turnedDown: The correction turned down, left out of "Did you mean" (D-249).
+    ///   - turnedDown: The texts left out of "Did you mean": the correction turned down and
+    ///     the display texts of the entries it showed (REQ-FLOW-6, D-249, D-285); none
+    ///     otherwise.
     /// - Returns: What the lookup gives.
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
-    internal func outcome(for query: String, correcting: Bool, turnedDown: String?)
+    internal func outcome(for query: String, correcting: Bool, turnedDown: Set<String>)
         async throws(DictionaryReadError) -> LookupOutcome
     {
         let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -60,11 +119,10 @@ internal struct Lookup: Sendable {
         }
         // Step 4 (REQ-SRCH-4): it ends the lookup only when it corrects automatically.
         var didYouMean: [String] = []
-        if let matcher = await keyList?.finished()?.matcher {
+        if let matcher = await matcher() {
+            // REQ-FLOW-6, D-285: what was turned down is not offered again.
             let matches = matcher.correctionMatches(
-                of: typed,
-                count: FlowConstants.didYouMeanCount + 1,
-                skipping: turnedDown.map { [$0] } ?? [])
+                of: typed, count: FlowConstants.didYouMeanCount + 1, skipping: turnedDown)
             if correcting, let correction = matcher.automaticCorrection(in: matches) {
                 let entries = try await exact.entries(
                     forKey: matcher.key(of: correction), typed: correction.text)
@@ -75,6 +133,7 @@ internal struct Lookup: Sendable {
                         didYouMean: [])
                 }
             }
+            // P-SRCH-6: at most so many words.
             didYouMean = matches.prefix(FlowConstants.didYouMeanCount).map(\.text)
         }
         // Step 5 (REQ-WF-4 to -6).
@@ -86,8 +145,21 @@ internal struct Lookup: Sendable {
             entries: composed.map { [$0] } ?? [], correction: nil, didYouMean: didYouMean)
     }
 
-    /// Step 2's second try: each word that is not a key takes its best whole-key match, and the
-    /// full-text match runs once more (REQ-FLOW-5, D-249).
+    /// The key list's matcher, once the list has loaded (REQ-SRCH-4).
+    ///
+    /// - Returns: The matcher, or nil when there is no key list or its load failed, so that
+    ///   step 2's second try, step 4, and step 5's compounds are skipped (D-249, D-278).
+    private func matcher() async -> KeyMatcher? {
+        await keyList?.finished()?.matcher
+    }
+
+    /// Step 2's second try: each word that is not a key, and that no key starts with, takes its
+    /// best whole-key match, and the full-text match runs once more (REQ-FLOW-5, D-249, D-285).
+    ///
+    /// The correction names the query as typed with only those words replaced by their display
+    /// texts: *peabdoy, massachusetts* is shown as "Peabody, massachusetts". A word that some
+    /// key starts with may only be unfinished, so it stays: *peabdoy massach* finds Peabody,
+    /// Massachusetts.
     ///
     /// - Parameters:
     ///   - typed: The query as typed.
@@ -97,13 +169,14 @@ internal struct Lookup: Sendable {
     private func correctingEachWord(_ typed: String, words: [String])
         async throws(DictionaryReadError) -> LookupOutcome?
     {
-        guard let matcher = await keyList?.finished()?.matcher else {
+        guard let matcher = await matcher() else {
             return nil
         }
         var changed = false
         var corrected: [String] = []
         for word in words {
-            if !matcher.contains(key: SpellingKeys.searchKey(word)),
+            // D-285: a key, or the start of one, is left as typed.
+            if matcher.prefixMatches(of: word, count: 1).isEmpty,
                 let best = matcher.correctionMatches(of: word, count: 1).first
             {
                 corrected.append(best.text)
@@ -115,7 +188,7 @@ internal struct Lookup: Sendable {
         guard changed else {
             return nil
         }
-        let shown = corrected.joined(separator: " ")
+        let shown = Self.replacing(words, with: corrected, in: typed)
         let matches = try await reader.fullTextMatches(for: shown, limit: nil)
         guard !matches.isEmpty else {
             return nil
@@ -128,9 +201,9 @@ internal struct Lookup: Sendable {
 
     /// Step 3: an inflection of a one-word query (REQ-WF-1 to -3).
     ///
-    /// The bases are tried in
-    /// D-244's order, every one for a `word` entry before any for a `name` entry; a base's
-    /// entries come in step 1's order (D-248).
+    /// The bases are tried in D-244's order, every one for a `word` entry before any for a
+    /// `name` entry; a base's entries come in step 1's order for the base as typed (D-248,
+    /// D-277).
     ///
     /// - Parameter typed: The query as typed.
     /// - Returns: The derived entry, or nil.
@@ -156,34 +229,25 @@ internal struct Lookup: Sendable {
 
     /// Step 5 for one word: a compound of two `word` entries, split by D-246 (REQ-WF-4).
     ///
+    /// Each part's entries come in step 1's order for the part as the query spells it (D-277).
+    /// Without the key list there is no compound: no read gives one key's popularity (D-278).
+    ///
     /// - Parameter typed: The query as typed.
     /// - Returns: The composed entry, or nil.
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
     private func compound(of typed: String) async throws(DictionaryReadError) -> Entry? {
+        // D-278: skipped when the key list failed to load, as step 4 is.
+        guard let matcher = await matcher() else {
+            return nil
+        }
         let key = SpellingKeys.searchKey(typed)
-        let matcher = await keyList?.finished()?.matcher
-        var popularities: [String: Int] = [:]
-        if matcher == nil {
-            // Without the key list, each part's popularity is read (REQ-READ-6).
-            let shortest = FlowConstants.shortestCompoundPart
-            let characters = Array(key)
-            if characters.count >= shortest + shortest {
-                for place in shortest...(characters.count - shortest) {
-                    for part in [String(characters[..<place]), String(characters[place...])] {
-                        let rows = try await reader.searchKeys(startingWith: part, limit: 1)
-                        if let row = rows.first(where: { $0.key == part }) {
-                            popularities[part] = row.popularity
-                        }
-                    }
-                }
-            }
-        }
-        let splits = CompoundSplit.ranked(of: key) { part in
-            matcher.map { $0.popularity(ofKey: part) } ?? popularities[part]
-        }
+        let splits = CompoundSplit.ranked(of: key) { matcher.popularity(ofKey: $0) }
         for split in splits {
-            let first = try await exact.entries(for: split.first).first { $0.kind == .word }
-            let second = try await exact.entries(for: split.second).first { $0.kind == .word }
+            let parts = Self.typedParts(of: typed, split: split)
+            let first = try await exact.entries(forKey: split.first, typed: parts.first)
+                .first { $0.kind == .word }
+            let second = try await exact.entries(forKey: split.second, typed: parts.second)
+                .first { $0.kind == .word }
             if let first, let second,
                 let composed = WordForms.compound(spelling: typed, first: first, second: second)
             {
@@ -195,6 +259,9 @@ internal struct Lookup: Sendable {
 
     /// Step 5 for several words: a name made of known words, each word's `name` entry before
     /// its `word` entry, found exactly or by inflection (REQ-WF-5, D-248).
+    ///
+    /// Each word's entries come in step 1's order for the word as typed (D-277). It needs no key
+    /// list, so it is built also when the list failed to load (D-278).
     ///
     /// - Parameters:
     ///   - typed: The query as typed.

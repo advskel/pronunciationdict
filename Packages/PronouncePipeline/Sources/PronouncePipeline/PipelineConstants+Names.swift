@@ -29,12 +29,6 @@ extension PipelineConstants {
     /// *Dumas*, *Bordeaux*, *Renault*, *Proulx*; *Nineveh*, *Leigh*).
     internal static let silentAfterVowel = ["s", "t", "d", "x", "z", "h", "gh", "lt", "lx"]
 
-    /// P-KEY-5's hyphens and dashes, which split a name's word into parts for REQ-IMP-4 (D-195)
-    /// and count as word breaks when a respelling is lined up with its name (D-196).
-    internal static let nameHyphens: Set<Character> = [
-        "-", "\u{2010}", "\u{2011}", "\u{2012}", "\u{2013}", "\u{2014}", "\u{2015}", "\u{2212}",
-    ]
-
     /// P-NAME-1 (D-194): the particles, which never stand alone as a candidate of REQ-IMP-4.
     internal static let particles: Set<String> = [
         "de", "del", "della", "der", "des", "di", "du", "la", "le", "les", "van", "von", "of",

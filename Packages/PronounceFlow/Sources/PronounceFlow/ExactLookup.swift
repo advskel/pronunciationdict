@@ -14,8 +14,9 @@ public struct ExactLookup: Sendable {
         self.reader = reader
     }
 
-    /// The entries for a query: those spelled as typed, ignoring case, first, then the rest,
-    /// each group in `sort` order (REQ-FLOW-4, D-127).
+    /// The entries for a query: those spelled as typed, ignoring case, first, the ones spelled
+    /// exactly as typed before the others of them, then the rest, each group in `sort` order
+    /// (REQ-FLOW-4, D-127, D-277).
     ///
     /// - Parameter query: What the user typed.
     /// - Returns: The entries; none for a query whose search key is empty (REQ-FLOW-2).
@@ -28,9 +29,13 @@ public struct ExactLookup: Sendable {
         return try await entries(forKey: key, typed: query)
     }
 
-    /// The entries of a key, those spelled as some text first, ignoring case, then the rest,
-    /// each group in `sort` order (REQ-FLOW-4): step 1's order, also for a base (D-248) and a
-    /// correction.
+    /// The entries of a key in step 1's order (REQ-FLOW-4, D-277): those spelled exactly as some
+    /// text, capitals included; then those spelled so ignoring case; then the rest; each group in
+    /// `sort` order.
+    ///
+    /// The same order picks a base (D-248), a compound's or a name's part, and a correction's
+    /// entries. So *start* shows start before START, and START typed in capitals shows START
+    /// first.
     ///
     /// - Parameters:
     ///   - key: The search key.
@@ -42,8 +47,12 @@ public struct ExactLookup: Sendable {
     {
         let found = try await reader.entries(forKey: key)
         let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let asTyped = found.filter { SpellingKeys.sameIgnoringCase($0.spelling, typed) }
+        // D-277: capitals included first, so a capitals-only entry does not hide the plain word.
+        let exact = found.filter { $0.spelling == typed }
+        let asTyped = found.filter { entry in
+            entry.spelling != typed && SpellingKeys.sameIgnoringCase(entry.spelling, typed)
+        }
         let others = found.filter { !SpellingKeys.sameIgnoringCase($0.spelling, typed) }
-        return asTyped + others
+        return exact + asTyped + others
     }
 }

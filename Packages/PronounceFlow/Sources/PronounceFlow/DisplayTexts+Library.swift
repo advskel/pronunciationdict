@@ -137,13 +137,28 @@ extension DisplayTexts {
     /// The latest release, where the dictionary is downloaded (D-250).
     public static var dictionaryDownloadURL: URL? { URL(string: FlowConstants.dictionaryDownload) }
 
+    /// The text of CC BY-SA 4.0, which the sentence about the dictionary's license links to
+    /// (REQ-UI-19, D-281).
+    public static var dictionaryLicenseURL: URL? { URL(string: FlowConstants.ccBySADeed) }
+
+    /// D-281: under swift-bart-g2p's name on Licenses, the weights bundled with it and where
+    /// they come from (`09` §2).
+    public static var bundledWeights: LocalizedStringResource {
+        LocalizedStringResource(
+            """
+            With the model's weights, bart_g2p.safetensors, from \
+            PeterReid/graphemes_to_phonemes_en_us on Hugging Face, also under the Apache \
+            License 2.0.
+            """,
+            comment: "D-281: the weights bundled with swift-bart-g2p, on Licenses")
+    }
+
     /// A source's license line on Data Sources, its license named in words (REQ-UI-19, D-257).
     ///
     /// - Parameter code: The license as the dictionary's `source` table stores it.
     /// - Returns: The line, such as "License: CC BY-SA 4.0".
     public static func licenseLine(of code: String) -> String {
-        let name = licenseName(of: code)
-        return String(localized: "License: \(name)", comment: "D-257: a source's license")
+        String(localized: licenseText(licenseName(of: code)))
     }
 
     /// A license named in words: the three codes the manifest uses, and any other as stored
@@ -152,19 +167,7 @@ extension DisplayTexts {
     /// - Parameter code: The license as stored.
     /// - Returns: Its name.
     public static func licenseName(of code: String) -> String {
-        switch code {
-        case FlowConstants.ccBySALicense:
-            String(localized: "CC BY-SA 4.0", comment: "D-257: the license CC-BY-SA-4.0")
-
-        case FlowConstants.apacheLicense:
-            String(localized: "Apache License 2.0", comment: "D-257: the license Apache-2.0")
-
-        case FlowConstants.bsdLicense:
-            String(localized: "BSD 2-Clause License", comment: "D-257: the license BSD-2-Clause")
-
-        default:
-            code
-        }
+        licenseNameText(of: code).map { String(localized: $0) } ?? code
     }
 
     /// About's line of the app's version (REQ-UI-20, D-257).
@@ -174,7 +177,7 @@ extension DisplayTexts {
     ///   - build: The build, such as "1".
     /// - Returns: The line, such as "App version 1.0 (1)".
     public static func appVersionLine(version: String, build: String) -> String {
-        String(localized: "App version \(version) (\(build))", comment: "D-257: About")
+        String(localized: appVersionText(version, build: build))
     }
 
     /// About's line of the dictionary's data version (REQ-UI-20, D-257).
@@ -182,7 +185,7 @@ extension DisplayTexts {
     /// - Parameter version: The data version, such as "2026-12-16.2".
     /// - Returns: The line, such as "Dictionary version 2026-12-16.2".
     public static func dictionaryVersionLine(_ version: String) -> String {
-        String(localized: "Dictionary version \(version)", comment: "D-257: About")
+        String(localized: dictionaryVersionText(version))
     }
 
     /// The line Copy puts on the pasteboard and Share sends: the card's first pronunciation only,
@@ -198,18 +201,12 @@ extension DisplayTexts {
         let said = saidPart(of: first)
         let line =
             card.context.isEmpty
-            ? String(
-                localized: "\(card.spelling): \(said)",
-                comment: "D-252: the copied line of a card without a context")
-            : String(
-                localized: "\(card.spelling) (\(card.context)): \(said)",
-                comment: "D-252: the copied line of a card with a context")
+            ? String(localized: copiedText(card.spelling, said: said))
+            : String(localized: copiedText(card.spelling, context: card.context, said: said))
         guard first.flags.contains(.mayBeWrong) else {
             return line
         }
-        return String(
-            localized: "\(line) (may be wrong)",
-            comment: "D-252: the end of the copied line of a guess or an AI answer")
+        return String(localized: mayBeWrongEnding(line))
     }
 
     /// The part of the copied line that says the pronunciation: its IPA between slashes, then
@@ -221,8 +218,6 @@ extension DisplayTexts {
         guard let respelling = pronunciation.respelling else {
             return ipa(of: pronunciation)
         }
-        return String(
-            localized: "\(ipa(of: pronunciation)), \(respelling)",
-            comment: "D-130, D-252: a comma between two parts")
+        return String(localized: commaJoin(ipa(of: pronunciation), respelling))
     }
 }

@@ -31,7 +31,7 @@ None of this is legal advice.
 | wordfreq's English list, the word frequency list (D-115) | CC BY-SA 4.0 for its data; its code, which is not used, is Apache 2.0 | Credit wordfreq (Robyn Speer), the SUBTLEX authors (Brysbaert et al.), saying that SUBTLEX is freely available data, and OpenSubtitles; acknowledge Google Books Ngrams; say in the credit line how the data was changed (R2-4); keep derived data under CC BY-SA |
 | The report's test lists (D-116): FiveThirtyEight's copy of the 2000 Census surnames, Hadley Wickham's copy of the Social Security baby names, and the US Cities Database by kelvins | CC BY 4.0; public domain (US government data); MIT | Nothing: they are used only for the coverage table of the report, which is not published, and never reach the dictionary or the app |
 | AI answers | The owner's outputs under the Claude subscription's terms | Confirm that the terms allow publishing them |
-| swift-bart-g2p (in the app) | Apache 2.0 | Include the license and notice |
+| swift-bart-g2p (in the app), with its weights `bart_g2p.safetensors` from Hugging Face's `PeterReid/graphemes_to_phonemes_en_us`, also Apache 2.0 | Apache 2.0 | Include the license and notice; the Licenses entry names the weights and their source (D-281) |
 | GRDB (in the app) | MIT | Include the license |
 | swift-argument-parser, SwiftSoup (pipeline only) | Apache 2.0, MIT | Not shipped in the app; licenses kept in `licenses/` (D-62) |
 | swift-syntax (the gate's tools only, D-51) | Apache 2.0 | Not shipped in the app; license kept in `licenses/` (D-62) |
@@ -47,7 +47,7 @@ MisakiSwift.
 | REQ-PRIV-2 | What the user types stays on the phone. Every model that answers it runs on the phone (D-49). |
 | REQ-PRIV-3 | The app makes no network request of its own. Links to a Wikipedia article, the repository, or the privacy policy open in the browser. |
 | REQ-PRIV-4 | The App Store privacy label is "Data Not Collected". A short privacy policy that says the above is published with the repository, as `PRIVACY.md` at its root, and linked from About (D-250). |
-| REQ-PRIV-5 | The user can delete what the app keeps: recent searches (REQ-UI-7), favorites (REQ-UI-17), and, from Settings, all history and saved answers at once (REQ-UI-18). |
+| REQ-PRIV-5 | The user can delete what the app keeps: recent searches (REQ-UI-7), favorites (REQ-UI-17), and, from Settings, all history and saved answers at once (REQ-UI-18). Deleted text does not stay in the file: `user.sqlite` uses SQLite's `secure_delete` (D-276). |
 | REQ-PRIV-6 | Query text is not written to logs. |
 
 ## 4. Security (REQ-SEC)

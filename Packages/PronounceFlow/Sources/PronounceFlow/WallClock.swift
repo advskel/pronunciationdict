@@ -12,7 +12,6 @@ public struct WallClock: Sendable {
     /// Makes a clock.
     ///
     /// - Parameter now: Gives the time now.
-    @preconcurrency
     public init(now: @escaping @Sendable () -> Date) {
         reader = now
     }

@@ -4,9 +4,10 @@ An iOS app that shows how to say a word or name, as IPA and as a
 plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** M0 to M15 and the reviews R1 and R2 are done (R2 checked the
+**Status:** M0 to M17 and the reviews R1 to R3 are done (R2 checked the
 pipeline and the data, and added a hand-checked drop list of wrong
-source rows); next is M16, the small model and saved answers. Built so far: the
+source rows; R3 checked the app); next is M18, the evaluation set. Built
+so far: the
 quality gate, the early checks (results in
 [docs/early-checks.md](docs/early-checks.md)), the core logic, the
 dictionary file, the pipeline with a dictionary from ten sources
@@ -21,9 +22,12 @@ up, shows its cards, and links each Wikipedia pronunciation to its
 article. When a word is missing, the app matches the words of a longer
 query, builds plurals, pasts, and -ing forms from their base, corrects
 a typo or offers "Did you mean", and builds compounds and names from
-their parts. It keeps recent searches and favorites on the phone, copies
-or shares a card's pronunciation, and credits every source and license
-in Settings.
+their parts. When the dictionary has nothing, it guesses with models on
+the phone (a small bundled model, and Apple's on-phone model where the
+phone has it), marks the guess "May be wrong", and saves it. It keeps
+recent searches, favorites, and saved guesses on the phone, copies or
+shares a card's pronunciation, and credits every source and license in
+Settings.
 What version 1 is lives in [docs/spec/](docs/spec/README.md).
 The order of the work is in [PLAN.md](PLAN.md). What is still undecided
 is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
@@ -39,10 +43,10 @@ is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 | `docs/early-checks.md` | What M1 checked before code depended on it, and the results |
 | `App/` | SwiftUI app (target `PronunciationDict`), iOS 18 and later |
 | `Packages/PronounceKit/` | Core logic, as a pure-Swift package with no dependencies |
-| `Packages/PronounceStore/` | The dictionary file: its schema, writer, and read-only reader, on GRDB |
+| `Packages/PronounceStore/` | The dictionary file (its schema, writer, and read-only reader) and the phone's own data (`user.sqlite`: recent searches, favorites, saved guesses), on GRDB |
 | `Packages/PronouncePipeline/` | Swift command-line tool that builds the dictionary: `fetch`, `import`, `build`, `fixture`, and `report` so far |
 | `Packages/PronounceFlow/` | The logic behind the app's screens: the lookup, the screen's state, and the result cards (D-124) |
-| `Packages/PronounceFallback/` | The model engines that guess a word the dictionary lacks: the small on-phone model, swift-bart-g2p, so far |
+| `Packages/PronounceFallback/` | The model engines that guess a word the dictionary lacks: the small on-phone model (swift-bart-g2p) and Apple's on-phone model |
 | `Packages/PronounceGate/` | The gate's own tool: the doc-comment, coverage, and version checks |
 | `Makefile` | `make check`, the gate; `make help` lists the rest |
 | `licenses/` | Third-party license texts, and `DATA.md`: the license of each data file in git |
@@ -66,12 +70,17 @@ not:
   dictionary, the override list, and the drop list are under CC BY-SA
   4.0 (https://creativecommons.org/licenses/by-sa/4.0/), as one work
   built from the sources that `data/sources.json` credits.
-- The fixture records and the pipeline's test fixtures are excerpts of
-  those sources, under each source's own license: CC BY-SA 4.0
-  (Wikipedia, Wiktionary, wordfreq), Apache 2.0 (Misaki), BSD 2-clause
-  (AmEPD, CMUdict), or the public domain (Say How?, VOA, Moby, the
-  Census lists). A few test files are written for the tests and are
-  under the MIT license, as code.
+- The project's own data files are under CC BY-SA 4.0 too: the
+  manifest (`data/sources.json`), the override list's evidence
+  (`data/overrides-sources.tsv`), and the fixture files written by hand
+  (`data/fixtures/sources.json`, `override.jsonl`, `drops.tsv`,
+  `generated.jsonl`).
+- The other fixture records and the pipeline's test fixtures are
+  excerpts of the sources, under each source's own license: CC BY-SA
+  4.0 (Wikipedia, Wiktionary, wordfreq), Apache 2.0 (Misaki), BSD
+  2-clause (AmEPD, CMUdict), or the public domain (Say How?, VOA, Moby,
+  the Census lists). A few of the pipeline's test files are written for
+  the tests and are under the MIT license, as code.
 
 [licenses/DATA.md](licenses/DATA.md) lists every data file in git with
 its license, its credit, and how it was changed from its source; a gate

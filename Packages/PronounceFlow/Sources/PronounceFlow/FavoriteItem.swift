@@ -4,7 +4,7 @@ public struct FavoriteItem: Sendable, Hashable {
     public let key: FavoriteKey
 
     /// The card of its copy, which shows its first pronunciation; nil when the copy cannot be
-    /// read, so that the row shows only its spelling and kind.
+    /// read, so that the row shows only its spelling, kind, and context (R3-7).
     public let card: EntryCard?
 
     /// Makes a row.

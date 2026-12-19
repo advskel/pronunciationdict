@@ -37,6 +37,12 @@ disabled_rules:
   # them from the enclosing type.
   - lower_acl_than_parent
 
+  # --- These contradict the spec.
+  # Asks for `@preconcurrency` on public declarations for the sake of Swift 5 clients, which this
+  # project does not have; and at a call of such a declaration a Swift 6 isolation error is only a
+  # warning, which REQ-DEV-7 forbids: no declaration carries `@preconcurrency` (D-276, R3-26).
+  - incompatible_concurrency_annotation
+
 # P-DEV-7 (D-54): at most 100 columns in a line.
 line_length: 100
 

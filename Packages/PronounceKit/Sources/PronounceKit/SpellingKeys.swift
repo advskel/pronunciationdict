@@ -112,6 +112,18 @@ public enum SpellingKeys {
         character.unicodeScalars.first.map(isApostrophe) ?? false
     }
 
+    /// Whether a character is a hyphen or dash of P-KEY-5 (D-73): the hyphen-minus, the Unicode
+    /// hyphens and dashes, and the minus sign.
+    ///
+    /// The pipeline splits names at them (REQ-IMP-4, D-195), so that its parts of names and the
+    /// merge keys split alike (REQ-ARCH-6, D-276).
+    ///
+    /// - Parameter character: A character of a spelling.
+    /// - Returns: True for each hyphen of P-KEY-5.
+    public static func isHyphen(_ character: Character) -> Bool {
+        KitConstants.hyphens.contains(character)
+    }
+
     /// Whether a character is the period of P-KEY-2, with or without a mark on it.
     ///
     /// - Parameter character: A character of a spelling.

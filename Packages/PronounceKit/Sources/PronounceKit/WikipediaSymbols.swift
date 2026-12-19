@@ -1,3 +1,5 @@
+// The enum's body is longer than SwiftLint's type_body_length allows: it is Wikipedia's module's
+// table, one row for each symbol or alias, kept whole in one place (D-161).
 /// The symbols of Wikipedia's `{{IPAc-en}}` and their aliases, from Module:IPAc-en/phonemes as
 /// read on December 15, 2026: 95 symbols and 216 aliases (`03` §3.4, REQ-CONV-4, D-161).
 ///

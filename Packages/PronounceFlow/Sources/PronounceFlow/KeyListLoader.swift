@@ -7,9 +7,6 @@ import PronounceStore
 /// The load reads the keys in pages, off the main actor, so the dictionary's other reads run
 /// between them, and the suggestions use REQ-READ-6 until it is done (D-235).
 public actor KeyListLoader {
-    /// The rows read at a time.
-    private static let pageSize = 4_096
-
     /// The clock the load is timed on.
     private let clock: FlowClock
 
@@ -41,6 +38,8 @@ public actor KeyListLoader {
         var last: String?
         do {
             while true {
+                // P-SRCH-10: one page at a time, so other reads run between them.
+                let pageSize = FlowConstants.keyListPageSize
                 let page = try await reader.searchKeys(after: last, limit: pageSize)
                 for row in page {
                     try list.append(key: row.key, popularity: row.popularity, display: row.display)

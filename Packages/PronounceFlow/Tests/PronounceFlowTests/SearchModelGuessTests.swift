@@ -9,6 +9,7 @@ import Testing
 /// Tests of steps 6 and 7 on the screen's state (`07` §1, §4, §5, `06` §8), below the screen
 /// (D-59), with a stand-in small model.
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 internal struct SearchModelGuessTests {
     /// A fixed time, December 18, 2026, 14:03:22 UTC.
     nonisolated private static let start = Date(timeIntervalSince1970: 1_797_602_602)
@@ -81,7 +82,7 @@ internal struct SearchModelGuessTests {
         let log = WordLog()
         let model = await Self.started(at: url, engines: [Self.smallModel(log: log)])
         model.query = "Zxqvort"
-        await model.submit()
+        await GuessScreen.submit(model)
         let card = try #require(Self.cards(model).first)
         #expect(Self.cards(model).count == 1)
         #expect(card.spelling == "Zxqvort")
@@ -99,7 +100,7 @@ internal struct SearchModelGuessTests {
         #expect(log.all == ["zxqvort"])
         // REQ-SAVE-1, step 6: the second time, the saved answer shows without asking.
         model.query = "zxqvort"
-        await model.submit()
+        await GuessScreen.submit(model)
         #expect(Self.cards(model).first?.pronunciations.first?.ipa == "ˈzikˌvɔɹt")
         #expect(log.all == ["zxqvort"])
         // REQ-USR-1: a guessed query is kept in the recent searches.
@@ -115,7 +116,7 @@ internal struct SearchModelGuessTests {
         let log = WordLog()
         let model = await Self.started(at: url, engines: [Self.smallModel(log: log)])
         model.query = "Zoëlla"
-        await model.submit()
+        await GuessScreen.submit(model)
         #expect(model.content == .nothingFound(didYouMean: []))
         #expect(log.all.isEmpty)
         let store = try #require(UserStore.open(url: url))
@@ -128,7 +129,7 @@ internal struct SearchModelGuessTests {
         defer { Self.remove(url) }
         let model = await Self.started(at: url, engines: [GuessEngine("one", ipa: "ˈpɔɹsɛstɚ")])
         model.query = "porcester"
-        await model.submit()
+        await GuessScreen.submit(model)
         guard case .cards(let cards, let didYouMean) = model.content else {
             Issue.record("no cards: \(model.content)")
             return
@@ -144,7 +145,7 @@ internal struct SearchModelGuessTests {
         let engine = GuessEngine("one", ipa: "blɔɹf")
         let model = await Self.started(at: url, engines: [engine])
         model.query = "Peabody"
-        await model.submit()
+        await GuessScreen.submit(model)
         #expect(Self.cards(model).allSatisfy { $0.pronunciations.first?.label != .guess })
         #expect(engine.askCount == 0)
     }
@@ -158,14 +159,14 @@ internal struct SearchModelGuessTests {
         let first = GuessEngine("first", ipa: "blɔɹf")
         let before = await Self.started(at: url, engines: [first])
         before.query = "blorf"
-        await before.submit()
+        await GuessScreen.submit(before)
         #expect(first.askCount == 1)
         let second = GuessEngine("second", ipa: "blɔɹv")
         let model = await Self.started(at: url, engines: [first, second])
         model.query = "blorf"
-        await model.submit()
+        await GuessScreen.submit(model)
         // The saved answer shows at once; the refresh may finish before or after this point.
-        await model.refreshing?.value
+        await GuessScreen.finished(model.refreshing)
         // D-268: the answers share one card, in the engines' order.
         #expect(Self.cards(model).map { $0.pronunciations.map(\.ipa) } == [["blɔɹf", "blɔɹv"]])
         #expect(first.askCount == 1)
@@ -173,8 +174,8 @@ internal struct SearchModelGuessTests {
         // The saved answer now names both engines, so a third look asks neither.
         let store = try #require(UserStore.open(url: url))
         #expect(try await store.savedAnswer(key: "blorf")?.engines == "first,second")
-        await model.submit()
-        await model.refreshing?.value
+        await GuessScreen.submit(model)
+        await GuessScreen.finished(model.refreshing)
         #expect(second.askCount == 1)
     }
 
@@ -187,17 +188,17 @@ internal struct SearchModelGuessTests {
         let first = GuessEngine("first", ipa: "blɔɹf")
         let before = await Self.started(at: url, engines: [first])
         before.query = "blorf"
-        await before.submit()
+        await GuessScreen.submit(before)
         let (gate, open) = AsyncStream<Void>.makeStream()
         let late = GuessEngine("second", ipa: "blɔɹv", gate: gate)
         let model = await Self.started(at: url, engines: [first, late])
         model.query = "blorf"
-        await model.submit()
+        await GuessScreen.submit(model)
         let shown = model.content
         #expect(Self.cards(model).map { $0.pronunciations.map(\.ipa) } == [["blɔɹf"]])
         model.query = "blorfs"
         open.yield()
-        await model.refreshing?.value
+        await GuessScreen.finished(model.refreshing)
         #expect(late.askCount == 1)
         #expect(model.content == shown)
     }
@@ -212,7 +213,7 @@ internal struct SearchModelGuessTests {
                 key: key, query: key, records: "[]", engines: "", at: Self.start)
         }
         let model = await Self.started(at: url, engines: [])
-        await model.sweeping?.value
+        await GuessScreen.finished(model.sweeping)
         #expect(try await store.savedAnswerKeys() == ["zxqvort"])
     }
 
@@ -229,8 +230,8 @@ internal struct SearchModelGuessTests {
         }
         await model.start()
         model.query = "blorf"
-        await model.submit()
-        await model.submit()
+        await GuessScreen.submit(model)
+        await GuessScreen.submit(model)
         #expect(Self.cards(model).first?.pronunciations.first?.ipa == "blɔɹf")
         #expect(log.all == ["blorf", "blorf"])
     }

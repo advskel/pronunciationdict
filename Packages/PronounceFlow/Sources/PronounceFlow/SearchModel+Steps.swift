@@ -12,9 +12,9 @@ extension SearchModel {
     ///   - opened: The dictionary.
     ///   - keyList: The key list, which the typo steps wait for (D-249).
     ///   - guesses: Steps 6 and 7.
-    ///   - turnedDown: The correction turned down after "Search instead", which looks up the
-    ///     text without correcting it (REQ-FLOW-6); nil otherwise.
-    /// - Returns: The content, with step 6's saved answer when it gave it (else none), or the
+    ///   - turnedDown: After "Search instead", which looks up the text without correcting it
+    ///     (REQ-FLOW-6), the texts step 4 leaves out (D-285); none otherwise.
+    /// - Returns: The content, with step 6's saved answer when it gave it (else nil), or the
     ///   error of a failed read; `.guessing` when step 7 is still to run.
     @concurrent
     nonisolated internal static func look(
@@ -22,25 +22,25 @@ extension SearchModel {
         in opened: OpenedDictionary,
         keyList: KeyListLoader,
         guesses: GuessLookup,
-        turnedDown: String?
-    ) async -> Result<(content: SearchContent, saved: [EngineAnswer]), DictionaryReadError> {
+        turnedDown: Set<String>
+    ) async -> Result<(content: SearchContent, saved: SavedAnswer?), DictionaryReadError> {
         do throws(DictionaryReadError) {
             let outcome = try await Lookup(reader: opened.reader, keyList: keyList).outcome(
-                for: text, correcting: turnedDown == nil, turnedDown: turnedDown)
+                for: text, correcting: turnedDown.isEmpty, turnedDown: turnedDown)
             let builder = CardBuilder(sources: opened.sources)
             let cards = builder.cards(for: outcome.entries)
             if let correction = outcome.correction {
-                return .success((.corrected(correction, cards), []))
+                return .success((.corrected(correction, cards), nil))
             }
             guard cards.isEmpty else {
-                return .success((.cards(cards, didYouMean: outcome.didYouMean), []))
+                return .success((.cards(cards, didYouMean: outcome.didYouMean), nil))
             }
-            let saved = await guesses.saved(for: text)
-            guard !saved.isEmpty else {
+            guard let saved = await guesses.saved(for: text) else {
                 // Step 7 runs on the main actor, so each answer shows as it comes (REQ-FB-6).
-                return .success((.guessing(didYouMean: outcome.didYouMean), []))
+                return .success((.guessing(didYouMean: outcome.didYouMean), nil))
             }
-            let shown = guessContent(saved, builder: builder, didYouMean: outcome.didYouMean)
+            let shown = guessContent(
+                saved.answers, builder: builder, didYouMean: outcome.didYouMean)
             return .success((shown, saved))
         } catch {
             return .failure(error)

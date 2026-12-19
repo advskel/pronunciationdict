@@ -82,13 +82,15 @@ internal struct GateCommand {
         )
     }
 
-    /// Checks the versions of the tools the gate runs with (D-58).
+    /// Checks the versions of the tools the gate runs with (D-58, D-283).
     ///
     /// - Returns: One line for each wrong version, or one line that says all match.
     private func versions() -> GateOutcome {
         let mismatches = VersionChecker(runner: runner).mismatches()
         if mismatches.isEmpty {
-            let lines = ["versions: ok (Xcode and SwiftLint are the versions of 00-parameters.md)"]
+            let lines = [
+                "versions: ok (Xcode, swift, and SwiftLint are the versions of 00-parameters.md)"
+            ]
             return GateOutcome(lines: lines, status: GateOutcome.passed)
         }
         return GateOutcome(lines: mismatches, status: GateOutcome.failed)

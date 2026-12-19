@@ -4,6 +4,9 @@ import PronounceKit
 /// (REQ-ARCH-6).
 internal enum FallbackConstants {
     /// P-FB-1: the longest query given to a model, in characters as a reader sees them.
+    ///
+    /// It is written here only: the search field reads it through `Fallback.longestQuery`
+    /// (REQ-ARCH-6, D-276).
     internal static let longestQuery = 64
 
     /// P-CONF-8: the confidence of the small model's pronunciation alone.
@@ -34,16 +37,17 @@ internal enum FallbackConstants {
     /// same answer every time (D-265).
     internal static let appleModelRetrySeed: UInt64 = 42
 
-    /// The most tokens Apple's on-phone model may write for one answer: an answer is one IPA
-    /// string and a kind, so a longer one is runaway text, cut short within P-FB-2 (D-266).
+    /// P-FB-7: the most tokens Apple's on-phone model may write for one answer: an answer is
+    /// one IPA string and a kind, so a longer one is runaway text, cut short within P-FB-2
+    /// (D-266, D-276).
     internal static let appleModelResponseTokens = 200
 
-    /// Apple's on-phone model's source code (D-267).
+    /// P-FB-8: Apple's on-phone model's source code, as saved answers keep it (D-267, D-284).
     ///
     /// It is never shown: the card names the engine in words.
     internal static let appleModelSource = SourceCode(rawValue: "apple-model")
 
-    /// The small model's source code (D-259).
+    /// P-FB-8: the small model's source code, as saved answers keep it (D-259, D-284).
     ///
     /// It is never shown: the card names the engine in words.
     internal static let smallModelSource = SourceCode(rawValue: "small-model")

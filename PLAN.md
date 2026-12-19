@@ -186,8 +186,8 @@ M0's own exit is its first green run.
 | Doc comments | Every declaration outside a function body, private ones and test helpers included: a summary, each parameter, the return value, each thrown error. A test named for a requirement ID is exempt (REQ-DEV-4, D-38, D-52, D-55) |
 | Compile | Swift 6 language mode, and warnings are errors, in every target (REQ-ARCH-5, REQ-DEV-7) |
 | Package tests | Swift Testing, in parallel. Each package's tests cover at least P-DEV-1 of its lines (REQ-DEV-5, REQ-DEV-6) |
-| App | The app builds. The gate runs no UI tests and needs no simulator (REQ-DEV-2, D-56) |
-| Data | The fixture dictionary matches its records. Once a dictionary is committed, it is a real database of the supported schema version (REQ-DEV-8) |
+| App | The app builds, in Debug and Release. The gate runs no UI tests and needs no simulator (REQ-DEV-2, D-56, D-276) |
+| Data | The fixture dictionary matches its records. Once a dictionary is committed, it is a real database of the supported schema version, carries the manifest's data version and source rows, has every override line first in its entry and no drop-list pronunciation, and the data version moved when a pinned input or the dictionary itself changed (REQ-DEV-8, D-212, D-228, D-282) |
 
 The checks run in parallel lanes (REQ-DEV-2). The speed and size
 budgets (P-DEV-3 to -6) are not part of the gate: they are measured on
@@ -298,7 +298,7 @@ files in git, and the documents.
 - [x] **M15** Recent searches, favorites, settings, and credits — 2026-12-18, commit "M15: Recent searches, favorites, settings, and credits"
 - [x] **M16** The small model and saved answers — 2026-12-18, commit "M16: The small model and saved answers"
 - [x] **M17** Apple's on-phone model — 2026-12-18, commit "M17: Apple's on-phone model"
-- [ ] **R3** Review: the app (M13–M17) *(review)*
+- [x] **R3** Review: the app (M13–M17) *(review)* — 2026-12-18, commit "R3: review fixes"
 - [ ] **M18** The evaluation set and the scoring tool
 - [ ] **M19** The evaluation, and what it settles
 - [ ] **M20** Bulk AI answers
@@ -1201,15 +1201,15 @@ P-FB-1; D-31, D-32, D-235 to D-241; A-11.
 - [x] The Debug-only line with the last search's time and the key
   list's load time and size (REQ-UI-24, D-240).
 - [x] The time for suggestions, and the memory of the key list,
-  measured on the full dictionary, on the owner's iPhone 16 Pro Max
-  and with the Mac benchmark, and recorded here (P-DEV-3, -6,
-  REQ-DEV-9, D-240). The measurement on an A12 iPhone waits for M22
+  measured on the full dictionary with the Mac benchmark, and recorded
+  here (P-DEV-3, -6, REQ-DEV-9, D-240); no iPhone figure was recorded
+  (R3-17). The measurement on an A12 iPhone waits for M22
   (O-22). Mac benchmark, release build, December 18, 2026: the key
   list holds 441,334 keys in 11.3 MB and loads in 179 ms; 3,239
   searches (prefixes of 2 to 8 letters, four kinds of typo, two-word
   queries) take p50 1.4 ms, p95 8.9 ms, p99 10.3 ms, worst 12.0 ms;
-  before the list loads, REQ-READ-6 takes p95 0.5 ms. The iPhone
-  reading is the owner's manual check.
+  before the list loads, REQ-READ-6 takes p95 0.5 ms. R3 reran it on
+  December 18, 2026: p95 8.67 ms, load 173 ms, the same 11.3 MB.
 
 **Tests:** each kind of edit and its cost (a swap, a neighboring key, a
 doubled letter, a changed first letter, each beside its plain-edit
@@ -1416,9 +1416,10 @@ the second time.
 **Goal:** better answers on phones that have Apple's model, and no
 difference on phones that do not. Nothing leaves the phone (D-49).
 
-**Spec:** `07` §4 (REQ-FB-3, -5, -6, -8, -10), §5 (REQ-SAVE-2);
+**Spec:** `07` §4 (REQ-FB-3, -5, -6, -8, -10, -11), §5 (REQ-SAVE-2);
 REQ-ARCH-7; `06` §4, §8 (flow test 5); P-VER-3; P-FB-2, -3, -4;
-P-CONF-7, -8; D-33, D-49, D-50.
+P-CONF-7, -8; D-33, D-49, D-50; the follow-up after the owner's check
+on the iPhone, D-272 and D-273.
 
 - [x] The on-phone engine, behind an availability check with a working
   path on iOS 18 (REQ-ARCH-7): guided generation for the fixed shape;
@@ -1459,7 +1460,7 @@ airplane mode.
 - [x] `make check` green, output shown (§3)
 - [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
 - [x] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Report given (§2.3)
 
 ### R3 — Review: the app (M13–M17)
 
@@ -1467,15 +1468,19 @@ Per §4. Special attention: concurrency (work off the main actor,
 cancellation, late answers); the order of the lookup steps against `07`
 §1; every state of `06` §4; that no engine's error reaches the screen;
 privacy (no network code, no query text in logs); and the matcher's
-time on the full dictionary.
+time on the full dictionary. It runs as six reviewers at once, one for
+each area, with no web page read, and every finding is reproduced
+before it enters the report (D-274). The screen is checked by reading,
+and the report gives the owner exact steps for what only the screen
+shows (D-275).
 
-- [ ] Whole codebase reviewed against the §4.1 checklist
-- [ ] `docs/reviews/R3.md` written and presented; spec problems added
+- [x] Whole codebase reviewed against the §4.1 checklist
+- [x] `docs/reviews/R3.md` written and presented; spec problems added
   to `OPEN_QUESTIONS.md`
-- [ ] Small findings fixed with regression tests after the go-ahead
+- [x] Small findings fixed with regression tests after the go-ahead
   (except any rejected)
-- [ ] Each large finding asked about; approved fixes made
-- [ ] `make check` green, each finding's outcome recorded, committed
+- [x] Each large finding asked about; approved fixes made
+- [x] `make check` green, each finding's outcome recorded, committed
   (`R3: review fixes`)
 
 ### M18 — The evaluation set and the scoring tool
@@ -1849,3 +1854,12 @@ against the code.
 | 2026-12-18 | M13's planning (D-235 to D-241), after the suggestions were measured on the full dictionary: the prefix read REQ-READ-6 (O-26); edits and costs, with P-SRCH-9's neighbors (O-124); full-text matches as exact, and no text twice (O-52, O-125); a name's text before a possessive's in a key's display text, so M13 changes the pipeline and rebuilds the dictionary (O-90 (a), O-126); P-SRCH-7 kept (O-90 (b)); measured on the owner's iPhone 16 Pro Max and the Mac, with a Debug-only line, the A12 waiting for M22 (O-22, O-128); `06`'s unwritten rules written (O-92, O-127). M13's entry gains boxes for the display text with the rebuild and for the Debug line; its Spec, Tests, Decisions, and Manual verification match. |
 | 2026-12-18 | M13 done: the matcher, the key list, suggestions with full-text matches, the Debug line, and the display rule of D-238 (435 keys changed in the rebuilt dictionary). Measured on the Mac: p95 8.9 ms, the key list 11.3 MB. |
 | 2026-12-18 | M14's planning (D-242 to D-249), after the lookup's rules were measured on the full dictionary: stress for built pronunciations (O-129); their vowel before ɹ (O-46); REQ-WF-1's base order and words before names (O-130); P-SRCH-5 with a popularity floor of 64 (O-131); a compound's split by its parts' popularity (O-132); A-10 confirmed; built entries' details and no "Checked" mark on them (O-133, O-134); the lookup screen's details (O-134). M14's entry now cites the decisions, REQ-IPA-10, and REQ-UI-12. O-135 added for M19. |
+| 2026-12-18 | M14 done: steps 2 to 5 of the lookup (full text, word forms, typo correction, compounds and names), "Search instead", and flow test 2. |
+| 2026-12-18 | M15's planning (D-250 to D-257): the repository's and the privacy policy's addresses, the user file's backups, damaged files set aside, the copied line, and M15's screen texts. |
+| 2026-12-18 | M15 done: recent searches, favorites (a full copy each), Settings, Data Sources, Licenses, and About, and flow test 4. |
+| 2026-12-18 | M16's planning (D-258 to D-262), after the small model was run on 8,000 words and names: which words reach it, its stress clean-ups, and P-FB-5's eviction. |
+| 2026-12-18 | M16 done: the small model, the answer checks, saved answers, and flow test 3. |
+| 2026-12-18 | M17's planning (D-263 to D-271), after Apple's on-phone model was run on a Mac: the guided shape, the prompt, greedy then a seeded retry, the time limit, and how both engines' answers make one card. |
+| 2026-12-18 | M17 done, and its follow-up after the owner's check on the iPhone (D-272, D-273): Apple's model warms up when typing starts, 10 s for its whole answer, and M19 makes Apple's answers on an iPhone, so M19's entry changed. |
+| 2026-12-18 | R3's planning (D-274, D-275): R3 runs as six reviewers at once, as R1 and R2 did, with no web page read; the screen is checked by reading, with exact steps in the report for what the owner checks on the iPhone. |
+| 2026-12-18 | R3 done: 37 findings (none high, 9 medium, 28 low), all fixed with regression tests; D-276 to D-286 with the owner; the dictionary rebuilt without one wrong row, data version 2026-12-18; `make check-faults` now covers PronounceFallback's lanes, the Release build, and the Swift version. |

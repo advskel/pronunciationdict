@@ -5,7 +5,7 @@ import Testing
 
 /// Tests of `pronounce-gate` as it is called from the command line.
 internal struct GateCommandTests {
-    /// The tool, with stand-ins for Xcode and SwiftLint that print the right versions.
+    /// The tool, with stand-ins for Xcode, swift, and SwiftLint that print the right versions.
     private let command = GateCommand(runner: StubCommandRunner.matching)
 
     @Test(arguments: [

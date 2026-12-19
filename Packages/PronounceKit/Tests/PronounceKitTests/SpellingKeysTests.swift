@@ -24,7 +24,7 @@ internal struct SpellingKeysTests {
     ]
 
     /// The hyphens of P-KEY-5, written out from `00` and not read from the constants (R1-61).
-    private static let hyphens = [
+    internal static let hyphens = [
         "-", "\u{2010}", "\u{2011}", "\u{2012}", "\u{2013}", "\u{2014}", "\u{2015}", "\u{2212}",
     ]
 

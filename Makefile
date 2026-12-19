@@ -42,7 +42,7 @@ endif
 fmt: ## Format every Swift file in place (swift-format, P-DEV-7)
 	swift format --in-place --recursive $(SWIFT_PATHS)
 
-versions: $(GATE_TOOL) ## Check Xcode and SwiftLint against 00-parameters.md (REQ-DEV-10, D-58)
+versions: $(GATE_TOOL) ## Check Xcode, swift, and SwiftLint against 00-parameters.md (REQ-DEV-10, D-58, D-283)
 	$(GATE_TOOL) versions
 
 format: ## Lane: swift-format, checking only (REQ-DEV-3)
@@ -56,8 +56,13 @@ $(addprefix test-,$(PACKAGES)): test-%: $(GATE_TOOL) ## Lane: one package's test
 	swift test --package-path Packages/$* --parallel --enable-code-coverage
 	$(GATE_TOOL) coverage "$$(swift test --package-path Packages/$* --show-codecov-path)" Packages/$*
 
-app: ## Lane: the app builds, warnings as errors, with no simulator (REQ-DEV-2, -7, D-56)
-	xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict \
+# The app lane builds both configurations, one after the other, so that the code only a Release
+# build compiles (the `#else` of each `#if DEBUG`, P-FB-4) is held to the same rules
+# (REQ-DEV-2, D-276, R3-22). Both share one build folder, where Xcode keeps them apart.
+app: ## Lane: the app builds in Debug and Release, warnings as errors, with no simulator (REQ-DEV-2, -7, D-56)
+	xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict -configuration Debug \
+		-destination 'generic/platform=iOS Simulator' -derivedDataPath $(APP_BUILD) -quiet build
+	xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict -configuration Release \
 		-destination 'generic/platform=iOS Simulator' -derivedDataPath $(APP_BUILD) -quiet build
 
 # SwiftLint's analyzer rules on one build log. $(1) is the log, $(2) the folder of the code. A run
@@ -80,7 +85,9 @@ define build_errors
 endef
 
 # SwiftLint's analyzer rules read the log of a full build, so each of these lanes first builds
-# from nothing, in a build folder of its own (D-63).
+# from nothing, in a build folder of its own (D-63). The app's is a Debug build, as Xcode builds
+# while working: the app lane compiles the Release-only code with warnings as errors, and an
+# analysis of a Release build would call unused what only Debug code uses (REQ-UI-24's line).
 $(addprefix analyze-,$(PACKAGES)): analyze-%: ## Lane: a full rebuild of one package, then SwiftLint's analyzer rules (D-63)
 	@mkdir -p $(GATE_LOGS) && rm -rf Packages/$*/.build/analyze
 	swift build --package-path Packages/$* --scratch-path Packages/$*/.build/analyze \
@@ -91,7 +98,8 @@ $(addprefix analyze-,$(PACKAGES)): analyze-%: ## Lane: a full rebuild of one pac
 analyze-app: ## Lane: a full rebuild of the app, then SwiftLint's analyzer rules (D-63)
 	@mkdir -p $(GATE_LOGS)
 	xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict \
-		-destination 'generic/platform=iOS Simulator' -derivedDataPath $(APP_ANALYZE_BUILD) \
+		-configuration Debug -destination 'generic/platform=iOS Simulator' \
+		-derivedDataPath $(APP_ANALYZE_BUILD) \
 		clean build > $(GATE_LOGS)/analyze-app.build.txt 2>&1 \
 		|| { $(call build_errors,$(GATE_LOGS)/analyze-app.build.txt); exit 1; }
 	$(call analyze,$(GATE_LOGS)/analyze-app.build.txt,App)
@@ -172,6 +180,8 @@ check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail
 		printf '%s\n' $(FAULT_UNUSED) > $(FAULT_KIT)/Fault.swift)
 	$(call fault,a compiler warning in the app,app,'Fault.swift.*error:.*never used', \
 		printf '%s\n' $(FAULT_UNUSED) > App/Fault.swift)
+	$(call fault,a compiler warning in the app's Release-only code,app,'Fault.swift.*error:.*never used', \
+		printf '%s\n' '$(HASH)if !DEBUG' $(FAULT_UNUSED) '$(HASH)endif' > App/Fault.swift)
 	$(call fault,a compiler warning in a package the app links,app,'Fault.swift.*error:.*never used', \
 		printf '%s\n' $(FAULT_UNUSED) > $(FAULT_KIT)/Fault.swift)
 	$(call fault,an unused import,analyze-PronouncePipeline,'Fault.swift.*unused_import', \
@@ -194,6 +204,9 @@ check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail
 	$(call fault,another SwiftLint version,versions,'SwiftLint \(P-VER-9\) is "0.0.0"', \
 		mkdir fault-bin && printf '%s\n' '$(HASH)!/bin/sh' 'echo 0.0.0' > fault-bin/swiftlint && \
 		chmod +x fault-bin/swiftlint)
+	$(call fault,another Swift version,versions,'swift \(P-VER-5\) is "Swift 0.0"', \
+		mkdir fault-bin && printf '%s\n' '$(HASH)!/bin/sh' 'echo Apple Swift version 0.0.1' \
+		> fault-bin/swift && chmod +x fault-bin/swift)
 	$(call fault,another Xcode version,check,'Xcode \(P-VER-5\) is "Xcode 0.0"', \
 		mkdir fault-bin && printf '%s\n' '$(HASH)!/bin/sh' 'echo Xcode 0.0' > fault-bin/xcodebuild && \
 		chmod +x fault-bin/xcodebuild)
@@ -204,6 +217,8 @@ check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail
 		printf '%s\n' $(FAULT_FAILING_TEST) > Packages/PronounceStore/Tests/PronounceStoreTests/FaultTests.swift)
 	$(call fault,a failing test in PronounceFlow,test-PronounceFlow,'REQ-DEV-5 a fault.*(failed|recorded an issue)', \
 		printf '%s\n' $(FAULT_FAILING_TEST) > Packages/PronounceFlow/Tests/PronounceFlowTests/FaultTests.swift)
+	$(call fault,a failing test in PronounceFallback,test-PronounceFallback,'REQ-DEV-5 a fault.*(failed|recorded an issue)', \
+		printf '%s\n' $(FAULT_FAILING_TEST) > Packages/PronounceFallback/Tests/PronounceFallbackTests/FaultTests.swift)
 	$(call fault,a failing test in PronounceGate,test-PronounceGate,'REQ-DEV-5 a fault.*(failed|recorded an issue)', \
 		printf '%s\n' $(FAULT_FAILING_TEST) > Packages/PronounceGate/Tests/PronounceGateTests/FaultTests.swift)
 	$(call fault,coverage under the floor in PronounceKit,test-PronounceKit,'coverage: error: under the floor', \
@@ -212,6 +227,8 @@ check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail
 		$(FAULT_UNTESTED) > Packages/PronounceStore/Sources/PronounceStore/Fault.swift)
 	$(call fault,coverage under the floor in PronounceFlow,test-PronounceFlow,'coverage: error: under the floor', \
 		$(FAULT_UNTESTED) > Packages/PronounceFlow/Sources/PronounceFlow/Fault.swift)
+	$(call fault,coverage under the floor in PronounceFallback,test-PronounceFallback,'coverage: error: under the floor', \
+		$(FAULT_UNTESTED) > Packages/PronounceFallback/Sources/PronounceFallback/Fault.swift)
 	$(call fault,coverage under the floor in PronounceGate,test-PronounceGate,'coverage: error: under the floor', \
 		$(FAULT_UNTESTED) > Packages/PronounceGate/Sources/PronounceGate/Fault.swift)
 	$(call fault,a compiler warning in a test target,test-PronounceStore,'FaultTests.swift.*error:.*never used', \
@@ -222,6 +239,8 @@ check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail
 		printf '%s\n' $(FAULT_UNUSED_IMPORT) > Packages/PronounceStore/Sources/PronounceStore/Fault.swift)
 	$(call fault,an unused import in PronounceFlow,analyze-PronounceFlow,'Fault.swift.*unused_import', \
 		printf '%s\n' $(FAULT_UNUSED_IMPORT) > Packages/PronounceFlow/Sources/PronounceFlow/Fault.swift)
+	$(call fault,an unused import in PronounceFallback,analyze-PronounceFallback,'Fault.swift.*unused_import', \
+		printf '%s\n' $(FAULT_UNUSED_IMPORT) > Packages/PronounceFallback/Sources/PronounceFallback/Fault.swift)
 	$(call fault,an unused import in PronounceGate,analyze-PronounceGate,'Fault.swift.*unused_import', \
 		printf '%s\n' 'internal import Foundation' '' '/// A fault.' 'internal enum Fault {}' \
 		> Packages/PronounceGate/Sources/PronounceGate/Fault.swift)

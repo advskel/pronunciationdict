@@ -4,6 +4,7 @@ import Testing
 @testable import PronounceFlow
 
 /// Tests of the cards a result shows (REQ-UI-9 to REQ-UI-12).
+@Suite(.timeLimit(.minutes(1)))
 internal struct CardBuilderTests {
     /// The cards for a query in the fixture dictionary.
     ///

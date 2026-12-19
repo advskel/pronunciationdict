@@ -60,6 +60,38 @@ internal struct WordFormsTests {
     }
 
     @Test
+    internal func `REQ-WF-2 the plural's sound after every class of last sound (R3-14)`() throws {
+        // s after p, t, k, f, θ.
+        #expect(Self.inflected(try Self.entry("cup", .word, "kʌp"), .plural) == ["kʌps"])
+        #expect(Self.inflected(try Self.entry("book", .word, "bʊk"), .plural) == ["bʊks"])
+        #expect(Self.inflected(try Self.entry("cliff", .word, "klɪf"), .plural) == ["klɪfs"])
+        #expect(Self.inflected(try Self.entry("myth", .word, "mɪθ"), .plural) == ["mɪθs"])
+        // ɪz after s, z, ʃ, ʒ, tʃ, dʒ.
+        #expect(Self.inflected(try Self.entry("bus", .word, "bʌs"), .plural) == ["ˈbʌsɪz"])
+        #expect(Self.inflected(try Self.entry("buzz", .word, "bʌz"), .plural) == ["ˈbʌzɪz"])
+        #expect(Self.inflected(try Self.entry("wish", .word, "wɪʃ"), .plural) == ["ˈwɪʃɪz"])
+        #expect(
+            Self.inflected(try Self.entry("garage", .word, "ɡəˈɹɑʒ"), .plural) == ["ɡəˈɹɑʒɪz"])
+        #expect(
+            Self.inflected(try Self.entry("church", .word, "tʃɝtʃ"), .plural) == ["ˈtʃɝtʃɪz"])
+        #expect(Self.inflected(try Self.entry("page", .word, "peɪdʒ"), .plural) == ["ˈpeɪdʒɪz"])
+    }
+
+    @Test
+    internal func `REQ-WF-2 the past's sound after every class of last sound (R3-14)`() throws {
+        // ɪd after t or d.
+        #expect(Self.inflected(try Self.entry("need", .word, "nid"), .past) == ["ˈnidɪd"])
+        // t after p, k, f, θ, s, ʃ, tʃ.
+        #expect(Self.inflected(try Self.entry("hop", .word, "hɑp"), .past) == ["hɑpt"])
+        #expect(Self.inflected(try Self.entry("laugh", .word, "læf"), .past) == ["læft"])
+        #expect(Self.inflected(try Self.entry("myth", .word, "mɪθ"), .past) == ["mɪθt"])
+        #expect(Self.inflected(try Self.entry("kiss", .word, "kɪs"), .past) == ["kɪst"])
+        #expect(Self.inflected(try Self.entry("watch", .word, "wɑtʃ"), .past) == ["wɑtʃt"])
+        // d otherwise.
+        #expect(Self.inflected(try Self.entry("hug", .word, "hʌɡ"), .past) == ["hʌɡd"])
+    }
+
+    @Test
     internal func `REQ-WF-2 the ending joins by phonemes, with a dot where two would merge`()
         throws
     {

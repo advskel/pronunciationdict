@@ -33,7 +33,6 @@ public actor SmallModelEngine: FallbackEngine {
     /// Makes the engine on a model of the caller's.
     ///
     /// - Parameter load: Loads the model; nil when it cannot.
-    @preconcurrency
     public init(load: @escaping @Sendable () -> sending (any WordPredicting)?) {
         self.load = load
     }

@@ -4,7 +4,58 @@ import Testing
 @testable import PronounceFlow
 
 /// Tests of the key list's load (REQ-SRCH-1, REQ-UI-3).
+@Suite(.timeLimit(.minutes(1)))
 internal struct KeyListLoaderTests {
+    /// A reader of three keys that counts the loads of its key list.
+    ///
+    /// - Parameter gate: A signal each read of the first page waits for, if any.
+    /// - Returns: The reader.
+    private static func probe(gate: AsyncStream<Void>?) -> KeyListProbeReader {
+        let rows = ["a", "b", "c"].map { SearchKeyRow(key: $0, popularity: 1, display: $0) }
+        return KeyListProbeReader(
+            StubReader([:], error: nil, keys: rows), failsKeyList: false, gate: gate)
+    }
+
+    @Test
+    internal func `P-SRCH-10 the key list is read in pages of 4,096 keys`() async {
+        let reader = Self.probe(gate: nil)
+        let loader = KeyListLoader(clock: FlowClock(ManualClock()))
+        await loader.start(reading: reader)
+        _ = await loader.finished()
+        // R3-24: the page size is the parameter, kept in the package's constants.
+        #expect(reader.pageLimits == [FlowConstants.keyListPageSize])
+        #expect(FlowConstants.keyListPageSize == 4_096)
+    }
+
+    @Test
+    internal func `REQ-UI-3 a list that has loaded is not loaded again`() async {
+        // R3-27: every window starts the same loader; only the first start reads.
+        let reader = Self.probe(gate: nil)
+        let loader = KeyListLoader(clock: FlowClock(ManualClock()))
+        await loader.start(reading: reader)
+        #expect(await loader.finished()?.matcher.contains(key: "b") == true)
+        await loader.start(reading: reader)
+        _ = await loader.finished()
+        #expect(reader.loads == 1)
+    }
+
+    @Test
+    internal func `REQ-UI-3 a start while the list is loading starts no second load`() async {
+        let (gate, open) = AsyncStream<Void>.makeStream()
+        let reader = Self.probe(gate: gate)
+        let loader = KeyListLoader(clock: FlowClock(ManualClock()))
+        await loader.start(reading: reader)
+        await TestWait.until("the load reads its first page") { reader.loads > 0 }
+        #expect(reader.loads == 1)
+        // The first page is held: the load is under way.
+        await loader.start(reading: reader)
+        // One signal for the load, and one for a second load that must not have started.
+        open.yield()
+        open.yield()
+        #expect(await loader.finished()?.matcher.contains(key: "c") == true)
+        #expect(reader.loads == 1)
+    }
+
     @Test
     internal func `REQ-SRCH-1 the key list loads every key of the dictionary, once`() async throws {
         let opened = try await FixtureDictionary.opened()

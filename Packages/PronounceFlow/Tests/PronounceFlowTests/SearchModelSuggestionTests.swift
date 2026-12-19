@@ -7,6 +7,7 @@ import Testing
 /// Tests of the suggestions on the search screen, below the screen (`06` §4, REQ-UI-6,
 /// REQ-SRCH-5, D-241).
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 internal struct SearchModelSuggestionTests {
     /// The keys of the stand-in reader, in key order.
     private static let keys = [
@@ -48,7 +49,7 @@ internal struct SearchModelSuggestionTests {
     private static func finishPause(_ model: SearchModel, _ clock: ManualClock) async {
         await clock.waitForSleeper()
         clock.advance(by: pause)
-        await model.suggesting?.value
+        await GuessScreen.finished(model.suggesting)
     }
 
     @Test
@@ -62,7 +63,7 @@ internal struct SearchModelSuggestionTests {
         #expect(clock.sleeperCount == 1)
         #expect(model.content == .hint)
         clock.advance(by: Self.rest)
-        await model.suggesting?.value
+        await GuessScreen.finished(model.suggesting)
         #expect(model.content == .suggestions(["world", "word", "Worcester"]))
         // The next keystroke keeps them until its own arrive.
         model.query = "worc"
@@ -95,9 +96,12 @@ internal struct SearchModelSuggestionTests {
         await clock.waitForSleeper()
         let first = model.suggesting
         model.query = "worc"
-        await first?.value
+        await GuessScreen.finished(first)
         #expect(first?.isCancelled == true)
         #expect(model.content == .hint)
+        // Only the new keystroke's search waits now.
+        await clock.waitForSleeper()
+        #expect(clock.sleeperCount == 1)
         await Self.finishPause(model, clock)
         #expect(model.content == .suggestions(["Worcester", "word", "world"]))
     }

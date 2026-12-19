@@ -133,11 +133,10 @@ internal final class ManualClock: Clock, Sendable {
         }
     }
 
-    /// Waits until a task is waiting on the clock.
+    /// Waits until a task is waiting on the clock, giving up with an issue after a bound, so
+    /// that a test whose rule broke fails instead of waiting for good (R3-27).
     internal func waitForSleeper() async {
-        while sleeperCount == 0 {
-            await Task.yield()
-        }
+        await TestWait.until("a task waits on the clock") { sleeperCount > 0 }
     }
 
     /// Lets the clock go when the test does.

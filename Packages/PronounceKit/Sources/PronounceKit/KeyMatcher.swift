@@ -19,10 +19,12 @@ public struct KeyMatcher: Sendable {
     /// The edits P-SRCH-3 allows a query: none for one or two letters and digits in its search
     /// key, one for three or four, two for five or more (D-236).
     ///
+    /// The letters are counted as the walk counts them, as code points (R3-36).
+    ///
     /// - Parameter query: What the user typed.
     /// - Returns: The number of edits.
     public static func allowedEdits(for query: String) -> Int {
-        let length = SpellingKeys.searchKey(query).count
+        let length = SpellingKeys.searchKey(query).unicodeScalars.count
         if length >= KitConstants.twoEditLength {
             return KitConstants.mostEdits
         }

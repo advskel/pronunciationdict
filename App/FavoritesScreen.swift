@@ -52,6 +52,9 @@ internal struct FavoritesScreen: View {
     /// A favorite's row: the spelling, the kind and context line, and the first pronunciation as
     /// a card shows it, without its source line or article links (D-251).
     ///
+    /// A favorite whose copy cannot be read shows its spelling and the line of its kind and
+    /// context, which its key keeps (R3-7).
+    ///
     /// - Parameter item: The favorite.
     /// - Returns: The row.
     private func row(_ item: FavoriteItem) -> some View {
@@ -59,13 +62,11 @@ internal struct FavoritesScreen: View {
             // REQ-SEC-4: the copy's text is shown as plain text only.
             Text(verbatim: item.key.spelling)
                 .font(.headline)
-            if let card = item.card {
-                Text(verbatim: DisplayTexts.kindLine(of: card))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                if let first = card.pronunciations.first {
-                    PronunciationRow(pronunciation: first, showSources: nil)
-                }
+            Text(verbatim: DisplayTexts.kindLine(of: item))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            if let first = item.card?.pronunciations.first {
+                PronunciationRow(pronunciation: first, showSources: nil)
             }
         }
     }

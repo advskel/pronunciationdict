@@ -9,7 +9,6 @@ import PronounceStore
 ///
 /// When `user.sqlite` cannot be used, the lists stay empty and nothing is saved, without a word
 /// to the user (REQ-UI-16, REQ-USR-7).
-@preconcurrency  // SwiftLint asks it of a public main-actor type; every caller is Swift 6 (R1-31).
 @MainActor
 @Observable
 public final class UserData {
@@ -33,6 +32,27 @@ public final class UserData {
 
     /// The time of day of each search and favorite (REQ-USR-4).
     @ObservationIgnored private let clock: WallClock
+
+    /// How many queries were submitted this launch (D-276).
+    @ObservationIgnored private var submissions = 0
+
+    /// How often Clear History ran this launch (D-276).
+    @ObservationIgnored private var historyClears = 0
+
+    /// How often the recent searches list was emptied this launch, by its Clear or by Clear
+    /// History (D-286).
+    @ObservationIgnored private var listClears = 0
+
+    /// The searches kept this launch and still in the list, by search key, each with its
+    /// submission, so that one whose answer came late goes below those submitted after it
+    /// (REQ-USR-1, D-276).
+    @ObservationIgnored private var kept: [String: (query: String, submission: Submission)] = [:]
+
+    /// The change of the stored lists last started.
+    ///
+    /// Each waits for the one before it, so that no two are interleaved: a late query's place
+    /// in the list, a deletion, a favorite that follows its card (D-276, D-280).
+    @ObservationIgnored private var changing: Task<Void, Never>?
 
     /// Makes the data with a way to open its store.
     ///
@@ -60,16 +80,21 @@ public final class UserData {
         UserStore.open(url: url)
     }
 
-    /// A favorite's row: its card, made from its copy, when the copy can be read (D-251).
+    /// The favorites' rows, each with its card made from its copy when the copy can be read
+    /// (D-251), read off the main actor (REQ-ARCH-5).
     ///
-    /// - Parameter stored: The stored favorite.
-    /// - Returns: The row.
-    private static func item(for stored: StoredFavorite) -> FavoriteItem {
-        let key = FavoriteKey(spelling: stored.spelling, kind: stored.kind, context: stored.context)
-        let entries = try? EntryCopy.entries(from: stored.entries)
-        // The row shows no source line, so the builder needs no source names (D-251).
-        let card = entries.flatMap { CardBuilder(sources: []).cards(for: $0).first }
-        return FavoriteItem(key: key, card: card)
+    /// - Parameter stored: The stored favorites.
+    /// - Returns: The rows, in the same order.
+    @concurrent
+    nonisolated private static func items(for stored: [StoredFavorite]) async -> [FavoriteItem] {
+        stored.map { favorite in
+            let key = FavoriteKey(
+                spelling: favorite.spelling, kind: favorite.kind, context: favorite.context)
+            let entries = try? EntryCopy.entries(from: favorite.entries)
+            // The row shows no source line, so the builder needs no source names (D-251).
+            let card = entries.flatMap { CardBuilder(sources: []).cards(for: $0).first }
+            return FavoriteItem(key: key, card: card)
+        }
     }
 
     /// Opens the store once and reads its lists; a second call waits for the first.
@@ -80,24 +105,97 @@ public final class UserData {
         }
         let task = Task {
             store = await opener()
-            await reload()
+            await reloadRecentSearches()
+            await reloadFavorites()
         }
         opening = task
         await task.value
     }
 
-    /// Keeps a submitted query that gave a result, as typed, under its search key (REQ-USR-1,
-    /// D-253).
+    /// Runs a change of the stored lists after every change started before it.
     ///
-    /// - Parameter query: The query.
-    public func remember(_ query: String) async {
+    /// - Parameter change: The change.
+    private func inTurn(_ change: @escaping @MainActor () async -> Void) async {
+        let previous = changing
+        let task = Task {
+            await previous?.value
+            await change()
+        }
+        changing = task
+        await task.value
+    }
+
+    /// Marks the moment a query is submitted (REQ-USR-1, D-276).
+    ///
+    /// - Returns: The submission, to keep the query under once it gives a result.
+    internal func submission() -> Submission {
+        submissions += 1
+        return Submission(
+            time: clock.now(),
+            order: submissions,
+            historyClears: historyClears,
+            listClears: listClears
+        )
+    }
+
+    /// Whether Clear History has not run since a query was submitted, so that the query and
+    /// its answers may still be kept (REQ-PRIV-5, D-276).
+    ///
+    /// - Parameter submission: The query's submission.
+    /// - Returns: False once Clear History ran after it.
+    internal func keepsAnswers(of submission: Submission) -> Bool {
+        submission.historyClears == historyClears
+    }
+
+    /// Keeps a submitted query that gave a result, as typed, under its search key, at the moment
+    /// it was submitted (REQ-USR-1, D-253, D-276).
+    ///
+    /// A query submitted before Clear History ran is not kept. One whose result came after
+    /// later searches were kept goes below them, in the order of submission, each with its own
+    /// time.
+    ///
+    /// - Parameters:
+    ///   - query: The query.
+    ///   - submission: When it was submitted.
+    internal func remember(_ query: String, submitted submission: Submission) async {
         await start()
+        await inTurn { [self] in
+            await keep(query, submitted: submission)
+        }
+    }
+
+    /// Writes a kept query to the store, at the moment it was submitted (REQ-USR-1, D-276).
+    ///
+    /// The store writes no time before its newest (REQ-USR-4), so the searches submitted after
+    /// this one and kept while its answer was still coming are taken out and put back after
+    /// it, each at its own moment.
+    ///
+    /// - Parameters:
+    ///   - query: The query.
+    ///   - submission: When it was submitted.
+    private func keep(_ query: String, submitted submission: Submission) async {
         let key = SpellingKeys.searchKey(query)
-        guard let store, !key.isEmpty else {
+        // D-276, D-286: nothing submitted before Clear History or the list's Clear comes back
+        // after it.
+        guard let store, !key.isEmpty, keepsAnswers(of: submission),
+            submission.listClears == listClears
+        else {
             return
         }
-        try? await store.addRecentSearch(query, key: key, at: clock.now())
-        await reload()
+        if let newer = kept[key], newer.submission.order > submission.order {
+            // The same search, submitted again since, is already kept at its newer moment.
+            return
+        }
+        kept[key] = (query, submission)
+        let later = kept.filter { $0.key != key && $0.value.submission.order > submission.order }
+            .sorted { $0.value.submission.order < $1.value.submission.order }
+            .map { laterKey, search in
+                NewRecentSearch(query: search.query, key: laterKey, date: search.submission.time)
+            }
+        // One transaction, so no later search is lost if the app stops in between.
+        try? await store.addRecentSearches(
+            [NewRecentSearch(query: query, key: key, date: submission.time)] + later)
+        await reloadRecentSearches()
     }
 
     /// Steps 6 and 7 on the phone's own data (`07` §1, §5).
@@ -113,21 +211,44 @@ public final class UserData {
     ///
     /// - Parameter search: The search.
     public func delete(_ search: RecentSearch) async {
-        try? await store?.deleteRecentSearch(key: search.key)
-        await reload()
+        // The row is gone: a late query that takes its place does not put it back (D-276).
+        kept[search.key] = nil
+        // R3-4: the store is opened first, so the deletion happens whenever it is asked for.
+        await start()
+        await inTurn { [self] in
+            try? await store?.deleteRecentSearch(key: search.key)
+            await reloadRecentSearches()
+        }
     }
 
     /// Deletes every recent search, without asking (REQ-UI-7, D-253).
     public func clearRecentSearches() async {
-        try? await store?.clearRecentSearches()
-        await reload()
+        // The rows are gone: a late query that takes its place puts none back (D-276), and
+        // one submitted before this is not kept (D-286).
+        listClears += 1
+        kept = [:]
+        await start()
+        await inTurn { [self] in
+            try? await store?.clearRecentSearches()
+            await reloadRecentSearches()
+        }
     }
 
     /// Deletes every recent search and saved answer; favorites are kept (REQ-UI-18,
     /// REQ-PRIV-5).
+    ///
+    /// Nothing submitted before it comes back after it: a guess still under way keeps neither
+    /// its query nor its answers (D-276).
     public func clearHistory() async {
-        try? await store?.clearHistory()
-        await reload()
+        historyClears += 1
+        listClears += 1
+        kept = [:]
+        // R3-4: the store is opened first, so the history is deleted whenever this is asked for.
+        await start()
+        await inTurn { [self] in
+            try? await store?.clearHistory()
+            await reloadRecentSearches()
+        }
     }
 
     /// Whether a card is a favorite (REQ-UI-14).
@@ -147,43 +268,97 @@ public final class UserData {
     /// - Parameter card: The card.
     public func toggleFavorite(_ card: EntryCard) async {
         await start()
-        guard let store, let key = FavoriteKey(card: card) else {
+        await inTurn { [self] in
+            guard let store, let key = FavoriteKey(card: card) else {
+                return
+            }
+            if isFavorite(card) {
+                try? await store.removeFavorite(
+                    spelling: key.spelling, kind: key.kind, context: key.context)
+            } else {
+                try? await store.addFavorite(
+                    spelling: key.spelling,
+                    kind: key.kind,
+                    context: key.context,
+                    entries: EntryCopy.text(of: card.entries),
+                    at: clock.now()
+                )
+            }
+            await reloadFavorites()
+        }
+    }
+
+    /// Has a favorite follow its card: when a guess's card is replaced by a later engine's
+    /// answer while it is shown, a favorite of the earlier card becomes the new card, so the
+    /// star stays on and one favorite remains (REQ-UI-14, D-280).
+    ///
+    /// The list changes before the store is written, in the same turn as the caller's change
+    /// of cards, so the star does not blink. The new card is the newest favorite, as the store
+    /// then has it (REQ-USR-4).
+    ///
+    /// - Parameters:
+    ///   - earlier: The card that was shown.
+    ///   - card: The card that replaces it.
+    internal func moveFavorite(from earlier: EntryCard, to card: EntryCard) async {
+        guard let old = FavoriteKey(card: earlier), let new = FavoriteKey(card: card),
+            favorites.contains(where: { $0.key == old })
+        else {
             return
         }
-        if isFavorite(card) {
-            try? await store.removeFavorite(
-                spelling: key.spelling, kind: key.kind, context: key.context)
-        } else {
+        let moved = FavoriteItem(key: new, card: card)
+        favorites = [moved] + favorites.filter { $0.key != new && $0.key != old }
+        await inTurn { [self] in
+            guard let store else {
+                return
+            }
+            if old != new {
+                try? await store.removeFavorite(
+                    spelling: old.spelling, kind: old.kind, context: old.context)
+            }
             try? await store.addFavorite(
-                spelling: key.spelling,
-                kind: key.kind,
-                context: key.context,
+                spelling: new.spelling,
+                kind: new.kind,
+                context: new.context,
                 entries: EntryCopy.text(of: card.entries),
                 at: clock.now()
             )
+            await reloadFavorites()
         }
-        await reload()
     }
 
     /// Removes a favorite (REQ-UI-17).
     ///
     /// - Parameter item: The favorite.
     public func remove(_ item: FavoriteItem) async {
-        try? await store?.removeFavorite(
-            spelling: item.key.spelling, kind: item.key.kind, context: item.key.context)
-        await reload()
+        // R3-4: the store is opened first, so the favorite goes whenever this is asked for.
+        await start()
+        await inTurn { [self] in
+            try? await store?.removeFavorite(
+                spelling: item.key.spelling, kind: item.key.kind, context: item.key.context)
+            await reloadFavorites()
+        }
     }
 
-    /// Reads both lists again; a read that fails leaves the lists empty (REQ-UI-16).
-    private func reload() async {
+    /// Reads the recent searches again; a read that fails leaves the list empty (REQ-UI-16).
+    ///
+    /// The favorites are not read with them: a kept search changes none (R3-29).
+    private func reloadRecentSearches() async {
         guard let store else {
             recentSearches = []
-            favorites = []
             return
         }
         recentSearches = (try? await store.recentSearches()) ?? []
+    }
+
+    /// Reads the favorites again, their copies decoded off the main actor (REQ-ARCH-5); a read
+    /// that fails leaves the list empty (REQ-UI-16).
+    private func reloadFavorites() async {
+        guard let store else {
+            favorites = []
+            return
+        }
         let stored = (try? await store.favorites()) ?? []
-        favorites = stored.map(Self.item(for:))
+        favorites = await Self.items(for: stored)
     }
 
     /// Lets the data go when the app does.

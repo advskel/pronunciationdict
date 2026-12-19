@@ -5,6 +5,7 @@ import Testing
 @testable import PronounceFlow
 
 /// Tests of step 1 of the lookup (`07` §1, REQ-FLOW-4, D-127, D-207).
+@Suite(.timeLimit(.minutes(1)))
 internal struct ExactLookupTests {
     /// The entries a query finds in the fixture dictionary.
     ///
@@ -74,16 +75,40 @@ internal struct ExactLookupTests {
         let word = try TestEntries.entry(
             "sob", .word, [TestEntries.american("sɑb", ["misaki_gold"])])
         let lookup = ExactLookup(reader: StubReader(["sob": [initialism, word]], error: nil))
-        // D-127: both are spelled as typed, ignoring case, so they keep `sort` order however
-        // the query is written, and neither is taken into the other's card (D-125).
-        for query in ["sob", "SOB", "Sob"] {
+        // D-127, D-277: both are spelled as typed, ignoring case; the one spelled exactly as
+        // typed comes first, else they keep `sort` order. Neither is taken into the other's
+        // card (D-125).
+        for (query, order) in [
+            ("sob", [word, initialism]), ("SOB", [initialism, word]), ("Sob", [initialism, word]),
+        ] {
             let entries = try await lookup.entries(for: query)
-            #expect(entries == [initialism, word])
+            #expect(entries == order)
             let cards = CardBuilder(sources: TestEntries.sources).cards(for: entries)
-            #expect(cards.map(\.spelling) == ["SOB", "sob"])
+            #expect(cards.map(\.spelling) == order.map(\.spelling))
             #expect(cards.map(\.kinds) == [[.word], [.word]])
-            #expect(cards.map { $0.pronunciations.map(\.ipa) } == [["ˌɛsoʊˈbi"], ["sɑb"]])
+            #expect(
+                cards.map { $0.pronunciations.map(\.ipa) }
+                    == order.map { $0.pronunciations.map(\.ipa) })
         }
+    }
+
+    @Test
+    internal func `D-277 exactly as typed comes before as typed ignoring case, then the rest`()
+        async throws
+    {
+        let capitals = try TestEntries.entry(
+            "START", .word, [TestEntries.american("stɑt", ["cmudict"])])
+        let plain = try TestEntries.entry(
+            "start", .word, [TestEntries.american("stɑɹt", ["cmudict"])])
+        let other = try TestEntries.entry(
+            "St. Art", .name, [TestEntries.american("ˈseɪnt ˈɑɹt", ["cmudict"])])
+        // The reader gives `sort` order: capitals first.
+        let lookup = ExactLookup(
+            reader: StubReader(["start": [other, capitals, plain]], error: nil))
+        #expect(try await lookup.entries(for: "start") == [plain, capitals, other])
+        #expect(try await lookup.entries(for: "START") == [capitals, plain, other])
+        #expect(try await lookup.entries(for: "st. art") == [other, capitals, plain])
+        #expect(try await lookup.entries(for: "St. Art") == [other, capitals, plain])
     }
 
     @Test

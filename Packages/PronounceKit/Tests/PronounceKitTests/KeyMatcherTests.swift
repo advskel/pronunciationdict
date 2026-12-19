@@ -9,7 +9,7 @@ internal struct KeyMatcherTests {
     /// - Parameter keys: The keys and their popularity, in any order.
     /// - Returns: The list.
     /// - Throws: `SearchKeyListError` for an empty or repeated key.
-    private static func list(_ keys: [String: Int]) throws -> SearchKeyList {
+    internal static func list(_ keys: [String: Int]) throws -> SearchKeyList {
         var list = SearchKeyList()
         for key in keys.keys.sorted(by: { Array($0.utf8).lexicographicallyPrecedes($1.utf8) }) {
             try list.append(key: key, popularity: keys[key] ?? 1, display: key)
@@ -24,7 +24,7 @@ internal struct KeyMatcherTests {
     ///   - key: The key.
     /// - Returns: The cost.
     /// - Throws: `SearchKeyListError` for an empty key.
-    private static func cost(_ query: String, _ key: String) throws -> Int? {
+    internal static func cost(_ query: String, _ key: String) throws -> Int? {
         let matcher = KeyMatcher(list: try list([key: 1]))
         return matcher.typoMatches(of: query, count: 1).first?.cost
     }
@@ -109,7 +109,7 @@ internal struct KeyMatcherTests {
         #expect(matches.first?.text == "word")
         #expect(matches.first?.cost == 1)
         #expect(matches.map(\.cost) == matches.map(\.cost).sorted())
-        // Equal cost: popularity first, then the shorter key.
+        // Equal cost and equal popularity: the shorter key first.
         let equal = matcher.typoMatches(of: "wprd", count: 8)
         #expect(equal.prefix(2).map(\.text) == ["word", "wordy"])
     }
@@ -134,10 +134,13 @@ internal struct KeyMatcherTests {
                 .map(\.text) == ["peabodyx"])
     }
 
-    @Test
-    internal func `REQ-SRCH-3 the walk agrees with each key's own edit distance`() throws {
+    @Test(arguments: [false, true])
+    internal func `REQ-SRCH-3 the walk agrees with each key's own edit distance`(wholeKeys: Bool)
+        throws
+    {
         var generator = SplitMix(seed: 13)
-        let letters = Array("abcdsx")
+        // A digit and a letter of two bytes, beside letters with and without neighbors (R3-34).
+        let letters = Array("abcdsx1ж")
         var keys: [String: Int] = [:]
         while keys.count < 400 {
             let length = Int.random(in: 1...7, using: &generator)
@@ -151,10 +154,18 @@ internal struct KeyMatcherTests {
             let length = Int.random(in: 3...6, using: &generator)
             let query = String(
                 (0..<length).map { _ in letters.randomElement(using: &generator) ?? "a" })
-            let walked = matcher.typoMatches(of: query, count: list.count)
+            let walked =
+                wholeKeys
+                ? matcher.correctionMatches(of: query, count: list.count)
+                : matcher.typoMatches(of: query, count: list.count)
             var expected: [String: Int] = [:]
-            for key in keys.keys where !key.hasPrefix(query) {
-                if let cost = ReferenceDistance.cost(of: query, beginningOf: key) {
+            for key in keys.keys {
+                let cost =
+                    wholeKeys
+                    ? ReferenceDistance.cost(of: query, wholeKey: key)
+                    : key.hasPrefix(query)
+                        ? nil : ReferenceDistance.cost(of: query, beginningOf: key)
+                if let cost, cost > 0 {
                     expected[key] = cost
                 }
             }
@@ -163,8 +174,11 @@ internal struct KeyMatcherTests {
                 found[key] != expected[key]
             }
             // With room for only a few, the walk skips branches and keeps the same best ones.
-            let few = matcher.typoMatches(of: query, count: 8).map(\.text)
-            #expect(few == Array(walked.prefix(8).map(\.text)), "query \(query)")
+            let few =
+                wholeKeys
+                ? matcher.correctionMatches(of: query, count: 8)
+                : matcher.typoMatches(of: query, count: 8)
+            #expect(few.map(\.text) == Array(walked.prefix(8).map(\.text)), "query \(query)")
             #expect(differing.isEmpty, "query \(query): \(differing.sorted())")
         }
     }

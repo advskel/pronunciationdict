@@ -1,5 +1,4 @@
 import Foundation
-import PronounceFallback
 import PronounceKit
 
 /// Every text the screens show, each a key of the app's String Catalog (REQ-UI-4).
@@ -8,7 +7,8 @@ import PronounceKit
 /// text, so with no catalog, as on the Mac in `swift test`, each text reads as the app shows it;
 /// that is why the texts live here, below the screen, where they are tested (D-124, R1-28). Text
 /// from the dictionary is only ever placed into these as an argument, never used as a key or read
-/// as Markdown (REQ-SEC-4).
+/// as Markdown (REQ-SEC-4). A text that holds a value is made in `DisplayTexts+Patterns.swift`,
+/// where a test reads its key (R3-8).
 public enum DisplayTexts {
     /// Bytes in a megabyte, for the Debug line.
     private static let bytesPerMegabyte = 1_000_000.0
@@ -132,9 +132,7 @@ public enum DisplayTexts {
         case .original:
             // REQ-ENT-7: only a language other than American English has this label, so it
             // always has a language to name (R1-26).
-            LocalizedStringResource(
-                "\(LanguageNames.englishName(of: pronunciation.language)) (original)",
-                comment: "P-ENT-2: the label original, after the language's name")
+            originalLabel(LanguageNames.englishName(of: pronunciation.language))
 
         case .derived:
             LocalizedStringResource("From its parts", comment: "P-ENT-2: the label derived")
@@ -153,11 +151,33 @@ public enum DisplayTexts {
     /// - Parameter card: The card.
     /// - Returns: The line, such as "Place · Peabody, Massachusetts".
     public static func kindLine(of card: EntryCard) -> String {
+        kindLine(kinds: card.kinds, context: card.context)
+    }
+
+    /// The line under a favorite's spelling: its card's line, or, when its copy cannot be read,
+    /// its kind, then its context if it has one, as its key keeps them (REQ-UI-17, D-251,
+    /// R3-7).
+    ///
+    /// - Parameter favorite: The favorite.
+    /// - Returns: The line, such as "Place · Peabody, Massachusetts".
+    public static func kindLine(of favorite: FavoriteItem) -> String {
+        guard let card = favorite.card else {
+            return kindLine(kinds: [favorite.key.kind], context: favorite.key.context)
+        }
+        return kindLine(of: card)
+    }
+
+    /// A line of kinds, then a context if there is one (REQ-UI-10, D-130).
+    ///
+    /// - Parameters:
+    ///   - kinds: The kinds.
+    ///   - context: The context, or empty for none.
+    /// - Returns: The line.
+    private static func kindLine(kinds: [EntryKind], context: String) -> String {
         let parts =
-            card.kinds.map { String(localized: kindText($0)) }
-            + (card.context.isEmpty ? [] : [card.context])
+            kinds.map { String(localized: kindText($0)) } + (context.isEmpty ? [] : [context])
         return parts.dropFirst().reduce(parts.first ?? "") { line, part in
-            String(localized: "\(line) · \(part)", comment: "REQ-UI-10: between kind and context")
+            String(localized: kindJoin(line, part))
         }
     }
 
@@ -193,20 +213,7 @@ public enum DisplayTexts {
     /// - Returns: "Small on-phone model" for the small model (D-259), "Apple Intelligence" for
     ///   Apple's on-phone model (D-267); nil for any other code.
     public static func engineName(of source: SourceCode) -> String? {
-        switch source {
-        case SmallModelEngine.code:
-            String(
-                localized: "Small on-phone model",
-                comment: "D-259: the small model, as a guess's source")
-
-        case AppleModelEngine.code:
-            String(
-                localized: "Apple Intelligence",
-                comment: "D-267: Apple's on-phone model, as a guess's source")
-
-        default:
-            nil
-        }
+        engineNameText(of: source).map { String(localized: $0) }
     }
 
     /// A pronunciation's source names, in their order, joined by commas (REQ-UI-12, D-130).
@@ -217,8 +224,7 @@ public enum DisplayTexts {
         let names = pronunciation.sourceNames
         // R1-25: the comma is in the String Catalog, as a pattern of two names.
         return names.dropFirst().reduce(names.first ?? "") { line, name in
-            String(
-                localized: "\(line), \(name)", comment: "D-130, D-252: a comma between two parts")
+            String(localized: commaJoin(line, name))
         }
     }
 
@@ -227,7 +233,7 @@ public enum DisplayTexts {
     /// - Parameter ipa: The IPA.
     /// - Returns: The IPA between slashes.
     public static func slashed(_ ipa: String) -> String {
-        String(localized: "/\(ipa)/", comment: "REQ-UI-11: IPA between slashes")
+        String(localized: slashedText(ipa))
     }
 
     /// A pronunciation's IPA as the card shows it: an American one between slashes, an
@@ -244,9 +250,7 @@ public enum DisplayTexts {
     /// - Parameter article: The article.
     /// - Returns: The line, such as "Wikipedia article: Peabody, Massachusetts".
     public static func articleLine(of article: WikipediaArticle) -> String {
-        String(
-            localized: "Wikipedia article: \(article.title)",
-            comment: "D-159: the line that opens a pronunciation's Wikipedia article")
+        String(localized: articleText(article.title))
     }
 
     /// The Debug line under the suggestions: the last search's time and the key list's load
@@ -259,14 +263,10 @@ public enum DisplayTexts {
     public static func suggestionLine(of times: SuggestionTimes) -> String {
         let search = milliseconds(times.search)
         guard let load = times.listLoad, let bytes = times.listBytes else {
-            return String(
-                localized: "Search \(search) ms; key list loading",
-                comment: "REQ-UI-24: the Debug line while the key list loads")
+            return String(localized: searchLoadingText(search))
         }
         let size = (Double(bytes) / bytesPerMegabyte).formatted(oneDecimal)
-        return String(
-            localized: "Search \(search) ms; key list \(milliseconds(load)) ms, \(size) MB",
-            comment: "REQ-UI-24: the Debug line with the key list's load time and size")
+        return String(localized: searchLoadedText(search, load: milliseconds(load), size: size))
     }
 
     /// A duration in milliseconds, with one decimal place.

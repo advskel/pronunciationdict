@@ -44,13 +44,27 @@ internal struct ReferenceDistance {
     /// - Returns: The cost, or nil when no beginning is within the allowed edits.
     internal static func cost(of query: String, beginningOf key: String) -> Int? {
         var distance = Self(query: query, key: key)
-        return distance.cheapest()
+        return distance.cheapest(lengths: 1...key.unicodeScalars.count)
     }
 
-    /// Fills the table and gives the cheapest beginning.
+    /// The cost, in half-points, of a whole key within the allowed edits of a query, the
+    /// changed first letter included, as typo correction on submit counts it (REQ-SRCH-4).
     ///
+    /// - Parameters:
+    ///   - query: The query, already folded.
+    ///   - key: The key.
+    /// - Returns: The cost, or nil when the whole key is not within the allowed edits.
+    internal static func cost(of query: String, wholeKey key: String) -> Int? {
+        var distance = Self(query: query, key: key)
+        let length = key.unicodeScalars.count
+        return distance.cheapest(lengths: length...length)
+    }
+
+    /// Fills the table and gives the cheapest of some beginnings of the key.
+    ///
+    /// - Parameter lengths: The lengths of the beginnings that count.
     /// - Returns: The cost, or nil when none is within the allowed edits.
-    private mutating func cheapest() -> Int? {
+    private mutating func cheapest(lengths: ClosedRange<Int>) -> Int? {
         for count in 0...typed.count {
             for length in 0...letters.count {
                 for edits in 0...limit {
@@ -60,7 +74,7 @@ internal struct ReferenceDistance {
         }
         var cheapest = Self.unreachable
         let penalty = letters[0] == typed[0] ? 0 : KitConstants.firstLetterCost
-        for length in 1...letters.count {
+        for length in lengths {
             cheapest = min(
                 cheapest, (table[typed.count][length].min() ?? Self.unreachable) + penalty)
         }
@@ -86,10 +100,9 @@ internal struct ReferenceDistance {
             cost = min(cost, table[count][length - 1][edits - 1] + (doubled ? cheap : full))
         }
         if edits > 0, count > 0 {
+            // P-SRCH-4: one of two same letters deleted, the second, after the typed first.
             let place = count - 1
-            let doubled =
-                (place > 0 && typed[place - 1] == typed[place])
-                || (place + 1 < typed.count && typed[place + 1] == typed[place])
+            let doubled = place > 0 && typed[place - 1] == typed[place]
             cost = min(cost, table[count - 1][length][edits - 1] + (doubled ? cheap : full))
         }
         if count > 0, length > 0 {

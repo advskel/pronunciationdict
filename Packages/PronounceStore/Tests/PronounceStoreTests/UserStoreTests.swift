@@ -9,10 +9,10 @@ import Testing
 @Suite(.temporaryFolder)
 internal struct UserStoreTests {
     /// A fixed time, December 18, 2026, 14:03:22 UTC.
-    private static let start = Date(timeIntervalSince1970: 1_797_602_602)
+    internal static let start = Date(timeIntervalSince1970: 1_797_602_602)
 
     /// The test's `user.sqlite`.
-    private static var url: URL {
+    internal static var url: URL {
         (TemporaryFolder.current ?? FileManager.default.temporaryDirectory)
             .appendingPathComponent("Support/user.sqlite")
     }
@@ -21,7 +21,7 @@ internal struct UserStoreTests {
     ///
     /// - Returns: The store.
     /// - Throws: An error when it cannot be opened.
-    private static func store() throws -> UserStore {
+    internal static func store() throws -> UserStore {
         try #require(UserStore.open(url: url))
     }
 

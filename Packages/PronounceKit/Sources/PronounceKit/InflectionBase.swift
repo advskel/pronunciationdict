@@ -36,13 +36,23 @@ public struct InflectionBase: Sendable, Hashable {
     /// "ed"; "ied" as "y"; without "ing" plus "e"; without "ing". For "ed" and "ing", the base
     /// with a doubled final consonant undone comes right after the base that keeps it.
     ///
+    /// The ending is judged after the characters at the end that the search key ignores, such
+    /// as a period or a question mark, are dropped; an apostrophe stays, as a possessive's
+    /// (REQ-KEY-1, R3-12).
+    ///
     /// Only bases whose search key has at least P-WF-1 letters are given, each text once.
     ///
     /// - Parameter query: The query as typed.
     /// - Returns: The bases, in order.
     public static func candidates(of query: String) -> [Self] {
         let typed = query.trimmingCharacters(in: .whitespaces)
-        let characters = Array(typed)
+        var characters = Array(typed)
+        // REQ-KEY-1: what the search key deletes does not hide the ending (R3-12).
+        while let last = characters.last, !SpellingKeys.isApostrophe(last),
+            SpellingKeys.searchKey(String(last)).isEmpty
+        {
+            characters.removeLast()
+        }
         var bases: [Self] = []
         for rule in rules {
             for stem in rule.stems(of: characters) {

@@ -103,6 +103,19 @@ internal struct KeyMatcherCorrectionTests {
     }
 
     @Test
+    internal func `P-SRCH-4 deleting both letters of a pair costs 1.5, as inserting both (R3-33)`()
+        throws
+    {
+        let keys = ["radillo": 100, "radio": 100]
+        let matcher = KeyMatcher(list: try Self.list(keys))
+        let typed = matcher.correctionMatches(of: "radillo", count: 2)
+        #expect(typed.map { "\($0.text) \($0.cost)" } == ["radio 3"])
+        #expect(matcher.automaticCorrection(in: typed) == nil)
+        #expect(try Self.corrections("radio", keys, count: 2) == ["radillo 3"])
+        #expect(try Self.corrections("radilo", keys, count: 2) == ["radillo 1", "radio 2"])
+    }
+
+    @Test
     internal func `D-246 a key's popularity is found by key`() throws {
         let matcher = KeyMatcher(list: try Self.list(["web": 117, "webs": 69, "store": 128]))
         #expect(matcher.popularity(ofKey: "web") == 117)

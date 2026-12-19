@@ -9,7 +9,8 @@
 /// correction on submit only the whole key counts (REQ-SRCH-4). A branch stops when no cell can
 /// make any key in it cheaper.
 internal struct TypoWalk {
-    /// How many steps pass between checks for a cancelled task (REQ-SRCH-5).
+    /// How many steps, each branch visited and each key considered, pass between checks for a
+    /// cancelled task (REQ-SRCH-5).
     internal static let cancellationInterval = 1_024
 
     /// A cost too high for any match, low enough that adding a few costs to it cannot overflow.
@@ -40,7 +41,7 @@ internal struct TypoWalk {
     /// Whether a key counts only as a whole (REQ-SRCH-4), not by its cheapest beginning.
     private let wholeKeys: Bool
 
-    /// What deleting each of the query's code points costs: less beside the same letter.
+    /// What deleting each of the query's code points costs: less after the same letter.
     private let deletionCosts: [Int]
 
     /// The number of cells in a column.
@@ -86,10 +87,10 @@ internal struct TypoWalk {
         self.wholeKeys = wholeKeys
         self.picks = picks
         cellCount = (query.count + 1) * (edits + 1)
+        // P-SRCH-4: one of two same letters side by side deleted is cheap, the one after the
+        // typed same letter, so deleting both costs 0.5 and 1.0, as inserting both does (R3-33).
         deletionCosts = query.indices.map { place in
-            let doubled =
-                (place > 0 && query[place - 1] == query[place])
-                || (place + 1 < query.count && query[place + 1] == query[place])
+            let doubled = place > 0 && query[place - 1] == query[place]
             return doubled ? KitConstants.cheapEditCost : KitConstants.editCost
         }
     }
@@ -356,14 +357,15 @@ internal struct TypoWalk {
             return
         }
         for index in range {
-            if index.isMultiple(of: Self.cancellationInterval), checkCancelled() {
+            if checkCancelled() {
                 return
             }
             picks.consider(index, cost: cost)
         }
     }
 
-    /// Counts a step and, at intervals, whether the task was cancelled.
+    /// Counts a step and, every `cancellationInterval` steps, reads whether the task was
+    /// cancelled (REQ-SRCH-5).
     ///
     /// - Returns: True once the task is found cancelled.
     private mutating func checkCancelled() -> Bool {

@@ -66,6 +66,27 @@ internal struct SmallModelEngineTests {
         #expect(words.all.isEmpty)
     }
 
+    @Test(arguments: [
+        "rock & roll", "Tom + Jerry", "R & B", "AT&T", "blorf!", "blorf (druck)", "blorf 🙂",
+        "blorf * druck",
+    ])
+    internal func `D-279 a symbol, even standing alone, means no answer`(_ query: String) async {
+        let (engine, words) = Self.engine()
+        #expect(await engine.reply(to: query) == .nothing)
+        #expect(words.all.isEmpty)
+    }
+
+    @Test
+    internal func `D-279 every separator of REQ-KEY-5 parts the words it reads`() async {
+        let (engine, words) = Self.engine()
+        // A space, a hyphen, a dash of P-KEY-5, a comma, and a slash part words.
+        for query in ["blorf druck", "blorf-druck", "blorf\u{2013}druck", "blorf, druck"] {
+            #expect(Self.ipa(await engine.reply(to: query)) == "ˈblɔɹf ˈdɹʌk")
+        }
+        #expect(Self.ipa(await engine.reply(to: "blorf/druck")) == "ˈblɔɹf ˈdɹʌk")
+        #expect(words.all.count == 10)
+    }
+
     @Test
     internal func `D-261 a one-syllable word of several takes the primary stress`() async {
         let (engine, _) = Self.engine()

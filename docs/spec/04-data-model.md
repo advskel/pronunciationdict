@@ -122,7 +122,7 @@ check (REQ-DB-7); the app never uses it (D-120).
 | ID | Read | Returns |
 |---|---|---|
 | REQ-READ-1 | Entries for a search key | each entry with its pronunciations and their sources, each source with its references (REQ-DB-10), in `sort` and `position` order |
-| REQ-READ-2 | All search keys | every `search_key` row, for the in-memory key list (`07` §2) |
+| REQ-READ-2 | All search keys | every `search_key` row, in key order, whole or in pages after a given key, for the in-memory key list (`07` §2, D-283) |
 | REQ-READ-3 | Full-text match | entries whose spelling and context together contain every word of the query (its tokens, REQ-KEY-5) as a prefix, in `sort` order (D-91) |
 | REQ-READ-4 | Sources | every `source` row, for the data sources screen |
 | REQ-READ-5 | The dictionary's facts, read once when it is opened | the `meta` values: a file of another schema version is refused (REQ-DB-3), and the others, such as `data_version` for About (REQ-UI-20), are kept for the app (D-93) |
@@ -149,10 +149,10 @@ CREATE TABLE saved_answer (
 
 | ID | Rule |
 |---|---|
-| REQ-USR-1 | `recent` keeps the last P-SRCH-8 submitted queries that gave a result (cards, a built entry, or a correction; not "No pronunciation found"), newest first. A query is kept as typed, under its search key (REQ-KEY-1), so a later query with the same key replaces it: "Peabody" and then "peabody" leave one row, the newer. Searching again moves a query to the top (D-253). |
+| REQ-USR-1 | `recent` keeps the last P-SRCH-8 submitted queries that gave a result (cards, a built entry, or a correction; not "No pronunciation found"), newest first. A query is kept as typed, under its search key (REQ-KEY-1), so a later query with the same key replaces it: "Peabody" and then "peabody" leave one row, the newer. Searching again moves a query to the top (D-253). A query whose result comes from step 7 is kept with the time it was submitted, and not when Clear History, or the list's Clear, ran after it was submitted (D-276, D-286). |
 | REQ-USR-2 | `favorite` keeps a copy of what its card showed, so a favorite still shows after the dictionary changes: in `entries`, JSON that keeps every field of the entry and of each pronunciation (§1: its IPA, language, label, note, sources with their references, confidence, and whether it was reviewed), not a record (§2), which cannot hold most labels, the notes, or the sources. A card that a word and a name share (REQ-UI-9) is one favorite, with the name's spelling, kind, and context and a copy of both entries (D-251). Opening a favorite runs a fresh lookup of its spelling. |
-| REQ-USR-3 | `saved_answer` keeps the records the models gave for a query, and which engines answered. It holds at most P-FB-5 rows. |
+| REQ-USR-3 | `saved_answer` keeps the records the models gave for a query, and which engines were asked (D-284). It holds at most P-FB-5 rows. |
 | REQ-USR-4 | Times are ISO 8601 in UTC. |
 | REQ-USR-5 | Version 1 has no stored setting (D-50). A setting added later lives in `UserDefaults`. |
 | REQ-USR-6 | This data is not synced and never reaches the project. It leaves the phone only in the backups iOS makes for the user, which keep it as they keep any app's Application Support folder (D-256). Replacing the dictionary does not touch it. |
-| REQ-USR-7 | When `user.sqlite` cannot be used, the app shows no message (REQ-UI-16). A file that SQLite reports as damaged or as not a database is renamed `user-damaged.sqlite`, kept and never deleted, and an empty file is started. Any other failure, such as a full phone or a file that a newer version of the app has migrated, leaves the file as it is: the app runs without saving recent searches or favorites, and the next launch tries again (D-255). |
+| REQ-USR-7 | When `user.sqlite` cannot be used, the app shows no message (REQ-UI-16). A file that SQLite reports as damaged or as not a database, on opening or on any later read or write (D-276), is renamed `user-damaged.sqlite`, kept and never deleted, and an empty file is started. Any other failure, such as a full phone or a file that a newer version of the app has migrated, leaves the file as it is: the app runs without saving recent searches or favorites, and the next launch tries again (D-255). |

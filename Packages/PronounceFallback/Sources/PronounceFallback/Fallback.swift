@@ -7,6 +7,12 @@ public struct Fallback: Sendable {
     /// test's own in tests, so that no test waits on real time (REQ-DEV-5).
     public typealias Sleeper = @Sendable (Duration) async throws -> Void
 
+    /// P-FB-1: the longest query given to a model, in characters as a reader sees them.
+    ///
+    /// The search field holds no more (REQ-FLOW-2); it reads the value here, where the rule is
+    /// (REQ-ARCH-6, D-276).
+    public static let longestQuery = FallbackConstants.longestQuery
+
     /// The engines, in P-FB-3's order.
     public let engines: [any FallbackEngine]
 
@@ -98,49 +104,55 @@ public struct Fallback: Sendable {
         }
     }
 
-    /// One engine's answer, when it is available (REQ-FB-5).
+    /// What comes of asking one engine, when it is available (REQ-FB-5, D-284).
     ///
     /// - Parameters:
     ///   - engine: The engine.
     ///   - query: The query.
-    /// - Returns: The answer, or nil when the engine is unavailable or gave nothing.
-    private func answer(of engine: any FallbackEngine, to query: String) async -> EngineAnswer? {
+    /// - Returns: The ask, with the engine's answer or none; nil when the engine is unavailable,
+    ///   so it was not asked.
+    private func ask(of engine: any FallbackEngine, to query: String) async -> EngineAsk? {
         guard await engine.isAvailable() else {
             return nil
         }
         let records = await limitedReply(of: engine, to: query)
         guard !records.isEmpty else {
-            return nil
+            return EngineAsk(source: engine.source, answer: nil)
         }
-        return EngineAnswer(source: engine.source, confidence: engine.confidence, records: records)
+        let answer = EngineAnswer(
+            source: engine.source, confidence: engine.confidence, records: records)
+        return EngineAsk(source: engine.source, answer: answer)
     }
 
-    /// Asks every available engine at once, and gives each answer as it comes (REQ-FB-5,
-    /// REQ-FB-6, REQ-FB-9).
+    /// Asks every available engine at once, and tells of each as it finishes, with its answer
+    /// or none (REQ-FB-5, REQ-FB-6, REQ-FB-9, D-284).
     ///
     /// The small model's answer shows at once and Apple's joins it later (REQ-FB-6). The asks go
-    /// on when the one reading the answers stops: an answer still saves (D-270).
+    /// on when the one reading them stops: an answer still saves (D-270). They run off the
+    /// caller's actor (REQ-ARCH-5).
     ///
     /// - Parameters:
     ///   - query: The query as typed.
-    ///   - skipping: Engines not to ask, such as those that answered before (REQ-SAVE-2).
-    /// - Returns: The checked answers as they come; none when the query is longer than P-FB-1.
-    public func answerStream(for query: String, skipping: Set<SourceCode> = [])
-        -> AsyncStream<EngineAnswer>
+    ///   - skipping: Engines not to ask, such as those asked before (REQ-SAVE-2).
+    /// - Returns: One ask for each engine that was available, as it finishes; none when the
+    ///   query is longer than P-FB-1.
+    public func askStream(for query: String, skipping: Set<SourceCode> = [])
+        -> AsyncStream<EngineAsk>
     {
-        let (stream, continuation) = AsyncStream.makeStream(of: EngineAnswer.self)
+        let (stream, continuation) = AsyncStream.makeStream(of: EngineAsk.self)
         let trimmed = query.trimmingCharacters(in: .whitespaces)
+        // P-FB-1: a longer query goes to no engine.
         guard !trimmed.isEmpty, trimmed.count <= FallbackConstants.longestQuery else {
             continuation.finish()
             return stream
         }
         let asked = engines.filter { !skipping.contains($0.source) }
-        Task {
+        Task { @concurrent in
             await withTaskGroup(of: Void.self) { group in
                 for engine in asked {
                     group.addTask {
-                        if let answer = await answer(of: engine, to: trimmed) {
-                            continuation.yield(answer)
+                        if let ask = await ask(of: engine, to: trimmed) {
+                            continuation.yield(ask)
                         }
                     }
                 }
@@ -157,15 +169,17 @@ public struct Fallback: Sendable {
     ///
     /// - Parameters:
     ///   - query: The query as typed.
-    ///   - skipping: Engines not to ask, such as those that answered before (REQ-SAVE-2).
+    ///   - skipping: Engines not to ask, such as those asked before (REQ-SAVE-2).
     /// - Returns: The checked answers, in P-FB-3's order; none when no engine answered or the
     ///   query is longer than P-FB-1.
     public func answers(for query: String, skipping: Set<SourceCode> = []) async
         -> [EngineAnswer]
     {
         var answers: [EngineAnswer] = []
-        for await answer in answerStream(for: query, skipping: skipping) {
-            answers.append(answer)
+        for await ask in askStream(for: query, skipping: skipping) {
+            if let answer = ask.answer {
+                answers.append(answer)
+            }
         }
         return ordered(answers)
     }
@@ -186,18 +200,25 @@ public struct Fallback: Sendable {
 
     /// Has every engine get ready for a query that may come within seconds, as the user starts
     /// typing (REQ-FB-11, D-273).
+    ///
+    /// It runs off the caller's actor: a model's loading never holds the screen (REQ-ARCH-5).
+    @concurrent
     public func prewarm() async {
         for engine in engines {
             await engine.prewarm()
         }
     }
 
-    /// The engines available now that are not among those given (REQ-SAVE-2).
+    /// Whether an engine that is not among those given is available now (REQ-SAVE-2, D-284).
     ///
-    /// - Parameter answered: The engines that answered before.
-    /// - Returns: Whether any engine is available now that did not answer.
-    public func hasNewEngine(besides answered: Set<SourceCode>) async -> Bool {
-        for engine in engines where !answered.contains(engine.source) {
+    /// The check runs off the caller's actor (REQ-ARCH-5).
+    ///
+    /// - Parameter asked: The engines that were asked before, whether they answered or not.
+    /// - Returns: True when some other engine is available now; false when there is none, or
+    ///   none is available.
+    @concurrent
+    public func hasNewEngine(besides asked: Set<SourceCode>) async -> Bool {
+        for engine in engines where !asked.contains(engine.source) {
             if await engine.isAvailable() {
                 return true
             }

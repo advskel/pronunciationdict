@@ -1,4 +1,5 @@
 import Observation
+import PronounceFallback
 import PronounceKit
 import PronounceStore
 import Testing
@@ -7,10 +8,8 @@ import Testing
 
 /// Tests of the search screen's state, below the screen (`06` §2 to §4, §8, D-59).
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 internal struct SearchModelTests {
-    /// How long a test waits for work it expects not to happen.
-    private static let settling = Duration.milliseconds(100)
-
     /// A model on the fixture dictionary, started.
     ///
     /// - Returns: The model.
@@ -28,7 +27,19 @@ internal struct SearchModelTests {
     /// - Parameter reader: The reader.
     /// - Returns: The model.
     private static func started(reader: any EntryReading) async -> SearchModel {
-        let model = SearchModel(clock: FlowClock(ManualClock())) {
+        await started(reader: reader, clock: ManualClock())
+    }
+
+    /// A model on a stand-in reader and a clock the test moves, started.
+    ///
+    /// - Parameters:
+    ///   - reader: The reader.
+    ///   - clock: The clock of the pause before suggestions.
+    /// - Returns: The model.
+    private static func started(reader: any EntryReading, clock: ManualClock) async
+        -> SearchModel
+    {
+        let model = SearchModel(clock: FlowClock(clock)) {
             .success(OpenedDictionary(reader: reader, sources: []))
         }
         await model.start()
@@ -64,7 +75,7 @@ internal struct SearchModelTests {
 
     @Test
     internal func `REQ-FLOW-1 the empty field shows the hint, and typing starts no lookup`()
-        async throws
+        async
     {
         let model = SearchModel(dictionaryURL: FixtureDictionary.url)
         #expect(model.content == .opening)
@@ -75,15 +86,20 @@ internal struct SearchModelTests {
         await model.start()
         #expect(model.content == .hint)
         // R1-28: a lookup started by typing would read, fail, and show the problem; give one
-        // the time to end before looking. The suggestions wait on a clock that does not move.
-        let failing = await Self.started(reader: StubReader([:], error: .damaged("read")))
+        // its turns to end before looking, once the suggestions wait on the clock, which
+        // does not move (R3-27: no real time).
+        let clock = ManualClock()
+        let failing = await Self.started(
+            reader: StubReader([:], error: .damaged("read")), clock: clock)
         failing.query = "lead"
-        try await Task.sleep(for: Self.settling)
+        await clock.waitForSleeper()
+        await GuessScreen.settle()
         #expect(failing.content == .hint)
+        #expect(clock.sleeperCount == 1)
     }
 
     @Test
-    internal func `REQ-UI-2 nothing found says so (R1-27)`() async {
+    internal func `REQ-UI-23 nothing found says so (R1-27)`() async {
         let model = await Self.started()
         model.query = "blorptastic"
         await model.submit()
@@ -93,7 +109,9 @@ internal struct SearchModelTests {
     @Test
     internal func `REQ-FLOW-2 the field takes at most P-FB-1 characters`() async {
         let model = await Self.started()
-        let limit = String(repeating: "é", count: 64)
+        // R3-19: the limit is the engines' package's, the one place P-FB-1 is written.
+        #expect(Fallback.longestQuery == 64)
+        let limit = String(repeating: "é", count: Fallback.longestQuery)
         model.query = String(limit.dropLast())
         #expect(model.query.count == 63)
         model.query = limit
@@ -171,7 +189,7 @@ internal struct SearchModelTests {
         await model.submit()
         #expect(Self.spellings(model) == ["the"])
         await reader.release()
-        await first.value
+        await GuessScreen.finished(first)
         #expect(Self.spellings(model) == ["the"])
     }
 
@@ -185,7 +203,7 @@ internal struct SearchModelTests {
         await reader.waitUntilHeld()
         model.query = ""
         await reader.release()
-        await first.value
+        await GuessScreen.finished(first)
         #expect(model.content == .hint)
     }
 
@@ -250,10 +268,13 @@ internal struct SearchModelTests {
         let first = Task { await model.start() }
         await opener.waitUntilHeld()
         let second = Task { await model.start() }
-        try? await Task.sleep(for: Self.settling)
+        // R3-27: the second start gets its turns while the first is held, without real time.
+        await GuessScreen.settle()
+        #expect(await opener.calls == 1)
+        #expect(model.content == .opening)
         await opener.release()
-        await first.value
-        await second.value
+        await GuessScreen.finished(first)
+        await GuessScreen.finished(second)
         #expect(await opener.calls == 1)
         #expect(model.content == .hint)
     }

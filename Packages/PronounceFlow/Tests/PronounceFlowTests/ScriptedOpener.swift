@@ -15,9 +15,6 @@ internal actor ScriptedOpener {
     /// Lets the held opening go on.
     private var gate: CheckedContinuation<Void, Never>?
 
-    /// Wakes a test waiting for the held opening to start.
-    private var startWaiter: CheckedContinuation<Void, Never>?
-
     /// Makes the opener.
     ///
     /// - Parameters:
@@ -35,8 +32,6 @@ internal actor ScriptedOpener {
     internal func open() async -> Result<OpenedDictionary, DictionaryProblem>? {
         calls += 1
         if holdsFirst, calls == 1 {
-            startWaiter?.resume()
-            startWaiter = nil
             await withCheckedContinuation { continuation in
                 gate = continuation
             }
@@ -50,14 +45,10 @@ internal actor ScriptedOpener {
         return last
     }
 
-    /// Waits until the held opening has started.
+    /// Waits until the held opening has started, giving up with an issue after a bound, so
+    /// that a test whose rule broke fails instead of waiting for good (R3-27).
     internal func waitUntilHeld() async {
-        guard calls == 0 else {
-            return
-        }
-        await withCheckedContinuation { continuation in
-            startWaiter = continuation
-        }
+        await TestWait.until("the held opening starts") { calls > 0 }
     }
 
     /// Lets the held opening go on.
