@@ -507,3 +507,4 @@
 {"asked":205,"canaries":5,"chunk":"surnames-461","close_canaries":5,"date":"2026-12-20","dropped":0,"effort":"medium","instructions":2,"kept":200,"model":"Claude Opus 5.5"}
 {"asked":58,"canaries":5,"chunk":"surnames-462","close_canaries":5,"date":"2026-12-20","dropped":0,"effort":"medium","instructions":2,"kept":53,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"given-names-1","close_canaries":5,"date":"2026-12-20","dropped":0,"effort":"medium","instructions":2,"kept":200,"model":"Claude Opus 5.5"}
+{"asked":205,"canaries":5,"chunk":"given-names-2","close_canaries":5,"date":"2026-12-20","dropped":0,"effort":"medium","instructions":2,"kept":200,"model":"Claude Opus 5.5"}
