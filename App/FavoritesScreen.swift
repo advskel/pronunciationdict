@@ -71,8 +71,9 @@ internal struct FavoritesScreen: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { open(item) }
-            if let first = item.card?.pronunciations.first {
-                PronunciationRow(pronunciation: first, showSources: nil)
+            if let card = item.card, let first = card.pronunciations.first {
+                // D-335: its Listen button is a target of its own; a tap elsewhere opens it.
+                PronunciationRow(pronunciation: first, spelling: card.spelling, showSources: nil)
             }
         }
         .accessibilityElement(children: .contain)

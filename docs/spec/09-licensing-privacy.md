@@ -45,7 +45,7 @@ MisakiSwift.
 | ID | Rule |
 |---|---|
 | REQ-PRIV-1 | The app has no account, no analytics, no advertising, and no server (D-28). |
-| REQ-PRIV-2 | What the user types stays on the phone. Every model that answers it runs on the phone (D-49). |
+| REQ-PRIV-2 | What the user types stays on the phone. Every model that answers it runs on the phone (D-49), and speech is made on the phone, by the system's voice (D-342). |
 | REQ-PRIV-3 | The app makes no network request of its own. Links to a Wikipedia article, the repository, or the privacy policy open in the browser. |
 | REQ-PRIV-4 | The App Store privacy label is "Data Not Collected". A short privacy policy that says the above is published with the repository, as `PRIVACY.md` at its root, and linked from About (D-250). |
 | REQ-PRIV-5 | The user can delete what the app keeps: recent searches (REQ-UI-7), favorites (REQ-UI-17), and, from Settings, all history and saved answers at once (REQ-UI-18). Deleted text does not stay in the file: `user.sqlite` uses SQLite's `secure_delete` (D-276). |

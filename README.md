@@ -4,11 +4,12 @@ Say Me (repository `pronunciation-dict`) is an iOS app that shows how
 to say a word or name, as IPA and as a plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** M0 to M21, M24, and the reviews R1 to R3 are done: the
+**Status:** M0 to M21, M24, M25, and the reviews R1 to R3 are done: the
 evaluation set and its scores (M18, M19), bulk AI answers for the words
-and places the sources lack (M20), and accessibility, iPad, the name,
-and the icon (M21). Next is M25, speech: a check in M21 found that the
-system voice says our IPA right when it is written in Apple's style.
+and places the sources lack (M20), accessibility, iPad, the name, and
+the icon (M21), and speech (M25): a Listen button says each American
+English pronunciation in the system's US English voice, from its IPA
+written in Apple's style. Next is R4, the final review.
 Built so far: the
 quality gate, the early checks (results in
 [docs/early-checks.md](docs/early-checks.md)), the core logic, the

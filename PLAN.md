@@ -306,7 +306,7 @@ files in git, and the documents.
 - [x] **M24** A trial of DeepPhonemizer (D-304), ended without a build (D-311) — 2026-12-19, commit "M24: A trial of DeepPhonemizer"
 - [x] **M20** Bulk AI answers — 2026-12-19, commit "M20: Bulk AI answers (the tools)", then one commit for each chunk and "M20: Bulk AI answers (the first five chunks)"
 - [x] **M21** Accessibility, iPad, and the icon — 2026-12-19, commit "M21: Accessibility, iPad, and the icon"
-- [ ] **M25** Speech, with the IPA in Apple's style (D-333)
+- [x] **M25** Speech, with the IPA in Apple's style (D-333) — 2026-12-19, commit "M25: Speech, with the IPA in Apple's style"
 - [ ] **R4** Final review *(review)*
 - [ ] **M22** Release
 - [ ] **M23** Bring your own key for AI answers (after version 1)
@@ -1782,24 +1782,86 @@ in both orientations.
 **Goal:** each American English pronunciation can be heard, spoken by the
 system's US English voice from its IPA (D-333, reversing D-70).
 
-**Spec:** to be written in this milestone's planning, from D-333 and
-`docs/early-checks.md` §6: REQ-UI-22's return (`06` §6), the converter to
-Apple's style in `PronounceKit` (REQ-ARCH-2), VoiceOver and the speak
-button, the audio session, REQ-PROD-9.
+**Spec:** `06` §6 (REQ-UI-21, -22, -28 to -31, table 6.1), §5
+(REQ-UI-17), §7 (REQ-A11Y-1, -2, -4), §8 (REQ-UITEST-6); `03` §8
+(REQ-SPK-1 to -3, tables 8.1 and 8.2), §6 (REQ-IPA-9); `02` §1,
+REQ-ARCH-2, -5, -7; REQ-ENT-8; REQ-PROD-9; REQ-PRIV-2; P-ENT-4; D-333 to
+D-342.
 
-- [ ] Planned with `/prep M25`: the rules, the button's texts, and what
-  VoiceOver says, decided with the owner.
+- [x] Planned with `/prep M25`: the rules, the button's texts, and what
+  VoiceOver says, decided with the owner (D-334 to D-342).
+- [x] The speech form in `PronounceKit` (REQ-SPK-1, -3): each word's
+  syllables joined by dots, the stress marks after them, tie bars in the
+  seven two-letter phonemes, built from `AmericanIPA`'s own syllables and
+  never from its text normalized again, so that a local or own
+  pronunciation keeps its vowel before ɹ (REQ-IPA-10).
+- [x] The pairing with the spelling in `PronounceKit` (REQ-SPK-2): at
+  spaces, else at every separator of REQ-KEY-5, else the whole on the
+  whole.
+- [x] Cards carry each American pronunciation's American IPA, from which
+  the speech form is made when it is spoken and never stored (REQ-SPK-3,
+  REQ-ENT-8), Favorites' cards included.
+- [x] The speech player in `PronounceFlow` (D-340): the text with each
+  word's IPA through `AVSpeechSynthesisIPANotationAttribute`, the system's
+  US English voice at its normal rate (REQ-UI-28), one at a time
+  (REQ-UI-29), the playback session with other audio lowered and given
+  back when a word ends (REQ-UI-30), its audio-session code for iOS only;
+  behind an interface whose stand-in the tests use; no button without a
+  US English voice.
+- [x] The Listen button at the end of each American pronunciation's
+  respelling line, on cards and on Favorites rows, an icon named
+  "Listen", under the respelling at accessibility sizes, with no motion
+  (REQ-UI-22, REQ-A11Y-1, -2, -4); "Listen" and "Speech check" in the
+  String Catalog (REQ-UI-4).
+- [x] The Debug-only Speech check row in Settings: table 6.1's 20 words
+  and table 8.2's examples (REQ-UI-31, D-341).
+- [x] The owner's check by ear during the build (D-338, D-339): the
+  Speech check on the iOS 18.0 simulator and the iPhone; the result
+  recorded in `docs/early-checks.md` §7, and a decision for each fallback
+  that the check calls for (Worcester, Cairo, and Missouri's syllables;
+  Fond du Lac and Grand Prix, the whole on the whole).
+- [x] Documents: `README.md`, `CLAUDE.md`, and `TODO.md` (the deferred
+  speech line removed; a recurring task to run the Speech check after
+  each iOS update, D-341). The spec's "no audio" texts were rewritten in
+  planning (D-342).
 
-**Decisions:** everything about speech beyond D-333 (where the button
-stands, its words, the silent switch, originals not spoken, guesses).
+**Tests:** tables 8.1 and 8.2 row by row; a local pronunciation keeps
+its vowel before ɹ in its speech form (*marry* ˈmæɹi is ˈmæ.ɹi); a
+one-word, one-syllable pronunciation has no mark, and one word of one
+syllable in a phrase keeps its mark (ˌma͡ʊnt); a dot that REQ-IPA-4
+writes inside a syllable stays; the pairing's edges (empty pieces, an
+apostrophe or a period inside a word, a digit, more and fewer IPA words
+than spelling words); an original-language pronunciation has no speech
+form; the player with a stand-in synthesizer: the text and each range's
+IPA, a second tap stops the first, no US English voice means no button;
+flow test REQ-UITEST-6 on the fixture (Peabody's card). The sound itself
+is judged by ear, since the gate runs no UI tests (D-56).
+
+**Decisions:** D-334 to D-342, from M25's planning (O-199 to O-207). Two
+are settled by the owner's ear during the build: D-338's syllables and
+D-339's whole-on-whole pairing, each with its fallback written.
+
+**Setup:** the owner listens during the build, about 30 to 40 minutes,
+on the iPhone 16 simulator with iOS 18.0 and on the iPhone; the build
+pauses there with a notification, and the commit waits for the verdict.
+
+**Manual verification:** in a Debug build, Settings › Speech check, each
+word and example by ear, on both devices; on a card, Listen with the
+phone on silent while music plays (the music lowers and comes back); a
+second tap while a word plays (it starts over); VoiceOver over a card
+("Common US, PEE-buh-dee", "IPA, ˈpibədi", "Listen, button"); the
+largest text size (the button under the respelling); a Favorites row
+(Listen speaks, a tap elsewhere opens the search); a guess's card (its
+Listen button, its "May be wrong"); an original-language pronunciation
+(no button).
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
-- [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
-- [ ] Committed on `main` (no push)
-- [ ] Report given (§2.3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
+- [x] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
+- [x] Committed on `main` (no push)
+- [x] Report given (§2.3)
 
 ### R4 — Final review
 
@@ -1942,10 +2004,11 @@ against the code.
 | Spec | Milestones |
 |---|---|
 | `00` parameters | each in the milestone that first uses it; the provisional ones settled in M19 |
-| REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15 and M21 (-9), M8 and M22 (-10), M15 and M22 (-12) |
+| REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15, M21, and M25 (-9), M8 and M22 (-10), M15 and M22 (-12) |
 | REQ-ARCH-1 to -7 | M0 (-1, -3, -5), M2 (-1, -6), M4 (-6, as does each new package), M8 (-4, -5), M17 (-7); -2 in every milestone and review |
 | REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9) |
 | REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243) |
+| REQ-SPK-1 to -3 | M25 |
 | REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
 | REQ-ENT-1 to -8, REQ-REC-1 to -3 | M3; M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164) |
 | REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8) |
@@ -1956,9 +2019,9 @@ against the code.
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
 | REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6; M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238) |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2) |
-| REQ-UI-1 to -27 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70) |
-| REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole |
-| REQ-UITEST-1 to -5 (`06` §8, flow tests 1 to 5) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5) |
+| REQ-UI-1 to -31 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31) |
+| REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole; M25 (-1, -2, -4, the Listen button) |
+| REQ-UITEST-1 to -6 (`06` §8, flow tests 1 to 6) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5), M25 (6) |
 | REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
 | REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4) |
 | REQ-WF-1 to -6 | M14 |
@@ -1968,7 +2031,7 @@ against the code.
 | REQ-GEN-1 to -9 | M19 (-3, -9), M20 (-1 to -9) |
 | REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6) |
 | REQ-LIC-1 to -5 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package |
-| REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M22 (-1, -4) |
+| REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M25 (-2, speech), M22 (-1, -4) |
 | REQ-SEC-1 to -5 | M0 (-2), M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
 | `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated` |
 | `05` §3 sources | M5 `amepd`, `cmudict`, `misaki_gold`, `misaki_silver`; M7 and M12 `override`; M9 `wiktionary`; M10 `wikipedia`; M11 `sayhow`, `voa`, `moby`; M20 `generated` |
@@ -2017,3 +2080,4 @@ against the code.
 | 2026-12-19 | M20's planning (D-312 to D-323): the answers are published without naming Anthropic or its models; version 1's run covers every place, surname, and given name the dictionary lacks and the 100,000 most frequent words, about 760 chunks across milestones; the generator writes in parts of 50 lines; the Census Bureau's city and town estimates with townships; how `check-generated` counts; canaries of each kind; the generator's labels dropped; rebuilds in batches; chunk commits without the full gate, run by `/generate`. M20's scope gains the parts, the skill, the label fix, the card's flag, and five chunks with a rebuild; M22 waits for the whole run (D-313); §2.3 step 4 notes the chunk commits. |
 | 2026-12-19 | M21's planning (D-327 to D-332): the name Say Me (O-1); the icon, the schwa with a stress mark between slashes, drawn from simple shapes, and an accent color from it, with the system's fonts (O-21); O-31's check of the IPA in Apple's own style runs while M21 is built, and a pass brings speech back in a milestone of its own before R4 (D-330); VoiceOver's four extras (O-197); the name and icon reserved from the MIT license (O-198). M21's entry gains boxes for each, a setup line for the owner's listening, and tests for the catalog, the accent color's contrast, the name, and Reduce Motion; its manual check uses an iPad simulator with iOS 27.3. The coverage map counts REQ-UI-25 to -27 and REQ-LIC-1 for M21. |
 | 2026-12-19 | While M21 was built: O-31's check passed (D-333), so M25, speech with the IPA in Apple's style, joins the plan after M21 and before R4, as D-330 provided; its rules are written in its own planning. |
+| 2026-12-19 | M25's planning (D-334 to D-342): every American English pronunciation can be heard, guesses and AI answers included, and no original-language one; a speaker button named "Listen" at the end of each respelling line, on cards and on Favorites rows; speech plays on silent and lowers other audio while it plays; the speech form's dots follow the syllables of `03` §4, and each of its words goes on a word of the spelling, both checked by ear during the build; the converter in `PronounceKit` and the player in `PronounceFlow`; a Debug-only Speech check; the smaller rules. The M25 entry was rewritten: Spec, scope, Tests, Decisions, Setup, and Manual verification. |

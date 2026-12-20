@@ -24,6 +24,12 @@ internal struct SettingsScreen: View {
                         } label: {
                             Text(DisplayTexts.runEvaluation)
                         }
+                        // D-341: the Speech check, in a Debug build only.
+                        NavigationLink {
+                            SpeechCheckScreen()
+                        } label: {
+                            Text(DisplayTexts.speechCheck)
+                        }
                     }
                 #endif
             }

@@ -83,8 +83,10 @@ internal struct EntryCardView: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(Array(card.pronunciations.enumerated()), id: \.offset) { _, pronunciation in
-                PronunciationRow(pronunciation: pronunciation, showSources: showSources)
-                    .padding(.top)
+                PronunciationRow(
+                    pronunciation: pronunciation, spelling: card.spelling, showSources: showSources
+                )
+                .padding(.top)
             }
         }
         // D-254: a long press offers the star's action, Copy, and Share.

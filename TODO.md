@@ -42,15 +42,18 @@ repository, and the budgets (M22).
 - [ ] Save each new snapshot as a compressed archive in iCloud Drive,
       `pronunciation-dict/snapshots` (D-66). The owner copies it there in
       Finder: macOS does not let the terminal write to iCloud Drive.
+- [ ] After each iOS update, run Settings › Speech check in a Debug build
+      on the iPhone and listen to every row: Apple does not document how
+      its voice reads IPA, and it changed between iOS versions for others
+      (REQ-UI-31, D-341). Record the result in `docs/early-checks.md`.
 
 ## Deferred past version 1
 
 - A server, and Claude answers at run time (`08` §4).
 - Apple's cloud model, Private Cloud Compute (D-49).
 - "Suggest a fix" (D-34).
-- Speaking pronunciations aloud: the system voice could not speak IPA in
-  M1's test (D-70). Whether IPA in Apple's own style fixes it is O-31;
-  a voice from a service the user holds a key for is O-30.
+- A voice from a service the user holds a key for (O-30, M23), and
+  speaking original-language pronunciations (D-334).
 - Accents other than American English (D-1).
 - Android (D-2).
 - Searching by sound.

@@ -228,3 +228,20 @@ before R4 (D-333, reversing D-70).
   word, unchanged. The owner heard A and B as "basically the same". The plain spelling also got
   most words right, except where the word has a variant pronunciation, such as *Peabody*.
 - **Harness:** a throwaway screen in a separate worktree, never committed, deleted after.
+
+## 7. Speech as built (M25, D-338, D-339, REQ-UI-21)
+
+- **Date:** December 19, 2026, by the owner, by ear.
+- **Devices:** the iPhone 16 simulator on iOS 18.0, and the owner's iPhone on the current iOS.
+- **How:** a Debug build's Settings › Speech check (REQ-UI-31), which speaks each row through
+  the app's own converter (`SpeechForm`, `03` §8) and player (`SpeechPlayer`,
+  `SystemSpeechVoice`): the 20 words of table 6.1 and the 5 examples of table 8.2.
+- **Result: passed.** At least 18 of the 20 words were right on both devices. *Worcester*
+  ˈwʊ.stɚ, *Cairo* ˈkɛɹ.o͡ʊ, and *Missouri* mɪ.ˈzʊɹ.ə, which our syllables split unlike M21's
+  hand-written strings, sounded right, so D-338's fallback is not used. *Fond du Lac* and
+  *Grand Prix*, with the whole speech form on the whole spelling, followed the IPA, so D-339's
+  fallback is not used. *Wilkes-Barre* and *Aix-en-Provence* were right. On the iPhone, a word
+  played on silent and lowered music that came back after it; a second tap started the word
+  over; VoiceOver read the respelling, "IPA, …", then "Listen, button".
+- **Repeat:** after each iOS update (`TODO.md`, D-341).
+

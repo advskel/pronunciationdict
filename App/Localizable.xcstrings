@@ -433,6 +433,18 @@
         }
       }
     },
+    "Listen" : {
+      "comment" : "D-336: the name of the button that speaks a pronunciation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen"
+          }
+        }
+      }
+    },
     "Local" : {
       "comment" : "P-ENT-2: the label local",
       "extractionState" : "manual",
@@ -741,6 +753,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Source code"
+          }
+        }
+      }
+    },
+    "Speech check" : {
+      "comment" : "D-341: the Debug-only Settings row and its screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech check"
           }
         }
       }

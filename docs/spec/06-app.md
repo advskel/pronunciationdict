@@ -61,23 +61,29 @@ words (REQ-FLOW-3, D-241).
 
 | ID | Rule |
 |---|---|
-| REQ-UI-17 | Favorites lists saved entries, newest first, each with its spelling, the line of its kinds and context, and its first pronunciation as a card shows it without the source line and the article links: its label, respelling, IPA, and note, and any "May be wrong" or "Checked" mark (D-251). Tapping one runs a lookup of its spelling. A swipe removes one (REQ-USR-2). |
+| REQ-UI-17 | Favorites lists saved entries, newest first, each with its spelling, the line of its kinds and context, and its first pronunciation as a card shows it without the source line and the article links: its label, respelling, IPA, and note, any "May be wrong" or "Checked" mark (D-251), and its Listen button, a target of its own (D-335). Tapping one runs a lookup of its spelling. A swipe removes one (REQ-USR-2). |
 | REQ-UI-18 | Settings has a Clear History button, which deletes all recent searches and saved answers after a confirmation; favorites are kept (D-257). It has no switch: Apple's on-phone model answers whenever it is available (D-50). |
 | REQ-UI-19 | Data sources lists every source from the dictionary's `source` table, with its license, named in words (D-257), and its credit and a link. It says that the dictionary is CC BY-SA 4.0 and where to download it, with a link to the repository's latest release (`09` §2, D-250). |
 | REQ-UI-20 | About shows the app version, the dictionary's data version, and links to the repository and the privacy policy (D-250). Licenses shows the license text of each bundled package and data source: this app's code, each package in the app, and each data source that has a license text (D-257). |
 
-## 6. Audio (REQ-UI): not in version 1
+## 6. Speech (REQ-UI)
 
-Audio ships only if the test of REQ-UI-21 passes (D-15). It failed on
-December 12, 2026, so version 1 has no audio (D-70). The test and its
-words stay here as the record, for a later version that tries again.
+Each American English pronunciation can be heard: the system's US
+English voice speaks it from its IPA, written in Apple's style (`03` §8).
+The test of REQ-UI-21 failed in M1 with the IPA as stored, given to the
+whole spelling (D-70), and passed in M21 with the IPA in Apple's style,
+given to each word (D-333, `docs/early-checks.md` §6).
 
 | ID | Rule |
 |---|---|
-| REQ-UI-21 | **The test.** On iOS 18.0, on the iPhone 16 simulator, and on the current iOS, on the owner's iPhone (D-64), the system speech engine speaks the 20 words of table 6.1 from their IPA with the system's default US English voice, and the owner judges each by ear against the IPA. Audio ships if at least 18 are right on both (D-65). Otherwise REQ-UI-22 is removed and nothing else changes. |
-| REQ-UI-22 | *Removed by D-70.* It was: each American English pronunciation has a speak button that speaks its IPA with the system's US English voice; original-language pronunciations are not spoken; the button respects the silent switch only as the system does, and stops when another starts. |
+| REQ-UI-21 | **The test.** On iOS 18.0, on the iPhone 16 simulator, and on the current iOS, on the owner's iPhone (D-64), the system speech engine speaks the 20 words of table 6.1 from their IPA with the system's default US English voice, and the owner judges each by ear against the IPA. Speech passes if at least 18 are right on both (D-65). It failed with the IPA as stored (D-70) and passed with the speech form of `03` §8 (D-333); the Speech check repeats it (REQ-UI-31). |
+| REQ-UI-22 | **The Listen button.** Each American English pronunciation, one labeled `ai` or `guess` included, has a button that speaks it: a speaker icon at the end of its respelling line, on a card and on a Favorites row, where it is a target of its own; at accessibility text sizes it stands under the respelling (D-334, D-335). It shows only its icon, and its name is "Listen" (D-336). An original-language pronunciation has none (`03` §6). Nothing else speaks: not the long-press menu, Copy and Share, suggestions, or recent searches (D-342). |
+| REQ-UI-28 | **What it says.** The card's spelling, each of its words carrying its speech form as REQ-SPK-2 pairs them, in the system's US English voice (P-ENT-4) at its normal rate. When the phone has no US English voice, no Listen button shows (D-342). |
+| REQ-UI-29 | **One at a time.** A tap stops any word being said and speaks the tapped pronunciation from its start, on the same button too. A word being said finishes when the user searches again or leaves the screen. Nothing on screen moves or changes while it plays (REQ-A11Y-4, D-342). |
+| REQ-UI-30 | **Sound.** Speech plays when the phone is set to silent: the app's audio session is the playback session. While a word is said, other apps' audio is lowered and spoken audio, such as a podcast, pauses; when it ends, the app gives the audio back, so that they return (D-337). |
+| REQ-UI-31 | **The Speech check.** In a Debug build only, Settings has a row "Speech check", beside "Run evaluation" (D-294), that lists the 20 words of table 6.1 and the examples of table 8.2, each with a Listen button that uses the same converter and player. A Release build never shows it (D-341). |
 
-**Table 6.1. The audio test's words** (D-64, D-69)
+**Table 6.1. The speech test's words** (D-64, D-69)
 
 Together they cover every sound of `03` §2, both stress marks, both
 uses of the dot, and three pronunciations of several words. Most are
@@ -111,7 +117,7 @@ answer shows that the IPA was used. Rows 1 to 7 are from `03` §7.
 
 | ID | Rule |
 |---|---|
-| REQ-A11Y-1 | Every control and card works with VoiceOver. A pronunciation is read as its label, then its respelling; its IPA is a separate element, so VoiceOver does not read symbols in the middle of a sentence, and it is read as "IPA", then the IPA without its slashes ("IPA, ˈpibədi"). A card's spelling is a heading, so VoiceOver's rotor moves card to card. Source names that open Data Sources carry the hint "Opens Data Sources". After a search, VoiceOver moves to the first card's spelling, the correction line, or "No pronunciation found" (D-331). |
+| REQ-A11Y-1 | Every control and card works with VoiceOver. A pronunciation is read as its label, then its respelling; its IPA is a separate element, so VoiceOver does not read symbols in the middle of a sentence, and it is read as "IPA", then the IPA without its slashes ("IPA, ˈpibədi"). Its Listen button follows, read "Listen, button" (D-336). A card's spelling is a heading, so VoiceOver's rotor moves card to card. Source names that open Data Sources carry the hint "Opens Data Sources". After a search, VoiceOver moves to the first card's spelling, the correction line, or "No pronunciation found" (D-331). |
 | REQ-A11Y-2 | Text follows Dynamic Type through the largest accessibility sizes without being cut off. |
 | REQ-A11Y-3 | No meaning is carried by color alone: a weak-answer flag has words and an icon. Light and dark appearance both meet system contrast, and the accent color meets P-UI-1 against each background it stands on (REQ-UI-27, D-329). |
 | REQ-A11Y-4 | Reduce Motion is honored. |
@@ -134,6 +140,8 @@ REQ-UITEST-1 (D-241).
 5. Submit a word the dictionary lacks while a stub of Apple's on-phone
    model answers, and see its answer join the small model's guess
    (D-50).
+6. Tap Listen on a card, and the stand-in voice is given the card's
+   spelling with each word's speech form (D-342).
 
 ## 9. Name, icon, and look (REQ-UI)
 

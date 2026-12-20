@@ -89,6 +89,9 @@ internal struct CardBuilderTests {
         #expect(original.ipa == "ˈɲɔk.ki")
         #expect(original.languageName == "Italian")
         #expect(original.respelling == nil)
+        // D-334: an original-language pronunciation is never spoken.
+        #expect(original.americanIPA == nil)
+        #expect(american.americanIPA != nil)
         #expect(original.note == nil)
         // D-126: an original-language pronunciation shows its sources too.
         #expect(original.sourceNames == ["Wiktionary"])

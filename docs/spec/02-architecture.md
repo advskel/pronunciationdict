@@ -12,10 +12,10 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 
 | Component | Path | Depends on | What it holds |
 |---|---|---|---|
-| `PronounceKit` | `Packages/PronounceKit/` | Foundation only | Folding, IPA rules, conversions, syllables, respelling (`03`); the entry model and the record format (`04` §1, §2), the comparison of REQ-MRG-2, and the checks of a valid answer (`08` §1) (D-84); word-form rules and the fuzzy matcher (`07` §2–3). The only part a later Android port must rewrite |
+| `PronounceKit` | `Packages/PronounceKit/` | Foundation only | Folding, IPA rules, conversions, syllables, respelling, and the speech form (`03`); the entry model and the record format (`04` §1, §2), the comparison of REQ-MRG-2, and the checks of a valid answer (`08` §1) (D-84); word-form rules and the fuzzy matcher (`07` §2–3). The only part a later Android port must rewrite |
 | `PronounceStore` | `Packages/PronounceStore/` | `PronounceKit`, GRDB | The dictionary's schema, reader, and writer; the phone's own data (`04` §3 to §5) |
 | `PronounceFallback` | `Packages/PronounceFallback/` | `PronounceKit`, swift-bart-g2p, Apple's Foundation Models framework where the system has it | The model engines and how their answers combine (`07` §4) |
-| `PronounceFlow` | `Packages/PronounceFlow/` | `PronounceKit`, `PronounceStore`, `PronounceFallback` (from M16) | The lookup flow (`07` §1, §5), the state behind each screen, and the result cards built from entries (`06`). The flows of `06` §8 are tested here, on the Mac, below the screen (D-59, D-124) |
+| `PronounceFlow` | `Packages/PronounceFlow/` | `PronounceKit`, `PronounceStore`, `PronounceFallback` (from M16), Apple's AVFoundation for speech (from M25, D-340) | The lookup flow (`07` §1, §5), the state behind each screen, the result cards built from entries (`06`), and the speech player (`06` §6, D-340). The flows of `06` §8 are tested here, on the Mac, below the screen (D-59, D-124) |
 | `PronouncePipeline` | `Packages/PronouncePipeline/` | `PronounceKit`, `PronounceStore`, `PronounceFallback` (from M18, D-136), swift-argument-parser, SwiftSoup | The command-line tool `pronounce-pipeline` (`05`, `08`) |
 | `PronounceGate` | `Packages/PronounceGate/` | swift-syntax | The gate's own tools (§4), as the command-line tool `pronounce-gate`: the doc-comment checker, the coverage check, and tests of the repository's rules (D-57) |
 | App | `App/` | `PronounceFlow`, `PronounceKit`, `PronounceStore`, `PronounceFallback` | The SwiftUI app, target `PronunciationDict` (`06`): its views and its String Catalog (D-124) |
@@ -27,7 +27,7 @@ Version 1 has no server (D-28).
 | ID | Rule |
 |---|---|
 | REQ-ARCH-1 | `PronounceKit` has no package dependencies and imports only Foundation: no UI, database, or network code. |
-| REQ-ARCH-2 | Shared logic exists once. Folding, IPA validation, notation conversion, syllables, respelling, and matching are only in `PronounceKit`; schema and SQL only in `PronounceStore`; engines only in `PronounceFallback`; the lookup flow and the state behind each screen only in `PronounceFlow` (D-124). The app and the pipeline never reimplement them. |
+| REQ-ARCH-2 | Shared logic exists once. Folding, IPA validation, notation conversion, syllables, respelling, the speech form, and matching are only in `PronounceKit`; schema and SQL only in `PronounceStore`; engines only in `PronounceFallback`; the lookup flow, the state behind each screen, and the speech player only in `PronounceFlow` (D-124, D-340). The app and the pipeline never reimplement them. |
 | REQ-ARCH-3 | Dependencies point only as the table shows. A package never imports the app, and neither `PronouncePipeline` nor `PronounceGate` is ever linked into the app or added to the Xcode project. |
 | REQ-ARCH-4 | The app has no networking code of its own (REQ-PRIV-3). |
 | REQ-ARCH-5 | Every target uses the Swift 6 language mode. The app target keeps main-actor isolation by default (D-23). Database reads, matching, and model calls run off the main actor. |

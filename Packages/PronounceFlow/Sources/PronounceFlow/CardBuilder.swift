@@ -146,6 +146,8 @@ public struct CardBuilder: Sendable {
             ipa: first.ipa,
             // REQ-UI-11: only American English has a respelling and a note.
             respelling: first.americanIPA.map(RespellingConverter.respell),
+            // REQ-SPK-3: the speech form is made from this when it is spoken, never stored.
+            americanIPA: first.americanIPA,
             language: first.language,
             note: american ? first.note : nil,
             sources: sources,

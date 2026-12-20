@@ -48,6 +48,10 @@ internal enum IPASymbols {
     /// The dot that keeps two phonemes apart (REQ-IPA-4).
     internal static let dot: Character = "."
 
+    /// The tie bar, U+0361, that the speech form writes inside each two-letter phoneme
+    /// (REQ-SPK-1).
+    internal static let tieBar: Character = "\u{0361}"
+
     /// The space between words (REQ-IPA-2).
     internal static let space: Character = " "
 

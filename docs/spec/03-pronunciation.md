@@ -1,8 +1,8 @@
 # 03 — Pronunciation rules
 
 Everything here is implemented once, in `PronounceKit`, and used by the
-app, the pipeline, and the models. Section 7 lists test vectors; every
-row is a required test.
+app, the pipeline, and the models. Section 7 lists test vectors, and §8
+has its own; every row is a required test.
 
 ## 1. Folding a spelling (REQ-KEY)
 
@@ -305,7 +305,8 @@ length, and tone, the syllable dot, and the linking mark, with one space
 between words (D-82), `|` and `‖` refused (D-151); in Unicode NFC,
 without slashes or brackets, and at most P-ENT-6 characters (D-83). Any other character rejects it, and the
 pipeline counts rejections by symbol (`05` §6), so this list grows from
-evidence. It is not normalized, never respelled, and never spoken.
+evidence. It is not normalized, never respelled, and never spoken
+(D-334).
 
 ## 7. Test vectors
 
@@ -371,3 +372,52 @@ evidence. It is not normalized, never respelled, and never spoken.
 | Łódź | lodz | lodz |
 | Kauaʻi | kauai | kaua'i |
 | Geʽez | geez | ge'ez |
+
+## 8. The speech form (REQ-SPK)
+
+What the system's US English voice is given when it speaks an American
+English pronunciation (`06` §6, D-333): the IPA in the style Apple's
+voice reads, which M21's check found it says right
+(`docs/early-checks.md` §6). Tables 8.1 and 8.2 are test vectors.
+
+| ID | Rule |
+|---|---|
+| REQ-SPK-1 | The speech form of each word of a pronunciation writes its syllables (REQ-SYL-1 to -3 and -5, not REQ-SYL-4) with a dot between each two, and each stress mark where the pronunciation has it, at the start of its syllable, after the dot (D-338). A tie bar, U+0361, joins the two letters of each two-letter phoneme of REQ-IPA-3: e͡ɪ a͡ɪ a͡ʊ o͡ʊ ɔ͡ɪ t͡ʃ d͡ʒ. A dot that REQ-IPA-4 writes inside a syllable stays. Every other symbol is written as stored: ɹ and ɡ stay, since M21's check heard no difference with plain r and g. *Mount Desert* ˌmaʊnt dɪˈzɝt has the speech forms ˌma͡ʊnt and dɪ.ˈzɝt. |
+| REQ-SPK-2 | Each word's speech form goes on one word of the spelling, in order (D-339): the spelling split at spaces (P-KEY-5), when that gives as many words as the pronunciation has; else split at every separator of REQ-KEY-5 (spaces, commas, hyphens, and slashes), empty pieces dropped, when that does; otherwise the pronunciation's speech forms, joined by spaces, go on the whole spelling. Each word gets its own, as Apple's developer forum advises: M1's test, which gave the IPA to the whole spelling, failed (D-70). |
+| REQ-SPK-3 | A speech form is made only for an American English pronunciation, only by this converter, each time it is spoken. It is never stored (REQ-ENT-8, D-342). |
+
+**Table 8.1. The speech forms of table 6.1's words** (D-338)
+
+| # | Word | IPA | Speech form |
+|---|---|---|---|
+| 1 | Peabody | ˈpibədi | ˈpi.bə.di |
+| 2 | Worcester | ˈwʊstɚ | ˈwʊ.stɚ |
+| 3 | Leominster | ˈlɛmɪnstɚ | ˈlɛ.mɪn.stɚ |
+| 4 | Billerica | bɪlˈɹɪkə | bɪl.ˈɹɪ.kə |
+| 5 | Koch | kɑtʃ | kɑt͡ʃ |
+| 6 | drawing | ˈdɹɔ.ɪŋ | ˈdɹɔ.ɪŋ |
+| 7 | courtship | ˈkɔɹt.ʃɪp | ˈkɔɹt.ʃɪp |
+| 8 | pho | fʌ | fʌ |
+| 9 | Houston (the street in New York) | ˈhaʊstən | ˈha͡ʊ.stən |
+| 10 | Yarmouth | ˈjɑɹməθ | ˈjɑɹ.məθ |
+| 11 | Cairo (Illinois) | ˈkɛɹoʊ | ˈkɛɹ.o͡ʊ |
+| 12 | Saoirse | ˈsɪɹʃə | ˈsɪɹ.ʃə |
+| 13 | Missouri (the older local form) | mɪˈzʊɹə | mɪ.ˈzʊɹ.ə |
+| 14 | Versailles (Kentucky) | vɚˈseɪlz | vɚ.ˈse͡ɪlz |
+| 15 | Southwark | ˈsʌðɚk | ˈsʌ.ðɚk |
+| 16 | La Jolla | lə ˈhɔɪə | lə ˈhɔ͡ɪ.ə |
+| 17 | Mount Desert | ˌmaʊnt dɪˈzɝt | ˌma͡ʊnt dɪ.ˈzɝt |
+| 18 | Baton Rouge | ˌbætən ˈɹuʒ | ˌbæ.tən ˈɹuʒ |
+| 19 | Guyana | ɡaɪˈænə | ɡa͡ɪ.ˈæ.nə |
+| 20 | Beijing | beɪˈdʒɪŋ | be͡ɪ.ˈd͡ʒɪŋ |
+
+**Table 8.2. Pairing with the spelling** (REQ-SPK-2, D-339)
+
+| Spelling | IPA | Each word of the spelling, with its speech form | Split at |
+|---|---|---|---|
+| Baton Rouge | ˌbætən ˈɹuʒ | *Baton* ˌbæ.tən; *Rouge* ˈɹuʒ | spaces |
+| Wilkes-Barre | ˈwɪlksbɛɹi | *Wilkes-Barre* ˈwɪlks.bɛɹ.i | spaces |
+| Aix-en-Provence | ˌeɪks ɑn pɹoʊˈvɑns | *Aix* ˌe͡ɪks; *en* ɑn; *Provence* pɹo͡ʊ.ˈvɑns | every separator |
+| Fond du Lac | ˈfɑndəlæk | *Fond du Lac* ˈfɑn.də.læk | none: the whole |
+| Grand Prix | ɡɹænˈpɹi | *Grand Prix* ɡɹæn.ˈpɹi | none: the whole |
+| etc. | ɪt ˈsɛtɹə | *etc.* ɪt ˈsɛ.tɹə | none: the whole |

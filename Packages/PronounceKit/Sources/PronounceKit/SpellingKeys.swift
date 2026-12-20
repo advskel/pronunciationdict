@@ -19,7 +19,7 @@ public enum SpellingKeys {
 
     /// The comma and the slash, which part the words of a query as spaces and hyphens do
     /// (REQ-KEY-5).
-    private static let wordBreaks: Set<Unicode.Scalar> = [",", "/"]
+    internal static let wordBreaks: Set<Unicode.Scalar> = [",", "/"]
 
     /// The search key of a spelling: the loose folding that decides what a query matches.
     ///
@@ -275,7 +275,7 @@ public enum SpellingKeys {
     ///
     /// - Parameter scalar: A scalar.
     /// - Returns: True for every Unicode space and for each hyphen of P-KEY-5.
-    private static func isSpaceOrHyphen(_ scalar: Unicode.Scalar) -> Bool {
+    internal static func isSpaceOrHyphen(_ scalar: Unicode.Scalar) -> Bool {
         KitConstants.hyphens.contains(Character(scalar)) || scalar.properties.isWhitespace
     }
 

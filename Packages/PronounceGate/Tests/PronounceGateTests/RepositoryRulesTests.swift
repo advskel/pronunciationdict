@@ -54,6 +54,8 @@ internal struct RepositoryRulesTests {
         // D-294: the Debug-only evaluation run.
         "Run evaluation", "Start", "Share answers", "The answers file could not be written.",
         "Asked %@ of %@",
+        // D-336, D-341: the Listen button's name and the Debug-only Speech check.
+        "Listen", "Speech check",
     ]
 
     /// Reads a text file of the repository.

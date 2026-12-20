@@ -16,7 +16,7 @@ record format live in `PronounceKit` (D-84). All database code lives in
 | REQ-ENT-5 | Part of speech and meaning are notes on a pronunciation, not separate entries (A-2). *lead* is one `word` entry with two pronunciations: one noted "verb" and one noted "noun: metal". |
 | REQ-ENT-6 | A `name` entry's detail says "surname", "given name", or, when both lists know it, "surname and given name" (D-113), when the name lists know it (A-1). A spelling is looked up in the lists as REQ-IMP-5 says (D-108). |
 | REQ-ENT-7 | An entry with an original-language pronunciation shows both forms: its `en-US` pronunciations are labeled `american` and the other is labeled `original`. Any kind of entry can have one; there is no loanword kind (A-1). |
-| REQ-ENT-8 | Only IPA is stored. A respelling is stored nowhere. |
+| REQ-ENT-8 | Only IPA is stored. A respelling, or a speech form (`03` §8), is stored nowhere (D-342). |
 
 ## 2. The record format (REQ-REC)
 

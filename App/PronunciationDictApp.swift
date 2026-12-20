@@ -22,10 +22,15 @@ internal struct PronunciationDictApp: App {
     /// P-EVAL-4, D-303); only the Debug-only evaluation run asks it (D-294).
     @State private var fallback = Fallback.onPhone(includingAppleModel: false)
 
+    /// The player that speaks a pronunciation with the system's US English voice, one at a time
+    /// across every window (REQ-UI-28, REQ-UI-29, D-340).
+    @State private var speech = SpeechPlayer(voice: SystemSpeechVoice())
+
     /// The app's windows, each with a search screen of its own (REQ-UI-1, R1-24).
     internal var body: some Scene {
         WindowGroup {
             SearchScreen(keyList: keyList, userData: userData, fallback: fallback)
+                .environment(speech)
         }
     }
 }

@@ -11,6 +11,11 @@ public struct CardPronunciation: Sendable, Hashable {
     /// The respelling, made here and never stored (REQ-ENT-8); nil for another language.
     public let respelling: String?
 
+    /// The pronunciation in its American form, which the Listen button speaks through its
+    /// speech form (REQ-UI-22, REQ-SPK-3); nil for another language, which is never spoken
+    /// (D-334).
+    public let americanIPA: AmericanIPA?
+
     /// The pronunciation's language (REQ-ENT-3).
     public let language: LanguageTag
 
@@ -53,6 +58,7 @@ public struct CardPronunciation: Sendable, Hashable {
     ///   - label: The label.
     ///   - ipa: The IPA.
     ///   - respelling: The respelling, or nil.
+    ///   - americanIPA: The pronunciation in its American form, or nil.
     ///   - language: The language.
     ///   - note: The note, or nil.
     ///   - sources: The sources.
@@ -63,6 +69,7 @@ public struct CardPronunciation: Sendable, Hashable {
         label: PronunciationLabel,
         ipa: String,
         respelling: String?,
+        americanIPA: AmericanIPA?,
         language: LanguageTag,
         note: String?,
         sources: [SourceCode],
@@ -73,6 +80,7 @@ public struct CardPronunciation: Sendable, Hashable {
         self.label = label
         self.ipa = ipa
         self.respelling = respelling
+        self.americanIPA = americanIPA
         self.language = language
         self.note = note
         self.sources = sources
