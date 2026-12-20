@@ -5,8 +5,8 @@ argument-hint: "[count of chunks, or all; default 1]"
 effort: medium
 ---
 
-Run **$ARGUMENTS** chunks of AI answers (blank means 1), up to P-GEN-9 (25) at once, as D-322,
-D-343, and REQ-GEN-1 to -6 say. `all` means no count: keep going until `gaps` has no gaps left, the weekly
+Run **$ARGUMENTS** chunks of AI answers (blank means 1), up to P-GEN-9 (100) at once, as D-322,
+D-343, D-344, and REQ-GEN-1 to -6 say. `all` means no count: keep going until `gaps` has no gaps left, the weekly
 limit cuts the run off, or P-GEN-8 stops it (step 3), whichever comes first. Anything else that
 is not a whole number from 1 is refused in one line, before the power gate (`docs/spec/08-ai-answers-evaluation.md` §2). Commands run from the
 repository's root; `pp` below is

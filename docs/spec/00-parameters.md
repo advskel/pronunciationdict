@@ -143,7 +143,7 @@ in manifest order (D-117).
 | P-GEN-6 | Lines in each part a generator subagent writes | 50 (D-314) |
 | P-GEN-7 | Frequent words considered for generation | the 100,000 most frequent of wordfreq's English list (D-313, D-317) |
 | P-GEN-8 | Rejections of one chunk in a row before `/generate` stops | 3 (D-322) |
-| P-GEN-9 | Chunks `/generate` runs at once, each with its own generator subagent | 25 (D-343) |
+| P-GEN-9 | Chunks `/generate` runs at once, each with its own generator subagent | 100 (D-343, D-344) |
 
 ## 10. Evaluation (P-EVAL)
 
