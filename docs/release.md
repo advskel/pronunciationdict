@@ -135,4 +135,4 @@ and Reduced Motion are supported (M21).
 | Screenshots (D-376): six for the 6.9-inch iPhone, four for the 13-inch iPad, in `data/out/screenshots/` | agent | 2026-12-20 |
 | TestFlight check | owner | |
 | Repository public (owner), release v1.0 with the dictionary (agent), every link checked | owner and agent | 2026-12-20 |
-| Submitted for review | owner | |
+| Submitted for review, release set to manual | owner | 2026-12-20 |
