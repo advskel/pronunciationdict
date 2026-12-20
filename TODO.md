@@ -21,11 +21,11 @@ repository, and the budgets (M22).
 
 ## Any time
 
-- [ ] Look into AI-answer chunk `surnames-26`, set aside by the owner on December 19, 2026 while
-      the other chunks go on. `check-generated` rejected it three times in a row (P-GEN-8): each
-      time all 205 lines were valid, but only 3 of its 5 canaries were close (P-GEN-4 needs 4).
-      Its canaries are fixed by the chunk's name (D-319), so a retry tests the same five words.
-      Compare them (`data/work/gaps/surnames-26.canaries.jsonl`) with the dictionary's
+- [ ] Look into AI-answer chunks `surnames-26` and `surnames-359`, set aside on December 19, 2026
+      (the first by the owner, the second by the same rule) while the other chunks go on. `check-generated` rejected each three times in a row (P-GEN-8): each
+      time all 205 lines were valid, but only 3 of 5 canaries were close (P-GEN-4 needs 4).
+      A chunk's canaries are fixed by its name (D-319), so a retry tests the same five words.
+      Compare them (`data/work/gaps/<chunk>.canaries.jsonl`) with the dictionary's
       pronunciations, without showing them to a generator, then retry the chunk or report.
 - [ ] Look for second sources for the override list's candidates that M12's planning left out
       (D-182, D-185). Sources disagree for Raynham (rain-ham or rain-um), Mattapoisett, Tewksbury,
