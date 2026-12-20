@@ -10,7 +10,8 @@ Connect. The spec's rules are in `docs/spec/`; the decisions cited are in
 |---|---|
 | App version | 1.0 (build 1) |
 | Bundle identifier | `io.github.advskel.pronunciationdict` (P-VER-10) |
-| Name on the home screen and in the App Store | Say Me (P-VER-13, D-327) |
+| Name on the home screen | Say Me (P-VER-13, D-327) |
+| Name in the App Store | Say Me: Pronunciation Guide (P-VER-13, D-382) |
 | Minimum | iOS 18.0, iPhone and iPad |
 | Dictionary data version | 2026-12-20 |
 | Apple's on-phone model | off in every build (P-FB-4, D-303) |
@@ -52,7 +53,7 @@ Nothing in the listing or the release notes names Anthropic or its models (D-312
 
 | Field | Text |
 |---|---|
-| Name | Say Me |
+| Name (30 characters at most) | Say Me: Pronunciation Guide |
 | Subtitle (30 characters at most) | How to say words and names |
 | Category | Reference; secondary: Education |
 | Price | Free (D-375) |
@@ -61,7 +62,7 @@ Nothing in the listing or the release notes names Anthropic or its models (D-312
 | Marketing URL | https://github.com/advskel/pronunciationdict |
 | Privacy policy URL | https://github.com/advskel/pronunciationdict/blob/main/PRIVACY.md (D-250) |
 | Copyright | 2026 Adam Xu |
-| Keywords (100 characters at most) | pronunciation,pronounce,IPA,say,names,dictionary,phonetic,respelling,accent,American,English |
+| Keywords (100 characters at most) | pronounce,IPA,say,names,dictionary,phonetic,respelling,accent,American,English,places,how to say |
 
 **Description:**
 

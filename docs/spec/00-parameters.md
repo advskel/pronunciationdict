@@ -25,7 +25,7 @@ settled them (D-366).
 | P-VER-10 | Bundle identifier | `io.github.advskel.pronunciationdict` |
 | P-VER-11 | swift-syntax, for `PronounceGate` only | 604.0.0 (D-51) |
 | P-VER-12 | swift-format | the version inside Xcode (P-VER-5): 6.4.4 with Xcode 27.3 |
-| P-VER-13 | The app's name, on the home screen and, from the release (M22), in the App Store | Say Me (D-327) |
+| P-VER-13 | The app's name, on the home screen and, from the release (M22), in the App Store | Say Me on the home screen (D-327); Say Me: Pronunciation Guide in the App Store (D-382) |
 
 Exact versions are pinned in the milestone that first uses each package,
 and this table is updated in the same change. The gate checks Xcode,
