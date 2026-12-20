@@ -15,3 +15,4 @@
 {"asked":205,"canaries":5,"chunk":"places-15","close_canaries":5,"date":"2026-12-20","dropped":2,"effort":"medium","instructions":2,"kept":198,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"places-16","close_canaries":5,"date":"2026-12-20","dropped":0,"effort":"medium","instructions":2,"kept":200,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"places-17","close_canaries":5,"date":"2026-12-20","dropped":0,"effort":"medium","instructions":2,"kept":200,"model":"Claude Opus 5.5"}
+{"asked":205,"canaries":5,"chunk":"places-18","close_canaries":5,"date":"2026-12-20","dropped":0,"effort":"medium","instructions":2,"kept":200,"model":"Claude Opus 5.5"}
