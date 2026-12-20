@@ -1,7 +1,7 @@
 import PronounceKit
 
 /// Decides which lines of a list `gaps` lists (REQ-GEN-1, REQ-GEN-6, D-316, D-317, D-323,
-/// D-324).
+/// D-324, D-345).
 internal struct GapFilter {
     /// The last build.
     private let snapshot: DictionarySnapshot
@@ -45,12 +45,23 @@ internal struct GapFilter {
             }
     }
 
+    /// Whether a spelling has a vowel letter, a, e, i, o, u, or y after folding (D-345).
+    ///
+    /// - Parameter word: The spelling.
+    /// - Returns: True for *rhythm* or *Émile*, false for *shh*, *pfft*, or *hmm*.
+    internal static func hasVowelLetter(_ word: String) -> Bool {
+        SpellingKeys.searchKey(word).unicodeScalars.contains { scalar in
+            "aeiouy".unicodeScalars.contains(scalar)
+        }
+    }
+
     /// Whether a line is listed, and if so marks it taken.
     ///
     /// A spelling with an entry in the last build is not (D-316, D-324). A place is not when an
     /// accepted chunk answers its spelling and context; a name or a word is not when an
     /// accepted chunk of any list answers its spelling (REQ-GEN-6, D-323). A word is not when
-    /// it has anything but letters that fold to a to z, or the lookup answers it (D-317).
+    /// it has anything but letters that fold to a to z or no vowel letter, or the lookup answers
+    /// it (D-317, D-345).
     ///
     /// - Parameters:
     ///   - line: The line.
@@ -74,7 +85,7 @@ internal struct GapFilter {
                 return false
             }
             if list == .words {
-                guard Self.isPlainLetters(line.spelling),
+                guard Self.isPlainLetters(line.spelling), Self.hasVowelLetter(line.spelling),
                     try await !snapshot.lookupAnswers(line.spelling)
                 else {
                     return false

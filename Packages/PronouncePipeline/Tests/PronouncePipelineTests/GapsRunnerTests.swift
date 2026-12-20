@@ -113,6 +113,17 @@ internal struct GapsRunnerTests {
     }
 
     @Test
+    internal func `D-345 words with no vowel letter are skipped`() async throws {
+        var filter = GapFilter(
+            snapshot: try await Self.snapshot(), accepted: AcceptedChunks(chunks: []), pending: [])
+        let words = ["shh", "pfft", "Hmm", "zindagi", "rhythm"].map { GapLine(spelling: $0) }
+        #expect(
+            try await Self.taken(words, list: .words, filter: &filter) == ["zindagi", "rhythm"])
+        #expect(GapFilter.hasVowelLetter("Émile"))
+        #expect(!GapFilter.hasVowelLetter("psst"))
+    }
+
+    @Test
     internal func `D-319 canaries are of the chunk's kind, picked by its seed, never an example`()
         async throws
     {
