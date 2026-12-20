@@ -57,7 +57,7 @@ Nothing in the listing or the release notes names Anthropic or its models (D-312
 | Subtitle (30 characters at most) | How to say words and names |
 | Category | Reference; secondary: Education |
 | Price | Free (D-375) |
-| Availability | Every region except China mainland (D-375) |
+| Availability | Every region except China mainland and the 27 EU countries (D-375, D-383) |
 | Support URL | https://github.com/advskel/pronunciationdict/issues (D-374) |
 | Marketing URL | https://github.com/advskel/pronunciationdict |
 | Privacy policy URL | https://github.com/advskel/pronunciationdict/blob/main/PRIVACY.md (D-250) |
@@ -120,7 +120,7 @@ sources), which it has the right to use under their licenses (`09` §2, `license
 **Accessibility (optional labels):** VoiceOver, Larger Text, Dark Interface, Sufficient Contrast,
 and Reduced Motion are supported (M21).
 
-**EU Digital Services Act:** the owner answers the trader question (D-375).
+**EU Digital Services Act:** no trader answer; the EU storefronts are left out (D-383).
 
 ## Steps and dates
 
