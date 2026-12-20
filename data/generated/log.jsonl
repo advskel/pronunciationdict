@@ -626,3 +626,4 @@
 {"asked":205,"canaries":5,"chunk":"given-names-116","close_canaries":5,"date":"2026-12-20","dropped":4,"effort":"medium","instructions":2,"kept":196,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"given-names-117","close_canaries":5,"date":"2026-12-20","dropped":0,"effort":"medium","instructions":2,"kept":200,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"given-names-118","close_canaries":5,"date":"2026-12-20","dropped":0,"effort":"medium","instructions":2,"kept":200,"model":"Claude Opus 5.5"}
+{"asked":205,"canaries":5,"chunk":"given-names-119","close_canaries":5,"date":"2026-12-20","dropped":0,"effort":"medium","instructions":2,"kept":200,"model":"Claude Opus 5.5"}
