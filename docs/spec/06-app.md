@@ -150,5 +150,5 @@ REQ-UITEST-1 (D-241).
 | ID | Rule |
 |---|---|
 | REQ-UI-25 | The app's name on the home screen is P-VER-13, Say Me (D-327). |
-| REQ-UI-26 | The app's icon is the schwa ə with a primary stress mark between slashes, /ˈə/, drawn from simple shapes, with no font and no symbol, on a background of the accent color, in the light, dark, and tinted versions iOS shows (D-328). |
+| REQ-UI-26 | The app's icon is the pronunciation of *me*, the app's name's second word, as the app writes it, /mi/, drawn from simple shapes, with no font and no symbol, on a background of the accent color, in the light, dark, and tinted versions iOS shows, with wide clear space around it (D-328, D-367). |
 | REQ-UI-27 | Buttons, links, and the star use the accent color, the icon's main color, with a light and a dark variant that each meet P-UI-1. Every text is in the system font, the IPA included; no font is bundled (D-329). |
