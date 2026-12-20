@@ -66,8 +66,8 @@ Nothing in the listing or the release notes names Anthropic or its models (D-312
 
 **Description:**
 
-> Type a word or a name and see how to say it, in IPA and in a plain-letter respelling: Peabody is
-> /ˈpibədi/, or PEE-buh-dee. American English.
+> Type a word or a name and see how to say it, in IPA and in a plain-letter respelling: gnocchi is
+> NYOH-kee. American English.
 >
 > Say Me's dictionary covers more than half a million words, names, and places, merged from
 > Wikipedia, Wiktionary, the Library of Congress's Say How?, the VOA Pronunciation Guide, CMUdict,
@@ -83,6 +83,9 @@ Nothing in the listing or the release notes names Anthropic or its models (D-312
 >
 > No account, no ads, no tracking: nothing you type leaves your device. The app is open source, and
 > its dictionary is free to download under CC BY-SA 4.0.
+
+App Store Connect refuses IPA symbols such as ˈ and ə in the description, so it gives only the
+respelling.
 
 **What's new (1.0):** First release.
 
@@ -124,12 +127,12 @@ and Reduced Motion are supported (M21).
 | Step | Who | Date |
 |---|---|---|
 | Dictionary rebuilt with every accepted chunk, data version 2026-12-20.2; `gaps` lists none | agent | 2026-12-20 |
-| Budgets measured | agent and owner | |
-| Commit "M22: Release" | agent | |
-| Backup of the history, rewrite (D-372, D-373), cited IDs updated | agent | |
-| Repository created and pushed (D-377) | agent | |
-| Build uploaded to App Store Connect (D-377) | agent | |
-| Screenshots (D-376) | agent | |
+| Budgets measured | agent and owner | 2026-12-20 |
+| Commit "M22: Release, local part" | agent | 2026-12-20 |
+| Backup of the history, rewrite (D-372, D-373), cited IDs updated | agent | 2026-12-20 |
+| Repository created, private, and pushed; a fresh clone checked (D-377) | agent | 2026-12-20 |
+| Build uploaded to App Store Connect, 1.0 (1), from `d8ba5cf` (D-377) | agent | 2026-12-20 |
+| Screenshots (D-376): six for the 6.9-inch iPhone, four for the 13-inch iPad, in `data/out/screenshots/` | agent | 2026-12-20 |
 | TestFlight check | owner | |
-| Repository public, release v1.0 with the dictionary | agent | |
+| Repository public (owner), release v1.0 with the dictionary (agent), every link checked | owner and agent | 2026-12-20 |
 | Submitted for review | owner | |
