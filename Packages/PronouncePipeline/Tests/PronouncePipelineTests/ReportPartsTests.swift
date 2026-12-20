@@ -229,7 +229,9 @@ internal struct ReportPartsTests {
     internal func `D-117 every list's code is a source code, as the Census lists' are (R1-42)`() {
         let merge: [SourceCode] = PipelineConstants.mergeLists
         #expect(
-            merge.map(\.rawValue) == ["census_last_names", "census_first_names", "word_frequency"])
+            merge.map(\.rawValue) == [
+                "census_last_names", "census_first_names", "word_frequency", "us_places",
+            ])
         let tests: [SourceCode] = [
             PipelineConstants.testSurnames, PipelineConstants.testGivenNames,
             PipelineConstants.testCities,

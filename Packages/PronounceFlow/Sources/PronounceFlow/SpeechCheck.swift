@@ -1,9 +1,11 @@
 import PronounceKit
 
-/// The Debug-only Speech check's words: the 20 of table 6.1, then the examples of table 8.2, so
-/// that REQ-UI-21's test can be repeated after an iOS update (REQ-UI-31, D-341).
+/// The Debug-only Speech check's words: the 20 of table 6.1, then the examples of table 8.2, then
+/// two words whose speech form has a dot inside a syllable, so that REQ-UI-21's test can be
+/// repeated after an iOS update and the owner's ear can judge that dot (REQ-UI-31, D-341,
+/// D-366).
 public enum SpeechCheck {
-    /// Each word's spelling and its IPA as stored (`06` table 6.1, `03` table 8.2).
+    /// Each word's spelling and its IPA as stored (`06` table 6.1, `03` tables 8.2 and 8.1).
     private static let rows: [(spelling: String, ipa: String)] = [
         ("Peabody", "ˈpibədi"),
         ("Worcester", "ˈwʊstɚ"),
@@ -30,6 +32,10 @@ public enum SpeechCheck {
         ("Fond du Lac", "ˈfɑndəlæk"),
         ("Grand Prix", "ɡɹænˈpɹi"),
         ("etc.", "ɪt ˈsɛtɹə"),
+        // D-366 (p): the dictionary's own pronunciations, whose t and ʃ stand apart (the
+        // persons named Deutsch, and the word Weltschmerz), so a dot falls inside a syllable.
+        ("Deutsch", "dɔɪt.ʃ"),
+        ("Weltschmerz", "ˈvɛlt.ʃˌmɛɹts"),
     ]
 
     /// The words, in order, each with its pronunciation in the stored form.

@@ -115,6 +115,27 @@ internal struct EvaluationTests {
     }
 
     @Test
+    internal func `D-287 every link the manifest gives for a dictionary source is refused`()
+        throws
+    {
+        let manifest = try Manifest.read(root: Self.repository)
+        let own: Set = [
+            "wikipedia", "sayhow", "voa", "misaki_gold", "misaki_silver", "wiktionary", "amepd",
+            "cmudict", "moby",
+        ]
+        let links = manifest.sources.filter { own.contains($0.code) }
+            .flatMap { [$0.url] + $0.files.map(\.url) }
+        #expect(links.count > own.count)
+        for link in links {
+            #expect(EvaluationSet.isDictionarySource(link), "\(link)")
+        }
+        #expect(
+            EvaluationSet.isDictionarySource(
+                "https://www.gutenberg.org/files/3205/files/mpron.txt"))
+        #expect(!EvaluationSet.isDictionarySource("https://raw.githubusercontent.com/other/x"))
+    }
+
+    @Test
     internal func `D-287 a loanword needs its original and that source`() throws {
         let line = EvaluationFixture.line(
             "gnocchi", prons: [EvaluationFixture.pron("ˈnɑki")], category: "loanword")

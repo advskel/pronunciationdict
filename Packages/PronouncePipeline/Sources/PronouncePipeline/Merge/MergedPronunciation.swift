@@ -57,6 +57,9 @@ internal struct MergedPronunciation: Sendable {
     /// (REQ-MRG-9, D-114).
     internal var reviewed: Bool { !isOnlyGenerated }
 
+    /// The earliest place among its records' pronunciations of the ones joined (D-360).
+    private var recordPosition: Int { units.map(\.position).min() ?? 0 }
+
     /// Joins pronunciations that count as the same.
     ///
     /// Nothing here depends on the order of `units`: every choice among them is made by rank and
@@ -157,6 +160,30 @@ internal struct MergedPronunciation: Sendable {
         }
         return first.stored.pronunciation.language.code.precedesInCodePoints(
             second.stored.pronunciation.language.code)
+    }
+
+    /// Orders an entry's pronunciations (REQ-MRG-3, REQ-MRG-7, D-360).
+    ///
+    /// They are ordered by `precedes`, except that when every American one comes from the AI
+    /// answers alone, those keep the order of their record, the generator's most common first
+    /// (D-360). *Katlyn*'s record gives ˈkætlɪn, then ˈkeɪtlɪn, and the entry keeps that order.
+    /// Original-language ones come after, as ever.
+    ///
+    /// - Parameter merged: The entry's pronunciations, in any order.
+    /// - Returns: The pronunciations in the entry's order.
+    internal static func ordered(_ merged: [Self]) -> [Self] {
+        let sorted = merged.sorted(by: precedes)
+        let american = sorted.filter(\.isAmerican)
+        guard !american.isEmpty, american.allSatisfy(\.isOnlyGenerated) else {
+            return sorted
+        }
+        // D-360: the record's order; two at one place, which two records could give, keep
+        // REQ-MRG-3's order.
+        let inRecordOrder = american.sorted { first, second in
+            first.recordPosition != second.recordPosition
+                ? first.recordPosition < second.recordPosition : precedes(first, second)
+        }
+        return inRecordOrder + sorted.filter { !$0.isAmerican }
     }
 
     /// Makes the pronunciation the dictionary stores.

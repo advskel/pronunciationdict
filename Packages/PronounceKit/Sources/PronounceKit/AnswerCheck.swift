@@ -34,8 +34,10 @@ public enum AnswerCheck {
     /// Checks an answer given as lines of the record format (REQ-ANS-1 to REQ-ANS-5).
     ///
     /// A `respelling` field is removed first (REQ-ANS-5), and each `en-US` IPA is read under
-    /// `03` §3.1 and normalized, each reading of an optional part becoming a pronunciation
-    /// (REQ-ANS-2). A line that cannot then be read as a record is discarded.
+    /// `03` §3.1 and normalized in General American form, whatever its label, `local` and
+    /// `self` included (REQ-ANS-4, D-366), each reading of an optional part becoming a
+    /// pronunciation (REQ-ANS-2). Readings that coincide, such as `/kæt/` and `kæt`, are kept
+    /// once. A line that cannot then be read as a record is discarded.
     ///
     /// - Parameters:
     ///   - lines: The answer, one record to a line.
@@ -93,6 +95,9 @@ public enum AnswerCheck {
         object[respellingField] = nil
         if let pronunciations = object[pronunciationsField] as? [Any] {
             var read: [Any] = []
+            // REQ-ANS-2: a reading that another already gave is kept once, so the record is
+            // not refused for the same pronunciation twice (REQ-REC-3, R4-12).
+            var readTexts: Set<String> = []
             for item in pronunciations {
                 guard var pronunciation = item as? [String: Any] else {
                     read.append(item)
@@ -109,7 +114,7 @@ public enum AnswerCheck {
                 guard let readings = try? GeneralIPAReader.readings(of: ipa) else {
                     return nil
                 }
-                for reading in readings {
+                for reading in readings where readTexts.insert(reading.text).inserted {
                     var copy = pronunciation
                     copy[ipaField] = reading.text
                     read.append(copy)

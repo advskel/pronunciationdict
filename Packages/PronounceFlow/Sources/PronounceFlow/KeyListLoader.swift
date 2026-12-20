@@ -10,6 +10,9 @@ public actor KeyListLoader {
     /// The clock the load is timed on.
     private let clock: FlowClock
 
+    /// The keys read at once (P-SRCH-10).
+    private let pageSize: Int
+
     /// The load under way.
     private var loading: Task<Void, Never>?
 
@@ -20,7 +23,18 @@ public actor KeyListLoader {
     ///
     /// - Parameter clock: The clock the load is timed on.
     public init(clock: FlowClock = .continuous) {
+        self.init(clock: clock, pageSize: FlowConstants.keyListPageSize)
+    }
+
+    /// Makes a loader that has loaded nothing, with a page size of its own, so that a test
+    /// loads several pages from a few keys (R4-14).
+    ///
+    /// - Parameters:
+    ///   - clock: The clock the load is timed on.
+    ///   - pageSize: The keys read at once, at least one.
+    internal init(clock: FlowClock, pageSize: Int) {
         self.clock = clock
+        self.pageSize = max(1, pageSize)
     }
 
     /// Reads every key, page by page, into a list, off the main actor (REQ-READ-2).
@@ -28,10 +42,11 @@ public actor KeyListLoader {
     /// - Parameters:
     ///   - reader: Where the keys are read.
     ///   - clock: The clock the load is timed on.
+    ///   - pageSize: The keys read at once (P-SRCH-10).
     /// - Returns: The list, or nil when a read failed or the keys are not in order.
     @concurrent
-    private static func load(from reader: any EntryReading, clock: FlowClock) async
-        -> LoadedKeyList?
+    private static func load(from reader: any EntryReading, clock: FlowClock, pageSize: Int)
+        async -> LoadedKeyList?
     {
         let elapsed = clock.start()
         var list = SearchKeyList()
@@ -39,7 +54,6 @@ public actor KeyListLoader {
         do {
             while true {
                 // P-SRCH-10: one page at a time, so other reads run between them.
-                let pageSize = FlowConstants.keyListPageSize
                 let page = try await reader.searchKeys(after: last, limit: pageSize)
                 for row in page {
                     try list.append(key: row.key, popularity: row.popularity, display: row.display)
@@ -67,8 +81,8 @@ public actor KeyListLoader {
         guard loaded == nil, loading == nil else {
             return
         }
-        loading = Task { [clock] in
-            let list = await Self.load(from: reader, clock: clock)
+        loading = Task { [clock, pageSize] in
+            let list = await Self.load(from: reader, clock: clock, pageSize: pageSize)
             loaded = list
             loading = nil
         }

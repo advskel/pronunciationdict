@@ -130,4 +130,38 @@ internal struct MergedPronunciationTests {
         #expect(ipa("affixes") == ["ˈæfəksəz"])
         #expect(ipa("concluded") == ["kənˈkludɪd"])
     }
+
+    @Test
+    internal func `D-360 an entry of AI answers alone keeps its record's order`() throws {
+        let result = try MergeFixture.merge([
+            try MergeFixture.name("generated", "Katlyn", ["ˈkætlɪn", "ˈkeɪtlɪn"]),
+            try MergeFixture.borrowed(
+                "wiktionary", "fondue", .word, [], original: (language: "fr", ipa: "fɔ̃.dy")),
+            try MergeFixture.word("generated", "fondue", ["fɑnˈdu", "ˈfɑndu"]),
+        ])
+        let katlyn = try #require(MergeFixture.entry(result, "Katlyn", .name))
+        #expect(katlyn.pronunciations.map(\.ipa) == ["ˈkætlɪn", "ˈkeɪtlɪn"])
+        #expect(katlyn.pronunciations.map(\.label) == [.aiAnswer, .aiAnswer])
+        // A Wiktionary original beside AI answers alone still comes last (REQ-MRG-7).
+        let fondue = try #require(MergeFixture.entry(result, "fondue", .word))
+        #expect(fondue.pronunciations.map(\.ipa) == ["fɑnˈdu", "ˈfɑndu", "fɔ̃.dy"])
+    }
+
+    @Test
+    internal func `D-360 an entry with another source's American pronunciation keeps REQ-MRG-3`()
+        throws
+    {
+        let result = try MergeFixture.merge([
+            try MergeFixture.name("generated", "Katlyn", ["ˈkætlɪn", "ˈkeɪtlɪn"]),
+            try MergeFixture.name("wikipedia", "Katlyn", ["ˈkeɪtlɪn"]),
+            try MergeFixture.name("generated", "Kaitlin", ["ˈkeɪtlɪn", "ˈkætlɪn"]),
+            try MergeFixture.name("generated", "Kaitlin", ["ˈkætlɪn"]),
+        ])
+        let katlyn = try #require(MergeFixture.entry(result, "Katlyn", .name))
+        #expect(katlyn.pronunciations.map(\.ipa) == ["ˈkeɪtlɪn", "ˈkætlɪn"])
+        // Two records of AI answers that each put another sound first tie, and REQ-MRG-3's IPA
+        // order decides.
+        let kaitlin = try #require(MergeFixture.entry(result, "Kaitlin", .name))
+        #expect(kaitlin.pronunciations.map(\.ipa) == ["ˈkeɪtlɪn", "ˈkætlɪn"])
+    }
 }

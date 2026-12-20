@@ -1,6 +1,6 @@
 # Instructions for the pronunciation generator
 
-Version 2, December 19, 2026. This file is the generator's whole brief (REQ-GEN-3, D-295). It
+Version 3, December 19, 2026. This file is the generator's whole brief (REQ-GEN-3, D-295). It
 is given to each Claude Code subagent in its prompt, with the lines it is to answer. The
 subagent reads no other file and searches nothing: it answers from what it knows, then writes
 its answers to the file its prompt names.
@@ -48,7 +48,7 @@ heading, no list, no code fence, no comment. Each object is a record:
   - For a word borrowed from another language, you may add the original language's
     pronunciation as a second item: `{"ipa": "kanˈnɔli", "lang": "it", "label": "original"}`,
     with the language's code. Write it in the IPA of that language.
-- Write no other field. Never write a respelling such as "PEE-buh-dee".
+- Write no other field. Never write a respelling such as "LET-us".
 
 ## The IPA you write
 

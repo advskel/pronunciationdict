@@ -18,6 +18,9 @@ public enum VOAReader {
         syllabicY: .fixed(["aɪ"])
     )
 
+    /// A hyphen that VOA sometimes writes with a space on each side, inside a word (D-366).
+    private static let spacedHyphen = "-"
+
     /// "uh": ʌ in a stressed syllable and ə otherwise (`03` §3.6).
     private static let uhSound = KeySound.byStress(stressed: "ʌ", unstressed: "ə")
 
@@ -50,6 +53,32 @@ public enum VOAReader {
     /// - Returns: The pronunciation, normalized (REQ-IPA-8).
     /// - Throws: `NotationError` naming the letter or syllable it cannot read, or `.invalid`.
     public static func read(_ text: String) throws(NotationError) -> AmericanIPA {
-        try key.read(text)
+        try key.read(closingSpacedHyphens(text))
+    }
+
+    /// A respelling with each hyphen that stands between spaces read as a hyphen inside a word
+    /// (`03` §3.6, D-366): "SHAHRL duh - GOHL" is "SHAHRL duh-GOHL".
+    ///
+    /// - Parameter text: The respelling.
+    /// - Returns: The respelling, each " - " written "-".
+    public static func closingSpacedHyphens(_ text: String) -> String {
+        var pieces: [Substring] = []
+        var joinsNext = false
+        for piece in text.split(whereSeparator: \.isWhitespace) {
+            if piece == spacedHyphen, !pieces.isEmpty {
+                joinsNext = true
+                continue
+            }
+            if joinsNext, let last = pieces.popLast() {
+                pieces.append(last + spacedHyphen + piece)
+            } else {
+                pieces.append(piece)
+            }
+            joinsNext = false
+        }
+        if joinsNext, let last = pieces.popLast() {
+            pieces.append(last + spacedHyphen)
+        }
+        return pieces.joined(separator: " ")
     }
 }

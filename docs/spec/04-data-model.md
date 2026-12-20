@@ -60,7 +60,8 @@ D-164); a
 spelling whose search key is empty (REQ-KEY-2); the same pronunciation
 twice in one record (the same `ipa` and `lang`); the same tag twice on
 one pronunciation; a `lang` that is not a well-formed BCP 47 tag in its
-canonical case, or is a private-use or grandfathered tag; a `lang` other
+canonical case, or is a private-use or grandfathered tag, or holds a
+private-use subtag anywhere (`qaa` to `qtz`, or `-x-`, D-366); a `lang` other
 than `en-US` whose language is English, `und`, `mul`, or `zxx` (D-151);
 and the label `original` on an `en-US` pronunciation, or `local` or
 `self` on another language. A key written twice keeps its
@@ -117,7 +118,10 @@ CREATE VIRTUAL TABLE entry_fts USING fts5(
 `PronounceStore` offers these reads and no others. None writes. Besides
 them it has one whole-file check, which the pipeline uses for the
 build's check (REQ-OUT-1) and the tests for the fixture's up-to-date
-check (REQ-DB-7); the app never uses it (D-120).
+check (REQ-DB-7); the app never uses it (D-120). It also has one read
+that only the pipeline uses, `entries(withPronunciationSources:)`: the
+entries with a pronunciation from given sources, from which `gaps`
+picks its canaries (D-319, D-366).
 
 | ID | Read | Returns |
 |---|---|---|
@@ -155,4 +159,4 @@ CREATE TABLE saved_answer (
 | REQ-USR-4 | Times are ISO 8601 in UTC. |
 | REQ-USR-5 | Version 1 has no stored setting (D-50). A setting added later lives in `UserDefaults`. |
 | REQ-USR-6 | This data is not synced and never reaches the project. It leaves the phone only in the backups iOS makes for the user, which keep it as they keep any app's Application Support folder (D-256). Replacing the dictionary does not touch it. |
-| REQ-USR-7 | When `user.sqlite` cannot be used, the app shows no message (REQ-UI-16). A file that SQLite reports as damaged or as not a database, on opening or on any later read or write (D-276), is renamed `user-damaged.sqlite`, kept and never deleted, and an empty file is started. Any other failure, such as a full phone or a file that a newer version of the app has migrated, leaves the file as it is: the app runs without saving recent searches or favorites, and the next launch tries again (D-255). |
+| REQ-USR-7 | When `user.sqlite` cannot be used, the app shows no message (REQ-UI-16). A file that SQLite reports as damaged or as not a database, on opening or on any later read or write (D-276), is renamed `user-damaged.sqlite` (then `user-damaged-2.sqlite`, and so on) and an empty file is started. A damaged copy is kept until the user clears the history, which deletes every one (REQ-UI-18, REQ-PRIV-5, D-358). Any other failure, such as a full phone or a file that a newer version of the app has migrated, leaves the file as it is: the app runs without saving recent searches or favorites, and the next launch tries again (D-255). |

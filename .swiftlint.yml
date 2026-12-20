@@ -11,6 +11,8 @@ strict: true
 excluded:
   - ".build"
   - "**/.build"
+  # Claude Code's own folder: a worktree there is a whole checkout of another branch (R4-23).
+  - ".claude"
 
 disabled_rules:
   # --- Layout is swift-format's job (D-53). These contradict what it writes.

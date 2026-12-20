@@ -1,8 +1,10 @@
 /// A language code: a well-formed BCP 47 tag in its canonical case (REQ-ENT-3, REQ-REC-3, D-87).
 ///
 /// The grammar is RFC 5646's `langtag`, so private-use tags (x-klingon) and grandfathered tags
-/// (i-klingon, en-GB-oed) are refused (D-151). Canonical case is lower case, with a script in
-/// title case and a region in capitals.
+/// (i-klingon, en-GB-oed) are refused (D-151), and so is a private-use subtag wherever it
+/// stands: a language or extlang from `qaa` to `qtz`, or a private-use part, `-x-` and what
+/// follows (D-366). Canonical case is lower case, with a script in title case and a region in
+/// capitals.
 public struct LanguageTag: Sendable, Hashable, CustomStringConvertible {
     /// American English (P-ENT-4).
     public static let americanEnglish = Self(checked: KitConstants.americanEnglish)
@@ -27,6 +29,9 @@ public struct LanguageTag: Sendable, Hashable, CustomStringConvertible {
 
     /// The singleton that starts a private-use part.
     private static let privateUse = "x"
+
+    /// The first and last private-use language subtags, `qaa` to `qtz` (RFC 5646 §2.2.1, D-366).
+    private static let privateLanguages = "qaa"..."qtz"
 
     /// The separator between subtags.
     private static let separator: Character = "-"
@@ -95,6 +100,10 @@ public struct LanguageTag: Sendable, Hashable, CustomStringConvertible {
                 subtag.count == extlangLength && isLower(subtag)
             }
         }
+        // D-366: a private-use language or extlang is refused wherever it stands.
+        guard !subtags[..<index].contains(where: isPrivateLanguage) else {
+            return false
+        }
         index = skip(subtags, from: index, upTo: 1, where: isScript)
         index = skip(subtags, from: index, upTo: 1, where: isRegion)
         index = skip(subtags, from: index, upTo: subtags.count, where: isVariant)
@@ -107,6 +116,14 @@ public struct LanguageTag: Sendable, Hashable, CustomStringConvertible {
     /// - Returns: True for a language.
     private static func isLanguage(_ subtag: String) -> Bool {
         (shortLanguage...longestSubtag).contains(subtag.count) && isLower(subtag)
+    }
+
+    /// Whether a language or extlang subtag is one of the private-use range, `qaa` to `qtz`.
+    ///
+    /// - Parameter subtag: The subtag, in small letters.
+    /// - Returns: True for a private-use subtag.
+    private static func isPrivateLanguage(_ subtag: String) -> Bool {
+        subtag.count == extlangLength && privateLanguages.contains(subtag)
     }
 
     /// Whether a subtag is a script: four letters in title case.
@@ -146,7 +163,7 @@ public struct LanguageTag: Sendable, Hashable, CustomStringConvertible {
         return subtag.count == scriptLength && isASCIIDigit(first)
     }
 
-    /// Whether the subtags after the variants are extensions, then an optional private-use part.
+    /// Whether the subtags after the variants are extensions, with no private-use part (D-366).
     ///
     /// - Parameter subtags: The rest of the tag.
     /// - Returns: True when they follow the grammar.
@@ -154,19 +171,17 @@ public struct LanguageTag: Sendable, Hashable, CustomStringConvertible {
         var index = 0
         while index < subtags.count {
             let singleton = subtags[index]
-            guard singleton.count == 1, isLowerAlphanumeric(singleton) else {
+            // D-366: a private-use part is refused.
+            guard singleton.count == 1, isLowerAlphanumeric(singleton), singleton != privateUse
+            else {
                 return false
             }
-            let isPrivate = singleton == privateUse
-            let shortest = isPrivate ? 1 : shortLanguage
             let end = skip(subtags, from: index + 1, upTo: subtags.count) { subtag in
-                (shortest...longestSubtag).contains(subtag.count) && isLowerAlphanumeric(subtag)
+                (shortLanguage...longestSubtag).contains(subtag.count)
+                    && isLowerAlphanumeric(subtag)
             }
             guard end > index + 1 else {
                 return false
-            }
-            if isPrivate {
-                return end == subtags.count
             }
             index = end
         }

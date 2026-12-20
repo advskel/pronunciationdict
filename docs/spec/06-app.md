@@ -46,12 +46,14 @@ behind its screens (D-124), and `PronounceKit`, `PronounceStore`, and
 | Typing | Suggestions, or nothing when none match (REQ-UI-6) |
 | Found, derived, or saved | Entry cards |
 | Corrected | The correction line, then entry cards |
-| Guessing | The small model's card at once, and a quiet progress mark while Apple's on-phone model answers. Cards update in place (REQ-FB-6). When the small model gives nothing, the mark alone, under any "Did you mean" words, until Apple's card or "No pronunciation found" (D-269). The mark also shows while a saved guess is asked again (REQ-SAVE-2, D-269) |
+| Guessing | A quiet progress mark while the small on-phone model answers, under any "Did you mean" words, then its card or "No pronunciation found" (D-269). Apple's on-phone model is off in every build (P-FB-4, D-303); were it on, the small model's card would show at once, the mark would stay while Apple's model answered, and cards would update in place (REQ-FB-6). The mark also shows while a saved guess is asked again (REQ-SAVE-2, D-269) |
 | Nothing | "No pronunciation found", with any "Did you mean" words. Only when no step gave a result |
 | Dictionary problem | A plain message that the dictionary is missing or too new for this version (REQ-DB-3): "This dictionary is too new for this version of the app. Update the app." when its schema version is newer than the app's, and otherwise "The dictionary is missing or damaged. Reinstall the app." (D-130). Search is disabled |
 
 REQ-UI-16: the app shows no error from a model or from Apple's services
-(REQ-FB-1). The only error the user can see is the dictionary problem.
+(REQ-FB-1). The only error the user can see is the dictionary problem,
+shown too when a read fails in any step of the lookup, step 5's included,
+unless the read was cancelled (REQ-FLOW-3, D-366 (q)).
 
 REQ-UI-23: a submitted query that no step of the lookup answers shows
 the Nothing state: "No pronunciation found", with any "Did you mean"
@@ -62,7 +64,7 @@ words (REQ-FLOW-3, D-241).
 | ID | Rule |
 |---|---|
 | REQ-UI-17 | Favorites lists saved entries, newest first, each with its spelling, the line of its kinds and context, and its first pronunciation as a card shows it without the source line and the article links: its label, respelling, IPA, and note, any "May be wrong" or "Checked" mark (D-251), and its Listen button, a target of its own (D-335). Tapping one runs a lookup of its spelling. A swipe removes one (REQ-USR-2). |
-| REQ-UI-18 | Settings has a Clear History button, which deletes all recent searches and saved answers after a confirmation; favorites are kept (D-257). It has no switch: Apple's on-phone model answers whenever it is available (D-50). |
+| REQ-UI-18 | Settings has a Clear History button, which deletes all recent searches and saved answers after a confirmation, and every damaged copy of `user.sqlite` set aside (REQ-USR-7, D-358); favorites are kept (D-257). It has no switch for Apple's on-phone model, which is off in every build (P-FB-4, D-303). |
 | REQ-UI-19 | Data sources lists every source from the dictionary's `source` table, with its license, named in words (D-257), and its credit and a link. It says that the dictionary is CC BY-SA 4.0 and where to download it, with a link to the repository's latest release (`09` §2, D-250). |
 | REQ-UI-20 | About shows the app version, the dictionary's data version, and links to the repository and the privacy policy (D-250). Licenses shows the license text of each bundled package and data source: this app's code, each package in the app, and each data source that has a license text (D-257). |
 
@@ -79,7 +81,7 @@ given to each word (D-333, `docs/early-checks.md` §6).
 | REQ-UI-21 | **The test.** On iOS 18.0, on the iPhone 16 simulator, and on the current iOS, on the owner's iPhone (D-64), the system speech engine speaks the 20 words of table 6.1 from their IPA with the system's default US English voice, and the owner judges each by ear against the IPA. Speech passes if at least 18 are right on both (D-65). It failed with the IPA as stored (D-70) and passed with the speech form of `03` §8 (D-333); the Speech check repeats it (REQ-UI-31). |
 | REQ-UI-22 | **The Listen button.** Each American English pronunciation, one labeled `ai` or `guess` included, has a button that speaks it: a speaker icon at the end of its respelling line, on a card and on a Favorites row, where it is a target of its own; at accessibility text sizes it stands under the respelling (D-334, D-335). It shows only its icon, and its name is "Listen" (D-336). An original-language pronunciation has none (`03` §6). Nothing else speaks: not the long-press menu, Copy and Share, suggestions, or recent searches (D-342). |
 | REQ-UI-28 | **What it says.** The card's spelling, each of its words carrying its speech form as REQ-SPK-2 pairs them, in the system's US English voice (P-ENT-4) at its normal rate. When the phone has no US English voice, no Listen button shows (D-342). |
-| REQ-UI-29 | **One at a time.** A tap stops any word being said and speaks the tapped pronunciation from its start, on the same button too. A word being said finishes when the user searches again or leaves the screen. Nothing on screen moves or changes while it plays (REQ-A11Y-4, D-342). |
+| REQ-UI-29 | **One at a time.** A tap stops any word being said and speaks the tapped pronunciation from its start, on the same button too. A word being said is not cut off when the user searches again or leaves the screen: it plays to its end (D-366). Nothing on screen moves or changes while it plays (REQ-A11Y-4, D-342). |
 | REQ-UI-30 | **Sound.** Speech plays when the phone is set to silent: the app's audio session is the playback session. While a word is said, other apps' audio is lowered and spoken audio, such as a podcast, pauses; when it ends, the app gives the audio back, so that they return (D-337). |
 | REQ-UI-31 | **The Speech check.** In a Debug build only, Settings has a row "Speech check", beside "Run evaluation" (D-294), that lists the 20 words of table 6.1 and the examples of table 8.2, each with a Listen button that uses the same converter and player. A Release build never shows it (D-341). |
 

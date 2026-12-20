@@ -2,8 +2,15 @@ internal import SwiftSyntax
 
 /// What a declaration's doc comment says, as far as the doc-comment rule needs (REQ-DEV-4).
 ///
-/// An entry counts only if text follows its colon on the same line.
+/// An entry counts only if text follows its colon on the same line, and the comment needs a
+/// summary before its first entry (R4-18).
 internal struct DocComment {
+    /// The marks that open and close a block doc comment, which are not its text.
+    private static let blockMarks = (open: "/**", close: "*/")
+
+    /// The mark of an entry or a callout, such as `- Returns:` or `- Note:`.
+    private static let entryMark = "- "
+
     /// The start of an entry for one parameter.
     private static let parameterTag = "- parameter "
 
@@ -19,6 +26,9 @@ internal struct DocComment {
     /// Whether the comment has an entry for the return value.
     internal private(set) var hasReturns = false
 
+    /// Whether the comment has a summary: text before its first entry (REQ-DEV-4, R4-18).
+    internal private(set) var hasSummary = false
+
     /// Whether the comment has any text at all.
     internal private(set) var hasText = false
 
@@ -28,8 +38,9 @@ internal struct DocComment {
     /// The names of the parameters the comment has entries for, in the comment's order.
     internal private(set) var parameters: [String] = []
 
-    /// Whether the line being read is inside the section that lists the parameters.
-    private var isInParameters = false
+    /// The indent of the line `- Parameters:` while the lines being read are inside its list,
+    /// otherwise `nil`.
+    private var parametersIndent: Int?
 
     /// Reads the doc comment that stands right before a declaration.
     ///
@@ -61,8 +72,7 @@ internal struct DocComment {
                 lines.append(String(text.dropFirst("///".count)))
 
             case .docBlockComment(let text):
-                lines += text.split(separator: "\n", omittingEmptySubsequences: false).map(
-                    String.init)
+                lines += blockLines(of: text)
 
             case .newlines(let count) where count > 1:
                 lines = []
@@ -75,6 +85,24 @@ internal struct DocComment {
             }
         }
         return lines
+    }
+
+    /// Takes the text out of a block doc comment: its marks are not text (R4-18).
+    ///
+    /// - Parameter text: The comment, from `/**` to `*/`.
+    /// - Returns: The comment's lines, without the marks or a `*` that starts a line.
+    private static func blockLines(of text: String) -> [String] {
+        var body = Substring(text)
+        if body.hasPrefix(blockMarks.open) {
+            body = body.dropFirst(blockMarks.open.count)
+        }
+        if body.hasSuffix(blockMarks.close) {
+            body = body.dropLast(blockMarks.close.count)
+        }
+        return body.split(separator: "\n", omittingEmptySubsequences: false).map { line in
+            let trimmed = line.drop { $0 == " " || $0 == "\t" }
+            return trimmed.hasPrefix("*") ? String(trimmed.dropFirst()) : String(line)
+        }
     }
 
     /// Takes the name out of a parameter entry such as `name: What it is.`.
@@ -112,19 +140,28 @@ internal struct DocComment {
         if trimmed.isEmpty {
             return
         }
+        if !hasText {
+            hasSummary = !trimmed.hasPrefix(Self.entryMark)
+        }
         hasText = true
+        let indent = line.prefix { $0 == " " || $0 == "\t" }.count
+        // A callout such as `- Note:`, at the list's own indent or less, ends the list of
+        // parameters (R4-19).
+        if let parametersIndent, trimmed.hasPrefix(Self.entryMark), indent <= parametersIndent {
+            self.parametersIndent = nil
+        }
         if lowercased == Self.parametersTag {
-            isInParameters = true
+            parametersIndent = indent
         } else if lowercased.hasPrefix(Self.parameterTag) {
             add(parameter: Self.parameterName(in: trimmed.dropFirst(Self.parameterTag.count)))
         } else if lowercased.hasPrefix(Self.returnsTag) {
-            isInParameters = false
+            parametersIndent = nil
             hasReturns = hasReturns || Self.hasText(after: Self.returnsTag, in: trimmed)
         } else if lowercased.hasPrefix(Self.throwsTag) {
-            isInParameters = false
+            parametersIndent = nil
             hasThrows = hasThrows || Self.hasText(after: Self.throwsTag, in: trimmed)
-        } else if isInParameters, trimmed.hasPrefix("- ") {
-            add(parameter: Self.parameterName(in: trimmed.dropFirst("- ".count)))
+        } else if parametersIndent != nil, trimmed.hasPrefix(Self.entryMark) {
+            add(parameter: Self.parameterName(in: trimmed.dropFirst(Self.entryMark.count)))
         }
     }
 

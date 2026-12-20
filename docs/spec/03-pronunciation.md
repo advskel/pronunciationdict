@@ -84,7 +84,7 @@ table grows from evidence.
 | x; ʔ | k; t before a syllabic n, l, or m (ʔn̩), and otherwise removed (D-153) |
 | `'` and `,` used as stress marks | ˈ and ˌ |
 | `‿` and `\|` between words | a space (D-143) |
-| `.` | a syllable boundary: it keeps t.ʃ, d.ʒ, and ɔ.ɪ apart, and the sounds of a row of table 2.1 and h.w as well (D-153), and is otherwise dropped |
+| `.` | a syllable boundary: it keeps t.ʃ, d.ʒ, and ɔ.ɪ apart, and the sounds of a row of this table and h.w as well (D-153, D-366: *drawer* /ˈdɹɔ.ɚ/ is ˈdɹɔɚ, in two syllables), and is otherwise dropped; table 2.1 still applies across it (/ˈhiː.ɹoʊ/ is ˈhɪɹoʊ) |
 | `(ɹ)` or `(r)` after a vowel | ɹ: the r that a transcription for both rhotic and non-rhotic accents marks as optional (D-141) |
 | `(x)` | two readings, with and without x; at most P-CONV-1 distinct readings per string (D-85, D-153); a reading that is not valid is left out when another is valid (D-153) |
 | `(ə)` before n, l, or m | one reading, with ə (D-199: *Russian* /ˈɹʌʃ(ə)n/ is ˈɹʌʃən only) |
@@ -159,7 +159,7 @@ aliases. Any other token rejects the variant it is in (D-161).
 | iː uː ɑː ɔː; ɒ | i u ɑ ɔ; ɑ |
 | æ ɛ ɪ ʊ ʌ ə eɪ aɪ aʊ oʊ ɔɪ i u əl ən əm | unchanged |
 | ɑːr; ɔːr | ɑɹ; ɔɹ |
-| ɒr | ɔɹ; ɑɹ in *borrow*, *morrow*, *sorrow*, *sorry*, *tomorrow* |
+| ɒr | ɔɹ; ɑɹ in exactly these five spellings, by search key: *borrow*, *morrow*, *sorrow*, *sorry*, *tomorrow*, and in no word that holds one (*Tomorrowland* has ɔɹ, D-366) |
 | ær, ɛr, ɛər | ɛɹ; ær is æɹ in a `local` pronunciation (D-163) |
 | ɪr, ɪər; ʊr, ʊər | ɪɹ; ʊɹ |
 | ɛəˈr, ɛəˌr; ɪəˈr, ɪəˌr; ʊəˈr, ʊəˌr | ɛ ˈɹ, ɛ ˌɹ; ɪ ˈɹ, ɪ ˌɹ; ʊ ˈɹ, ʊ ˌɹ: the stress mark stands before the ɹ (D-161) |
@@ -243,8 +243,10 @@ its table first.
   is oʊ. Other consonant letters are themselves, with g ɡ, r ɹ, and y j
   (D-173), except x and q, which reject the row (D-197). A y after a
   consonant in a syllable that has no other vowel is aɪ (*DRY-foos* is
-  ˈdɹaɪfus, D-197); a syllable that is only *Y* is j. The key is
-  informal, so a syllable that does not parse rejects the row.
+  ˈdɹaɪfus, D-197); a syllable that is only *Y* is j. A hyphen with a
+  space on each side is a hyphen inside a word: *SHAHRL duh - GOHL* is
+  read as *SHAHRL duh-GOHL* (D-366). The key is informal, so a syllable
+  that does not parse rejects the row.
 - **Both** (D-174, D-175, D-197): a consonant sound read twice in a row,
   in a syllable or across a hyphen, is one, whether its letter is
   doubled (*JEFF*, *an-NEE*) or two spellings give it; tch is tʃ;
@@ -266,7 +268,7 @@ its table first.
 |---|---|
 | REQ-SYL-1 | Each vowel is the nucleus of one syllable. |
 | REQ-SYL-2 | A vowel ɑ, ɔ, ɛ, ɪ, or ʊ directly followed by ɹ takes that ɹ into its nucleus (ɑɹ ɔɹ ɛɹ ɪɹ ʊɹ), unless a stressed vowel directly follows the ɹ. In the respelling, when the vowel before the ɹ is stressed, only a primary stress after the ɹ stops it (D-134, D-137). |
-| REQ-SYL-3 | Consonants before the first nucleus open the first syllable, and consonants after the last nucleus close the last. Between two nuclei, the longest run of consonants that ends the cluster and is a legal onset opens the next syllable; the rest close the previous one. Legal onsets: any single consonant except ŋ; pl pɹ bl bɹ tɹ dɹ kl kɹ ɡl ɡɹ fl fɹ θɹ ʃɹ sl; tw dw kw ɡw sw θw; sp st sk sm sn sf; spl spɹ stɹ skɹ skw; and, only before u or ʊ, pj bj fj vj kj ɡj mj hj spj skj. |
+| REQ-SYL-3 | Consonants before the first nucleus open the first syllable, and consonants after the last nucleus close the last. Between two nuclei, the longest run of consonants that ends the cluster and is a legal onset opens the next syllable; the rest close the previous one. Legal onsets: any single consonant except ŋ; pl pɹ bl bɹ tɹ dɹ kl kɹ ɡl ɡɹ fl fɹ θɹ ʃɹ sl; tw dw kw ɡw sw θw; sp st sk sm sn sf; spl spɹ stɹ skɹ skw; and, only before u or ʊ, pj bj fj vj kj ɡj mj hj spj skj. The rule holds across the parts of a compound too, where a source marks the split elsewhere: *walkway* is ˈwɔˌkweɪ, respelled WAW-kway (D-347). |
 | REQ-SYL-4 | If a stressed syllable's nucleus is ɪ, ɛ, æ, ʌ, or ʊ (with no ɹ) and rule 3 left it no closing consonant, it takes the first consonant of the next syllable, unless that consonant is h, j, w, or ɹ (D-80), or is the only consonant before a syllable with primary stress (D-214: *Des Moines* ˌdɛˈmɔɪn is deh-MOYN, *Brevoort* breh-VORT). English syllables do not end in those vowels: this gives PIT, not PIH, in *epitome*. This rule changes only the respelling, not where stress marks stand (D-77). |
 | REQ-SYL-5 | Syllables do not cross a word space. |
 
@@ -410,6 +412,10 @@ voice reads, which M21's check found it says right
 | 18 | Baton Rouge | ˌbætən ˈɹuʒ | ˌbæ.tən ˈɹuʒ |
 | 19 | Guyana | ɡaɪˈænə | ɡa͡ɪ.ˈæ.nə |
 | 20 | Beijing | beɪˈdʒɪŋ | be͡ɪ.ˈd͡ʒɪŋ |
+| 21 | Deutsch (the surname) | dɔɪt.ʃ | dɔ͡ɪt.ʃ |
+| 22 | Weltschmerz | ˈvɛlt.ʃˌmɛɹts | ˈvɛlt.ʃ.ˌmɛɹts |
+
+Rows 21 and 22 keep a dot inside a syllable (REQ-IPA-4): t then ʃ, not the affricate tʃ. They were added in R4 (D-366 (p)) and wait for the owner's ear in the Speech check; if the dot sounds like a break between syllables, that is decided then.
 
 **Table 8.2. Pairing with the spelling** (REQ-SPK-2, D-339)
 

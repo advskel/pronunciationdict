@@ -174,8 +174,10 @@ internal struct EvaluationRunner {
         try write(EvaluationReport.markdown(date: date, engines: engines), name: Self.reportName)
         return ["Wrote \(PipelineConstants.evaluationResultsFolder)/\(date)/\(Self.reportName)"]
             + engines.map { name, outcomes in
-                let exact = outcomes.count { $0.score?.isExact == true }
-                return "\(name): \(exact) of \(outcomes.count) exact"
+                // The items D-297 leaves out are in no figure, the printed one included.
+                let counted = outcomes.filter { !EvaluationReport.isLeftOut($0.item) }
+                let exact = counted.count { $0.score?.isExact == true }
+                return "\(name): \(exact) of \(counted.count) exact"
             }
     }
 

@@ -112,6 +112,23 @@ internal struct ChunkCheckTests {
     }
 
     @Test
+    internal func `P-GEN-4 fewer than four close canaries reject, however few canaries there are`()
+    {
+        let (lines, answers) = Self.chunk()
+        let plain = Array(lines.prefix(PipelineConstants.chunkLines))
+        let plainAnswers = Array(answers.prefix(PipelineConstants.chunkLines))
+        // R4-41: no canaries, or three all close, once lowered the floor to their number.
+        #expect(!ChunkCheck(lines: plain, canaries: [], answers: plainAnswers).isAccepted)
+        let three = Array(Self.canaries.prefix(3))
+        let check = ChunkCheck(
+            lines: plain + three.map(\.line),
+            canaries: three,
+            answers: plainAnswers + three.map { Self.answer($0.line, ipa: Self.canaryIPA) })
+        #expect(check.closeCanaries == 3)
+        #expect(!check.isAccepted)
+    }
+
+    @Test
     internal func `D-318 twenty failures of 205 lines pass, twenty-one reject`() {
         let (lines, answers) = Self.chunk()
         let twenty = ChunkCheck(

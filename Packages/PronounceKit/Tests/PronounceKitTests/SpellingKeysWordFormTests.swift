@@ -13,4 +13,13 @@ internal struct SpellingKeysWordFormTests {
             #expect(!SpellingKeys.isOneWordForWordForms(query), "\(query)")
         }
     }
+
+    @Test
+    internal func `REQ-WF-5 a name's words keep a hyphen-joined word whole`() {
+        // R4-11: *mother-in-law* is one word of the name, not three.
+        #expect(SpellingKeys.wordFormWords("Bill mother-in-law") == ["Bill", "mother-in-law"])
+        #expect(SpellingKeys.wordFormWords("blorf, druck/zing") == ["blorf", "druck", "zing"])
+        #expect(SpellingKeys.wordFormWords("pad - stand") == ["pad", "stand"])
+        #expect(SpellingKeys.wordFormWords(" . ").isEmpty)
+    }
 }

@@ -1,8 +1,10 @@
+import PronounceKit
+
 /// The values PronounceStore uses from `docs/spec/00-parameters.md`, each cited by its ID, and the
 /// fixed values of the dictionary file that `04` §3 gives (REQ-ARCH-6).
 internal enum StoreConstants {
-    /// P-SRCH-7: the range of a key's popularity.
-    internal static let popularity: ClosedRange<Int> = 1...255
+    /// P-SRCH-7: the range of a key's popularity, held by PronounceKit (REQ-ARCH-6).
+    internal static let popularity = PopularityScale.range
 
     /// REQ-DB-2: the schema version this code writes and the only one it reads (REQ-DB-3).
     internal static let schemaVersion = 1

@@ -96,6 +96,10 @@ internal struct DocCommentScan {
             report("the \(kind) has no doc comment", at: node)
             return
         }
+        guard comment.hasSummary else {
+            report("the doc comment has no summary before its first entry", at: node)
+            return
+        }
         guard let signature = DeclarationSignature(node) else {
             return
         }

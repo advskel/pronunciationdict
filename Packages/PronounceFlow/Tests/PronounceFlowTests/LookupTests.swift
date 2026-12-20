@@ -52,9 +52,23 @@ internal struct LookupTests {
     }
 
     @Test
-    internal func `REQ-FLOW-5 several words match by full text`() async throws {
+    internal func `REQ-IDX-1 several words that make a context's key are found at step 1`()
+        async throws
+    {
+        // "ed koch" folds to `edkoch`, the key of *Koch*'s context, Ed Koch.
         let outcome = try await Self.fixture().throughStep5(
             for: "ed koch", correcting: true, turnedDown: [])
+        #expect(outcome.entries.map(\.context) == ["Ed Koch"])
+        #expect(outcome.correction == nil)
+    }
+
+    @Test
+    internal func `REQ-FLOW-5 several words match by full text`() async throws {
+        // R4-13: "koch ed" is no key, but its words begin the words of Ed Koch's context.
+        let opened = try await FixtureDictionary.opened()
+        #expect(try await opened.reader.entries(forKey: "koched").isEmpty)
+        let outcome = try await Self.fixture().throughStep5(
+            for: "koch ed", correcting: true, turnedDown: [])
         #expect(outcome.entries.map(\.context) == ["Ed Koch"])
         #expect(outcome.correction == nil)
     }

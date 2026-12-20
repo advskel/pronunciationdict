@@ -87,13 +87,24 @@ internal struct SpeechFormTests {
     }
 
     @Test
-    internal func `REQ-SPK-1 a dot inside a syllable stays`() throws {
-        // t then ʃ in one onset would read as tʃ; REQ-IPA-4's dot keeps them apart.
+    internal func `REQ-SPK-1 a dot between syllables that keeps t and sh apart stays`() throws {
+        // The dot falls between the syllables ɛkst and ʃeɪndʒ.
         let ipa = try AmericanIPA("ˈɛkst.ʃeɪndʒ")
         let words = SpeechForm.words(of: ipa)
         #expect(words.count == 1)
         #expect(!words[0].contains("t\u{361}ʃ"))
         #expect(words[0].contains("t.ʃ"))
+    }
+
+    @Test
+    internal func `REQ-SPK-1 a dot inside a syllable stays`() throws {
+        // R4-36: t then ʃ, or d then ʒ, in one syllable would read as one phoneme; REQ-IPA-4's
+        // dot keeps them apart, inside the onset or the coda.
+        #expect(SpeechForm.words(of: try AmericanIPA("t.ʃɪp")) == ["t.ʃɪp"])
+        // One syllable takes no mark (REQ-IPA-6).
+        #expect(SpeechForm.words(of: try AmericanIPA("ˈmɛd.ʒ")) == ["mɛd.ʒ"])
+        // *Deutsch*, one of the rebuilt dictionary's 23 such pronunciations.
+        #expect(SpeechForm.words(of: try AmericanIPA("dɔɪt.ʃ")) == ["dɔ\u{361}ɪt.ʃ"])
     }
 
     @Test

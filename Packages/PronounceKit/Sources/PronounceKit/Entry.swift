@@ -23,6 +23,16 @@ public struct Entry: Sendable, Hashable {
     /// The pronunciations, in display order, at least one (REQ-ENT-3).
     public let pronunciations: [Pronunciation]
 
+    /// Whether only the AI answers give the entry an American pronunciation: none of its `en-US`
+    /// pronunciations has a source other than `generated`, so one with only AI answers and a
+    /// Wiktionary original counts (D-351, D-353).
+    public var isGeneratedOnly: Bool {
+        !pronunciations.contains { pronunciation in
+            pronunciation.language.isAmericanEnglish
+                && pronunciation.sources.contains { $0 != .generated }
+        }
+    }
+
     /// Makes an entry, checking the rules of `04` §1 and the text rules of REQ-REC-3, so that the
     /// model refuses what a record refuses (R1-20).
     ///

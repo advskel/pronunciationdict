@@ -1,8 +1,9 @@
 import Foundation
+import PronounceStore
 
 /// Runs `gaps` (`05` §1, `08` §2): lists what the dictionary lacks, in chunk files of P-GEN-2
 /// lines with P-GEN-3 hidden canaries, under `data/work/gaps/` (REQ-GEN-1, REQ-GEN-2,
-/// REQ-GEN-6, D-313 to D-319, D-323, D-324).
+/// REQ-GEN-6, D-313 to D-319, D-323, D-324, D-352).
 ///
 /// It works offline, from the last build, `data/raw/`, and the accepted chunks (REQ-PIPE-1).
 internal struct GapsRunner {
@@ -30,8 +31,9 @@ internal struct GapsRunner {
     ///   - name: The chunk's name.
     ///   - lines: The chunk's lines.
     ///   - pool: The canaries of its kind.
-    /// - Returns: P-GEN-3 canaries, or fewer when the pool holds fewer.
-    /// - Throws: `PipelineError.badChunk` when the pool is empty.
+    /// - Returns: P-GEN-3 canaries.
+    /// - Throws: `PipelineError.badChunk` when the pool cannot give P-GEN-3 canaries not asked
+    ///   in the chunk.
     internal static func canaries(for name: ChunkName, lines: [GapLine], pool: [Canary])
         throws(PipelineError) -> [Canary]
     {
@@ -49,6 +51,12 @@ internal struct GapsRunner {
                 break
             }
         }
+        // REQ-GEN-2, P-GEN-3: every chunk has its full number of canaries, which P-GEN-4 needs.
+        guard picked.count == PipelineConstants.canariesPerChunk else {
+            throw .badChunk(
+                "Only \(picked.count) entries of the kind of \(name) can be its canaries, fewer "
+                    + "than P-GEN-3's \(PipelineConstants.canariesPerChunk) (REQ-GEN-2, D-319).")
+        }
         return picked
     }
 
@@ -62,8 +70,9 @@ internal struct GapsRunner {
     internal static func placing(_ canaries: [GapLine], among lines: [GapLine], name: ChunkName)
         -> [GapLine]
     {
+        // A new seed of the same name, its first number skipped: the places repeat numbers the
+        // pick drew, and both stay fixed by the name.
         var seed = ChunkSeed(name: name)
-        // The seed's first numbers picked the canaries; these place them.
         _ = seed.next()
         var mixed = lines
         for canary in canaries {
@@ -71,6 +80,20 @@ internal struct GapsRunner {
         }
         return mixed
     }
+
+    /// Opens the last build to read entries by key.
+    ///
+    /// - Parameter url: The dictionary.
+    /// - Returns: The reader.
+    /// - Throws: `PipelineError.unreadableFile` when it cannot be opened.
+    private static func open(_ url: URL) throws(PipelineError) -> DictionaryReader {
+        do {
+            return try DictionaryReader(url: url)
+        } catch {
+            throw .unreadableFile(file: url.path, reason: "\(error)")
+        }
+    }
+
     /// Lists the chunks waiting, then writes new ones.
     ///
     /// - Parameter count: How many new chunks to write.
@@ -87,12 +110,18 @@ internal struct GapsRunner {
         }
         let accepted = try AcceptedChunks.read(root: root)
         let instructions = try GeneratorInstructions.read(root: root)
+        let dictionaryURL =
+            dictionary ?? root.appendingPathComponent(PipelineConstants.dictionaryPath)
         let snapshot = try await DictionarySnapshot.read(
-            url: dictionary ?? root.appendingPathComponent(PipelineConstants.dictionaryPath),
+            url: dictionaryURL,
             answered: accepted.answeredKeys,
             exampleKeys: instructions.exampleKeys)
         var gaps = GapFilter(
-            snapshot: snapshot, accepted: accepted, pending: pendingLines)
+            snapshot: snapshot,
+            dictionary: try Self.open(dictionaryURL),
+            accepted: accepted,
+            pending: pendingLines
+        )
         let lists = try ListSource(root: root)
         var written = 0
         for list in GapList.ordered where written < count {
@@ -111,22 +140,35 @@ internal struct GapsRunner {
                     max(accepted.highestNumber(in: list), pendingNumbers[list] ?? 0) + 1
                 pendingNumbers[list] = number
                 let name = ChunkName(list: list, number: number)
-                let canaries = try Self.canaries(
-                    for: name, lines: lines, pool: snapshot.canaries[list.kind] ?? [])
-                let chunk = PendingChunk(name: name, root: root)
-                let mixed = Self.placing(canaries.map(\.line), among: lines, name: name)
-                try chunk.write(lines: mixed, canaries: canaries)
-                written += 1
                 output.append(
-                    "\(name): \(mixed.count) lines (\(lines.count) and \(canaries.count) "
-                        + "canaries), \(PipelineConstants.gapsFolder)/\(name)."
-                        + PipelineConstants.chunkLinesExtension)
+                    try write(name, lines: lines, pool: snapshot.canaries[list.kind] ?? []))
+                written += 1
             }
         }
         if written < count {
             output.append("No gaps are left in the lists of P-GEN-5.")
         }
         return output
+    }
+
+    /// Writes a new chunk: its lines with its canaries among them, and its canaries beside them
+    /// (REQ-GEN-2, D-319).
+    ///
+    /// - Parameters:
+    ///   - name: The chunk's name.
+    ///   - lines: The lines of its list.
+    ///   - pool: The canaries of its kind.
+    /// - Returns: The line to print.
+    /// - Throws: `PipelineError.badChunk` when the pool cannot give P-GEN-3 canaries, or
+    ///   `PipelineError.writeFailed`.
+    private func write(_ name: ChunkName, lines: [GapLine], pool: [Canary]) throws(PipelineError)
+        -> String
+    {
+        let canaries = try Self.canaries(for: name, lines: lines, pool: pool)
+        let mixed = Self.placing(canaries.map(\.line), among: lines, name: name)
+        try PendingChunk(name: name, root: root).write(lines: mixed, canaries: canaries)
+        return "\(name): \(mixed.count) lines (\(lines.count) and \(canaries.count) canaries), "
+            + "\(PipelineConstants.gapsFolder)/\(name).\(PipelineConstants.chunkLinesExtension)"
     }
 
     /// The chunks waiting: a line for each, their lines, and each list's highest number.

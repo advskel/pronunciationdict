@@ -10,7 +10,7 @@ is right.
 - **One milestone at a time, in the order of §5,** each in its own
   session. A milestone is done when the gate passes (§3) and it is
   committed. The next one does not start before that.
-- **Two kinds of milestone.** A build milestone (`M0` to `M23`) adds one
+- **Two kinds of milestone.** A build milestone (`M0` to `M25`) adds one
   increment and its tests. A review milestone (`R1` to `R5`) adds no
   feature: it reviews the whole codebase (§4).
 - **The order** (D-46). The core logic, the dictionary file, and a first
@@ -22,7 +22,7 @@ is right.
 - **Milestone IDs are the "Needed by" values** in `OPEN_QUESTIONS.md`.
 - **Progress is tracked with checkboxes.** §5 has one box for each
   milestone: add "— in progress" when it starts; tick it and add
-  "— done <date> (<commit>)" when it is committed. In §6, a scope box is
+  "— <date>, commit "<subject>"" when it is committed. In §6, a scope box is
   ticked when that item is built and tested, and an exit box when that
   finishing step is complete. No box is ticked in advance.
 - **Changing the plan.** The owner decides, and the change gets a line
@@ -182,7 +182,7 @@ M0's own exit is its first green run.
 
 | Check | Rule |
 |---|---|
-| Versions | Xcode and SwiftLint are the versions `00` names, checked before anything else runs (REQ-DEV-10, D-58) |
+| Versions | Xcode, SwiftLint, and the `swift` on the path are the versions `00` names, checked before anything else runs (REQ-DEV-10, D-58, D-283) |
 | Format | swift-format, checking only, at P-DEV-7 (REQ-DEV-3, D-37) |
 | Lint | SwiftLint with no warning left. Every rule is on that contradicts nothing (D-53). Its analyzer rules run on a full rebuild of every package and of the app, in lanes of their own (D-63). An exception is one line with its reason; nothing is switched off wholesale (REQ-DEV-3) |
 | Doc comments | Every declaration outside a function body, private ones and test helpers included: a summary, each parameter, the return value, each thrown error. A test named for a requirement ID is exempt (REQ-DEV-4, D-38, D-52, D-55) |
@@ -307,7 +307,7 @@ files in git, and the documents.
 - [x] **M20** Bulk AI answers — 2026-12-19, commit "M20: Bulk AI answers (the tools)", then one commit for each chunk and "M20: Bulk AI answers (the first five chunks)"
 - [x] **M21** Accessibility, iPad, and the icon — 2026-12-19, commit "M21: Accessibility, iPad, and the icon"
 - [x] **M25** Speech, with the IPA in Apple's style (D-333) — 2026-12-19, commit "M25: Speech, with the IPA in Apple's style"
-- [ ] **R4** Final review *(review)*
+- [x] **R4** Final review *(review)* — 2026-12-19, commit "R4: review fixes"
 - [ ] **M22** Release
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
@@ -1868,15 +1868,24 @@ Listen button, its "May be wrong"); an original-language pronunciation
 Per §4, over everything, before the app meets the public. Special
 attention: security and privacy (`09` §3, §4); the licensing table of
 `09` §2, row by row; accessibility; the checks on bulk AI answers; and
-every document against the code.
+every document against the code. It runs as six reviewers at once, one
+for each area, with about six web pages read, and every finding is
+reproduced before it enters the report (D-348). The dictionary is
+rebuilt at the start with all 719 accepted chunks, the bulk run being
+finished (D-349). The screens are checked by reading and in the
+Simulator at the largest text size and in dark mode; VoiceOver stays a
+check for the owner on the iPhone (D-350). O-157 was settled in
+planning: version 1 keeps the rule for stress marks (D-347).
 
-- [ ] Whole codebase reviewed against the §4.1 checklist
-- [ ] `docs/reviews/R4.md` written and presented; spec problems added
+- [x] The dictionary rebuilt with every accepted chunk at the start
+  (D-349)
+- [x] Whole codebase reviewed against the §4.1 checklist
+- [x] `docs/reviews/R4.md` written and presented; spec problems added
   to `OPEN_QUESTIONS.md`
-- [ ] Small findings fixed with regression tests after the go-ahead
+- [x] Small findings fixed with regression tests after the go-ahead
   (except any rejected)
-- [ ] Each large finding asked about; approved fixes made
-- [ ] `make check` green, each finding's outcome recorded, committed
+- [x] Each large finding asked about; approved fixes made
+- [x] `make check` green, each finding's outcome recorded, committed
   (`R4: review fixes`)
 
 ### M22 — Release
@@ -2017,7 +2026,7 @@ against the code.
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
 | REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2) |
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
-| REQ-MRG-1 to -9, REQ-IDX-1 to -4 | M6; M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238) |
+| REQ-MRG-1 to -10, REQ-IDX-1 to -4 | M6; M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363) |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2) |
 | REQ-UI-1 to -31 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole; M25 (-1, -2, -4, the Listen button) |
@@ -2025,12 +2034,12 @@ against the code.
 | REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
 | REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4) |
 | REQ-WF-1 to -6 | M14 |
-| REQ-FB-1 to -10 | M16 (-1, -2, -5, -7, -9), M17 (-3, -5, -6, -8, -10), M19 (-10); -4 was removed by D-49 |
+| REQ-FB-1 to -11 | M16 (-1, -2, -5, -7, -9), M17 (-3, -5, -6, -8, -10, -11), M19 (-10); -4 was removed by D-49 |
 | REQ-SAVE-1 to -3 | M16 (-1 to -3), M17 (-2) |
 | REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
-| REQ-GEN-1 to -9 | M19 (-3, -9), M20 (-1 to -9) |
+| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352) |
 | REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6) |
-| REQ-LIC-1 to -5 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package |
+| REQ-LIC-1 to -6 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package; R2 (-6, D-205) |
 | REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M25 (-2, speech), M22 (-1, -4) |
 | REQ-SEC-1 to -5 | M0 (-2), M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
 | `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated` |
@@ -2081,3 +2090,5 @@ against the code.
 | 2026-12-19 | M21's planning (D-327 to D-332): the name Say Me (O-1); the icon, the schwa with a stress mark between slashes, drawn from simple shapes, and an accent color from it, with the system's fonts (O-21); O-31's check of the IPA in Apple's own style runs while M21 is built, and a pass brings speech back in a milestone of its own before R4 (D-330); VoiceOver's four extras (O-197); the name and icon reserved from the MIT license (O-198). M21's entry gains boxes for each, a setup line for the owner's listening, and tests for the catalog, the accent color's contrast, the name, and Reduce Motion; its manual check uses an iPad simulator with iOS 27.3. The coverage map counts REQ-UI-25 to -27 and REQ-LIC-1 for M21. |
 | 2026-12-19 | While M21 was built: O-31's check passed (D-333), so M25, speech with the IPA in Apple's style, joins the plan after M21 and before R4, as D-330 provided; its rules are written in its own planning. |
 | 2026-12-19 | M25's planning (D-334 to D-342): every American English pronunciation can be heard, guesses and AI answers included, and no original-language one; a speaker button named "Listen" at the end of each respelling line, on cards and on Favorites rows; speech plays on silent and lowers other audio while it plays; the speech form's dots follow the syllables of `03` §4, and each of its words goes on a word of the spelling, both checked by ear during the build; the converter in `PronounceKit` and the player in `PronounceFlow`; a Debug-only Speech check; the smaller rules. The M25 entry was rewritten: Spec, scope, Tests, Decisions, Setup, and Manual verification. |
+| 2026-12-19 | R4's planning (D-347 to D-350): O-157 settled without a change for version 1 (D-347); R4 runs as six reviewers at once with about six web reads (D-348); the dictionary is rebuilt at R4's start with all 719 accepted chunks, the bulk run being finished, and committed with the fixes (D-349), so R4's entry gains a box for it; the screens are also checked in the Simulator (D-350). |
+| 2026-12-19 | R4 done: 47 findings (none high, 11 medium, 36 low) and 34 spec problems, decided with the owner as D-351 to D-366 (D-362 and D-363 narrowed after their first build), all fixed with regression tests by four agents in parallel; the dictionary rebuilt twice, data version 2026-12-19.5; `make check-faults` gains `check-faults-inputs`. Two answers wait for `/generate 2` before M22. |

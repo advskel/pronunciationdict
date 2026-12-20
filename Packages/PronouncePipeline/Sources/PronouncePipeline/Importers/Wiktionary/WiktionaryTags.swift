@@ -120,6 +120,20 @@ internal enum WiktionaryTags {
         "regional", "humorous", "hypercorrect", "phoneme", "historical", "historic",
     ]
 
+    /// D-361: the words of D-140 that skip a pronunciation when its note uses them.
+    ///
+    /// They are in small letters, as a note writes them: "nonstandard, often stigmatized"
+    /// (*library*), "hypercorrection" (*coupon*). A note naming only a US region stays a usage
+    /// (D-218).
+    internal static let skippedNoteWords: Set<String> = [
+        "obsolete", "archaic", "dated", "proscribed", "nonstandard", "non-standard", "dialectal",
+        "regional", "humorous", "hypercorrect", "hypercorrection",
+    ]
+
+    /// D-361: the phrase of D-140 that skips a pronunciation when its note uses it, in small
+    /// letters.
+    internal static let skippedNotePhrase = "early modern english"
+
     /// D-140: the qualifiers that neither name an accent nor skip a pronunciation.
     internal static let neutral: Set<String> = [
         "abbreviation", "adjective", "also", "alternative", "Anglicised", "attributive",

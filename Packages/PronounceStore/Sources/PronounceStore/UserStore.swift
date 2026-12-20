@@ -200,6 +200,49 @@ public final class UserStore: Sendable {
         return true
     }
 
+    /// Deletes every damaged copy of a file that `setAside` made: `user-damaged.sqlite`,
+    /// `user-damaged-2.sqlite`, and so on, each with its companion files (D-358).
+    ///
+    /// A copy that cannot be deleted is left, without a message, as other failures of the file
+    /// are (D-255).
+    ///
+    /// - Parameter url: The file whose copies they are.
+    private static func deleteDamagedCopies(of url: URL) {
+        let folder = url.deletingLastPathComponent()
+        let base = url.deletingPathExtension().lastPathComponent + StoreConstants.damagedSuffix
+        let pathExtension = "." + url.pathExtension
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        for name in names where isDamagedCopy(name, base: base, pathExtension: pathExtension) {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
+        }
+    }
+
+    /// Whether a file's name is one `setAside` gives a damaged copy or its companion file.
+    ///
+    /// - Parameters:
+    ///   - name: The file's name.
+    ///   - base: The copies' base name, such as `user-damaged`.
+    ///   - pathExtension: The copies' extension with its dot, such as `.sqlite`.
+    /// - Returns: True for `user-damaged.sqlite`, `user-damaged-2.sqlite-wal`, and the like.
+    private static func isDamagedCopy(_ name: String, base: String, pathExtension: String) -> Bool {
+        guard name.hasPrefix(base) else {
+            return false
+        }
+        var rest = name.dropFirst(base.count)
+        if rest.hasPrefix("-") {
+            let digits = rest.dropFirst().prefix { $0.isASCII && $0.isNumber }
+            guard !digits.isEmpty else {
+                return false
+            }
+            rest = rest.dropFirst(1 + digits.count)
+        }
+        guard rest.hasPrefix(pathExtension) else {
+            return false
+        }
+        let suffix = String(rest.dropFirst(pathExtension.count))
+        return suffix.isEmpty || companionSuffixes.contains(suffix)
+    }
+
     /// The recent searches, newest first (REQ-USR-1).
     ///
     /// - Returns: The rows.
@@ -256,8 +299,12 @@ public final class UserStore: Sendable {
     /// Deletes every recent search and every saved answer at once; favorites are kept
     /// (REQ-UI-18, REQ-PRIV-5).
     ///
+    /// It also deletes every damaged copy of the file set aside, with the files SQLite kept
+    /// beside it, so that no search or saved answer stays on the phone in one (D-358).
+    ///
     /// - Throws: `UserStoreError.database`.
     public func clearHistory() async throws(UserStoreError) {
+        Self.deleteDamagedCopies(of: url)
         try await write { database in
             try database.execute(sql: "DELETE FROM recent; DELETE FROM saved_answer")
         }

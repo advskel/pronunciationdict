@@ -1,5 +1,13 @@
 Misaki, by hexgrad: https://github.com/hexgrad/misaki
 Used: the data files misaki/data/us_gold.json and misaki/data/us_silver.json at commit fba1236595f2d2bf21d414ba6e57d25256afada3 (P-SRC).
+
+What this project does with them: each entry's spelling and pronunciation are taken, the
+pronunciations converted from Misaki's notation to the dictionary's American English IPA
+(docs/spec/03-pronunciation.md §3.2), and merged with other sources into one dictionary. The data
+was changed in this way (Apache License 2.0, section 4(b)), as the credit line on the app's
+data sources screen also says (REQ-LIC-4). The pipeline's tests and fixtures hold cuts of the
+files, changed in the same way (licenses/DATA.md).
+
 They are under the Apache License 2.0, whose text follows.
 
                                  Apache License

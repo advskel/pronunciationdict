@@ -6,11 +6,12 @@ import Testing
 /// Tests of the list of US places that `gaps` reads (D-315, D-323, D-325, D-326).
 internal struct PlaceListTests {
     @Test
-    internal func `D-323 a Census place loses its type word and a New England town its Town`() {
+    internal func `D-323 a Census place loses its type word and a Massachusetts town its Town`() {
         let cases: [((legal: String, state: String), name: String?)] = [
             (("Fort Worth city", "Texas"), "Fort Worth"),
             (("Raynham town", "Massachusetts"), "Raynham"),
             (("Weymouth Town city", "Massachusetts"), "Weymouth"),
+            (("Old Town city", "Maine"), "Old Town"),
             (("Carson City", "Nevada"), "Carson City"),
             (("Elk Grove township", "Illinois"), "Elk Grove"),
             (("Ranson corporation", "West Virginia"), "Ranson"),

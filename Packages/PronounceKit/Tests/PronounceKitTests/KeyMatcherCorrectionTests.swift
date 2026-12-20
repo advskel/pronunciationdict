@@ -80,9 +80,42 @@ internal struct KeyMatcherCorrectionTests {
         // A cost of 1.0 still corrects; 1.5 does not.
         #expect(try Self.automatic("worcster", ["worcester": 82]) == "worcester")
         #expect(try Self.automatic("porcester", ["worcester": 82]) == nil)
-        // Two matches at the lowest cost: no automatic correction.
+        // Two matches at the lowest cost and the same popularity: no automatic correction.
         #expect(try Self.automatic("kotch", ["koch": 135, "ketch": 135]) == nil)
-        #expect(try Self.automatic("kotch", ["koch": 135, "ketch": 53, "batch": 255]) == nil)
+    }
+
+    @Test
+    internal func `D-353 the most popular of tied matches is the correction`() throws {
+        // *koch* and *ketch* both cost 1.0 for *kotch*: 42 more popular wins, 41 does not.
+        #expect(try Self.automatic("kotch", ["koch": 135, "ketch": 93]) == "koch")
+        #expect(try Self.automatic("kotch", ["koch": 135, "ketch": 94]) == nil)
+        #expect(try Self.automatic("kotch", ["koch": 135, "ketch": 53, "batch": 255]) == "koch")
+        // The other conditions stay: a popularity of at least 64 (D-245).
+        #expect(try Self.automatic("kotch", ["koch": 63, "ketch": 1]) == nil)
+        // Every other tied match counts, not only the second: the matcher gives the most
+        // popular of them second.
+        let matcher = KeyMatcher(list: try Self.list(["koch": 135, "ketch": 50, "katch": 100]))
+        let matches = matcher.correctionMatches(of: "kotch", count: 4)
+        #expect(matches.map(\.text) == ["koch", "katch", "ketch"])
+        #expect(matcher.automaticCorrection(in: matches) == nil)
+    }
+
+    @Test
+    internal func `D-353 wolud is corrected to would though an AI surname ties`() throws {
+        // R4-42: *would* and the surname *Woldu* both cost 0.5 for *wolud*.
+        let matcher = KeyMatcher(list: try Self.list(["would": 200, "woldu": 60]))
+        let correction = matcher.correction(of: "wolud")
+        #expect(correction.automatic?.text == "would")
+        #expect(correction.didYouMean.map(\.text) == ["would", "woldu"])
+    }
+
+    @Test
+    internal func `P-SRCH-6 step 4 offers at most three Did you mean words`() throws {
+        let keys = ["koch": 100, "ketch": 100, "kutch": 100, "katch": 100]
+        let correction = KeyMatcher(list: try Self.list(keys)).correction(of: "kotch")
+        #expect(correction.automatic == nil)
+        #expect(correction.didYouMean.map(\.text) == ["koch", "katch", "ketch"])
+        #expect(KitConstants.didYouMeanCount == 3)
     }
 
     @Test
@@ -104,6 +137,10 @@ internal struct KeyMatcherCorrectionTests {
         #expect(
             close.automaticCorrection(in: close.correctionMatches(of: "arther", count: 4))?.text
                 == "aether")
+        // R4-10: exactly 42 more popular stops it.
+        let edge = KeyMatcher(list: try Self.list(["aether": 64, "arthur": 106]))
+        #expect(
+            edge.automaticCorrection(in: edge.correctionMatches(of: "arther", count: 4)) == nil)
         let dear = KeyMatcher(list: try Self.list(["worcester": 82, "porchester": 255]))
         #expect(
             dear.automaticCorrection(in: dear.correctionMatches(of: "worcseter", count: 4))?.text

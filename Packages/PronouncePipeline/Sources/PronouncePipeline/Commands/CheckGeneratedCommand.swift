@@ -33,7 +33,8 @@ internal struct CheckGeneratedCommand: ParsableCommand {
 
     /// Runs the check and prints its verdict.
     ///
-    /// - Throws: `PipelineError` when it fails (REQ-PIPE-3); a rejected chunk is not a failure.
+    /// - Throws: `PipelineError` when it fails (REQ-PIPE-3), a rejected chunk included: its
+    ///   message is printed and the tool exits with a failure, which `/generate` reads.
     internal func run() throws {
         guard let name = ChunkName(chunk) else {
             return

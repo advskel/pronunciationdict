@@ -4,9 +4,9 @@ import Foundation
 /// spelling, kind, and context, with the answer's records in the form of `04` §2 (REQ-EVAL-4).
 ///
 /// `EvaluationRun` writes it for `evaluate --engine` and on an iPhone (D-294), and
-/// `evaluate --answers` reads one made elsewhere, such as
-/// Apple's model's on an iPhone (D-272) or the generator's (M19). An item with no line, or with
-/// an empty answer, has no answer.
+/// `evaluate --answers` reads one made elsewhere, such as Apple's model's on an iPhone (D-272).
+/// The generator's record lines are read by `evaluate --records` instead (REQ-EVAL-4, R4-9). An
+/// item with no line, or with an empty answer, has no answer.
 internal enum EvaluationAnswers {
     /// Reads an answers file.
     ///

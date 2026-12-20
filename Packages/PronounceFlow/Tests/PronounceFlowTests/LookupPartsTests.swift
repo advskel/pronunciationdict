@@ -193,6 +193,20 @@ internal struct LookupPartsTests {
     }
 
     @Test
+    internal func `D-301 a hyphen-joined word of a name is looked up whole`() async throws {
+        // R4-11: *mother-in-law* is one part of the name, found exactly or by inflection, not
+        // three words each looked up and stressed.
+        #expect(
+            try await Self.built("Bill mother-in-law") == [
+                "from Bill + mother-in-law", "ˈbɪl ˈmʌðəɹɪnˌlɔ",
+            ])
+        #expect(
+            try await Self.built("Bill, mother-in-law's") == [
+                "from Bill + mother-in-law's", "ˈbɪl ˈmʌðəɹɪnˌlɔz",
+            ])
+    }
+
+    @Test
     internal func `REQ-KEY-1 punctuation the search key ignores does not stop steps 3 to 5`()
         async throws
     {

@@ -114,9 +114,29 @@ public struct KeyMatcher: Sendable {
         return walk.run()
     }
 
-    /// The match to correct to automatically, if P-SRCH-5 allows one: exactly one match has the
-    /// lowest cost, that cost is at most 1.0, the match has a popularity of at least 64 (D-245),
-    /// and no match at most 0.5 dearer is 42 or more more popular (D-307).
+    /// Step 4 for a submitted query: its whole-key matches, the automatic correction P-SRCH-5
+    /// allows, if any, and up to P-SRCH-6 "Did you mean" words (REQ-SRCH-4).
+    ///
+    /// The app's lookup and the pipeline's `gaps` both call it, so that both decide alike
+    /// (D-317, D-354).
+    ///
+    /// - Parameters:
+    ///   - query: What the user submitted.
+    ///   - skipping: Texts that are not given, such as a correction turned down (D-249, D-285).
+    /// - Returns: The correction, if any, and the "Did you mean" words.
+    public func correction(of query: String, skipping: Set<String> = []) -> TypoCorrection {
+        // P-SRCH-6, with one match more, so that P-SRCH-5 sees a tie (D-307, D-353).
+        let matches = correctionMatches(
+            of: query, count: KitConstants.didYouMeanCount + 1, skipping: skipping)
+        return TypoCorrection(
+            automatic: automaticCorrection(in: matches),
+            didYouMean: Array(matches.prefix(KitConstants.didYouMeanCount)))
+    }
+
+    /// The match to correct to automatically, if P-SRCH-5 allows one: the best match's cost is
+    /// at most 1.0 and its popularity at least 64 (D-245); any other match at that cost is at
+    /// least 42 less popular (D-353); and no match at most 0.5 dearer is 42 or more more popular
+    /// (D-307).
     ///
     /// - Parameter matches: Matches from `correctionMatches`, best first, with room for at
     ///   least two.
@@ -127,17 +147,21 @@ public struct KeyMatcher: Sendable {
         else {
             return nil
         }
-        // Costs come in steps of a half-point, so one lowest cost is always a step below the
-        // rest (D-245).
-        if matches.count > 1, matches[1].cost <= best.cost {
+        let popularity = list.popularity(at: best.index)
+        let margin = KitConstants.automaticCorrectionRivalMargin
+        // D-353: of matches that share the lowest cost, the most popular still wins when it is
+        // at least 42 more popular than every other. The matches come by cost, then
+        // popularity, so the second is the most popular of the others at that cost.
+        if matches.count > 1, matches[1].cost <= best.cost,
+            list.popularity(at: matches[1].index) + margin > popularity
+        {
             return nil
         }
         // D-307: a far more popular match nearly as cheap is likely what was meant: *Arther*
         // is not corrected to *aether* when *Arthur* is 0.5 dearer.
-        let floor = list.popularity(at: best.index) + KitConstants.automaticCorrectionRivalMargin
         if matches.dropFirst().contains(where: { rival in
             rival.cost <= best.cost + KitConstants.automaticCorrectionRivalCost
-                && list.popularity(at: rival.index) >= floor
+                && list.popularity(at: rival.index) >= popularity + margin
         }) {
             return nil
         }

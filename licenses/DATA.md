@@ -10,8 +10,9 @@ The license texts are in this folder: `Wikipedia.txt`, `Wiktionary.txt`, `wordfr
 How?, VOA, Moby, and the Census lists are in the public domain and need no license text
 (`docs/spec/09-licensing-privacy.md` §2); they are credited anyway. The Census Bureau's city
 and town population estimates (Vintage 2025, `sub-est2025.csv`), US government data, are not in
-git: `gaps` reads them from `data/raw/` only to choose what to generate, so the dictionary
-holds nothing of them (D-315). The full credit lines are in
+git: `gaps` reads them from `data/raw/` to choose what to generate, and the build reads them
+to order places of one name by population (D-362), so the dictionary holds none of their
+figures, only that order and the list's credit in its `source` table. The full credit lines are in
 `data/sources.json`.
 
 "Converted" below means changed into the dictionary's American English IPA
@@ -33,7 +34,25 @@ holds nothing of them (D-315). The full credit lines are in
 | `data/overrides-sources.tsv` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each row names and links | Written by hand; each quote is a pronunciation copied as the source prints it |
 | `data/drops.tsv` | CC BY-SA 4.0, as part of the dictionary's making | This project ("Drop list") | Written by hand (D-188); it only removes pronunciations |
 | `data/eval/testset.jsonl` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each item names and links | Written for the evaluation and checked against two published sources an item (D-287); each quote is a pronunciation copied as the source prints it |
-| `data/eval/results/` | CC BY-SA 4.0 | This project; the answers are the engines' (the small model's weights are credited in Licenses) | Written by `evaluate` (REQ-EVAL-4) |
+| `data/eval/results/` | CC BY-SA 4.0 | This project; the answers are the engines' and the generator's (the small model's weights are credited in Licenses); the reports and score tables are ours | Written by `evaluate` (REQ-EVAL-4); the files of each dictionary source written by `evaluate --source` (D-296) have rows of their own below |
+| `data/eval/results/2026-12-19/misaki_gold.jsonl` | Apache 2.0 | Misaki pronunciation dictionaries by hexgrad | The source's records for the test items, cut from the import of `us_gold.json`: pronunciations converted; this is a changed file (Apache 2.0 §4(b)), with our scores beside them |
+| `data/eval/results/2026-12-19/misaki_gold.tsv` | Apache 2.0 | Misaki pronunciation dictionaries by hexgrad | The source's records for the test items, cut from the import of `us_gold.json`: pronunciations converted; this is a changed file (Apache 2.0 §4(b)), with our scores beside them |
+| `data/eval/results/2026-12-19/misaki_silver.jsonl` | Apache 2.0 | Misaki pronunciation dictionaries by hexgrad | The source's records for the test items, cut from the import of `us_silver.json`: pronunciations converted; this is a changed file (Apache 2.0 §4(b)), with our scores beside them |
+| `data/eval/results/2026-12-19/misaki_silver.tsv` | Apache 2.0 | Misaki pronunciation dictionaries by hexgrad | The source's records for the test items, cut from the import of `us_silver.json`: pronunciations converted; this is a changed file (Apache 2.0 §4(b)), with our scores beside them |
+| `data/eval/results/2026-12-19/amepd.jsonl` | BSD 2-clause | American English Pronunciation Dictionary by Reece H. Dunn, based on CMUdict (Carnegie Mellon University) | The source's records for the test items, cut from the import: ARPAbet converted to IPA, with our scores beside them |
+| `data/eval/results/2026-12-19/amepd.tsv` | BSD 2-clause | American English Pronunciation Dictionary by Reece H. Dunn, based on CMUdict (Carnegie Mellon University) | The source's records for the test items, cut from the import: ARPAbet converted to IPA, with our scores beside them |
+| `data/eval/results/2026-12-19/cmudict.jsonl` | BSD 2-clause | The CMU Pronouncing Dictionary, Carnegie Mellon University | The source's records for the test items, cut from the import: ARPAbet converted to IPA, with our scores beside them |
+| `data/eval/results/2026-12-19/cmudict.tsv` | BSD 2-clause | The CMU Pronouncing Dictionary, Carnegie Mellon University | The source's records for the test items, cut from the import: ARPAbet converted to IPA, with our scores beside them |
+| `data/eval/results/2026-12-19/wikipedia.jsonl` | CC BY-SA 4.0 | Wikipedia (en.wikipedia.org), by its contributors | The source's records for the test items, cut from the import: pronunciations converted, each with its article's title, with our scores beside them |
+| `data/eval/results/2026-12-19/wikipedia.tsv` | CC BY-SA 4.0 | Wikipedia (en.wikipedia.org), by its contributors | The source's records for the test items, cut from the import: pronunciations converted, each with its article's title, with our scores beside them |
+| `data/eval/results/2026-12-19/wiktionary.jsonl` | CC BY-SA 4.0 | Wiktionary (wiktionary.org), by its contributors, as extracted by kaikki.org with Wiktextract (Tatu Ylonen) | The source's records for the test items, cut from the import: pronunciations converted, with our scores beside them |
+| `data/eval/results/2026-12-19/wiktionary.tsv` | CC BY-SA 4.0 | Wiktionary (wiktionary.org), by its contributors, as extracted by kaikki.org with Wiktextract (Tatu Ylonen) | The source's records for the test items, cut from the import: pronunciations converted, with our scores beside them |
+| `data/eval/results/2026-12-19/sayhow.jsonl` | Public domain | Say How?, National Library Service for the Blind and Print Disabled, Library of Congress | The source's records for the test items, cut from the import: respellings converted to IPA, with our scores beside them |
+| `data/eval/results/2026-12-19/sayhow.tsv` | Public domain | Say How?, National Library Service for the Blind and Print Disabled, Library of Congress | The source's records for the test items, cut from the import: respellings converted to IPA, with our scores beside them |
+| `data/eval/results/2026-12-19/voa.jsonl` | Public domain | VOA Pronunciation Guide, Voice of America | The source's records for the test items, cut from the import: respellings converted to IPA, with our scores beside them |
+| `data/eval/results/2026-12-19/voa.tsv` | Public domain | VOA Pronunciation Guide, Voice of America | The source's records for the test items, cut from the import: respellings converted to IPA, with our scores beside them |
+| `data/eval/results/2026-12-19/moby.jsonl` | Public domain | Moby Pronunciator II by Grady Ward, Project Gutenberg ebook 3205 | The source's records for the test items, cut from the import: Moby's symbols converted to IPA, with our scores beside them |
+| `data/eval/results/2026-12-19/moby.tsv` | Public domain | Moby Pronunciator II by Grady Ward, Project Gutenberg ebook 3205 | The source's records for the test items, cut from the import: Moby's symbols converted to IPA, with our scores beside them |
 | `data/generated/INSTRUCTIONS.md` | CC BY-SA 4.0 | This project | Written for the bulk generator (REQ-GEN-3, D-295) |
 | `data/generated/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project ("AI answers": made by an AI model for this dictionary, not checked by a person, D-312) | Generated in bulk, checked by `check-generated`, and saved not reviewed (REQ-GEN-4, REQ-GEN-5); the log records how each chunk was made |
 

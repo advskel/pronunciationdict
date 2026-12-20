@@ -21,7 +21,7 @@ internal struct LanguageTagTests {
 
     @Test(arguments: [
         "fr", "de-CH", "zh-Hans", "zh-Hant-TW", "es-419", "sr-Latn-RS", "de-CH-1901",
-        "sl-rozaj-biske", "en-US-x-twain", "de-DE-u-co-phonebk", "zh-yue-HK", "haw", "en-GB",
+        "sl-rozaj-biske", "de-DE-u-co-phonebk", "zh-yue-HK", "haw", "en-GB",
         "nan-Hant",
     ])
     internal func `REQ-REC-3 a well-formed tag in canonical case is accepted`(_ code: String) {
@@ -48,6 +48,21 @@ internal struct LanguageTagTests {
     @Test(arguments: ["x-klingon", "i-klingon", "en-GB-oed", "i-default", "x-a"] + regular)
     internal func `D-151 private-use and grandfathered tags are refused`(_ code: String) {
         #expect(LanguageTag(code) == nil)
+    }
+
+    @Test(arguments: [
+        "qaa", "qtz", "qaa-US", "zh-qab", "zh-yue-qtz", "en-US-x-twain", "de-x-a", "fr-u-co-x-y",
+        "es-419-x-private",
+    ])
+    internal func `D-366 a private-use subtag is refused wherever it stands`(_ code: String) {
+        #expect(LanguageTag(code) == nil)
+    }
+
+    @Test
+    internal func `D-366 a language next to the private-use range is accepted`() {
+        for code in ["qu", "quz", "qua", "qum", "zh-yue", "de-u-co-phonebk"] {
+            #expect(LanguageTag(code)?.code == code, "\(code)")
+        }
     }
 
     @Test

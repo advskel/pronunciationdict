@@ -251,4 +251,61 @@ internal struct BuildRulesTests {
                 package.hasPrefix("url: \"https://github.com/swiftlang/swift-syntax.git\"")
             })
     }
+
+    @Test
+    internal func `D-53 every SwiftLint exception is one line (R4-24)`() throws {
+        // `:this` or `:next` covers one line; a bare `disable` covers all that follows it.
+        let wide = try Regex(#"swiftlint:(disable|enable)(?![:\w])"#)
+        let root = RepositoryRulesTests.root
+        let folders =
+            try Self.packages().map { "Packages/\($0)" } + ["App"]
+        let files = try SourceFiles.swiftFiles(
+            under: folders.map { root.appendingPathComponent($0).path })
+        #expect(files.count > 1)
+        for file in files {
+            let code = try String(contentsOfFile: file, encoding: .utf8)
+            #expect(!code.contains(wide), "\(file) has an exception wider than one line")
+        }
+        // Written in two parts, so that this file does not hold what it looks for.
+        let command = "// swiftlint:" + "disable"
+        #expect((command + " unused_parameter").contains(wide))
+        #expect(!(command + ":next unused_parameter - why").contains(wide))
+    }
+
+    @Test
+    internal func `REQ-DEV-3 SwiftLint leaves out Claude Code's folder (R4-23)`() throws {
+        // A worktree under .claude/worktrees/ is another branch's checkout.
+        let configuration = try RepositoryRulesTests.text(of: ".swiftlint.yml")
+        let excluded = try #require(
+            configuration.components(separatedBy: "\nexcluded:\n").dropFirst().first)
+        let entries = excluded.split(separator: "\n").prefix { $0.hasPrefix("  ") }
+        #expect(entries.contains("  - \".claude\""))
+    }
+
+    @Test
+    internal func `REQ-SEC-2 the gate builds only the versions the resolved files fix (R4-3)`()
+        throws
+    {
+        // A missing or changed resolved-versions file then fails a lane instead of resolving
+        // anew.
+        let makefile = try RepositoryRulesTests.text(of: "Makefile")
+        #expect(makefile.contains("RESOLVED_ONLY := --only-use-versions-from-resolved-file\n"))
+        #expect(makefile.contains("XCODE_RESOLVED_ONLY := -disableAutomaticPackageResolution\n"))
+        let commands = makefile.replacingOccurrences(of: "\\\n", with: " ")
+            .split(separator: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        let builds = commands.filter { line in
+            line.hasPrefix("swift build") || line.hasPrefix("swift test")
+                || line.contains("$$(swift ")
+        }
+        #expect(builds.count >= 3)
+        for line in builds {
+            #expect(line.contains("$(RESOLVED_ONLY)"), "\(line)")
+        }
+        let apps = commands.filter { $0.hasPrefix("xcodebuild") }
+        #expect(apps.count == 3)
+        for line in apps {
+            #expect(line.contains("$(XCODE_RESOLVED_ONLY)"), "\(line)")
+        }
+    }
 }

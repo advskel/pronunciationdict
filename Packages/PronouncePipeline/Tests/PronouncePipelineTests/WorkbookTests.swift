@@ -100,6 +100,20 @@ internal struct WorkbookTests {
     }
 
     @Test
+    internal func `REQ-LIC-6 the Census workbook fixtures keep no document properties`() throws {
+        // The real workbook names its creator and last editor; the fixtures keep only the
+        // sheets the tests read (R4-4).
+        for file in ["first-names.xlsx", "last-names.xlsx"] {
+            let archive = try ZipArchive(data: Fixture.data(file))
+            for member in ["docProps/core.xml", "docProps/app.xml"] {
+                #expect(throws: ZipError.missingMember(member), "\(file)") {
+                    try archive.member(member)
+                }
+            }
+        }
+    }
+
+    @Test
     internal func `D-96 a Census row needs a name and a rank, not a count (R1-54, R1-42)`() throws {
         let rows = [
             ["LAST NAME", "RANK"], [" SMITH ", "1"], ["JONES", ""], ["\tLEE", "3"],

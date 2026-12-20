@@ -76,7 +76,7 @@ internal struct VOAImporter: SourceImporter {
     /// - Returns: Its record.
     /// - Throws: `RejectReason` when its name or respelling cannot be read, no part of the name
     ///   fits, or the record breaks a rule.
-    private static func record(from page: VOAPage)
+    internal static func record(from page: VOAPage)
         throws(RejectReason) -> Record
     {
         guard !page.respelling.isEmpty else {
@@ -86,8 +86,9 @@ internal struct VOAImporter: SourceImporter {
             throw .unreadableName
         }
         let kind = kind(of: name)
-        // D-196: a respelling with more pieces than the name has words.
-        guard let lined = name.lined(page.respelling) else {
+        // D-366: a hyphen between spaces is a hyphen inside a word, before the pieces are
+        // counted. D-196: a respelling with more pieces than the name has words.
+        guard let lined = name.lined(VOAReader.closingSpacedHyphens(page.respelling)) else {
             throw .nothingFits
         }
         let ipa: AmericanIPA

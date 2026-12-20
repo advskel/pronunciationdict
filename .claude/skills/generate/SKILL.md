@@ -6,11 +6,11 @@ effort: medium
 ---
 
 Run **$ARGUMENTS** chunks of AI answers (blank means 1), up to P-GEN-9 (100) at once, as D-322,
-D-343, D-344, and REQ-GEN-1 to -6 say. `all` means no count: keep going until `gaps` has no gaps left, the weekly
-limit cuts the run off, or P-GEN-8 stops it (step 3), whichever comes first. Anything else that
-is not a whole number from 1 is refused in one line, before the power gate (`docs/spec/08-ai-answers-evaluation.md` §2). Commands run from the
-repository's root; `pp` below is
-`swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline`.
+D-343, D-344, and REQ-GEN-1 to -6 say. This skill also takes `all`, its own shorthand for no
+count: keep going until `gaps` has no gaps left, the weekly limit cuts the run off, or P-GEN-8
+stops it (step 3), whichever comes first. Anything else that is not a whole number from 1 is
+refused in one line, before the power gate. Commands run from the repository's root; `pp` below
+is `swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline`.
 
 1. Run `.claude/scripts/power-gate.sh` first (D-42). If it exits non-zero, send a
    `PushNotification` such as `/generate not started: battery 20%, not charging`, say so in one
@@ -18,8 +18,10 @@ repository's root; `pp` below is
 2. Run `pp gaps --count 0`. Every chunk it lists as waiting is resumed before any new one: a
    cut-off interrupted it (D-314). Then fill the batch to P-GEN-9 chunks (or to the count, if
    smaller) with `pp gaps --count <n>`; REQ-GEN-6 keeps each spelling in one chunk only.
-3. Run the chunks of the batch together (D-343), each through these steps on its own; start
-   every chunk's subagent in one message, so they run at once:
+3. Run the chunks of the batch together (D-343), each through these steps on its own. A
+   workflow runs at most 12 agents at a time, so spread the batch's subagents over several
+   workflows of up to 12 chunks each (D-344; load the `workflow-authoring` skill before writing
+   one), started together:
    1. Run `pp gaps --unanswered <chunk>`. Its first line is `# next part <n>`; the rest are the
       lines no part answers yet. With no line left, go to step 3.4.
    2. Give them to one `pronunciation-generator` subagent (P-GEN-1), in the background. Its
@@ -38,7 +40,10 @@ repository's root; `pp` below is
         GeneratedData`. When it passes, commit only `data/generated/<chunk>.jsonl` and
         `data/generated/log.jsonl`, on `main`, with the message `AI answers: <chunk>` and a body
         naming REQ-GEN-5 and D-322 and the verdict line, ending with the attribution trailer.
-        This commit needs no `make check` (D-322). Never push.
+        This commit needs no `make check` (D-322). Never push. If the tests fail, the chunk's
+        file and its log line are already written: delete `data/generated/<chunk>.jsonl` and
+        that chunk's line of `log.jsonl` (its spellings go back to `gaps`), commit nothing,
+        and stop the run, reporting the failing tests.
       - **Rejected:** its parts were deleted; generate it again from step 3.1. After P-GEN-8
         (3) rejections of one chunk in a row, stop and report the three verdicts.
    5. Note the minutes the batch took. When every chunk of the batch is committed or waiting,

@@ -79,9 +79,6 @@ internal enum OverrideEvidence {
     /// What joins the parts of a line's name in a problem.
     private static let lineSeparator = " | "
 
-    /// How a date checked is written: YYYY-MM-DD.
-    private static let dateFormat = Date.ISO8601FormatStyle().year().month().day()
-
     /// The place of a column in a row.
     ///
     /// - Parameter name: The column's name, one of `PipelineConstants.overrideEvidenceColumns`.
@@ -169,6 +166,6 @@ internal enum OverrideEvidence {
                 && row[link].hasPrefix(PipelineConstants.overrideLinkPrefix)
         }
         return filled && Set(names).count == names.count && wikis <= 1
-            && (try? dateFormat.parse(row[checkedColumn])) != nil
+            && CheckedDate.isValid(row[checkedColumn])
     }
 }

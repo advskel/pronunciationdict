@@ -117,6 +117,15 @@ internal struct DropListTests {
     }
 
     @Test
+    internal func `REQ-MRG-10 a date checked that is not a real date fails with its line`() {
+        let prefix = "drops.tsv, line 2: the column checked cannot be "
+        for text in ["2026-02-30", "2026-12-16x", "26-12-16", "2026-12-1", " 2026-12-16"] {
+            #expect(Self.refusal(of: [Self.row("checked", text)]) == prefix + "\"\(text)\"")
+        }
+        #expect(Self.refusal(of: [Self.row("checked", "2024-02-29")]) == nil)
+    }
+
+    @Test
     internal func `D-188 two rows never name the same pronunciation of the same entry`() {
         let again = Self.row("reason", "another reason")
         #expect(

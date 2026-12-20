@@ -34,7 +34,7 @@ internal struct DataLicensesTests {
 
     /// Whether the repository's folder is a git working tree of its own, so that `git ls-files`
     /// lists its files; a copy made by `make check-faults` under `.build/` is not (R1-43).
-    private static let isRepository: Bool = {
+    internal static let isRepository: Bool = {
         let result = try? ProcessCommandRunner().run([
             "git", "-C", root.path, "rev-parse", "--show-toplevel",
         ])

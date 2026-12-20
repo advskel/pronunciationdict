@@ -159,10 +159,21 @@ public enum SpellingKeys {
     /// - Parameter query: What the user typed.
     /// - Returns: True when no space, comma, or slash parts two of its words.
     public static func isOneWordForWordForms(_ query: String) -> Bool {
+        wordFormWords(query).count == 1
+    }
+
+    /// A query's words for the word-form rules: split at spaces, commas, and slashes, but not at
+    /// hyphens, so a hyphen-joined word stays whole, as *mother-in-law* in *Bill mother-in-law*
+    /// (REQ-WF-5, D-301).
+    ///
+    /// - Parameter query: What the user typed.
+    /// - Returns: The words as typed, in order, each with a search key that is not empty.
+    public static func wordFormWords(_ query: String) -> [String] {
+        // D-301: words joined only by hyphens count as one.
         let parts = query.unicodeScalars.split { scalar in
             !isHyphen(scalar) && (isSpaceOrHyphen(scalar) || wordBreaks.contains(scalar))
         }
-        return parts.filter { !searchKey(String($0)).isEmpty }.count == 1
+        return parts.map { String($0) }.filter { !searchKey($0).isEmpty }
     }
 
     /// The words the full-text table holds for a spelling or a context: each word's token, then

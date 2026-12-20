@@ -55,12 +55,13 @@ internal struct BuildRunner {
             PipelineConstants.wordFrequency.rawValue, root: root, manifest: manifest)
         let words = try WordFrequencyList.read(wordFile.bytes, file: wordFile.path)
         let lists = try TestLists.read(words: words, root: root, manifest: manifest)
-        let merger = Merger(
+        var merger = Merger(
             names: names,
             wordRanks: words.ranks,
             personalNames: imported.personalNames,
             drops: try DropList.read(root: root)
         )
+        merger.placePopulations = try placePopulations(manifest: manifest)
         let merged = try merger.merge(imported.records)
         let contents = DictionaryContents(
             dataVersion: manifest.dataVersion,
@@ -91,6 +92,22 @@ internal struct BuildRunner {
             "report: \(PipelineConstants.reportPath); disagreements: "
                 + "\(PipelineConstants.disagreementsPath)",
         ]
+    }
+
+    /// The population of each place of the Census list, by its context, "<Name>, <State>",
+    /// which orders places of one spelling (D-362).
+    ///
+    /// - Parameter manifest: The manifest.
+    /// - Returns: The populations; none when the manifest lists no places.
+    /// - Throws: `PipelineError` when the listed file is missing, unreadable, or not the
+    ///   manifest's.
+    private func placePopulations(manifest: Manifest) throws(PipelineError) -> [ExactText: Int] {
+        let code = PipelineConstants.usPlaces.rawValue
+        guard manifest.sources.contains(where: { $0.code == code }) else {
+            return [:]
+        }
+        let file = try RawFile.read(code, root: root, manifest: manifest)
+        return Merger.populations(of: try PlaceList.read(file.bytes, file: file.path).places)
     }
 
     /// Imports every pronunciation source of the manifest that has an importer, then the override

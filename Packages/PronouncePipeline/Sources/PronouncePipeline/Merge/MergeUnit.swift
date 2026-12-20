@@ -22,4 +22,8 @@ internal struct MergeUnit: Sendable {
 
     /// What it must share with another to be joined (REQ-MRG-2, REQ-MRG-7).
     internal let identity: PronunciationIdentity
+
+    /// Its place among its record's pronunciations, from 0, which an entry of AI answers alone
+    /// keeps (D-360).
+    internal var position = 0
 }

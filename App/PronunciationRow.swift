@@ -104,7 +104,6 @@ internal struct PronunciationRow: View {
     private var sourceLine: some View {
         Text(verbatim: DisplayTexts.sourceLine(of: pronunciation))
             .font(.footnote)
-            .foregroundStyle(.secondary)
     }
 
     /// The source line, a button that opens Data Sources, and the Wikipedia article links
@@ -117,6 +116,8 @@ internal struct PronunciationRow: View {
     private func sources(_ showSources: @escaping () -> Void) -> some View {
         VStack(alignment: .leading) {
             if pronunciation.opensDataSources {
+                // R4-35: the line takes the full accent, which meets P-UI-1; a hierarchical
+                // style would draw it at part strength inside the button.
                 Button(action: showSources) {
                     sourceLine
                 }
@@ -125,6 +126,7 @@ internal struct PronunciationRow: View {
                 .accessibilityHint(Text(DisplayTexts.opensDataSourcesHint))
             } else {
                 sourceLine
+                    .foregroundStyle(.secondary)
             }
             // REQ-UI-13, D-159: each Wikipedia article opens in the browser (REQ-PRIV-3).
             ForEach(pronunciation.wikipediaArticles, id: \.self) { article in

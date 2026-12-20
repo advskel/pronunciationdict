@@ -17,7 +17,7 @@ internal struct CheckGeneratedRunnerTests {
     private static func repository() throws -> (TemporaryRoot, PendingChunk) {
         let root = try TemporaryRoot()
         try root.write(
-            Data("# Instructions\n\nVersion 2, December 19, 2026.\n".utf8),
+            Data("# Instructions\n\nVersion 3, December 19, 2026.\n".utf8),
             to: "data/generated/INSTRUCTIONS.md")
         let chunk = PendingChunk(name: name, root: root.url)
         let lines = (0..<20).map(ChunkCheckTests.place) + ChunkCheckTests.canaries.map(\.line)
@@ -93,7 +93,7 @@ internal struct CheckGeneratedRunnerTests {
                     chunk: "places-2",
                     model: "Claude Opus 5.5",
                     effort: "medium",
-                    instructions: 2,
+                    instructions: 3,
                     date: "2026-12-19",
                     asked: 25,
                     kept: 19,
@@ -129,6 +129,26 @@ internal struct CheckGeneratedRunnerTests {
         #expect(throws: PipelineError.badChunk("places-2 has no answer parts yet.")) {
             try CheckGeneratedRunner(root: root.url).run(Self.name, date: "2026-12-19")
         }
+    }
+
+    @Test
+    internal func `REQ-GEN-2 a chunk without P-GEN-3 canaries is refused, its files kept`()
+        throws
+    {
+        let (root, chunk) = try Self.repository()
+        let lines = try chunk.lines()
+        try Self.writePart(Self.answers(lines), 1, of: chunk)
+        // R4-41: an emptied canaries file once let any valid answers pass.
+        try Data().write(to: chunk.canariesFile)
+        #expect(
+            throws: PipelineError.badChunk(
+                "places-2 has 0 canaries, not P-GEN-3's 5; write it again with gaps.")
+        ) {
+            try CheckGeneratedRunner(root: root.url).run(Self.name, date: "2026-12-19")
+        }
+        #expect(chunk.parts.count == 1)
+        #expect(root.text("data/generated/places-2.jsonl") == nil)
+        #expect(root.text("data/generated/log.jsonl") == nil)
     }
 
     @Test

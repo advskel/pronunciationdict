@@ -83,7 +83,7 @@ internal struct PlaceList: Equatable {
     /// A Census place's name as the list gives it, or nil when it is skipped (D-323).
     ///
     /// The type word at its end is dropped (a charter township's two words, D-325, and a city
-    /// and borough's three, D-326), and a New England town's extra "Town"; a common name in
+    /// and borough's three, D-326), and a Massachusetts town's extra "Town"; a common name in
     /// brackets is the name (D-325); a consolidated government's remainder or name, or a name
     /// with a comma, a slash, or a digit, is skipped.
     ///
@@ -122,8 +122,9 @@ internal struct PlaceList: Equatable {
                 words.removeLast(cityAnd.count)
             }
         }
-        if words.count > 1, words.last == PipelineConstants.newEnglandTownWord,
-            PipelineConstants.newEnglandStates.contains(state)
+        // D-323: a Massachusetts town's legal name ends in an extra "Town" after its type word.
+        if words.count > 1, words.last == PipelineConstants.extraTownWord,
+            state == PipelineConstants.extraTownWordState
         {
             words.removeLast()
         }

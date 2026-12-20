@@ -2,9 +2,11 @@ import Foundation
 import PronounceKit
 import PronounceStore
 
-/// The lookup of a submitted query, steps 1 to 5 of `07` §1: the exact entries, the full-text
-/// match on its words, an inflection, typo correction, and composition, in that order; the
-/// first step that gives a result ends it (REQ-FLOW-3, A-10, D-247).
+/// The lookup of a submitted query in the dictionary, steps 1 to 5 of `07` §1: the exact
+/// entries, the full-text match on its words, an inflection, and typo correction, in that
+/// order, the first step that gives a result ending it (`outcome(for:correcting:turnedDown:)`);
+/// and composition, step 5, which runs only after steps 6 and 7 gave nothing
+/// (`composed(for:)`, REQ-FLOW-3, A-10, D-247, D-308).
 internal struct Lookup: Sendable {
     /// Where the entries come from.
     private let reader: any EntryReading
@@ -115,17 +117,25 @@ internal struct Lookup: Sendable {
         }
         // D-301: words joined only by hyphens are one word for steps 3 and 5.
         let isOneWord = SpellingKeys.isOneWordForWordForms(typed)
-        // Step 3 (REQ-WF-1 to -3).
-        if isOneWord, let derived = try await inflection(of: typed) {
-            return LookupOutcome(entries: [derived], correction: nil, didYouMean: [])
+        // Step 3 (REQ-WF-1 to -3). D-353: a base only the AI answers give is passed over when
+        // step 4 corrects the query automatically.
+        if isOneWord {
+            let derived = try await inflection(of: typed) {
+                guard correcting else {
+                    return false
+                }
+                return await hasAutomaticCorrection(typed, skipping: turnedDown)
+            }
+            if let derived {
+                return LookupOutcome(entries: [derived], correction: nil, didYouMean: [])
+            }
         }
         // Step 4 (REQ-SRCH-4): it ends the lookup only when it corrects automatically.
         var didYouMean: [String] = []
         if let matcher = await matcher() {
             // REQ-FLOW-6, D-285: what was turned down is not offered again.
-            let matches = matcher.correctionMatches(
-                of: typed, count: FlowConstants.didYouMeanCount + 1, skipping: turnedDown)
-            if correcting, let correction = matcher.automaticCorrection(in: matches) {
+            let typo = matcher.correction(of: typed, skipping: turnedDown)
+            if correcting, let correction = typo.automatic {
                 let entries = try await exact.entries(
                     forKey: matcher.key(of: correction), typed: correction.text)
                 if !entries.isEmpty {
@@ -135,8 +145,8 @@ internal struct Lookup: Sendable {
                         didYouMean: [])
                 }
             }
-            // P-SRCH-6: at most so many words.
-            didYouMean = matches.prefix(FlowConstants.didYouMeanCount).map(\.text)
+            // P-SRCH-6: at most so many words, which `correction(of:)` gives.
+            didYouMean = typo.didYouMean.map(\.text)
         }
         // D-308: step 5 runs only after the models give nothing (`composed(for:)`).
         return LookupOutcome(entries: [], correction: nil, didYouMean: didYouMean)
@@ -151,11 +161,12 @@ internal struct Lookup: Sendable {
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
     internal func composed(for query: String) async throws(DictionaryReadError) -> Entry? {
         let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let words = SpellingKeys.typedWords(typed)
+        // D-301: a hyphen-joined word is one word of a name, looked up whole (R4-11).
+        let words = SpellingKeys.wordFormWords(typed)
         guard !words.isEmpty else {
             return nil
         }
-        return SpellingKeys.isOneWordForWordForms(typed)
+        return words.count == 1
             ? try await compound(of: typed)
             : try await name(of: typed, words: words)
     }
@@ -166,6 +177,22 @@ internal struct Lookup: Sendable {
     ///   step 2's second try, step 4, and step 5's compounds are skipped (D-249, D-278).
     private func matcher() async -> KeyMatcher? {
         await keyList?.finished()?.matcher
+    }
+
+    /// Whether step 4 corrects a query automatically (P-SRCH-5), which step 3 asks before it
+    /// builds from a base only the AI answers give (D-353).
+    ///
+    /// - Parameters:
+    ///   - typed: The query as typed.
+    ///   - turnedDown: The texts step 4 leaves out (D-285).
+    /// - Returns: True when the key list has loaded and gives an automatic correction.
+    private func hasAutomaticCorrection(_ typed: String, skipping turnedDown: Set<String>)
+        async -> Bool
+    {
+        guard let matcher = await matcher() else {
+            return false
+        }
+        return matcher.correction(of: typed, skipping: turnedDown).automatic != nil
     }
 
     /// Step 2's second try: each word that is not a key, and that no key starts with, takes its
@@ -216,30 +243,25 @@ internal struct Lookup: Sendable {
 
     /// Step 3: an inflection of a one-word query (REQ-WF-1 to -3).
     ///
-    /// The bases are tried in D-244's order, every one for a `word` entry before any for a
-    /// `name` entry; a base's entries come in step 1's order for the base as typed (D-248,
-    /// D-277).
+    /// The bases are tried as `WordForms.inflection(of:bases:skipsGeneratedOnly:)` tries them,
+    /// as `gaps` does too (D-244, D-354); a base's entries come in step 1's order for the base
+    /// as typed (D-248, D-277).
     ///
-    /// - Parameter typed: The query as typed.
+    /// - Parameters:
+    ///   - typed: The query as typed.
+    ///   - skipsGeneratedOnly: Whether a base only the AI answers give is passed over (D-353);
+    ///     asked only when such a base would be used.
     /// - Returns: The derived entry, or nil.
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
-    private func inflection(of typed: String) async throws(DictionaryReadError) -> Entry? {
+    private func inflection(of typed: String, skipsGeneratedOnly: () async -> Bool = { false })
+        async throws(DictionaryReadError) -> Entry?
+    {
         var basesRead: [(base: InflectionBase, entries: [Entry])] = []
         for base in InflectionBase.candidates(of: typed) {
             basesRead.append((base, try await exact.entries(for: base.text)))
         }
-        for kind in [EntryKind.word, .name] {
-            for (base, entries) in basesRead {
-                guard let entry = entries.first(where: { $0.kind == kind }),
-                    let derived = WordForms.inflection(
-                        spelling: typed, base: entry, ending: base.ending)
-                else {
-                    continue
-                }
-                return derived
-            }
-        }
-        return nil
+        return await WordForms.inflection(
+            of: typed, bases: basesRead, skipsGeneratedOnly: skipsGeneratedOnly)
     }
 
     /// Step 5 for one word: a compound of two `word` entries, split by D-246 (REQ-WF-4).

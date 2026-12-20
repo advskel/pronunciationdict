@@ -56,3 +56,19 @@ repository, and the budgets (M22).
 - Accents other than American English (D-1).
 - Android (D-2).
 - Searching by sound.
+- Syllable splits in compounds (O-157, D-347): version 1 puts every stress mark at the start of
+  the longest legal onset, so *walkway* respells WAW-kway, *lifeline* LY-flyn, *Antwerp*
+  AN-twurp, and *Pittsfield* PIT-sfeeld. Measured on December 19, 2026: Wiktionary marks the
+  split elsewhere in 2,904 of its 157,018 American pronunciations (1.8%, such as /ˈwɔkˌweɪ/);
+  CMUdict, Misaki, Moby, and AmEPD mark no syllables and would outvote it in the stored text
+  (REQ-MRG-2) unless that vote changed; no source marks *Pittsfield*'s split, which would need
+  the spelling's parts.
+- Vowelless queries (D-345, D-366 (r)): `gaps` leaves out every frequent word with no vowel
+  letter, so 322 initialisms such as *mlb*, *vpn*, and *npc* have no answer in the rebuilt
+  dictionary. Reading such a query letter by letter in the lookup would answer them (R4, S-27).
+- The generator's instructions, version 4 (D-366 (t), (u)): say how to answer abbreviations and
+  initialisms (3,272 of the 7,469 AI word answers are letter names), Roman numerals (25 of 74 read
+  as numbers), and misspellings (answered as the intended word, so misspelled Census names such as
+  *Wiliam* and *Jospeh* became entries that stop the correction to the real name) (R4, S-31, S-32).
+- One place name, one stress (D-366 (w)): 427 AI place names are written with other stress marks
+  or sounds in different states, 34 of them with other sounds (R4, S-34).

@@ -55,12 +55,14 @@ extension PipelineConstants {
 
     /// The places of the dictionary's own sources, by host and path, which may not check an
     /// item (D-287): Wikipedia, Wiktionary and its extract, Say How?, VOA's guide, Misaki,
-    /// CMUdict, AmEPD, and Moby.
+    /// CMUdict, AmEPD, and Moby, with the raw file links `data/sources.json` gives for them.
     internal static let dictionarySourceSites = [
         "wikipedia.org", "wiktionary.org", "kaikki.org",
         "loc.gov/nls/who-we-are/guidelines-and-specifications/say-how", "pronounce.voanews.com",
-        "github.com/hexgrad/misaki", "huggingface.co/hexgrad", "github.com/cmusphinx",
-        "speech.cs.cmu.edu", "github.com/rhdunn/amepd", "gutenberg.org/ebooks/3205",
+        "github.com/hexgrad/misaki", "raw.githubusercontent.com/hexgrad/misaki",
+        "huggingface.co/hexgrad", "github.com/cmusphinx", "raw.githubusercontent.com/cmusphinx",
+        "speech.cs.cmu.edu", "github.com/rhdunn/amepd", "raw.githubusercontent.com/rhdunn/amepd",
+        "gutenberg.org/ebooks/3205", "gutenberg.org/files/3205", "gutenberg.org/cache/epub/3205",
         "gutenberg.pglaf.org/3/2/0/3205",
     ]
 

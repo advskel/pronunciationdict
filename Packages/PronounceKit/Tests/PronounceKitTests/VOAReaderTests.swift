@@ -80,6 +80,21 @@ internal struct VOAReaderTests {
     }
 
     @Test
+    internal func `D-366 a hyphen between spaces is a hyphen inside a word`() throws {
+        #expect(VOAReader.closingSpacedHyphens("SHAHRL duh - GOHL") == "SHAHRL duh-GOHL")
+        #expect(
+            VOAReader.closingSpacedHyphens("roe - DREE - go doo - TARE - tay")
+                == "roe-DREE-go doo-TARE-tay")
+        #expect(try Self.read("SHAHRL duh - GOHL") == "ˈʃɑɹl dəˈɡoʊl")
+        #expect(try Self.read("fehr - HAHT ah - BAHSS") == "fɛɹˈhɑt ɑˈbɑs")
+        // A respelling without one is unchanged, and a hyphen at either end still has an empty
+        // syllable.
+        #expect(VOAReader.closingSpacedHyphens("fehr-HAHT ah-BAHSS") == "fehr-HAHT ah-BAHSS")
+        #expect(Self.error("GOHL -") == .emptySyllable)
+        #expect(Self.error("- GOHL") == .emptySyllable)
+    }
+
+    @Test
     internal func `REQ-CONV-6 a syllable that does not parse rejects the row`() {
         #expect(Self.error("KLOHD (BEH)") == .unreadableSymbol("("))
         #expect(Self.error("GOLD-ee") == nil)

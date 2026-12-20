@@ -139,8 +139,9 @@ internal struct RespelledName: Equatable {
     ///
     /// The name's words are counted between spaces and hyphens, as P-KEY-5 splits them, since
     /// REQ-IMP-4 lines up each part of a hyphenated word with a piece of its own (*Al-Rahim*,
-    /// "ahl rah-HEEM"). Only pieces with a letter count: a dash standing alone between words
-    /// (*Charles de Gaulle*, "SHAHRL duh - GOHL") is no piece.
+    /// "ahl rah-HEEM"). Only pieces with a letter count: a dash standing alone between words is
+    /// no piece. VOA's hyphen between spaces is joined before (*Charles de Gaulle*,
+    /// "SHAHRL duh - GOHL" is "SHAHRL duh-GOHL", D-366).
     ///
     /// - Parameter respelling: The respelling, with single spaces.
     /// - Returns: The respelling to read, or nil when it does not line up.

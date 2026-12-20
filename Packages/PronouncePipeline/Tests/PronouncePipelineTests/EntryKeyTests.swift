@@ -172,7 +172,8 @@ internal struct EntryKeyTests {
     {
         #expect(DisplayText.marks(in: "in") == 0)
         #expect(DisplayText.marks(in: "UP") == 2)
-        #expect(DisplayText.marks(in: "O’Neal-Smith Jr.") == 7)
+        // D-363: the J of a later word is not counted.
+        #expect(DisplayText.marks(in: "O’Neal-Smith Jr.") == 6)
         #expect(DisplayText.marks(in: "sha'n't") == 2)
         // Every hyphen of P-KEY-5 and every apostrophe of P-KEY-2 counts, as PronounceKit
         // knows them; a space and an accent do not.
@@ -186,5 +187,45 @@ internal struct EntryKeyTests {
         #expect(!DisplayText.isBetter("today", than: "to day", key: "x", isName: false))
         // The text spelled as the key wins over a plainer one.
         #expect(DisplayText.isBetter("UP", than: "up", key: "UP", isName: false))
+    }
+
+    @Test
+    internal func `D-363 a capital that begins a later word is not counted`() throws {
+        #expect(DisplayText.marks(in: "Cherry Hill") == 1)
+        #expect(DisplayText.marks(in: "Cherryhill") == 1)
+        #expect(DisplayText.marks(in: "McDonald-Smith") == 4)
+        #expect(DisplayText.marks(in: "To-Day") == 3)
+        #expect(DisplayText.marks(in: "Abu Ayyub Al-Masri") == 3)
+        #expect(!DisplayText.isBetter("Cherryhill", than: "Cherry Hill", key: "x", isName: false))
+        let place = { (source: String, spelling: String, ipa: String, state: String) in
+            try MergeFixture.specific(
+                source, spelling, .place, [ipa], context: "\(spelling), \(state)")
+        }
+        let result = try MergeFixture.merge([
+            try place("wikipedia", "Cherry Hill", "ˈtʃɛɹi ˈhɪl", "New Jersey"),
+            try place("generated", "Cherryhill", "ˈtʃɛɹiˌhɪl", "Pennsylvania"),
+        ])
+        let display = Dictionary(
+            uniqueKeysWithValues: result.searchKeys.map { ($0.key, $0.display) })
+        // The two tie, and the first in sort order shows.
+        #expect(display["cherryhill"] == "Cherry Hill")
+    }
+
+    @Test
+    internal func `D-363 a common word keeps its display against a name of its letters`() throws {
+        #expect(!DisplayText.isBetter("Allday", than: "all-day", key: "allday", isName: true))
+        #expect(DisplayText.isBetter("a mite", than: "Amite", key: "amite", isName: false))
+        let result = try MergeFixture.merge([
+            try MergeFixture.word("moby", "all-day", ["ˈɔlˈdeɪ"]),
+            try MergeFixture.specific(
+                "wikipedia", "Allday", .person, ["ˈɔldeɪ"], context: "Peter Allday"),
+            try MergeFixture.word("moby", "a mite", ["ə ˈmaɪt"]),
+            try MergeFixture.specific(
+                "wikipedia", "Amite", .place, ["ˈeɪmit"], context: "Amite, Louisiana"),
+        ])
+        let display = Dictionary(
+            uniqueKeysWithValues: result.searchKeys.map { ($0.key, $0.display) })
+        #expect(display["allday"] == "all-day")
+        #expect(display["amite"] == "a mite")
     }
 }

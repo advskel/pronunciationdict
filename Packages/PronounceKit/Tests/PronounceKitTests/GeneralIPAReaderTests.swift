@@ -191,11 +191,13 @@ internal struct GeneralIPAReaderTests {
     }
 
     @Test
-    internal func `D-153 a dot keeps apart the sounds of table 2.1's rows and h.w`() throws {
+    internal func `D-366 a dot keeps apart the sounds of §3.1's own rows and h.w`() throws {
         #expect(try Self.read("/ˈdɹɔ.ɚ/") == "ˈdɹɔɚ")
         #expect(try Self.read("/ˈdɹɔɚ/") == "dɹɔɹ")
         #expect(try Self.read("/ˈɑh.wɑ/") == "ˈɑhwɑ")
         #expect(try Self.read("/ˈɑhwɑ/") == "ˈɑwɑ")
+        // Table 2.1 still applies across a dot (D-153).
+        #expect(try Self.read("/ˈhiː.ɹoʊ/") == "ˈhɪɹoʊ")
     }
 
     @Test

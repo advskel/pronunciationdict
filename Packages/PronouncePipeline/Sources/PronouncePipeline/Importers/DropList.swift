@@ -39,9 +39,6 @@ internal struct DropList: Sendable, Hashable {
     /// A list with no rows, for a merge that drops nothing.
     internal static let empty = Self(file: PipelineConstants.dropListPath, rows: [])
 
-    /// How a date checked is written: YYYY-MM-DD.
-    private static let dateFormat = Date.ISO8601FormatStyle().year().month().day()
-
     /// The header line.
     private static let header = PipelineConstants.dropListColumns.joined(separator: "\t")
 
@@ -144,7 +141,8 @@ internal struct DropList: Sendable, Hashable {
         guard isLink(field("link")) else {
             throw .field("link", field("link"))
         }
-        guard (try? dateFormat.parse(field("checked"))) != nil else {
+        // The date checked is a real date, YYYY-MM-DD (REQ-MRG-10, R4-16).
+        guard CheckedDate.isValid(field("checked")) else {
             throw .field("checked", field("checked"))
         }
         return DropRow(

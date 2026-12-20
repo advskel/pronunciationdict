@@ -60,6 +60,29 @@ internal struct LookupCorrectionTests {
         SearchKeyRow(key: key, popularity: popularity, display: display)
     }
 
+    /// A lookup on a stand-in dictionary with *address* and the AI surname *Adres* (R4-42).
+    ///
+    /// - Parameter withAddress: Whether *address* is there.
+    /// - Returns: The lookup, with its key list loaded.
+    /// - Throws: `EntryError` for a broken rule.
+    private static func adressLookup(withAddress: Bool) async throws -> Lookup {
+        let address = try TestEntries.entry(
+            "address", .word, [TestEntries.american("ˈædɹɛs", ["cmudict"])])
+        let adres = try TestEntries.entry(
+            "Adres", .name, [TestEntries.american("ˈɑdɹɛs", ["generated"])])
+        let rows =
+            (withAddress ? [Self.row("address", 150, "address")] : [])
+            + [Self.row("adres", 60, "Adres")]
+        let reader = StubReader(
+            withAddress ? ["address": [address], "adres": [adres]] : ["adres": [adres]],
+            error: nil,
+            keys: rows
+        )
+        let keyList = KeyListLoader()
+        await keyList.start(reading: reader)
+        return Lookup(reader: reader, keyList: keyList)
+    }
+
     @Test(arguments: [
         ("peabdoy, massachusetts", "Peabody, massachusetts"),
         ("peabdoy/massachusetts", "Peabody/massachusetts"),
@@ -125,9 +148,30 @@ internal struct LookupCorrectionTests {
         ])
         let outcome = try await lookup.outcome(for: "blorf", correcting: true, turnedDown: [])
         #expect(outcome.correction == nil)
-        #expect(outcome.didYouMean.count == FlowConstants.didYouMeanCount)
-        #expect(FlowConstants.didYouMeanCount == 3)
+        // D-354: P-SRCH-6 is PronounceKit's, which step 4 reads there.
+        #expect(outcome.didYouMean.count == 3)
         // P-SRCH-4: a neighboring key costs less than another letter, then the popular first.
         #expect(outcome.didYouMean == ["blirf", "blorg", "blurf"])
+    }
+
+    @Test
+    internal func `D-353 step 3 builds nothing from an AI-only base when step 4 corrects`()
+        async throws
+    {
+        // *address* and *Adres* tie at 0.5 for *adress*; *address* is 90 more popular, so
+        // step 4 corrects to it, and step 3 does not build "adress, from Adres".
+        let lookup = try await Self.adressLookup(withAddress: true)
+        let outcome = try await lookup.outcome(for: "adress", correcting: true, turnedDown: [])
+        #expect(outcome.entries.map(\.spelling) == ["address"])
+        #expect(outcome.correction == SearchCorrection(shown: "address", typed: "adress"))
+        // After "Search instead" step 4 corrects nothing, so step 3 builds from the AI answer.
+        let asTyped = try await lookup.outcome(
+            for: "adress", correcting: false, turnedDown: ["address"])
+        #expect(asTyped.entries.first?.detail == "from Adres")
+        // With nothing to correct to (*Adres* is under P-SRCH-5's 64), step 3 builds from it.
+        let alone = try await Self.adressLookup(withAddress: false)
+        let built = try await alone.outcome(for: "adress", correcting: true, turnedDown: [])
+        #expect(built.entries.first?.detail == "from Adres")
+        #expect(built.correction == nil)
     }
 }

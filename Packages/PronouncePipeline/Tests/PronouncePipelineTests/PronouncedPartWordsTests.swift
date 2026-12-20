@@ -53,4 +53,26 @@ internal struct PronouncedPartWordsTests {
         #expect(try Self.part("Juan Soto", "ˈwɑn ˈsoʊtoʊ") == "Juan Soto")
         #expect(try Self.part("John Huang", "wɑŋ") == "Huang")
     }
+
+    @Test
+    internal func `D-195 a word of several takes the fitting candidate that ends latest`() throws {
+        // Both given names fit /məˈɹi/; the one nearer the surname is taken.
+        #expect(try Self.part("Mary Marie Jones", "məˈɹi ˈdʒoʊnz") == "Marie Jones")
+    }
+
+    @Test
+    internal func `D-195 of fitting candidates that end at one place the longest is taken`() throws
+    {
+        // "Ann-Anna" and "Anna" both fit /ˈænə/ and end at the same place.
+        #expect(try Self.part("Dr Ann-Anna Smith", "ˈænə ˈsmɪθ") == "Ann-Anna Smith")
+    }
+
+    @Test
+    internal func `D-194 in a pronunciation of several words a particle needs the word after it`()
+        throws
+    {
+        #expect(try Self.part("Paul de Smith", "ˈdeɪ ˈsmɪθ") == "de Smith")
+        // "de" fits /ˈdeɪ/, but "Smith" does not follow it, so nothing fits.
+        #expect(try Self.part("Paul de Bono Smith", "ˈdeɪ ˈsmɪθ") == nil)
+    }
 }

@@ -1,10 +1,14 @@
 import PronounceKit
+import PronounceStore
 
 /// Decides which lines of a list `gaps` lists (REQ-GEN-1, REQ-GEN-6, D-316, D-317, D-323,
-/// D-324, D-345).
+/// D-324, D-345, D-352).
 internal struct GapFilter {
     /// The last build.
     private let snapshot: DictionarySnapshot
+
+    /// The last build, read for the place entries of a context (D-352).
+    private let dictionary: DictionaryReader
 
     /// The search keys accepted chunks answer, in any list (D-323).
     private let acceptedKeys: Set<String>
@@ -22,10 +26,17 @@ internal struct GapFilter {
     ///
     /// - Parameters:
     ///   - snapshot: The last build.
+    ///   - dictionary: The last build, opened to read entries by key.
     ///   - accepted: The accepted chunks.
     ///   - pending: The lines of the chunks waiting for answers.
-    internal init(snapshot: DictionarySnapshot, accepted: AcceptedChunks, pending: [GapLine]) {
+    internal init(
+        snapshot: DictionarySnapshot,
+        dictionary: DictionaryReader,
+        accepted: AcceptedChunks,
+        pending: [GapLine]
+    ) {
         self.snapshot = snapshot
+        self.dictionary = dictionary
         acceptedKeys = accepted.answeredKeys
         acceptedMatches = accepted.answeredMatches
         taken = Set(pending.map(\.match))
@@ -58,7 +69,8 @@ internal struct GapFilter {
     /// Whether a line is listed, and if so marks it taken.
     ///
     /// A spelling with an entry in the last build is not (D-316, D-324). A place is not when an
-    /// accepted chunk answers its spelling and context; a name or a word is not when an
+    /// accepted chunk answers its spelling and context, or when its context is that of a place
+    /// entry from a source other than the AI answers (D-352); a name or a word is not when an
     /// accepted chunk of any list answers its spelling (REQ-GEN-6, D-323). A word is not when
     /// it has anything but letters that fold to a to z or no vowel letter, or the lookup answers
     /// it (D-317, D-345).
@@ -77,7 +89,8 @@ internal struct GapFilter {
             return false
         }
         if list == .places {
-            guard !acceptedMatches.contains(match) else {
+            guard !acceptedMatches.contains(match), try await !hasSourcedPlace(line.context)
+            else {
                 return false
             }
         } else {
@@ -95,5 +108,26 @@ internal struct GapFilter {
         taken.insert(match)
         takenKeys.insert(match.key)
         return true
+    }
+
+    /// Whether the last build has a place entry with this context that a source other than the
+    /// AI answers gives, such as Wikipedia's *Melle*, "New Melle, Missouri" (D-352).
+    ///
+    /// - Parameter context: A place line's context, "<Name>, <State>".
+    /// - Returns: True when such an entry exists.
+    /// - Throws: `PipelineError.unreadableFile` when the dictionary cannot be read.
+    private func hasSourcedPlace(_ context: String) async throws(PipelineError) -> Bool {
+        let entries: [Entry]
+        do {
+            // An entry's context is one of its keys (REQ-IDX-1), so the context's key finds it.
+            entries = try await dictionary.entries(forKey: SpellingKeys.searchKey(context))
+        } catch {
+            throw .unreadableFile(file: PipelineConstants.dictionaryPath, reason: "\(error)")
+        }
+        // D-351's reading of "from another source": an American pronunciation not only from
+        // `generated`, so an AI answer with a Wiktionary original is no sourced place (R4).
+        return entries.contains { entry in
+            entry.kind == .place && entry.context == context && !entry.isGeneratedOnly
+        }
     }
 }

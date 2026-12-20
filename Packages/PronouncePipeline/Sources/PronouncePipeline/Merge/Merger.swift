@@ -25,6 +25,10 @@ internal struct Merger: Sendable {
     /// The drop list, whose pronunciations the merge removes (REQ-MRG-10, D-188).
     internal var drops = DropList.empty
 
+    /// The population of each US place the Census list has, by its context, "<Name>, <State>",
+    /// which orders places of one spelling (D-362); empty when the build has no such list.
+    internal var placePopulations: [ExactText: Int] = [:]
+
     /// Orders entries by kind (P-ENT-1), then spelling, then context, in code-point order
     /// (REQ-IDX-3, D-114).
     ///
@@ -43,6 +47,67 @@ internal struct Merger: Sendable {
             return first.spelling.precedesInCodePoints(second.spelling)
         }
         return first.context.precedesInCodePoints(second.context)
+    }
+
+    /// Puts the US places of one spelling in order of population (REQ-IDX-3, D-362).
+    ///
+    /// The largest comes first, among the positions they hold in `sorts(_:_:)`'s order. A US
+    /// place is one the Census list of places has, by its context. A place the list lacks, such
+    /// as one outside the United States, keeps its position, and so does every other entry:
+    /// "Cambridge" still shows England before Massachusetts, and "St. Paul" shows Minnesota's
+    /// capital first among its US places. Places of one population keep their order.
+    ///
+    /// - Parameters:
+    ///   - entries: The entries, in `sorts(_:_:)`'s order.
+    ///   - populations: Each listed place's population, by its context.
+    internal static func orderPlacesByPopulation(
+        _ entries: inout [Entry], populations: [ExactText: Int]
+    ) {
+        guard !populations.isEmpty else {
+            return
+        }
+        var start = entries.startIndex
+        while start < entries.endIndex {
+            let spelling = ExactText(entries[start].spelling)
+            var end = start + 1
+            while end < entries.endIndex, entries[end].kind == entries[start].kind,
+                ExactText(entries[end].spelling) == spelling
+            {
+                end += 1
+            }
+            if entries[start].kind == .place, end - start > 1 {
+                let listed = (start..<end).filter { index in
+                    populations[ExactText(entries[index].context)] != nil
+                }
+                let run = entries
+                let size = { (index: Int) in populations[ExactText(run[index].context)] ?? 0 }
+                // Places of one population keep their order: the sort compares slots last.
+                let largestFirst = listed.sorted { one, other in
+                    size(one) != size(other) ? size(one) > size(other) : one < other
+                }
+                let ordered = largestFirst.map { index in run[index] }
+                for (slot, entry) in zip(listed, ordered) {
+                    entries[slot] = entry
+                }
+            }
+            start = end
+        }
+    }
+
+    /// The population of each place of the Census list by the context a place entry has,
+    /// "<Name>, <State>" (D-362); of two places with one context, the larger.
+    ///
+    /// - Parameter places: The list's places.
+    /// - Returns: Their populations.
+    internal static func populations(of places: [PlaceList.Place]) -> [ExactText: Int] {
+        Dictionary(
+            places.map { place in
+                (
+                    ExactText(place.name + PipelineConstants.regionSeparator + place.state),
+                    place.population
+                )
+            },
+            uniquingKeysWith: max)
     }
 
     /// The profile of a source (P-SRC).
@@ -71,16 +136,21 @@ internal struct Merger: Sendable {
         let profile = try profile(of: sourced.source)
         let record = sourced.record
         do {
-            let units = try record.pronunciations.map { pronunciation throws(IPAError) in
-                MergeUnit(
-                    source: sourced.source,
-                    profile: profile,
-                    spelling: record.spelling,
-                    detail: record.detail,
-                    reference: record.reference,
-                    pronunciation: pronunciation,
-                    identity: try PronunciationIdentity.of(pronunciation, source: sourced.source)
-                )
+            var units: [MergeUnit] = []
+            // D-360: each unit keeps its place in the record.
+            for (position, pronunciation) in record.pronunciations.enumerated() {
+                units.append(
+                    MergeUnit(
+                        source: sourced.source,
+                        profile: profile,
+                        spelling: record.spelling,
+                        detail: record.detail,
+                        reference: record.reference,
+                        pronunciation: pronunciation,
+                        identity: try PronunciationIdentity.of(
+                            pronunciation, source: sourced.source),
+                        position: position
+                    ))
             }
             return RecordUnits(
                 spelling: record.spelling, source: sourced.source, profile: profile, units: units)
@@ -106,6 +176,29 @@ internal struct Merger: Sendable {
         }
     }
 
+    /// The records without the AI place answers whose context is a place's that another source
+    /// gives with an American pronunciation (D-352).
+    ///
+    /// An AI answer never hides a sourced pronunciation of the same place: Wikipedia stores
+    /// *New Melle, Missouri* as *Melle*, so the AI's *New Melle* with that context is left out,
+    /// whatever its spelling.
+    ///
+    /// - Parameter records: Every source's records.
+    /// - Returns: The records kept, in their order.
+    internal static func withoutHiddenPlaces(_ records: [SourcedRecord]) -> [SourcedRecord] {
+        let generated = PipelineConstants.generated
+        let sourcedPlaces = Set(
+            records.filter { sourced in
+                sourced.source != generated && sourced.record.kind == .place
+                    && sourced.record.pronunciations.contains(where: \.language.isAmericanEnglish)
+            }
+            .map { ExactText($0.record.context) })
+        return records.filter { sourced in
+            sourced.source != generated || sourced.record.kind != .place
+                || !sourcedPlaces.contains(ExactText(sourced.record.context))
+        }
+    }
+
     /// Merges records.
     ///
     /// - Parameter records: Every source's records, in any order.
@@ -114,7 +207,8 @@ internal struct Merger: Sendable {
     ///   for a record or entry that breaks a rule, and `.invalidRecord` for a row of the drop
     ///   list that matches nothing (REQ-MRG-10).
     internal func merge(_ records: [SourcedRecord]) throws(PipelineError) -> MergeResult {
-        var placed = try place(records)
+        let kept = Self.withoutHiddenPlaces(records)
+        var placed = try place(kept)
         // REQ-MRG-10, D-208: after records are placed, before pronunciations are joined.
         let dropped = try DropMatcher.apply(drops, to: &placed)
         var entries: [Entry] = []
@@ -131,11 +225,14 @@ internal struct Merger: Sendable {
         }
         entries.sort(by: Self.sorts)
         try Self.checkDistinct(entries)
+        // D-362: after the check, which needs entries of one kind, spelling, and context adjacent.
+        Self.orderPlacesByPopulation(&entries, populations: placePopulations)
         var result = index(entries)
         result.originalsLeftOut = originalsLeftOut
         result.dropped = dropped
         result.capitalsApart = made.count(where: \.isCapitalsOnly)
         result.accentsApart = made.count { !$0.accents.isEmpty }
+        result.generatedPlacesLeftOut = records.count - kept.count
         return result
     }
 

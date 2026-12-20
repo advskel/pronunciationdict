@@ -22,4 +22,8 @@ internal struct MergeResult: Sendable, Hashable {
 
     /// How many entries are accented spellings that stand apart from the plain one (D-227).
     internal var accentsApart = 0
+
+    /// How many AI place answers were left out because a place record from another source has
+    /// their context (D-352).
+    internal var generatedPlacesLeftOut = 0
 }

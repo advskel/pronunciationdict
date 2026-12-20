@@ -206,6 +206,40 @@ internal struct WiktionarySelectionTests {
     }
 
     @Test
+    internal func `D-361 a note with D-140's own words skips the sound and is logged`() throws {
+        let result = try Self.chosen(
+            #"{"ipa": "/ˈlaɪˌbɛɹi/", "note": "nonstandard, often stigmatized", "tags": ["US"]}, "#
+                + #"{"ipa": "/ˈkjupɑn/", "note": "hypercorrection", "tags": ["US"]}, "#
+                + #"{"ipa": "/ˈpæstɚəl/", "note": "non-standard but common", "tags": ["US"]}, "#
+                + #"{"ipa": "/ˈjɛlɚ/", "note": "dated, uncommon, folk speech", "tags": ["US"]}, "#
+                + #"{"ipa": "/ˈθɝɾi/", "note": "Early Modern English", "tags": ["US"]}, "#
+                + #"{"ipa": "/ˈlaɪbɹɛɹi/", "tags": ["US"]}"#
+        )
+        #expect(result.ipa == ["/ˈlaɪbɹɛɹi/"])
+        #expect(
+            result.reasons == [
+                "skipped qualifier nonstandard (D-140)",
+                "skipped qualifier hypercorrection (D-140)",
+                "skipped qualifier non-standard (D-140)", "skipped qualifier dated (D-140)",
+                "skipped qualifier early modern english (D-140)",
+            ])
+    }
+
+    @Test
+    internal func `D-361 a note naming a US region or other words stays a usage`() throws {
+        let result = WiktionarySelection.choose(
+            try Self.entry(
+                #"{"ipa": "/ˈjɛlə/", "note": "Southern US, folk speech", "tags": ["US"]}, "#
+                    + #"{"ipa": "/ˈjɛloʊ/", "note": "nearly modern; updated", "tags": ["US"]}"#
+            ),
+            location: "yellow"
+        )
+        #expect(
+            result.sounds.map(\.usage) == ["Southern US, folk speech", "nearly modern; updated"])
+        #expect(result.rejects.isEmpty)
+    }
+
+    @Test
     internal func `D-140 an untagged pronunciation with a note is not untagged`() throws {
         let result = try Self.chosen(#"{"ipa": "/mʌnθ/"}, {"ipa": "/mʊnt/", "note": "Dublin"}"#)
         #expect(result.ipa == ["/mʌnθ/"])

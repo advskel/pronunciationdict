@@ -69,6 +69,20 @@ internal struct GeneratedDataTests {
     }
 
     @Test
+    internal func `P-GEN-4 every log line has its canaries, enough close, and adds up`() throws {
+        let version = try GeneratorInstructions.read(root: Self.root).version
+        for line in try Self.logLines() {
+            #expect(line.canaries == PipelineConstants.canariesPerChunk, "\(line.chunk)")
+            #expect(line.closeCanaries >= PipelineConstants.fewestCloseCanaries, "\(line.chunk)")
+            #expect(line.closeCanaries <= line.canaries, "\(line.chunk)")
+            // Every line asked is kept, dropped, or a canary.
+            #expect(line.asked == line.kept + line.dropped + line.canaries, "\(line.chunk)")
+            #expect(line.effort == PipelineConstants.generatorEffort, "\(line.chunk)")
+            #expect((1...version).contains(line.instructions), "\(line.chunk)")
+        }
+    }
+
+    @Test
     internal func `D-321 the AI answers' manifest entry has a fixed version and D-312's credit`()
         throws
     {
@@ -84,9 +98,9 @@ internal struct GeneratedDataTests {
         for text in [generated.name, generated.credit, generated.version] {
             #expect(!text.contains("Claude") && !text.contains("Anthropic"))
         }
-        // D-315: the place list is read by `gaps` only, so it has no row on Data Sources.
+        // D-362: the build orders places by the place list, so it has a row on Data Sources.
         #expect(
-            !SourceRows.rows(of: manifest).contains { $0.code == PipelineConstants.usPlaces })
+            SourceRows.rows(of: manifest).contains { $0.code == PipelineConstants.usPlaces })
         #expect(SourceRows.rows(of: manifest).contains { $0.code == PipelineConstants.generated })
     }
 }

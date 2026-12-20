@@ -148,26 +148,57 @@ extension SearchModel {
             // REQ-SAVE-1; D-276: not once Clear History ran after the query was submitted.
             await steps.save(state.answers, asked: asked, for: state.text)
         }
-        // No wait from here to the result: a submit that joins sees the asks or their end.
+        // No wait from here to step 5: a submit that joins sees the asks or their end.
         guard let ended = guesses.removeValue(forKey: key), ended.lookup == latest else {
             return
         }
-        if ended.answers.isEmpty, let opened = dictionary,
-            let composed = await Self.composedContent(
-                for: ended.text, in: opened, keyList: keyList, didYouMean: ended.didYouMean),
-            ended.lookup == latest
-        {
-            // D-308: step 5 builds from parts only when no model answered.
-            isGuessing = false
-            content = composed
-            noteAnswer()
-            await userData.remember(ended.text, submitted: ended.submission)
+        // D-308: step 5 builds from parts only when no model answered.
+        if ended.answers.isEmpty, await showsComposed(for: ended) {
             return
         }
         isGuessing = false
         // D-269: nothing within the time limit is "No pronunciation found".
         content = Self.guessContent(ended.answers, builder: builder, didYouMean: ended.didYouMean)
         noteAnswer()
+    }
+
+    /// Runs step 5 for a query no model answered, and shows what it gives (D-308).
+    ///
+    /// - Parameter ended: The query's ended guess.
+    /// - Returns: True when nothing more is to be shown: step 5 built an entry, its read failed,
+    ///   or the user moved on meanwhile; false when "No pronunciation found" is still to show.
+    private func showsComposed(for ended: RunningGuess) async -> Bool {
+        guard let opened = dictionary else {
+            return false
+        }
+        let composed = await Self.composedContent(
+            for: ended.text, in: opened, keyList: keyList, didYouMean: ended.didYouMean)
+        // REQ-FB-8, R4-34: the user may have moved on during step 5's reads; a result no longer
+        // on screen changes nothing.
+        guard ended.lookup == latest else {
+            return true
+        }
+        switch composed {
+        case .success(let shown?):
+            isGuessing = false
+            content = shown
+            noteAnswer()
+            await userData.remember(ended.text, submitted: ended.submission)
+            return true
+
+        case .success(nil):
+            return false
+
+        case .failure(let error):
+            // REQ-UI-16, D-366: a failed read shows the dictionary problem; a cancelled one is
+            // "No pronunciation found", as when step 5 builds nothing.
+            guard let problem = DictionaryProblem(error) else {
+                return false
+            }
+            isGuessing = false
+            content = .problem(problem)
+            return true
+        }
     }
 
     /// Keeps a guessed query among the recent searches, once for each submission, when it has

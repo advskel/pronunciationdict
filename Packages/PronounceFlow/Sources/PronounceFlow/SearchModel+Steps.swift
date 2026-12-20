@@ -1,4 +1,5 @@
 import PronounceFallback
+import PronounceKit
 import PronounceStore
 
 /// The steps that run off the main actor (REQ-ARCH-5): the lookup and the suggestions.
@@ -55,20 +56,28 @@ extension SearchModel {
     ///   - opened: The dictionary.
     ///   - keyList: The key list, which a compound waits for (D-278).
     ///   - didYouMean: Step 4's "Did you mean" words, shown above (REQ-FLOW-3).
-    /// - Returns: The composed entry's card, or nil when step 5 builds nothing or a read fails.
+    /// - Returns: The composed entry's card, nil when step 5 builds nothing, or the error of a
+    ///   failed read, which shows the dictionary problem as in the other steps (REQ-UI-16,
+    ///   D-366).
     @concurrent
     nonisolated internal static func composedContent(
         for text: String,
         in opened: OpenedDictionary,
         keyList: KeyListLoader,
         didYouMean: [String]
-    ) async -> SearchContent? {
+    ) async -> Result<SearchContent?, DictionaryReadError> {
         let lookup = Lookup(reader: opened.reader, keyList: keyList)
-        guard let entry = try? await lookup.composed(for: text) else {
-            return nil
+        let entry: Entry?
+        do throws(DictionaryReadError) {
+            entry = try await lookup.composed(for: text)
+        } catch {
+            return .failure(error)
+        }
+        guard let entry else {
+            return .success(nil)
         }
         let cards = CardBuilder(sources: opened.sources).cards(for: [entry])
-        return cards.isEmpty ? nil : .cards(cards, didYouMean: didYouMean)
+        return .success(cards.isEmpty ? nil : .cards(cards, didYouMean: didYouMean))
     }
 
     /// What the area shows for the engines' answers (REQ-UI-12, REQ-UI-23).

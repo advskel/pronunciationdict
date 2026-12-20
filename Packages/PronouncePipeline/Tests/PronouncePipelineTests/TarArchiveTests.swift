@@ -11,8 +11,17 @@ internal struct TarArchiveTests {
     /// Where a header's size field starts.
     private static let sizeOffset = 124
 
+    /// How many digits a header's size field holds, before its closing byte.
+    private static let sizeDigits = 11
+
     /// Where a header's type flag is.
     private static let typeOffset = 156
+
+    /// Where a header's owner and group names lie, ustar's `uname` and `gname`.
+    private static let ownerRange = 265..<329
+
+    /// The owner and group names the test archives carry: neutral ones, no account's (D-355).
+    private static let neutralOwners: Set<String> = ["user", "staff"]
 
     /// How many letters the bodies cycle through.
     private static let alphabet = 26
@@ -48,6 +57,34 @@ internal struct TarArchiveTests {
         #expect(files.keys.allSatisfy { $0.hasPrefix("voa/2026-12-12/") })
         let page = try #require(files["voa/2026-12-12/detail/10.html"])
         #expect(String(bytes: page, encoding: .utf8)?.contains("ABBAS, FERHAT") == true)
+    }
+
+    @Test
+    internal func `D-355 the test archives name no account as an entry's owner or group`() throws {
+        for file in ["voa-snapshot.tar.gz", "sayhow-snapshot.tar.gz"] {
+            let tar = [UInt8](try #require(GzipFile.inflate(Fixture.data(file))))
+            var offset = 0
+            var headers = 0
+            while offset + Self.blockSize <= tar.count {
+                let header = tar[offset..<(offset + Self.blockSize)]
+                if header.allSatisfy({ $0 == 0 }) {
+                    break
+                }
+                let names = header[
+                    (offset + Self.ownerRange.lowerBound)..<(offset + Self.ownerRange.upperBound)
+                ]
+                .split(separator: 0).compactMap { String(bytes: $0, encoding: .utf8) }
+                #expect(Set(names).isSubset(of: Self.neutralOwners), "\(file): \(names)")
+                let sizeStart = offset + Self.sizeOffset
+                let sizeText = try #require(
+                    String(bytes: tar[sizeStart..<(sizeStart + Self.sizeDigits)], encoding: .utf8))
+                let size = try #require(Int(sizeText, radix: 8))
+                offset +=
+                    Self.blockSize + (size + Self.blockSize - 1) / Self.blockSize * Self.blockSize
+                headers += 1
+            }
+            #expect(headers > 0)
+        }
     }
 
     @Test

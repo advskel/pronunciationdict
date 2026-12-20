@@ -4,33 +4,42 @@ Say Me (repository `pronunciation-dict`) is an iOS app that shows how
 to say a word or name, as IPA and as a plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** M0 to M21, M24, M25, and the reviews R1 to R3 are done: the
-evaluation set and its scores (M18, M19), bulk AI answers for the words
-and places the sources lack (M20), accessibility, iPad, the name, and
-the icon (M21), and speech (M25): a Listen button says each American
-English pronunciation in the system's US English voice, from its IPA
-written in Apple's style. Next is R4, the final review.
-Built so far: the
-quality gate, the early checks (results in
-[docs/early-checks.md](docs/early-checks.md)), the core logic, the
-dictionary file, the pipeline with a dictionary from ten sources
-(Wikipedia, with places, people, and organizations in their contexts;
-Say How? and the VOA Pronunciation Guide; Misaki's two dictionaries;
-Wiktionary, with the original pronunciations of loanwords; AmEPD;
-CMUdict; Moby Pronunciator II; and a hand-checked override list) and
-three lists that carry no pronunciations (the 2020 Census's last names
-and first names, and wordfreq's word frequencies), and an app that
-suggests words and names while you type, forgiving typos, looks a word
-up, shows its cards, and links each Wikipedia pronunciation to its
-article. When a word is missing, the app matches the words of a longer
-query, builds plurals, pasts, and -ing forms from their base, corrects
-a typo or offers "Did you mean", and builds compounds and names from
-their parts. When the dictionary has nothing, it guesses with models on
-the phone (a small bundled model, and Apple's on-phone model where the
-phone has it), marks the guess "May be wrong", and saves it. It keeps
-recent searches, favorites, and saved guesses on the phone, copies or
-shares a card's pronunciation, and credits every source and license in
-Settings.
+**Status:** M0 to M21, M24, M25, and the reviews R1 to R4 are done; next
+is M22, the release. Built: the quality gate, the early checks (results
+in [docs/early-checks.md](docs/early-checks.md)), the core logic, the
+dictionary file, and the pipeline. The pipeline builds a dictionary from
+eleven sources:
+- Wikipedia, with places, people, and organizations in their contexts;
+- Say How? and the VOA Pronunciation Guide;
+- Misaki's two dictionaries;
+- Wiktionary, with the original pronunciations of loanwords;
+- AmEPD, CMUdict, and Moby Pronunciator II;
+- a hand-checked override list;
+- AI answers for the words, names, and places the others lack, made in
+  bulk, checked against hidden known words, and marked "May be wrong".
+
+It also reads lists that carry no pronunciations: the 2020 Census's last
+and first names, wordfreq's word frequencies, and the Census Bureau's
+city and town populations.
+
+The app suggests words and names while you type, forgiving typos, looks
+a word up, shows its cards, links each Wikipedia pronunciation to its
+article, and says each American English pronunciation aloud in the
+system's US English voice. When a word is missing, the app:
+1. matches the words of a longer query;
+2. builds plurals, pasts, and -ing forms from their base;
+3. corrects a typo, or offers "Did you mean";
+4. guesses with the small model bundled in the app, which runs on the
+   phone, marks the guess "May be wrong", and saves it (Apple's on-phone
+   model is built in but off in every build, since its answers scored
+   too low);
+5. if the model gives nothing, builds compounds and names from their
+   parts.
+
+It keeps recent searches, favorites, and saved guesses on the phone,
+copies or shares a card's pronunciation, and credits every source and
+license in Settings. The pipeline also scores the sources and the models
+against an evaluation set of 361 checked items (`evaluate`).
 What version 1 is lives in [docs/spec/](docs/spec/README.md).
 The order of the work is in [PLAN.md](PLAN.md). What is still undecided
 is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
@@ -47,26 +56,26 @@ is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 | `App/` | SwiftUI app (target `PronunciationDict`), iOS 18 and later |
 | `Packages/PronounceKit/` | Core logic, as a pure-Swift package with no dependencies |
 | `Packages/PronounceStore/` | The dictionary file (its schema, writer, and read-only reader) and the phone's own data (`user.sqlite`: recent searches, favorites, saved guesses), on GRDB |
-| `Packages/PronouncePipeline/` | Swift command-line tool that builds the dictionary: `fetch`, `import`, `build`, `fixture`, and `report` so far |
+| `Packages/PronouncePipeline/` | Swift command-line tool that builds the dictionary: `fetch`, `import`, `build`, `fixture`, and `report`; `evaluate` scores sources and models; `gaps` and `check-generated` make and check the bulk AI answers |
 | `Packages/PronounceFlow/` | The logic behind the app's screens: the lookup, the screen's state, and the result cards (D-124) |
-| `Packages/PronounceFallback/` | The model engines that guess a word the dictionary lacks: the small on-phone model (swift-bart-g2p) and Apple's on-phone model |
+| `Packages/PronounceFallback/` | The model engines that guess a word the dictionary lacks: the small on-phone model (swift-bart-g2p), and Apple's on-phone model, which is off in every build (D-303) |
 | `Packages/PronounceGate/` | The gate's own tool: the doc-comment, coverage, and version checks |
 | `Makefile` | `make check`, the gate; `make help` lists the rest |
 | `licenses/` | Third-party license texts, and `DATA.md`: the license of each data file in git |
-| `data/` | The source manifest (`sources.json`), the override list, the fixture records and the fixture dictionary (`fixtures/`), and other inputs; downloads, importer output, and build output are not in git |
+| `data/` | The source manifest (`sources.json`), the override list, the drop list, the bulk AI answers (`generated/`), the evaluation set and its results (`eval/`), the fixture records and the fixture dictionary (`fixtures/`); downloads, importer output, and build output are not in git |
 
 ## Tools
 
 Xcode 27.3 (Swift 6.4, with swift-format inside), SwiftLint 0.65.1, and
-Git LFS. Nothing else. `make check` refuses to run with another Xcode or
-SwiftLint. Its first run downloads the pinned packages: GRDB and
+Git LFS. Nothing else. `make check` refuses to run with another Xcode,
+another SwiftLint, or a `swift` on the path other than Xcode's (D-283). Its first run downloads the pinned packages: GRDB and
 swift-bart-g2p for the app, swift-argument-parser and SwiftSoup for the pipeline, and swift-syntax
 for the gate's tool. Run it from a folder that is not under `/tmp` or `/var`:
 the analyzer lane cannot read the app's build log there, and fails. The project file uses Xcode 27's JSON format.
 
 ## Licenses
 
-The code is under the MIT license ([LICENSE](LICENSE)). The app's name,
+The code and the documents (`docs/`, `PLAN.md`, `CLAUDE.md`, `.claude/`, and this file) are under the MIT license ([LICENSE](LICENSE), D-366). The app's name,
 Say Me, and its icon are not: they are reserved, all rights reserved
 (D-332). The data is not under the MIT license either:
 
@@ -79,6 +88,10 @@ Say Me, and its icon are not: they are reserved, all rights reserved
   (`data/overrides-sources.tsv`), and the fixture files written by hand
   (`data/fixtures/sources.json`, `override.jsonl`, `drops.tsv`,
   `generated.jsonl`).
+- The bulk AI answers (`data/generated/`), the evaluation set
+  (`data/eval/testset.jsonl`), and the evaluation's reports and scores
+  are under CC BY-SA 4.0 too. The evaluation's copies of each source's
+  own records keep that source's license.
 - The other fixture records and the pipeline's test fixtures are
   excerpts of the sources, under each source's own license: CC BY-SA
   4.0 (Wikipedia, Wiktionary, wordfreq), Apache 2.0 (Misaki), BSD

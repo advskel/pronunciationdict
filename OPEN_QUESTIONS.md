@@ -27,6 +27,4 @@ question. Tasks that need no decision are in `TODO.md`. IDs such as
 Each was found in planning or in a review, as its row says, and has a
 suggested answer; none is settled.
 
-| ID | Gap | Suggested answer | Needed by |
-|---|---|---|---|
-| O-157 | A compound built in step 5 loses the boundary between its parts: normalizing moves the second part's stress to the onset REQ-SYL-3 picks, so *walkroute* is ˈwɔˌkɹut and respells WAW-kroot, not WAWK-root. Found in R3. M19's planning found the dictionary's own compounds split the same way, since a stress mark always stands where the longest onset begins (REQ-IPA-2, D-77): *walkway* ˈwɔˌkweɪ respells WAW-kway, *lifeline* ˈlaɪˌflaɪn LYE-flyne, and *Pittsfield* ˈpɪtˌsfild PIT-sfeeld (found in M18). A fix needs a rule for where a stress mark may stand, which touches the whole dictionary; no evaluation figure depends on it, since the scores ignore secondary marks (REQ-MRG-2). The owner moved it to R4 in M19's planning. | Keep the parts' boundary as a syllable boundary in a composed pronunciation; for the dictionary's own words, decide in R4. | R4 |
+None is open.

@@ -4,6 +4,9 @@ import PronounceStore
 
 /// What `gaps` reads from the last build: which search keys have an entry, the lookup's steps
 /// 3 and 4 over them, and the canaries of each kind (REQ-GEN-1, REQ-GEN-2, D-317, D-319, D-324).
+///
+/// An entry only the AI answers give counts as none everywhere here, so that the lists are the
+/// same before and after a rebuild (D-324, D-351).
 internal struct DictionarySnapshot {
     /// The search keys that have an entry, an entry only `generated` gives counting as none
     /// (D-324).
@@ -15,16 +18,18 @@ internal struct DictionarySnapshot {
     /// The dictionary.
     private let reader: DictionaryReader
 
-    /// The lookup's matcher over every key, for step 4 (D-317).
+    /// The lookup's matcher over every key but those whose entries only the AI answers give,
+    /// for step 4 (D-317, D-351).
     private let matcher: KeyMatcher
 
-    /// Whether an entry counts as none for `gaps`: every pronunciation comes only from
-    /// `generated` (D-324).
+    /// Whether an entry counts as none for `gaps`: none of its American pronunciations comes
+    /// from a source other than `generated`, so one with only AI answers and a Wiktionary
+    /// original counts too (D-324, D-351).
     ///
     /// - Parameter entry: The entry.
-    /// - Returns: True when only the AI answers give it.
+    /// - Returns: True when only the AI answers give it an American pronunciation.
     internal static func isOnlyGenerated(_ entry: Entry) -> Bool {
-        entry.pronunciations.allSatisfy { $0.sources == [PipelineConstants.generated] }
+        entry.isGeneratedOnly
     }
 
     /// The canary an entry makes, if any: one with an `en-US` pronunciation that two or more
@@ -51,10 +56,14 @@ internal struct DictionarySnapshot {
 
     /// Reads the last build.
     ///
+    /// The keys left out are those whose entries all count as none: every key of an entry
+    /// that only the AI answers give, its context's key and a place's alias included
+    /// (REQ-IDX-1), unless another entry has the key too (D-351).
+    ///
     /// - Parameters:
     ///   - url: The dictionary.
-    ///   - answered: The search keys accepted chunks answer, the only ones an entry from
-    ///     `generated` alone can have.
+    ///   - answered: The search keys accepted chunks answer, the spelling keys of every entry
+    ///     an AI answer can give.
     ///   - exampleKeys: The keys of the instructions' examples, never canaries (D-319).
     /// - Returns: The snapshot.
     /// - Throws: `PipelineError` when the dictionary cannot be read.
@@ -64,17 +73,15 @@ internal struct DictionarySnapshot {
         do {
             let opened = try DictionaryReader(url: url)
             let rows = try await opened.searchKeys()
+            let left = try await generatedOnlyKeys(
+                in: opened, answered: answered.intersection(rows.map(\.key)))
             var keyList = SearchKeyList()
-            for row in rows {
+            // D-351: step 4 corrects to no key only the AI answers give, as step 3 builds from
+            // no such entry.
+            for row in rows where !left.contains(row.key) {
                 try keyList.append(key: row.key, popularity: row.popularity, display: row.display)
             }
-            var shownKeys = Set(rows.map(\.key))
-            for key in answered.intersection(shownKeys) {
-                let entries = try await opened.entries(forKey: key)
-                if entries.allSatisfy(isOnlyGenerated) {
-                    shownKeys.remove(key)
-                }
-            }
+            let shownKeys = Set(rows.map(\.key)).subtracting(left)
             var pools: [EntryKind: [Canary]] = [:]
             let shared = try await opened.entries(
                 withPronunciationSources: PipelineConstants.canaryFamilies)
@@ -94,8 +101,49 @@ internal struct DictionarySnapshot {
         }
     }
 
+    /// The keys whose entries all count as none for `gaps` (D-324, D-351).
+    ///
+    /// An entry only the AI answers give has the spelling key of an AI answer, so the entries of
+    /// those keys are read; each such entry's keys are then checked against every entry that
+    /// has them.
+    ///
+    /// - Parameters:
+    ///   - reader: The dictionary.
+    ///   - answered: The keys accepted chunks answer that the dictionary has.
+    /// - Returns: The keys.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    private static func generatedOnlyKeys(in reader: DictionaryReader, answered: Set<String>)
+        async throws(DictionaryReadError) -> Set<String>
+    {
+        var read: [String: [Entry]] = [:]
+        var candidates: Set<String> = []
+        for key in answered {
+            let entries = try await reader.entries(forKey: key)
+            read[key] = entries
+            for entry in entries where isOnlyGenerated(entry) {
+                // REQ-IDX-1: the spelling's keys, the context's, and a US place's alias.
+                candidates.formUnion(EntryKey.keys(of: entry).map(\.key))
+            }
+        }
+        var left: Set<String> = []
+        for key in candidates {
+            let entries: [Entry]
+            if let known = read[key] {
+                entries = known
+            } else {
+                entries = try await reader.entries(forKey: key)
+            }
+            if !entries.isEmpty, entries.allSatisfy(isOnlyGenerated) {
+                left.insert(key)
+            }
+        }
+        return left
+    }
+
     /// Whether the lookup answers a word on its own, so that an AI entry would hide its answer
-    /// (D-317): step 3 builds it from an entry, or step 4 corrects it automatically.
+    /// (D-317): step 3 builds it from an entry, or step 4 corrects it automatically, each as
+    /// PronounceKit decides it for the app's lookup too (D-354), over the entries and keys from
+    /// sources other than the AI answers (D-351).
     ///
     /// - Parameter word: The word.
     /// - Returns: True when the lookup answers it.
@@ -104,25 +152,17 @@ internal struct DictionarySnapshot {
         var bases: [(base: InflectionBase, entries: [Entry])] = []
         do {
             for base in InflectionBase.candidates(of: word) {
-                let entries = try await reader.entries(forKey: SpellingKeys.searchKey(base.text))
-                bases.append((base, entries.filter { !Self.isOnlyGenerated($0) }))
+                bases.append(
+                    (base, try await reader.entries(forKey: SpellingKeys.searchKey(base.text))))
             }
         } catch {
             throw .unreadableFile(file: PipelineConstants.dictionaryPath, reason: "\(error)")
         }
-        // Step 3, as the lookup runs it: every `word` base before any `name` base (D-244).
-        for kind in [EntryKind.word, .name] {
-            for (base, entries) in bases {
-                if let entry = entries.first(where: { $0.kind == kind }),
-                    WordForms.inflection(spelling: word, base: entry, ending: base.ending) != nil
-                {
-                    return true
-                }
-            }
+        // Step 3 (REQ-WF-1, D-244), never from an entry only the AI answers give (D-317).
+        if await WordForms.inflection(of: word, bases: bases, skipsGeneratedOnly: { true }) != nil {
+            return true
         }
-        // Step 4 (P-SRCH-5, D-245, D-307).
-        let matches = matcher.correctionMatches(
-            of: word, count: PipelineConstants.didYouMeanCount + 1)
-        return matcher.automaticCorrection(in: matches) != nil
+        // Step 4 (P-SRCH-5, P-SRCH-6, D-245, D-307, D-353).
+        return matcher.correction(of: word).automatic != nil
     }
 }

@@ -143,6 +143,15 @@ internal struct WikipediaReaderTests {
     }
 
     @Test
+    internal func `D-366 the words where ɒr is ɑɹ are an exact list`() throws {
+        // A spelling that only holds one of the five keeps ɔɹ.
+        #expect(
+            try Self.read("t ə ˈ m ɒr oʊ ˌ l æ n d", spelling: "Tomorrowland")
+                == ["təˈmɔɹoʊˌlænd"])
+        #expect(try Self.read("ˈ b ɒr oʊ ɪ ŋ", spelling: "borrowing") == ["ˈbɔɹoʊɪŋ"])
+    }
+
+    @Test
     internal func `REQ-CONV-4 juː, jʊər, and the nasal vowels`() throws {
         #expect(try Self.read("ˈ m juː z ɪ k") == ["ˈmjuzɪk"])
         #expect(try Self.read("p jʊər") == ["pjʊɹ"])

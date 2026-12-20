@@ -160,7 +160,7 @@ internal struct SearchScreen: View {
         }
     }
 
-    /// The quiet progress mark while Apple's on-phone model answers (`06` §4, REQ-FB-6, D-269).
+    /// The quiet progress mark while the small on-phone model answers (`06` §4, REQ-FB-6, D-269).
     private var guessingMark: some View {
         ProgressView()
             .frame(maxWidth: .infinity)
@@ -256,6 +256,8 @@ internal struct SearchScreen: View {
             } label: {
                 Text(DisplayTexts.searchInstead(for: correction.typed))
             }
+            // R4-37: only the button runs "Search instead"; a tap on the sentence does nothing.
+            .buttonStyle(.borderless)
         }
     }
 

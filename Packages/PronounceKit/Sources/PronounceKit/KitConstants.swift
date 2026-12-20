@@ -78,6 +78,19 @@ internal enum KitConstants {
     /// (REQ-IPA-10).
     internal static let overrideSource = "override"
 
+    /// P-SRC: the code of Wikipedia, whose references are articles' titles (REQ-DB-10), read by
+    /// the app and the pipeline (REQ-ARCH-6, D-354).
+    internal static let wikipediaSource = "wikipedia"
+
+    /// P-SRC: the code of the AI answers made in bulk, whose entries step 3 and `gaps` may pass
+    /// over (D-351, D-353).
+    internal static let generatedSource = "generated"
+
+    /// P-SRCH-7: the range of a key's popularity, from the lowest figure, which is also the
+    /// figure with no data, to the figure of rank 1; read by the store and the pipeline
+    /// (REQ-ARCH-6, D-354).
+    internal static let popularityRange: ClosedRange<Int> = 1...255
+
     /// P-CONV-1: the most readings one General IPA string gives through its optional parts
     /// (D-85).
     internal static let mostReadings = 4
@@ -127,6 +140,10 @@ internal enum KitConstants {
     /// P-SRCH-5: how much dearer a match that stops an automatic correction may be, 0.5, in
     /// half-points (D-307).
     internal static let automaticCorrectionRivalCost = 1
+
+    /// P-SRCH-6: the most "Did you mean" words; step 4 reads one more match, so that P-SRCH-5
+    /// sees a tie, in the app and in `gaps` alike (D-317, D-354).
+    internal static let didYouMeanCount = 3
 
     /// P-WF-1: the fewest letters of a base word, counted in its search key.
     internal static let shortestBase = 3

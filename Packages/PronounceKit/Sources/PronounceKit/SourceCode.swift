@@ -5,6 +5,13 @@ public struct SourceCode: Sendable, Hashable, RawRepresentable, CustomStringConv
     /// The override list (P-SRC), whose pronunciations keep the vowel before ɹ (REQ-IPA-10).
     public static let override = Self(rawValue: KitConstants.overrideSource)
 
+    /// Wikipedia (P-SRC), whose references are articles' titles (REQ-DB-10).
+    public static let wikipedia = Self(rawValue: KitConstants.wikipediaSource)
+
+    /// The AI answers made in bulk (P-SRC), whose entries step 3 and `gaps` may pass over
+    /// (D-351, D-353).
+    public static let generated = Self(rawValue: KitConstants.generatedSource)
+
     /// The code.
     public let rawValue: String
 

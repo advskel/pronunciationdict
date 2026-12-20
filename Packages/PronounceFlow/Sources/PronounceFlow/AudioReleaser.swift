@@ -3,8 +3,6 @@ import AVFAudio
 /// The synthesizer's delegate, which gives the audio back once no word is being said
 /// (REQ-UI-30, D-337).
 internal final class AudioReleaser: NSObject, AVSpeechSynthesizerDelegate {
-    // The delegate's signature names the word, which the release does not need.
-    // swiftlint:disable unused_parameter
     /// A word finished.
     ///
     /// The word itself does not matter: the audio is given back when none is being said.
@@ -13,13 +11,13 @@ internal final class AudioReleaser: NSObject, AVSpeechSynthesizerDelegate {
     ///   - synthesizer: The synthesizer.
     ///   - utterance: The word.
     nonisolated internal func speechSynthesizer(
-        _ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance
-    ) {  // swiftlint:enable unused_parameter
+        _ synthesizer: AVSpeechSynthesizer,
+        // swiftlint:disable:next unused_parameter - the delegate names the word; it is not needed
+        didFinish utterance: AVSpeechUtterance
+    ) {
         release(synthesizer)
     }
 
-    // The delegate's signature names the word, which the release does not need.
-    // swiftlint:disable unused_parameter
     /// A word was stopped.
     ///
     /// The word itself does not matter: the audio is given back when none is being said.
@@ -28,8 +26,10 @@ internal final class AudioReleaser: NSObject, AVSpeechSynthesizerDelegate {
     ///   - synthesizer: The synthesizer.
     ///   - utterance: The word.
     nonisolated internal func speechSynthesizer(
-        _ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance
-    ) {  // swiftlint:enable unused_parameter
+        _ synthesizer: AVSpeechSynthesizer,
+        // swiftlint:disable:next unused_parameter - the delegate names the word; it is not needed
+        didCancel utterance: AVSpeechUtterance
+    ) {
         release(synthesizer)
     }
 

@@ -78,9 +78,10 @@ internal struct ChunkCheck: Sendable {
         closeCanaries = close
         kept = keptRecords
         failed = failedLines
-        // P-GEN-4: fewer close canaries than the floor, or more than the share failing, rejects.
+        // P-GEN-4: fewer close canaries than the floor, whatever the number of canaries, or more
+        // than the share failing, rejects.
         isAccepted =
-            close >= min(PipelineConstants.fewestCloseCanaries, canaries.count)
+            close >= PipelineConstants.fewestCloseCanaries
             && Double(failureCount) <= PipelineConstants.largestFailedShare * Double(lines.count)
     }
 

@@ -52,8 +52,9 @@ internal enum EvaluationReport {
         ]
         for (name, outcomes) in engines {
             lines += ["", "## \(name)", ""]
-            lines += table(outcomes.filter { !isLeftOut($0.item) })
-            let failed = outcomes.count(where: \.failedCheck)
+            let counted = outcomes.filter { !isLeftOut($0.item) }
+            lines += table(counted)
+            let failed = counted.count(where: \.failedCheck)
             lines += [
                 "", "Answers rejected by the checks of `08` §1, counted as no answer: \(failed).",
             ]
@@ -98,7 +99,8 @@ internal enum EvaluationReport {
     }
 
     /// For each pair of sources whose order is in question and that were both evaluated, how
-    /// often each is exact on the items both answer with different sounds (D-296).
+    /// often only the first, only the second, both, or neither is exact on the items both answer
+    /// with different sounds (D-296, D-364).
     ///
     /// - Parameter engines: Every engine's and source's outcomes.
     /// - Returns: The section's lines, or none.
@@ -112,7 +114,7 @@ internal enum EvaluationReport {
             else {
                 continue
             }
-            var counts = (first: 0, second: 0, neither: 0, total: 0)
+            var counts = (first: 0, second: 0, both: 0, neither: 0, total: 0)
             for (one, other) in zip(first, second) where !isLeftOut(one.item) {
                 guard let oneScore = one.score, let otherScore = other.score,
                     let oneIPA = one.answered.flatMap({ try? AmericanIPA($0) }),
@@ -122,19 +124,26 @@ internal enum EvaluationReport {
                     continue
                 }
                 counts.total += 1
-                if oneScore.isExact {
+                // An item may accept several pronunciations, so both can be right (D-364).
+                switch (oneScore.isExact, otherScore.isExact) {
+                case (true, false):
                     counts.first += 1
-                } else if otherScore.isExact {
+
+                case (false, true):
                     counts.second += 1
-                } else {
+
+                case (true, true):
+                    counts.both += 1
+
+                case (false, false):
                     counts.neither += 1
                 }
             }
             lines += [
                 "", "## \(pair.first) against \(pair.second)", "",
                 "Items both answer with different sounds: \(counts.total). Exact: "
-                    + "\(pair.first) \(counts.first), \(pair.second) \(counts.second), "
-                    + "neither \(counts.neither).",
+                    + "\(pair.first) alone \(counts.first), \(pair.second) alone \(counts.second), "
+                    + "both \(counts.both), neither \(counts.neither).",
             ]
         }
         return lines

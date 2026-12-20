@@ -20,8 +20,8 @@ internal enum EntryBuilder {
         // REQ-MRG-2, D-215: forms linked through each other join, so the test need not be
         // transitive.
         let groups = SoundGroups.grouping(units)
-        let merged = groups.values.map(MergedPronunciation.init).sorted(
-            by: MergedPronunciation.precedes)
+        // REQ-MRG-3, REQ-MRG-7; D-360 for an entry of AI answers alone.
+        let merged = MergedPronunciation.ordered(groups.values.map(MergedPronunciation.init))
         let labels = labels(of: merged)
         let spelling = spelling(of: entryID, units: units, merged: merged)
         let detail =

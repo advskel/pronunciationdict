@@ -26,6 +26,11 @@ internal struct BuildReport {
     /// The test lists (D-116).
     internal let lists: [TestList]
 
+    /// The AI answers checked against the same name inside a sourced entry (D-366).
+    internal var insideNames: InsideNameCheck {
+        InsideNameCheck(entries: merged.entries.map(\.entry))
+    }
+
     /// The report's text.
     internal var markdown: String {
         var lines = [
@@ -153,6 +158,13 @@ internal struct BuildReport {
             "Entries that stand apart from another of their merge key and kind, sharing no "
                 + "American pronunciation with it: in capitals only (D-189) "
                 + "\(merged.capitalsApart); with accents (D-227) \(merged.accentsApart).",
+            "",
+            "AI place answers left out, a place record from another source having their "
+                + "context (D-352): \(merged.generatedPlacesLeftOut).",
+            "",
+            "AI answers of one word whose consonants differ from the same name standing as a "
+                + "word inside a sourced entry of several words (D-366): "
+                + "\(insideNames.differing) of \(insideNames.compared) compared.",
         ]
         return lines + [""] + dropSection()
     }

@@ -19,4 +19,16 @@ internal enum GateConstants {
     /// P-UI-1: the smallest contrast between the accent color and each background it stands on,
     /// as WCAG 2 computes it (D-329).
     internal static let accentContrast = 4.5
+
+    /// P-VER-7 to P-VER-9 and P-VER-11: each third-party package's version (REQ-SEC-2).
+    ///
+    /// Each is keyed by the identity a resolved-versions file gives it. Each but swift-syntax may
+    /// move within its minor line in a manifest; the resolved files fix this one.
+    internal static let pinnedPackages = [
+        "grdb.swift": "7.12.1",
+        "swift-bart-g2p": "0.4.0",
+        "swift-argument-parser": "1.8.2",
+        "swiftsoup": "2.15.0",
+        "swift-syntax": "604.0.0",
+    ]
 }

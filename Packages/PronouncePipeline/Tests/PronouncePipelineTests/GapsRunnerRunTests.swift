@@ -1,0 +1,235 @@
+import Foundation
+import PronounceKit
+import PronounceStore
+import Testing
+
+@testable import PronouncePipeline
+
+/// Tests of a whole run of `gaps` on a small repository over the fixture dictionary (REQ-GEN-1,
+/// REQ-GEN-2, P-GEN-2, P-GEN-3, P-GEN-5, P-GEN-7, D-319, D-323, R4-45).
+@Suite(.timeLimit(.minutes(2)))
+internal struct GapsRunnerRunTests {
+    /// The fixture dictionary.
+    private static let fixture = EvaluationTests.repository.appendingPathComponent(
+        "data/fixtures/dictionary.sqlite")
+
+    /// The header of the Census file of places, the columns `PlaceList` reads (D-315).
+    private static let placesHeader = "SUMLEV,FUNCSTAT,NAME,STNAME,POPESTIMATE2025"
+
+    /// A MessagePack list of two items.
+    private static let listOfTwo: UInt8 = 0x92
+
+    /// A MessagePack map of two pairs.
+    private static let mapOfTwo: UInt8 = 0x82
+
+    /// The type byte of a MessagePack list with a four-byte length.
+    private static let array32: UInt8 = 0xdd
+
+    /// The bytes of array32's length.
+    private static let lengthBytes = 4
+
+    /// The bits in a byte.
+    private static let byteBits = 8
+
+    /// The made-up words the tests ask: "zu" and three letters, none a key of the fixture or
+    /// near one.
+    ///
+    /// - Parameter count: How many.
+    /// - Returns: The words.
+    private static func madeUpWords(_ count: Int) -> [String] {
+        let letters = Array("bdfgklmnpstv")
+        return (0..<count).map { number in
+            var word = "zu"
+            var rest = number
+            for _ in 0..<3 {
+                word.append(letters[rest % letters.count])
+                rest /= letters.count
+            }
+            return word
+        }
+    }
+
+    /// Wordfreq's file holding one frequency of words, written as array32 so that it may hold
+    /// more than P-GEN-7's words.
+    ///
+    /// - Parameter words: The words, most frequent first.
+    /// - Returns: The gzip file.
+    private static func wordList(_ words: [String]) -> Data {
+        var bytes: [UInt8] = [listOfTwo, mapOfTwo]
+        bytes += TestFiles.pack("format") + TestFiles.pack("cB") + TestFiles.pack("version") + [1]
+        let count = UInt32(words.count)
+        bytes.append(array32)
+        bytes += (0..<lengthBytes).reversed().map { index in
+            UInt8(truncatingIfNeeded: count >> (byteBits * index))
+        }
+        for word in words {
+            bytes += TestFiles.pack(word)
+        }
+        return TestFiles.gzip(Data(bytes), name: nil)
+    }
+
+    /// A repository with the four lists of P-GEN-5 and the instructions.
+    ///
+    /// Both name lists are the fixture `first-names.xlsx`, whose five names the fixture lacks,
+    /// so the surnames give one chunk and the given names, already waiting, none.
+    ///
+    /// - Parameters:
+    ///   - words: The words of wordfreq's list.
+    ///   - places: The rows of the Census file of places after its header.
+    /// - Returns: The repository.
+    /// - Throws: An error when a file cannot be written.
+    private static func root(words: [String], places: [String] = []) throws -> TemporaryRoot {
+        let root = try TemporaryRoot()
+        let csv = ([placesHeader] + places).joined(separator: "\n") + "\n"
+        let files: [String: (name: String, data: Data)] = [
+            "us_places": ("sub-est2025.csv", Data(csv.utf8)),
+            "census_last_names": ("l.xlsx", Fixture.data("first-names.xlsx")),
+            "census_first_names": ("f.xlsx", Fixture.data("first-names.xlsx")),
+            "word_frequency": ("w.gz", wordList(words)),
+        ]
+        try root.writeManifest(files)
+        for (code, file) in files {
+            try root.write(file.data, to: "data/raw/\(code)/\(file.name)")
+        }
+        try root.write(
+            Data("# Instructions\n\nVersion 3, December 19, 2026.\n".utf8),
+            to: "data/generated/INSTRUCTIONS.md")
+        return root
+    }
+
+    /// Runs `gaps` on a repository over the fixture.
+    ///
+    /// - Parameters:
+    ///   - root: The repository.
+    ///   - count: How many chunks to write.
+    /// - Returns: The lines printed.
+    /// - Throws: `PipelineError` when the run fails.
+    private static func run(_ root: TemporaryRoot, count: Int) async throws -> [String] {
+        var runner = GapsRunner(root: root.url)
+        runner.dictionary = fixture
+        return try await runner.run(count: count)
+    }
+
+    /// The names of the chunks a run wrote, in the order it printed them.
+    ///
+    /// - Parameter printed: The lines printed.
+    /// - Returns: The names.
+    private static func written(_ printed: [String]) -> [String] {
+        printed.compactMap { line in
+            line.contains(" canaries), ") ? line.components(separatedBy: ":").first : nil
+        }
+    }
+
+    @Test
+    internal func `P-GEN-2 P-GEN-5 the lists come in order, in chunks of 200, until none is left`()
+        async throws
+    {
+        let root = try Self.root(
+            words: Self.madeUpWords(450), places: ["162,A,Peabody city,Massachusetts,50000"])
+        let printed = try await Self.run(root, count: 10)
+        // Peabody has an entry, and the given names are the surnames already waiting.
+        #expect(Self.written(printed) == ["surnames-1", "words-1", "words-2", "words-3"])
+        #expect(
+            printed.contains("words-1: 205 lines (200 and 5 canaries), data/work/gaps/words-1.txt"))
+        #expect(
+            printed.contains("words-3: 55 lines (50 and 5 canaries), data/work/gaps/words-3.txt"))
+        // `/generate all` stops on this line.
+        #expect(printed.last == "No gaps are left in the lists of P-GEN-5.")
+        let full = try await Self.run(try Self.root(words: Self.madeUpWords(450)), count: 2)
+        #expect(!full.contains("No gaps are left in the lists of P-GEN-5."))
+    }
+
+    @Test
+    internal func `REQ-GEN-2 D-319 five canaries of two families are placed among the lines`()
+        async throws
+    {
+        let root = try Self.root(words: Self.madeUpWords(200))
+        _ = try await Self.run(root, count: 2)
+        let chunk = PendingChunk(name: ChunkName(list: .words, number: 1), root: root.url)
+        let lines = try chunk.lines()
+        let canaries = try chunk.canaries()
+        #expect(canaries.count == 5)
+        let positions = canaries.compactMap { canary in lines.firstIndex(of: canary.line) }
+        #expect(positions.count == 5)
+        // Not all at the end, nor all at the start.
+        #expect(Set(positions) != Set(lines.indices.suffix(5)))
+        #expect(Set(positions) != Set(lines.indices.prefix(5)))
+        let reader = try DictionaryReader(url: Self.fixture)
+        for canary in canaries {
+            let entries = try await reader.entries(
+                forKey: SpellingKeys.searchKey(canary.line.spelling))
+            let pronunciations =
+                entries
+                .filter { $0.kind == .word }
+                .flatMap(\.pronunciations)
+                .filter { canary.accepted.contains($0.ipa) }
+            #expect(!pronunciations.isEmpty, "\(canary.line.spelling)")
+            for pronunciation in pronunciations {
+                let families = Set(
+                    pronunciation.sources.map { source in
+                        PipelineConstants.sourceProfiles[source]?.family ?? source.rawValue
+                    })
+                // REQ-GEN-2: given by two source families or more.
+                #expect(families.count >= 2, "\(canary.line.spelling)")
+            }
+        }
+    }
+
+    @Test
+    internal func `D-323 a new chunk's number follows the accepted and the waiting ones`()
+        async throws
+    {
+        let root = try Self.root(words: Self.madeUpWords(10))
+        let accepted = [
+            ("surnames-4", #"{"spelling": "Kaur", "kind": "name", "prons": [{"ipa": "kɔɹ"}]}"#),
+            ("words-7", #"{"spelling": "rizzler", "kind": "word", "prons": [{"ipa": "ˈɹɪzlɚ"}]}"#),
+        ]
+        for (name, line) in accepted {
+            try root.write(Data((line + "\n").utf8), to: "data/generated/\(name).jsonl")
+        }
+        #expect(Self.written(try await Self.run(root, count: 1)) == ["surnames-5"])
+        let second = try await Self.run(root, count: 1)
+        #expect(second.first?.hasPrefix("surnames-5 waits: 10 of 10 lines unanswered") == true)
+        #expect(Self.written(second) == ["words-8"])
+    }
+
+    @Test
+    internal func `P-GEN-7 only the most frequent 100,000 words are considered`() async throws {
+        // "walk" has an entry, so each copy is passed over; the made-up word comes after them.
+        let word = Self.madeUpWords(1)
+        let last = Array(repeating: "walk", count: 99_999) + word
+        #expect(
+            Self.written(try await Self.run(try Self.root(words: last), count: 3)).last == "words-1"
+        )
+        let past = Array(repeating: "walk", count: 100_000) + word
+        let printed = try await Self.run(try Self.root(words: past), count: 3)
+        #expect(Self.written(printed) == ["surnames-1"])
+        #expect(printed.last == "No gaps are left in the lists of P-GEN-5.")
+    }
+
+    @Test
+    internal func `REQ-GEN-2 gaps fails for a list whose pool cannot give P-GEN-3 canaries`()
+        async throws
+    {
+        // The fixture has too few places that two source families give.
+        let root = try Self.root(words: [], places: ["162,A,Zorbaton city,Ohio,900"])
+        await #expect {
+            try await Self.run(root, count: 1)
+        } throws: { error in
+            guard case PipelineError.badChunk(let message) = error else {
+                return false
+            }
+            return message.hasPrefix("Only ") && message.contains("places-1")
+                && message.contains("P-GEN-3")
+        }
+        #expect(PendingChunk.names(root: root.url).isEmpty)
+        #expect(throws: PipelineError.self) {
+            try GapsRunner.canaries(
+                for: ChunkName(list: .words, number: 1),
+                lines: [],
+                pool: Array(
+                    repeating: Canary(line: GapLine(spelling: "a"), accepted: ["ə"]), count: 4)
+            )
+        }
+    }
+}

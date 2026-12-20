@@ -134,6 +134,33 @@ extension UserStoreTests {
     }
 
     @Test
+    internal func `D-358 Clear History deletes every damaged copy of the file`() async throws {
+        let store = try Self.store()
+        try await store.addRecentSearch("Peabody", key: "peabody", at: Self.start)
+        let folder = Self.url.deletingLastPathComponent()
+        let copies = [
+            "user-damaged.sqlite", "user-damaged.sqlite-journal", "user-damaged-2.sqlite",
+            "user-damaged-2.sqlite-wal", "user-damaged-12.sqlite-shm",
+        ]
+        let others = [
+            "user-damaged-x.sqlite", "user-damaged.sqlite.txt", "other-damaged.sqlite",
+            "user-damaged-.sqlite", "notes.txt",
+        ]
+        for name in copies + others {
+            try Data("zqxsearch".utf8).write(to: folder.appendingPathComponent(name))
+        }
+        try await store.clearHistory()
+        let left = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        for name in copies {
+            #expect(!left.contains(name), "\(name) is still there")
+        }
+        for name in others + ["user.sqlite"] {
+            #expect(left.contains(name), "\(name) was deleted")
+        }
+        #expect(try await store.recentSearches().isEmpty)
+    }
+
+    @Test
     internal func `REQ-USR-1 a clock stuck in the past still gives a newer time each write (R3-1)`()
         async throws
     {

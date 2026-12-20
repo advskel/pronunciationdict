@@ -141,4 +141,58 @@ internal struct DocCommentCheckerTests {
         let expected = "Folder/File.swift:2:3: error: the function has no doc comment (REQ-DEV-4)"
         #expect(findings.map(\.text) == [expected])
     }
+
+    @Test
+    internal func `REQ-DEV-4 a doc comment needs a summary before its first entry (R4-18)`() {
+        let source = """
+            /// - Returns: One.
+            func f() -> Int { 1 }
+            /**
+                - Returns: Two.
+            */
+            func g() -> Int { 2 }
+            /// One.
+            ///
+            /// - Returns: One.
+            func h() -> Int { 1 }
+            """
+        #expect(
+            CheckerHarness.messages(source) == [
+                "2: the doc comment has no summary before its first entry",
+                "6: the doc comment has no summary before its first entry",
+            ])
+    }
+
+    @Test
+    internal func `REQ-DEV-4 the marks of an empty block comment are not text (R4-18)`() {
+        let source = """
+            /** */
+            func f() {}
+            /**
+                * A summary.
+            */
+            func g() {}
+            """
+        #expect(CheckerHarness.messages(source) == ["2: the function has no doc comment"])
+    }
+
+    @Test
+    internal func `REQ-DEV-4 a callout after the parameters ends their list (R4-19)`() {
+        let source = """
+            /// A summary.
+            ///
+            /// - Parameters:
+            ///   - a: One.
+            ///   - b: Two.
+            /// - Note: Not a parameter.
+            /// - Important: Nor this.
+            func f(a: Int, b: Int) {}
+            """
+        #expect(CheckerHarness.messages(source).isEmpty)
+        let missing = source.replacingOccurrences(of: "///   - b: Two.\n", with: "")
+        #expect(
+            CheckerHarness.messages(missing) == [
+                "7: the doc comment has no entry for the parameter 'b'"
+            ])
+    }
 }

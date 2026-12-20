@@ -106,6 +106,17 @@ internal struct SayHowImporterTests {
     }
 
     @Test
+    internal func `REQ-IMP-2 an empty respelling and a name no part of fits are rejected`() {
+        #expect(throws: RejectReason.noRespelling) {
+            try SayHowImporter.record(from: "Picoult, Jodi ( )")
+        }
+        // REQ-IMP-4: neither "Jodi" nor "Picoult" can be /ˈdʒɑnz/.
+        #expect(throws: RejectReason.nothingFits) {
+            try SayHowImporter.record(from: "Picoult, Jodi (JONZ)")
+        }
+    }
+
+    @Test
     internal func `D-170 an archive without the page is refused`() throws {
         #expect(throws: PipelineError.self) {
             try SayHowImporter().importRows(

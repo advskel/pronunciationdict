@@ -27,13 +27,15 @@ internal struct AppLookRulesTests {
         [0, 0, 0], [28, 28, 30].map { $0 / 255 }, [44, 44, 46].map { $0 / 255 },
     ]
 
-    /// The SwiftUI calls whose first unlabeled argument is text the screen shows or VoiceOver
-    /// says (REQ-UI-4).
+    /// The SwiftUI calls whose first unlabeled argument, or `prompt`, is text the screen shows or
+    /// VoiceOver says (REQ-UI-4, R4-21).
     private static let textCalls: Set<String> = [
         "Text", "Label", "Button", "Toggle", "Link", "Section", "Menu", "ShareLink",
-        "LabeledContent",
-        "navigationTitle", "accessibilityLabel", "accessibilityHint", "accessibilityValue", "help",
-        "alert", "confirmationDialog", "searchable",
+        "LabeledContent", "TextField", "SecureField", "NavigationLink", "ProgressView",
+        "ContentUnavailableView", "Picker", "DisclosureGroup", "Stepper", "GroupBox",
+        "navigationTitle", "navigationBarTitle", "accessibilityLabel", "accessibilityHint",
+        "accessibilityValue", "accessibilityInputLabels", "help", "badge", "alert",
+        "confirmationDialog", "searchable",
     ]
 
     /// What makes motion in SwiftUI (REQ-A11Y-4).
@@ -94,7 +96,7 @@ internal struct AppLookRulesTests {
     }
 
     /// Finds text the screen shows straight from a string literal: a call of `textCalls` whose
-    /// first argument has no label and is a literal, such as `Text("Hello")`.
+    /// text argument holds a literal, such as `Text("Hello")` (R4-21).
     ///
     /// - Parameter source: Swift code.
     /// - Returns: Each such call, as written.
@@ -183,6 +185,15 @@ internal struct AppLookRulesTests {
             #"Text("Hello")"#, #"Button("Go") { }"#, #"view.navigationTitle("Title")"#,
             #"x.accessibilityLabel("IPA")"#, #"Label("Star", systemImage: "star")"#,
             #"Section("Heading") { }"#,
+            // R4-21: reviewer 1's eleven calls, and a literal that is part of the text.
+            #"NavigationLink("About") { AboutScreen() }"#, #"ProgressView("Loading")"#,
+            #"TextField("Word or name", text: $query)"#, #"Picker("Voice", selection: $v) { }"#,
+            #"DisclosureGroup("More") { }"#,
+            #"ContentUnavailableView("No favorites yet", systemImage: "star")"#,
+            #"view.searchable(text: $query, prompt: "Word or name")"#,
+            #"Text(isOn ? "On" : "Off")"#, #"view.badge("New")"#,
+            #"view.navigationBarTitle("Title")"#, #"view.accessibilityInputLabels(["Listen"])"#,
+            #"Text("a" + b)"#,
         ]
         for sample in seen {
             #expect(Self.literalTexts(in: sample).count == 1, "\(sample)")
@@ -190,6 +201,8 @@ internal struct AppLookRulesTests {
         let left = [
             #"Text(verbatim: "x")"#, "Text(DisplayTexts.hint)", #"Image(systemName: "star")"#,
             #"Label { Text(x) } icon: { Image(systemName: "star") }"#,
+            #"Label(title, systemImage: "star")"#, #"Text(DisplayTexts.text(for: "key"))"#,
+            #"view.searchable(text: $query, prompt: DisplayTexts.hint)"#,
         ]
         for sample in left {
             #expect(Self.literalTexts(in: sample).isEmpty, "\(sample)")
@@ -206,5 +219,81 @@ internal struct AppLookRulesTests {
             // A file that moves anything reads the setting, and its motion depends on it.
             #expect(source.contains("accessibilityReduceMotion"), "in \(path)")
         }
+    }
+
+    @Test
+    internal func `P-UI-1 no button or link label is drawn at part of the accent (R4-35)`()
+        throws
+    {
+        // The contrast test above computes the full accent, the color a button's or a link's
+        // label then takes; a hierarchical style would draw it at part strength (REQ-A11Y-3).
+        for (path, source) in try Self.appFiles() {
+            let found = ViewRuleScan.faintLabels(in: source)
+            #expect(found.isEmpty, "in \(path): \(found)")
+        }
+        let seen = [
+            "Button(action: a) { Text(x).foregroundStyle(.secondary) }",
+            "Button { a() } label: { Text(x) }.foregroundStyle(.tertiary)",
+            "Link(destination: u) { Text(x).foregroundStyle(.secondary) }",
+            """
+            struct V { var line: some View { Text(x).foregroundStyle(.secondary) }
+            var body: some View { Button(action: a) { line } } }
+            """,
+        ]
+        for sample in seen {
+            #expect(ViewRuleScan.faintLabels(in: sample).count == 1, "\(sample)")
+        }
+        let left = [
+            "Button(action: a) { Text(x) }", "Text(x).foregroundStyle(.secondary)",
+            "Button { Text(x).foregroundStyle(.secondary) } label: { Text(y) }",
+        ]
+        for sample in left {
+            #expect(ViewRuleScan.faintLabels(in: sample).isEmpty, "\(sample)")
+        }
+    }
+
+    @Test
+    internal func `REQ-UI-15 a button that shares a row with other views has a style (R4-37)`()
+        throws
+    {
+        // In a List, a row's one button with the default style takes a tap anywhere on the row,
+        // so a tap on the correction sentence would run "Search instead".
+        for (path, source) in try Self.appFiles() {
+            let found = ViewRuleScan.sharedRowButtons(in: source)
+            #expect(found.isEmpty, "in \(path): \(found)")
+        }
+        let seen = [
+            "VStack { Text(a); Button { b() } label: { Text(c) } }",
+            "HStack { if x { Text(a) } else { Button(action: b) { Text(c) } }; Text(d) }",
+        ]
+        for sample in seen {
+            #expect(ViewRuleScan.sharedRowButtons(in: sample).count == 1, "\(sample)")
+        }
+        let left = [
+            "VStack { Text(a); Button { b() } label: { Text(c) }.buttonStyle(.borderless) }",
+            "VStack { Button { b() } label: { Text(c) } }",
+        ]
+        for sample in left {
+            #expect(ViewRuleScan.sharedRowButtons(in: sample).isEmpty, "\(sample)")
+        }
+    }
+
+    @Test
+    internal func `REQ-UI-17 a row's tap area spans the row's width (R4-38)`() throws {
+        // D-335: a tap anywhere on a Favorites row opens it, at every text size.
+        for (path, source) in try Self.appFiles() {
+            let found = ViewRuleScan.narrowTapAreas(in: source)
+            #expect(found.isEmpty, "in \(path): \(found)")
+        }
+        #expect(ViewRuleScan.narrowTapAreas(in: "row(item).contentShape(Rectangle())").count == 1)
+        #expect(
+            ViewRuleScan.narrowTapAreas(
+                in: "row(item).frame(maxWidth: 200).contentShape(Rectangle())"
+            ).count == 1)
+        #expect(
+            ViewRuleScan.narrowTapAreas(
+                in: "row(item).frame(maxWidth: .infinity, alignment: .leading)"
+                    + ".contentShape(Rectangle())"
+            ).isEmpty)
     }
 }

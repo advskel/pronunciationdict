@@ -36,7 +36,9 @@ internal struct FavoritesScreen: View {
                 // swiftlint:disable:next accessibility_trait_for_button
                 row(item)
                     // REQ-A11Y-1: a tap anywhere opens the favorite, while VoiceOver reads
-                    // the spelling (a button) and the IPA apart, as on a card.
+                    // the spelling (a button) and the IPA apart, as on a card. The row spans
+                    // its width first, so that it takes a tap at every text size (R4-38).
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                     .onTapGesture { open(item) }
                     .swipeActions {

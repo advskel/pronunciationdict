@@ -28,10 +28,6 @@ extension PipelineConstants {
     /// P-GEN-7: the most frequent words considered for generation (D-317).
     internal static let frequentWordsConsidered = 100_000
 
-    /// P-SRCH-6: the "Did you mean" words, one more of which step 4 reads to correct
-    /// automatically, as the lookup does (D-317).
-    internal static let didYouMeanCount = 3
-
     /// REQ-GEN-2, D-319: the fewest source families that give a canary's pronunciation.
     internal static let canaryFamilies = 2
 
@@ -75,13 +71,14 @@ extension PipelineConstants {
         "corporation",
     ]
 
-    /// D-323: the extra word of a New England town's legal name ("Weymouth Town city").
-    internal static let newEnglandTownWord = "Town"
+    /// D-323: the extra word of a town's legal name ("Weymouth Town city").
+    internal static let extraTownWord = "Town"
 
-    /// D-323: the New England states, whose towns' legal names may carry `newEnglandTownWord`.
-    internal static let newEnglandStates: Set<String> = [
-        "Connecticut", "Maine", "Massachusetts", "New Hampshire", "Rhode Island", "Vermont",
-    ]
+    /// D-323: the state whose towns' legal names carry the extra word.
+    ///
+    /// All 13 such names in the Census file are Massachusetts towns; elsewhere "Town" is part of
+    /// the name, as in Old Town, Maine (R4-43).
+    internal static let extraTownWordState = "Massachusetts"
 
     /// D-325: the word before "township" in a Michigan charter township, dropped with it.
     internal static let charterWord = "charter"

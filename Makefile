@@ -20,9 +20,16 @@ APP_BUILD := .build/DerivedData
 # Where the analyzer lane rebuilds the app from nothing (D-63).
 APP_ANALYZE_BUILD := .build/AnalyzeDerivedData
 
+# Packages resolve only to the versions their resolved-versions files in git fix: a missing file,
+# or a manifest that no longer fits its file, fails the lane instead of resolving anew (REQ-SEC-2,
+# R4-3). The app's builds do the same through Xcode.
+RESOLVED_ONLY := --only-use-versions-from-resolved-file
+XCODE_RESOLVED_ONLY := -disableAutomaticPackageResolution
+
 LANES := format lint $(addprefix test-,$(PACKAGES)) app $(addprefix analyze-,$(PACKAGES)) analyze-app
 
-.PHONY: help check fmt versions $(LANES) $(addprefix lane-,$(LANES)) check-faults clean
+.PHONY: help check fmt versions $(LANES) $(addprefix lane-,$(LANES)) check-faults \
+	check-faults-inputs clean
 
 help: ## List the targets
 	@grep -hE '^[a-z$$][^#]*:.*## ' $(MAKEFILE_LIST) | sed -E 's/^[^#]*: ([a-z]+-%): /\1: /' | \
@@ -34,9 +41,9 @@ ifeq ($(origin GATE_TOOL),file)
 $(GATE_TOOL): $(GATE_PACKAGE)/Package.swift $(GATE_PACKAGE)/Package.resolved \
 		$(shell find $(GATE_PACKAGE)/Sources -name '*.swift')
 	@mkdir -p $(GATE_LOGS)
-	swift build --package-path $(GATE_PACKAGE) --scratch-path $(GATE_SCRATCH)
+	swift build --package-path $(GATE_PACKAGE) --scratch-path $(GATE_SCRATCH) $(RESOLVED_ONLY)
 	@cp "$$(swift build --package-path $(GATE_PACKAGE) --scratch-path $(GATE_SCRATCH) \
-		--show-bin-path)/pronounce-gate" $(GATE_TOOL)
+		$(RESOLVED_ONLY) --show-bin-path)/pronounce-gate" $(GATE_TOOL)
 endif
 
 fmt: ## Format every Swift file in place (swift-format, P-DEV-7)
@@ -53,17 +60,19 @@ lint: $(GATE_TOOL) ## Lane: SwiftLint, then the doc-comment checker (REQ-DEV-3, 
 	$(GATE_TOOL) docs $(SWIFT_PATHS)
 
 $(addprefix test-,$(PACKAGES)): test-%: $(GATE_TOOL) ## Lane: one package's tests, in parallel, then its coverage floor (REQ-DEV-5, -6)
-	swift test --package-path Packages/$* --parallel --enable-code-coverage
-	$(GATE_TOOL) coverage "$$(swift test --package-path Packages/$* --show-codecov-path)" Packages/$*
+	swift test --package-path Packages/$* $(RESOLVED_ONLY) --parallel --enable-code-coverage
+	$(GATE_TOOL) coverage "$$(swift test --package-path Packages/$* $(RESOLVED_ONLY) --show-codecov-path)" Packages/$*
 
 # The app lane builds both configurations, one after the other, so that the code only a Release
 # build compiles (the `#else` of each `#if DEBUG`, P-FB-4) is held to the same rules
 # (REQ-DEV-2, D-276, R3-22). Both share one build folder, where Xcode keeps them apart.
 app: ## Lane: the app builds in Debug and Release, warnings as errors, with no simulator (REQ-DEV-2, -7, D-56)
 	xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict -configuration Debug \
-		-destination 'generic/platform=iOS Simulator' -derivedDataPath $(APP_BUILD) -quiet build
+		-destination 'generic/platform=iOS Simulator' -derivedDataPath $(APP_BUILD) \
+		$(XCODE_RESOLVED_ONLY) -quiet build
 	xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict -configuration Release \
-		-destination 'generic/platform=iOS Simulator' -derivedDataPath $(APP_BUILD) -quiet build
+		-destination 'generic/platform=iOS Simulator' -derivedDataPath $(APP_BUILD) \
+		$(XCODE_RESOLVED_ONLY) -quiet build
 
 # SwiftLint's analyzer rules on one build log. $(1) is the log, $(2) the folder of the code. A run
 # that read no file checked nothing, and fails. That happens to the app when the repository is
@@ -91,7 +100,7 @@ endef
 $(addprefix analyze-,$(PACKAGES)): analyze-%: ## Lane: a full rebuild of one package, then SwiftLint's analyzer rules (D-63)
 	@mkdir -p $(GATE_LOGS) && rm -rf Packages/$*/.build/analyze
 	swift build --package-path Packages/$* --scratch-path Packages/$*/.build/analyze \
-		--build-tests -v > $(GATE_LOGS)/analyze-$*.build.txt 2>&1 \
+		$(RESOLVED_ONLY) --build-tests -v > $(GATE_LOGS)/analyze-$*.build.txt 2>&1 \
 		|| { $(call build_errors,$(GATE_LOGS)/analyze-$*.build.txt); exit 1; }
 	$(call analyze,$(GATE_LOGS)/analyze-$*.build.txt,Packages/$*)
 
@@ -99,7 +108,7 @@ analyze-app: ## Lane: a full rebuild of the app, then SwiftLint's analyzer rules
 	@mkdir -p $(GATE_LOGS)
 	xcodebuild -project PronunciationDict.xcodeproj -scheme PronunciationDict \
 		-configuration Debug -destination 'generic/platform=iOS Simulator' \
-		-derivedDataPath $(APP_ANALYZE_BUILD) \
+		-derivedDataPath $(APP_ANALYZE_BUILD) $(XCODE_RESOLVED_ONLY) \
 		clean build > $(GATE_LOGS)/analyze-app.build.txt 2>&1 \
 		|| { $(call build_errors,$(GATE_LOGS)/analyze-app.build.txt); exit 1; }
 	$(call analyze,$(GATE_LOGS)/analyze-app.build.txt,App)
@@ -168,7 +177,32 @@ FAULT_UNTESTED = { printf '%s\n' '/// A fault.' 'internal enum Fault {' '    ///
 	'    internal static func run() {'; seq 1 $(FAULT_UNTESTED_LINES) | sed 's/.*/        print(&)/'; \
 	printf '%s\n' '    }' '}'; }
 
-check-faults: $(GATE_TOOL) ## Plant a fault for each check and see its lane fail (PLAN.md M0); slow
+# The inputs the gate pins: the data version and the committed dictionary against data/sources.json,
+# the override list, and the drop list (D-212, D-228, D-282), and the resolved versions
+# (REQ-SEC-2). The copy is under the repository's `.build/`, so git still reads the last commit
+# there. Each fault first puts back the last commit's pinned inputs where it needs a known start.
+FAULT_LAST_MANIFEST := git show HEAD:data/sources.json > data/sources.json
+FAULT_LAST_INPUTS := $(FAULT_LAST_MANIFEST) && git show HEAD:data/overrides.jsonl > data/overrides.jsonl \
+	&& git show HEAD:data/drops.tsv > data/drops.tsv
+# A drop-list row for a pronunciation the committed dictionary has: the override of Quincy.
+FAULT_DROP_ROW := 'Quincy\tplace\tQuincy, Massachusetts\ten-US\tˈkwɪnzi\toverride\tA fault\thttps://example.com/\t2026-12-19'
+
+check-faults-inputs: $(GATE_TOOL) ## Plant a fault in each pinned input and see its lane fail (R4-22, R4-3)
+	$(call fault,a changed manifest under the last data version,test-PronouncePipeline,'data/sources.json.* changed since the last commit. and the data version is still', \
+		$(FAULT_LAST_INPUTS) && sed -i '' 's/"Override list"/"Override list changed"/' data/sources.json)
+	$(call fault,a changed dictionary under the last data version,test-PronouncePipeline,'App/Resources/dictionary.sqlite changed since the last commit. and the data version is still', \
+		$(FAULT_LAST_INPUTS) && printf 'x' >> App/Resources/dictionary.sqlite)
+	$(call fault,a data version the dictionary does not carry,test-PronouncePipeline,'App/Resources/dictionary.sqlite has the data version .* and data/sources.json', \
+		sed -i '' 's/"revision": [0-9]*/"revision": 99/' data/sources.json)
+	$(call fault,an override line that is not first in its entry,test-PronouncePipeline,'the override line of Quincy \(place\) is not first in the dictionary', \
+		sed -i '' 's/ˈkwɪnzi/ˈkwɪnsi/' data/overrides.jsonl)
+	$(call fault,a drop-list pronunciation still in the dictionary,test-PronouncePipeline,'ˈkwɪnzi. which data/drops.tsv removes from Quincy. is in the dictionary', \
+		printf '%b\n' $(FAULT_DROP_ROW) >> data/drops.tsv)
+	$(call fault,a missing resolved-versions file,test-PronounceStore,'a resolved file is required', \
+		rm Packages/PronounceStore/Package.resolved)
+	@echo "check-faults-inputs: every planted fault was caught"
+
+check-faults: $(GATE_TOOL) check-faults-inputs ## Plant a fault for each check and see its lane fail (PLAN.md M0); slow
 	$(call fault,a badly formatted file,format,'Fault.swift.*Spacing', \
 		printf '%s\n' '/// A fault.' 'internal let kFault=1' > App/Fault.swift)
 	$(call fault,a lint error,lint,'Fault.swift.*empty_count', \

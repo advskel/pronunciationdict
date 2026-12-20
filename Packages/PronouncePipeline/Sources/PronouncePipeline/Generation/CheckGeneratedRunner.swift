@@ -15,8 +15,8 @@ internal struct CheckGeneratedRunner {
     ///   - date: The UTC date the log records.
     /// - Returns: The lines to print for an accepted chunk.
     /// - Throws: `PipelineError.badChunk` when the chunk is rejected (its answer parts are then
-    ///   deleted), is already accepted, or has no answers; another `PipelineError` when a file
-    ///   cannot be read or written.
+    ///   deleted), is already accepted, has not P-GEN-3 canaries, or has no answers; another
+    ///   `PipelineError` when a file cannot be read or written.
     internal func run(_ name: ChunkName, date: String) throws(PipelineError) -> [String] {
         let folder = root.appendingPathComponent(PipelineConstants.generatedFolder)
         let saved = folder.appendingPathComponent("\(name).\(PipelineConstants.recordsExtension)")
@@ -26,6 +26,12 @@ internal struct CheckGeneratedRunner {
         let chunk = PendingChunk(name: name, root: root)
         let lines = try chunk.lines()
         let canaries = try chunk.canaries()
+        // REQ-GEN-2, P-GEN-3: a chunk is judged only with its full number of canaries.
+        guard canaries.count == PipelineConstants.canariesPerChunk else {
+            throw .badChunk(
+                "\(name) has \(canaries.count) canaries, not P-GEN-3's "
+                    + "\(PipelineConstants.canariesPerChunk); write it again with gaps.")
+        }
         guard !chunk.parts.isEmpty else {
             throw .badChunk("\(name) has no answer parts yet.")
         }

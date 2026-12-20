@@ -1,8 +1,15 @@
 import SwiftSyntax
 
-/// Finds calls whose first argument has no label and is a string literal, such as
-/// `Text("Hello")`, among calls of the names it is given (REQ-UI-4).
+/// Finds calls that show text straight from a string literal, such as `Text("Hello")` or
+/// `Text(isOn ? "On" : "Off")`, among calls of the names it is given (REQ-UI-4, R4-21).
+///
+/// A call's text arguments are its first argument when that has no label, and any argument with
+/// a label of `textLabels`, such as `searchable(text:prompt:)`'s `prompt`. A text argument counts
+/// when a string literal stands anywhere in it, outside a closure or another call.
 internal final class LiteralTextFinder: SyntaxVisitor {
+    /// The labels of arguments that are text the screen shows wherever they stand.
+    private static let textLabels: Set<String> = ["prompt", "placeholder"]
+
     /// Each call found, as written.
     internal private(set) var found: [String] = []
 
@@ -17,7 +24,23 @@ internal final class LiteralTextFinder: SyntaxVisitor {
         super.init(viewMode: .sourceAccurate)
     }
 
-    /// Notes a call of one of the names whose first argument is an unlabeled literal.
+    /// Whether a string literal stands in an expression, outside a closure or another call.
+    ///
+    /// - Parameter node: The expression, or a part of it.
+    /// - Returns: True when it holds a literal.
+    private static func holdsLiteral(_ node: Syntax) -> Bool {
+        if node.is(StringLiteralExprSyntax.self) {
+            return true
+        }
+        if node.is(ClosureExprSyntax.self) || node.is(FunctionCallExprSyntax.self)
+            || node.is(SubscriptCallExprSyntax.self)
+        {
+            return false
+        }
+        return node.children(viewMode: .sourceAccurate).contains { holdsLiteral($0) }
+    }
+
+    /// Notes a call of one of the names whose text argument holds a literal.
     ///
     /// - Parameter node: The call.
     /// - Returns: Visit the call's arguments too.
@@ -25,9 +48,16 @@ internal final class LiteralTextFinder: SyntaxVisitor {
         let name =
             node.calledExpression.as(DeclReferenceExprSyntax.self)?.baseName.text
             ?? node.calledExpression.as(MemberAccessExprSyntax.self)?.declName.baseName.text
-        if let name, calls.contains(name), let first = node.arguments.first, first.label == nil,
-            first.expression.is(StringLiteralExprSyntax.self)
-        {
+        guard let name, calls.contains(name) else {
+            return .visitChildren
+        }
+        let textArguments = node.arguments.enumerated().filter { index, argument in
+            guard let label = argument.label?.text else {
+                return index == 0
+            }
+            return Self.textLabels.contains(label)
+        }
+        if textArguments.contains(where: { Self.holdsLiteral(Syntax($0.element.expression)) }) {
             found.append(node.trimmedDescription)
         }
         return .visitChildren

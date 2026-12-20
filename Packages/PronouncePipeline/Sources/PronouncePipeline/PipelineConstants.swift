@@ -42,8 +42,9 @@ internal enum PipelineConstants {
     internal static let testCities = SourceCode(rawValue: "test_cities")
 
     /// The lists the merge uses, which get rows in the `source` table after the pronunciation
-    /// sources (D-117).
-    internal static let mergeLists = [censusLastNames, censusFirstNames, wordFrequency]
+    /// sources (D-117), the Census list of places among them since the build orders places by
+    /// it (D-362).
+    internal static let mergeLists = [censusLastNames, censusFirstNames, wordFrequency, usPlaces]
 
     /// D-117: the rank of the first list the merge uses in the `source` table, after P-SRC's
     /// last.
@@ -169,10 +170,10 @@ internal enum PipelineConstants {
 
     /// P-SRC: the AI answers made in bulk, whose pronunciations alone are labeled `ai`
     /// (REQ-MRG-4, REQ-MRG-9).
-    internal static let generated = SourceCode(rawValue: "generated")
+    internal static let generated = SourceCode.generated
 
-    /// P-SRC: Wikipedia.
-    internal static let wikipedia = SourceCode(rawValue: "wikipedia")
+    /// P-SRC: Wikipedia, whose code is PronounceKit's, since the app reads it too (D-354).
+    internal static let wikipedia = SourceCode.wikipedia
 
     /// P-SRC: Say How, from the Library of Congress.
     internal static let sayHow = SourceCode(rawValue: "sayhow")
@@ -251,13 +252,13 @@ internal enum PipelineConstants {
     internal static let agreementConfidence = 0.90
 
     /// P-SRCH-7: the popularity from rank 1.
-    internal static let topPopularity = 255.0
+    internal static let topPopularity = Double(PopularityScale.range.upperBound)
 
     /// P-SRCH-7: how much popularity each power of ten in a rank takes away.
     internal static let popularityPerDecade = 42.0
 
     /// P-SRCH-7: the lowest popularity, which is also the figure with no data.
-    internal static let lowestPopularity = 1
+    internal static let lowestPopularity = PopularityScale.range.lowerBound
 
     /// P-SRCH-7: the figure of a `place`, `person`, `organization`, or `topic` entry.
     internal static let specificPopularity = 64

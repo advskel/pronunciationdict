@@ -46,6 +46,6 @@ flow in `PLAN.md` §2.0. Build nothing in this step.
      - **Compact first:** run `.claude/scripts/power-gate.sh --release`, then end the turn with
        these two lines to paste, with `<ID>` filled in:
        `/compact Summarize the planning briefly. Keep verbatim the final output and all decisions in docs/prep/<ID>.md.`
-       `/go <ID>`
+       `/go <ID>` for a build milestone, or `/go-review <ID>` for a review (D-104)
      - **Not yet:** run `.claude/scripts/power-gate.sh --release`, then end the turn with one
-       line saying to type `/go <ID>` when ready.
+       line saying to type `/go <ID>` when ready, or `/go-review <ID>` for a review (D-104).

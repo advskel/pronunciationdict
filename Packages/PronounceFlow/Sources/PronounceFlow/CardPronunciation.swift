@@ -40,7 +40,7 @@ public struct CardPronunciation: Sendable, Hashable {
     /// The Wikipedia articles that give the pronunciation, by title, for the card's links
     /// (REQ-UI-13, D-159).
     public var wikipediaArticles: [WikipediaArticle] {
-        references.filter { $0.source == FlowConstants.wikipedia }.map { reference in
+        references.filter { $0.source == .wikipedia }.map { reference in
             WikipediaArticle(title: reference.text)
         }
     }

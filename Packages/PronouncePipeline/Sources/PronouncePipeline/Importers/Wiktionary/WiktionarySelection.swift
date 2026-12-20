@@ -1,4 +1,5 @@
 import Foundation
+import PronounceKit
 
 /// Chooses the sounds of an English Wiktionary entry that become American pronunciations (A-7,
 /// D-140, D-217, D-218, D-232): those tagged US or General American and no region of the US,
@@ -101,6 +102,10 @@ internal enum WiktionarySelection {
             } else if let qualifier = sound.tags.first(where: WiktionaryTags.skipped.contains) {
                 rejects.append(
                     RejectedRow(location: location, reason: .qualifier(qualifier), text: raw))
+            } else if let qualifier = skippingWord(inNoteOf: sound) {
+                // D-361: a note with D-140's own words skips the sound as its tag would.
+                rejects.append(
+                    RejectedRow(location: location, reason: .qualifier(qualifier), text: raw))
             } else if let partOfSpeech = limitedPartOfSpeech(of: sound), partOfSpeech != entry.pos {
                 // A sound limited to another part of speech belongs to that part's entry.
                 continue
@@ -165,6 +170,26 @@ internal enum WiktionarySelection {
             return nil
         }
         return text
+    }
+
+    /// The first of D-140's words that a sound's note uses, which skips the sound (D-361).
+    ///
+    /// *library*'s "nonstandard, often stigmatized" gives "nonstandard". Words are compared in
+    /// small letters, whole, between characters that are neither letters nor hyphens.
+    ///
+    /// - Parameter sound: The sound.
+    /// - Returns: The word or phrase, as the note writes it in small letters, or nil.
+    internal static func skippingWord(inNoteOf sound: WiktionarySound) -> String? {
+        guard let note = sound.note?.lowercased() else {
+            return nil
+        }
+        let words = note.split { !$0.isLetter && !SpellingKeys.isHyphen($0) }.map(String.init)
+        if let word = words.first(where: WiktionaryTags.skippedNoteWords.contains) {
+            return word
+        }
+        let phrase = WiktionaryTags.skippedNotePhrase
+        let spaced = " " + words.joined(separator: " ") + " "
+        return spaced.contains(" " + phrase + " ") ? phrase : nil
     }
 
     /// The usage of a US-tagged sound (D-218, D-232): its note, unless the note has none of a

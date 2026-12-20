@@ -55,6 +55,30 @@ internal struct AnswerCheckTests {
     }
 
     @Test
+    internal func `REQ-ANS-2 readings that normalize to one pronunciation are kept once`()
+        throws
+    {
+        // R4-12: two spellings of one pronunciation are no reason to discard the record.
+        let line = #"{"spelling":"cat","kind":"word","prons":[{"ipa":"/kæt/"},{"ipa":"kæt"}]}"#
+        let records = try AnswerCheck.check(lines: [line], query: "cat")
+        #expect(records.first?.pronunciations.map(\.ipa) == ["kæt"])
+        // Table 2.1 makes æɹ and ɛɹ one in General American form.
+        let merged =
+            #"{"spelling":"Wilkes-Barre","kind":"place","context":"Wilkes-Barre, Pennsylvania","#
+            + #""prons":[{"ipa":"ˈwɪlksˌbæɹi"},{"ipa":"ˈwɪlksˌbɛɹi"}]}"#
+        let place = try AnswerCheck.check(lines: [merged], query: "Wilkes-Barre")
+        #expect(place.first?.pronunciations.map(\.ipa) == ["ˈwɪlksˌbɛɹi"])
+    }
+
+    @Test
+    internal func `REQ-ANS-4 a local or self answer is read in General American form`() throws {
+        // D-366 (j): the label is checked, but the IPA is read as General American writes it.
+        let line = #"{"spelling":"Mary","kind":"name","prons":[{"ipa":"ˈmæɹi","label":"self"}]}"#
+        let records = try AnswerCheck.check(lines: [line], query: "mary")
+        #expect(records.first?.pronunciations.map(\.ipa) == ["ˈmɛɹi"])
+    }
+
+    @Test
     internal func `REQ-ANS-2 a record with an IPA that cannot be read is discarded`() throws {
         let bad = #"{"spelling":"Blorf","kind":"word","prons":[{"ipa":"blɔ#f"}]}"#
         let good = #"{"spelling":"Blorf","kind":"name","prons":[{"ipa":"blɔɹf"}]}"#

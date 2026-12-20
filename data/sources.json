@@ -1,6 +1,6 @@
 {
   "date": "2026-12-19",
-  "revision": 3,
+  "revision": 5,
   "sources": [
     {
       "code": "override",
@@ -62,7 +62,7 @@
       "url": "https://github.com/hexgrad/misaki",
       "version": "commit fba1236595f2d2bf21d414ba6e57d25256afada3",
       "license": "Apache-2.0",
-      "credit": "Misaki pronunciation dictionaries by hexgrad, under the Apache License 2.0",
+      "credit": "Misaki pronunciation dictionaries by hexgrad, under the Apache License 2.0; pronunciations converted to American English IPA and merged with other sources",
       "files": [
         {
           "name": "us_gold.json",
@@ -77,7 +77,7 @@
       "url": "https://github.com/hexgrad/misaki",
       "version": "commit fba1236595f2d2bf21d414ba6e57d25256afada3",
       "license": "Apache-2.0",
-      "credit": "Misaki pronunciation dictionaries by hexgrad, under the Apache License 2.0",
+      "credit": "Misaki pronunciation dictionaries by hexgrad, under the Apache License 2.0; pronunciations converted to American English IPA and merged with other sources",
       "files": [
         {
           "name": "us_silver.json",

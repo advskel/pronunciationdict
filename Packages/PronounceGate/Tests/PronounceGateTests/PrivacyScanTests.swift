@@ -9,12 +9,16 @@ internal struct PrivacyScanTests {
     /// What reaches the network from Swift (REQ-ARCH-4, REQ-PRIV-3, R1-6, R3-9).
     ///
     /// The URL loading system and its relatives, the Network framework, web views, CloudKit, remote
-    /// images, and Foundation's own ways of reading a URL: its `lines` and `resourceBytes`, and a
-    /// type made from the contents of any URL, such as `Data(contentsOf:)`. The last cannot tell a
-    /// remote URL from a file's, so each read of a local file is named in `localReads`.
+    /// images, players of a URL's media, and Foundation's own ways of reading a URL: its `lines`
+    /// and `resourceBytes`, and a type made from the contents of any URL, such as
+    /// `Data(contentsOf:)`. The last cannot tell a remote URL from a file's, so each read of a
+    /// local file is named in `localReads`. An import of one declaration, such as `import class
+    /// WebKit.WKWebView`, counts as its module's (R4-20).
     private static let networkingPattern =
-        #"URLSession|URLRequest|NSURLConnection|NWConnection|CFNetwork|"#
-        + #"import\s+(Network|WebKit|CloudKit)\b|AsyncImage|\.(lines|resourceBytes)(?!\w)|"#
+        #"URLSession|URLRequest|NSURLConnection|NWConnection|CFNetwork|WKWebView|"#
+        + #"import\s+((class|struct|enum|protocol|typealias|func|var|let)\s+)?"#
+        + #"(Network|WebKit|CloudKit)(?!\w)|AsyncImage|\.(lines|resourceBytes)(?!\w)|"#
+        + #"\b(AVPlayer|AVPlayerItem|AVURLAsset|AVAsset)\s*\(\s*url:|"#
         + #"(^|\W)[A-Z]\w*\s*\(\s*contentsOf:|\.init\s*\(\s*contentsOf:"#
 
     /// The app's reads of a URL's contents that read a file of its own bundle, never the network.
@@ -33,10 +37,14 @@ internal struct PrivacyScanTests {
     ]
 
     /// What writes text to a log or to a crash report: printing, the system's logs, the standard
-    /// error stream, and a fatal error whose message holds interpolated text (REQ-PRIV-6, R1-6).
+    /// output and error streams, and a fatal error, precondition, or assertion whose message holds
+    /// interpolated text (REQ-PRIV-6, R1-6, R4-20).
     private static let loggingPattern =
-        #"\b(print|debugPrint|NSLog|os_log|dump|fputs|syslog)\(|\bLogger\b|import\s+os\b|OSLog|"#
-        + #"standardError|(fatalError|preconditionFailure|assertionFailure)\("[^"]*\\\("#
+        #"\b(print|debugPrint|NSLog|os_log|dump|fputs|syslog)\(|\bLogger\b|import\s+os(?!\w)|"#
+        + #"OSLog|"#
+        + #"standardError|standardOutput|"#
+        + #"\b(fatalError|precondition|preconditionFailure|assert|assertionFailure)\("#
+        + #"[^\n]*"[^"\n]*\\\("#
 
     /// One sample of each alternative of the two patterns, which the scans must see (R1-6).
     private static let samplesTheScansSee = [
@@ -50,9 +58,15 @@ internal struct PrivacyScanTests {
         "let first = url.lines.makeAsyncIterator()", "Foundation.Data(contentsOf: u)",
         "print(query)", "debugPrint(query)",
         "NSLog(query)", "os_log(query)", "dump(query)", "fputs(query, stderr)",
-        "syslog(3, query)", "let l = Logger()", "import os", "import OSLog",
+        "syslog(3, query)", "let l = Logger()", "import os", "import os.log", "import OSLog",
         "FileHandle.standardError.write(d)", #"fatalError("no \(query)")"#,
         #"preconditionFailure("no \(query)")"#, #"assertionFailure("no \(query)")"#,
+        // R4-20: a web view imported by class, standard output, a precondition's or an
+        // assertion's message, and a player of a URL.
+        "import class WebKit.WKWebView", "let view = WKWebView()",
+        "import struct Network.NWEndpoint", "FileHandle.standardOutput.write(d)",
+        #"precondition(ok, "no \(query)")"#, #"assert(list.isEmpty, "had \(list)")"#,
+        "let player = AVPlayer(url: u)", "AVURLAsset(url: u)", "AVPlayerItem (url: u)",
     ]
 
     /// Code like the scans' samples that they must not take for networking or logging.
@@ -60,7 +74,9 @@ internal struct PrivacyScanTests {
         "import NetworkStatus", "fingerprint(x)", #"fatalError("unreachable")"#,
         "keys.append(contentsOf: more)", "list.insert(contentsOf: more, at: 0)",
         "let n = headlines.count", "text.linesOfCode", "Data(count: 4)",
-        "keys.appendSorted(contentsOf: more)",
+        "keys.appendSorted(contentsOf: more)", #"precondition(ok, "positive")"#,
+        #"assert(list.isEmpty)"#, "assertEqual(a, b)", "import NetworkKit",
+        "AVPlayer(playerItem: item)",
     ]
 
     /// The Swift files of the app and of every package the Xcode project links, read from the
@@ -162,5 +178,27 @@ internal struct PrivacyScanTests {
             folders.isSuperset(of: [
                 "PronounceFallback", "PronounceFlow", "PronounceKit", "PronounceStore",
             ]))
+    }
+
+    @Test
+    internal func `D-357 the app carries a privacy manifest that declares nothing`() throws {
+        // App/ is a synchronized folder of the app target, so the file lands in the app bundle.
+        let url = RepositoryRulesTests.root.appendingPathComponent("App/PrivacyInfo.xcprivacy")
+        let data = try Data(contentsOf: url)
+        let manifest = try #require(
+            try PropertyListSerialization.propertyList(from: data, format: nil)
+                as? [String: Any])
+        #expect(manifest["NSPrivacyTracking"] as? Bool == false)
+        for key in [
+            "NSPrivacyTrackingDomains", "NSPrivacyCollectedDataTypes", "NSPrivacyAccessedAPITypes",
+        ] {
+            let list = manifest[key] as? [Any]
+            #expect(list?.isEmpty == true, "\(key) is \(String(describing: manifest[key]))")
+        }
+        #expect(manifest.count == 4)
+        let project = try RepositoryRulesTests.text(
+            of: "PronunciationDict.xcodeproj/project.xcproj")
+        #expect(project.contains(#"{ "kind": "folder", "path": "App", "target-membership""#))
+        #expect(!project.contains("PrivacyInfo"))
     }
 }

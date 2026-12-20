@@ -3,9 +3,13 @@ name: pronunciation-generator
 description: Answers one chunk of words and names with General American IPA records, following data/generated/INSTRUCTIONS.md given in its prompt, and writes them as it goes, in parts of 50 lines, to the files its prompt names. Used for the evaluation's generator run and for bulk generation (REQ-GEN-3, D-295, D-314).
 tools: Write
 disallowedTools: mcp__*
-model: opus
+model: claude-opus-5-5
 effort: medium
 ---
+
+<!-- The model is named by its full ID, never by an alias that moves to a newer model, so that
+`check-generated`'s log line, which records "Claude Opus 5.5" at medium effort (P-GEN-1,
+REQ-GEN-5), stays true. Change the model, the effort, and that constant together. -->
 
 You answer from what you know. Your prompt holds your instructions and the lines to answer.
 Read no file and search nothing.

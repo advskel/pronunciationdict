@@ -1,5 +1,6 @@
 import Foundation
 import PronounceKit
+import PronounceStore
 import Testing
 
 @testable import PronouncePipeline
@@ -19,6 +20,24 @@ internal struct GapsRunnerTests {
     /// - Throws: `PipelineError` if it cannot be read.
     private static func snapshot(answered: Set<String> = []) async throws -> DictionarySnapshot {
         try await DictionarySnapshot.read(url: fixture, answered: answered, exampleKeys: ["the"])
+    }
+
+    /// A filter over the fixture.
+    ///
+    /// - Parameters:
+    ///   - accepted: The accepted chunks.
+    ///   - pending: The lines of the chunks waiting.
+    /// - Returns: The filter.
+    /// - Throws: An error if the fixture cannot be read.
+    private static func filter(
+        accepted: AcceptedChunks = AcceptedChunks(chunks: []), pending: [GapLine] = []
+    ) async throws -> GapFilter {
+        GapFilter(
+            snapshot: try await snapshot(),
+            dictionary: try DictionaryReader(url: fixture),
+            accepted: accepted,
+            pending: pending
+        )
     }
 
     /// The lines a filter takes from a list, in order.
@@ -41,8 +60,7 @@ internal struct GapsRunnerTests {
 
     @Test
     internal func `D-316 a place is listed when its name has no entry`() async throws {
-        var filter = GapFilter(
-            snapshot: try await Self.snapshot(), accepted: AcceptedChunks(chunks: []), pending: [])
+        var filter = try await Self.filter()
         let lines = [
             GapLine(spelling: "Worcester", context: "Worcester, Ohio"),
             GapLine(spelling: "Springfield", context: "Springfield, Illinois"),
@@ -52,6 +70,23 @@ internal struct GapsRunnerTests {
         #expect(
             try await Self.taken(lines, list: .places, filter: &filter) == [
                 "Springfield | Springfield, Illinois", "Springfield | Springfield, Ohio",
+            ])
+    }
+
+    @Test
+    internal func `D-352 a place whose context a sourced place entry has is not listed`()
+        async throws
+    {
+        var filter = try await Self.filter()
+        // Cairo, Illinois has a place entry; a place stored under part of its name, as
+        // Wikipedia stores New Melle, Missouri as Melle, is found by its context alone.
+        let lines = [
+            GapLine(spelling: "Old Cairo", context: "Cairo, Illinois"),
+            GapLine(spelling: "Old Cairo", context: "Old Cairo, Illinois"),
+        ]
+        #expect(
+            try await Self.taken(lines, list: .places, filter: &filter) == [
+                "Old Cairo | Old Cairo, Illinois"
             ])
     }
 
@@ -79,11 +114,7 @@ internal struct GapsRunnerTests {
             (ChunkName(list: .places, number: 1), [place]),
             (ChunkName(list: .surnames, number: 1), [record]),
         ])
-        var filter = GapFilter(
-            snapshot: try await Self.snapshot(),
-            accepted: accepted,
-            pending: [GapLine(spelling: "Guo")]
-        )
+        var filter = try await Self.filter(accepted: accepted, pending: [GapLine(spelling: "Guo")])
         let places = [
             GapLine(spelling: "Raynham", context: "Raynham, Massachusetts"),
             GapLine(spelling: "Raynham", context: "Raynham, Maine"),
@@ -101,8 +132,7 @@ internal struct GapsRunnerTests {
     internal func `D-317 words the lookup answers or that are not plain letters are skipped`()
         async throws
     {
-        var filter = GapFilter(
-            snapshot: try await Self.snapshot(), accepted: AcceptedChunks(chunks: []), pending: [])
+        var filter = try await Self.filter()
         let words = ["walks", "worcseter", "don't", "x-ray", "mp3", "zindagi", "café", "walk"]
             .map { GapLine(spelling: $0) }
         #expect(
@@ -114,8 +144,7 @@ internal struct GapsRunnerTests {
 
     @Test
     internal func `D-345 words with no vowel letter are skipped`() async throws {
-        var filter = GapFilter(
-            snapshot: try await Self.snapshot(), accepted: AcceptedChunks(chunks: []), pending: [])
+        var filter = try await Self.filter()
         let words = ["shh", "pfft", "Hmm", "zindagi", "rhythm"].map { GapLine(spelling: $0) }
         #expect(
             try await Self.taken(words, list: .words, filter: &filter) == ["zindagi", "rhythm"])

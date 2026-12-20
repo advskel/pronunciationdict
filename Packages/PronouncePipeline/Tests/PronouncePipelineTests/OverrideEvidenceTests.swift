@@ -118,6 +118,20 @@ internal struct OverrideEvidenceTests {
     }
 
     @Test
+    internal func `REQ-MRG-10 a date checked that is not a real YYYY-MM-DD date fails`() {
+        for text in ["2026-02-30", "2026-12-16x", "26-12-16", "2026-12-1"] {
+            var row = Self.quincy
+            row[10] = text
+            let problems = OverrideEvidence.problems(records: [], evidence: Self.evidence([row]))
+            #expect(problems.first == .sources("Quincy | place | Quincy, Massachusetts"), "\(text)")
+        }
+        var leap = Self.quincy
+        leap[10] = "2024-02-29"
+        let problems = OverrideEvidence.problems(records: [], evidence: Self.evidence([leap]))
+        #expect(!problems.contains(.sources("Quincy | place | Quincy, Massachusetts")))
+    }
+
+    @Test
     internal func `D-182 a wrong header, a short row, and a repeated row fail`() throws {
         let records = try Self.records()
         #expect(

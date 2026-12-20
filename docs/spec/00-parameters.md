@@ -6,8 +6,8 @@ right. Code reads each value from one constants file per package, never
 from an inline literal, and cites the ID in a comment.
 
 The tables of sounds (the symbol set, the conversions, the respelling)
-are in `03`. Values marked *provisional* are expected to change after
-the evaluation (`08` §3).
+are in `03`. No value is provisional any more: M19's evaluation and R4
+settled them (D-366).
 
 ## 1. Platform and versions (P-VER)
 
@@ -28,8 +28,9 @@ the evaluation (`08` §3).
 | P-VER-13 | The app's name, on the home screen and, from the release (M22), in the App Store | Say Me (D-327) |
 
 Exact versions are pinned in the milestone that first uses each package,
-and this table is updated in the same change. The gate checks Xcode and
-SwiftLint against this table before it runs anything else (D-58).
+and this table is updated in the same change. The gate checks Xcode,
+SwiftLint, and the `swift` on the path against this table before it runs
+anything else (D-58, D-283).
 
 ## 2. Entries (P-ENT)
 
@@ -95,7 +96,7 @@ in manifest order (D-117).
 | P-KEY-4 | Place alias | the postal abbreviation of each US state and of the District of Columbia |
 | P-KEY-5 | Spaces and hyphens, in a merge key and in a query's tokens (D-73) | spaces: every Unicode space character. Hyphens: the hyphen-minus `-`, the Unicode hyphens and dashes `‐` `‑` `‒` `–` `—` `―`, and the minus sign `−` |
 
-## 6. Search (P-SRCH), provisional
+## 6. Search (P-SRCH)
 
 | ID | Parameter | Value |
 |---|---|---|
@@ -103,7 +104,7 @@ in manifest order (D-117).
 | P-SRCH-2 | Suggestions shown | up to 8 |
 | P-SRCH-3 | Edits allowed, by query length in letters: the letters and digits of the query's search key, so "peabody ma" has 9 (D-236). The limit counts edits, whatever they cost; costs only rank | 1–2: none; 3–4: one; 5 or more: two |
 | P-SRCH-4 | Cost of an edit | 1.0. It is 0.5 for a swap of two neighboring letters, a substitution between neighboring keys on a QWERTY keyboard (P-SRCH-9), or a doubled or undoubled letter: a letter inserted beside the same letter, or one of two same letters side by side deleted. Add 0.5, once, when the first letter changes: the match's first letter is not the query's (D-236) |
-| P-SRCH-5 | Automatic correction | exactly one match has the lowest cost, that cost is at most 1.0, and that match has a popularity (P-SRCH-7) of at least 64 (D-245); and no other match at most 0.5 dearer has a popularity at least 42 higher (D-307) |
+| P-SRCH-5 | Automatic correction | the best match is the only one at the lowest cost, or, when several share it, has a popularity (P-SRCH-7) at least 42 higher than every other at that cost (D-353); that cost is at most 1.0, and that match has a popularity of at least 64 (D-245); and no other match at most 0.5 dearer has a popularity at least 42 higher (D-307) |
 | P-SRCH-6 | "Did you mean" entries | up to 3 |
 | P-SRCH-7 | Popularity | 1–255. From a rank r in a frequency list: 255 − 42 × log10(r), rounded, at least 1. A `place`, `person`, `organization`, or `topic` entry with no better figure: 64. No data: 1 |
 | P-SRCH-8 | Recent searches kept | 50 (D-253) |
@@ -118,7 +119,7 @@ in manifest order (D-117).
 | P-WF-2 | Shortest part of a compound | 3 letters |
 | P-WF-3 | Pronunciations carried over from a base | the first 2 |
 
-## 8. Models (P-FB), provisional
+## 8. Models (P-FB)
 
 | ID | Parameter | Value |
 |---|---|---|
@@ -138,7 +139,7 @@ in manifest order (D-117).
 | P-GEN-1 | Model | Claude Opus 5.5 at medium effort, as Claude Code subagents on the owner's subscription |
 | P-GEN-2 | Words per chunk | 200 |
 | P-GEN-3 | Canary words per chunk | 5 |
-| P-GEN-4 | A chunk is rejected when | fewer than 4 canaries are close matches (P-EVAL-3), or more than 10% of its lines fail validation: the lines asked, canaries included, each failing when its answer is missing, invalid, or doubled, and each answer to no line asked one more failure (D-318) |
+| P-GEN-4 | A chunk is rejected when | fewer than 4 canaries are close matches (P-EVAL-3), whatever the number of canaries, or it does not hold exactly P-GEN-3 canaries (R4-41), or more than 10% of its lines fail validation: the lines asked, canaries included, each failing when its answer is missing, invalid, or doubled, and each answer to no line asked one more failure (D-318) |
 | P-GEN-5 | Word lists, in order | US place names (`places`, D-315), surnames (`surnames`), given names (`given-names`), then frequent words the dictionary lacks (`words`, D-317) |
 | P-GEN-6 | Lines in each part a generator subagent writes | 50 (D-314) |
 | P-GEN-7 | Frequent words considered for generation | the 100,000 most frequent of wordfreq's English list (D-313, D-317, D-345) |
