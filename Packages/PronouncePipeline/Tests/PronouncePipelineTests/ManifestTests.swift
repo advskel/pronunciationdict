@@ -51,7 +51,9 @@ internal struct ManifestTests {
                 "override", "wikipedia", "sayhow", "voa", "misaki_gold", "misaki_silver",
                 "wiktionary", "amepd",
                 "cmudict", "moby", "generated", "census_last_names",
-                "census_first_names", "word_frequency", "us_places", "test_surnames",
+                "census_first_names", "word_frequency", "us_places", "drugs_at_fda",
+                "wikidata_brands",
+                "test_surnames",
                 "test_given_names", "test_cities",
             ])
         #expect(manifest.date.count == "YYYY-MM-DD".count)

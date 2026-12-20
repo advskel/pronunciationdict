@@ -150,10 +150,11 @@ internal struct DropListTests {
         #expect(others.count == 34)
         #expect(others.allSatisfy { $0.source == PipelineConstants.moby })
         #expect(others.contains { $0.spelling == "Anderson" && $0.ipa == "suˈlɑm" })
-        // D-276: R3-37's row, Wikipedia's *Jonesboro* under the spelling *Jones*, is last.
+        // D-276: R3-37's row, Wikipedia's *Jonesboro* under the spelling *Jones*, then D-385's,
+        // Misaki (silver)'s one-syllable *slainte*.
         #expect(
             list.rows.dropFirst(38).map { "\($0.spelling) \($0.context) \($0.source)" } == [
-                "Jones Jonesboro, Arkansas wikipedia"
+                "Jones Jonesboro, Arkansas wikipedia", "slainte  misaki_silver",
             ])
         let american = list.rows.allSatisfy(\.language.isAmericanEnglish)
         #expect(american)

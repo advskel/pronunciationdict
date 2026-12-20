@@ -12,7 +12,9 @@ How?, VOA, Moby, and the Census lists are in the public domain and need no licen
 and town population estimates (Vintage 2025, `sub-est2025.csv`), US government data, are not in
 git: `gaps` reads them from `data/raw/` to choose what to generate, and the build reads them
 to order places of one name by population (D-362), so the dictionary holds none of their
-figures, only that order and the list's credit in its `source` table. The full credit lines are in
+figures, only that order and the list's credit in its `source` table. The FDA's Drugs@FDA files
+(public domain) and Wikidata's brands and businesses (CC0 1.0) are not in git either: only `gaps`
+reads them, from `data/raw/`, to choose what to generate (D-386). The full credit lines are in
 `data/sources.json`.
 
 "Converted" below means changed into the dictionary's American English IPA
@@ -101,6 +103,7 @@ the tests and never reach the dictionary.
 | `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/bad-column.xlsx` | MIT, as code | This project | A broken workbook written for a test |
 | `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/bad-index.xlsx` | MIT, as code | This project | A broken workbook written for a test |
 | `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/stored.xlsx` | MIT, as code | This project | A workbook written for a test |
+| `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/drugsatfda.zip` | Public domain | Drugs@FDA Data Files, U.S. Food and Drug Administration | Six rows of `Products.txt`, zipped again |
 | `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/large_en.msgpack.gz` | MIT, as code | This project | Written in wordfreq's file format, with two words in made-up bands; none of wordfreq's figures |
 | `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/lines.gz` | MIT, as code | This project | Written for a test |
 | `Packages/PronouncePipeline/Tests/PronouncePipelineTests/Fixtures/two-members.gz` | MIT, as code | This project | Written for a test |

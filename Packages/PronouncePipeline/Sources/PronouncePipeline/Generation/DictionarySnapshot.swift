@@ -149,6 +149,21 @@ internal struct DictionarySnapshot {
     /// - Returns: True when the lookup answers it.
     /// - Throws: `PipelineError` when the dictionary cannot be read.
     internal func lookupAnswers(_ word: String) async throws(PipelineError) -> Bool {
+        if try await inflectionAnswers(word) {
+            return true
+        }
+        // Step 4 (P-SRCH-5, P-SRCH-6, D-245, D-307, D-353).
+        return matcher.correction(of: word).automatic != nil
+    }
+
+    /// Whether step 3 of the lookup builds a word from an entry, as PronounceKit decides it for
+    /// the app's lookup too (D-354), never from an entry only the AI answers give (D-317): a
+    /// drug word such as *sulfates* is then not listed (D-386).
+    ///
+    /// - Parameter word: The word.
+    /// - Returns: True when step 3 answers it.
+    /// - Throws: `PipelineError` when the dictionary cannot be read.
+    internal func inflectionAnswers(_ word: String) async throws(PipelineError) -> Bool {
         var bases: [(base: InflectionBase, entries: [Entry])] = []
         do {
             for base in InflectionBase.candidates(of: word) {
@@ -159,10 +174,7 @@ internal struct DictionarySnapshot {
             throw .unreadableFile(file: PipelineConstants.dictionaryPath, reason: "\(error)")
         }
         // Step 3 (REQ-WF-1, D-244), never from an entry only the AI answers give (D-317).
-        if await WordForms.inflection(of: word, bases: bases, skipsGeneratedOnly: { true }) != nil {
-            return true
-        }
-        // Step 4 (P-SRCH-5, P-SRCH-6, D-245, D-307, D-353).
-        return matcher.correction(of: word).automatic != nil
+        let built = await WordForms.inflection(of: word, bases: bases) { true }
+        return built != nil
     }
 }

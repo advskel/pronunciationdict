@@ -62,6 +62,20 @@ internal struct ListSource {
             return try WordFrequencyList.read(file.bytes, file: file.path).words
                 .prefix(PipelineConstants.frequentWordsConsidered)
                 .map { GapLine(spelling: $0) }
+
+        case .drugs:
+            // D-386: the words of the FDA's approved drugs, in the most products first.
+            let file = try RawFile.read(
+                PipelineConstants.drugsAtFDA.rawValue, root: root, manifest: manifest)
+            return try DrugList.read(file.bytes, file: file.path).words
+                .map { GapLine(spelling: $0) }
+
+        case .brands:
+            // D-386: Wikidata's brands and businesses, the most Wikipedia editions first.
+            let file = try RawFile.read(
+                PipelineConstants.wikidataBrands.rawValue, root: root, manifest: manifest)
+            return try BrandList.read(file.bytes, file: file.path).brands
+                .map { GapLine(spelling: $0.name) }
         }
     }
 }

@@ -73,7 +73,8 @@ internal struct GapFilter {
     /// entry from a source other than the AI answers (D-352); a name or a word is not when an
     /// accepted chunk of any list answers its spelling (REQ-GEN-6, D-323). A word is not when
     /// it has anything but letters that fold to a to z or no vowel letter, or the lookup answers
-    /// it (D-317, D-345).
+    /// it (D-317, D-345). A drug word is not when step 3 builds it, and a brand of several words
+    /// is not when the last build has every word (D-386).
     ///
     /// - Parameters:
     ///   - line: The line.
@@ -97,17 +98,60 @@ internal struct GapFilter {
             guard !acceptedKeys.contains(match.key), !takenKeys.contains(match.key) else {
                 return false
             }
-            if list == .words {
-                guard Self.isPlainLetters(line.spelling), Self.hasVowelLetter(line.spelling),
-                    try await !snapshot.lookupAnswers(line.spelling)
-                else {
-                    return false
-                }
+            guard try await keepsByListRule(line.spelling, list: list) else {
+                return false
             }
         }
         taken.insert(match)
         takenKeys.insert(match.key)
         return true
+    }
+
+    /// Whether a spelling of a list other than the places passes that list's own rule: a word
+    /// with only letters that fold to a to z and a vowel letter that the lookup does not answer
+    /// (D-317, D-345), a drug word step 3 does not build, or a brand not made of known words
+    /// (D-386).
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - list: Its list.
+    /// - Returns: True when it passes.
+    /// - Throws: `PipelineError` when the dictionary cannot be read.
+    private func keepsByListRule(_ spelling: String, list: GapList) async throws(PipelineError)
+        -> Bool
+    {
+        switch list {
+        case .words:
+            guard Self.isPlainLetters(spelling), Self.hasVowelLetter(spelling) else {
+                return false
+            }
+            return try await !snapshot.lookupAnswers(spelling)
+
+        case .drugs:
+            // D-386: a form step 3 builds, such as *sulfates*, but not step 4's correction,
+            // which could take a brand for a word (*Cortef* for *Cortez*).
+            return try await !snapshot.inflectionAnswers(spelling)
+
+        case .brands:
+            // D-386: a name of words the dictionary has, such as *Burger King*, is left to the
+            // lookup, which builds it from its words.
+            return !isKnownWords(spelling)
+
+        case .places, .surnames, .givenNames:
+            return true
+        }
+    }
+
+    /// Whether a name of two or more words has only words the last build has, each split at
+    /// spaces and hyphens (D-386).
+    ///
+    /// - Parameter spelling: The name.
+    /// - Returns: True for *Burger King* or *Coca-Cola*, false for *CeraVe* or *La Roche-Posay*.
+    private func isKnownWords(_ spelling: String) -> Bool {
+        let keys = spelling.split { $0 == " " || $0 == "-" }
+            .map { SpellingKeys.searchKey(String($0)) }
+            .filter { !$0.isEmpty }
+        return keys.count > 1 && keys.allSatisfy(snapshot.keys.contains)
     }
 
     /// Whether the last build has a place entry with this context that a source other than the

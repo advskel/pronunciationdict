@@ -9,6 +9,13 @@ import Testing
 /// REQ-GEN-2, P-GEN-2, P-GEN-3, P-GEN-5, P-GEN-7, D-319, D-323, R4-45).
 @Suite(.timeLimit(.minutes(2)))
 internal struct GapsRunnerRunTests {
+    /// Wikidata's answer with two brands (D-386).
+    private static let brandAnswer = """
+        {"results": {"bindings": [
+        {"label": {"value": "CeraVe"}, "s": {"value": "3"}},
+        {"label": {"value": "Audi AG"}, "s": {"value": "80"}}]}}
+        """
+
     /// The fixture dictionary.
     private static let fixture = EvaluationTests.repository.appendingPathComponent(
         "data/fixtures/dictionary.sqlite")
@@ -68,10 +75,11 @@ internal struct GapsRunnerRunTests {
         return TestFiles.gzip(Data(bytes), name: nil)
     }
 
-    /// A repository with the four lists of P-GEN-5 and the instructions.
+    /// A repository with the six lists of P-GEN-5 and the instructions.
     ///
     /// Both name lists are the fixture `first-names.xlsx`, whose five names the fixture lacks,
-    /// so the surnames give one chunk and the given names, already waiting, none.
+    /// so the surnames give one chunk and the given names, already waiting, none. The drugs are
+    /// the fixture `drugsatfda.zip`, and the brands *CeraVe* and *Audi AG* (D-386).
     ///
     /// - Parameters:
     ///   - words: The words of wordfreq's list.
@@ -86,6 +94,8 @@ internal struct GapsRunnerRunTests {
             "census_last_names": ("l.xlsx", Fixture.data("first-names.xlsx")),
             "census_first_names": ("f.xlsx", Fixture.data("first-names.xlsx")),
             "word_frequency": ("w.gz", wordList(words)),
+            "drugs_at_fda": ("d.zip", Fixture.data("drugsatfda.zip")),
+            "wikidata_brands": ("b.json", Data(brandAnswer.utf8)),
         ]
         try root.writeManifest(files)
         for (code, file) in files {
@@ -128,7 +138,13 @@ internal struct GapsRunnerRunTests {
             words: Self.madeUpWords(450), places: ["162,A,Peabody city,Massachusetts,50000"])
         let printed = try await Self.run(root, count: 10)
         // Peabody has an entry, and the given names are the surnames already waiting.
-        #expect(Self.written(printed) == ["surnames-1", "words-1", "words-2", "words-3"])
+        #expect(
+            Self.written(printed) == [
+                "surnames-1", "words-1", "words-2", "words-3", "drugs-1", "brands-1",
+            ])
+        // D-386: the brands' chunk holds the most sitelinks first.
+        #expect(
+            printed.contains("brands-1: 7 lines (2 and 5 canaries), data/work/gaps/brands-1.txt"))
         #expect(
             printed.contains("words-1: 205 lines (200 and 5 canaries), data/work/gaps/words-1.txt"))
         #expect(
@@ -199,11 +215,13 @@ internal struct GapsRunnerRunTests {
         let word = Self.madeUpWords(1)
         let last = Array(repeating: "walk", count: 99_999) + word
         #expect(
-            Self.written(try await Self.run(try Self.root(words: last), count: 3)).last == "words-1"
-        )
+            Self.written(try await Self.run(try Self.root(words: last), count: 4)) == [
+                "surnames-1", "words-1", "drugs-1", "brands-1",
+            ])
         let past = Array(repeating: "walk", count: 100_000) + word
-        let printed = try await Self.run(try Self.root(words: past), count: 3)
-        #expect(Self.written(printed) == ["surnames-1"])
+        let printed = try await Self.run(try Self.root(words: past), count: 4)
+        // The drugs and the brands follow the words (D-386).
+        #expect(Self.written(printed) == ["surnames-1", "drugs-1", "brands-1"])
         #expect(printed.last == "No gaps are left in the lists of P-GEN-5.")
     }
 

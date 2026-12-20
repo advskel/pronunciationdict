@@ -30,8 +30,9 @@ eleven sources:
   bulk, checked against hidden known words, and marked "May be wrong".
 
 It also reads lists that carry no pronunciations: the 2020 Census's last
-and first names, wordfreq's word frequencies, and the Census Bureau's
-city and town populations.
+and first names, wordfreq's word frequencies, the Census Bureau's city
+and town populations, and, to choose what the AI answers, the FDA's
+approved drugs and Wikidata's brands.
 
 The app suggests words and names while you type, forgiving typos, looks
 a word up, shows its cards, links each Wikipedia pronunciation to its

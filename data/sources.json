@@ -1,12 +1,12 @@
 {
   "date": "2026-12-20",
-  "revision": 2,
+  "revision": 3,
   "sources": [
     {
       "code": "override",
       "name": "Override list",
       "url": "https://github.com/advskel/pronunciationdict/blob/main/data/overrides.jsonl",
-      "version": "2026-12-16",
+      "version": "2026-12-20",
       "license": "CC-BY-SA-4.0",
       "credit": "Written and checked by hand for this dictionary",
       "files": []
@@ -212,6 +212,36 @@
           "name": "sub-est2025.csv",
           "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv",
           "sha256": "e3508f5201465913476d4ddf91740f191f7977c9f2614a2a7e30b5fd22027934"
+        }
+      ]
+    },
+    {
+      "code": "drugs_at_fda",
+      "name": "Drugs@FDA (approved drugs)",
+      "url": "https://www.fda.gov/drugs/drug-approvals-and-databases/drugsfda-data-files",
+      "version": "data files of 2026-12-17, retrieved 2026-12-20",
+      "license": "Public domain (US government work)",
+      "credit": "Drugs@FDA Data Files, U.S. Food and Drug Administration",
+      "files": [
+        {
+          "name": "drugsatfda-2026-12-17.zip",
+          "url": "https://www.fda.gov/media/89850/download",
+          "sha256": "1efb16cc214d5b0093f2e2ce1d55094523cb78fcd64e270d637489aed87a5db7"
+        }
+      ]
+    },
+    {
+      "code": "wikidata_brands",
+      "name": "Wikidata brands and businesses",
+      "url": "https://www.wikidata.org/",
+      "version": "query answered 2026-12-20",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0",
+      "files": [
+        {
+          "name": "brands-2026-12-20.json",
+          "url": "https://query.wikidata.org/sparql?query=SELECT+DISTINCT+%3Fitem+%3Flabel+%3Fs+WHERE+%7B+%7B+%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ431289+%3B+wikibase%3Asitelinks+%3Fs+.+FILTER%28%3Fs+%3E%3D+2%29+%7D+UNION+%7B+VALUES+%3Fc+%7B+wd%3AQ4830453+wd%3AQ6881511+wd%3AQ891723+wd%3AQ783794+%7D+%3Fitem+wdt%3AP31+%3Fc+%3B+wikibase%3Asitelinks+%3Fs+.+FILTER%28%3Fs+%3E%3D+3%29+%7D+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+%7D&format=json",
+          "sha256": "414217b765b4717680f0353c6669108f1e076eaa8b1b0ba844dd8ab97e4a4e0c"
         }
       ]
     },

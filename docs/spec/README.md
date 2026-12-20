@@ -138,3 +138,5 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | 2026-12-20 | D-381 added in M22: the bundle identifier becomes `io.github.advskel.pronunciationdict` (P-VER-10, changing D-11) and the repository `advskel/pronunciationdict`, the same name; every repository link follows, and the data version moves to 2026-12-20.2 for the two manifest links. |
 | 2026-12-20 | D-382 added in M22: the App Store name is "Say Me: Pronunciation Guide", since "Say Me" is taken there; the home screen keeps "Say Me" (P-VER-13, changing D-327). |
 | 2026-12-20 | D-383 added in M22: version 1 leaves out the EU's 27 countries as well as China mainland, with no trader answer under the Digital Services Act (changing D-375). |
+| 2026-12-20 | D-384 and D-385 added in M22: a gray band between results; *sláinte* in the override list on Wikipedia's word, with its Irish original, an exception to D-182, and Misaki (silver)'s /sleɪnt/ dropped. |
+| 2026-12-20 | D-386 and D-387 added in M22: two more lists for bulk AI answers, the FDA's drug words and Wikidata's brands (P-GEN-5, REQ-GEN-1), and version 1.0 waits for them. |

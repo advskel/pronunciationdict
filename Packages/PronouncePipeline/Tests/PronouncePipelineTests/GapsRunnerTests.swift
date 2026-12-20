@@ -6,7 +6,7 @@ import Testing
 @testable import PronouncePipeline
 
 /// Tests of `gaps` on the fixture dictionary (REQ-GEN-1, REQ-GEN-2, REQ-GEN-6, D-316, D-317,
-/// D-319, D-323, D-324).
+/// D-319, D-323, D-324, D-386).
 @Suite(.timeLimit(.minutes(1)))
 internal struct GapsRunnerTests {
     /// The fixture dictionary.
@@ -140,6 +140,27 @@ internal struct GapsRunnerTests {
         #expect(GapFilter.isPlainLetters("naive"))
         #expect(!GapFilter.isPlainLetters("ice cream"))
         #expect(!GapFilter.isPlainLetters("Ωmega"))
+    }
+
+    @Test
+    internal func `D-386 drug words step 3 builds are skipped, but not step 4's corrections`()
+        async throws
+    {
+        var filter = try await Self.filter()
+        let words = ["walks", "worcseter", "Zindagi", "walk"].map { GapLine(spelling: $0) }
+        #expect(
+            try await Self.taken(words, list: .drugs, filter: &filter) == ["worcseter", "Zindagi"])
+    }
+
+    @Test
+    internal func `D-386 a brand of words the dictionary has is skipped`() async throws {
+        var filter = try await Self.filter()
+        let brands = ["Worcester Walk", "Walk-Worcester", "Zindagi Walk", "Worcester", "Walks"]
+            .map { GapLine(spelling: $0) }
+        #expect(
+            try await Self.taken(brands, list: .brands, filter: &filter) == [
+                "Zindagi Walk", "Walks",
+            ])
     }
 
     @Test

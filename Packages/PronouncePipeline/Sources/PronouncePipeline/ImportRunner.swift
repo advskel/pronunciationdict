@@ -10,6 +10,11 @@ import PronounceKit
 ///
 /// It works offline, from `data/raw/` and the manifest in git (REQ-PIPE-1).
 internal struct ImportRunner {
+    /// What `import` says of a list only `gaps` reads (D-386).
+    private static let gapsOnly =
+        "It is a list, not a source: only `gaps` reads it, to choose what to generate (D-386), "
+        + "so nothing is imported."
+
     /// The report's test lists, which only the coverage table reads (D-116).
     private static let testListCodes = [
         PipelineConstants.testSurnames, PipelineConstants.testGivenNames,
@@ -74,6 +79,33 @@ internal struct ImportRunner {
             .contains(SourceCode(rawValue: code))
     }
 
+    /// Reads the drugs or the brands, which only `gaps` reads, and says so (D-386).
+    ///
+    /// - Parameters:
+    ///   - code: The source's code.
+    ///   - manifest: The manifest.
+    /// - Returns: The lines to print, none when the code is neither list's.
+    /// - Throws: `PipelineError` when the list's file is missing, unreadable, or not the
+    ///   manifest's.
+    private func drugOrBrandLines(_ code: String, manifest: Manifest) throws(PipelineError)
+        -> [String]
+    {
+        switch SourceCode(rawValue: code) {
+        case PipelineConstants.drugsAtFDA:
+            let file = try RawFile.read(code, root: root, manifest: manifest)
+            let words = try DrugList.read(file.bytes, file: file.path).words
+            return ["\(code): \(words.count) drug words read. \(Self.gapsOnly)"]
+
+        case PipelineConstants.wikidataBrands:
+            let file = try RawFile.read(code, root: root, manifest: manifest)
+            let brands = try BrandList.read(file.bytes, file: file.path).brands
+            return ["\(code): \(brands.count) brands read. \(Self.gapsOnly)"]
+
+        default:
+            return []
+        }
+    }
+
     /// Imports one source, reads one name list, or checks one of the other lists.
     ///
     /// - Parameter code: The source's code, as the manifest has it.
@@ -94,6 +126,10 @@ internal struct ImportRunner {
                 "\(code): \(places.count) places read. It is a list, not a source: only `gaps` "
                     + "reads it, to choose what to generate (D-315), so nothing is imported."
             ]
+        }
+        let listLines = try drugOrBrandLines(code, manifest: manifest)
+        if !listLines.isEmpty {
+            return listLines
         }
         if Self.testListCodes.contains(SourceCode(rawValue: code)) {
             return try testListLines(code, manifest: manifest)

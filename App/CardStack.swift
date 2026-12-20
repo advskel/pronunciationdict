@@ -34,14 +34,16 @@ internal struct CardStack: View {
                     Divider()
                 }
                 ForEach(cards, id: \.position) { card in
+                    if card.position != cards.first?.position {
+                        // D-384: a gray band, not a hairline, between two results.
+                        CardGap()
+                    }
                     cardView(
                         card,
                         isFirst: correction == nil && card.position == cards.first?.position
                     )
                     .padding()
                     .onAppear { cardShown(card, of: cards) }
-                    Divider()
-                        .padding(.leading)
                 }
                 if correction == nil, model.isGuessing {
                     guessingMark
