@@ -33,12 +33,12 @@ internal struct RepositoryRulesTests {
         "Word or name", "Type a word or a name, then tap Search.", "No pronunciation found",
         "May be wrong", "Checked", "The dictionary is missing or damaged. Reinstall the app.",
         "This dictionary is too new for this version of the app. Update the app.",
-        "%@ · %@", "%@, %@", "/%@/", "Wikipedia article: %@",
+        "%@ · %@", "%@, %@", "/%@/", "Source: %@", "Sources: %@",
         "Search %@ ms; key list loading", "Search %@ ms; key list %@ ms, %@ MB",
         "Showing results for %@.", "Search instead for %@.", "Did you mean", "from %@", "%@ + %@",
-        "IPA, %@", "Opens Data Sources", "testset.jsonl is not in this build.",
+        "IPA, %@", "testset.jsonl is not in this build.",
         "Favorites", "Settings", "Recent searches", "Clear", "Delete", "Add to Favorites",
-        "Remove from Favorites", "Copy", "Share", "More",
+        "Remove from Favorites", "Copy", "Share",
         "No favorites yet. Tap the star on a card to add one.", "Remove", "Clear History",
         "Clear your recent searches and saved answers? Favorites are kept.", "Cancel",
         "Data Sources", "Licenses", "About",
@@ -56,6 +56,9 @@ internal struct RepositoryRulesTests {
         "Asked %@ of %@",
         // D-336, D-341: the Listen button's name and the Debug-only Speech check.
         "Listen", "Speech check",
+        // REQ-UI-24, REQ-UI-32, D-369: the lookup's Debug line and the Debug-only Timing check.
+        "Lookup %@ ms until the first card", "Timing check", "Timing on the full dictionary…",
+        "Share figures", "The dictionary could not be timed.",
     ]
 
     /// Reads a text file of the repository.

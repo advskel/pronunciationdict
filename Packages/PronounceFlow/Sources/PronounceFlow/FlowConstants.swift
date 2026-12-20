@@ -14,16 +14,16 @@ internal enum FlowConstants {
     internal static let keyListPageSize = 4_096
 
     /// D-250: the repository, which About links to (REQ-UI-20).
-    internal static let repository = "https://github.com/advskel/pronunciation-dict"
+    internal static let repository = "https://github.com/advskel/pronunciationdict"
 
     /// D-250: the privacy policy, which About links to (REQ-PRIV-4).
     internal static let privacyPolicy =
-        "https://github.com/advskel/pronunciation-dict/blob/main/PRIVACY.md"
+        "https://github.com/advskel/pronunciationdict/blob/main/PRIVACY.md"
 
     /// D-250: the latest release, with the dictionary attached, where Data sources says to
     /// download it (REQ-LIC-3, REQ-UI-19).
     internal static let dictionaryDownload =
-        "https://github.com/advskel/pronunciation-dict/releases/latest"
+        "https://github.com/advskel/pronunciationdict/releases/latest"
 
     /// D-281: the text of CC BY-SA 4.0, which Data sources' sentence about the dictionary's
     /// license links to (REQ-UI-19).
@@ -34,6 +34,11 @@ internal enum FlowConstants {
 
     /// D-257: the code of the Apache License 2.0.
     internal static let apacheLicense = "Apache-2.0"
+
+    /// O-252: the word whose card the screen draws once, hidden, after the dictionary opens, so
+    /// the first search does not pay for the first drawing of a card; an override line keeps it
+    /// in every dictionary (D-184).
+    internal static let warmUpWord = "the"
 
     /// D-257: the code of the BSD 2-Clause License.
     internal static let bsdLicense = "BSD-2-Clause"

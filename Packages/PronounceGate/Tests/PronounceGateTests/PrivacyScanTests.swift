@@ -201,4 +201,21 @@ internal struct PrivacyScanTests {
         #expect(project.contains(#"{ "kind": "folder", "path": "App", "target-membership""#))
         #expect(!project.contains("PrivacyInfo"))
     }
+
+    @Test
+    internal func `REQ-PRIV-4 the privacy policy is PRIVACY.md at the root, where About links`()
+        throws
+    {
+        let policy = try RepositoryRulesTests.text(of: "PRIVACY.md")
+        // D-374: it names the issues as the contact; D-250: About's link is this file on main.
+        #expect(policy.contains("https://github.com/advskel/pronunciationdict/issues"))
+        let constants = try RepositoryRulesTests.text(
+            of: "Packages/PronounceFlow/Sources/PronounceFlow/FlowConstants.swift")
+        #expect(
+            constants.contains("https://github.com/advskel/pronunciationdict/blob/main/PRIVACY.md")
+        )
+        // REQ-PRIV-1 to -3: it says the app collects nothing and makes no request of its own.
+        #expect(policy.contains("collects no data"))
+        #expect(policy.contains("no network requests of its own"))
+    }
 }

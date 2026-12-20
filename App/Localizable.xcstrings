@@ -457,6 +457,18 @@
         }
       }
     },
+    "Lookup %@ ms until the first card" : {
+      "comment" : "REQ-UI-24: the Debug line under the cards with the last lookup's time",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lookup %@ ms until the first card"
+          }
+        }
+      }
+    },
     "May be wrong" : {
       "comment" : "D-130: the warning on an AI answer or a guess",
       "extractionState" : "manual",
@@ -465,18 +477,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "May be wrong"
-          }
-        }
-      }
-    },
-    "More" : {
-      "comment" : "D-254: the menu of Copy and Share on a card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More"
           }
         }
       }
@@ -525,18 +525,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On-phone guess"
-          }
-        }
-      }
-    },
-    "Opens Data Sources" : {
-      "comment" : "REQ-A11Y-1: the hint of a tappable source line",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens Data Sources"
           }
         }
       }
@@ -721,6 +709,18 @@
         }
       }
     },
+    "Share figures" : {
+      "comment" : "REQ-UI-32: shares the check's figures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share figures"
+          }
+        }
+      }
+    },
     "Showing results for %@." : {
       "comment" : "REQ-UI-15: the correction line, the correction in italics",
       "extractionState" : "manual",
@@ -757,6 +757,30 @@
         }
       }
     },
+    "Source: %@" : {
+      "comment" : "D-378: the source line of a pronunciation with one source",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: %@"
+          }
+        }
+      }
+    },
+    "Sources: %@" : {
+      "comment" : "D-378: the source line of a pronunciation with several sources",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources: %@"
+          }
+        }
+      }
+    },
     "Speech check" : {
       "comment" : "D-341: the Debug-only Settings row and its screen",
       "extractionState" : "manual",
@@ -789,6 +813,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The answers file could not be written."
+          }
+        }
+      }
+    },
+    "The dictionary could not be timed." : {
+      "comment" : "REQ-UI-32: the Timing check could not open or read the dictionary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dictionary could not be timed."
           }
         }
       }
@@ -841,6 +877,30 @@
         }
       }
     },
+    "Timing check" : {
+      "comment" : "REQ-UI-32: the Debug-only Settings row and its screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timing check"
+          }
+        }
+      }
+    },
+    "Timing on the full dictionary…" : {
+      "comment" : "REQ-UI-32: the Timing check is running",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timing on the full dictionary…"
+          }
+        }
+      }
+    },
     "Topic" : {
       "comment" : "D-130: the kind topic",
       "extractionState" : "manual",
@@ -861,18 +921,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type a word or a name, then tap Search."
-          }
-        }
-      }
-    },
-    "Wikipedia article: %@" : {
-      "comment" : "D-159: the line that opens a pronunciation's Wikipedia article",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wikipedia article: %@"
           }
         }
       }

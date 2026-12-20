@@ -153,6 +153,23 @@ internal struct DisplayTextsTests {
     }
 
     @Test
+    internal func `D-378 the source line says Source or Sources, with no link without an article`()
+        throws
+    {
+        let three = Self.pronunciation(.common, sourceNames: ["Misaki (gold)", "AmEPD", "CMUdict"])
+        let line = DisplayTexts.sourceLabel(of: three)
+        #expect(String(line.characters) == "Sources: Misaki (gold), AmEPD, CMUdict")
+        #expect(line.runs.allSatisfy { $0.link == nil })
+        let one = Self.pronunciation(.common, sourceNames: ["Wikipedia"])
+        #expect(String(DisplayTexts.sourceLabel(of: one).characters) == "Source: Wikipedia")
+        #expect(try Self.filled("Source: %@", "CMUdict") == "Source: CMUdict")
+        #expect(try Self.filled("Sources: %@", "AmEPD, CMUdict") == "Sources: AmEPD, CMUdict")
+        // REQ-SEC-4: a name is placed as it is, never read as Markdown.
+        let markdown = Self.pronunciation(.common, sourceNames: ["*x* [y](z)"])
+        #expect(String(DisplayTexts.sourceLabel(of: markdown).characters) == "Source: *x* [y](z)")
+    }
+
+    @Test
     internal func `REQ-UI-11 the IPA stands between slashes`() throws {
         #expect(DisplayTexts.slashed("ˈpibədi") == "/ˈpibədi/")
         #expect(try Self.filled("/%@/", "ˈpibədi") == "/ˈpibədi/")
@@ -166,7 +183,7 @@ internal struct DisplayTextsTests {
     }
 
     @Test
-    internal func `D-159 each Wikipedia article gives a line and an address`() throws {
+    internal func `D-378 the name Wikipedia links to the article at its address (D-159)`() throws {
         let wikipedia = SourceCode(rawValue: "wikipedia")
         let pronunciation = CardPronunciation(
             label: .common,
@@ -186,11 +203,14 @@ internal struct DisplayTextsTests {
         let articles = pronunciation.wikipediaArticles
         #expect(articles.map(\.title) == ["Peabody, Massachusetts"])
         let article = try #require(articles.first)
-        #expect(
-            DisplayTexts.articleLine(of: article) == "Wikipedia article: Peabody, Massachusetts")
-        #expect(
-            try Self.filled("Wikipedia article: %@", "Peabody, Massachusetts")
-                == "Wikipedia article: Peabody, Massachusetts")
+        // D-378: the name Wikipedia in the source line links to the article; no other name does.
+        let line = DisplayTexts.sourceLabel(of: pronunciation)
+        #expect(String(line.characters) == "Sources: Wikipedia, CMUdict")
+        let links = line.runs.compactMap { run in
+            run.link.map { (String(line[run.range].characters), $0) }
+        }
+        #expect(links.map(\.0) == ["Wikipedia"])
+        #expect(links.map(\.1) == [article.url])
         #expect(
             article.url?.absoluteString == "https://en.wikipedia.org/wiki/Peabody,_Massachusetts")
         let odd = WikipediaArticle(title: "C++ (programming language)? #1 100%; Kauaʻi")
@@ -236,10 +256,7 @@ internal struct DisplayTextsTests {
     }
 
     @Test
-    internal func `REQ-UI-15 Did you mean and the source hint have texts`()
-        throws
-    {
+    internal func `REQ-UI-15 Did you mean has its text`() throws {
         #expect(try Self.shown(DisplayTexts.didYouMean) == "Did you mean")
-        #expect(try Self.shown(DisplayTexts.opensDataSourcesHint) == "Opens Data Sources")
     }
 }

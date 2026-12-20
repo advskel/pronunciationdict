@@ -213,7 +213,10 @@ internal struct WikipediaCrawlerTests {
         let root = try TemporaryRoot()
         let transport = ScriptedTransport([Self.list(["A"]), Self.leads(["A"])])
         _ = try await Self.crawler(root, transport, RecordedPause()).crawl()
-        let form = /pronounce-pipeline\/[0-9.]+ \([^ ()]+@users\.noreply\.github\.com\)/
+        // D-210: the repository's URL, then the owner's no-reply address.
+        let form = try Regex(
+            #"pronounce-pipeline/[0-9.]+ \(\+https://github\.com/[^ ()]+; "#
+                + #"[^ ()]+@users\.noreply\.github\.com\)"#)
         #expect(transport.userAgents.count == 2)
         #expect(transport.userAgents.allSatisfy { $0.wholeMatch(of: form) != nil })
     }

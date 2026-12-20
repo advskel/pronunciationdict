@@ -10,9 +10,8 @@ internal struct PronunciationRow: View {
     /// The card's spelling, which the Listen button speaks (REQ-UI-28).
     internal let spelling: String
 
-    /// Opens Data Sources for a tapped source name (REQ-UI-13); nil where the row shows no
-    /// source line or article links, as in Favorites (D-251).
-    internal let showSources: (() -> Void)?
+    /// Whether the row shows its source line; Favorites shows none (D-251).
+    internal let showsSources: Bool
 
     /// The player that speaks a pronunciation, shared by every window (D-340).
     @Environment(SpeechPlayer.self)
@@ -51,8 +50,8 @@ internal struct PronunciationRow: View {
                 flagLabel(flag)
                     .font(.footnote)
             }
-            if let showSources {
-                sources(showSources)
+            if showsSources {
+                sourceLine
             }
         }
     }
@@ -100,45 +99,14 @@ internal struct PronunciationRow: View {
         }
     }
 
-    /// The source names, joined by commas (REQ-UI-12).
+    /// The source line, "Source:" or "Sources:" and the names, where only the name Wikipedia
+    /// is a link, to the pronunciation's article (REQ-UI-12, REQ-UI-13, D-378).
     private var sourceLine: some View {
-        Text(verbatim: DisplayTexts.sourceLine(of: pronunciation))
+        // REQ-SEC-4: the names are dictionary text, placed in the sentence, never Markdown.
+        Text(DisplayTexts.sourceLabel(of: pronunciation))
             .font(.footnote)
-    }
-
-    /// The source line, a button that opens Data Sources, and the Wikipedia article links
-    /// (REQ-UI-12, REQ-UI-13).
-    ///
-    /// A guess's line names its engines and is plain text (D-259).
-    ///
-    /// - Parameter showSources: Opens Data Sources.
-    /// - Returns: The lines.
-    private func sources(_ showSources: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading) {
-            if pronunciation.opensDataSources {
-                // R4-35: the line takes the full accent, which meets P-UI-1; a hierarchical
-                // style would draw it at part strength inside the button.
-                Button(action: showSources) {
-                    sourceLine
-                }
-                .buttonStyle(.borderless)
-                // D-331: VoiceOver says where the button goes.
-                .accessibilityHint(Text(DisplayTexts.opensDataSourcesHint))
-            } else {
-                sourceLine
-                    .foregroundStyle(.secondary)
-            }
-            // REQ-UI-13, D-159: each Wikipedia article opens in the browser (REQ-PRIV-3).
-            ForEach(pronunciation.wikipediaArticles, id: \.self) { article in
-                if let url = article.url {
-                    Link(destination: url) {
-                        Text(verbatim: DisplayTexts.articleLine(of: article))
-                    }
-                    .font(.footnote)
-                    .buttonStyle(.borderless)
-                }
-            }
-        }
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.leading)
     }
 
     /// A mark in words with an icon, never color alone (REQ-UI-12, REQ-A11Y-3).

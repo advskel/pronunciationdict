@@ -1,0 +1,134 @@
+# Release record: version 1.0
+
+What M22 checked and decided for the release of Say Me 1.0, and the text entered in App Store
+Connect. The spec's rules are in `docs/spec/`; the decisions cited are in
+`docs/spec/01-requirements.md` §2.
+
+## The build
+
+| | |
+|---|---|
+| App version | 1.0 (build 1) |
+| Bundle identifier | `io.github.advskel.pronunciationdict` (P-VER-10) |
+| Name on the home screen and in the App Store | Say Me (P-VER-13, D-327) |
+| Minimum | iOS 18.0, iPhone and iPad |
+| Dictionary data version | 2026-12-20 |
+| Apple's on-phone model | off in every build (P-FB-4, D-303) |
+| Export compliance | `ITSAppUsesNonExemptEncryption` = NO: the app encrypts nothing and makes no network request of its own (REQ-PRIV-3) |
+
+## Budgets (REQ-DEV-9)
+
+Measured on the final dictionary. With no A12 iPhone at hand, the times are measured on the
+owner's iPhone 16 Pro Max against stand-in limits, the A12's divided by 3.125 (D-368), with the
+Debug-only Timing check in a Debug build compiled with the Release build's optimization
+(REQ-UI-32, D-369).
+
+| Budget | Limit | Measured | Where |
+|---|---|---|---|
+| P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 15.89 ms over 6,010 queries (p99 18.28, worst 21.12): passes | iPhone 16 Pro Max, Timing check |
+| P-DEV-4 exact lookup to results | 100 ms on an A12; 32 ms on the 16 Pro Max | lookup alone 0.72 ms (p95 of 128); submit to first card, typed: 31.0 and 32.4 ms (Worcester, Peabody), tapped recent searches: 37.4 (first after launch), 28.5, 28.0, 30.0 ms; met within the spread between tries (D-380). At first: 76, 42.5, 34.8, 44.4 ms | iPhone 16 Pro Max, Timing check and the Debug line |
+| P-DEV-5 dictionary file | 150 MB | 109,449,216 bytes (109.4 MB): 590,050 entries, 601,119 search keys | Mac |
+| P-DEV-6 key list in memory | 30 MB | 18,661,216 bytes (18.7 MB), loaded in 244 ms | Mac, release build |
+
+## Apple's standard license (D-356)
+
+Read on December 20, 2026 (https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).
+Section a's restriction on copying, reverse engineering, modifying, and making derivative works
+of the app applies "except as and only to the extent" that the licensing terms of "any
+open-sourced components included with the Licensed Application" permit. The standard license
+therefore gives way to the licenses of the app's open-source parts, the dictionary's CC BY-SA 4.0
+included, so no custom license is added in App Store Connect, and A-17 stays. Its separate
+sentence against redistributing the app concerns the app as a whole; the dictionary itself can be
+had without restriction from the repository and each release (REQ-LIC-3).
+
+First launch of a fresh install of the Release build on the iPhone 16 Pro Max: the first frame 0.43 s after iOS starts the app (most of it iOS's own start-up), the search field usable at once, and the key list loaded at 1.14 s. No launch screen is added (the owner, December 20, 2026).
+
+On the Mac (release build, the benchmark of `CLAUDE.md`), for comparison: suggestions p95 12.01 ms
+over 6,010 queries (worst 16.59 ms), exact lookups p95 0.19 ms over 128.
+
+## The listing
+
+Nothing in the listing or the release notes names Anthropic or its models (D-312).
+
+| Field | Text |
+|---|---|
+| Name | Say Me |
+| Subtitle (30 characters at most) | How to say words and names |
+| Category | Reference; secondary: Education |
+| Price | Free (D-375) |
+| Availability | Every region except China mainland (D-375) |
+| Support URL | https://github.com/advskel/pronunciationdict/issues (D-374) |
+| Marketing URL | https://github.com/advskel/pronunciationdict |
+| Privacy policy URL | https://github.com/advskel/pronunciationdict/blob/main/PRIVACY.md (D-250) |
+| Copyright | 2026 Adam Xu |
+| Keywords (100 characters at most) | pronunciation,pronounce,IPA,say,names,dictionary,phonetic,respelling,accent,American,English |
+
+**Description:**
+
+> Type a word or a name and see how to say it, in IPA and in a plain-letter respelling: Peabody is
+> /ˈpibədi/, or PEE-buh-dee. American English.
+>
+> Say Me's dictionary covers more than half a million words, names, and places, merged from
+> Wikipedia, Wiktionary, the Library of Congress's Say How?, the VOA Pronunciation Guide, CMUdict,
+> and other open sources, with the US places, surnames, and given names the others miss.
+>
+> • Suggestions while you type, forgiving typos.
+> • Places, people, and organizations in their context, linked to their Wikipedia article.
+> • Plurals, past tenses, and compounds built from their parts.
+> • Listen to any American pronunciation in your device's voice.
+> • For a word the dictionary lacks, a guess from a model that runs on your device, marked "May be
+>   wrong", like every pronunciation not taken from a source.
+> • Favorites and recent searches, kept on your device.
+>
+> No account, no ads, no tracking: nothing you type leaves your device. The app is open source, and
+> its dictionary is free to download under CC BY-SA 4.0.
+
+**What's new (1.0):** First release.
+
+**Notes for App Review:**
+
+> No sign-in is needed. Type a word or name in the search field, for example Worcester, Siobhan, or
+> Peabody, and tap a suggestion. A misspelling such as "worcseter" is corrected. A made-up word
+> such as "blorpington" shows the on-device model's guess, marked "May be wrong". Settings › Data
+> Sources lists every source and links to the dictionary's download; Settings › About links to the
+> privacy policy. The app makes no network requests of its own.
+
+## App Store Connect's questionnaires
+
+**App privacy:** "Data Not Collected" (REQ-PRIV-4). The app carries a privacy manifest that
+declares nothing (`App/PrivacyInfo.xcprivacy`, D-357).
+
+**Age rating (D-371), which gives 9+:**
+
+| Item | Answer |
+|---|---|
+| Profanity or crude humor | Infrequent: the dictionary holds vulgar words, and a short prefix can suggest one |
+| Every other content item (violence, sexual content, horror, drugs, gambling, medical, mature themes, and so on) | None |
+| Unrestricted web access | No: links open in the browser, outside the app |
+| User-generated content, messaging, social features | No |
+| Advertising | No |
+| In-app purchases, contests | No |
+| Parental controls, age assurance | No |
+
+**Content rights:** the app shows third-party content (Wikipedia, Wiktionary, and the other
+sources), which it has the right to use under their licenses (`09` §2, `licenses/`).
+
+**Accessibility (optional labels):** VoiceOver, Larger Text, Dark Interface, Sufficient Contrast,
+and Reduced Motion are supported (M21).
+
+**EU Digital Services Act:** the owner answers the trader question (D-375).
+
+## Steps and dates
+
+| Step | Who | Date |
+|---|---|---|
+| Dictionary rebuilt with every accepted chunk, data version 2026-12-20.2; `gaps` lists none | agent | 2026-12-20 |
+| Budgets measured | agent and owner | |
+| Commit "M22: Release" | agent | |
+| Backup of the history, rewrite (D-372, D-373), cited IDs updated | agent | |
+| Repository created and pushed (D-377) | agent | |
+| Build uploaded to App Store Connect (D-377) | agent | |
+| Screenshots (D-376) | agent | |
+| TestFlight check | owner | |
+| Repository public, release v1.0 with the dictionary | agent | |
+| Submitted for review | owner | |

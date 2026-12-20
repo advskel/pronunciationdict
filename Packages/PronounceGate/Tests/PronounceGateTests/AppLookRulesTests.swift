@@ -14,6 +14,16 @@ internal struct AppLookRulesTests {
     /// The app's project file.
     private static let projectPath = "PronunciationDict.xcodeproj/project.xcproj"
 
+    /// The eight bytes that begin every PNG file.
+    private static let pngSignature = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+
+    /// Where a PNG's color type is: the signature (8), the IHDR chunk's length and name (8),
+    /// its width and height (8), and its bit depth (1).
+    private static let pngColorTypeOffset = 25
+
+    /// The PNG color type of RGB without alpha.
+    private static let pngRGB: UInt8 = 2
+
     /// The backgrounds the accent color stands on in light appearance: the plain background, and
     /// the grouped list's background (iOS's systemBackground and systemGroupedBackground).
     private static let lightBackgrounds: [[Double]] = [
@@ -139,6 +149,31 @@ internal struct AppLookRulesTests {
             let path = "App/Assets.xcassets/AppIcon.appiconset/\(file)"
             #expect(
                 FileManager.default.fileExists(atPath: RepositoryRulesTests.root.path + "/" + path))
+        }
+    }
+
+    @Test
+    internal func `REQ-PRIV-3 the app declares no encryption of its own, for export (M22)`()
+        throws
+    {
+        // The app makes no network request and encrypts nothing (REQ-PRIV-3), so App Store
+        // Connect asks no export question for each build.
+        let project = try RepositoryRulesTests.text(of: Self.projectPath)
+        #expect(project.contains("\"INFOPLIST_KEY_ITSAppUsesNonExemptEncryption\": \"NO\""))
+    }
+
+    @Test
+    internal func `REQ-UI-26 the icons have no alpha channel, which App Store Connect refuses`()
+        throws
+    {
+        // M22: a PNG's color type is the byte after the width, height, and bit depth in its
+        // IHDR chunk; 2 is RGB, while 4 and 6 carry alpha.
+        for file in ["AppIcon.png", "AppIcon-Dark.png", "AppIcon-Tinted.png"] {
+            let path = "App/Assets.xcassets/AppIcon.appiconset/\(file)"
+            let data = try Data(contentsOf: RepositoryRulesTests.root.appendingPathComponent(path))
+            #expect(data.count > Self.pngColorTypeOffset, "\(file) is too short")
+            #expect(data.prefix(Self.pngSignature.count) == Self.pngSignature, "\(file)")
+            #expect(data[Self.pngColorTypeOffset] == Self.pngRGB, "\(file) has an alpha channel")
         }
     }
 

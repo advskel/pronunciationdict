@@ -45,6 +45,9 @@ internal struct FetcherTests {
         #expect(PipelineConstants.userAgent.hasPrefix("pronounce-pipeline"))
         // D-154: the contact is the owner's GitHub no-reply address.
         #expect(PipelineConstants.userAgent.contains("@users.noreply.github.com)"))
+        // D-210: once public, also the repository's URL.
+        #expect(
+            PipelineConstants.userAgent.contains("+https://github.com/advskel/pronunciationdict;"))
     }
 
     @Test

@@ -7,12 +7,6 @@ import Foundation
 /// may order it as its language needs; the values are marked as emphasized afterwards, never
 /// read as Markdown (REQ-SEC-4).
 extension DisplayTexts {
-    /// REQ-A11Y-1: VoiceOver's hint on a source line that opens Data Sources (D-331).
-    public static var opensDataSourcesHint: LocalizedStringResource {
-        LocalizedStringResource(
-            "Opens Data Sources", comment: "REQ-A11Y-1: the hint of a tappable source line")
-    }
-
     /// REQ-UI-15: "Showing results for *Worcester*.".
     ///
     /// - Parameter shown: The text the results are for.
@@ -52,16 +46,33 @@ extension DisplayTexts {
 
     /// A sentence of the catalog with values in italics.
     ///
-    /// The sentence is made with a mark in place of each value, so the values are found by
-    /// their place, never by a search that a word of the sentence could match; then each mark
-    /// becomes its value, emphasized. A mark a translation left out leaves its value out.
-    ///
     /// - Parameters:
     ///   - values: The values.
     ///   - sentence: Makes the sentence from the values, or from marks in their place.
     /// - Returns: The sentence, its values emphasized.
     private static func emphasizing(
         _ values: [String], sentence: ([String]) -> LocalizedStringResource
+    ) -> AttributedString {
+        marking(values, sentence: sentence) { _, value in
+            value.inlinePresentationIntent = .emphasized
+        }
+    }
+
+    /// A sentence of the catalog with each value styled in its place.
+    ///
+    /// The sentence is made with a mark in place of each value, so the values are found by
+    /// their place, never by a search that a word of the sentence could match; then each mark
+    /// becomes its value, styled. A mark a translation left out leaves its value out.
+    ///
+    /// - Parameters:
+    ///   - values: The values.
+    ///   - sentence: Makes the sentence from the values, or from marks in their place.
+    ///   - style: Styles the value at an index.
+    /// - Returns: The sentence, its values styled.
+    internal static func marking(
+        _ values: [String],
+        sentence: ([String]) -> LocalizedStringResource,
+        style: (Int, inout AttributedString) -> Void
     ) -> AttributedString {
         let marks = values.indices.map { "\u{E000}\($0)\u{E001}" }
         var rest = Substring(String(localized: sentence(marks)))
@@ -72,7 +83,7 @@ extension DisplayTexts {
         {
             line += AttributedString(rest[..<start])
             var value = AttributedString(values[index])
-            value.inlinePresentationIntent = .emphasized
+            style(index, &value)
             line += value
             rest = rest[rest.index(after: end)...]
         }

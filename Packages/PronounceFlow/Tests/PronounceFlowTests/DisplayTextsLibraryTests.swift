@@ -113,7 +113,6 @@ internal struct DisplayTextsLibraryTests {
             (DisplayTexts.delete, "Delete"), (DisplayTexts.addToFavorites, "Add to Favorites"),
             (DisplayTexts.removeFromFavorites, "Remove from Favorites"),
             (DisplayTexts.copy, "Copy"), (DisplayTexts.share, "Share"),
-            (DisplayTexts.moreActions, "More"),
             (DisplayTexts.noFavorites, "No favorites yet. Tap the star on a card to add one."),
             (DisplayTexts.remove, "Remove"), (DisplayTexts.clearHistory, "Clear History"),
             (
@@ -148,13 +147,13 @@ internal struct DisplayTextsLibraryTests {
     internal func `D-250 the app's links`() {
         #expect(
             DisplayTexts.repositoryURL?.absoluteString
-                == "https://github.com/advskel/pronunciation-dict")
+                == "https://github.com/advskel/pronunciationdict")
         #expect(
             DisplayTexts.privacyPolicyURL?.absoluteString
-                == "https://github.com/advskel/pronunciation-dict/blob/main/PRIVACY.md")
+                == "https://github.com/advskel/pronunciationdict/blob/main/PRIVACY.md")
         #expect(
             DisplayTexts.dictionaryDownloadURL?.absoluteString
-                == "https://github.com/advskel/pronunciation-dict/releases/latest")
+                == "https://github.com/advskel/pronunciationdict/releases/latest")
     }
 
     @Test

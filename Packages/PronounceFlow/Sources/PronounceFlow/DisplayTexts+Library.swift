@@ -48,11 +48,6 @@ extension DisplayTexts {
         LocalizedStringResource("Share", comment: "D-257: shares a card's line")
     }
 
-    /// D-254: the name VoiceOver reads for a card's menu of Copy and Share.
-    public static var moreActions: LocalizedStringResource {
-        LocalizedStringResource("More", comment: "D-254: the menu of Copy and Share on a card")
-    }
-
     /// D-257: what an empty Favorites says.
     public static var noFavorites: LocalizedStringResource {
         LocalizedStringResource(

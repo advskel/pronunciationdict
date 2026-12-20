@@ -47,6 +47,5 @@ internal struct DisplayTextsEmphasisTests {
     @Test
     internal func `REQ-A11Y-1 VoiceOver says "IPA", then the IPA without slashes (D-331)`() {
         #expect(DisplayTexts.spokenIPA("ˈpibədi") == "IPA, ˈpibədi")
-        #expect(String(localized: DisplayTexts.opensDataSourcesHint) == "Opens Data Sources")
     }
 }

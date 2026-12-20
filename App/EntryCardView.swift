@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// One entry card: the spelling, the kind and context, the detail, and each pronunciation
-/// (REQ-UI-10), with a favorite star and a menu of Copy and Share (REQ-UI-14, D-254).
+/// (REQ-UI-10), with a favorite star, and Copy and Share in a long press (REQ-UI-14, D-379).
 internal struct EntryCardView: View {
     /// The card.
     internal let card: EntryCard
@@ -13,9 +13,6 @@ internal struct EntryCardView: View {
 
     /// Adds the card to Favorites or removes it.
     internal let toggleFavorite: () -> Void
-
-    /// Opens Data Sources, for a tapped source name (REQ-UI-13).
-    internal let showSources: () -> Void
 
     /// The line Copy and Share give (D-252).
     private var copiedLine: String {
@@ -50,17 +47,13 @@ internal struct EntryCardView: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading) {
                 focused(spellingText)
-                HStack {
-                    starButton
-                    actionsMenu
-                }
+                starButton
             }
         } else {
             HStack(alignment: .firstTextBaseline) {
                 focused(spellingText)
                 Spacer()
                 starButton
-                actionsMenu
             }
         }
     }
@@ -82,13 +75,18 @@ internal struct EntryCardView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            ForEach(Array(card.pronunciations.enumerated()), id: \.offset) { _, pronunciation in
+            ForEach(card.pronunciations.indices, id: \.self) { index in
                 PronunciationRow(
-                    pronunciation: pronunciation, spelling: card.spelling, showSources: showSources
+                    pronunciation: card.pronunciations[index],
+                    spelling: card.spelling,
+                    showsSources: true
                 )
                 .padding(.top)
             }
         }
+        // O-252: in the cards' stack, lines that wrap, such as a long source line inside its
+        // button, start at the left as they did in a list.
+        .multilineTextAlignment(.leading)
         // D-254: a long press offers the star's action, Copy, and Share.
         .contextMenu {
             favoriteButton
@@ -104,22 +102,6 @@ internal struct EntryCardView: View {
                 Text(isFavorite ? DisplayTexts.removeFromFavorites : DisplayTexts.addToFavorites)
             } icon: {
                 Image(systemName: isFavorite ? "star.fill" : "star")
-            }
-            .labelStyle(.iconOnly)
-        }
-        .buttonStyle(.borderless)
-    }
-
-    /// The menu beside the star, with Copy and Share (D-254).
-    private var actionsMenu: some View {
-        Menu {
-            copyButton
-            shareLink
-        } label: {
-            Label {
-                Text(DisplayTexts.moreActions)
-            } icon: {
-                Image(systemName: "ellipsis.circle")
             }
             .labelStyle(.iconOnly)
         }

@@ -57,6 +57,9 @@ extension SearchModel {
             return
         }
         await lookUp(
-            correction.typed, turnedDown: Self.textsTurnedDown(correction, showing: cards))
+            correction.typed,
+            turnedDown: Self.textsTurnedDown(correction, showing: cards),
+            filling: nil
+        )
     }
 }

@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-19",
-  "revision": 5,
+  "date": "2026-12-20",
+  "revision": 2,
   "sources": [
     {
       "code": "override",
       "name": "Override list",
-      "url": "https://github.com/advskel/pronunciation-dict/blob/main/data/overrides.jsonl",
+      "url": "https://github.com/advskel/pronunciationdict/blob/main/data/overrides.jsonl",
       "version": "2026-12-16",
       "license": "CC-BY-SA-4.0",
       "credit": "Written and checked by hand for this dictionary",
@@ -149,7 +149,7 @@
     {
       "code": "generated",
       "name": "AI answers",
-      "url": "https://github.com/advskel/pronunciation-dict/tree/main/data/generated",
+      "url": "https://github.com/advskel/pronunciationdict/tree/main/data/generated",
       "version": "accepted chunks in data/generated/, listed in log.jsonl",
       "license": "CC-BY-SA-4.0",
       "credit": "Made by an AI model for this dictionary, not checked by a person",

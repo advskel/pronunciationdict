@@ -94,10 +94,10 @@ internal struct SearchModelGuessTests {
         #expect(pronunciation.ipa == "ˈzikˌvɔɹt")
         #expect(pronunciation.respelling != nil)
         #expect(pronunciation.flags == [.mayBeWrong])
-        // D-259: the engine is named in words, and the line opens nothing.
+        // D-259: the engine is named in words, and the line links nothing (D-378).
         #expect(pronunciation.sourceNames == ["Small on-phone model"])
         #expect(DisplayTexts.sourceLine(of: pronunciation) == "Small on-phone model")
-        #expect(!pronunciation.opensDataSources)
+        #expect(DisplayTexts.sourceLabel(of: pronunciation).runs.allSatisfy { $0.link == nil })
         #expect(DisplayTexts.label(of: pronunciation) == "On-phone guess")
         #expect(log.all == ["zxqvort"])
         // REQ-SAVE-1, step 6: the second time, the saved answer shows without asking.

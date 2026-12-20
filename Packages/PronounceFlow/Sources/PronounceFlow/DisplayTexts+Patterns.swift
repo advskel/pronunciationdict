@@ -47,14 +47,23 @@ extension DisplayTexts {
         LocalizedStringResource("/\(ipa)/", comment: "REQ-UI-11: IPA between slashes")
     }
 
-    /// D-159: the line that opens a pronunciation's Wikipedia article.
+    /// D-378: the source line of a pronunciation with one source.
     ///
-    /// - Parameter title: The article's title.
-    /// - Returns: The text, such as "Wikipedia article: Peabody, Massachusetts".
-    internal static func articleText(_ title: String) -> LocalizedStringResource {
+    /// - Parameter name: The source's name.
+    /// - Returns: The line, such as "Source: Wikipedia".
+    internal static func oneSourceText(_ name: String) -> LocalizedStringResource {
         LocalizedStringResource(
-            "Wikipedia article: \(title)",
-            comment: "D-159: the line that opens a pronunciation's Wikipedia article")
+            "Source: \(name)", comment: "D-378: the source line of a pronunciation with one source")
+    }
+
+    /// D-378: the source line of a pronunciation with several sources.
+    ///
+    /// - Parameter names: The sources' names, joined by commas.
+    /// - Returns: The line, such as "Sources: Wikipedia, CMUdict".
+    internal static func sourcesText(_ names: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "Sources: \(names)",
+            comment: "D-378: the source line of a pronunciation with several sources")
     }
 
     /// REQ-UI-15: the correction line's first sentence, the correction in italics.
@@ -127,6 +136,16 @@ extension DisplayTexts {
         LocalizedStringResource(
             "Search \(search) ms; key list loading",
             comment: "REQ-UI-24: the Debug line while the key list loads")
+    }
+
+    /// REQ-UI-24: the Debug line under the cards, with the last lookup's time (D-369).
+    ///
+    /// - Parameter time: The time in milliseconds, without its unit.
+    /// - Returns: The resource.
+    internal static func lookupLineText(_ time: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "Lookup \(time) ms until the first card",
+            comment: "REQ-UI-24: the Debug line under the cards with the last lookup's time")
     }
 
     /// REQ-UI-24: the Debug line with the key list's load time and size.

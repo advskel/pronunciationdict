@@ -130,6 +130,63 @@ internal struct SearchModelSuggestionTests {
     }
 
     @Test
+    internal func `D-380 a tapped suggestion fills the field with its answer, not before`()
+        async throws
+    {
+        let entry = try TestEntries.entry(
+            "Worcester",
+            .place,
+            [TestEntries.american("ˈwʊstɚ", ["wikipedia"])],
+            context: "Worcester, Massachusetts",
+            detail: nil
+        )
+        let reader = GatedReader(["worcester": [entry]], holding: "worcester")
+        let model = SearchModel(clock: FlowClock(ManualClock())) {
+            .success(OpenedDictionary(reader: reader, sources: []))
+        }
+        await model.start()
+        let tap = Task { await model.submit(suggestion: "Worcester") }
+        await reader.waitUntilHeld()
+        // The field and the cards change in one update of the screen.
+        #expect(model.query.isEmpty)
+        await reader.release()
+        await tap.value
+        #expect(model.query == "Worcester")
+        guard case .cards(let cards, _) = model.content else {
+            Issue.record("no cards: \(model.content)")
+            return
+        }
+        #expect(cards.map(\.spelling) == ["Worcester"])
+    }
+
+    @Test
+    internal func `D-380 a keystroke during a tapped suggestion's lookup keeps what was typed`()
+        async throws
+    {
+        let entry = try TestEntries.entry(
+            "Worcester",
+            .place,
+            [TestEntries.american("ˈwʊstɚ", ["wikipedia"])],
+            context: "Worcester, Massachusetts",
+            detail: nil
+        )
+        let reader = GatedReader(["worcester": [entry]], holding: "worcester")
+        let model = SearchModel(clock: FlowClock(ManualClock())) {
+            .success(OpenedDictionary(reader: reader, sources: []))
+        }
+        await model.start()
+        let tap = Task { await model.submit(suggestion: "Worcester") }
+        await reader.waitUntilHeld()
+        model.query = "pea"
+        await reader.release()
+        await tap.value
+        #expect(model.query == "pea")
+        if case .cards = model.content {
+            Issue.record("the stale answer was shown")
+        }
+    }
+
+    @Test
     internal func `REQ-UI-24 the last search's time and the key list's load are kept`() async {
         let clock = ManualClock()
         let model = await Self.started(StubReader([:], error: nil, keys: Self.keys), clock: clock)

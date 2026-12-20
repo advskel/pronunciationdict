@@ -161,8 +161,8 @@ in manifest order (D-117).
 |---|---|---|
 | P-DEV-1 | Line coverage floor, each package | 90% |
 | P-DEV-2 | UI smoke tests run on | Withdrawn: the gate runs no UI tests (D-56). It was one simulator: iPhone 16, iOS 18.0 |
-| P-DEV-3 | Suggestions | 95% within 50 ms on the slowest supported iPhone, with the full dictionary, timed from the end of the pause of P-SRCH-1 until the suggestions are ready. The searches timed include, as their own group, long names the dictionary lacks typed letter by letter (D-276). The slowest supported iPhone is the iPhone XR, XS, or XS Max (A12 chip), the oldest that runs iOS 18 (D-240) |
-| P-DEV-4 | Exact lookup to results on screen | within 100 ms |
+| P-DEV-3 | Suggestions | 95% within 50 ms on the slowest supported iPhone, with the full dictionary, timed from the end of the pause of P-SRCH-1 until the suggestions are ready. The searches timed include, as their own group, long names the dictionary lacks typed letter by letter (D-276). The slowest supported iPhone is the iPhone XR, XS, or XS Max (A12 chip), the oldest that runs iOS 18 (D-240). With none at hand, the release measures on the owner's iPhone 16 Pro Max, where the limit is 16 ms, 50 ms divided by 3.125 (D-368) |
+| P-DEV-4 | Exact lookup to results on screen | within 100 ms on the slowest supported iPhone (P-DEV-3); on the owner's iPhone 16 Pro Max, which stands in for it, within 32 ms (D-368) |
 | P-DEV-5 | Dictionary file | at most 150 MB |
 | P-DEV-6 | Key list held in memory | at most 30 MB |
 | P-DEV-7 | Swift code layout | 4 spaces of indentation; at most 100 columns in a line (D-54) |

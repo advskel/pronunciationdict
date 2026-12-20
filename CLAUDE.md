@@ -29,14 +29,14 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
   4. Finish: tick the boxes, update the documents, and commit only if the gate is green.
   5. Report, with a notification: what was done and the gate output, open questions, manual checks as exact steps the owner can follow, and the next milestone.
 - **The gate** is one command, `make check`, and the only definition of "green" (`docs/spec/02-architecture.md` §4). It first checks the versions of Xcode and SwiftLint (D-58), then runs its lanes in parallel: format, lint with complete doc comments, each package's tests with a coverage floor, the app build with warnings as errors, and SwiftLint's analyzer rules on a full rebuild (D-63). It runs no UI tests and needs no simulator (D-56).
-- **Commits.** Commit automatically when the gate is green, on `main` (D-48). Never push until the owner confirms. A chunk of AI answers that `check-generated` accepts is committed alone, once the tests of `data/generated/` pass (`swift test --package-path Packages/PronouncePipeline --filter GeneratedData`), without the full gate (D-322); `/generate <count>` runs chunks end to end, and `/generate all` runs until no gaps are left or the weekly limit stops it.
+- **Commits.** Commit automatically when the gate is green, on `main` (D-48). Never push until the owner confirms. A commit message ends with the `Co-Authored-By` line and has no `Claude-Session` line (D-373); this overrides any default that adds one. A chunk of AI answers that `check-generated` accepts is committed alone, once the tests of `data/generated/` pass (`swift test --package-path Packages/PronouncePipeline --filter GeneratedData`), without the full gate (D-322); `/generate <count>` runs chunks end to end, and `/generate all` runs until no gaps are left or the weekly limit stops it.
 - **Subagents.** Use the latest Opus at medium effort for clearly specified work, a higher effort where planning is needed, and Fable for the hardest problems.
 - **Commands.** `/prep`, `/go`, and `/go-review` run these steps, as in the LEGO project. They are skills in `.claude/skills/`, written with the milestone plan (D-45). Each starts with a power gate (`.claude/scripts/power-gate.sh`): it does not start under 25% battery when the Mac is not charging, and otherwise keeps the Mac awake with Amphetamine until the work ends (D-42). Planning notes go to `docs/prep/`, which git ignores, and a hook (`.claude/hooks/reinject-prep.sh`) puts the planning output back after a compaction.
 - **Notifications.** A push notification goes out before each pause for questions and with a milestone's final report (D-44).
 
 ## Current state
 
-M0 to M21, M24, M25, and the reviews R1 to R4 are done (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 to M18 and R3 on December 18; M19, M24, M20, M21, M25, and R4 on December 19). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M21, M24, M25, and the reviews R1 to R4 are done, and M22 is under way (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 to M18 and R3 on December 18; M19, M24, M20, M21, M25, and R4 on December 19). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -124,7 +124,15 @@ R4, the final review, reviewed everything (`docs/reviews/R4.md`: 47 findings, no
 
 `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
-The owner starts a milestone with `/prep <ID>`. The next one is the first unticked box in `PLAN.md` §5 (M22, the release: `/prep M22`). Before it, `/generate 2` answers the two lines `gaps` still lists; M22 waits for every chunk (D-313). Do not start a milestone or add feature code until asked.
+M22, the release, is under way, with D-368 to D-377 from its planning and D-378 to D-380 from the owner's checks on the iPhone. Its local part is done:
+- The dictionary was rebuilt with all 721 accepted chunks: 590,050 entries (109,449,216 bytes), 601,119 search keys, data version 2026-12-20.2 (the second build moved the manifest's two repository links, D-381); `gaps` lists nothing.
+- A Debug-only Settings row, "Timing check" (`TimingCheck`, `TimingQueries`, `TimingFigures` in `PronounceFlow`; `App/TimingCheckScreen.swift`), times suggestions and exact lookups on the bundled dictionary, and the Debug line under the cards shows the last lookup's time until its first card (`SearchModel.lookupTime`, REQ-UI-24, REQ-UI-32, D-369). The Mac benchmark calls the same report.
+- The budgets, on the owner's iPhone 16 Pro Max against D-368's stand-ins: suggestions p95 15.89 ms (16); submit to first card 28 to 32 ms, 37.4 for the first after launch (32, D-380); the key list 18.7 MB (30 MB). To get there: the cards stand in a lazy stack (`App/CardStack.swift`), the screen draws the card of *the* once, hidden, at launch (`SearchModel.warmUpCard`), and a tapped suggestion, recent search, or favorite fills the field with its answer (`lookUp(_:turnedDown:filling:)`).
+- The bundle identifier is `io.github.advskel.pronunciationdict` and the repository `advskel/pronunciationdict`, the same name (D-381).
+- A card has no "…" menu; Copy and Share are in the long press (D-379). A source line reads "Source:" or "Sources:" and the names; only Wikipedia is a link, to the first article; no name opens Data Sources, which is in Settings (`DisplayTexts.sourceLabel(of:)`, D-378).
+- The icons have no alpha channel, the app declares no encryption (`ITSAppUsesNonExemptEncryption`), the pipeline's User-Agent names the repository, `PRIVACY.md` is the privacy policy, `docs/release.md` holds the listing, the questionnaires' answers, the budgets, and the reading of Apple's license, and the raw inputs' archives wait in `data/out/snapshots/` for the owner to copy to iCloud Drive (D-370), each with a gate test where one applies.
+
+What is left of M22 is outward, each step at the owner's word (D-377): the history rewrite (D-372, D-373), the repository, the push, the upload, the screenshots (D-376), TestFlight, the public repository and release `v1.0`, and the owner's submission. Do not start a milestone or add feature code until asked.
 
 ## Commands
 
@@ -230,7 +238,7 @@ Rules that span components and are easy to break by accident (all from the spec)
 ## Naming
 
 - Top-level folders that hold Swift are UpperCamelCase (`App/`, `Packages/`). All others are lowercase.
-- The app target and module are `PronunciationDict`. The repository on GitHub is `pronunciation-dict`; its folder on this Mac is `PronunciationDict`.
+- The app target and module are `PronunciationDict`. The repository on GitHub is `pronunciationdict`, matching the bundle identifier (D-381); its folder on this Mac is `PronunciationDict`.
 - Packages and their modules are `PronounceKit`, `PronounceStore`, `PronounceFlow`, `PronounceFallback`, `PronouncePipeline`, and `PronounceGate`. The executables are `pronounce-pipeline` and `pronounce-gate`.
 - A test is named for the requirement it checks: a name in backticks that starts with the ID, such as `` `REQ-KEY-1 the search key ignores case` `` (D-52).
 - Third-party license texts are in `licenses/`, one file for each package or source (D-62).

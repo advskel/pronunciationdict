@@ -1,13 +1,24 @@
 # Say Me
 
-Say Me (repository `pronunciation-dict`) is an iOS app that shows how
+Say Me (repository `pronunciationdict`) is an iOS app that shows how
 to say a word or name, as IPA and as a plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** M0 to M21, M24, M25, and the reviews R1 to R4 are done; next
-is M22, the release. Built: the quality gate, the early checks (results
-in [docs/early-checks.md](docs/early-checks.md)), the core logic, the
-dictionary file, and the pipeline. The pipeline builds a dictionary from
+**Status:** version 1 is being released (M22): every milestone, M0 to M25, and the
+reviews R1 to R4 are done. The early checks' results are in
+[docs/early-checks.md](docs/early-checks.md), and the release's record in
+[docs/release.md](docs/release.md).
+
+**Get the dictionary:** the file the app ships, `dictionary.sqlite` (SQLite, CC BY-SA 4.0),
+is attached to each release at
+https://github.com/advskel/pronunciationdict/releases/latest, and is in this repository through
+Git LFS (`App/Resources/dictionary.sqlite`).
+
+**Contact:** questions, problems, and wrong pronunciations go to the issues,
+https://github.com/advskel/pronunciationdict/issues. The app collects no data
+([PRIVACY.md](PRIVACY.md)).
+
+The pipeline builds a dictionary from
 eleven sources:
 - Wikipedia, with places, people, and organizations in their contexts;
 - Say How? and the VOA Pronunciation Guide;
@@ -75,7 +86,7 @@ the analyzer lane cannot read the app's build log there, and fails. The project 
 
 ## Licenses
 
-The code and the documents (`docs/`, `PLAN.md`, `CLAUDE.md`, `.claude/`, and this file) are under the MIT license ([LICENSE](LICENSE), D-366). The app's name,
+The code and the documents (`docs/`, `PLAN.md`, `CLAUDE.md`, `PRIVACY.md`, `.claude/`, and this file) are under the MIT license ([LICENSE](LICENSE), D-366). The app's name,
 Say Me, and its icon are not: they are reserved, all rights reserved
 (D-332). The data is not under the MIT license either:
 

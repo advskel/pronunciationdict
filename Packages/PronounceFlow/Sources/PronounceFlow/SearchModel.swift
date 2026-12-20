@@ -2,7 +2,6 @@ import Foundation
 import Observation
 import PronounceFallback
 import PronounceKit
-import PronounceStore
 
 /// The state behind the search screen, and the lookup it runs on a submit (`06` §2 to §4,
 /// `07` §1, D-124).
@@ -28,25 +27,16 @@ public final class SearchModel {
     /// The figures of the last suggestion search, for the Debug line (REQ-UI-24, D-240).
     public private(set) var suggestionTimes: SuggestionTimes?
 
+    /// The last lookup's time from the submit until its first card was on screen, for the Debug
+    /// line under the cards (REQ-UI-24, P-DEV-4, D-369).
+    public internal(set) var lookupTime: Duration?
+
+    /// A card the screen draws once, hidden, after the dictionary opens, so the first search
+    /// does not pay for the first drawing of a card (P-DEV-4, O-252); nil until it is read.
+    public private(set) var warmUpCard: EntryCard?
+
     /// The phone's own data, shared by every window (REQ-UI-3, `04` §5).
     public let userData: UserData
-
-    /// Whether the empty field shows the hint: only when there is no recent search (REQ-UI-7,
-    /// D-130).
-    public var showsHint: Bool {
-        content == .hint && userData.recentSearches.isEmpty
-    }
-
-    /// Whether the empty field shows the recent searches (REQ-UI-7).
-    public var showsRecentSearches: Bool {
-        content == .hint && !userData.recentSearches.isEmpty
-    }
-
-    /// Every source of the dictionary, in rank order, for Data sources (REQ-READ-4, REQ-UI-19).
-    public var sources: [DictionarySource] { dictionary?.sources ?? [] }
-
-    /// The dictionary's data version, for About (REQ-UI-20); nil until it is open.
-    public var dataVersion: String? { dictionary?.dataVersion }
 
     /// The number of the lookup whose answer was last counted in `answersShown`.
     @ObservationIgnored internal var answeredLookup: Int?
@@ -72,6 +62,10 @@ public final class SearchModel {
 
     /// The clock of the pause and of the timings (P-SRCH-1, REQ-DEV-5).
     @ObservationIgnored private let clock: FlowClock
+
+    /// The lookup timed until its first card is on screen, and the time since its submit
+    /// (REQ-UI-24, D-369).
+    @ObservationIgnored internal var lookupTimer: (lookup: Int, elapsed: @Sendable () -> Duration)?
 
     /// The engines of step 7 (`07` §4).
     @ObservationIgnored private let fallback: Fallback
@@ -213,6 +207,7 @@ public final class SearchModel {
             await userData.start()
             dictionary = opened
             content = .hint
+            warmUpCard = await Self.warmUpCard(in: opened)
             // REQ-SRCH-1: the key list loads once for the whole app, off the main actor.
             await keyList.start(reading: opened.reader)
             // REQ-SAVE-3: once the key list has loaded, saved answers the dictionary has go.
@@ -241,11 +236,14 @@ public final class SearchModel {
     /// dictionary problem, the only error a user sees (REQ-UI-16); a cancelled one changes
     /// nothing (R1-10).
     public func submit() async {
-        await lookUp(typed, turnedDown: [])
+        await lookUp(typed, turnedDown: [], filling: nil)
     }
 
     /// Submits a suggestion: its text goes in the field, cut to P-FB-1, and the lookup runs on
     /// the whole text (REQ-UI-6, D-241).
+    ///
+    /// The field takes the text with the lookup's answer, in the same update of the screen, so
+    /// the screen is not drawn once more in between (P-DEV-4, O-252).
     ///
     /// - Parameter suggestion: The suggestion's text.
     public func submit(suggestion: String) async {
@@ -254,16 +252,12 @@ public final class SearchModel {
             return
         }
         let kept = String(suggestion.prefix(Fallback.longestQuery))
-        let wasEmpty = typed.isEmpty
-        if kept != typed {
-            typed = kept
-        }
-        if wasEmpty, !typed.isEmpty {
-            // REQ-FB-11: the field went from empty to holding text, as when typing starts
+        if typed.isEmpty, !kept.isEmpty {
+            // REQ-FB-11: the field goes from empty to holding text, as when typing starts
             // (R3-30).
             warmUp()
         }
-        await lookUp(suggestion, turnedDown: [])
+        await lookUp(suggestion, turnedDown: [], filling: kept)
     }
 
     /// Runs the lookup for a text, and shows its result (REQ-FLOW-1, REQ-UI-8).
@@ -272,13 +266,22 @@ public final class SearchModel {
     ///   - text: The text.
     ///   - turnedDown: After "Search instead", which looks the text up without correcting it
     ///     (REQ-FLOW-6), the texts step 4 leaves out (D-285); none otherwise.
-    internal func lookUp(_ text: String, turnedDown: Set<String>) async {
+    ///   - fill: The text the field takes when the answer shows, for a tapped suggestion; nil to
+    ///     leave the field as it is.
+    internal func lookUp(_ text: String, turnedDown: Set<String>, filling fill: String?)
+        async
+    {
         guard isSearchEnabled, let opened = dictionary, !SpellingKeys.searchKey(text).isEmpty
         else {
+            if let fill {
+                // Nothing is looked up, so the field takes the text now.
+                typed = fill
+            }
             return
         }
         stopSuggesting()
         let lookup = latest
+        lookupTimer = (lookup, clock.start())
         // REQ-USR-1, D-276: a query is kept at the moment it was submitted, also when its
         // result comes later, from step 7.
         let submission = userData.submission()
@@ -291,36 +294,21 @@ public final class SearchModel {
             turnedDown: turnedDown
         )
         guard lookup == latest else {
+            // A keystroke since then made this answer stale; the field keeps what was typed.
             return
+        }
+        if let fill, fill != typed {
+            typed = fill
         }
         switch outcome {
         case .success(let result):
-            content = result.content
-            noteAnswer()
-            if case .guessing(let didYouMean) = result.content {
-                // The screen shows each answer as it comes; the submit ends with the last.
-                await guess(
-                    text,
-                    didYouMean: didYouMean,
-                    steps: steps,
-                    sources: opened.sources,
-                    submission: submission
-                )
-                return
-            }
-            if let saved = result.saved {
-                refresh(
-                    text,
-                    saved: saved,
-                    steps: steps,
-                    sources: opened.sources,
-                    submission: submission
-                )
-            }
-            if result.content.givesResult {
-                // REQ-USR-1, D-253: a query that gave a result is kept, as submitted.
-                await userData.remember(text, submitted: submission)
-            }
+            await show(
+                result,
+                for: text,
+                steps: steps,
+                sources: opened.sources,
+                submission: submission
+            )
 
         case .failure(let error):
             if let problem = DictionaryProblem(error) {

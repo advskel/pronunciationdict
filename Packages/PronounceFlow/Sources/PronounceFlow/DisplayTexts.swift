@@ -224,14 +224,6 @@ public enum DisplayTexts {
         pronunciation.language.isAmericanEnglish ? slashed(pronunciation.ipa) : pronunciation.ipa
     }
 
-    /// The line that links a pronunciation to a Wikipedia article (REQ-UI-13, D-159).
-    ///
-    /// - Parameter article: The article.
-    /// - Returns: The line, such as "Wikipedia article: Peabody, Massachusetts".
-    public static func articleLine(of article: WikipediaArticle) -> String {
-        String(localized: articleText(article.title))
-    }
-
     /// The Debug line under the suggestions: the last search's time and the key list's load
     /// time and size (REQ-UI-24, D-240).
     ///
@@ -246,6 +238,17 @@ public enum DisplayTexts {
         }
         let size = (Double(bytes) / bytesPerMegabyte).formatted(oneDecimal)
         return String(localized: searchLoadedText(search, load: milliseconds(load), size: size))
+    }
+
+    /// The Debug line under the cards: the last lookup's time from the submit until its first
+    /// card was on screen (REQ-UI-24, P-DEV-4, D-369).
+    ///
+    /// A Release build never shows it.
+    ///
+    /// - Parameter time: The time.
+    /// - Returns: The line, such as "Lookup 12.3 ms until the first card".
+    public static func lookupLine(of time: Duration) -> String {
+        String(localized: lookupLineText(milliseconds(time)))
     }
 
     /// A duration in milliseconds, with one decimal place.

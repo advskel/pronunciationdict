@@ -30,6 +30,12 @@ internal struct SettingsScreen: View {
                         } label: {
                             Text(DisplayTexts.speechCheck)
                         }
+                        // REQ-UI-32, D-369: the Timing check, in a Debug build only.
+                        NavigationLink {
+                            TimingCheckScreen()
+                        } label: {
+                            Text(DisplayTexts.timingCheck)
+                        }
                     }
                 #endif
             }

@@ -122,4 +122,15 @@ extension SearchModel {
             search: elapsed(), listLoad: loaded?.loadTime, listBytes: loaded?.byteCount)
         return (outcome, times)
     }
+
+    /// Reads the card of the warm-up word off the main actor (P-DEV-4, O-252).
+    ///
+    /// - Parameter opened: The open dictionary.
+    /// - Returns: The word's first card, or nil when it cannot be read.
+    @concurrent
+    nonisolated internal static func warmUpCard(in opened: OpenedDictionary) async -> EntryCard? {
+        let entries = try? await ExactLookup(reader: opened.reader)
+            .entries(for: FlowConstants.warmUpWord)
+        return CardBuilder(sources: opened.sources).cards(for: entries ?? []).first
+    }
 }

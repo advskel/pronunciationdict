@@ -135,9 +135,11 @@ internal enum PipelineConstants {
     internal static let flapCheckSuffix = ".flaps.tsv"
 
     /// The User-Agent of every request (REQ-SRC-4): the tool and its version, and as contact the
-    /// owner's GitHub no-reply address, which every commit carries already (D-154).
+    /// public repository's URL (D-210) and the owner's GitHub no-reply address, which every
+    /// commit carries already (D-154).
     internal static let userAgent =
-        "pronounce-pipeline/1.0 (70663321+advskel@users.noreply.github.com)"
+        "pronounce-pipeline/1.0 (+https://github.com/advskel/pronunciationdict; "
+        + "70663321+advskel@users.noreply.github.com)"
 
     /// `05` table 3.1 (REQ-IMP-4, D-165): the letters that can begin each first sound, matched on
     /// a candidate's search key; w also begins with j and hu (D-175).

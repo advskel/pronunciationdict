@@ -308,7 +308,7 @@ files in git, and the documents.
 - [x] **M21** Accessibility, iPad, and the icon — 2026-12-19, commit "M21: Accessibility, iPad, and the icon"
 - [x] **M25** Speech, with the IPA in Apple's style (D-333) — 2026-12-19, commit "M25: Speech, with the IPA in Apple's style"
 - [x] **R4** Final review *(review)* — 2026-12-19, commit "R4: review fixes"
-- [ ] **M22** Release
+- [ ] **M22** Release — in progress
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -1893,41 +1893,71 @@ planning: version 1 keeps the rule for stress marks (D-347).
 **Goal:** version 1 in the App Store, and the dictionary public.
 
 **Spec:** `09` §1 to §4 (REQ-LIC-2, -3, -4; REQ-PRIV-1, -4; REQ-SEC-1);
-REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-GEN-10; REQ-PROD-10, -12; P-DEV-3
-to -6; P-FB-4; A-17; D-66, D-121, D-313; O-1, O-22.
+REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-GEN-10; REQ-PROD-10, -12; REQ-UI-24,
+-32; P-DEV-3 to -6; P-FB-4; A-17; D-66, D-121, D-210, D-313, D-355,
+D-356, D-368 to D-377.
 
 - [ ] Every row of `09` §2 met: the license and notice texts on the
   Licenses screen, and the credits on Data sources (REQ-LIC-4).
-- [ ] The privacy policy written, published with the repository as
-  `PRIVACY.md` at its root, the address About links to (REQ-PRIV-4,
-  D-250).
-- [ ] The dictionary file attached to the GitHub release, where Data
-  sources links (`releases/latest`), so that downloads do not count
-  against Git LFS's monthly limit (REQ-LIC-3, D-250).
+- [x] The privacy policy written, published with the repository as
+  `PRIVACY.md` at its root, the address About links to, naming the
+  repository's issues as the contact (REQ-PRIV-4, D-250, D-374).
+- [ ] The dictionary file attached to the GitHub release `v1.0`, where
+  Data sources links (`releases/latest`), so that downloads do not
+  count against Git LFS's monthly limit (REQ-LIC-3, D-250, D-377).
 - [ ] Every chunk of version 1's run accepted (D-313, REQ-GEN-10), and
-  the final build, with all of them, committed. The raw snapshots
-  behind it are kept (REQ-SRC-2, D-66).
-- [ ] The budgets measured on the final dictionary, the time budgets on
-  the slowest supported iPhone (REQ-DEV-9, P-DEV-3 to -6).
-- [ ] The repository made public, with the dictionary through Git LFS
-  (REQ-LIC-2, -3).
-- [ ] The App Store: the listing, the privacy label "Data Not
-  Collected" (REQ-PRIV-4), and the build uploaded and submitted.
+  the final build, with all of them, committed. Every raw input behind
+  it is kept in iCloud Drive (REQ-SRC-2, D-66, D-370).
+- [x] The Timing check, a Debug-only row in Settings, and the lookup's
+  time on the Debug lines, with the benchmark's searches moved into
+  `PronounceFlow` for the Mac and the phone (REQ-UI-32, REQ-UI-24,
+  D-369).
+- [x] The budgets measured on the final dictionary: the sizes on the
+  Mac, the times on the owner's iPhone 16 Pro Max against D-368's
+  stand-in limits (REQ-DEV-9, P-DEV-3 to -6).
+- [x] The repository ready for the public: the icons saved without an
+  alpha channel, with a gate test; `ITSAppUsesNonExemptEncryption` set
+  to NO; the pipeline's User-Agent with the repository's URL (D-210);
+  `README.md` for the public; `docs/release.md` with the listing, the
+  questionnaires' answers, the budgets, and the reading of Apple's
+  standard license (D-356); the `Claude-Session` rule in `CLAUDE.md`
+  (D-373).
+- [ ] The history rewritten with git-filter-repo after a backup, the
+  account name, the old bundle identifier, and the `Claude-Session`
+  lines removed, the old branches deleted, and the commit IDs the
+  documents cite updated (D-355, D-372, D-373, D-381).
+- [ ] The repository created, pushed, and made public, with the
+  dictionary through Git LFS, before the submission (REQ-LIC-2, -3,
+  D-377).
+- [ ] The App Store: the screenshots (D-376), the listing with the age
+  rating 9+ (D-371), the issues as support URL (D-374), free in every
+  region but China mainland (D-375), the privacy label "Data Not
+  Collected" (REQ-PRIV-4), and the build uploaded (D-377) and
+  submitted.
 
-**Decisions:** O-1 and O-22, if either is still open.
+**Decisions:** settled in planning on December 20, 2026: D-368 to D-377
+(O-22, O-244 to O-251). O-1 was answered by D-327. While building, after
+the owner's checks on the iPhone: D-378 (the source line), D-379 (no "…"
+menu), D-380 (P-DEV-4 met on the stand-in, answering O-252), and D-381
+(the bundle identifier and the repository's name).
 
-**Setup:** most of this milestone is the owner's: the App Store
-listing, making the GitHub repository public (D-121), and the
-submission.
+**Setup:** the owner's: the app's record and listing in App Store
+Connect, the screenshots' upload, the raw inputs copied to iCloud Drive
+(D-370), screen recording and accessibility for computer use (D-376),
+the EU trader answer (D-375), the check on TestFlight, and the
+submission. The agent's, each at the owner's word: the history rewrite,
+the repository, the push, making it public, the release, and the upload
+(D-377).
 
 **Manual verification:** the release build on the owner's phone, from
-TestFlight; the public repository cloned fresh, with the dictionary
-pulled.
+TestFlight, with R4's screen checks; the Timing check's figures on the
+owner's iPhone 16 Pro Max; the public repository cloned fresh, with the
+dictionary pulled; the release's dictionary downloaded.
 
 **Exit:**
 
-- [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
+- [x] Decisions asked and recorded (§2.1)
+- [x] `make check` green, output shown (§3)
 - [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
 - [ ] Committed on `main`, and pushed at the owner's word
 - [ ] Report given (§2.3)
@@ -1986,7 +2016,7 @@ key and see the lookup fall back to the on-phone guesses.
 **Exit:**
 
 - [ ] Decisions asked and recorded (§2.1)
-- [ ] `make check` green, output shown (§3)
+- [x] `make check` green, output shown (§3)
 - [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
 - [ ] Committed on `main`, and pushed at the owner's word
 - [ ] Report given (§2.3)
@@ -2028,7 +2058,7 @@ against the code.
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
 | REQ-MRG-1 to -10, REQ-IDX-1 to -4 | M6; M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363) |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2) |
-| REQ-UI-1 to -31 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31) |
+| REQ-UI-1 to -32 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31), M22 (-24, -32) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole; M25 (-1, -2, -4, the Listen button) |
 | REQ-UITEST-1 to -6 (`06` §8, flow tests 1 to 6) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5), M25 (6) |
 | REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
@@ -2092,3 +2122,4 @@ against the code.
 | 2026-12-19 | M25's planning (D-334 to D-342): every American English pronunciation can be heard, guesses and AI answers included, and no original-language one; a speaker button named "Listen" at the end of each respelling line, on cards and on Favorites rows; speech plays on silent and lowers other audio while it plays; the speech form's dots follow the syllables of `03` §4, and each of its words goes on a word of the spelling, both checked by ear during the build; the converter in `PronounceKit` and the player in `PronounceFlow`; a Debug-only Speech check; the smaller rules. The M25 entry was rewritten: Spec, scope, Tests, Decisions, Setup, and Manual verification. |
 | 2026-12-19 | R4's planning (D-347 to D-350): O-157 settled without a change for version 1 (D-347); R4 runs as six reviewers at once with about six web reads (D-348); the dictionary is rebuilt at R4's start with all 719 accepted chunks, the bulk run being finished, and committed with the fixes (D-349), so R4's entry gains a box for it; the screens are also checked in the Simulator (D-350). |
 | 2026-12-19 | R4 done: 47 findings (none high, 11 medium, 36 low) and 34 spec problems, decided with the owner as D-351 to D-366 (D-362 and D-363 narrowed after their first build), all fixed with regression tests by four agents in parallel; the dictionary rebuilt twice, data version 2026-12-19.5; `make check-faults` gains `check-faults-inputs`. Two answers wait for `/generate 2` before M22. |
+| 2026-12-20 | M22's planning (D-368 to D-377): with no A12 iPhone at hand, the times are measured on the owner's iPhone 16 Pro Max against stand-in limits, by a Debug-only Timing check; every raw input is kept; the age rating is 9+; the history rewrite uses git-filter-repo, removes the account name from all three places and the `Claude-Session` lines; the issues are the contact; free everywhere but China mainland; the agent takes the screenshots and carries out the outward steps at the owner's word. M22's entry gains boxes for the Timing check, the repository's readiness for the public, and the history rewrite; its Spec, Decisions, Setup, and Manual verification lines are rewritten; the coverage map counts REQ-UI-24 and -32 for M22. |

@@ -16,7 +16,7 @@ repository, and the budgets (M22).
 - [ ] Create the GitHub repository under the owner's account, private
       until the release (D-121), add it as the remote, and approve the
       first push, which uploads the dictionary through Git LFS. Its
-      address is `https://github.com/advskel/pronunciation-dict`, which the
+      address is `https://github.com/advskel/pronunciationdict`, which the
       app's links use (D-250).
 
 ## Any time
@@ -38,8 +38,9 @@ repository, and the budgets (M22).
       into the override list (REQ-GEN-8).
 - [ ] Refresh the Wikipedia and Wiktionary snapshots and rebuild the
       dictionary.
-- [ ] Save each new snapshot as a compressed archive in iCloud Drive,
-      `pronunciation-dict/snapshots` (D-66). The owner copies it there in
+- [ ] Save every raw input of each released dictionary, each new snapshot and
+      every other download, as a compressed archive in iCloud Drive,
+      `pronunciation-dict/snapshots` (D-66, D-370). The owner copies it there in
       Finder: macOS does not let the terminal write to iCloud Drive.
 - [ ] After each iOS update, run Settings › Speech check in a Debug build
       on the iPhone and listen to every row: Apple does not document how
