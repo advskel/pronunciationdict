@@ -1922,7 +1922,7 @@ D-356, D-368 to D-377.
   questionnaires' answers, the budgets, and the reading of Apple's
   standard license (D-356); the `Claude-Session` rule in `CLAUDE.md`
   (D-373).
-- [ ] The history rewritten with git-filter-repo after a backup, the
+- [x] The history rewritten with git-filter-repo after a backup, the
   account name, the old bundle identifier, and the `Claude-Session`
   lines removed, the old branches deleted, and the commit IDs the
   documents cite updated (D-355, D-372, D-373, D-381).
