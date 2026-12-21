@@ -26,10 +26,10 @@ Debug-only Timing check in a Debug build compiled with the Release build's optim
 
 | Budget | Limit | Measured | Where |
 |---|---|---|---|
-| P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 15.89 ms over 6,010 queries (p99 18.28, worst 21.12): passes | iPhone 16 Pro Max, Timing check |
+| P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 15.89 ms over 6,010 queries (p99 18.28, worst 21.12): passes, at data version 2026-12-20.2; to measure again at 2026-12-20.6, whose Mac p95 is 14.65 ms against 12.58 ms at 2026-12-20.4 | iPhone 16 Pro Max, Timing check |
 | P-DEV-4 exact lookup to results | 100 ms on an A12; 32 ms on the 16 Pro Max | lookup alone 0.72 ms (p95 of 128); submit to first card, typed: 31.0 and 32.4 ms (Worcester, Peabody), tapped recent searches: 37.4 (first after launch), 28.5, 28.0, 30.0 ms; met within the spread between tries (D-380). At first: 76, 42.5, 34.8, 44.4 ms | iPhone 16 Pro Max, Timing check and the Debug line |
-| P-DEV-5 dictionary file | 150 MB | 113,942,528 bytes (113.9 MB): 615,585 entries, 627,062 search keys (data version 2026-12-20.4) | Mac |
-| P-DEV-6 key list in memory | 30 MB | 18,972,512 bytes (19.0 MB), loaded in 253 ms (data version 2026-12-20.4; 18.7 MB at 2026-12-20.2) | Mac, release build |
+| P-DEV-5 dictionary file | 150 MB | 126,607,360 bytes (126.6 MB): 700,580 entries, 716,918 search keys (data version 2026-12-20.6) | Mac |
+| P-DEV-6 key list in memory | 30 MB | 19,775,328 bytes (19.8 MB), loaded in 294 ms (data version 2026-12-20.6; 19.0 MB at 2026-12-20.4) | Mac, release build |
 
 ## Apple's standard license (D-356)
 
@@ -128,6 +128,7 @@ and Reduced Motion are supported (M21).
 |---|---|---|
 | Dictionary rebuilt with every accepted chunk, data version 2026-12-20.2; `gaps` lists none | agent | 2026-12-20 |
 | Drug and brand answers generated (130 chunks, D-386, D-388); dictionary rebuilt with all 851 chunks, data version 2026-12-20.4; `gaps` lists none | agent | 2026-12-20 |
+| Feature, food, fiction, and notable-name answers generated (430 chunks, D-389, D-390); the last 142 names left out (D-391); dictionary rebuilt with all 1,281 chunks, data version 2026-12-20.6 | agent | 2026-12-21 |
 | Budgets measured | agent and owner | 2026-12-20 |
 | Commit "M22: Release, local part" | agent | 2026-12-20 |
 | Backup of the history, rewrite (D-372, D-373), cited IDs updated | agent | 2026-12-20 |
