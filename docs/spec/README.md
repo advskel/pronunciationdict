@@ -142,3 +142,4 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | 2026-12-20 | D-386 and D-387 added in M22: two more lists for bulk AI answers, the FDA's drug words and Wikidata's brands (P-GEN-5, REQ-GEN-1), and version 1.0 waits for them. |
 | 2026-12-20 | D-388 added in M22: `brands-90`, rejected three times only on two check names, written again as `brands-101` with other check names (D-346). |
 | 2026-12-20 | D-389 added in M22: four more lists for bulk AI answers from Wikidata, US natural features and counties, food and drink, fiction and myth, and notable people's names (P-GEN-5, REQ-GEN-1). |
+| 2026-12-20 | D-390 added in M22: `notable-names-91`, rejected three times only on two check names, written again as `notable-names-393` with other check names (D-346). |
