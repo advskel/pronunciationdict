@@ -140,7 +140,7 @@ in manifest order (D-117).
 | P-GEN-2 | Words per chunk | 200 |
 | P-GEN-3 | Canary words per chunk | 5 |
 | P-GEN-4 | A chunk is rejected when | fewer than 4 canaries are close matches (P-EVAL-3), whatever the number of canaries, or it does not hold exactly P-GEN-3 canaries (R4-41), or more than 10% of its lines fail validation: the lines asked, canaries included, each failing when its answer is missing, invalid, or doubled, and each answer to no line asked one more failure (D-318) |
-| P-GEN-5 | Word lists, in order | US place names (`places`, D-315), surnames (`surnames`), given names (`given-names`), then frequent words the dictionary lacks (`words`, D-317), then the words of approved drugs (`drugs`) and brands (`brands`, D-386) |
+| P-GEN-5 | Word lists, in order | US place names (`places`, D-315), surnames (`surnames`), given names (`given-names`), then frequent words the dictionary lacks (`words`, D-317), then the words of approved drugs (`drugs`) and brands (`brands`, D-386), then US natural features and counties (`features`), food and drink (`food`), fiction and myth (`fiction`), and notable people's names (`notable-names`, D-389) |
 | P-GEN-6 | Lines in each part a generator subagent writes | 50 (D-314) |
 | P-GEN-7 | Frequent words considered for generation | the 100,000 most frequent of wordfreq's English list (D-313, D-317, D-345) |
 | P-GEN-8 | Rejections of one chunk in a row before `/generate` stops | 3 (D-322) |

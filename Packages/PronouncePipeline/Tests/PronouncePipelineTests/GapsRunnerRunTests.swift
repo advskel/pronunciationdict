@@ -16,6 +16,27 @@ internal struct GapsRunnerRunTests {
         {"label": {"value": "Audi AG"}, "s": {"value": "80"}}]}}
         """
 
+    /// Wikidata's answers for the lists of D-389: a feature whose name the fixture has, and one
+    /// label each for the food, the fiction, and the names.
+    private static let wikidataAnswers: [String: (name: String, data: Data)] = [
+        "wikidata_us_features": (
+            "us.json",
+            WikidataRowsTests.answer([
+                WikidataRows.Row(
+                    item: "Q1", label: "Worcester County", count: 40, state: "Massachusetts")
+            ])
+        ),
+        "wikidata_food": (
+            "food.json", WikidataRowsTests.answer([(label: "tteokbokki", count: 42)])
+        ),
+        "wikidata_fiction": (
+            "fiction.json", WikidataRowsTests.answer([(label: "Galadriel", count: 48)])
+        ),
+        "wikidata_names": (
+            "names.json", WikidataRowsTests.answer([(label: "Cholmondeley", count: 94)])
+        ),
+    ]
+
     /// The fixture dictionary.
     private static let fixture = EvaluationTests.repository.appendingPathComponent(
         "data/fixtures/dictionary.sqlite")
@@ -75,11 +96,12 @@ internal struct GapsRunnerRunTests {
         return TestFiles.gzip(Data(bytes), name: nil)
     }
 
-    /// A repository with the six lists of P-GEN-5 and the instructions.
+    /// A repository with the ten lists of P-GEN-5 and the instructions.
     ///
     /// Both name lists are the fixture `first-names.xlsx`, whose five names the fixture lacks,
     /// so the surnames give one chunk and the given names, already waiting, none. The drugs are
-    /// the fixture `drugsatfda.zip`, and the brands *CeraVe* and *Audi AG* (D-386).
+    /// the fixture `drugsatfda.zip`, the brands *CeraVe* and *Audi AG* (D-386), and the lists of
+    /// D-389 `wikidataAnswers`.
     ///
     /// - Parameters:
     ///   - words: The words of wordfreq's list.
@@ -96,7 +118,7 @@ internal struct GapsRunnerRunTests {
             "word_frequency": ("w.gz", wordList(words)),
             "drugs_at_fda": ("d.zip", Fixture.data("drugsatfda.zip")),
             "wikidata_brands": ("b.json", Data(brandAnswer.utf8)),
-        ]
+        ].merging(wikidataAnswers) { first, _ in first }
         try root.writeManifest(files)
         for (code, file) in files {
             try root.write(file.data, to: "data/raw/\(code)/\(file.name)")
@@ -140,8 +162,13 @@ internal struct GapsRunnerRunTests {
         // Peabody has an entry, and the given names are the surnames already waiting.
         #expect(
             Self.written(printed) == [
-                "surnames-1", "words-1", "words-2", "words-3", "drugs-1", "brands-1",
+                "surnames-1", "words-1", "words-2", "words-3", "drugs-1", "brands-1", "food-1",
+                "fiction-1", "notable-names-1",
             ])
+        // D-389: the feature's name has an entry, so the features give no chunk.
+        #expect(
+            printed.contains(
+                "notable-names-1: 6 lines (1 and 5 canaries), data/work/gaps/notable-names-1.txt"))
         // D-386: the brands' chunk holds the most sitelinks first.
         #expect(
             printed.contains("brands-1: 7 lines (2 and 5 canaries), data/work/gaps/brands-1.txt"))
@@ -219,9 +246,12 @@ internal struct GapsRunnerRunTests {
                 "surnames-1", "words-1", "drugs-1", "brands-1",
             ])
         let past = Array(repeating: "walk", count: 100_000) + word
-        let printed = try await Self.run(try Self.root(words: past), count: 4)
-        // The drugs and the brands follow the words (D-386).
-        #expect(Self.written(printed) == ["surnames-1", "drugs-1", "brands-1"])
+        let printed = try await Self.run(try Self.root(words: past), count: 7)
+        // The drugs and the brands follow the words (D-386), then D-389's lists.
+        #expect(
+            Self.written(printed) == [
+                "surnames-1", "drugs-1", "brands-1", "food-1", "fiction-1", "notable-names-1",
+            ])
         #expect(printed.last == "No gaps are left in the lists of P-GEN-5.")
     }
 

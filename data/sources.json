@@ -1,6 +1,6 @@
 {
   "date": "2026-12-20",
-  "revision": 4,
+  "revision": 5,
   "sources": [
     {
       "code": "override",
@@ -242,6 +242,66 @@
           "name": "brands-2026-12-20.json",
           "url": "https://query.wikidata.org/sparql?query=SELECT+DISTINCT+%3Fitem+%3Flabel+%3Fs+WHERE+%7B+%7B+%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ431289+%3B+wikibase%3Asitelinks+%3Fs+.+FILTER%28%3Fs+%3E%3D+2%29+%7D+UNION+%7B+VALUES+%3Fc+%7B+wd%3AQ4830453+wd%3AQ6881511+wd%3AQ891723+wd%3AQ783794+%7D+%3Fitem+wdt%3AP31+%3Fc+%3B+wikibase%3Asitelinks+%3Fs+.+FILTER%28%3Fs+%3E%3D+3%29+%7D+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+%7D&format=json",
           "sha256": "414217b765b4717680f0353c6669108f1e076eaa8b1b0ba844dd8ab97e4a4e0c"
+        }
+      ]
+    },
+    {
+      "code": "wikidata_us_features",
+      "name": "Wikidata US natural features, parks, and counties",
+      "url": "https://www.wikidata.org/",
+      "version": "query answered 2026-12-20 by QLever",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0",
+      "files": [
+        {
+          "name": "features-2026-12-20.json",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+SELECT+DISTINCT+%3Fitem+%3Flabel+%3Fn+%3Fstate+WHERE+%7B+%7B+VALUES+%3Fc+%7B+wd%3AQ4022+wd%3AQ47521+wd%3AQ23397+wd%3AQ131681+wd%3AQ8502+wd%3AQ46831+wd%3AQ207326+wd%3AQ54050+wd%3AQ23442+wd%3AQ39594+wd%3AQ34038+wd%3AQ39816+wd%3AQ150784+wd%3AQ34763+wd%3AQ185113+wd%3AQ35509+wd%3AQ37901+wd%3AQ187223+wd%3AQ8072+wd%3AQ8514+wd%3AQ34918903+wd%3AQ612741+wd%3AQ13410524+wd%3AQ13410522+%7D+%3Fitem+wdt%3AP31+%3Fc+%3B+wdt%3AP17+wd%3AQ30+.+%7D+UNION+%7B+%3Fc+wdt%3AP279+wd%3AQ47168+.+%3Fitem+wdt%3AP31+%3Fc+.+%7D+%3Fitem+wikibase%3Asitelinks+%3Fn+.+FILTER%28%3Fn+%3E%3D+3%29+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+OPTIONAL+%7B+%3Fitem+wdt%3AP131+%3Fst+.+%3Fst+wdt%3AP31+wd%3AQ35657+.+%3Fst+rdfs%3Alabel+%3Fstate+.+FILTER%28LANG%28%3Fstate%29+%3D+%22en%22%29+%7D+%7D",
+          "sha256": "d42a4644bbcda3ee4b1b50c41f34f7f9ec8711b54b676523bb8628272ca2b706"
+        }
+      ]
+    },
+    {
+      "code": "wikidata_food",
+      "name": "Wikidata dishes, drinks, grapes, and distilleries",
+      "url": "https://www.wikidata.org/",
+      "version": "query answered 2026-12-20 by QLever",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0",
+      "files": [
+        {
+          "name": "food-2026-12-20.json",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+SELECT+DISTINCT+%3Fitem+%3Flabel+%3Fn+WHERE+%7B+VALUES+%3Fc+%7B+wd%3AQ746549+wd%3AQ2095+wd%3AQ40050+wd%3AQ10943+wd%3AQ958314+wd%3AQ10373548+wd%3AQ6460735+wd%3AQ134768+wd%3AQ178780+wd%3AQ7802+wd%3AQ477248+wd%3AQ182940+wd%3AQ41415+wd%3AQ131419+wd%3AQ2920963+wd%3AQ11004+wd%3AQ1364+wd%3AQ282+wd%3AQ12117+wd%3AQ44+wd%3AQ178359+wd%3AQ42527+wd%3AQ2596997+%7D+%3Fitem+wdt%3AP31%7Cwdt%3AP279+%3Fc+%3B+wikibase%3Asitelinks+%3Fn+.+FILTER%28%3Fn+%3E%3D+5%29+FILTER+NOT+EXISTS+%7B+%3Fitem+wdt%3AP225+%3Ftaxon+%7D+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+%7D",
+          "sha256": "a24e159d0460f88ea8356dbb73d73fa3ad7ee1cbceb7e73e8f5bee95b584d860"
+        }
+      ]
+    },
+    {
+      "code": "wikidata_fiction",
+      "name": "Wikidata fiction and myth",
+      "url": "https://www.wikidata.org/",
+      "version": "query answered 2026-12-20 by QLever",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0",
+      "files": [
+        {
+          "name": "fiction-2026-12-20.json",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+SELECT+DISTINCT+%3Fitem+%3Flabel+%3Fn+WHERE+%7B+%7B+%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ95074+%7D+UNION+%7B+%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ178885+%7D+UNION+%7B+%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ4271324+%7D+UNION+%7B+%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ2239243+%7D+UNION+%7B+%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ3895768+%7D+%3Fitem+wikibase%3Asitelinks+%3Fn+.+FILTER%28%3Fn+%3E%3D+10%29+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+%7D",
+          "sha256": "ed9c77a5d6dd0f50f60355a23447082245e2be6382fdcbf6354df66090ced954"
+        }
+      ]
+    },
+    {
+      "code": "wikidata_names",
+      "name": "Wikidata people's given and family names",
+      "url": "https://www.wikidata.org/",
+      "version": "query answered 2026-12-20 by QLever",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0",
+      "files": [
+        {
+          "name": "names-2026-12-20.json",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+SELECT+%3Fitem+%3Flabel+%28SUM%28%3Fs%29+AS+%3Fn%29+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wikibase%3Asitelinks+%3Fs+.+FILTER%28%3Fs+%3E%3D+1%29+%3Fh+wdt%3AP734%7Cwdt%3AP735+%3Fitem+.+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+%7D+GROUP+BY+%3Fitem+%3Flabel+HAVING%28SUM%28%3Fs%29+%3E%3D+10%29",
+          "sha256": "204112a1fc3755694b3c6e3af259f1f7876f1789bd95d0fddd5f980c393a0e11"
         }
       ]
     },

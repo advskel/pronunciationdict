@@ -10,10 +10,10 @@ import PronounceKit
 ///
 /// It works offline, from `data/raw/` and the manifest in git (REQ-PIPE-1).
 internal struct ImportRunner {
-    /// What `import` says of a list only `gaps` reads (D-386).
+    /// What `import` says of a list only `gaps` reads (D-386, D-389).
     private static let gapsOnly =
-        "It is a list, not a source: only `gaps` reads it, to choose what to generate (D-386), "
-        + "so nothing is imported."
+        "It is a list, not a source: only `gaps` reads it, to choose what to generate "
+        + "(D-386, D-389), so nothing is imported."
 
     /// The report's test lists, which only the coverage table reads (D-116).
     private static let testListCodes = [
@@ -79,15 +79,16 @@ internal struct ImportRunner {
             .contains(SourceCode(rawValue: code))
     }
 
-    /// Reads the drugs or the brands, which only `gaps` reads, and says so (D-386).
+    /// Reads one of the lists only `gaps` reads, the drugs, the brands, or a list of D-389, and
+    /// says so (D-386, D-389).
     ///
     /// - Parameters:
     ///   - code: The source's code.
     ///   - manifest: The manifest.
-    /// - Returns: The lines to print, none when the code is neither list's.
+    /// - Returns: The lines to print, none when the code is no such list's.
     /// - Throws: `PipelineError` when the list's file is missing, unreadable, or not the
     ///   manifest's.
-    private func drugOrBrandLines(_ code: String, manifest: Manifest) throws(PipelineError)
+    private func gapsListLines(_ code: String, manifest: Manifest) throws(PipelineError)
         -> [String]
     {
         switch SourceCode(rawValue: code) {
@@ -100,6 +101,22 @@ internal struct ImportRunner {
             let file = try RawFile.read(code, root: root, manifest: manifest)
             let brands = try BrandList.read(file.bytes, file: file.path).brands
             return ["\(code): \(brands.count) brands read. \(Self.gapsOnly)"]
+
+        case PipelineConstants.wikidataUSFeatures:
+            // D-389: the US features, read as `gaps` reads them.
+            let file = try RawFile.read(code, root: root, manifest: manifest)
+            let features = try FeatureList.read(file.bytes, file: file.path).features
+            return ["\(code): \(features.count) features read. \(Self.gapsOnly)"]
+
+        case PipelineConstants.wikidataFood, PipelineConstants.wikidataFiction,
+            PipelineConstants.wikidataNames:
+            // D-389: the food, the fiction, or the names, read as `gaps` reads them.
+            let file = try RawFile.read(code, root: root, manifest: manifest)
+            let endings =
+                SourceCode(rawValue: code) == PipelineConstants.wikidataFood
+                ? PipelineConstants.foodDroppedEndings : []
+            let labels = try LabelList.read(file.bytes, file: file.path, droppingEndings: endings)
+            return ["\(code): \(labels.labels.count) labels read. \(Self.gapsOnly)"]
 
         default:
             return []
@@ -127,7 +144,7 @@ internal struct ImportRunner {
                     + "reads it, to choose what to generate (D-315), so nothing is imported."
             ]
         }
-        let listLines = try drugOrBrandLines(code, manifest: manifest)
+        let listLines = try gapsListLines(code, manifest: manifest)
         if !listLines.isEmpty {
             return listLines
         }

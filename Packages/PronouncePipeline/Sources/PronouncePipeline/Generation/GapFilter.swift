@@ -70,11 +70,12 @@ internal struct GapFilter {
     ///
     /// A spelling with an entry in the last build is not (D-316, D-324). A place is not when an
     /// accepted chunk answers its spelling and context, or when its context is that of a place
-    /// entry from a source other than the AI answers (D-352); a name or a word is not when an
-    /// accepted chunk of any list answers its spelling (REQ-GEN-6, D-323). A word is not when
-    /// it has anything but letters that fold to a to z or no vowel letter, or the lookup answers
-    /// it (D-317, D-345). A drug word is not when step 3 builds it, and a brand of several words
-    /// is not when the last build has every word (D-386).
+    /// entry from a source other than the AI answers (D-352); a name, a word, or a feature
+    /// (D-389) is not when an accepted chunk of any list answers its spelling (REQ-GEN-6,
+    /// D-323). A word is not when it has anything but letters that fold to a to z or no vowel
+    /// letter, or the lookup answers it (D-317, D-345). A drug word is not when step 3 builds
+    /// it, and a brand, feature, food, fiction, or notable name of several words is not when the
+    /// last build has every word (D-386, D-389).
     ///
     /// - Parameters:
     ///   - line: The line.
@@ -109,8 +110,8 @@ internal struct GapFilter {
 
     /// Whether a spelling of a list other than the places passes that list's own rule: a word
     /// with only letters that fold to a to z and a vowel letter that the lookup does not answer
-    /// (D-317, D-345), a drug word step 3 does not build, or a brand not made of known words
-    /// (D-386).
+    /// (D-317, D-345), a drug word step 3 does not build, or a brand, feature, food, fiction, or
+    /// notable name not made of known words (D-386, D-389).
     ///
     /// - Parameters:
     ///   - spelling: The spelling.
@@ -132,9 +133,9 @@ internal struct GapFilter {
             // which could take a brand for a word (*Cortef* for *Cortez*).
             return try await !snapshot.inflectionAnswers(spelling)
 
-        case .brands:
-            // D-386: a name of words the dictionary has, such as *Burger King*, is left to the
-            // lookup, which builds it from its words.
+        case .brands, .features, .food, .fiction, .notableNames:
+            // D-386, D-389: a name of words the dictionary has, such as *Burger King*, is left
+            // to the lookup, which builds it from its words.
             return !isKnownWords(spelling)
 
         case .places, .surnames, .givenNames:

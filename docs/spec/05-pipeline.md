@@ -41,7 +41,7 @@ carry no pronunciations: the 2020 Census's last names and first names
 (to tell names from words, and for popularity; D-96), a word frequency
 list, wordfreq's English list (for popularity; D-115), and the Census
 Bureau's city and town population estimates, the list of US places
-(for `gaps`, D-315, and to order places of one spelling, D-362), and, for `gaps` alone, the FDA's Drugs@FDA files and a Wikidata query of brands and businesses (D-386). It also fetches the report's test lists, used
+(for `gaps`, D-315, and to order places of one spelling, D-362), and, for `gaps` alone, the FDA's Drugs@FDA files, a Wikidata query of brands and businesses (D-386), and four Wikidata queries answered by QLever: US natural features and counties, food and drink, fiction and myth, and notable people's names (D-389). It also fetches the report's test lists, used
 only for the coverage table (D-116).
 
 ## 3. Importers (REQ-IMP)

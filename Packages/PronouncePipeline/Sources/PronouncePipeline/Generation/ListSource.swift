@@ -76,6 +76,41 @@ internal struct ListSource {
                 PipelineConstants.wikidataBrands.rawValue, root: root, manifest: manifest)
             return try BrandList.read(file.bytes, file: file.path).brands
                 .map { GapLine(spelling: $0.name) }
+
+        case .features:
+            // D-389: Wikidata's US features, the most Wikipedia editions first, each with its
+            // label and state as its context.
+            let file = try RawFile.read(
+                PipelineConstants.wikidataUSFeatures.rawValue, root: root, manifest: manifest)
+            return try FeatureList.read(file.bytes, file: file.path).features
+                .map { GapLine(spelling: $0.name, context: $0.context) }
+
+        case .food:
+            return try labelLines(
+                PipelineConstants.wikidataFood,
+                droppingEndings: PipelineConstants.foodDroppedEndings)
+
+        case .fiction:
+            return try labelLines(PipelineConstants.wikidataFiction, droppingEndings: [])
+
+        case .notableNames:
+            return try labelLines(PipelineConstants.wikidataNames, droppingEndings: [])
         }
+    }
+
+    /// The lines of one of D-389's lists of labels, the highest count first.
+    ///
+    /// - Parameters:
+    ///   - code: The list's source code.
+    ///   - endings: The words, in small letters, a label loses at its end.
+    /// - Returns: The lines.
+    /// - Throws: `PipelineError` when the list's file is missing, unreadable, or not the
+    ///   manifest's.
+    private func labelLines(_ code: SourceCode, droppingEndings endings: Set<String>)
+        throws(PipelineError) -> [GapLine]
+    {
+        let file = try RawFile.read(code.rawValue, root: root, manifest: manifest)
+        return try LabelList.read(file.bytes, file: file.path, droppingEndings: endings).labels
+            .map { GapLine(spelling: $0.name) }
     }
 }

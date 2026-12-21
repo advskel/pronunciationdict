@@ -6,7 +6,7 @@ import Testing
 @testable import PronouncePipeline
 
 /// Tests of `gaps` on the fixture dictionary (REQ-GEN-1, REQ-GEN-2, REQ-GEN-6, D-316, D-317,
-/// D-319, D-323, D-324, D-386).
+/// D-319, D-323, D-324, D-386, D-389).
 @Suite(.timeLimit(.minutes(1)))
 internal struct GapsRunnerTests {
     /// The fixture dictionary.
@@ -161,6 +161,29 @@ internal struct GapsRunnerTests {
             try await Self.taken(brands, list: .brands, filter: &filter) == [
                 "Zindagi Walk", "Walks",
             ])
+    }
+
+    @Test
+    internal func `D-389 a feature is listed once a name, and a name of known words is skipped`()
+        async throws
+    {
+        var filter = try await Self.filter()
+        let features = [
+            GapLine(spelling: "Worcester", context: "Worcester County, Massachusetts"),
+            GapLine(spelling: "Zindagi", context: "Zindagi River"),
+            GapLine(spelling: "Zindagi", context: "Zindagi Lake, Ohio"),
+            GapLine(spelling: "Worcester Walk", context: "Worcester Walk Creek"),
+        ]
+        #expect(
+            try await Self.taken(features, list: .features, filter: &filter) == [
+                "Zindagi | Zindagi River"
+            ])
+        let names = ["Walk Worcester", "Zindagi Walk", "Zindagi"].map { GapLine(spelling: $0) }
+        #expect(
+            try await Self.taken(names, list: .notableNames, filter: &filter) == ["Zindagi Walk"])
+        #expect(GapList.features.kind == .place)
+        #expect(GapList.notableNames.kind == .name)
+        #expect(GapList.food.kind == .word && GapList.fiction.kind == .word)
     }
 
     @Test

@@ -32,7 +32,8 @@ eleven sources:
 It also reads lists that carry no pronunciations: the 2020 Census's last
 and first names, wordfreq's word frequencies, the Census Bureau's city
 and town populations, and, to choose what the AI answers, the FDA's
-approved drugs and Wikidata's brands.
+approved drugs and Wikidata's brands, US natural features and counties,
+food and drink, fiction and myth, and people's names.
 
 The app suggests words and names while you type, forgiving typos, looks
 a word up, shows its cards, links each Wikipedia pronunciation to its

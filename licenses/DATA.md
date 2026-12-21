@@ -14,7 +14,9 @@ git: `gaps` reads them from `data/raw/` to choose what to generate, and the buil
 to order places of one name by population (D-362), so the dictionary holds none of their
 figures, only that order and the list's credit in its `source` table. The FDA's Drugs@FDA files
 (public domain) and Wikidata's brands and businesses (CC0 1.0) are not in git either: only `gaps`
-reads them, from `data/raw/`, to choose what to generate (D-386). The full credit lines are in
+reads them, from `data/raw/`, to choose what to generate (D-386). Nor are Wikidata's US natural
+features and counties, food and drink, fiction and myth, and people's names (CC0 1.0), four
+queries answered by QLever, which only `gaps` reads in the same way (D-389). The full credit lines are in
 `data/sources.json`.
 
 "Converted" below means changed into the dictionary's American English IPA
