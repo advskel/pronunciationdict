@@ -28,8 +28,8 @@ Debug-only Timing check in a Debug build compiled with the Release build's optim
 |---|---|---|---|
 | P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 15.89 ms over 6,010 queries (p99 18.28, worst 21.12): passes | iPhone 16 Pro Max, Timing check |
 | P-DEV-4 exact lookup to results | 100 ms on an A12; 32 ms on the 16 Pro Max | lookup alone 0.72 ms (p95 of 128); submit to first card, typed: 31.0 and 32.4 ms (Worcester, Peabody), tapped recent searches: 37.4 (first after launch), 28.5, 28.0, 30.0 ms; met within the spread between tries (D-380). At first: 76, 42.5, 34.8, 44.4 ms | iPhone 16 Pro Max, Timing check and the Debug line |
-| P-DEV-5 dictionary file | 150 MB | 109,449,216 bytes (109.4 MB): 590,050 entries, 601,119 search keys | Mac |
-| P-DEV-6 key list in memory | 30 MB | 18,661,216 bytes (18.7 MB), loaded in 244 ms | Mac, release build |
+| P-DEV-5 dictionary file | 150 MB | 113,942,528 bytes (113.9 MB): 615,585 entries, 627,062 search keys (data version 2026-12-20.4) | Mac |
+| P-DEV-6 key list in memory | 30 MB | 18,972,512 bytes (19.0 MB), loaded in 253 ms (data version 2026-12-20.4; 18.7 MB at 2026-12-20.2) | Mac, release build |
 
 ## Apple's standard license (D-356)
 
@@ -127,6 +127,7 @@ and Reduced Motion are supported (M21).
 | Step | Who | Date |
 |---|---|---|
 | Dictionary rebuilt with every accepted chunk, data version 2026-12-20.2; `gaps` lists none | agent | 2026-12-20 |
+| Drug and brand answers generated (130 chunks, D-386, D-388); dictionary rebuilt with all 851 chunks, data version 2026-12-20.4; `gaps` lists none | agent | 2026-12-20 |
 | Budgets measured | agent and owner | 2026-12-20 |
 | Commit "M22: Release, local part" | agent | 2026-12-20 |
 | Backup of the history, rewrite (D-372, D-373), cited IDs updated | agent | 2026-12-20 |
