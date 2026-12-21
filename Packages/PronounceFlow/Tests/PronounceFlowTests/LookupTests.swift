@@ -43,6 +43,39 @@ internal struct LookupTests {
             ])
     }
 
+    /// A stand-in dictionary of two drug words, each an AI answer, *mometasone* and *furoate*,
+    /// and the rare *furore*.
+    ///
+    /// - Returns: The reader.
+    /// - Throws: `EntryError` for a broken rule.
+    private static func drugReader() throws -> StubReader {
+        let mometasone = try TestEntries.entry(
+            "mometasone", .word, [TestEntries.american("moʊˈmɛtəˌsoʊn", ["generated"])])
+        let furoate = try TestEntries.entry(
+            "furoate", .word, [TestEntries.american("ˈfjʊɹoʊˌeɪt", ["generated"])])
+        let furore = try TestEntries.entry(
+            "furore", .word, [TestEntries.american("fjʊˈɹɔɹi", ["cmudict"])])
+        return StubReader(
+            ["mometasone": [mometasone], "furoate": [furoate], "furore": [furore]],
+            error: nil,
+            keys: [
+                SearchKeyRow(key: "furoate", popularity: 70, display: "furoate"),
+                SearchKeyRow(key: "furore", popularity: 20, display: "furore"),
+                SearchKeyRow(key: "mometasone", popularity: 60, display: "mometasone"),
+            ])
+    }
+
+    /// A lookup on the drug words, with their key list loaded.
+    ///
+    /// - Returns: The lookup.
+    /// - Throws: `EntryError` for a broken rule.
+    private static func drugLookup() async throws -> Lookup {
+        let reader = try Self.drugReader()
+        let keyList = KeyListLoader()
+        await keyList.start(reading: reader)
+        return Lookup(reader: reader, keyList: keyList)
+    }
+
     @Test
     internal func `REQ-FLOW-3 an exact entry ends the lookup at step 1`() async throws {
         let outcome = try await Self.fixture().throughStep5(
@@ -188,5 +221,47 @@ internal struct LookupTests {
         let offered = try await lookup.throughStep5(
             for: "worcseter", correcting: false, turnedDown: [])
         #expect(offered.didYouMean == ["Worcester"])
+    }
+
+    @Test
+    internal func `D-393 several known words make a phrase before the models`() async throws {
+        let outcome = try await Self.drugLookup().outcome(
+            for: "mometasone furoate", correcting: true, turnedDown: [])
+        let entry = try #require(outcome.entries.first)
+        #expect(entry.spelling == "mometasone furoate")
+        #expect(entry.kind == .word)
+        #expect(entry.detail == "from mometasone + furoate")
+        #expect(entry.pronunciations.map(\.ipa) == ["moʊˈmɛtəˌsoʊn ˈfjʊɹoʊˌeɪt"])
+        #expect(outcome.correction == nil)
+    }
+
+    @Test
+    internal func `D-393 a misspelled word of a phrase is corrected first`() async throws {
+        let lookup = try await Self.drugLookup()
+        let outcome = try await lookup.outcome(
+            for: "mometasone fuorate", correcting: true, turnedDown: [])
+        #expect(outcome.entries.map(\.spelling) == ["mometasone furoate"])
+        #expect(
+            outcome.correction
+                == SearchCorrection(shown: "mometasone furoate", typed: "mometasone fuorate"))
+        // REQ-FLOW-6: after "Search instead" the words stay as typed, so nothing is built.
+        let asTyped = try await lookup.outcome(
+            for: "mometasone fuorate", correcting: false, turnedDown: [])
+        #expect(asTyped.entries.isEmpty)
+        // A word P-SRCH-5 would not correct alone stays, so nothing is built: *furoe* is as
+        // near *furore*, too rare to correct to, as *furoate*.
+        let unsure = try await lookup.outcome(
+            for: "mometasone furoe", correcting: true, turnedDown: [])
+        #expect(unsure.entries.isEmpty)
+    }
+
+    @Test
+    internal func `D-308 a compound of one word still waits for the models`() async throws {
+        let lookup = try await Self.fixture()
+        let outcome = try await lookup.outcome(for: "walkroute", correcting: true, turnedDown: [])
+        #expect(outcome.entries.isEmpty)
+        #expect(try await lookup.composed(for: "walkroute")?.detail == "from walk + route")
+        // D-393: several words were tried before the models, so step 5 builds nothing more.
+        #expect(try await lookup.composed(for: "Mary Peabody") == nil)
     }
 }

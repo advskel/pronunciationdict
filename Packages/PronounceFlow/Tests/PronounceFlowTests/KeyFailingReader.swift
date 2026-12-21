@@ -9,6 +9,9 @@ internal struct KeyFailingReader: EntryReading {
     /// The entries for each key.
     private let entriesByKey: [String: [Entry]]
 
+    /// The search keys the key list loads, in code-point order; none unless a test gives them.
+    private let keys: [SearchKeyRow]
+
     /// The key whose read fails.
     private let failingKey: String
 
@@ -24,7 +27,24 @@ internal struct KeyFailingReader: EntryReading {
     internal init(
         _ entriesByKey: [String: [Entry]], failing failingKey: String, error: DictionaryReadError
     ) {
+        self.init(entriesByKey, keys: [], failing: failingKey, error: error)
+    }
+
+    /// Makes the reader with search keys for the key list, which a compound needs (D-278).
+    ///
+    /// - Parameters:
+    ///   - entriesByKey: The entries for each key.
+    ///   - keys: The search keys, in code-point order.
+    ///   - failingKey: The key whose read fails.
+    ///   - error: The error that read throws.
+    internal init(
+        _ entriesByKey: [String: [Entry]],
+        keys: [SearchKeyRow],
+        failing failingKey: String,
+        error: DictionaryReadError
+    ) {
         self.entriesByKey = entriesByKey
+        self.keys = keys
         self.failingKey = failingKey
         self.error = error
     }
@@ -41,11 +61,14 @@ internal struct KeyFailingReader: EntryReading {
         return entriesByKey[key] ?? []
     }
 
-    /// No keys: the failing read is what this reader tests.
+    /// The reader's search keys after a key, in pages.
     ///
-    /// - Returns: None.
-    internal func searchKeys(after _: String?, limit _: Int) -> [SearchKeyRow] {
-        []
+    /// - Parameters:
+    ///   - key: The last key of the page before, or nil for the first page.
+    ///   - limit: The most keys to give.
+    /// - Returns: The keys.
+    internal func searchKeys(after key: String?, limit: Int) -> [SearchKeyRow] {
+        Array(keys.filter { row in key.map { row.key > $0 } ?? true }.prefix(limit))
     }
 
     /// No keys.

@@ -9,6 +9,9 @@ internal actor GatedReader: EntryReading {
     /// The entries for each key.
     private let entriesByKey: [String: [Entry]]
 
+    /// The search keys the key list loads, in code-point order; none unless a test gives them.
+    private let keys: [SearchKeyRow]
+
     /// The key whose read waits.
     private let heldKey: String
 
@@ -24,7 +27,19 @@ internal actor GatedReader: EntryReading {
     ///   - entriesByKey: The entries for each key.
     ///   - heldKey: The key whose read waits.
     internal init(_ entriesByKey: [String: [Entry]], holding heldKey: String) {
+        self.init(entriesByKey, keys: [], holding: heldKey)
+    }
+
+    /// Makes the reader with search keys for the key list, which a compound needs (D-278).
+    ///
+    /// - Parameters:
+    ///   - entriesByKey: The entries for each key.
+    ///   - keys: The search keys, in code-point order.
+    ///   - heldKey: The key whose read waits.
+    internal init(_ entriesByKey: [String: [Entry]], keys: [SearchKeyRow], holding heldKey: String)
+    {
         self.entriesByKey = entriesByKey
+        self.keys = keys
         self.heldKey = heldKey
     }
 
@@ -54,11 +69,14 @@ internal actor GatedReader: EntryReading {
         gate = nil
     }
 
-    /// No keys: the held lookups are what this reader tests.
+    /// The reader's search keys after a key, in pages.
     ///
-    /// - Returns: None.
-    internal func searchKeys(after _: String?, limit _: Int) -> [SearchKeyRow] {
-        []
+    /// - Parameters:
+    ///   - key: The last key of the page before, or nil for the first page.
+    ///   - limit: The most keys to give.
+    /// - Returns: The keys.
+    internal func searchKeys(after key: String?, limit: Int) -> [SearchKeyRow] {
+        Array(keys.filter { row in key.map { row.key > $0 } ?? true }.prefix(limit))
     }
 
     /// No keys.

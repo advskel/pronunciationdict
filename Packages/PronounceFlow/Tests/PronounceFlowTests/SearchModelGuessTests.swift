@@ -135,6 +135,20 @@ internal struct SearchModelGuessTests {
     }
 
     @Test
+    internal func `D-393 a name of known words shows before the engines ask`() async throws {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let log = WordLog()
+        let model = await Self.started(at: url, engines: [Self.smallModel(log: log)])
+        model.query = "Mary Peabody"
+        await GuessScreen.submit(model)
+        let card = try #require(Self.cards(model).first)
+        #expect(card.builtFrom == ["Mary", "Peabody"])
+        #expect(log.all.isEmpty)
+        #expect(!model.isGuessing)
+    }
+
+    @Test
     internal func `REQ-UI-23 nothing found when no engine answers, and nothing is saved`()
         async throws
     {
