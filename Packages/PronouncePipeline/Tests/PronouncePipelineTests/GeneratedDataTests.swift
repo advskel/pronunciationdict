@@ -58,8 +58,10 @@ internal struct GeneratedDataTests {
             for record in records {
                 // D-323: kept answers are not reviewed.
                 #expect(record.pronunciations.allSatisfy { !$0.reviewed }, "\(record.spelling)")
-                // D-318: a place answers a place line; a word or a name a line with none.
-                let kinds: Set<EntryKind> = name.list == .places ? [.place] : [.word, .name]
+                // D-318: a place answers a place line, of the places or the features, and a word
+                // or a name a line with no context, a feature's included (D-389).
+                let isPlace = name.list.kind == .place && !record.context.isEmpty
+                let kinds: Set<EntryKind> = isPlace ? [.place] : [.word, .name]
                 #expect(kinds.contains(record.kind), "\(record.spelling)")
                 let match = GapMatch(
                     key: SpellingKeys.searchKey(record.spelling), context: record.context)
