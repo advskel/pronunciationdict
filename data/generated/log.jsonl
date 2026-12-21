@@ -851,3 +851,4 @@
 {"asked":10,"canaries":5,"chunk":"brands-102","close_canaries":5,"date":"2026-12-21","dropped":0,"effort":"medium","instructions":3,"kept":5,"model":"Claude Opus 5.5"}
 {"asked":35,"canaries":5,"chunk":"features-10","close_canaries":5,"date":"2026-12-21","dropped":0,"effort":"medium","instructions":3,"kept":30,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"features-1","close_canaries":5,"date":"2026-12-21","dropped":0,"effort":"medium","instructions":3,"kept":200,"model":"Claude Opus 5.5"}
+{"asked":205,"canaries":5,"chunk":"features-2","close_canaries":5,"date":"2026-12-21","dropped":0,"effort":"medium","instructions":3,"kept":200,"model":"Claude Opus 5.5"}
