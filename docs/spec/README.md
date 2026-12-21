@@ -144,3 +144,4 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | 2026-12-20 | D-389 added in M22: four more lists for bulk AI answers from Wikidata, US natural features and counties, food and drink, fiction and myth, and notable people's names (P-GEN-5, REQ-GEN-1). |
 | 2026-12-20 | D-390 added in M22: `notable-names-91`, rejected three times only on two check names, written again as `notable-names-393` with other check names (D-346). |
 | 2026-12-21 | D-391 added in M22: the last 142 notable names, rejected twice for American English IPA they could not be given, are left out. |
+| 2026-12-21 | D-392 added in M22: 1.0 ships with suggestions at p95 20.46 ms on the 16 Pro Max (P-DEV-3's 16 ms stand-in missed); a speed-up that keeps AI-only names out of the typo search follows 1.0. |

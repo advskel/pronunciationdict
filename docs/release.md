@@ -26,7 +26,7 @@ Debug-only Timing check in a Debug build compiled with the Release build's optim
 
 | Budget | Limit | Measured | Where |
 |---|---|---|---|
-| P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 20.46 ms over 6,345 queries (p99 23.51, worst 26.71) at data version 2026-12-20.6: fails; two words 20.90, long names the dictionary lacks 20.67 (22.75 from letter 8). It was 15.89 ms over 6,010 queries at 2026-12-20.2 (p99 18.28, worst 21.12) | iPhone 16 Pro Max, Timing check |
+| P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 20.46 ms over 6,345 queries (p99 23.51, worst 26.71) at data version 2026-12-20.6: fails, accepted for 1.0 (D-392); two words 20.90, long names the dictionary lacks 20.67 (22.75 from letter 8). It was 15.89 ms over 6,010 queries at 2026-12-20.2 (p99 18.28, worst 21.12) | iPhone 16 Pro Max, Timing check |
 | P-DEV-4 exact lookup to results | 100 ms on an A12; 32 ms on the 16 Pro Max | at 2026-12-20.6: lookup alone 0.22 ms (p95 of 128); submit to first card 35.9 and 28.9 ms. At 2026-12-20.2: lookup alone 0.72 ms (p95 of 128); submit to first card, typed: 31.0 and 32.4 ms (Worcester, Peabody), tapped recent searches: 37.4 (first after launch), 28.5, 28.0, 30.0 ms; met within the spread between tries (D-380). At first: 76, 42.5, 34.8, 44.4 ms | iPhone 16 Pro Max, Timing check and the Debug line |
 | P-DEV-5 dictionary file | 150 MB | 126,607,360 bytes (126.6 MB): 700,580 entries, 716,918 search keys (data version 2026-12-20.6) | Mac |
 | P-DEV-6 key list in memory | 30 MB | 19,775,328 bytes (19.8 MB), loaded in 294 ms (data version 2026-12-20.6; 19.0 MB at 2026-12-20.4) | Mac, release build |

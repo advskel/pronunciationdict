@@ -57,6 +57,11 @@ repository, and the budgets (M22).
 - Accents other than American English (D-1).
 - Android (D-2).
 - Searching by sound.
+- Faster suggestions (D-392): leave the keys whose entries are all AI-only names out of the
+  in-memory key list, so the typo search no longer walks them, and find their prefixes by
+  REQ-READ-6's database read. Measured on the Mac on December 21, 2026: p95 10.68 ms against
+  14.65 ms (about 15 ms on the iPhone 16 Pro Max against 20.46 ms, budget 16). Drugs, brands,
+  words, and places keep typo help. A milestone: schema, pipeline, matcher, suggestion search.
 - Syllable splits in compounds (O-157, D-347): version 1 puts every stress mark at the start of
   the longest legal onset, so *walkway* respells WAW-kway, *lifeline* LY-flyn, *Antwerp*
   AN-twurp, and *Pittsfield* PIT-sfeeld. Measured on December 19, 2026: Wiktionary marks the
