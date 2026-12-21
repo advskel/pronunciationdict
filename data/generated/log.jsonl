@@ -874,3 +874,4 @@
 {"asked":152,"canaries":5,"chunk":"food-13","close_canaries":5,"date":"2026-12-21","dropped":0,"effort":"medium","instructions":3,"kept":147,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"fiction-1","close_canaries":5,"date":"2026-12-21","dropped":0,"effort":"medium","instructions":3,"kept":200,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"fiction-2","close_canaries":5,"date":"2026-12-21","dropped":0,"effort":"medium","instructions":3,"kept":200,"model":"Claude Opus 5.5"}
+{"asked":205,"canaries":5,"chunk":"fiction-3","close_canaries":5,"date":"2026-12-21","dropped":0,"effort":"medium","instructions":3,"kept":200,"model":"Claude Opus 5.5"}
