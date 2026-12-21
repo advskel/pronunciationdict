@@ -1175,3 +1175,4 @@
 {"asked":205,"canaries":5,"chunk":"notable-names-287","close_canaries":5,"date":"2026-12-21","dropped":0,"effort":"medium","instructions":3,"kept":200,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"notable-names-288","close_canaries":5,"date":"2026-12-21","dropped":1,"effort":"medium","instructions":3,"kept":199,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"notable-names-289","close_canaries":5,"date":"2026-12-21","dropped":0,"effort":"medium","instructions":3,"kept":200,"model":"Claude Opus 5.5"}
+{"asked":205,"canaries":5,"chunk":"notable-names-290","close_canaries":5,"date":"2026-12-21","dropped":1,"effort":"medium","instructions":3,"kept":199,"model":"Claude Opus 5.5"}
