@@ -8,7 +8,7 @@ Connect. The spec's rules are in `docs/spec/`; the decisions cited are in
 
 | | |
 |---|---|
-| App version | 1.0 (build 1) |
+| App version | 1.0 (build 2; build 1 is replaced in review, D-387) |
 | Bundle identifier | `io.github.advskel.pronunciationdict` (P-VER-10) |
 | Name on the home screen | Say Me (P-VER-13, D-327) |
 | Name in the App Store | Say Me: Pronunciation Guide (P-VER-13, D-382) |
@@ -138,3 +138,7 @@ and Reduced Motion are supported (M21).
 | TestFlight check | owner | |
 | Repository public (owner), release v1.0 with the dictionary (agent), every link checked | owner and agent | 2026-12-20 |
 | Submitted for review, release set to manual | owner | 2026-12-20 |
+| `main` pushed with D-389's lists and D-393 (`6160f09..fedb9b1`, 4 LFS objects, 464 MB) | agent | 2026-12-21 |
+| Build uploaded to App Store Connect, 1.0 (2), from `fedb9b1`, data version 2026-12-20.6 (D-387) | agent | 2026-12-21 |
+| Release v1.0's tag moved to `fedb9b1`, its dictionary replaced (700,580 entries, 2026-12-20.6) and its notes updated; the download checked byte for byte | agent | 2026-12-21 |
+| Build 1 removed from review, build 2 chosen, submitted again; TestFlight check of build 2 | owner | |
