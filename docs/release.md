@@ -89,13 +89,93 @@ respelling.
 
 **What's new (1.0):** First release.
 
-**Notes for App Review:**
+**Notes for App Review** (since December 21, 2026; 3,519 of the field's 4,000 characters). The
+same text answers App Review's Guideline 2.1 "Information Needed" request of build 2, item by item,
+as a reply in App Store Connect with the screen recording attached, and stays in the Notes field
+for later submissions. It names neither Anthropic nor its models (D-312).
 
-> No sign-in is needed. Type a word or name in the search field, for example Worcester, Siobhan, or
-> Peabody, and tap a suggestion. A misspelling such as "worcseter" is corrected. A made-up word
-> such as "blorpington" shows the on-device model's guess, marked "May be wrong". Settings › Data
-> Sources lists every source and links to the dictionary's download; Settings › About links to the
-> privacy policy. The app makes no network requests of its own.
+> 1. Screen recording: attached. It was made on an iPhone 16 Pro Max running the latest iOS, with build 1.0 (2) from TestFlight, and starts at the Home Screen.
+>
+> 2. Purpose and audience: Say Me shows how to say a word or a name in American English. You type it and see the pronunciation in IPA and in a plain-letter respelling (gnocchi is NYOH-kee), and you can hear it in the device's voice. It is for anyone who has to say a name or word they have only seen written: teachers reading class lists, students, people meeting colleagues, readers, travelers in the US, and English learners. Names and places are where spelling misleads most (Worcester, Siobhan, Peabody), and general dictionaries often lack them. The dictionary has about 700,000 entries and works fully offline.
+>
+> 3. How to use it: no account, sign-in, setup, or sample files.
+> - Type in the search field; suggestions show while you type, typos forgiven. Tap one, or tap Search.
+> - Each result card shows the IPA, the respelling, the source, and a speaker button that says it.
+> - Places and people show their context (for example "Worcester, Massachusetts"), and a Wikipedia source links to its article in Safari.
+> - A misspelling is corrected: try "worcseter".
+> - Plurals and compounds are built from their parts.
+> - A made-up word, such as "blorpington", gets a guess from a small model bundled in the app, marked "May be wrong".
+> - Star a card to keep it in Favorites (star button at the top). Touch and hold a card to copy or share it.
+> - Recent searches show when the field is empty.
+> - Settings (gear): Data Sources, Licenses, About (with the privacy policy), and Clear History.
+>
+> 4. External services: none. The app makes no network requests of its own, has no server, analytics, ads, or accounts, and sends nothing anywhere. Everything runs on the device:
+> - The dictionary is a file in the app bundle.
+> - The guesser is a small grapheme-to-phoneme model bundled in the app (open source, swift-bart-g2p); it runs on the device and downloads nothing.
+> - Speech uses Apple's AVSpeechSynthesizer.
+> - Links open in Safari.
+> The dictionary was built ahead of time on the developer's Mac from open sources. A part of it was written ahead of time by an AI model on the developer's Mac and ships as fixed data. Those pronunciations are labeled "AI answers" and marked "May be wrong", like the guesses. No AI service is called while the app runs. No user data is shared with anyone (privacy label: Data Not Collected).
+>
+> 5. Regions: the app works the same in every region where it is offered, with the same features and content. It is not offered in China mainland, which needs an ICP filing, nor in the EU, because the developer has not made the Digital Services Act trader declaration. A later version may add the EU.
+>
+> 6. Third-party material: the dictionary uses only openly licensed or public-domain sources, credited in the app (Settings > Data Sources; license texts in Settings > Licenses):
+> - Wikipedia and Wiktionary: CC BY-SA 4.0
+> - Library of Congress "Say How?", VOA Pronunciation Guide, US Census name lists, Moby Pronunciator: public domain
+> - CMU Pronouncing Dictionary and AmEPD: BSD
+> - Misaki: Apache 2.0
+> The whole dictionary is published under CC BY-SA 4.0 with the app's open-source code at github.com/advskel/pronunciationdict, which is linked from Data Sources. Only pronunciations are stored: no personal information about anyone. The app is not in a regulated industry.
+>
+> 7. In-App Purchase: none. The app is free, with no purchases, subscriptions, or ads.
+
+The notes of build 1 and 2 were five sentences: no sign-in, three example words, the corrected
+misspelling, the made-up word, and the links in Settings.
+
+**The screen recording** (owner): build 1.0 (2) from TestFlight, never a Debug build, which shows
+the Debug-only rows and line; on the iPhone, updated to the latest iOS first; Control Center's
+Screen Recording, from the Home Screen, about two minutes. Avoid typing two-letter prefixes such as
+"fu", whose suggestions can show a vulgar word. In order:
+
+1. Tap Say Me on the Home Screen; recent searches or the hint show.
+2. Type *Worc* slowly so the suggestions show, then tap *Worcester*; tap the speaker button.
+3. Tap the Wikipedia source link, let Safari open, and come back.
+4. Type *worcseter* and press Search: the correction line shows.
+5. Type *Siobhan*, then *Peabody*, and tap Search.
+6. Type *blorpington* and press Search: the guess shows, marked "May be wrong" (if a correction
+   shows instead, use another made-up word).
+7. Star a card, open Favorites with the star at the top, then go back.
+8. Touch and hold a card: Copy and Share.
+9. Clear the field: recent searches show.
+10. Open Settings: Data Sources, Licenses, About (tap the privacy policy link), then Clear History.
+
+## App Review Guidelines, as read
+
+Read on December 21, 2026, after the 2.1 request (https://developer.apple.com/app-store/review/guidelines/,
+last updated October 16, 2026). M22's planning had read Apple's pages on age ratings and the
+standard license, and cited guidelines 1.5, 2.3.6, and 5.1.1 from memory, but never read this
+document nor checked what App Review asks of a new app, so the notes it wrote were generic, which
+2.3.1(a) says will be rejected. The 2.1 "Information Needed" request with its seven items is a
+form App Review sends to many first submissions; answering its items in the Notes before the first
+submission is the usual way to avoid it.
+
+What applies to Say Me, and the answer:
+
+| Guideline | What it asks | Say Me |
+|---|---|---|
+| 2.1(a), Before You Submit | Tested on a device; full access; non-obvious features explained in the notes | TestFlight build on the iPhone; no account; the notes above |
+| 2.3.1(a) | New features described "with specificity" in the notes; "generic descriptions will be rejected" | The notes above |
+| 2.3.3, 2.3.8 | Screenshots show the app in use and fit a 4+ rating even when the app is rated higher | `data/out/screenshots/` (D-376): no vulgar word shown |
+| 2.3.6 | Honest age-rating answers | 9+, infrequent profanity (D-371) |
+| 4.2, 4.2.2 | More than a repackaged website, web clippings, or a collection of links; catalogs are allowed | An offline dictionary with search, typo correction, built forms, guesses, and speech; links are secondary |
+| 4.3(b) | Not indistinguishable from what is widely available | The notes say what sets it apart: names and places, offline, sources shown |
+| 1.1, 1.1.1 | No offensive or mean-spirited content | The dictionary holds vulgar words and slurs as entries, as any dictionary does; suggestions can show a vulgar word for a short prefix; no slur is suggested unless typed. A risk if a reviewer types one; not raised in the notes |
+| 1.1.6 | No false information | Every AI answer and guess is marked "May be wrong"; the notes say so |
+| 5.1.1(i) | A privacy policy link in the metadata and in the app | `PRIVACY.md`, linked from About |
+| 5.1.1(viii) | No compiling of personal information from public databases | Only pronunciations of names, with Wikipedia's titles as context; the notes say no personal information is stored |
+| 5.1.2(i) | Disclose and ask before sharing personal data with third-party AI | Nothing is shared; the models run on the phone |
+| 5.2, 5.2.2 | Only content you made or may use; authorization given on request | Every source's license in Licenses and `licenses/DATA.md` |
+| 2.5.2 | No downloaded code that changes features | The model and dictionary ship in the bundle |
+| 3.2.2(v) | No arbitrary restriction by location | The notes give the reasons for China mainland and the EU |
+| 1.5 | An easy way to contact the developer | The support URL, the repository's issues (D-374) |
 
 ## App Store Connect's questionnaires
 
@@ -142,3 +222,5 @@ and Reduced Motion are supported (M21).
 | Build uploaded to App Store Connect, 1.0 (2), from `fedb9b1`, data version 2026-12-20.6 (D-387) | agent | 2026-12-21 |
 | Release v1.0's tag moved to `fedb9b1`, its dictionary replaced (700,580 entries, 2026-12-20.6) and its notes updated; the download checked byte for byte | agent | 2026-12-21 |
 | Build 1 removed from review, build 2 chosen, submitted again; TestFlight check of build 2 | owner | |
+| App Review asks for information on build 2 (Guideline 2.1, Information Needed); the guidelines read, the notes written again | agent | 2026-12-21 |
+| Screen recording on the iPhone, reply in App Store Connect, Notes field replaced | owner | |
