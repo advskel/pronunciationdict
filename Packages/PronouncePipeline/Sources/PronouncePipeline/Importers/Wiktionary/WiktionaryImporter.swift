@@ -19,6 +19,12 @@ internal struct WiktionaryImporter {
     /// The key of a word in a line.
     private static let wordKey = Array(#""word":"#.utf8)
 
+    /// What follows an English entry's own word in a line.
+    private static let headwordEnd = Array(#"", "lang": "English", "lang_code": "en""#.utf8)
+
+    /// How many bytes before `headwordEnd` hold the word and its key.
+    private static let headwordStretch = 600
+
     /// The space a line may write after a key.
     private static let space = UInt8(ascii: " ")
 
@@ -56,6 +62,24 @@ internal struct WiktionaryImporter {
     /// - Returns: True when some `"lang_code"` in it is `"en"`.
     internal static func mentionsEnglish(_ line: Data) -> Bool {
         values(of: languageKey, in: line).contains(WiktionaryTags.english)
+    }
+
+    /// The headword of a line's English entry, read without decoding it (REQ-CAT-3).
+    ///
+    /// The extract writes an entry's own word right before its language, and any other word it
+    /// names elsewhere.
+    ///
+    /// - Parameter line: The line.
+    /// - Returns: The headword, or nil when the entry is not English.
+    internal static func englishHeadword(in line: Data) -> String? {
+        guard let end = line.firstOffset(of: headwordEnd, from: 0) else {
+            return nil
+        }
+        // The word is the last text before the marker, and far shorter than this stretch.
+        let start = max(0, end - headwordStretch)
+        let base = line.startIndex
+        let stretch = Data(line[(base + start)..<(base + end + 1)])
+        return words(in: stretch).last
     }
 
     /// The text values a line gives one key, read without decoding it, with or without a space

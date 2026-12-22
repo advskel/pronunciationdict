@@ -54,6 +54,19 @@ internal actor GatedTextReader: EntryReading {
         try base.searchKeys(startingWith: prefix, limit: limit)
     }
 
+    /// The keys that are not listed, as the base reader gives them.
+    ///
+    /// - Parameters:
+    ///   - prefix: The text.
+    ///   - limit: The most rows.
+    /// - Returns: The rows.
+    /// - Throws: The base reader's error, if it has one.
+    internal func unlistedSearchKeys(startingWith prefix: String, limit: Int)
+        throws(DictionaryReadError) -> [SearchKeyRow]
+    {
+        try base.unlistedSearchKeys(startingWith: prefix, limit: limit)
+    }
+
     /// The base reader's full-text matches, after the test lets the read go on; a cancelled
     /// search reads on all the same, as a read under way does.
     ///

@@ -7,6 +7,9 @@ internal enum FlowConstants {
     /// P-SRCH-2: the most suggestions shown.
     internal static let suggestionCount = 8
 
+    /// P-CAT-7: the meanings of one kind a card names before its "more" button (REQ-UI-10).
+    internal static let meaningsShown = 3
+
     /// REQ-UI-13, D-159: the address an article's title follows.
     internal static let wikipediaArticleBase = "https://en.wikipedia.org/wiki/"
 

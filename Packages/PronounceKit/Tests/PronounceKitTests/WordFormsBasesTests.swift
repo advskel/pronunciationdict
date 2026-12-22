@@ -111,4 +111,71 @@ internal struct WordFormsBasesTests {
         #expect(other?.pronunciations.first?.ipa == "ˈædɹɛsɪz")
         #expect(asked == 0)
     }
+
+    @Test
+    internal func `D-398 a plain entry of any kind is a base, before a name`() async throws {
+        let brand = try Self.entry("Netflix", .brand, "ˈnɛtˌflɪks", [.generated])
+        let name = try Self.entry("Netflix", .name, "ˈnɛtflɪks", [.generated])
+        let derived = await WordForms.inflection(
+            of: "Netflix's", bases: Self.bases(of: "Netflix's", ["Netflix": [name, brand]])
+        ) { false }
+        #expect(derived?.kind == .brand)
+        #expect(derived?.pronunciations.map(\.ipa) == ["ˈnɛtˌflɪksɪz"])
+    }
+
+    @Test
+    internal func `D-407 a name and a character are bases in the order given`() async throws {
+        let name = try Self.entry("Karolina", .name, "ˌkɛɹəˈlaɪnə", [.generated])
+        let character = try Entry(
+            spelling: "Karolina",
+            kind: .fiction,
+            pronunciations: Self.entry("Karolina", .word, "ˌkɛɹəˈlinə", [.generated])
+                .pronunciations,
+            context: "Marvel Comics"
+        )
+        for (entries, sound) in [
+            ([name, character], "ˌkɛɹəˈlaɪnəz"), ([character, name], "ˌkɛɹəˈlinəz"),
+        ] {
+            let derived = await WordForms.inflection(
+                of: "Karolina's", bases: Self.bases(of: "Karolina's", ["Karolina": entries])
+            ) { false }
+            #expect(derived?.pronunciations.map(\.ipa) == [sound])
+        }
+    }
+
+    @Test
+    internal func `REQ-WF-4 a compound's part is a word in small letters`() throws {
+        let abbreviation = try Self.entry("HUD", .word, "hʌd", [.generated])
+        let brand = try Self.entry("hud", .brand, "hʌd", [.generated])
+        let word = try Self.entry("hud", .word, "hʌd", [.generated])
+        #expect(WordForms.compoundPart(in: [abbreviation, brand, word], typed: "hud") == word)
+        #expect(WordForms.compoundPart(in: [abbreviation, brand], typed: "hud") == nil)
+        // D-277: typed as it is spelled, an abbreviation is meant.
+        #expect(WordForms.compoundPart(in: [abbreviation, word], typed: "HUD") == abbreviation)
+    }
+
+    @Test
+    internal func `D-398 a specific entry is no base, and a fictional one keeps its series`()
+        async throws
+    {
+        let pronunciations = try Self.entry("Pikachu", .word, "ˈpikətʃu", [.generated])
+            .pronunciations
+        let fiction = try Entry(
+            spelling: "Pikachu", kind: .fiction, pronunciations: pronunciations, context: "Pokémon")
+        let derived = await WordForms.inflection(
+            of: "Pikachus", bases: Self.bases(of: "Pikachus", ["Pikachu": [fiction]])
+        ) { false }
+        #expect(derived?.context == "Pokémon")
+        let place = try Entry(
+            spelling: "Reading",
+            kind: .place,
+            pronunciations: pronunciations,
+            context: "Reading, Pennsylvania"
+        )
+        let none = await WordForms.inflection(
+            of: "Readings", bases: Self.bases(of: "Readings", ["Reading": [place]])
+        ) { false }
+        #expect(none == nil)
+        #expect(WordForms.compoundPart(in: [place], typed: "Reading") == nil)
+    }
 }

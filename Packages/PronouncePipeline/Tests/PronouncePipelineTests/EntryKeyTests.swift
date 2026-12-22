@@ -30,7 +30,8 @@ internal struct EntryKeyTests {
                 "wikipedia", "Paris", .place, ["ˈpɛɹɪs"], context: "Paris, France"),
             try MergeFixture.specific(
                 "wikipedia", "Ed Koch", .person, ["ɛd ˈkɑtʃ"], context: "Ed Koch"),
-            try MergeFixture.specific("wikipedia", "Koch", .topic, ["kɑtʃ"], context: "Koch"),
+            try MergeFixture.specific(
+                "wikipedia", "Koch", .organization, ["kɑtʃ"], context: "Koch"),
         ])
         #expect(
             result.entries.map(\.keys) == [
@@ -63,9 +64,12 @@ internal struct EntryKeyTests {
     }
 
     @Test
-    internal func `REQ-IDX-3 entries sort by kind, then spelling, then context`() throws {
+    internal func `REQ-IDX-3 entries sort by their kind's place, then kind, spelling, and context`()
+        throws
+    {
         let result = try MergeFixture.merge([
-            try MergeFixture.specific("wikipedia", "Koch", .topic, ["kɑtʃ"], context: "Koch"),
+            try MergeFixture.specific(
+                "wikipedia", "Koch", .organization, ["kɑtʃ"], context: "Koch"),
             try MergeFixture.specific(
                 "wikipedia", "Peabody", .place, ["ˈpibədi"], context: "Peabody, Kansas"),
             try MergeFixture.specific(
@@ -74,10 +78,11 @@ internal struct EntryKeyTests {
             try MergeFixture.word("misaki_gold", "zebra", ["ˈzibɹə"]),
             try MergeFixture.word("misaki_gold", "Zulu", ["ˈzulu"]),
         ])
+        // D-399: Koch, the only kind of its key, comes before the second kind of Peabody's.
         #expect(
             result.entries.map { "\($0.entry.spelling)|\($0.entry.context)" } == [
-                "Zulu|", "zebra|", "Peabody|", "Peabody|Peabody, Kansas",
-                "Peabody|Peabody, Massachusetts", "Koch|Koch",
+                "Zulu|", "zebra|", "Peabody|", "Koch|Koch", "Peabody|Peabody, Kansas",
+                "Peabody|Peabody, Massachusetts",
             ])
         #expect(result.entries.map(\.sort) == Array(0..<6))
     }

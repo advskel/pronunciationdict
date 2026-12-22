@@ -88,6 +88,19 @@ internal final class KeyListProbeReader: EntryReading {
         try base.searchKeys(startingWith: prefix, limit: limit)
     }
 
+    /// The keys that are not listed, as the base reader gives them.
+    ///
+    /// - Parameters:
+    ///   - prefix: The text.
+    ///   - limit: The most rows.
+    /// - Returns: The rows.
+    /// - Throws: The base reader's error, if it has one.
+    internal func unlistedSearchKeys(startingWith prefix: String, limit: Int)
+        throws(DictionaryReadError) -> [SearchKeyRow]
+    {
+        try base.unlistedSearchKeys(startingWith: prefix, limit: limit)
+    }
+
     /// The full-text matches, as the base reader gives them.
     ///
     /// - Parameters:

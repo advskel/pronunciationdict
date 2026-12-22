@@ -16,8 +16,8 @@ internal struct PipelineTool: AsyncParsableCommand {
             "Builds the pronunciation dictionary from its sources (docs/spec/05-pipeline.md).",
         subcommands: [
             FetchCommand.self, ImportCommand.self, BuildCommand.self, FixtureCommand.self,
-            ReportCommand.self, GapsCommand.self, CheckGeneratedCommand.self,
-            EvaluateCommand.self,
+            ReportCommand.self, CategoriesCommand.self, CheckCategoriesCommand.self,
+            GapsCommand.self, CheckGeneratedCommand.self, EvaluateCommand.self,
         ]
     )
 }

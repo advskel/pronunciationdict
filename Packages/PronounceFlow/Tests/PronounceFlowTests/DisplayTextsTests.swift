@@ -87,23 +87,6 @@ internal struct DisplayTextsTests {
         )
     }
 
-    /// A card with kinds and a context, for its kind line.
-    ///
-    /// - Parameters:
-    ///   - kinds: The kinds.
-    ///   - context: The context.
-    /// - Returns: The card.
-    private static func card(_ kinds: [EntryKind], context: String = "") -> EntryCard {
-        EntryCard(
-            position: 0,
-            spelling: "Rose",
-            kinds: kinds,
-            context: context,
-            detail: nil,
-            pronunciations: []
-        )
-    }
-
     @Test(arguments: [
         (PronunciationLabel.common, "Common US"), (.also, "Also heard"), (.local, "Local"),
         (.own, "Own pronunciation"), (.american, "American English"), (.derived, "From its parts"),
@@ -128,19 +111,13 @@ internal struct DisplayTextsTests {
 
     @Test(arguments: [
         (EntryKind.word, "Word"), (.name, "Name"), (.place, "Place"), (.person, "Person"),
-        (.organization, "Organization"), (.topic, "Topic"),
+        (.organization, "Organization"), (.topic, "Topic"), (.brand, "Brand"),
+        (.fiction, "Fiction"), (.myth, "Myth & religion"), (.title, "Title"),
+        (.medicine, "Medicine"), (.science, "Science"), (.language, "Language or people"),
     ])
     internal func `D-130 each kind has its name (R1-28)`(_ kind: EntryKind, _ text: String) throws {
-        #expect(DisplayTexts.kindLine(of: Self.card([kind])) == text)
+        #expect(DisplayTexts.kindName(of: kind) == text)
         #expect(try Self.catalogText(text) == text)
-    }
-
-    @Test
-    internal func `REQ-UI-10 the kind line joins the kinds and the context`() throws {
-        let place = Self.card([.place], context: "Peabody, Massachusetts")
-        #expect(DisplayTexts.kindLine(of: place) == "Place · Peabody, Massachusetts")
-        #expect(DisplayTexts.kindLine(of: Self.card([.word, .name])) == "Word · Name")
-        #expect(try Self.filled("%@ · %@", "Word", "Name") == "Word · Name")
     }
 
     @Test

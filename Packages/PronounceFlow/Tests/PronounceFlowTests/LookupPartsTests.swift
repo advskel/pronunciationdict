@@ -89,7 +89,10 @@ internal struct LookupPartsTests {
         ] {
             let outcome = try await lookup.throughStep5(
                 for: query, correcting: true, turnedDown: [])
-            #expect(outcome.entries.map(\.spelling) == order)
+            // REQ-FLOW-4: the entries stay in `sort` order; the text places their cards.
+            #expect(outcome.entries.map(\.spelling) == ["START", "start"])
+            let cards = CardBuilder(sources: []).cards(for: outcome.entries, typed: outcome.text)
+            #expect(cards.map(\.spelling) == order)
         }
     }
 
@@ -113,6 +116,42 @@ internal struct LookupPartsTests {
         #expect(try await Self.built("startpad") == ["from start + pad", "ˈstɑɹtˌpæd"])
         // R3-14: punctuation the search key ignores is no part of how a part is typed.
         #expect(try await Self.built("start.pad") == ["from start + pad", "ˈstɑɹtˌpæd"])
+    }
+
+    @Test
+    internal func `REQ-WF-4 no abbreviation is part of a compound in small letters`() async throws {
+        let lookup = await Self.lookup(on: try Self.reader(plainHud: false))
+        let outcome = try await lookup.throughStep5(
+            for: "hudstand", correcting: true, turnedDown: [])
+        #expect(outcome.entries.isEmpty)
+    }
+
+    @Test
+    internal func `REQ-FLOW-9 a typed possessive is no other word that its key also spells`()
+        async throws
+    {
+        let brand = try TestEntries.entry(
+            "Pads", .brand, [TestEntries.american("ˈpædoʊs", ["generated"])])
+        let base = try Self.word("pad", "pæd")
+        let plural = try Self.word("pads", "pædz")
+        let store = try Self.word("Pad's", "pædz")
+        for (entries, query, spelling) in [
+            ([brand], "pad's", "pad's"), ([brand], "pads", "Pads"),
+            // An entry with the possessive's sound, or with an apostrophe, answers it.
+            ([brand, plural], "pad's", "Pads"), ([store], "pad's", "Pad's"),
+        ] {
+            let lookup = await Self.lookup(
+                on: StubReader(["pads": entries, "pad": [base]], error: nil))
+            let outcome = try await lookup.outcome(for: query, correcting: true, turnedDown: [])
+            #expect(outcome.entries.first?.spelling == spelling, "\(query)")
+        }
+        // REQ-WF-1: a base only the AI answers give does not outweigh an entry.
+        let weak = try TestEntries.entry(
+            "Pad", .name, [TestEntries.american("pɑd", ["generated"])])
+        let lookup = await Self.lookup(
+            on: StubReader(["pads": [brand], "pad": [weak]], error: nil))
+        let outcome = try await lookup.outcome(for: "pad's", correcting: true, turnedDown: [])
+        #expect(outcome.entries == [brand])
     }
 
     @Test

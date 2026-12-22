@@ -30,7 +30,7 @@ extension SearchModel {
             let outcome = try await Lookup(reader: opened.reader, keyList: keyList).outcome(
                 for: text, correcting: turnedDown.isEmpty, turnedDown: turnedDown)
             let builder = CardBuilder(sources: opened.sources)
-            let cards = builder.cards(for: outcome.entries)
+            let cards = builder.cards(for: outcome.entries, typed: outcome.text)
             if let correction = outcome.correction {
                 return .success((.corrected(correction, cards), nil))
             }
@@ -76,7 +76,7 @@ extension SearchModel {
         guard let entry else {
             return .success(nil)
         }
-        let cards = CardBuilder(sources: opened.sources).cards(for: [entry])
+        let cards = CardBuilder(sources: opened.sources).cards(for: [entry], typed: text)
         return .success(cards.isEmpty ? nil : .cards(cards, didYouMean: didYouMean))
     }
 
@@ -90,7 +90,8 @@ extension SearchModel {
     nonisolated internal static func guessContent(
         _ answers: [EngineAnswer], builder: CardBuilder, didYouMean: [String]
     ) -> SearchContent {
-        let cards = builder.cards(for: GuessEntries.entries(from: answers))
+        // D-268: a guess is one entry, so no text places its card.
+        let cards = builder.cards(for: GuessEntries.entries(from: answers), typed: "")
         return cards.isEmpty
             ? .nothingFound(didYouMean: didYouMean) : .cards(cards, didYouMean: didYouMean)
     }
@@ -130,7 +131,8 @@ extension SearchModel {
     @concurrent
     nonisolated internal static func warmUpCard(in opened: OpenedDictionary) async -> EntryCard? {
         let entries = try? await ExactLookup(reader: opened.reader)
-            .entries(for: FlowConstants.warmUpWord)
-        return CardBuilder(sources: opened.sources).cards(for: entries ?? []).first
+            .sortedEntries(for: FlowConstants.warmUpWord)
+        return CardBuilder(sources: opened.sources)
+            .cards(for: entries ?? [], typed: FlowConstants.warmUpWord).first
     }
 }

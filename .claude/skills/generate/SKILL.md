@@ -1,7 +1,7 @@
 ---
 name: generate
-description: Run chunks of bulk AI answers end to end (D-322, D-343) - gaps, one pronunciation-generator subagent per chunk with up to P-GEN-9 at once, check-generated, and a commit for each accepted chunk. Use when the user types /generate.
-argument-hint: "[count of chunks, or all; default 1]"
+description: Run chunks of bulk AI answers end to end (D-322, D-343) - gaps, one pronunciation-generator subagent per chunk with up to P-GEN-9 at once, check-generated, and a commit for each accepted chunk; or the chunks of the category pass (REQ-CAT-6). Use when the user types /generate.
+argument-hint: "[categories] [count of chunks, or all; default 1]"
 effort: medium
 ---
 
@@ -52,8 +52,26 @@ is `swift run -c release --package-path Packages/PronouncePipeline pronounce-pip
       batch under way is done: start no new chunk, whatever the count.
 4. Never rebuild the dictionary here: accepted chunks reach the app at a rebuild that the owner
    asks for, or the release's (REQ-GEN-10, D-321).
+   Before the first run of a new list, the generator's score on it is shown to the owner
+   (REQ-GEN-9, REQ-EVAL-5).
 5. Run `.claude/scripts/power-gate.sh --release`, then report, after a `PushNotification`
    such as `/generate: 3 chunks accepted, committed`: each chunk with its verdict, its time,
    and its commit; why the run stopped (the count reached, no gaps left, the weekly limit, or
    P-GEN-8); any chunk waiting; and how many chunks of the run are left (`pp gaps`
    counts them only as it writes them, so give the lists' totals from D-313).
+
+## The category pass
+
+With `categories` as the first word (`/generate categories all`), the chunks are those of
+REQ-CAT-6 (`05` §4.1), run the same way with these differences:
+
+- A `build` must have written `data/out/uncategorized.jsonl` and `data/out/category-controls.jsonl`
+  since the last accepted chunk: `pp categories` does not know what was accepted after it.
+- `pp categories --count <n>` writes the chunks, `pp categories --unanswered <chunk>` gives a
+  waiting chunk's lines, and `pp check-categories <chunk>` judges it. The prompt holds
+  `data/categories/INSTRUCTIONS.md` whole, and the parts go to
+  `data/work/categories/<chunk>.part-<n>.jsonl`.
+- Accepted chunks are committed together, with `data/categories/log.jsonl`. A series that the
+  answers write in two ways gets one name in `data/categories/series.tsv`.
+- An answer that names the AI's maker or its model (D-312) has that meaning taken out by hand.
+- The questions that remain are asked after the next build, which lists them again.

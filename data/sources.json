@@ -1,6 +1,5 @@
 {
-  "date": "2026-12-20",
-  "revision": 6,
+  "date": "2026-12-21",
   "sources": [
     {
       "code": "override",
@@ -246,6 +245,21 @@
       ]
     },
     {
+      "code": "wikidata_brand_facts",
+      "name": "Wikidata",
+      "url": "https://www.wikidata.org/",
+      "version": "descriptions of brands and businesses, query answered 2026-12-21 by QLever",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0: the descriptions of brands and businesses",
+      "files": [
+        {
+          "name": "brand-facts-2026-12-21.json",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fitem+%3Flabel+%3Fn+%3Fdescription+%28COUNT%28%3Fo%29+AS+%3Forganization%29+WHERE+%7B+%7B+SELECT+DISTINCT+%3Fitem+WHERE+%7B+%7B+%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ431289+%7D+UNION+%7B+VALUES+%3Fc+%7B+wd%3AQ4830453+wd%3AQ6881511+wd%3AQ891723+wd%3AQ783794+%7D+%3Fitem+wdt%3AP31+%3Fc+%7D+%7D+%7D+%3Fitem+wikibase%3Asitelinks+%3Fn+.+FILTER%28%3Fn+%3E%3D+2%29+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+OPTIONAL+%7B+%3Fitem+schema%3Adescription+%3Fdescription+.+FILTER%28LANG%28%3Fdescription%29+%3D+%22en%22%29+%7D+OPTIONAL+%7B+%3Fitem+wdt%3AP31+%3Ft+.+%3Ft+wdt%3AP279%2A+%3Fo+.+VALUES+%3Fo+%7B+wd%3AQ847017+wd%3AQ2385804+wd%3AQ215380+wd%3AQ327333+wd%3AQ33506+wd%3AQ16917+wd%3AQ7278+wd%3AQ4438121+wd%3AQ12973014+%7D+%7D+%7D+GROUP+BY+%3Fitem+%3Flabel+%3Fn+%3Fdescription",
+          "sha256": "98fbe852713e98940d5b19fcd943808bb6a2d2ef2c891725ee1397e68fa7b923"
+        }
+      ]
+    },
+    {
       "code": "wikidata_us_features",
       "name": "Wikidata US natural features, parks, and counties",
       "url": "https://www.wikidata.org/",
@@ -302,6 +316,51 @@
           "name": "names-2026-12-20.json",
           "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+SELECT+%3Fitem+%3Flabel+%28SUM%28%3Fs%29+AS+%3Fn%29+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wikibase%3Asitelinks+%3Fs+.+FILTER%28%3Fs+%3E%3D+1%29+%3Fh+wdt%3AP734%7Cwdt%3AP735+%3Fitem+.+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+%7D+GROUP+BY+%3Fitem+%3Flabel+HAVING%28SUM%28%3Fs%29+%3E%3D+10%29",
           "sha256": "204112a1fc3755694b3c6e3af259f1f7876f1789bd95d0fddd5f980c393a0e11"
+        }
+      ]
+    },
+    {
+      "code": "wikidata_universes",
+      "name": "Wikidata fictional names by universe",
+      "url": "https://www.wikidata.org/",
+      "version": "query answered 2026-12-21 by QLever",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0",
+      "files": [
+        {
+          "name": "universes-2026-12-21.json",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fitem+%3Flabel+%3Fn+%3Fdescription+%3Funiverse+WHERE+%7B+%3Fitem+wdt%3AP1080+%3Fu+%3B+wikibase%3Asitelinks+%3Fn+%3B+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+%3Fu+rdfs%3Alabel+%3Funiverse+.+FILTER%28LANG%28%3Funiverse%29+%3D+%22en%22%29+OPTIONAL+%7B+%3Fitem+schema%3Adescription+%3Fdescription+.+FILTER%28LANG%28%3Fdescription%29+%3D+%22en%22%29+%7D+%7D",
+          "sha256": "43e0216b348713c6f79a0c2bdc90233028cd347b7bb52bfc6e4d97d6264e90f1"
+        }
+      ]
+    },
+    {
+      "code": "wikidata_pokemon",
+      "name": "Wikidata Pokémon species",
+      "url": "https://www.wikidata.org/",
+      "version": "query answered 2026-12-21 by QLever",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0",
+      "files": [
+        {
+          "name": "pokemon-2026-12-21.json",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+DISTINCT+%3Fitem+%3Flabel+%3Fn+WHERE+%7B+%3Fitem+wdt%3AP31%2Fwdt%3AP279%2A+wd%3AQ3966183+%3B+wikibase%3Asitelinks+%3Fn+%3B+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+%7D",
+          "sha256": "f711060ed6169864ad3cdcde144f8a4f834e1cb4e08163a03c0f429cc2e0600e"
+        }
+      ]
+    },
+    {
+      "code": "mtgjson_types",
+      "name": "MTGJSON card types",
+      "url": "https://mtgjson.com/",
+      "version": "5.3.0+20261221",
+      "license": "MIT",
+      "credit": "MTGJSON, copyright 2018 to the present Zachary Halpern, under the MIT License",
+      "files": [
+        {
+          "name": "CardTypes-2026-12-21.json",
+          "url": "https://mtgjson.com/api/v5/CardTypes.json",
+          "sha256": "81e93cfae1f216de27990c913d50f5d5841ed16a948a3ee49270d7ab22394397"
         }
       ]
     },

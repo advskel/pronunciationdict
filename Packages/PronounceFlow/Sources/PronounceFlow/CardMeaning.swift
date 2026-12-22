@@ -1,0 +1,76 @@
+import PronounceKit
+
+/// One thing a card's sound names: an entry's kind, context, and detail (REQ-UI-10, D-396).
+public struct CardMeaning: Sendable, Hashable {
+    /// The kind (P-ENT-1).
+    public let kind: EntryKind
+
+    /// The context, or empty when the entry only says what the spelling is (P-ENT-5, D-395).
+    public let context: String
+
+    /// Whether the context is only the card's spelling, apart from capitals and accents, so that
+    /// it tells the user nothing (*Texas*, a place named "Texas").
+    public let contextIsSpelling: Bool
+
+    /// The detail, if any; nil for an entry the lookup built, whose card says what it was built
+    /// from instead (REQ-UI-15).
+    public let detail: String?
+
+    /// Whether the AI pass wrote the detail, which is marked wherever it shows (REQ-UI-10,
+    /// D-406).
+    public let isDetailFromAI: Bool
+
+    /// The label `local` or `self` that the entry gives the sound and the card's pronunciation
+    /// lost to another entry's label, which the meaning says instead (REQ-UI-11); nil for none.
+    public let lostLabel: PronunciationLabel?
+
+    /// Whether the detail stands in the context's place: the context is empty, or only the
+    /// spelling (REQ-UI-10).
+    ///
+    /// A `fiction` meaning always shows its series, and a context that is the spelling stays
+    /// when there is no detail to show instead.
+    public var showsDetailAsTitle: Bool {
+        detail != nil && (context.isEmpty || (contextIsSpelling && kind != .fiction))
+    }
+
+    /// What names the meaning after its kind: its context, or its detail in the context's
+    /// place; nil when it has neither (REQ-UI-10).
+    public var title: String? {
+        if showsDetailAsTitle {
+            return detail
+        }
+        return context.isEmpty ? nil : context
+    }
+
+    /// The detail when `title` does not show it already; nil otherwise (REQ-UI-10).
+    public var detailBesideTitle: String? { showsDetailAsTitle ? nil : detail }
+
+    /// Whether the meaning says nothing but its kind, so that another of the kind stands for it
+    /// (REQ-UI-10).
+    internal var isOnlyKind: Bool { context.isEmpty && detail == nil }
+
+    /// Makes a meaning.
+    ///
+    /// - Parameters:
+    ///   - kind: The kind.
+    ///   - context: The context, or empty.
+    ///   - contextIsSpelling: Whether the context is only the card's spelling.
+    ///   - detail: The detail, if any.
+    ///   - isDetailFromAI: Whether the AI pass wrote the detail.
+    ///   - lostLabel: The label the card's pronunciation lost, if any.
+    public init(
+        kind: EntryKind,
+        context: String = "",
+        contextIsSpelling: Bool = false,
+        detail: String? = nil,
+        isDetailFromAI: Bool = false,
+        lostLabel: PronunciationLabel? = nil
+    ) {
+        self.kind = kind
+        self.context = context
+        self.contextIsSpelling = contextIsSpelling
+        self.detail = detail
+        self.isDetailFromAI = isDetailFromAI
+        self.lostLabel = lostLabel
+    }
+}

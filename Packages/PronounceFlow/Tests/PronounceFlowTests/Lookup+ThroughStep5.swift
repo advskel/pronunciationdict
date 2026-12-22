@@ -20,6 +20,11 @@ extension Lookup {
         guard outcome.entries.isEmpty, let composed = try await composed(for: query) else {
             return outcome
         }
-        return LookupOutcome(entries: [composed], correction: nil, didYouMean: outcome.didYouMean)
+        return LookupOutcome(
+            entries: [composed],
+            typed: query,
+            correction: nil,
+            didYouMean: outcome.didYouMean
+        )
     }
 }

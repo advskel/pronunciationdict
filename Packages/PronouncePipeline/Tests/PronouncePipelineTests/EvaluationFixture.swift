@@ -36,7 +36,8 @@ internal enum EvaluationFixture {
         line(spelling, prons: prons, category: category, extra: "")
     }
 
-    /// One line of an evaluation set: a word with no context.
+    /// One line of an evaluation set: a word with no context, or for a fictional name (D-403)
+    /// a `fiction` entry with a series.
     ///
     /// - Parameters:
     ///   - spelling: The spelling.
@@ -50,8 +51,10 @@ internal enum EvaluationFixture {
         category: String,
         extra: String
     ) -> String {
-        body(
-            head: head(spelling, kind: "word", context: ""),
+        let isFiction = category == EvaluationCategory.fictionalName.rawValue
+        return body(
+            head: head(
+                spelling, kind: isFiction ? "fiction" : "word", context: isFiction ? "Dune" : ""),
             prons: prons,
             category: category,
             extra: extra

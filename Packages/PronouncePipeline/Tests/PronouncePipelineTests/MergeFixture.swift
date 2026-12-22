@@ -1,5 +1,6 @@
 import PronounceKit
 import PronounceStore
+import Testing
 
 @testable import PronouncePipeline
 
@@ -86,6 +87,56 @@ internal enum MergeFixture {
             isFromOverrideList: source == SourceCode.override.rawValue
         )
         return make(source, record)
+    }
+
+    /// Makes a record of a Wikipedia article with a detail, said ˈdʒɔɹdən.
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - kind: The kind.
+    ///   - context: The context.
+    ///   - detail: The detail.
+    /// - Returns: The record.
+    /// - Throws: `RecordError` for a record that breaks a rule.
+    internal static func article(
+        _ spelling: String, _ kind: EntryKind, context: String, detail: String
+    ) throws -> SourcedRecord {
+        make(
+            PipelineConstants.wikipedia.rawValue,
+            try Record(
+                spelling: spelling,
+                kind: kind,
+                pronunciations: [RecordPronunciation(ipa: "ˈdʒɔɹdən")],
+                context: context,
+                detail: detail,
+                isFromOverrideList: false
+            ))
+    }
+
+    /// Makes one draft of records that give the same entry, one pronunciation each.
+    ///
+    /// - Parameter records: The records, at least one.
+    /// - Returns: The draft.
+    /// - Throws: An error when a record has no profile or an entry breaks a rule.
+    internal static func draft(_ records: [SourcedRecord]) throws -> EntryDraft {
+        let units = try records.map { sourced in
+            let pronunciation = try #require(sourced.record.pronunciations.first)
+            return MergeUnit(
+                source: sourced.source,
+                profile: try #require(PipelineConstants.sourceProfiles[sourced.source]),
+                spelling: sourced.record.spelling,
+                detail: sourced.record.detail,
+                pronunciation: pronunciation,
+                identity: .american(try AmericanIPA(pronunciation.ipa))
+            )
+        }
+        let record = try #require(records.first).record
+        let entryID = EntryID(
+            mergeKey: SpellingKeys.mergeKey(record.spelling),
+            kind: record.kind,
+            context: record.context
+        )
+        return try EntryDraft(entryID: entryID, units: units, names: names)
     }
 
     /// Gives every pronunciation of a record a label.

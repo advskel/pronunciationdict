@@ -41,6 +41,12 @@ internal struct DisplayTextsCatalogTests {
         let fixed: [(LocalizedStringResource, String)] = [
             (DisplayTexts.originalLabel("Italian"), "Italian (original)"),
             (DisplayTexts.kindJoin("Place", "Peabody"), "Place · Peabody"),
+            (DisplayTexts.semicolonJoin("Lima, Ohio", "Lima"), "Lima, Ohio; Lima"),
+            (DisplayTexts.moreText("16"), "16 more"),
+            (DisplayTexts.localText("Worcester"), "Worcester (local)"),
+            (DisplayTexts.ownPronunciationText("Ed Koch"), "Ed Koch (own pronunciation)"),
+            (DisplayTexts.byAIText("Country in Europe"), "Country in Europe (AI)"),
+            (DisplayTexts.spokenByAIText("Country in Europe"), "Country in Europe, written by AI"),
             (DisplayTexts.commaJoin("AmEPD", "CMUdict"), "AmEPD, CMUdict"),
             (DisplayTexts.slashedText("ɹoʊz"), "/ɹoʊz/"),
             (DisplayTexts.oneSourceText("Wikipedia"), "Source: Wikipedia"),
@@ -137,19 +143,25 @@ internal struct DisplayTextsCatalogTests {
         let place = FavoriteKey(
             spelling: "Peabody", kind: .place, context: "Peabody, Massachusetts")
         let unread = FavoriteItem(key: place, card: nil)
-        #expect(DisplayTexts.kindLine(of: unread) == "Place · Peabody, Massachusetts")
+        #expect(DisplayTexts.namesLine(of: unread) == "Place · Peabody, Massachusetts")
         let word = FavoriteKey(spelling: "lead", kind: .word, context: "")
-        #expect(DisplayTexts.kindLine(of: FavoriteItem(key: word, card: nil)) == "Word")
-        // With a copy that can be read, the line is its card's: a word and a name that share
-        // a card show both kinds.
+        #expect(DisplayTexts.namesLine(of: FavoriteItem(key: word, card: nil)) == "Word")
+        // With a copy that can be read, the line is the first of its card's.
         let shared = [
-            try TestEntries.entry("Rose", .word, [TestEntries.american("ɹoʊz", ["cmudict"])]),
+            try TestEntries.entry(
+                "Rose",
+                .place,
+                [TestEntries.american("ɹoʊz", ["cmudict"])],
+                context: "Rose Hill",
+                detail: nil
+            ),
             try TestEntries.entry("Rose", .name, [TestEntries.american("ɹoʊz", ["cmudict"])]),
         ]
-        let card = try #require(CardBuilder(sources: []).cards(for: shared).first)
+        let card = try #require(CardBuilder(sources: []).card(ofCopy: shared))
         let name = FavoriteKey(spelling: "Rose", kind: .name, context: "")
-        #expect(DisplayTexts.kindLine(of: FavoriteItem(key: name, card: card)) == "Word · Name")
-        #expect(DisplayTexts.kindLine(of: FavoriteItem(key: name, card: nil)) == "Name")
+        #expect(
+            DisplayTexts.namesLine(of: FavoriteItem(key: name, card: card)) == "Place · Rose Hill")
+        #expect(DisplayTexts.namesLine(of: FavoriteItem(key: name, card: nil)) == "Name")
     }
 
     @Test

@@ -19,10 +19,14 @@ internal struct WikidataRowsTests {
             if let state = row.state {
                 binding["state"] = ["type": "literal", "xml:lang": "en", "value": state]
             }
+            if let universe = row.universe {
+                binding["universe"] = ["type": "literal", "xml:lang": "en", "value": universe]
+            }
             return binding
         }
         let object: [String: Any] = [
-            "head": ["vars": ["item", "label", "n", "state"]], "results": ["bindings": bindings],
+            "head": ["vars": ["item", "label", "n", "state", "universe"]],
+            "results": ["bindings": bindings],
             "meta": ["query-time-ms": 1],
         ]
         return (try? JSONSerialization.data(withJSONObject: object)) ?? Data()

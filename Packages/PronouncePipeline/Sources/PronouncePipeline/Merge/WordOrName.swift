@@ -96,7 +96,7 @@ internal struct WordOrName: Sendable {
     ///     spelling (D-189, D-227).
     ///   - records: The records.
     internal mutating func learn(entryID: EntryID, records: [RecordUnits]) {
-        guard !entryID.kind.isSpecific else {
+        guard !entryID.kind.allowsContext else {
             return
         }
         for record in records {

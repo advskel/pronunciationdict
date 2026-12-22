@@ -21,6 +21,10 @@ public final class UserData {
     /// The favorites, newest first (REQ-UI-17).
     public private(set) var favorites: [FavoriteItem] = []
 
+    /// The dictionary's sources, by whose ranks the favorites' cards are made as a result's are
+    /// (REQ-UI-11); none until a dictionary is open.
+    @ObservationIgnored private var sources: [DictionarySource] = []
+
     /// The store, once opened; nil before that and when it cannot be used.
     @ObservationIgnored private var store: UserStore?
 
@@ -83,22 +87,47 @@ public final class UserData {
     /// The favorites' rows, each with its card made from its copy when the copy can be read
     /// (D-251), read off the main actor (REQ-ARCH-5).
     ///
-    /// - Parameter stored: The stored favorites.
+    /// - Parameters:
+    ///   - stored: The stored favorites.
+    ///   - sources: The dictionary's sources.
     /// - Returns: The rows, in the same order.
     @concurrent
-    nonisolated private static func items(for stored: [StoredFavorite]) async -> [FavoriteItem] {
-        stored.map { favorite in
+    nonisolated private static func items(
+        for stored: [StoredFavorite], sources: [DictionarySource]
+    ) async -> [FavoriteItem] {
+        let builder = CardBuilder(sources: sources)
+        return stored.map { favorite in
             let key = FavoriteKey(
                 spelling: favorite.spelling, kind: favorite.kind, context: favorite.context)
             let entries = try? EntryCopy.entries(from: favorite.entries)
-            // The row shows no source line, so the builder needs no source names (D-251).
-            let card = entries.flatMap { CardBuilder(sources: []).cards(for: $0).first }
-            return FavoriteItem(key: key, card: card)
+            return FavoriteItem(key: key, card: entries.flatMap(builder.card(ofCopy:)))
         }
     }
 
+    /// The row a card is kept under: its first entry's (REQ-USR-2), or, when a favorite of
+    /// another sound has that row, the next of its entries' that is free.
+    ///
+    /// The table has one row for a spelling, kind, and context, and the word *bass* is the first
+    /// entry of the fish's card and of the music's, so the second star would replace the first.
+    ///
+    /// - Parameters:
+    ///   - card: The card.
+    ///   - others: The favorites that stay.
+    /// - Returns: The row's key; nil for a card that shows no entry.
+    private static func row(for card: EntryCard, besides others: [FavoriteItem]) -> FavoriteKey? {
+        let taken = Set(others.map(\.key))
+        return card.entries.map(FavoriteKey.init(entry:)).first { !taken.contains($0) }
+            ?? FavoriteKey(card: card)
+    }
+
     /// Opens the store once and reads its lists; a second call waits for the first.
-    public func start() async {
+    ///
+    /// - Parameter sources: The dictionary's sources, when it is open; the first that are given
+    ///   stay, since every window opens the same dictionary.
+    public func start(sources: [DictionarySource] = []) async {
+        if self.sources.isEmpty {
+            self.sources = sources
+        }
         if let opening {
             await opening.value
             return
@@ -251,38 +280,52 @@ public final class UserData {
         }
     }
 
-    /// Whether a card is a favorite (REQ-UI-14).
+    /// Whether a card is a favorite: one has its spelling and its sound (REQ-UI-14, REQ-USR-2,
+    /// D-397).
     ///
     /// - Parameter card: The card.
     /// - Returns: True when Favorites has it.
     public func isFavorite(_ card: EntryCard) -> Bool {
-        guard let key = FavoriteKey(card: card) else {
-            return false
-        }
-        return favorites.contains { $0.key == key }
+        favorites.contains { $0.stars(card) }
     }
 
-    /// Adds a card to Favorites, with a copy of its entries, or removes it (REQ-UI-14,
-    /// REQ-USR-2, D-251).
+    /// Writes a card's favorite: its row, with a copy of its entries (REQ-USR-2, D-251).
+    ///
+    /// - Parameters:
+    ///   - card: The card.
+    ///   - key: The row's key.
+    private func add(_ card: EntryCard, as key: FavoriteKey) async {
+        try? await store?.addFavorite(
+            spelling: key.spelling,
+            kind: key.kind,
+            context: key.context,
+            entries: EntryCopy.text(of: card.entries),
+            at: clock.now()
+        )
+    }
+
+    /// Deletes favorites' rows.
+    ///
+    /// - Parameter keys: The rows' keys.
+    private func delete(_ keys: [FavoriteKey]) async {
+        for key in keys {
+            try? await store?.removeFavorite(
+                spelling: key.spelling, kind: key.kind, context: key.context)
+        }
+    }
+
+    /// Adds a card to Favorites, with a copy of its entries, or removes it: then every favorite
+    /// with its spelling and sound goes (REQ-UI-14, REQ-USR-2, D-251, D-397).
     ///
     /// - Parameter card: The card.
     public func toggleFavorite(_ card: EntryCard) async {
         await start()
         await inTurn { [self] in
-            guard let store, let key = FavoriteKey(card: card) else {
-                return
-            }
-            if isFavorite(card) {
-                try? await store.removeFavorite(
-                    spelling: key.spelling, kind: key.kind, context: key.context)
-            } else {
-                try? await store.addFavorite(
-                    spelling: key.spelling,
-                    kind: key.kind,
-                    context: key.context,
-                    entries: EntryCopy.text(of: card.entries),
-                    at: clock.now()
-                )
+            let starred = favorites.filter { $0.stars(card) }
+            if !starred.isEmpty {
+                await delete(starred.map(\.key))
+            } else if let key = Self.row(for: card, besides: favorites) {
+                await add(card, as: key)
             }
             await reloadFavorites()
         }
@@ -300,28 +343,18 @@ public final class UserData {
     ///   - earlier: The card that was shown.
     ///   - card: The card that replaces it.
     internal func moveFavorite(from earlier: EntryCard, to card: EntryCard) async {
-        guard let old = FavoriteKey(card: earlier), let new = FavoriteKey(card: card),
-            favorites.contains(where: { $0.key == old })
-        else {
+        guard isFavorite(earlier) else {
             return
         }
-        let moved = FavoriteItem(key: new, card: card)
-        favorites = [moved] + favorites.filter { $0.key != new && $0.key != old }
+        let replaced = favorites.filter { $0.stars(earlier) || $0.stars(card) }
+        let others = favorites.filter { !replaced.contains($0) }
+        guard let key = Self.row(for: card, besides: others) else {
+            return
+        }
+        favorites = [FavoriteItem(key: key, card: card)] + others
         await inTurn { [self] in
-            guard let store else {
-                return
-            }
-            if old != new {
-                try? await store.removeFavorite(
-                    spelling: old.spelling, kind: old.kind, context: old.context)
-            }
-            try? await store.addFavorite(
-                spelling: new.spelling,
-                kind: new.kind,
-                context: new.context,
-                entries: EntryCopy.text(of: card.entries),
-                at: clock.now()
-            )
+            await delete(replaced.map(\.key))
+            await add(card, as: key)
             await reloadFavorites()
         }
     }
@@ -333,8 +366,7 @@ public final class UserData {
         // R3-4: the store is opened first, so the favorite goes whenever this is asked for.
         await start()
         await inTurn { [self] in
-            try? await store?.removeFavorite(
-                spelling: item.key.spelling, kind: item.key.kind, context: item.key.context)
+            await delete([item.key])
             await reloadFavorites()
         }
     }
@@ -358,7 +390,7 @@ public final class UserData {
             return
         }
         let stored = (try? await store.favorites()) ?? []
-        favorites = await Self.items(for: stored)
+        favorites = await Self.items(for: stored, sources: sources)
     }
 
     /// Lets the data go when the app does.

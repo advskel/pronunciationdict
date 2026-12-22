@@ -110,6 +110,7 @@ in manifest order (D-117).
 | P-SRCH-8 | Recent searches kept | 50 (D-253) |
 | P-SRCH-9 | Neighboring keys on a QWERTY keyboard (P-SRCH-4, D-236): the keys that touch, left and right in a row and above and below | q: w a; w: q e a s; e: w r s d; r: e t d f; t: r y f g; y: t u g h; u: y i h j; i: u o j k; o: i p k l; p: o l; a: q w s z; s: w e a d z x; d: e r s f x c; f: r t d g c v; g: t y f h v b; h: y u g j b n; j: u i h k n m; k: i o j l m; l: o p k; z: a s x; x: z c s d; c: x v d f; v: c b f g; b: v n g h; n: b m h j; m: n j k. Digits and other letters have none |
 | P-SRCH-10 | Search keys read at once while the key list loads (REQ-READ-2) | 4,096 (D-276) |
+| P-SRCH-11 | Popularity from which a name that only the AI answers give is listed (REQ-IDX-5, D-404, D-407) | 80, about the 14,600th in a frequency list |
 
 ## 7. Word forms (P-WF)
 
@@ -192,10 +193,10 @@ in manifest order (D-117).
 |---|---|---|
 | P-MRG-1 | Contractions, which are never left out as possessives (REQ-MRG-11, D-400) | he's, here's, how's, it's, let's, she's, that's, there's, this's, what's, when's, where's, who's, why's |
 | P-MRG-2 | Shortest word cut out of a longer name (REQ-MRG-12, D-401) | 3 letters |
-| P-CAT-1 | Popular spellings the AI pass is asked about whatever their kind (REQ-CAT-3) | the 20,000 most popular search keys |
+| P-CAT-1 | Popular spellings the AI pass is asked about whatever their kind (REQ-CAT-3) | the 20,000 most popular search keys, and those of the P-GEN-7 most frequent words that the dictionary has only as a `name`, such as *Germany* and *areas*, which are surnames in the Census lists |
 | P-CAT-2 | Lines in a category chunk, without its hidden lines | 200 |
 | P-CAT-3 | Hidden lines of known kind in a category chunk | 10 |
-| P-CAT-4 | A category chunk is rejected when | fewer than 9 hidden lines are right, or more than 10% of its lines fail (REQ-CAT-6) |
+| P-CAT-4 | A category chunk is rejected when | fewer than 8 hidden lines are right, or more than 10% of its lines fail (REQ-CAT-6). Set by the pilot of December 21, 2026, in two rounds of 10 chunks: 93 of 100 hidden lines were right in the first, five of the other seven being right by the instructions (*ermine* as a `word`), which REQ-CAT-6 no longer hides; and 97 of 100 in the second |
 | P-CAT-5 | Longest description the AI pass gives | 60 characters |
 | P-CAT-6 | Wikipedia editions from which a one-word fictional name that the dictionary already has gains a `fiction` meaning (REQ-CAT-7, D-403) | 10; a Pokémon species, any number |
 | P-CAT-7 | Meanings of one kind a card names before "more" (REQ-UI-10, D-396) | 3 |

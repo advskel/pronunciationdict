@@ -112,6 +112,18 @@ public enum SpellingKeys {
         character.unicodeScalars.first.map(isApostrophe) ?? false
     }
 
+    /// Whether a text ends in an apostrophe and an s, as a typed possessive does (REQ-FLOW-9).
+    ///
+    /// - Parameter text: The text.
+    /// - Returns: True for *elmo's* and *ELMO'S*.
+    public static func endsInPossessive(_ text: String) -> Bool {
+        guard let last = text.last, last == "s" || last == "S", let mark = text.dropLast().last
+        else {
+            return false
+        }
+        return isApostrophe(mark)
+    }
+
     /// Whether a character is a hyphen or dash of P-KEY-5 (D-73): the hyphen-minus, the Unicode
     /// hyphens and dashes, and the minus sign.
     ///
@@ -198,8 +210,7 @@ public enum SpellingKeys {
 
     /// Whether two spellings are the same apart from capital letters.
     ///
-    /// Step 1 of the lookup puts the entries spelled as typed first (REQ-FLOW-4, D-127), and a
-    /// word and a name share a card only when their spellings match this way (REQ-UI-9, D-125).
+    /// Step 1 of the lookup puts the entries spelled as typed first (REQ-FLOW-4, D-127).
     /// Nothing else is folded: accents, apostrophes, spaces, and hyphens still count.
     ///
     /// - Parameters:

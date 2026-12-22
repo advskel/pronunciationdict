@@ -10,7 +10,8 @@ public struct Record: Sendable, Hashable {
     /// The kind (P-ENT-1).
     public let kind: EntryKind
 
-    /// The context; empty for a `word` or `name` (REQ-ENT-2).
+    /// The context; empty for a `word` or `name`, and required for a `place`, `person`,
+    /// `organization`, or `topic` (`04` §2).
     public let context: String
 
     /// One line shown under the context, if any.
@@ -53,6 +54,10 @@ public struct Record: Sendable, Hashable {
             try Entry.check(context: context, kind: kind)
         } catch {
             throw RecordError(field: "context", problem: .entry(error))
+        }
+        if context.isEmpty, kind.needsContextInRecord {
+            // `04` §2: a source that names one specific thing says which.
+            throw RecordError(field: "context", problem: .entry(.contextRequired))
         }
         if !context.isEmpty {
             try Self.checkText(context, field: "context")

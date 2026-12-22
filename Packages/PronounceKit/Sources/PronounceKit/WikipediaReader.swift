@@ -43,6 +43,14 @@ public enum WikipediaReader {
     /// The closing parenthesis of an optional part.
     private static let closePart = ")"
 
+    /// The y sound that a transcription for several accents marks as optional (D-402).
+    private static let yod = "j"
+
+    /// The consonants after which most Americans do not say an optional y before uː or ʊ (D-402).
+    private static let consonantsWithoutYod: Set<String> = [
+        "t", "d", "n", "s", "z", "θ", "l", "r", "tʃ", "dʒ", "ʃ", "ʒ",
+    ]
+
     /// How many bits below the width of an integer the count of optional parts is capped, so
     /// that shifting 1 by it cannot overflow.
     private static let shiftMargin = 2
@@ -143,7 +151,7 @@ public enum WikipediaReader {
         let isLotBeforeRWord = lotBeforeRWords.contains(SpellingKeys.searchKey(spelling))
         var results: [AmericanIPA] = []
         var firstError: NotationError?
-        for reading in try expand(symbols) {
+        for reading in try expand(withoutOptionalYod(symbols)) {
             do throws(IPAError) {
                 let words = tokens(of: reading, form: form, isLotBeforeRWord: isLotBeforeRWord)
                 let ipa = try AmericanIPA(tokens: words, form: form)
@@ -162,6 +170,34 @@ public enum WikipediaReader {
             throw firstError ?? .invalid(.empty)
         }
         return results
+    }
+
+    /// A variant's symbols without the optional y that most Americans do not say (`03` §3.4,
+    /// D-402).
+    ///
+    /// It is an optional part that is only the y, right after a consonant of
+    /// `consonantsWithoutYod` and before uː or ʊ. *Massachusetts* `tʃ (j) uː` has one reading,
+    /// not two with the y first.
+    ///
+    /// - Parameter symbols: The variant's symbols.
+    /// - Returns: The symbols left.
+    private static func withoutOptionalYod(_ symbols: [String]) -> [String] {
+        let part = [openPart, yod, closePart]
+        var result: [String] = []
+        var index = symbols.startIndex
+        while index < symbols.endIndex {
+            let next = index + part.count
+            if let before = result.last, consonantsWithoutYod.contains(before),
+                next < symbols.endIndex, Array(symbols[index..<next]) == part,
+                symbols[next].hasPrefix("u") || symbols[next].hasPrefix("ʊ")
+            {
+                index = next
+            } else {
+                result.append(symbols[index])
+                index += 1
+            }
+        }
+        return result
     }
 
     /// Expands the optional parts into every reading, with before without, the leftmost part

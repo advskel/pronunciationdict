@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M21, M24, M25, and the reviews R1 to R4 are done, and M22 is under way (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 to M18 and R3 on December 18; M19, M24, M20, M21, M25, and R4 on December 19). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M21, M24 to M29, and the reviews R1 to R4 are done, R6 is under way, and M22 waits for it (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 to M18 and R3 on December 18; M19, M24, M20, M21, M25, and R4 on December 19; M26 to M29 on December 21). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -122,6 +122,15 @@ R4, the final review, reviewed everything (`docs/reviews/R4.md`: 47 findings, no
 - M22 rewrites the history to drop the account name of the first commit before the first push (D-355), and checks Apple's app license against CC BY-SA (D-356).
 - The dictionary has 590,048 entries (109,449,216 bytes), 601,116 search keys, and data version 2026-12-19.5. `gaps` lists two answers still to generate: *Old Town*, Maine, and *breville*.
 
+M26 to M29 changed what an entry is called, what a card shows, and what the dictionary holds, before 1.0 (D-394 to D-413); they were built together, since they share schema version 2 and one dictionary:
+- **Twelve kinds** (P-ENT-1): `word`, `name`, `place`, `person`, `brand`, `organization`, `fiction`, `myth`, `title`, `medicine`, `science`, `language`; `topic` is only read, in records before the category step and in old favorites. A **plain entry** (REQ-ENT-9, `Entry.isPlain`) has no context, or is `fiction`, whose context is its series and no search key (REQ-IDX-1). Nothing in the lookup reads the kind except where `07` says so: plurals, possessives, and phrases take any plain entry, a `name` or `fiction` base last; compounds take `word`s in small letters or as typed (D-398, D-407). A possessive typed with its apostrophe is not answered by another word of the same key (REQ-FLOW-9), nor is a form of a name only the AI answers give corrected to the name (D-413).
+- **One card for each sound** (D-396, REQ-UI-9 to -14): `CardBuilder.cards(for:typed:)` gives a card to each sound that is some entry's first (`SameSoundKey.cardKeys`, ɝ and ɚ alike), listing what it names by kind, the main one first, with "N more" (P-CAT-7); a card whose entries are all on an earlier one joins it (`CardShare.joined`, D-412). A favorite follows the spelling and the sound (`FavoriteKey`, D-397). A description the AI wrote shows "(AI)", and none is about a person (D-406, `entry.detail_ai`).
+- **Faster suggestions** (D-404, REQ-IDX-5): `search_key.listed` is 0 for a name only the AI answers give under P-SRCH-11's popularity, which keeps it out of the key list in memory; its prefixes are read from the dictionary (`EntryReading+Unlisted`).
+- **The end of the merge** (`05` §4, §4.1): `PossessiveFilter` leaves out possessives the lookup builds, except a brand's whole name (REQ-MRG-11, D-410); `InnerWords` gives a word that stands only inside longer names an entry, "part of X" (REQ-MRG-12); then the category step (`Categories/`, REQ-CAT) gives every entry its kind, from the sources, the list an AI answer was made for, and the accepted answers of an AI pass in `data/categories/` (557 chunks, 110,558 answers, hidden lines 97% right). An article that joins a plain word goes behind it unless its title is the word (REQ-CAT-5). `build` writes what is left to ask to `data/out/uncategorized.jsonl`; `categories` and `check-categories` run the pass; `data/categories/series.tsv` gives each series one name.
+- **Importers:** the word of a title whose letters agree best with the sounds is the one pronounced (`LetterAgreement`, table 3.4, D-408), Wikipedia's optional (j) is left out (D-402), and a page that lists things is named for its subject (D-411).
+- **Fictional names** (D-403): `Lists/FictionalNames.swift` joins Wikidata's items by narrative universe (named by `data/fictional-series.tsv`), its Pokémon species, MTGJSON's Magic names, and `data/fictional-names.tsv`; `gaps` asks them last, one line a word, with the series and the whole name. The evaluation set has 69 of them (D-409): the generator is 82.6% exact and 91.3% close in batches of that list alone.
+- The dictionary has 727,221 entries (133,554,176 bytes), 742,179 search keys of which 541,604 are in the key list, and data version 2026-12-21.
+
 `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
 M22, the release, is under way, with D-368 to D-377 from its planning and D-378 to D-380 from the owner's checks on the iPhone. Its local part is done:
@@ -175,6 +184,8 @@ swift run  --package-path Packages/PronouncePipeline pronounce-pipeline evaluate
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --count <n>   # lists waiting chunks, then writes n new ones under data/work/gaps/ (0 lists only)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --unanswered <chunk>   # a waiting chunk's lines no part answers yet, after a cut-off (D-314)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-generated <chunk>   # judges a chunk's parts (P-GEN-4); accepted: data/generated/<chunk>.jsonl and log.jsonl
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline categories --count <n>   # after a build: chunks of what it left to sort into kinds, under data/work/categories/ (REQ-CAT-6); --unanswered <chunk> for a waiting one
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-categories <chunk>   # judges a chunk's kinds (P-CAT-4); accepted: data/categories/<chunk>.jsonl and log.jsonl
 
 # PronounceFallback (the model engines; tests use stand-ins, never the real model)
 swift test --package-path Packages/PronounceFallback
@@ -212,7 +223,7 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 | `Packages/PronouncePipeline/` | Swift command-line tool (`pronounce-pipeline`) run on a Mac: one importer per source, the merge, the dictionary build, bulk-generation checks, and the evaluation. Never linked into the app. |
 | `Packages/PronounceGate/` | The gate's own tools, as the command-line tool `pronounce-gate`: the doc-comment checker (on swift-syntax), the coverage check, the version check, and tests of the repository's rules (D-57). Never linked into the app. |
 | `App/` | SwiftUI app, target `PronunciationDict`: typo-tolerant search, results grouped by context, favorites, model guesses when the dictionary has no match. |
-| `data/` | The source manifest, `overrides.jsonl`, the drop list `drops.tsv`, bulk AI answers (`generated/`: accepted chunks, `log.jsonl`, the generator's `INSTRUCTIONS.md`), the evaluation set, and fixtures are in git. `raw/`, `work/`, and `out/` are not. |
+| `data/` | The source manifest, `overrides.jsonl`, the drop list `drops.tsv`, bulk AI answers (`generated/`: accepted chunks, `log.jsonl`, the generator's `INSTRUCTIONS.md`), the AI's kinds (`categories/`, the same way), the fictional names' two tables, the evaluation set, and fixtures are in git. `raw/`, `work/`, and `out/` are not. |
 
 Rules that span components and are easy to break by accident (all from the spec):
 
@@ -220,7 +231,7 @@ Rules that span components and are easy to break by accident (all from the spec)
 - **Only IPA is stored.** Respellings are generated by `PronounceKit` at display time. No source, database, or model produces them (REQ-ENT-8).
 - **One IPA symbol set.** Every importer and every model answer is converted to the American English form of `03` §2 and validated against it. Original-language pronunciations are exempt.
 - **Merging happens once, at dictionary build time,** in the fixed source order of `00` §3. The app never checks layers at run time.
-- **An entry is a spelling plus a context.** One spelling can have many entries, and one entry many labeled pronunciations, each with sources and a confidence. A merge discards nothing.
+- **An entry is a spelling, a kind, and a context.** One spelling can have many entries, and one entry many labeled pronunciations, each with sources and a confidence. A merge discards nothing but what the drop list names and the possessives the lookup builds (REQ-MRG-11). The AI never writes a pronunciation in the category pass, and a card's sounds always come from a source or the bulk answers.
 - **One dictionary file,** published as a whole under CC BY-SA 4.0 (D-22) and stored through Git LFS (D-30).
 - **The gate's rules are part of the code.** Every rule of swift-format and SwiftLint is on unless `.swiftlint.yml` lists it as off with its reason (D-53). An exception is one line with its reason. Every declaration outside a function body has a full doc comment; a test named for a requirement ID is exempt (REQ-DEV-4). All tests use Swift Testing; there is no XCTest and no UI test target (D-56). A new package needs a `Tests/.swiftlint.yml` like the others, and a place in the `Makefile`'s `PACKAGES`.
 - **Swift only.** Not used: Python, Rust, MisakiSwift, eSpeak NG (GPL), GovTrack's data.

@@ -98,12 +98,13 @@ internal struct BuildReportTests {
     internal func `P-ENT-1 the report lists the kinds in display order (R1-54)`() throws {
         let report = try Self.report([
             try MergeFixture.word("misaki_gold", "lead", ["lid"]),
-            try MergeFixture.specific("wikipedia", "Koch", .topic, ["kɑtʃ"], context: "Koch"),
+            try MergeFixture.specific("wikipedia", "Koch", .language, ["kɑtʃ"], context: "Koch"),
         ])
         #expect(
             report.contains(
                 "### Entries by kind\n\n- word: 1\n- name: 0\n- place: 0\n- person: 0\n"
-                    + "- organization: 0\n- topic: 1\n"))
+                    + "- brand: 0\n- organization: 0\n- fiction: 0\n- myth: 0\n- title: 0\n"
+                    + "- medicine: 0\n- science: 0\n- language: 1\n- topic: 0\n"))
     }
 
     @Test

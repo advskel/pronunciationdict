@@ -102,6 +102,17 @@ extension DisplayTexts {
             comment: "D-257: the dictionary's license on Data Sources")
     }
 
+    /// D-406: what Data Sources says of the AI's part in the entries (REQ-UI-19); it names no
+    /// company and no model (D-312).
+    public static var categoriesByAI: LocalizedStringResource {
+        LocalizedStringResource(
+            """
+            AI sorted part of the entries into their categories. The descriptions it wrote are \
+            marked "(AI)".
+            """,
+            comment: "D-406: the AI's part in the entries, on Data Sources")
+    }
+
     /// D-257: the link to the dictionary's download (D-250).
     public static var downloadDictionary: LocalizedStringResource {
         LocalizedStringResource(
@@ -184,7 +195,8 @@ extension DisplayTexts {
     }
 
     /// The line Copy puts on the pasteboard and Share sends: the card's first pronunciation only,
-    /// after its spelling and any context (REQ-UI-14, D-252).
+    /// after its spelling, and the context of a card that names one thing, unless it is only the
+    /// spelling (REQ-UI-14, D-252, D-396).
     ///
     /// - Parameter card: The card.
     /// - Returns: The line, such as `Peabody (Peabody, Massachusetts): /ˈpibədi/, PEE-buh-dee`;
@@ -194,10 +206,11 @@ extension DisplayTexts {
             return card.spelling
         }
         let said = saidPart(of: first)
+        let context = card.onlyMeaning.flatMap { $0.contextIsSpelling ? nil : $0.context } ?? ""
         let line =
-            card.context.isEmpty
+            context.isEmpty
             ? String(localized: copiedText(card.spelling, said: said))
-            : String(localized: copiedText(card.spelling, context: card.context, said: said))
+            : String(localized: copiedText(card.spelling, context: context, said: said))
         guard first.flags.contains(.mayBeWrong) else {
             return line
         }

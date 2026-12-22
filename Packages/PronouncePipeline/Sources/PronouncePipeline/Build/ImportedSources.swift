@@ -8,4 +8,7 @@ internal struct ImportedSources {
 
     /// The spellings Wiktionary gives as given names or surnames (D-144).
     internal let personalNames: Set<String>
+
+    /// The merge keys of Wiktionary's small-letter headwords (REQ-CAT-3).
+    internal let ordinaryWords: Set<ExactText>
 }

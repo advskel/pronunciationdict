@@ -200,6 +200,9 @@ internal enum EvaluationSet {
         } else if !item.originalSources.isEmpty {
             problems.append("D-287: original_sources without an original pronunciation")
         }
+        if item.category == .fictionalName, item.record.kind != .fiction {
+            problems.append("D-403: a fictional name is fiction, with its series as its context")
+        }
         if item.category == .sameSpelling {
             let untagged = american.contains(where: \.tags.isEmpty)
             if item.record.kind != .word

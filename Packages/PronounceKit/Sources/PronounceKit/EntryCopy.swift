@@ -20,6 +20,10 @@ public enum EntryCopy {
         /// The detail, if any.
         let detail: String?
 
+        /// `writtenByAI` when the AI pass wrote the detail (D-406); absent otherwise, as in the
+        /// copies made before it.
+        let detailBy: String?
+
         /// The pronunciations, in display order.
         let prons: [PronunciationForm]
     }
@@ -63,9 +67,13 @@ public enum EntryCopy {
         let text: String
     }
 
+    /// What `detailBy` says of a detail the AI pass wrote (D-406).
+    private static let writtenByAI = "ai"
+
     /// Writes entries as JSON, with its keys in a fixed order.
     ///
-    /// - Parameter entries: The entries: one, or a word and a name that share a card (D-125).
+    /// - Parameter entries: The entries of a card, each with only the pronunciations it shows
+    ///   (REQ-USR-2).
     /// - Returns: The JSON text.
     public static func text(of entries: [Entry]) -> String {
         let forms = entries.map { entry in
@@ -74,6 +82,7 @@ public enum EntryCopy {
                 kind: entry.kind.code,
                 context: entry.context,
                 detail: entry.detail,
+                detailBy: entry.isDetailFromAI ? writtenByAI : nil,
                 prons: entry.pronunciations.map(form(of:))
             )
         }
@@ -147,7 +156,8 @@ public enum EntryCopy {
                 kind: kind,
                 pronunciations: pronunciations,
                 context: form.context,
-                detail: form.detail
+                detail: form.detail,
+                isDetailFromAI: form.detailBy == writtenByAI
             )
         } catch {
             throw .invalid(error)

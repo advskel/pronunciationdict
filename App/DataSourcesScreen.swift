@@ -2,7 +2,8 @@ import PronounceFlow
 import PronounceStore
 import SwiftUI
 
-/// Data Sources: the dictionary's license and where to download it, then each source with its
+/// Data Sources: the dictionary's license, the AI's part in the entries, and where to download
+/// the dictionary, then each source with its
 /// license, credit, and link, read from the dictionary (REQ-UI-19, REQ-READ-4, REQ-LIC-3).
 internal struct DataSourcesScreen: View {
     /// The sources, in rank order.
@@ -13,6 +14,8 @@ internal struct DataSourcesScreen: View {
         List {
             Section {
                 licenseSentence
+                // REQ-UI-19, D-406: the AI's part in the entries.
+                Text(DisplayTexts.categoriesByAI)
                 if let url = DisplayTexts.dictionaryDownloadURL {
                     Link(destination: url) {
                         Text(DisplayTexts.downloadDictionary)

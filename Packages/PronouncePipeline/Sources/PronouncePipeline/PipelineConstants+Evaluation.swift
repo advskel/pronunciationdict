@@ -33,6 +33,9 @@ extension PipelineConstants {
     /// P-EVAL-2: the fewest same-spelling words.
     internal static let fewestSameSpellings = 30
 
+    /// P-EVAL-2: the fewest fictional names (D-403).
+    internal static let fewestFictionalNames = 40
+
     /// P-EVAL-2: the fewest items of each category, in the order the report lists them.
     internal static let evaluationFloors: [(category: EvaluationCategory, floor: Int)] = [
         (.massachusettsPlace, fewestMassachusettsPlaces),
@@ -42,6 +45,7 @@ extension PipelineConstants {
         (.slang, fewestSlang),
         (.loanword, fewestLoanwords),
         (.sameSpelling, fewestSameSpellings),
+        (.fictionalName, fewestFictionalNames),
     ]
 
     /// The fewest sources each accepted pronunciation is checked against (D-287).

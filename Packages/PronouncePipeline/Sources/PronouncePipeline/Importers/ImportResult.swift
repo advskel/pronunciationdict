@@ -24,6 +24,10 @@ internal struct ImportResult {
     /// nouns as names in the merge (D-144); empty for every source but Wiktionary.
     internal var personalNames: Set<String> = []
 
+    /// The merge keys of the source's small-letter headwords, which are ordinary words
+    /// (REQ-CAT-3); empty for every source but Wiktionary.
+    internal var ordinaryWords: Set<ExactText> = []
+
     /// The infobox names of Wikipedia's articles, with their counts and kinds, for the report
     /// (D-167); empty for every source but Wikipedia.
     internal var infoboxes: [String: InfoboxTally] = [:]

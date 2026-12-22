@@ -56,6 +56,23 @@ public struct KeyMatcher: Sendable {
         return picks.matches
     }
 
+    /// The keys of `prefixMatches(of:count:skipping:)` with what ranks them, to be ranked with
+    /// keys the list does not have (REQ-SRCH-2, D-404).
+    ///
+    /// - Parameters:
+    ///   - query: What the user typed.
+    ///   - count: The most keys to give.
+    /// - Returns: The keys, best first, each text once.
+    public func prefixKeys(of query: String, count: Int) -> [PrefixKey] {
+        prefixMatches(of: query, count: count).map { match in
+            PrefixKey(
+                key: list.key(at: match.index),
+                popularity: list.popularity(at: match.index),
+                text: match.text
+            )
+        }
+    }
+
     /// The keys that do not start with a query's search key but have a beginning within the
     /// edits P-SRCH-3 allows, best first: by cost, then popularity, then length, then code
     /// points (REQ-SRCH-2, REQ-SRCH-3, D-236).

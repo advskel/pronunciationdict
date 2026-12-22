@@ -18,14 +18,74 @@ extension DisplayTexts {
             comment: "P-ENT-2: the label original, after the language's name")
     }
 
-    /// REQ-UI-10: two parts of the line under a spelling, a kind and a kind or context.
+    /// REQ-UI-10: the line under a spelling, a kind and what names its meanings.
     ///
     /// - Parameters:
-    ///   - line: The line so far.
-    ///   - part: The next part.
+    ///   - kind: The kind's name.
+    ///   - titles: What names its meanings.
     /// - Returns: The text, such as "Place · Peabody, Massachusetts".
-    internal static func kindJoin(_ line: String, _ part: String) -> LocalizedStringResource {
-        LocalizedStringResource("\(line) · \(part)", comment: "REQ-UI-10: between kind and context")
+    internal static func kindJoin(_ kind: String, _ titles: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(kind) · \(titles)", comment: "REQ-UI-10: between kind and context")
+    }
+
+    /// REQ-UI-10, REQ-UI-11: two meanings of a line, or two notes, with a semicolon between them.
+    ///
+    /// - Parameters:
+    ///   - first: The parts so far.
+    ///   - second: The next part.
+    /// - Returns: The text, such as "Lima, Ohio; Lima, New York".
+    internal static func semicolonJoin(_ first: String, _ second: String)
+        -> LocalizedStringResource
+    {
+        LocalizedStringResource(
+            "\(first); \(second)", comment: "REQ-UI-10: a semicolon between two meanings")
+    }
+
+    /// REQ-UI-10: the button that opens the full list of a kind's meanings.
+    ///
+    /// - Parameter count: How many meanings the line does not name.
+    /// - Returns: The text, such as "16 more".
+    internal static func moreText(_ count: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(count) more", comment: "REQ-UI-10: opens the full list of a kind's meanings")
+    }
+
+    /// REQ-UI-11: a meaning whose place says the card's sound locally.
+    ///
+    /// - Parameter title: What names the meaning.
+    /// - Returns: The text, such as "Worcester, Massachusetts (local)".
+    internal static func localText(_ title: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(title) (local)", comment: "REQ-UI-11: a place whose local pronunciation this is")
+    }
+
+    /// REQ-UI-11: a meaning whose person says the card's sound of their own name.
+    ///
+    /// - Parameter title: What names the meaning.
+    /// - Returns: The text, such as "Ed Koch (own pronunciation)".
+    internal static func ownPronunciationText(_ title: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(title) (own pronunciation)",
+            comment: "REQ-UI-11: a person whose own pronunciation this is")
+    }
+
+    /// D-406: a description the AI wrote, with its mark.
+    ///
+    /// - Parameter detail: The description.
+    /// - Returns: The text, such as "Country in Europe (AI)".
+    internal static func byAIText(_ detail: String) -> LocalizedStringResource {
+        LocalizedStringResource("\(detail) (AI)", comment: "D-406: a description the AI wrote")
+    }
+
+    /// D-406, REQ-A11Y-1: what VoiceOver says for a description the AI wrote.
+    ///
+    /// - Parameter detail: The description.
+    /// - Returns: The text, such as "Country in Europe, written by AI".
+    internal static func spokenByAIText(_ detail: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(detail), written by AI",
+            comment: "D-406: VoiceOver's reading of a description the AI wrote")
     }
 
     /// D-130, D-252: two parts with a comma between them (R1-25).

@@ -89,4 +89,17 @@ internal struct SameSoundKeyTests {
         #expect(apart[first] != apart[last])
         #expect(apart[first] == SameSoundKey(first))
     }
+
+    @Test
+    internal func `REQ-UI-9 a card reads ɝ as ɚ, which the merge keeps apart`() throws {
+        let forms = try ["bɝˈlɪn", "bɚˈlɪn", "ˈbɝlɪn"].map { try AmericanIPA($0) }
+        let merge = SameSoundKey.keys(of: forms)
+        #expect(merge[forms[0]] != merge[forms[1]])
+        let cards = SameSoundKey.cardKeys(of: forms)
+        #expect(cards[forms[0]] == cards[forms[1]])
+        #expect(cards[forms[0]] != cards[forms[2]])
+        // Everything else is compared as the merge compares it.
+        let others = try ["ˈlimə", "ˈlaɪmə"].map { try AmericanIPA($0) }
+        #expect(Set(SameSoundKey.cardKeys(of: others).values).count == others.count)
+    }
 }

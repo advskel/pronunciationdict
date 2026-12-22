@@ -77,14 +77,16 @@ public final class DictionaryReader: Sendable {
         }
     }
 
-    /// Every `search_key` row, in key order, for the in-memory key list (REQ-READ-2).
+    /// Every `search_key` row, in key order, those not listed too, for the pipeline (REQ-READ-2);
+    /// the app reads the listed ones in pages.
     ///
     /// - Returns: The rows.
     /// - Throws: `DictionaryReadError.damaged` for a value of the wrong type,
     ///   `DictionaryReadError.cancelled`, or `DictionaryReadError.database`.
     public func searchKeys() async throws(DictionaryReadError) -> [SearchKeyRow] {
         try await searchKeyRows(
-            sql: "SELECT key, popularity, display FROM search_key ORDER BY key", arguments: [])
+            sql: "SELECT key, popularity, display, listed FROM search_key ORDER BY key",
+            arguments: [])
     }
 
     /// One page of the `search_key` rows in key order, so that the key list loads in short
@@ -101,8 +103,8 @@ public final class DictionaryReader: Sendable {
     {
         try await searchKeyRows(
             sql: """
-                SELECT key, popularity, display FROM search_key WHERE key > ?
-                ORDER BY key LIMIT ?
+                SELECT key, popularity, display, listed FROM search_key
+                WHERE key > ? AND listed ORDER BY key LIMIT ?
                 """,
             arguments: [key ?? "", limit])
     }
@@ -121,6 +123,37 @@ public final class DictionaryReader: Sendable {
     public func searchKeys(startingWith prefix: String, limit: Int)
         async throws(DictionaryReadError) -> [SearchKeyRow]
     {
+        try await prefixRows(prefix, condition: "", limit: limit)
+    }
+
+    /// The same for the keys the key list in memory does not have, once it is loaded
+    /// (REQ-READ-6, REQ-SRCH-2, D-404).
+    ///
+    /// - Parameters:
+    ///   - prefix: The start of a search key (REQ-KEY-1); an empty one matches nothing
+    ///     (REQ-KEY-2).
+    ///   - limit: The most rows to return.
+    /// - Returns: The rows that are not listed.
+    /// - Throws: `DictionaryReadError.damaged` for a value of the wrong type,
+    ///   `DictionaryReadError.cancelled`, or `DictionaryReadError.database`.
+    public func unlistedSearchKeys(startingWith prefix: String, limit: Int)
+        async throws(DictionaryReadError) -> [SearchKeyRow]
+    {
+        try await prefixRows(prefix, condition: "AND NOT listed", limit: limit)
+    }
+
+    /// The `search_key` rows whose key starts with some text and that meet a condition, in
+    /// REQ-READ-6's order.
+    ///
+    /// - Parameters:
+    ///   - prefix: The start of a search key.
+    ///   - condition: More of the query's `WHERE`, fixed text of this file, or nothing.
+    ///   - limit: The most rows to return.
+    /// - Returns: The rows.
+    /// - Throws: `DictionaryReadError` when the file cannot be read.
+    private func prefixRows(_ prefix: String, condition: String, limit: Int)
+        async throws(DictionaryReadError) -> [SearchKeyRow]
+    {
         guard !prefix.isEmpty else {
             return []
         }
@@ -128,8 +161,8 @@ public final class DictionaryReader: Sendable {
         // point of Unicode sorts after every other, and the third test keeps the range exact.
         return try await searchKeyRows(
             sql: """
-                SELECT key, popularity, display FROM search_key
-                WHERE key >= ?1 AND key < ?2 AND substr(key, 1, length(?1)) = ?1
+                SELECT key, popularity, display, listed FROM search_key
+                WHERE key >= ?1 AND key < ?2 AND substr(key, 1, length(?1)) = ?1 \(condition)
                 ORDER BY popularity DESC, length(key), key LIMIT ?3
                 """,
             arguments: [prefix, prefix + Self.lastCodePoint, limit])
@@ -217,7 +250,7 @@ public final class DictionaryReader: Sendable {
     /// Reads `search_key` rows.
     ///
     /// - Parameters:
-    ///   - sql: The query, which selects `key`, `popularity`, and `display`.
+    ///   - sql: The query, which selects `key`, `popularity`, `display`, and `listed`.
     ///   - arguments: Its values, bound and never spliced in (REQ-SEC-4).
     /// - Returns: The rows.
     /// - Throws: `DictionaryReadError.damaged` for a value of the wrong type,
@@ -231,7 +264,8 @@ public final class DictionaryReader: Sendable {
                 SearchKeyRow(
                     key: try row.value("key", in: "search_key"),
                     popularity: try row.value("popularity", in: "search_key"),
-                    display: try row.value("display", in: "search_key")
+                    display: try row.value("display", in: "search_key"),
+                    isListed: try row.value("listed", in: "search_key")
                 )
             }
         }

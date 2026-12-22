@@ -30,7 +30,8 @@ internal struct SuggestionSearch: Sendable {
 
     /// The texts to suggest, up to P-SRCH-2, each once (REQ-SRCH-2).
     ///
-    /// With the key list loaded: the keys that start with the text; then, for two or more words,
+    /// With the key list loaded: the keys that start with the text, those of the list and those
+    /// only the dictionary has, ranked together (D-404); then, for two or more words,
     /// the full-text matches, which count as exact (D-237); then the keys within the allowed
     /// edits. Before it is loaded, only the keys that start with the text, read from the
     /// dictionary (REQ-SRCH-1, D-235).
@@ -49,7 +50,17 @@ internal struct SuggestionSearch: Sendable {
             let rows = try await reader.searchKeys(startingWith: key, limit: count + count)
             return Array(Self.distinct(rows.map(\.display)).prefix(count))
         }
-        var texts = matcher.prefixMatches(of: text, count: count).map(\.text)
+        // D-404: the list leaves out the names only the AI answers give, so they are read; with
+        // room for repeats, which the read cannot leave out.
+        let unlisted = try await reader.unlistedSearchKeys(
+            startingWith: key, limit: count + count)
+        var texts = PrefixKey.texts(
+            of: matcher.prefixKeys(of: text, count: count)
+                + unlisted.map { row in
+                    PrefixKey(key: row.key, popularity: row.popularity, text: row.display)
+                },
+            count: count
+        )
         if texts.count < count, SpellingKeys.tokens(text).count > 1 {
             // Room for the texts already listed and for repeats among the matches.
             let entries = try await reader.fullTextMatches(

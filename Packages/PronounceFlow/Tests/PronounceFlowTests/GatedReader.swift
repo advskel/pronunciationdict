@@ -86,6 +86,13 @@ internal actor GatedReader: EntryReading {
         []
     }
 
+    /// No keys.
+    ///
+    /// - Returns: None.
+    internal func unlistedSearchKeys(startingWith _: String, limit _: Int) -> [SearchKeyRow] {
+        []
+    }
+
     /// No full-text matches.
     ///
     /// - Returns: None.

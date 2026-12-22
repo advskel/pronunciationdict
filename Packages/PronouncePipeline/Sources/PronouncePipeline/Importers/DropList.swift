@@ -128,7 +128,7 @@ internal struct DropList: Sendable, Hashable {
             throw .field("kind", field("kind"))
         }
         // A specific entry is named by its context; a word or a name has none (REQ-ENT-2).
-        guard field("context").isEmpty != kind.isSpecific else {
+        guard field("context").isEmpty != kind.allowsContext else {
             throw .field("context", field("context"))
         }
         guard let language = LanguageTag(field("lang")) else {

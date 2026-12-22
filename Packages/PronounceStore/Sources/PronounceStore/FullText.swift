@@ -4,12 +4,22 @@ import PronounceKit
 /// D-90).
 internal enum FullText {
     /// Whether an entry is in the full-text table: it has a context or a spelling of more than one
-    /// word (REQ-DB-6).
+    /// word, a `fiction` entry counting as one without a context (REQ-DB-6, D-395).
     ///
     /// - Parameter entry: The entry.
     /// - Returns: True when the entry is indexed.
     internal static func indexes(_ entry: Entry) -> Bool {
-        !entry.context.isEmpty || SpellingKeys.tokens(entry.spelling).count > 1
+        !entry.isPlain || SpellingKeys.tokens(entry.spelling).count > 1
+    }
+
+    /// The text the context column holds for an entry: its context's folded words, or nothing
+    /// for a `fiction` entry, whose context is its series, so that a search for a series does
+    /// not return everything in it (REQ-DB-6, D-395).
+    ///
+    /// - Parameter entry: The entry.
+    /// - Returns: The folded words, joined by spaces.
+    internal static func contextText(of entry: Entry) -> String {
+        entry.isPlain ? "" : columnText(entry.context)
     }
 
     /// The text a column holds: the folded words of a spelling or a context, not the text as

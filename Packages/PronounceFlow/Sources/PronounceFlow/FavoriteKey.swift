@@ -24,14 +24,20 @@ public struct FavoriteKey: Sendable, Hashable {
         self.context = context
     }
 
-    /// The key of a card: its one entry's, or for a card a word and a name share, the name's
-    /// (D-251); nil for a card that shows no entry.
+    /// The key of an entry.
+    ///
+    /// - Parameter entry: The entry.
+    internal init(entry: Entry) {
+        self.init(spelling: entry.spelling, kind: entry.kind, context: entry.context)
+    }
+
+    /// The key of a card: its first entry's (REQ-USR-2); nil for a card that shows no entry.
     ///
     /// - Parameter card: The card.
     public init?(card: EntryCard) {
-        guard let entry = card.entries.last else {
+        guard let entry = card.entries.first else {
             return nil
         }
-        self.init(spelling: entry.spelling, kind: entry.kind, context: entry.context)
+        self.init(entry: entry)
     }
 }

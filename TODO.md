@@ -57,11 +57,6 @@ repository, and the budgets (M22).
 - Accents other than American English (D-1).
 - Android (D-2).
 - Searching by sound.
-- Faster suggestions (D-392): leave the keys whose entries are all AI-only names out of the
-  in-memory key list, so the typo search no longer walks them, and find their prefixes by
-  REQ-READ-6's database read. Measured on the Mac on December 21, 2026: p95 10.68 ms against
-  14.65 ms (about 15 ms on the iPhone 16 Pro Max against 20.46 ms, budget 16). Drugs, brands,
-  words, and places keep typo help. A milestone: schema, pipeline, matcher, suggestion search.
 - Syllable splits in compounds (O-157, D-347): version 1 puts every stress mark at the start of
   the longest legal onset, so *walkway* respells WAW-kway, *lifeline* LY-flyn, *Antwerp*
   AN-twurp, and *Pittsfield* PIT-sfeeld. Measured on December 19, 2026: Wiktionary marks the
@@ -72,7 +67,7 @@ repository, and the budgets (M22).
 - Vowelless queries (D-345, D-366 (r)): `gaps` leaves out every frequent word with no vowel
   letter, so 322 initialisms such as *mlb*, *vpn*, and *npc* have no answer in the rebuilt
   dictionary. Reading such a query letter by letter in the lookup would answer them (R4, S-27).
-- The generator's instructions, version 4 (D-366 (t), (u)): say how to answer abbreviations and
+- The generator's instructions, a later version (D-366 (t), (u)): say how to answer abbreviations and
   initialisms (3,272 of the 7,469 AI word answers are letter names), Roman numerals (25 of 74 read
   as numbers), and misspellings (answered as the intended word, so misspelled Census names such as
   *Wiliam* and *Jospeh* became entries that stop the correction to the real name) (R4, S-31, S-32).

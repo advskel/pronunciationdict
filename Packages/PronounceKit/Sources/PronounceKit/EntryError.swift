@@ -6,7 +6,7 @@ public enum EntryError: Error, Sendable, Hashable {
     /// A `word` or `name` entry with a context: its context is empty (REQ-ENT-2).
     case contextNotAllowed
 
-    /// A `place`, `person`, `organization`, or `topic` entry with no context (REQ-ENT-2).
+    /// A `place`, `person`, `organization`, or `topic` record with no context (`04` §2).
     case contextRequired
 
     /// Text that holds a line break or another control character (REQ-REC-3, R1-20); it carries

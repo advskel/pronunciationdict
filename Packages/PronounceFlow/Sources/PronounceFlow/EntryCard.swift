@@ -1,63 +1,64 @@
 import PronounceKit
 
-/// One card of a result: an entry, or a word and a name that share a card (REQ-UI-9, REQ-UI-10,
-/// D-125).
+/// One card of a result: a sound of a spelling, everything it names, and how it is said
+/// (REQ-UI-9, REQ-UI-10, D-396).
 public struct EntryCard: Sendable, Hashable {
     /// The card's place in the result, from 0.
     public let position: Int
 
-    /// The spelling shown.
+    /// The spelling shown: that of the first entry, which is of the spelling's main kind.
     public let spelling: String
 
-    /// The kinds shown: one, or `word` and `name` for a shared card.
-    public let kinds: [EntryKind]
+    /// What the card names: one line for each kind, in the order of the entries (REQ-UI-10).
+    public let names: [KindMeanings]
 
-    /// The context, empty for a `word` or `name` (P-ENT-5).
-    public let context: String
-
-    /// The detail, if any.
-    public let detail: String?
-
-    /// The pronunciations, in display order.
+    /// The pronunciations, in display order (REQ-UI-11).
     public let pronunciations: [CardPronunciation]
 
     /// For an entry the lookup built, the spellings it was built from, which the card names as
     /// "from *base*" or "from *part* + *part*" (REQ-UI-15, D-248); empty otherwise.
     public let builtFrom: [String]
 
-    /// The entries the card shows: one, or a word and then a name that share it (D-125).
+    /// The entries the card shows, in `sort` order, each with only the pronunciations on it.
     ///
-    /// A favorite keeps a copy of them (REQ-USR-2, D-251).
+    /// A favorite keeps a copy of them, which makes the same card again (REQ-USR-2).
     public let entries: [Entry]
+
+    /// The spelling and sound a star on the card follows (D-397); nil for a card without an
+    /// American English pronunciation.
+    internal let sound: CardSound?
+
+    /// The one meaning of a card that names one thing; nil for a card with more (REQ-UI-10).
+    public var onlyMeaning: CardMeaning? {
+        guard names.count == 1, let line = names.first, line.meanings.count == 1 else {
+            return nil
+        }
+        return line.meanings.first
+    }
 
     /// Makes a card.
     ///
     /// - Parameters:
     ///   - position: The card's place in the result.
     ///   - spelling: The spelling.
-    ///   - kinds: The kinds.
-    ///   - context: The context.
-    ///   - detail: The detail, if any.
+    ///   - names: What the card names, by kind.
     ///   - pronunciations: The pronunciations.
     ///   - builtFrom: What a built entry was built from; empty for others.
-    ///   - entries: The entries the card shows.
+    ///   - entries: The entries the card shows, each with only the pronunciations on it.
     public init(
         position: Int,
         spelling: String,
-        kinds: [EntryKind],
-        context: String,
-        detail: String?,
+        names: [KindMeanings],
         pronunciations: [CardPronunciation],
         builtFrom: [String] = [],
         entries: [Entry] = []
     ) {
         self.position = position
         self.spelling = spelling
-        self.kinds = kinds
-        self.context = context
-        self.detail = detail
+        self.names = names
         self.pronunciations = pronunciations
         self.builtFrom = builtFrom
         self.entries = entries
+        self.sound = CardSound(entries: entries)
     }
 }

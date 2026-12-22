@@ -16,7 +16,11 @@ figures, only that order and the list's credit in its `source` table. The FDA's 
 (public domain) and Wikidata's brands and businesses (CC0 1.0) are not in git either: only `gaps`
 reads them, from `data/raw/`, to choose what to generate (D-386). Nor are Wikidata's US natural
 features and counties, food and drink, fiction and myth, and people's names (CC0 1.0), four
-queries answered by QLever, which only `gaps` reads in the same way (D-389). The full credit lines are in
+queries answered by QLever, which only `gaps` reads in the same way (D-389). Nor are Wikidata's items with a
+narrative universe and its Pokémon species (CC0 1.0) and MTGJSON's card types (MIT), from which
+`gaps` and the category step take fictional names and their series (D-403). Wikidata's descriptions of
+brands and businesses (CC0 1.0), not in git either, are in the dictionary: a brand's card shows one
+(D-399). The full credit lines are in
 `data/sources.json`.
 
 "Converted" below means changed into the dictionary's American English IPA
@@ -59,6 +63,10 @@ queries answered by QLever, which only `gaps` reads in the same way (D-389). The
 | `data/eval/results/2026-12-19/moby.tsv` | Public domain | Moby Pronunciator II by Grady Ward, Project Gutenberg ebook 3205 | The source's records for the test items, cut from the import: Moby's symbols converted to IPA, with our scores beside them |
 | `data/generated/INSTRUCTIONS.md` | CC BY-SA 4.0 | This project | Written for the bulk generator (REQ-GEN-3, D-295) |
 | `data/generated/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project ("AI answers": made by an AI model for this dictionary, not checked by a person, D-312) | Generated in bulk, checked by `check-generated`, and saved not reviewed (REQ-GEN-4, REQ-GEN-5); the log records how each chunk was made |
+| `data/categories/INSTRUCTIONS.md` | CC BY-SA 4.0 | This project | Written for the category pass (REQ-CAT-6, D-399) |
+| `data/categories/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project: made by an AI model for this dictionary, not checked by a person (D-399, D-406) | Which kind of thing each spelling is, its capitals, and short descriptions, checked by `check-categories`; the pronunciations it quotes are the dictionary's own |
+| `data/fictional-names.tsv` | CC BY-SA 4.0 | This project | Names of characters, places, and things of about 180 series, listed by an AI model and checked by a second pass of it, only to choose what to generate (D-403) |
+| `data/fictional-series.tsv` | CC BY-SA 4.0 | This project | The series each of Wikidata's narrative universes is shown as, written by hand (D-403) |
 
 ## The fixture records (`data/fixtures/`)
 
@@ -71,6 +79,7 @@ writes them, some trimmed or written by hand for a test.
 | `data/fixtures/override.jsonl` | CC BY-SA 4.0 | This project | Written by hand for the tests |
 | `data/fixtures/drops.tsv` | CC BY-SA 4.0 | This project | Written by hand for the tests: the fixture's drop list (D-119, D-188) |
 | `data/fixtures/generated.jsonl` | CC BY-SA 4.0 | This project | Written by hand to stand for an AI answer |
+| `data/fixtures/categories/` | CC BY-SA 4.0 | This project | Written by hand to stand for accepted answers of the category pass (REQ-CAT-2) |
 | `data/fixtures/wikipedia.jsonl` | CC BY-SA 4.0 | Wikipedia (en.wikipedia.org), by its contributors | Cut from the import: pronunciations converted, each with its article's title and short description |
 | `data/fixtures/wiktionary.jsonl` | CC BY-SA 4.0 | Wiktionary (wiktionary.org), by its contributors, as extracted by kaikki.org with Wiktextract (Tatu Ylonen) | Cut from the import: pronunciations converted |
 | `data/fixtures/sayhow.jsonl` | Public domain | Say How?, National Library Service for the Blind and Print Disabled, Library of Congress | Cut from the import: respellings converted to IPA |

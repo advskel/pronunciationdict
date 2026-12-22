@@ -99,16 +99,31 @@ internal struct EntryTests {
     }
 
     @Test
-    internal func `REQ-ENT-2 a word or name has no context and a specific entry needs one`() throws
+    internal func `REQ-ENT-2 a word or name has no context and any other kind may have one`()
+        throws
     {
         let prons = [try Self.pron()]
         #expect(Self.error(kind: .name, context: "", pronunciations: prons) == nil)
         #expect(Self.error(kind: .word, context: "x", pronunciations: prons) == .contextNotAllowed)
         #expect(Self.error(kind: .name, context: "x", pronunciations: prons) == .contextNotAllowed)
-        for kind in [EntryKind.place, .person, .organization, .topic] {
-            #expect(Self.error(kind: kind, context: "", pronunciations: prons) == .contextRequired)
+        for kind in EntryKind.allCases where kind.allowsContext {
+            #expect(Self.error(kind: kind, context: "", pronunciations: prons) == nil)
             #expect(Self.error(kind: kind, context: "Peabody", pronunciations: prons) == nil)
         }
+    }
+
+    @Test
+    internal func `REQ-ENT-9 an entry without a context or a fictional one is plain`() throws {
+        let prons = [try Self.pron()]
+        let isPlain = { (kind: EntryKind, context: String) throws(EntryError) in
+            try Entry(spelling: "Zelda", kind: kind, pronunciations: prons, context: context)
+                .isPlain
+        }
+        #expect(try isPlain(.name, ""))
+        #expect(try isPlain(.brand, ""))
+        #expect(try isPlain(.fiction, "The Legend of Zelda"))
+        #expect(try !isPlain(.brand, "Zelda, Inc."))
+        #expect(try !isPlain(.place, "Zelda, Kentucky"))
     }
 
     @Test

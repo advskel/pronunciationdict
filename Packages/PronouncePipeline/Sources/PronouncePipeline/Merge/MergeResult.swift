@@ -26,4 +26,19 @@ internal struct MergeResult: Sendable, Hashable {
     /// How many AI place answers were left out because a place record from another source has
     /// their context (D-352).
     internal var generatedPlacesLeftOut = 0
+
+    /// How many possessives were left out because the lookup answers them (REQ-MRG-11, D-400).
+    internal var possessivesLeftOut = 0
+
+    /// How many words that stand only inside longer names got an entry (REQ-MRG-12, D-401).
+    internal var innerWords = 0
+
+    /// What the category pass is still to be asked, the most popular first (REQ-CAT-3).
+    internal var questions: [CategoryQuestion] = []
+
+    /// The lines of known kind that may be hidden among the questions (REQ-CAT-6).
+    internal var controls: [CategoryControl] = []
+
+    /// What the category step counted (REQ-CAT-8).
+    internal var categoryCounts = CategoryCounts()
 }

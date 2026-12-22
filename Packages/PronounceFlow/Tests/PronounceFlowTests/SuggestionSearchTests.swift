@@ -132,4 +132,23 @@ internal struct SuggestionSearchTests {
         let the = try await search.suggestions(for: "th")
         #expect(the == ["the", "their", "theirs"])
     }
+
+    @Test
+    internal func `D-404 names the list leaves out rank with the listed keys, typos aside`()
+        async throws
+    {
+        let rows =
+            Self.keys + [
+                SearchKeyRow(key: "johnsa", popularity: 70, display: "Johnsa", isListed: false)
+            ]
+        let reader = StubReader([:], error: nil, keys: rows)
+        let search = SuggestionSearch(
+            reader: reader, keyList: try Self.loaded(rows.filter(\.isListed)))
+        #expect(
+            try await search.suggestions(for: "johns") == [
+                "johnson", "Johnsa", "John Smith", "johns", "Jahns",
+            ])
+        // A typo finds only listed keys: "jonsa" is one letter from *Johnsa*.
+        #expect(try await search.suggestions(for: "jonsa").contains("Johnsa") == false)
+    }
 }

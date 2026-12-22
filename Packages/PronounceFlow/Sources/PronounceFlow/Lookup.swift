@@ -16,7 +16,7 @@ internal struct Lookup: Sendable {
     private let keyList: KeyListLoader?
 
     /// Step 1's reads.
-    private var exact: ExactLookup { ExactLookup(reader: reader) }
+    internal var exact: ExactLookup { ExactLookup(reader: reader) }
 
     /// Prepares a lookup.
     ///
@@ -54,37 +54,6 @@ internal struct Lookup: Sendable {
         return String(result)
     }
 
-    /// The two parts of a compound as the query spells them, so that each part's entries come
-    /// in step 1's order for what was typed (D-277): *padstand* is built from *pad*, not PAD.
-    ///
-    /// - Parameters:
-    ///   - typed: The query as typed.
-    ///   - split: The split of its search key.
-    /// - Returns: The parts as typed, without the characters at their ends that a search key
-    ///   ignores; the keys themselves when the query's letters do not part at the split.
-    private static func typedParts(of typed: String, split: CompoundSplit)
-        -> (first: String, second: String)
-    {
-        var end = typed.startIndex
-        while end < typed.endIndex {
-            typed.formIndex(after: &end)
-            if SpellingKeys.searchKey(String(typed[..<end])) == split.first {
-                return (keyed(typed[..<end]), keyed(typed[end...]))
-            }
-        }
-        return (split.first, split.second)
-    }
-
-    /// A part of a query without the characters at its ends that a search key ignores, such as
-    /// a period (REQ-KEY-1).
-    ///
-    /// - Parameter part: The part as typed.
-    /// - Returns: The part from its first to its last character that the search key keeps.
-    private static func keyed(_ part: Substring) -> String {
-        let ignored: (Character) -> Bool = { SpellingKeys.searchKey(String($0)).isEmpty }
-        return String(part.drop(while: ignored).reversed().drop(while: ignored).reversed())
-    }
-
     /// Looks a query up in steps 1 to 4, then step 5 for several words (D-393); a compound of
     /// one word waits for the models (D-308).
     ///
@@ -102,9 +71,10 @@ internal struct Lookup: Sendable {
     {
         let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         // Step 1 (REQ-READ-1, REQ-FLOW-4).
-        let found = try await exact.entries(for: typed)
+        let found = try await exact.sortedEntries(for: typed)
         if !found.isEmpty {
-            return LookupOutcome(entries: found, correction: nil, didYouMean: [])
+            let entries = try await possessive(typed, found: found).map { [$0] } ?? found
+            return LookupOutcome(entries: entries, typed: typed, correction: nil, didYouMean: [])
         }
         let words = SpellingKeys.typedWords(typed)
         // Step 2 (REQ-FLOW-5).
@@ -116,16 +86,17 @@ internal struct Lookup: Sendable {
         // D-301: words joined only by hyphens are one word for steps 3 and 5.
         let isOneWord = SpellingKeys.isOneWordForWordForms(typed)
         // Step 3 (REQ-WF-1 to -3). D-353: a base only the AI answers give is passed over when
-        // step 4 corrects the query automatically.
+        // step 4 corrects the query automatically to another word (D-413).
         if isOneWord {
             let derived = try await inflection(of: typed) {
                 guard correcting else {
                     return false
                 }
-                return await hasAutomaticCorrection(typed, skipping: turnedDown)
+                return await isCorrectedToAnotherWord(typed, skipping: turnedDown)
             }
             if let derived {
-                return LookupOutcome(entries: [derived], correction: nil, didYouMean: [])
+                return LookupOutcome(
+                    entries: [derived], typed: typed, correction: nil, didYouMean: [])
             }
         }
         // Step 4 (REQ-SRCH-4): it ends the lookup only when it corrects automatically.
@@ -134,26 +105,25 @@ internal struct Lookup: Sendable {
             // REQ-FLOW-6, D-285: what was turned down is not offered again.
             let typo = matcher.correction(of: typed, skipping: turnedDown)
             if correcting, let correction = typo.automatic {
-                let entries = try await exact.entries(
-                    forKey: matcher.key(of: correction), typed: correction.text)
+                let entries = try await reader.entries(forKey: matcher.key(of: correction))
                 if !entries.isEmpty {
+                    let shown = SearchCorrection(shown: correction.text, typed: typed)
                     return LookupOutcome(
-                        entries: entries,
-                        correction: SearchCorrection(shown: correction.text, typed: typed),
-                        didYouMean: [])
+                        entries: entries, typed: typed, correction: shown, didYouMean: [])
                 }
             }
-            // P-SRCH-6: at most so many words, which `correction(of:)` gives.
-            didYouMean = typo.didYouMean.map(\.text)
+            didYouMean = typo.didYouMean.map(\.text)  // P-SRCH-6: at most so many.
         }
-        // D-393: several words make a name or phrase of known words before the models ask; a
-        // compound of one word waits for them (D-308, `composed(for:)`).
-        if !isOneWord, let built = try await knownWords(typed, words: words, correcting: correcting)
+        // D-393: several words make a phrase before the models ask; a compound waits (D-308).
+        if !isOneWord, let known = try await knownWords(typed, words: words, correcting: correcting)
         {
             return LookupOutcome(
-                entries: [built.entry], correction: built.correction, didYouMean: didYouMean)
+                entries: [known.entry],
+                typed: typed,
+                correction: known.correction,
+                didYouMean: didYouMean)
         }
-        return LookupOutcome(entries: [], correction: nil, didYouMean: didYouMean)
+        return LookupOutcome(entries: [], typed: typed, correction: nil, didYouMean: didYouMean)
     }
 
     /// Step 2: the full-text match on a query of several words, then, when correcting, its
@@ -170,7 +140,7 @@ internal struct Lookup: Sendable {
     {
         let matches = try await reader.fullTextMatches(for: typed, limit: nil)
         if !matches.isEmpty {
-            return LookupOutcome(entries: matches, correction: nil, didYouMean: [])
+            return LookupOutcome(entries: matches, typed: typed, correction: nil, didYouMean: [])
         }
         return correcting ? try await correctingEachWord(typed, words: words) : nil
     }
@@ -197,7 +167,8 @@ internal struct Lookup: Sendable {
         if let entry = try await name(of: typed, words: SpellingKeys.wordFormWords(typed)) {
             return (entry, nil)
         }
-        guard correcting, let shown = await correctedText(typed, words: words, automatic: true),
+        guard correcting,
+            let shown = try await correctedText(typed, words: words, automatic: true),
             let entry = try await name(of: shown, words: SpellingKeys.wordFormWords(shown))
         else {
             return nil
@@ -226,24 +197,33 @@ internal struct Lookup: Sendable {
     ///
     /// - Returns: The matcher, or nil when there is no key list or its load failed, so that
     ///   step 2's second try, step 4, and step 5's compounds are skipped (D-249, D-278).
-    private func matcher() async -> KeyMatcher? {
+    internal func matcher() async -> KeyMatcher? {
         await keyList?.finished()?.matcher
     }
 
-    /// Whether step 4 corrects a query automatically (P-SRCH-5), which step 3 asks before it
-    /// builds from a base only the AI answers give (D-353).
+    /// Whether step 4 corrects a query automatically (P-SRCH-5) to a word that step 3 could not
+    /// have built it from, which step 3 asks before it builds from a base only the AI answers
+    /// give (D-353).
+    ///
+    /// A correction to the base itself, of *Indyas* to *Indya*, is no reason against the form,
+    /// and an apostrophe typed before a last s is no typo (D-413).
     ///
     /// - Parameters:
     ///   - typed: The query as typed.
     ///   - turnedDown: The texts step 4 leaves out (D-285).
-    /// - Returns: True when the key list has loaded and gives an automatic correction.
-    private func hasAutomaticCorrection(_ typed: String, skipping turnedDown: Set<String>)
+    /// - Returns: True when the key list has loaded and gives such a correction.
+    private func isCorrectedToAnotherWord(_ typed: String, skipping turnedDown: Set<String>)
         async -> Bool
     {
-        guard let matcher = await matcher() else {
+        guard !SpellingKeys.endsInPossessive(typed), let matcher = await matcher(),
+            let correction = matcher.correction(of: typed, skipping: turnedDown).automatic
+        else {
             return false
         }
-        return matcher.correction(of: typed, skipping: turnedDown).automatic != nil
+        let corrected = matcher.key(of: correction)
+        return !InflectionBase.candidates(of: typed).contains { base in
+            SpellingKeys.searchKey(base.text) == corrected
+        }
     }
 
     /// Step 2's second try: each word that is not a key, and that no key starts with, takes its
@@ -262,7 +242,7 @@ internal struct Lookup: Sendable {
     private func correctingEachWord(_ typed: String, words: [String])
         async throws(DictionaryReadError) -> LookupOutcome?
     {
-        guard let shown = await correctedText(typed, words: words, automatic: false) else {
+        guard let shown = try await correctedText(typed, words: words, automatic: false) else {
             return nil
         }
         let matches = try await reader.fullTextMatches(for: shown, limit: nil)
@@ -271,6 +251,7 @@ internal struct Lookup: Sendable {
         }
         return LookupOutcome(
             entries: matches,
+            typed: typed,
             correction: SearchCorrection(shown: shown, typed: typed),
             didYouMean: [])
     }
@@ -284,8 +265,9 @@ internal struct Lookup: Sendable {
     ///   - words: Its words as typed.
     ///   - automatic: Whether a word takes only its automatic correction (P-SRCH-5).
     /// - Returns: The corrected query, or nil without the key list or when no word changed.
-    private func correctedText(_ typed: String, words: [String], automatic: Bool) async
-        -> String?
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    private func correctedText(_ typed: String, words: [String], automatic: Bool)
+        async throws(DictionaryReadError) -> String?
     {
         guard let matcher = await matcher() else {
             return nil
@@ -293,11 +275,13 @@ internal struct Lookup: Sendable {
         var changed = false
         var corrected: [String] = []
         for word in words {
-            // D-285: a key, or the start of one, is left as typed.
+            // D-285: a key, or the start of one, is left as typed, one the list does not have
+            // too (D-404).
             if matcher.prefixMatches(of: word, count: 1).isEmpty,
                 let best = automatic
                     ? matcher.correction(of: word).automatic
-                    : matcher.correctionMatches(of: word, count: 1).first
+                    : matcher.correctionMatches(of: word, count: 1).first,
+                try await !reader.startsUnlistedKey(word)
             {
                 corrected.append(best.text)
                 changed = true
@@ -306,88 +290,5 @@ internal struct Lookup: Sendable {
             }
         }
         return changed ? Self.replacing(words, with: corrected, in: typed) : nil
-    }
-
-    /// Step 3: an inflection of a one-word query (REQ-WF-1 to -3).
-    ///
-    /// The bases are tried as `WordForms.inflection(of:bases:skipsGeneratedOnly:)` tries them,
-    /// as `gaps` does too (D-244, D-354); a base's entries come in step 1's order for the base
-    /// as typed (D-248, D-277).
-    ///
-    /// - Parameters:
-    ///   - typed: The query as typed.
-    ///   - skipsGeneratedOnly: Whether a base only the AI answers give is passed over (D-353);
-    ///     asked only when such a base would be used.
-    /// - Returns: The derived entry, or nil.
-    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
-    private func inflection(of typed: String, skipsGeneratedOnly: () async -> Bool = { false })
-        async throws(DictionaryReadError) -> Entry?
-    {
-        var basesRead: [(base: InflectionBase, entries: [Entry])] = []
-        for base in InflectionBase.candidates(of: typed) {
-            basesRead.append((base, try await exact.entries(for: base.text)))
-        }
-        return await WordForms.inflection(
-            of: typed, bases: basesRead, skipsGeneratedOnly: skipsGeneratedOnly)
-    }
-
-    /// Step 5 for one word: a compound of two `word` entries, split by D-246 (REQ-WF-4).
-    ///
-    /// Each part's entries come in step 1's order for the part as the query spells it (D-277).
-    /// Without the key list there is no compound: no read gives one key's popularity (D-278).
-    ///
-    /// - Parameter typed: The query as typed.
-    /// - Returns: The composed entry, or nil.
-    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
-    private func compound(of typed: String) async throws(DictionaryReadError) -> Entry? {
-        // D-278: skipped when the key list failed to load, as step 4 is.
-        guard let matcher = await matcher() else {
-            return nil
-        }
-        let key = SpellingKeys.searchKey(typed)
-        let splits = CompoundSplit.ranked(of: key) { matcher.popularity(ofKey: $0) }
-        for split in splits {
-            let parts = Self.typedParts(of: typed, split: split)
-            let first = try await exact.entries(forKey: split.first, typed: parts.first)
-                .first { $0.kind == .word }
-            let second = try await exact.entries(forKey: split.second, typed: parts.second)
-                .first { $0.kind == .word }
-            if let first, let second,
-                let composed = WordForms.compound(spelling: typed, first: first, second: second)
-            {
-                return composed
-            }
-        }
-        return nil
-    }
-
-    /// Step 5 for several words: a name made of known words, each word's `name` entry before
-    /// its `word` entry, found exactly or by inflection (REQ-WF-5, D-248).
-    ///
-    /// Each word's entries come in step 1's order for the word as typed (D-277). It needs no key
-    /// list, so it is built also when the list failed to load (D-278).
-    ///
-    /// - Parameters:
-    ///   - typed: The query as typed.
-    ///   - words: Its words as typed.
-    /// - Returns: The composed entry, or nil.
-    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
-    private func name(of typed: String, words: [String]) async throws(DictionaryReadError)
-        -> Entry?
-    {
-        var parts: [Entry] = []
-        for word in words {
-            let entries = try await exact.entries(for: word)
-            let known =
-                entries.first { $0.kind == .name } ?? entries.first { $0.kind == .word }
-            if let known {
-                parts.append(known)
-            } else if let derived = try await inflection(of: word) {
-                parts.append(derived)
-            } else {
-                return nil
-            }
-        }
-        return WordForms.name(spelling: typed, parts: parts)
     }
 }

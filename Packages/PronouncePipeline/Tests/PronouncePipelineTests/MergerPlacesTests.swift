@@ -18,6 +18,9 @@ internal struct MergerPlacesTests {
             try place("generated", "St. Paul", "Arkansas"),
             try place("generated", "St. Paul", "Kansas"),
             try place("wikipedia", "Saint Paul", "Alaska"),
+            // The names' own words, so that REQ-MRG-12 makes no entry for them; they sort first.
+            try MergeFixture.name("generated", "Paul", ["pɔl"]),
+            try MergeFixture.name("generated", "Saint", ["seɪnt"]),
         ]
         let populations = Merger.populations(of: [
             PlaceList.Place(name: "St. Paul", state: "Minnesota", population: 303_176),
@@ -32,17 +35,16 @@ internal struct MergerPlacesTests {
         // largest first, a tie by context; Arkansas and Virginia, unlisted, keep theirs.
         #expect(
             result.entries.map(\.entry.context) == [
-                "Saint Paul, Alaska", "St. Paul, Minnesota", "St. Paul, Arkansas",
-                "St. Paul, Alaska",
-                "St. Paul, Kansas", "St. Paul, Virginia",
+                "", "", "Saint Paul, Alaska", "St. Paul, Minnesota", "St. Paul, Arkansas",
+                "St. Paul, Alaska", "St. Paul, Kansas", "St. Paul, Virginia",
             ])
         #expect(result.entries.map(\.sort) == Array(0..<records.count))
         // Without the list, REQ-IDX-3's order by context.
         let plain = try MergeFixture.merge(records)
         #expect(
             plain.entries.map(\.entry.context) == [
-                "Saint Paul, Alaska", "St. Paul, Alaska", "St. Paul, Arkansas", "St. Paul, Kansas",
-                "St. Paul, Minnesota", "St. Paul, Virginia",
+                "", "", "Saint Paul, Alaska", "St. Paul, Alaska", "St. Paul, Arkansas",
+                "St. Paul, Kansas", "St. Paul, Minnesota", "St. Paul, Virginia",
             ])
     }
 

@@ -52,8 +52,8 @@ internal struct FavoritesScreen: View {
         }
     }
 
-    /// A favorite's row: the spelling, the kind and context line, and the first pronunciation as
-    /// a card shows it, without its source line or article links (D-251).
+    /// A favorite's row: the spelling, the first line of what it names, and the first
+    /// pronunciation as a card shows it, without its source line or article links (D-251).
     ///
     /// A favorite whose copy cannot be read shows its spelling and the line of its kind and
     /// context, which its key keeps (R3-7).
@@ -64,11 +64,12 @@ internal struct FavoritesScreen: View {
         VStack(alignment: .leading) {
             // REQ-SEC-4: the copy's text is shown as plain text only.
             VStack(alignment: .leading) {
-                Text(verbatim: item.key.spelling)
+                Text(verbatim: item.spelling)
                     .font(.headline)
-                Text(verbatim: DisplayTexts.kindLine(of: item))
+                Text(verbatim: DisplayTexts.namesLine(of: item))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .accessibilityLabel(Text(verbatim: DisplayTexts.namesLine(of: item, .spoken)))
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)

@@ -103,7 +103,6 @@ internal struct GapsRunner {
     internal func run(count: Int) async throws(PipelineError) -> [String] {
         let waiting = try waiting()
         var output = waiting.output
-        let pendingLines = waiting.lines
         var pendingNumbers = waiting.numbers
         guard count > 0 else {
             return output
@@ -120,7 +119,7 @@ internal struct GapsRunner {
             snapshot: snapshot,
             dictionary: try Self.open(dictionaryURL),
             accepted: accepted,
-            pending: pendingLines
+            pending: waiting.lines
         )
         let lists = try ListSource(root: root)
         var written = 0
@@ -141,7 +140,10 @@ internal struct GapsRunner {
                 pendingNumbers[list] = number
                 let name = ChunkName(list: list, number: number)
                 output.append(
-                    try write(name, lines: lines, pool: snapshot.canaries[list.kind] ?? []))
+                    try write(
+                        name,
+                        lines: lines,
+                        pool: list.canaryKinds.flatMap { snapshot.canaries[$0] ?? [] }))
                 written += 1
             }
         }

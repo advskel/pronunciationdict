@@ -204,7 +204,7 @@ public final class SearchModel {
         switch await opener() {
         case .success(let opened):
             // REQ-UI-7: the empty field's recent searches are read before it shows.
-            await userData.start()
+            await userData.start(sources: opened.sources)
             dictionary = opened
             content = .hint
             warmUpCard = await Self.warmUpCard(in: opened)

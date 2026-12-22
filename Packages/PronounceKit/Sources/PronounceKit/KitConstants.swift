@@ -35,15 +35,22 @@ internal enum KitConstants {
     /// (D-83).
     internal static let longestOriginalIPA = 64
 
-    /// P-ENT-1: the code of each kind, in display order.
+    /// P-ENT-1: the code of each kind.
     internal static let kindCodes: [EntryKind: String] = [
-        .word: "word", .name: "name", .place: "place", .person: "person",
-        .organization: "organization", .topic: "topic",
+        .word: "word", .name: "name", .place: "place", .person: "person", .brand: "brand",
+        .organization: "organization", .fiction: "fiction", .myth: "myth", .title: "title",
+        .medicine: "medicine", .science: "science", .language: "language", .topic: "topic",
     ]
 
     /// P-ENT-1: the kinds in display order.
     internal static let kindOrder: [EntryKind] = [
-        .word, .name, .place, .person, .organization, .topic,
+        .word, .name, .place, .person, .brand, .organization, .fiction, .myth, .title, .medicine,
+        .science, .language, .topic,
+    ]
+
+    /// `04` §2: the kinds whose records must give a context.
+    internal static let kindsWithRecordContext: Set<EntryKind> = [
+        .place, .person, .organization, .topic,
     ]
 
     /// P-ENT-2: the code of each label.

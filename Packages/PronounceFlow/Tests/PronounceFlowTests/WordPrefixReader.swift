@@ -42,6 +42,18 @@ internal struct WordPrefixReader: EntryReading {
         return Array(found.sorted { $0.popularity > $1.popularity }.prefix(limit))
     }
 
+    /// The keys that are not listed and start with some text, most popular first.
+    ///
+    /// - Parameters:
+    ///   - prefix: The text.
+    ///   - limit: The most rows.
+    /// - Returns: The rows.
+    internal func unlistedSearchKeys(startingWith prefix: String, limit: Int) -> [SearchKeyRow] {
+        Array(
+            searchKeys(startingWith: prefix, limit: keys.count).filter { !$0.isListed }.prefix(
+                limit))
+    }
+
     /// The entries in which every word of a query starts a word of the spelling or the context.
     ///
     /// - Parameters:

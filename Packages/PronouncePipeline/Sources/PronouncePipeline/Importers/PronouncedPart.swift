@@ -56,7 +56,7 @@ internal enum PronouncedPart {
     /// - Parameter kind: The entry's kind.
     /// - Returns: True when the first candidate wins.
     internal static func takesFirst(_ kind: EntryKind) -> Bool {
-        [.place, .organization, .topic].contains(kind)
+        kind != .person && kind != .name
     }
 
     /// The part one reading of a pronunciation gives.
@@ -103,16 +103,7 @@ internal enum PronouncedPart {
             let found = name.candidates.filter { candidate in
                 !candidate.isParticle && fitting(candidate, phonemes[0], syllables[0])
             }
-            // D-202, D-194, D-195: the first or the last that fits; at one place, the longest.
-            let best =
-                takesFirst(kind)
-                ? found.min { lhs, rhs in
-                    lhs.start != rhs.start ? lhs.start < rhs.start : lhs.length > rhs.length
-                }
-                : found.max { lhs, rhs in
-                    lhs.end != rhs.end ? lhs.end < rhs.end : lhs.length < rhs.length
-                }
-            return best?.text
+            return clearest(among: found, sounds: phonemes[0], kind: kind)?.text
         }
         // D-165: a pronunciation of several words takes as many candidates, chosen from the last
         // back, none overlapping another (D-195).
@@ -124,6 +115,39 @@ internal enum PronouncedPart {
         }
         let chosen = choose(fitted, before: nil, in: name)
         return chosen.isEmpty ? nil : name.joined(chosen)
+    }
+
+    /// The candidate that a one-word pronunciation takes, of those that fit it.
+    ///
+    /// - Parameters:
+    ///   - found: The candidates that fit.
+    ///   - sounds: The pronunciation's phonemes.
+    ///   - kind: The entry's kind.
+    /// - Returns: The first or the last that fits, by the kind, and at one place the longest
+    ///   (D-202, D-194, D-195), unless another agrees with the sounds clearly better: then that
+    ///   one (D-408).
+    private static func clearest(
+        among found: [NameCandidate], sounds: [String], kind: EntryKind
+    ) -> NameCandidate? {
+        let ordered = found.sorted { lhs, rhs in
+            guard takesFirst(kind) else {
+                return lhs.end != rhs.end ? lhs.end > rhs.end : lhs.length > rhs.length
+            }
+            return lhs.start != rhs.start ? lhs.start < rhs.start : lhs.length > rhs.length
+        }
+        guard let usual = ordered.first else {
+            return nil
+        }
+        let agreement = { LetterAgreement.share(of: $0, with: sounds) }
+        var best = (candidate: usual, share: agreement(usual.text))
+        let needed = best.share + PipelineConstants.clearlyBetterAgreement
+        for candidate in ordered.dropFirst() {
+            let share = agreement(candidate.text)
+            if share >= needed, share > best.share {
+                best = (candidate, share)
+            }
+        }
+        return best.candidate
     }
 
     /// Chooses a candidate for each word of a pronunciation, from the last word back: for each,

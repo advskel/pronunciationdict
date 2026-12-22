@@ -76,14 +76,15 @@ internal struct ExactLookupTests {
             "sob", .word, [TestEntries.american("sɑb", ["misaki_gold"])])
         let lookup = ExactLookup(reader: StubReader(["sob": [initialism, word]], error: nil))
         // D-127, D-277: both are spelled as typed, ignoring case; the one spelled exactly as
-        // typed comes first, else they keep `sort` order. Neither is taken into the other's
-        // card (D-125).
+        // typed comes first, else they keep `sort` order. They share no sound, so neither is on
+        // the other's card (REQ-UI-9).
         for (query, order) in [
             ("sob", [word, initialism]), ("SOB", [initialism, word]), ("Sob", [initialism, word]),
         ] {
             let entries = try await lookup.entries(for: query)
             #expect(entries == order)
-            let cards = CardBuilder(sources: TestEntries.sources).cards(for: entries)
+            let cards = CardBuilder(sources: TestEntries.sources)
+                .cards(for: [initialism, word], typed: query)
             #expect(cards.map(\.spelling) == order.map(\.spelling))
             #expect(cards.map(\.kinds) == [[.word], [.word]])
             #expect(

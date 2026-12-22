@@ -11,8 +11,9 @@ internal struct EntryKey: Sendable, Hashable {
 
     /// The keys of an entry, each once, empty ones left out (REQ-IDX-1, REQ-KEY-2).
     ///
-    /// The search key and alternate key of the spelling; for a specific entry the search key of
-    /// the context; for a US place also the key with its postal abbreviation (P-KEY-4, D-114).
+    /// The search key and alternate key of the spelling; for an entry with a context the search
+    /// key of the context, except a `fiction` entry's, which is only its series (D-395); for a
+    /// US place also the key with its postal abbreviation (P-KEY-4, D-114).
     ///
     /// - Parameter entry: The entry.
     /// - Returns: Its keys; a key from both the spelling and the context counts as the
@@ -23,7 +24,7 @@ internal struct EntryKey: Sendable, Hashable {
             fromSpelling.append(alternate)
         }
         var fromContext: [String] = []
-        if entry.kind.isSpecific {
+        if !entry.isPlain {
             fromContext.append(SpellingKeys.searchKey(entry.context))
         }
         if entry.kind == .place, let alias = placeAlias(of: entry.context) {

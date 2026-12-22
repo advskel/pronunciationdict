@@ -126,6 +126,27 @@ internal struct BuildReport {
         return lines
     }
 
+    /// What the end of the merge did: the possessives left out, the words cut from longer names,
+    /// and the category step (REQ-MRG-11, REQ-MRG-12, REQ-CAT-8).
+    ///
+    /// - Returns: The lines.
+    private func endOfMergeLines() -> [String] {
+        let topics = merged.questions.count { $0.list == .topicEntries }
+        let counts = merged.categoryCounts
+        return [
+            "- Possessives left out, which the lookup answers (REQ-MRG-11, D-400): "
+                + "\(merged.possessivesLeftOut)",
+            "- Words that stood only inside longer names (REQ-MRG-12, D-401): "
+                + "\(merged.innerWords)",
+            "- Accepted answers of the category pass: \(counts.spellings) spellings and "
+                + "\(counts.topics) topics; \(counts.staleSounds) name a sound that is gone "
+                + "(REQ-CAT-4), and \(counts.differing) lack a kind that a source decides for "
+                + "the same spelling (REQ-CAT-8)",
+            "- Still to be asked (REQ-CAT-3): \(merged.questions.count - topics) spellings and "
+                + "\(topics) topics, `\(PipelineConstants.uncategorizedPath)`",
+        ]
+    }
+
     /// The merge's section: entries by kind, in the order of P-ENT-1 (R1-54), pronunciations by
     /// label and by number of source families, what was left out or set apart, and what the
     /// drop list removed.
@@ -138,6 +159,7 @@ internal struct BuildReport {
         for kind in EntryKind.allCases.sorted() {
             lines.append("- \(kind.code): \(entries.count { $0.kind == kind })")
         }
+        lines += ["", "### The end of the merge", ""] + endOfMergeLines()
         lines += ["", "### Pronunciations by label", ""]
         for (label, count) in Self.counted(prons.map(\.label.code)) {
             lines.append("- \(label): \(count)")

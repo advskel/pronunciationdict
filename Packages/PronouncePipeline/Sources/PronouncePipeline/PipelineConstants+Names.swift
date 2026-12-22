@@ -29,6 +29,10 @@ extension PipelineConstants {
     /// *Dumas*, *Bordeaux*, *Renault*, *Proulx*; *Nineveh*, *Leigh*).
     internal static let silentAfterVowel = ["s", "t", "d", "x", "z", "h", "gh", "lt", "lx"]
 
+    /// `05` §3, D-411: how the title of a Wikipedia page begins that lists things about its
+    /// subject.
+    internal static let listTitleBeginnings = ["List of ", "Lists of ", "Outline of ", "Names of "]
+
     /// P-NAME-1 (D-194): the particles, which never stand alone as a candidate of REQ-IMP-4.
     internal static let particles: Set<String> = [
         "de", "del", "della", "der", "des", "di", "du", "la", "le", "les", "van", "von", "of",

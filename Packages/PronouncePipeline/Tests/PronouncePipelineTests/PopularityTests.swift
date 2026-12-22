@@ -53,4 +53,46 @@ internal struct PopularityTests {
         ])
         #expect(place.searchKeys.map(\.popularity) == [64, 64, 64])
     }
+
+    @Test
+    internal func `D-398 a plain entry of any kind has its spelling's own popularity`() throws {
+        let sound = [
+            try Pronunciation(
+                ipa: "ˈpikətʃu",
+                language: .americanEnglish,
+                label: .common,
+                sources: [SourceCode(rawValue: "generated")],
+                confidence: 0.9
+            )
+        ]
+        let names = NameLists(surnames: [], givenNames: [])
+        let figure = { (kind: EntryKind, context: String) throws(EntryError) in
+            Popularity.figure(
+                of: try Entry(
+                    spelling: "Pikachu", kind: kind, pronunciations: sound, context: context),
+                names: names,
+                wordRanks: ["pikachu": 100]
+            )
+        }
+        #expect(try figure(.brand, "") == 171)
+        #expect(try figure(.place, "") == 171)
+        // Only the AI answers give it, and its context is its series.
+        #expect(try figure(.fiction, "Pokémon") == 171)
+        #expect(try figure(.brand, "Pikachu, Inc.") == 64)
+        #expect(try figure(.name, "") == 1)
+    }
+
+    @Test
+    internal func `REQ-IDX-5 a key only AI names have is not listed`() throws {
+        let result = try MergeFixture.merge([
+            try MergeFixture.name("generated", "Woldu", ["ˈwoʊldu"]),
+            try MergeFixture.word("generated", "simp", ["sɪmp"]),
+            try MergeFixture.name("wiktionary", "Zelda", ["ˈzɛldə"]),
+            try MergeFixture.name("generated", "Lima", ["ˈlaɪmə"]),
+            try MergeFixture.specific(
+                "wikipedia", "Lima", .place, ["ˈlimə"], context: "Lima, Ohio"),
+        ])
+        let unlisted = result.searchKeys.filter { !$0.isListed }.map(\.key)
+        #expect(unlisted == ["woldu"])
+    }
 }

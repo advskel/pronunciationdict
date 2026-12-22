@@ -33,8 +33,15 @@ internal struct ChunkSeed: RandomNumberGenerator {
     ///
     /// - Parameter name: The chunk's name.
     internal init(name: ChunkName) {
+        self.init(text: name.description)
+    }
+
+    /// Seeds a generator from any text, such as a category chunk's name (REQ-CAT-6).
+    ///
+    /// - Parameter text: The text.
+    internal init(text: String) {
         var hash = Self.offsetBasis
-        for byte in name.description.utf8 {
+        for byte in text.utf8 {
             hash = (hash ^ UInt64(byte)) &* Self.prime
         }
         state = hash

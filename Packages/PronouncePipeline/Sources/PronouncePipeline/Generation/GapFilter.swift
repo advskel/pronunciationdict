@@ -99,7 +99,7 @@ internal struct GapFilter {
             guard !acceptedKeys.contains(match.key), !takenKeys.contains(match.key) else {
                 return false
             }
-            guard try await keepsByListRule(line.spelling, list: list) else {
+            guard try await keepsByListRule(line, list: list) else {
                 return false
             }
         }
@@ -110,17 +110,19 @@ internal struct GapFilter {
 
     /// Whether a spelling of a list other than the places passes that list's own rule: a word
     /// with only letters that fold to a to z and a vowel letter that the lookup does not answer
-    /// (D-317, D-345), a drug word step 3 does not build, or a brand, feature, food, fiction, or
-    /// notable name not made of known words (D-386, D-389).
+    /// (D-317, D-345), a drug word step 3 does not build, a brand, feature, food, fiction, or
+    /// notable name not made of known words (D-386, D-389), or a word of a longer fictional name
+    /// that is not (D-403).
     ///
     /// - Parameters:
-    ///   - spelling: The spelling.
+    ///   - line: The line.
     ///   - list: Its list.
     /// - Returns: True when it passes.
     /// - Throws: `PipelineError` when the dictionary cannot be read.
-    private func keepsByListRule(_ spelling: String, list: GapList) async throws(PipelineError)
+    private func keepsByListRule(_ line: GapLine, list: GapList) async throws(PipelineError)
         -> Bool
     {
+        let spelling = line.spelling
         switch list {
         case .words:
             guard Self.isPlainLetters(spelling), Self.hasVowelLetter(spelling) else {
@@ -137,6 +139,10 @@ internal struct GapFilter {
             // D-386, D-389: a name of words the dictionary has, such as *Burger King*, is left
             // to the lookup, which builds it from its words.
             return !isKnownWords(spelling)
+
+        case .fictionalNames:
+            // D-403: *Canned-Food* of a longer name is two words; *Two-Face* is a name.
+            return line.detail.isEmpty || !isKnownWords(spelling)
 
         case .places, .surnames, .givenNames:
             return true

@@ -11,9 +11,7 @@ internal struct DisplayTextsLibraryTests {
     private static let emptyCard = EntryCard(
         position: 0,
         spelling: "Rose",
-        kinds: [.word],
-        context: "",
-        detail: nil,
+        names: [KindMeanings(kind: .word, meanings: [CardMeaning(kind: .word)])],
         pronunciations: []
     )
 
@@ -33,12 +31,12 @@ internal struct DisplayTextsLibraryTests {
         context: String = "",
         flags: [PronunciationFlag] = []
     ) -> EntryCard {
-        EntryCard(
+        let kind: EntryKind = context.isEmpty ? .word : .place
+        let meaning = CardMeaning(kind: kind, context: context)
+        return EntryCard(
             position: 0,
             spelling: spelling,
-            kinds: [context.isEmpty ? .word : .place],
-            context: context,
-            detail: nil,
+            names: [KindMeanings(kind: kind, meanings: [meaning])],
             pronunciations: [
                 CardPronunciation(
                     label: .common,
@@ -125,6 +123,11 @@ internal struct DisplayTextsLibraryTests {
                 DisplayTexts.dictionaryLicense,
                 "The dictionary is published under the Creative Commons Attribution-ShareAlike "
                     + "4.0 license (CC BY-SA 4.0), and anyone may download it."
+            ),
+            (
+                DisplayTexts.categoriesByAI,
+                "AI sorted part of the entries into their categories. The descriptions it wrote "
+                    + "are marked \"(AI)\"."
             ),
             (DisplayTexts.downloadDictionary, "Download the dictionary"),
             (DisplayTexts.appCode, "This app's code"), (DisplayTexts.sourceCode, "Source code"),

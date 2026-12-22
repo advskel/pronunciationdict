@@ -215,6 +215,19 @@ internal struct WikipediaReaderTests {
     }
 
     @Test
+    internal func `D-402 an optional y after t, d, n and the like is not said`() throws {
+        // Massachusetts: `tʃ|(|j|)|uː` was read with the y first.
+        #expect(try Self.read("m æ s ə ˈ tʃ ( j ) uː s ɪ t s") == ["mæsəˈtʃusɪts"])
+        #expect(try Self.read("ˈ t ( j ) uː l ə") == ["ˈtulə"])
+        #expect(try Self.read("ˈ n ( j ) ʊər ə") == ["ˈnʊɹə"])
+        // After other consonants, or before another vowel, both readings stay.
+        #expect(try Self.read("ˈ b ( j ) uː l ər") == ["ˈbjulɚ", "ˈbulɚ"])
+        #expect(try Self.read("ˈ s ɒ n ( j ) ə") == ["ˈsɑnjə", "ˈsɑnə"])
+        // A longer optional part is not only the y.
+        #expect(try Self.read("ˈ t ( j uː ) ʌ k") == ["ˈtjuʌk", "tʌk"])
+    }
+
+    @Test
     internal func `D-161 a symbol outside the module rejects the variant`() {
         #expect(Self.error("q ʌ k") == .unreadableSymbol("q"))
         #expect(Self.error("US k ʌ k") == .unreadableSymbol("US"))

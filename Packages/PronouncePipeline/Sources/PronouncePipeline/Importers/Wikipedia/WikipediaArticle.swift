@@ -222,14 +222,18 @@ internal struct WikipediaArticle {
     ) {
         // D-160: a name has no context and no detail; its title is only the reference.
         let isName = kind == .name
-        let described = isName ? nil : page.shortDescription.flatMap(WikipediaText.html)
+        // D-411: "List of cemeteries in Idaho" says how Idaho is said, not what it is.
+        let isList = PipelineConstants.listTitleBeginnings.contains(where: page.title.hasPrefix)
+        let context = isName ? "" : (isList ? spelling : page.title)
+        let described =
+            isName || isList ? nil : page.shortDescription.flatMap(WikipediaText.html)
         let detail = described?.isEmpty == false ? described : nil
         let make = { (detail: String?) throws(RecordError) -> Record in
             try Record(
                 spelling: spelling,
                 kind: kind,
                 pronunciations: prons,
-                context: isName ? "" : page.title,
+                context: context,
                 detail: detail,
                 reference: page.title
             )

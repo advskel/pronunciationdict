@@ -1,18 +1,44 @@
-/// What sort of thing an entry is (REQ-ENT-1, P-ENT-1, A-1).
+/// What sort of thing an entry is, which the screens show as its category (REQ-ENT-1, P-ENT-1,
+/// D-394).
 public enum EntryKind: Sendable, Hashable, CaseIterable, Comparable {
+    /// A company, a product, a shop, an app, or a website.
+    case brand
+
+    /// A character, a place, or a thing of a story or a game; its context is the series it comes
+    /// from (D-395).
+    case fiction
+
+    /// A language or a people.
+    case language
+
+    /// A drug, by its brand or its ingredient.
+    case medicine
+
+    /// A god, a mythical figure, or a thing of a religion.
+    case myth
+
     /// A name, such as a surname or a given name.
     case name
 
-    /// A specific organization.
+    /// A team, a school, a band, an agency, or a party.
     case organization
 
-    /// A specific person.
+    /// A person.
     case person
 
-    /// A specific place.
+    /// A place.
     case place
 
-    /// A specific thing that is not a place, a person, or an organization.
+    /// A species, an asteroid, a chemical, a disease, or a part of the body.
+    case science
+
+    /// A film, a show, a book, a game, or a song.
+    case title
+
+    /// A specific thing whose kind its source does not tell.
+    ///
+    /// Only a record before the category step has it (REQ-CAT-1), and a favorite of an earlier
+    /// version (D-397).
     case topic
 
     /// An ordinary word.
@@ -21,8 +47,15 @@ public enum EntryKind: Sendable, Hashable, CaseIterable, Comparable {
     /// The code written in records and in the dictionary (P-ENT-1).
     public var code: String { KitConstants.kindCodes[self] ?? "" }
 
-    /// Whether the entry names one specific thing, so that it needs a context (REQ-ENT-2).
-    public var isSpecific: Bool { self != .word && self != .name }
+    /// Whether an entry of the kind may have a context: every kind but `word` and `name`
+    /// (REQ-ENT-2, D-395).
+    public var allowsContext: Bool { self != .word && self != .name }
+
+    /// Whether a record of the kind must give a context: a source that names a place, a person,
+    /// an organization, or a topic says which (`04` §2).
+    internal var needsContextInRecord: Bool {
+        KitConstants.kindsWithRecordContext.contains(self)
+    }
 
     /// The kind's place in display order (P-ENT-1).
     private var order: Int { KitConstants.kindOrder.firstIndex(of: self) ?? 0 }

@@ -11,7 +11,8 @@ public protocol EntryReading: Sendable {
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
     func entries(forKey key: String) async throws(DictionaryReadError) -> [Entry]
 
-    /// One page of the search keys in key order, for the in-memory key list (REQ-READ-2).
+    /// One page of the listed search keys in key order, for the in-memory key list (REQ-READ-2,
+    /// D-404).
     ///
     /// - Parameters:
     ///   - key: The last key of the page before, or nil for the first page.
@@ -31,6 +32,16 @@ public protocol EntryReading: Sendable {
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
     func searchKeys(startingWith prefix: String, limit: Int) async throws(DictionaryReadError)
         -> [SearchKeyRow]
+
+    /// The same for the keys the in-memory key list does not have (REQ-READ-6, D-404).
+    ///
+    /// - Parameters:
+    ///   - prefix: The start of a search key.
+    ///   - limit: The most rows.
+    /// - Returns: The rows that are not listed.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    func unlistedSearchKeys(startingWith prefix: String, limit: Int)
+        async throws(DictionaryReadError) -> [SearchKeyRow]
 
     /// The entries whose spelling and context hold every word of a query as a prefix, in `sort`
     /// order (REQ-READ-3).

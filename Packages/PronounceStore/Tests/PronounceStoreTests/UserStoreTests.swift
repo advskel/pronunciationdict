@@ -200,14 +200,22 @@ internal struct UserStoreTests {
     }
 
     @Test
-    internal func `REQ-USR-2 a favorite with a kind that names nothing is an error`() async throws {
+    internal func `REQ-USR-2 a favorite of an unknown kind is left out and hides no other (D-397)`()
+        async throws
+    {
         let store = try Self.store()
+        try await store.addFavorite(
+            spelling: "Pikachu", kind: .topic, context: "", entries: "[]", at: Self.start)
         try await DatabaseQueue(path: Self.url.path).write { database in
             try database.execute(
-                sql: "INSERT INTO favorite VALUES (1, 'x', 'thing', '', '[]', 'now')")
+                sql: "INSERT INTO favorite VALUES (9, 'x', 'thing', '', '[]', 'now')")
         }
-        await #expect(throws: UserStoreError.database("favorite.kind: thing")) {
-            try await store.favorites()
+        // `topic`, which the dictionary no longer has, still reads.
+        #expect(try await store.favorites().map(\.spelling) == ["Pikachu"])
+        // The row stays in the file, for a version of the app that knows its kind.
+        let kinds = try await DatabaseQueue(path: Self.url.path).read { database in
+            try String.fetchAll(database, sql: "SELECT kind FROM favorite ORDER BY id")
         }
+        #expect(kinds == ["topic", "thing"])
     }
 }

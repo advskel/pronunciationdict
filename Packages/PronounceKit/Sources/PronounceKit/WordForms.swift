@@ -4,19 +4,23 @@
 /// Pronunciations are joined by phonemes, never by strings, so no two phonemes run together by
 /// accident (REQ-IPA-4), and the result is normalized (REQ-IPA-8).
 public enum WordForms {
+    /// P-CONF-5: what a pronunciation made from others keeps of the lowest one's confidence, for
+    /// the merge too, which cuts words out of longer names (REQ-MRG-12).
+    public static var compositionConfidence: Double { KitConstants.compositionConfidence }
+
     /// An inflection of a base entry (REQ-WF-3): spelled as typed, of the base's kind, with the
     /// detail "from *base*", and up to P-WF-3 of the base's `en-US` pronunciations, each
     /// extended by the ending's sound.
     ///
     /// - Parameters:
     ///   - spelling: The query as typed, without spaces at its ends.
-    ///   - base: The base's entry, a `word` or a `name`.
+    ///   - base: The base's entry, a plain one (REQ-ENT-9).
     ///   - ending: The ending taken off.
     /// - Returns: The entry, or nil when no pronunciation could be extended.
     public static func inflection(spelling: String, base: Entry, ending: InflectionEnding)
         -> Entry?
     {
-        guard !base.kind.isSpecific else {
+        guard base.isPlain else {
             return nil
         }
         let carried = base.pronunciations.filter(\.language.isAmericanEnglish)
@@ -34,6 +38,8 @@ public enum WordForms {
             spelling: spelling,
             kind: base.kind,
             pronunciations: pronunciations,
+            // REQ-WF-3: a fictional name's form keeps its series.
+            context: base.context,
             detail: KitConstants.builtDetailStart + base.spelling
         )
     }
@@ -69,7 +75,7 @@ public enum WordForms {
         )
     }
 
-    /// A compound of two `word` entries (REQ-WF-4, REQ-WF-6): one word made of the first `en-US`
+    /// A compound of two plain entries (REQ-WF-4, REQ-WF-6): one word made of the first `en-US`
     /// pronunciation of each part, the first part keeping its primary stress or taking it on
     /// its one syllable and the second part's primary stress or one syllable made secondary
     /// (D-242), a `word` spelled as typed (D-248).

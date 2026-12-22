@@ -14,7 +14,8 @@ internal enum DictionarySchema {
         """
         CREATE TABLE entry (
             id INTEGER PRIMARY KEY, spelling TEXT NOT NULL, kind TEXT NOT NULL,
-            context TEXT NOT NULL DEFAULT '', detail TEXT, sort INTEGER NOT NULL)
+            context TEXT NOT NULL DEFAULT '', detail TEXT,
+            detail_ai INTEGER NOT NULL DEFAULT 0, sort INTEGER NOT NULL)
         """,
         """
         CREATE TABLE entry_key (
@@ -38,8 +39,8 @@ internal enum DictionarySchema {
         """,
         """
         CREATE TABLE search_key (
-            key TEXT PRIMARY KEY, popularity INTEGER NOT NULL, display TEXT NOT NULL
-        ) WITHOUT ROWID
+            key TEXT PRIMARY KEY, popularity INTEGER NOT NULL, display TEXT NOT NULL,
+            listed INTEGER NOT NULL DEFAULT 1) WITHOUT ROWID
         """,
         """
         CREATE VIRTUAL TABLE entry_fts USING fts5(

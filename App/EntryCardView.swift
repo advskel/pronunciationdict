@@ -2,8 +2,8 @@ import PronounceFlow
 import SwiftUI
 import UIKit
 
-/// One entry card: the spelling, the kind and context, the detail, and each pronunciation
-/// (REQ-UI-10), with a favorite star, and Copy and Share in a long press (REQ-UI-14, D-379).
+/// One card: the spelling, what it names, and each pronunciation (REQ-UI-10), with a favorite
+/// star, and Copy and Share in a long press (REQ-UI-14, D-379).
 internal struct EntryCardView: View {
     /// The card.
     internal let card: EntryCard
@@ -62,16 +62,10 @@ internal struct EntryCardView: View {
     internal var body: some View {
         VStack(alignment: .leading) {
             header
-            Text(verbatim: DisplayTexts.kindLine(of: card))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            CardNamesView(card: card)
             if !card.builtFrom.isEmpty {
                 // REQ-UI-15: a built card names what it was built from, in italics (D-248).
                 builtFromLine
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            } else if let detail = card.detail {
-                Text(verbatim: detail)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

@@ -12,10 +12,14 @@ internal enum EntryBuilder {
     ///   - entryID: What makes it one entry.
     ///   - units: The pronunciations that joined it, at least one.
     ///   - names: The name lists, for a `name`'s detail (REQ-ENT-6).
+    ///   - given: What the category step gives it.
     /// - Returns: The entry.
     /// - Throws: `PipelineError.mergeFailed` when the entry breaks a rule of `04` §1.
     internal static func entry(
-        entryID: EntryID, units: [MergeUnit], names: NameLists
+        entryID: EntryID,
+        units: [MergeUnit],
+        names: NameLists,
+        given: GivenTexts
     ) throws(PipelineError) -> Entry {
         // REQ-MRG-2, D-215: forms linked through each other join, so the test need not be
         // transitive.
@@ -23,9 +27,13 @@ internal enum EntryBuilder {
         // REQ-MRG-3, REQ-MRG-7; D-360 for an entry of AI answers alone.
         let merged = MergedPronunciation.ordered(groups.values.map(MergedPronunciation.init))
         let labels = labels(of: merged)
-        let spelling = spelling(of: entryID, units: units, merged: merged)
-        let detail =
-            detail(of: units) ?? (entryID.kind == .name ? names.ranks(of: spelling)?.detail : nil)
+        // REQ-CAT-5, D-407: an article that joined behind gives no capitals and no description.
+        let own = units.filter { !$0.isBehind }
+        let telling = own.isEmpty ? units : own
+        let spelling = given.spelling ?? spelling(of: entryID, units: telling, merged: merged)
+        let sourced =
+            detail(of: telling)
+            ?? (entryID.kind == .name ? names.ranks(of: spelling)?.detail : nil) ?? given.listDetail
         // D-147, D-229: parts of speech are noted only where they tell pronunciations apart.
         let keepsPartsOfSpeech = PronunciationNote.partsOfSpeechTellApart(
             merged.filter(\.isAmerican).map(\.tags))
@@ -38,7 +46,8 @@ internal enum EntryBuilder {
                 kind: entryID.kind,
                 pronunciations: pronunciations,
                 context: entryID.context,
-                detail: detail
+                detail: sourced ?? given.aiDetail,
+                isDetailFromAI: sourced == nil && given.aiDetail != nil
             )
         } catch {
             throw .mergeFailed(spelling: spelling, reason: "\(error)")

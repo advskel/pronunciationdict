@@ -156,9 +156,7 @@ internal struct UserDataTests {
         let card = EntryCard(
             position: 0,
             spelling: "Zzyzx",
-            kinds: [.place],
-            context: "Zzyzx, California",
-            detail: nil,
+            names: [],
             pronunciations: [],
             entries: [live]
         )
@@ -190,25 +188,7 @@ internal struct UserDataTests {
         let data = await Self.data(at: url)
         let item = try #require(data.favorites.first)
         #expect(item.card == nil)
-        #expect(DisplayTexts.kindLine(of: item) == "Place · Peabody, Massachusetts")
-    }
-
-    @Test
-    internal func `REQ-USR-2 a card a word and a name share is one favorite, under the name`()
-        throws
-    {
-        let sound = try Pronunciation(
-            ipa: "ɹoʊz",
-            language: .americanEnglish,
-            label: .common,
-            sources: [SourceCode(rawValue: "cmudict")],
-            confidence: 1
-        )
-        let word = try Entry(spelling: "rose", kind: .word, pronunciations: [sound])
-        let name = try Entry(spelling: "Rose", kind: .name, pronunciations: [sound])
-        let card = try #require(CardBuilder(sources: []).cards(for: [word, name]).first)
-        #expect(card.entries == [word, name])
-        #expect(FavoriteKey(card: card) == FavoriteKey(spelling: "Rose", kind: .name, context: ""))
+        #expect(DisplayTexts.namesLine(of: item) == "Place · Peabody, Massachusetts")
     }
 
     @Test

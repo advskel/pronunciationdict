@@ -7,10 +7,11 @@ extension UserStore {
     /// The newest time a favorite was added, after which a new one goes (REQ-USR-2).
     private static let newestAdded = "SELECT MAX(added_at) FROM favorite"
 
-    /// The favorites, newest first (REQ-UI-17).
+    /// The favorites, newest first (REQ-UI-17), without the rows whose kind this version of the
+    /// app does not know, which stay in the file (REQ-USR-2, D-397).
     ///
     /// - Returns: The rows.
-    /// - Throws: `UserStoreError.database`, also for a kind code that names nothing.
+    /// - Throws: `UserStoreError.database`.
     public func favorites() async throws(UserStoreError) -> [StoredFavorite] {
         try await read { database in
             let rows = try Row.fetchAll(
@@ -19,10 +20,11 @@ extension UserStore {
                     SELECT spelling, kind, context, entries, added_at FROM favorite
                     ORDER BY added_at DESC, id DESC
                     """)
-            return try rows.map { row in
+            return try rows.compactMap { row in
                 let code = try row.decode(String.self, forColumn: "kind")
                 guard let kind = EntryKind(code: code) else {
-                    throw UserStoreError.database("favorite.kind: \(code)")
+                    // D-397: one such row must not hide the others.
+                    return nil
                 }
                 return StoredFavorite(
                     spelling: try row.decode(String.self, forColumn: "spelling"),

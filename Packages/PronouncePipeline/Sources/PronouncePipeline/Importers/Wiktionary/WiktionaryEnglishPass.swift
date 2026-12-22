@@ -23,11 +23,18 @@ internal struct WiktionaryEnglishPass {
     /// The spellings Wiktionary gives as given names or surnames (D-144).
     internal var personalNames: Set<String> = []
 
+    /// The merge keys of the English headwords in small letters, with or without a
+    /// pronunciation: ordinary words (REQ-CAT-3).
+    internal var ordinaryWords: Set<ExactText> = []
+
     /// Reads one line.
     ///
     /// - Parameter line: The line.
     internal mutating func read(_ line: Data) {
         lineNumber += 1
+        if let word = WiktionaryImporter.englishHeadword(in: line), !SpellingForm.hasCapital(word) {
+            ordinaryWords.insert(ExactText(SpellingKeys.mergeKey(word)))
+        }
         guard WiktionaryImporter.mentionsEnglish(line),
             line.containsBytes(WiktionaryImporter.ipaMarker)
                 || line.containsBytes(WiktionaryImporter.borrowingMarker)
@@ -192,7 +199,8 @@ internal struct WiktionaryEnglishPass {
             rejects: rejects + originalRejects + made.rejects,
             nullsSkipped: 0,
             flapsWithoutT: [],
-            personalNames: personalNames
+            personalNames: personalNames,
+            ordinaryWords: ordinaryWords
         )
     }
 }

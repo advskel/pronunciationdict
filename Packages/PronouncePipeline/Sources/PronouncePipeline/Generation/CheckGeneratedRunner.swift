@@ -35,7 +35,8 @@ internal struct CheckGeneratedRunner {
         guard !chunk.parts.isEmpty else {
             throw .badChunk("\(name) has no answer parts yet.")
         }
-        let check = ChunkCheck(lines: lines, canaries: canaries, answers: try chunk.answers())
+        let check = ChunkCheck(
+            lines: lines, canaries: canaries, answers: try chunk.answers(), list: name.list)
         let summary =
             "\(check.failures) of \(check.asked) lines failed, "
             + "\(check.closeCanaries) of \(canaries.count) canaries close"

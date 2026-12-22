@@ -33,10 +33,13 @@ extension PipelineConstants {
     /// D-155: the snapshot's extension.
     internal static let wikipediaSnapshotExtension = ".jsonl.gz"
 
-    /// `05` table 3.2 (D-167): the words of an infobox's name that give each kind, in the order
-    /// the rows are tried; a musical artist that is a group is decided before them.
+    /// `05` table 3.2 (D-167, D-394): the words of an infobox's name that give each kind, in the
+    /// order the rows are tried; a musical artist that is a group is decided before them, and
+    /// the first row keeps two names out of the rows after it.
     internal static let infoboxKinds: [(kind: EntryKind, words: [String])] = [
+        (.topic, ["character encoding", "programming language"]),
         (.name, ["given name", "surname"]),
+        (.fiction, ["character", "fictional", "comics species"]),
         (
             .person,
             [
@@ -48,16 +51,65 @@ extension PipelineConstants {
                 "theologian", "scholar", "composer", "creator", "designer", "journalist", "chef",
                 "spy", "cricketer", "golfer", "boxer", "wrestler", "martial artist", "judoka",
                 "swimmer", "cyclist", "skater", "curler", "racing driver", "politician",
-                "pageant titleholder", "personality", "roman emperor", "author",
+                "pageant titleholder", "personality", "roman emperor", "author", "gymnast",
+                "youtuber", "streamer", "driver", "rider", "fencer", "climber", "dancer", "judge",
+                "sailor", "skier", "ski racer", "sports announcer", "police officer",
+                "serial killer", "director", "ambassador", "hindu leader",
+            ]
+        ),
+        (
+            .brand,
+            [
+                "company", "brand", "airline", "broadcasting", "television channel", "newspaper",
+                "record label", "publisher", "software", "website", "online service", "os",
+                "automobile", "product", "information appliance", "mobile phone",
+                "computing device", "restaurant", "brewery", "winery", "distillery", "toy",
+                "law firm", "cryptocurrency",
             ]
         ),
         (
             .organization,
             [
-                "company", "organization", "organisation", "political party", "university",
-                "college", "school", "club", "team", "military unit", "airline", "agency",
-                "legislature", "parliament", "broadcasting", "newspaper", "record label",
-                "hospital", "union",
+                "organization", "organisation", "political party", "university", "college",
+                "school", "club", "team", "military unit", "agency", "legislature", "parliament",
+                "hospital", "union", "institute", "sports league", "fraternity",
+            ]
+        ),
+        (
+            .title,
+            [
+                "film", "television", "book", "album", "song", "video game", "game", "play", "poem",
+                "opera", "musical", "musical composition", "short story", "magazine", "journal",
+                "comic strip", "comic book title", "graphic novel", "animanga", "media franchise",
+                "podcast", "artwork", "anthem", "medieval text", "manuscript", "stage production",
+            ]
+        ),
+        (.medicine, ["drug", "drugbox", "vaccine"]),
+        (
+            .myth,
+            [
+                "deity", "mythical creature", "mythical character", "folk tale", "religion",
+                "religious text", "buddha", "hindu term", "halacha", "christian denomination",
+            ]
+        ),
+        (
+            .language,
+            [
+                "language", "ethnic group", "ethnonym", "dialect", "first nation", "tribe",
+                "writing system",
+            ]
+        ),
+        (
+            .science,
+            [
+                "planet", "constellation", "celestial object", "lunar mare", "crater", "comet",
+                "galaxy", "open cluster", "meteor shower", "taxobox", "speciesbox", "subspeciesbox",
+                "infraspeciesbox", "hybridbox", "virusbox", "breed", "dogbreed", "cultivar",
+                "grape variety", "chembox", "mineral", "rock", "rockunit", "geologic timespan",
+                "medical condition", "anatomy", "microanatomy", "embryology", "bone", "muscle",
+                "brain", "artery", "vein", "nerve", "cell", "enzyme", "gene", "protein", "particle",
+                "animal", "medical intervention", "interventions", "diagnostic",
+                "periodic table group",
             ]
         ),
         (
@@ -71,7 +123,9 @@ extension PipelineConstants {
                 "bridge", "station", "building", "historic site", "castle", "church", "lighthouse",
                 "venue", "stadium", "airport", "constituency", "electorate", "dependency", "nrhp",
                 "world heritage site", "military installation", "russian inhabited locality",
-                "new zealand suburb",
+                "new zealand suburb", "museum", "monastery", "waterfall", "dam", "tunnel", "cave",
+                "temple", "zoo", "prison", "hotel", "continent", "landform", "shopping mall",
+                "observatory", "sssi", "kibbutz", "spring", "federal subject", "political division",
             ]
         ),
     ]

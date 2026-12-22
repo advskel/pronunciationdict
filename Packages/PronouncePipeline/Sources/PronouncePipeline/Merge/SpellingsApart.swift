@@ -19,7 +19,7 @@ internal enum SpellingsApart {
     internal static func forms(
         of records: [RecordUnits], kind: EntryKind
     ) -> [SpellingForm: [RecordUnits]] {
-        guard !kind.isSpecific else {
+        guard !kind.allowsContext else {
             return [.main: records]
         }
         var forms: [SpellingForm: [RecordUnits]] = [:]

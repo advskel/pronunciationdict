@@ -208,12 +208,13 @@ internal struct SpellingsApartTests {
 
     @Test
     internal func `D-227 an entry with a context is one thing, however it is spelled`() throws {
-        let context = "Los Banos, California"
+        // A name of one word, so that REQ-MRG-12 makes no entry for a word of it.
+        let context = "Espanola, New Mexico"
         let result = try MergeFixture.merge([
             try MergeFixture.specific(
-                "wikipedia", "Los Banos", .place, ["lɔs ˈbænoʊs"], context: context),
+                "wikipedia", "Espanola", .place, ["ˌɛspəˈnoʊlə"], context: context),
             try MergeFixture.specific(
-                "voa", "Los Baños", .place, ["loʊs ˈbɑnjoʊs"], context: context),
+                "voa", "Española", .place, ["ˌɛspənˈjoʊlə"], context: context),
         ])
         #expect(result.entries.count == 1)
         #expect(result.entries.first?.entry.pronunciations.count == 2)

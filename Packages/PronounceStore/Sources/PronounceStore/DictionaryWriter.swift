@@ -172,8 +172,10 @@ public enum DictionaryWriter {
         }
         for row in contents.searchKeys.sorted(by: { StoredKey($0.key) < StoredKey($1.key) }) {
             try database.execute(
-                sql: "INSERT INTO search_key (key, popularity, display) VALUES (?, ?, ?)",
-                arguments: [row.key, row.popularity, row.display])
+                sql: """
+                    INSERT INTO search_key (key, popularity, display, listed) VALUES (?, ?, ?, ?)
+                    """,
+                arguments: [row.key, row.popularity, row.display, row.isListed])
         }
         let meta = [
             StoreConstants.schemaVersionKey: String(StoreConstants.schemaVersion),
@@ -199,11 +201,12 @@ public enum DictionaryWriter {
         let entry = item.entry
         try database.execute(
             sql: """
-                INSERT INTO entry (id, spelling, kind, context, detail, sort)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO entry (id, spelling, kind, context, detail, detail_ai, sort)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
             arguments: [
-                rowID, entry.spelling, entry.kind.code, entry.context, entry.detail, item.sort,
+                rowID, entry.spelling, entry.kind.code, entry.context, entry.detail,
+                entry.isDetailFromAI, item.sort,
             ]
         )
         for key in Set(item.keys.map(StoredKey.init)).sorted().map(\.text) {
@@ -214,7 +217,7 @@ public enum DictionaryWriter {
             try database.execute(
                 sql: "INSERT INTO entry_fts (rowid, spelling, context) VALUES (?, ?, ?)",
                 arguments: [
-                    rowID, FullText.columnText(entry.spelling), FullText.columnText(entry.context),
+                    rowID, FullText.columnText(entry.spelling), FullText.contextText(of: entry),
                 ])
         }
     }

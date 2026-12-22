@@ -1,3 +1,4 @@
+import PronounceKit
 import PronounceStore
 import Testing
 
@@ -51,5 +52,103 @@ extension DictionaryReaderTests {
         #expect(all.map(\.spelling).contains("Jordan"))
         // Jordan's two references are of one source, which counts once.
         #expect(try await reader.entries(withPronunciationSources: 2).isEmpty)
+    }
+
+    @Test
+    internal func `D-404 a key that is not listed is out of the pages and in the prefix reads`()
+        async throws
+    {
+        let url = try Self.changed("UPDATE search_key SET listed = 0 WHERE key = 'jordan'")
+        let reader = try DictionaryReader(url: url)
+        let all = try await reader.searchKeys()
+        #expect(all.filter { !$0.isListed }.map(\.key) == ["jordan"])
+        let paged = try await reader.searchKeys(after: nil, limit: all.count)
+        #expect(paged == all.filter(\.isListed))
+        #expect(
+            try await reader.searchKeys(startingWith: "jord", limit: 10).map(\.key) == ["jordan"])
+        let unlisted = try await reader.unlistedSearchKeys(startingWith: "j", limit: 10)
+        #expect(unlisted.map(\.key) == ["jordan"])
+        #expect(try await reader.unlistedSearchKeys(startingWith: "p", limit: 10).isEmpty)
+        #expect(try await reader.unlistedSearchKeys(startingWith: "", limit: 10).isEmpty)
+    }
+
+    @Test
+    internal func `REQ-DB-6 a fictional name is not found by its series`() async throws {
+        let entry = try Entry(
+            spelling: "Pikachu",
+            kind: .fiction,
+            pronunciations: [
+                Pronunciation(
+                    ipa: "ˈpikətʃu",
+                    language: .americanEnglish,
+                    label: .common,
+                    sources: [SampleDictionary.wikipedia],
+                    confidence: 0.85
+                )
+            ],
+            context: "Pokémon"
+        )
+        let whole = try Entry(
+            spelling: "Ash Ketchum",
+            kind: .fiction,
+            pronunciations: entry.pronunciations,
+            context: "Pokémon"
+        )
+        let contents = DictionaryContents(
+            dataVersion: SampleDictionary.dataVersion,
+            sources: SampleDictionary.sources,
+            entries: [
+                IndexedEntry(entry: entry, sort: 1, keys: ["pikachu"]),
+                IndexedEntry(entry: whole, sort: 2, keys: ["ashketchum"]),
+            ],
+            searchKeys: [
+                SearchKeyRow(key: "pikachu", popularity: 1, display: "Pikachu"),
+                SearchKeyRow(key: "ashketchum", popularity: 1, display: "Ash Ketchum"),
+            ]
+        )
+        let url = try SampleDictionary.newURL()
+        try DictionaryWriter.write(contents, to: url)
+        let reader = try DictionaryReader(url: url)
+        #expect(try await reader.fullTextMatches(for: "pokemon").isEmpty)
+        #expect(try await reader.fullTextMatches(for: "pikachu").isEmpty)
+        #expect(try await reader.fullTextMatches(for: "ketchum").map(\.spelling) == ["Ash Ketchum"])
+    }
+
+    @Test
+    internal func `D-406 a detail the AI wrote comes back marked`() async throws {
+        let entry = { (kind: EntryKind, detail: String, isFromAI: Bool) throws in
+            try Entry(
+                spelling: "Germany",
+                kind: kind,
+                pronunciations: [
+                    Pronunciation(
+                        ipa: "ˈdʒɝməni",
+                        language: .americanEnglish,
+                        label: .common,
+                        sources: [SampleDictionary.wikipedia],
+                        confidence: 0.85
+                    )
+                ],
+                detail: detail,
+                isDetailFromAI: isFromAI
+            )
+        }
+        let contents = DictionaryContents(
+            dataVersion: SampleDictionary.dataVersion,
+            sources: SampleDictionary.sources,
+            entries: [
+                IndexedEntry(
+                    entry: try entry(.place, "Country in Europe", true),
+                    sort: 1,
+                    keys: ["germany"]
+                ),
+                IndexedEntry(entry: try entry(.name, "surname", false), sort: 2, keys: ["germany"]),
+            ],
+            searchKeys: [SearchKeyRow(key: "germany", popularity: 1, display: "Germany")]
+        )
+        let url = try SampleDictionary.newURL()
+        try DictionaryWriter.write(contents, to: url)
+        let read = try await DictionaryReader(url: url).entries(forKey: "germany")
+        #expect(read.map(\.isDetailFromAI) == [true, false])
     }
 }

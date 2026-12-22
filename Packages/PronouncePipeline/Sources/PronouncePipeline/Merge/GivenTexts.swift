@@ -1,0 +1,13 @@
+/// The texts the category step gives an entry, beside what its sources give (REQ-CAT-1,
+/// REQ-CAT-4).
+internal struct GivenTexts: Sendable {
+    /// The capitals the step gives it, if any (REQ-CAT-4).
+    internal let spelling: String?
+
+    /// The description of the list an AI answer was made for, if any (REQ-CAT-1).
+    internal let listDetail: String?
+
+    /// The description the AI pass wrote, if any, used only when nothing else gives one, and
+    /// then marked (D-406).
+    internal let aiDetail: String?
+}

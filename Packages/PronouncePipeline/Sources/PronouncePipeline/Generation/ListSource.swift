@@ -90,11 +90,15 @@ internal struct ListSource {
                 PipelineConstants.wikidataFood,
                 droppingEndings: PipelineConstants.foodDroppedEndings)
 
-        case .fiction:
-            return try labelLines(PipelineConstants.wikidataFiction, droppingEndings: [])
+        case .fiction, .notableNames:
+            return try labelLines(
+                list == .fiction
+                    ? PipelineConstants.wikidataFiction : PipelineConstants.wikidataNames,
+                droppingEndings: [])
 
-        case .notableNames:
-            return try labelLines(PipelineConstants.wikidataNames, droppingEndings: [])
+        case .fictionalNames:
+            // D-403: each word of each name, with its series.
+            return try FictionalNames.read(root: root, manifest: manifest).lines
         }
     }
 

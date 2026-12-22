@@ -2,13 +2,13 @@ import PronounceKit
 
 /// One row of `favorite`: a starred card and the copy of its entries (REQ-USR-2, D-251).
 public struct StoredFavorite: Sendable, Hashable {
-    /// The spelling, of the name for a card a word and a name share.
+    /// The spelling: that of the card's first entry (REQ-USR-2).
     public let spelling: String
 
-    /// The kind, `name` for a card a word and a name share.
+    /// The kind of that entry.
     public let kind: EntryKind
 
-    /// The context, empty for a `word` or `name`.
+    /// The context of that entry, or empty.
     public let context: String
 
     /// The copy of the card's entries, as `EntryCopy` writes it.

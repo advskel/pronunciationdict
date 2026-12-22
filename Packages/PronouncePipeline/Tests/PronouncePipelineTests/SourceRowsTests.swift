@@ -19,17 +19,19 @@ internal struct SourceRowsTests {
     }
 
     @Test
-    internal func `D-362 the place list has a source row after the other lists, with its credit`()
+    internal func `D-362 the places, then the brand facts, have the last source rows`()
         throws
     {
         let manifest = try Manifest.read(root: EvaluationTests.repository)
         let rows = SourceRows.rows(of: manifest)
-        let places = try #require(rows.last)
-        #expect(places.code == PipelineConstants.usPlaces)
-        let listed = try #require(
-            manifest.sources.first { $0.code == PipelineConstants.usPlaces.rawValue })
-        #expect(places.credit == listed.credit)
+        let added = [PipelineConstants.usPlaces, PipelineConstants.wikidataBrandFacts]
+        #expect(rows.suffix(added.count).map(\.code) == added)
+        for code in added {
+            let row = try #require(rows.first { $0.code == code })
+            let listed = try #require(manifest.sources.first { $0.code == code.rawValue })
+            #expect(row.credit == listed.credit)
+        }
         let lists = rows.filter { PipelineConstants.mergeLists.contains($0.code) }
-        #expect(lists.map(\.rank) == [12, 13, 14, 15])
+        #expect(lists.map(\.rank) == [12, 13, 14, 15, 16])
     }
 }

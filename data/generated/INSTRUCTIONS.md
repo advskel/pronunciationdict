@@ -1,6 +1,6 @@
 # Instructions for the pronunciation generator
 
-Version 3, December 19, 2026. This file is the generator's whole brief (REQ-GEN-3, D-295). It
+Version 5, December 21, 2026. This file is the generator's whole brief (REQ-GEN-3, D-295). It
 is given to each Claude Code subagent in its prompt, with the lines it is to answer. The
 subagent reads no other file and searches nothing: it answers from what it knows, then writes
 its answers to the file its prompt names.
@@ -13,16 +13,22 @@ exactly once, in the order given, and answer nothing else.
 
 ## The lines you are given
 
-One item a line, in one of two forms:
+One item a line, in one of three forms:
 
 - `spelling` alone: a word or a name, such as `lettuce` or `Nguyen`.
 - `spelling | context`: something specific the spelling names. The context says what it is:
   - a place is "Name, Region": `Wenatchee | Wenatchee, Washington`;
   - a person is their full name: `Lupita | Lupita Nyong'o`;
-  - an organization or a topic is its title: `Hyundai | Hyundai`.
+  - an organization or a topic is its title: `Hyundai | Hyundai`;
+  - for a name from fiction it is the series: `Daenerys | A Song of Ice and Fire`.
+- `spelling | series | whole name`: one word of a longer name from fiction, such as
+  `Targaryen | A Song of Ice and Fire | Daenerys Targaryen`. Answer only the word at the start of
+  the line; the whole name only tells you whose it is. A name from mythology has no series:
+  `Taliesin |  | Afaon fab Taliesin`; give it no `context`.
 
 Answer the spelling as the context means it: a person's own pronunciation of their name, a
-town as the people who live there say it.
+town as the people who live there say it, and a fictional name as its author, its game's makers, or
+the actors of its film or show say it, or else as most American fans do.
 
 ## What you write
 
@@ -34,11 +40,13 @@ heading, no list, no code fence, no comment. Each object is a record:
 ```
 
 - `spelling`: the spelling exactly as given, with its capitals, accents, and punctuation.
-- `kind`: one of `word`, `name`, `place`, `person`, `organization`, `topic`.
+- `kind`: one of `word`, `name`, `place`, `person`, `organization`, `topic`, `fiction`, `myth`.
   - A line without a context is a `word` (an ordinary word of English, slang included) or a
     `name` (a given name or a surname). Use `name` only when it is mainly a name.
   - A line with a context takes the kind the context shows: `place`, `person`,
     `organization`, or `topic`.
+  - A line whose context is a series is `fiction`, always. A god or a mythical being given without
+    a context may be a `myth`.
 - `context`: the context exactly as given; leave the field out when there is none.
 - `prons`: one pronunciation, or more when Americans commonly say it in more than one way,
   the most common first. Each is `{"ipa": "..."}`.
@@ -84,6 +92,7 @@ Lupita | Lupita Nyong'o
 Hyundai | Hyundai
 simp
 cannoli
+Targaryen | A Song of Ice and Fire | Daenerys Targaryen
 ```
 
 Lines written:
@@ -96,4 +105,5 @@ Lines written:
 {"spelling": "Hyundai", "kind": "organization", "context": "Hyundai", "prons": [{"ipa": "ˈhʌnˌdeɪ"}]}
 {"spelling": "simp", "kind": "word", "prons": [{"ipa": "sɪmp"}]}
 {"spelling": "cannoli", "kind": "word", "prons": [{"ipa": "kəˈnoʊli"}, {"ipa": "kanˈnɔli", "lang": "it", "label": "original"}]}
+{"spelling": "Targaryen", "kind": "fiction", "context": "A Song of Ice and Fire", "prons": [{"ipa": "tɑɹˈɡɛɹiən"}]}
 ```

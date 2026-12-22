@@ -44,7 +44,20 @@ internal struct BuildRunner {
     ///   place.
     internal func run() throws(PipelineError) -> [String] {
         let manifest = try Manifest.read(root: root)
-        let imported = try importEverySource(manifest: manifest)
+        return try build(from: try importEverySource(manifest: manifest), manifest: manifest)
+    }
+
+    /// Merges what the sources gave, and writes the dictionary, the report, and what is left to
+    /// ask.
+    ///
+    /// - Parameters:
+    ///   - imported: What the sources gave.
+    ///   - manifest: The manifest.
+    /// - Returns: The lines to print.
+    /// - Throws: `PipelineError`, as `run()` does.
+    internal func build(from imported: ImportedSources, manifest: Manifest) throws(PipelineError)
+        -> [String]
+    {
         let importer = ImportRunner(root: root)
         let surnames = try importer.nameList(
             PipelineConstants.censusLastNames.rawValue, manifest: manifest)
@@ -55,14 +68,10 @@ internal struct BuildRunner {
             PipelineConstants.wordFrequency.rawValue, root: root, manifest: manifest)
         let words = try WordFrequencyList.read(wordFile.bytes, file: wordFile.path)
         let lists = try TestLists.read(words: words, root: root, manifest: manifest)
-        var merger = Merger(
-            names: names,
-            wordRanks: words.ranks,
-            personalNames: imported.personalNames,
-            drops: try DropList.read(root: root)
+        let merged = try merger(
+            names: names, wordRanks: words.ranks, imported: imported, manifest: manifest
         )
-        merger.placePopulations = try placePopulations(manifest: manifest)
-        let merged = try merger.merge(imported.records)
+        .merge(imported.records)
         let contents = DictionaryContents(
             dataVersion: manifest.dataVersion,
             sources: SourceRows.rows(of: manifest),
@@ -85,6 +94,7 @@ internal struct BuildRunner {
         let size = try DictionaryBuilder(sizeLimit: sizeLimit).build(contents, to: target) {
             () throws(PipelineError) in
             try write(report)
+            try writeQuestions(of: merged)
         }
         return [
             "\(PipelineConstants.dictionaryPath): \(merged.entries.count) entries, "
@@ -92,6 +102,33 @@ internal struct BuildRunner {
             "report: \(PipelineConstants.reportPath); disagreements: "
                 + "\(PipelineConstants.disagreementsPath)",
         ]
+    }
+
+    /// The merge with everything `build` knows: the lists, the drop list, the places'
+    /// populations, and the category step's answers and evidence.
+    ///
+    /// - Parameters:
+    ///   - names: The Census name lists.
+    ///   - wordRanks: The word-frequency ranks.
+    ///   - imported: What the sources gave.
+    ///   - manifest: The manifest.
+    /// - Returns: The merge.
+    /// - Throws: `PipelineError` when a listed file is missing, unreadable, or invalid.
+    private func merger(
+        names: NameLists, wordRanks: [String: Int], imported: ImportedSources, manifest: Manifest
+    ) throws(PipelineError) -> Merger {
+        var merger = Merger(
+            names: names,
+            wordRanks: wordRanks,
+            personalNames: imported.personalNames,
+            drops: try DropList.read(root: root)
+        )
+        merger.placePopulations = try placePopulations(manifest: manifest)
+        merger.categories = try CategoryAnswers.read(
+            folder: root.appendingPathComponent(PipelineConstants.categoriesFolder),
+            path: PipelineConstants.categoriesFolder)
+        merger.evidence = try categoryEvidence(manifest: manifest, imported: imported)
+        return merger
     }
 
     /// The population of each place of the Census list, by its context, "<Name>, <State>",
@@ -110,6 +147,37 @@ internal struct BuildRunner {
         return Merger.populations(of: try PlaceList.read(file.bytes, file: file.path).places)
     }
 
+    /// What the category step knows beyond the entries: Wiktionary's ordinary words, and what
+    /// the list of each AI answer says of it (REQ-CAT-1, REQ-CAT-3).
+    ///
+    /// - Parameters:
+    ///   - manifest: The manifest.
+    ///   - imported: What the sources gave.
+    /// - Returns: The evidence.
+    /// - Throws: `PipelineError` when the accepted chunks or a listed file cannot be read.
+    private func categoryEvidence(manifest: Manifest, imported: ImportedSources)
+        throws(PipelineError) -> CategoryEvidence
+    {
+        var facts: [String: BrandFact] = [:]
+        let code = PipelineConstants.wikidataBrandFacts.rawValue
+        if manifest.sources.contains(where: { $0.code == code }) {
+            let file = try RawFile.read(code, root: root, manifest: manifest)
+            facts = try BrandFacts.read(file.bytes, file: file.path)
+        }
+        var evidence = CategoryEvidence(
+            ordinaryWords: imported.ordinaryWords,
+            chunks: try AcceptedChunks.read(root: root),
+            brands: facts
+        )
+        let universes = PipelineConstants.wikidataUniverses.rawValue
+        if manifest.sources.contains(where: { $0.code == universes }) {
+            // REQ-CAT-7: the well-known fictional names the dictionary has as something else.
+            evidence.fictionalNames =
+                try FictionalNames.read(root: root, manifest: manifest).knownSeries
+        }
+        return evidence
+    }
+
     /// Imports every pronunciation source of the manifest that has an importer, then the override
     /// list.
     ///
@@ -119,12 +187,14 @@ internal struct BuildRunner {
     /// - Throws: `PipelineError` when a source cannot be imported or an override line is invalid.
     private func importEverySource(manifest: Manifest) throws(PipelineError) -> ImportedSources {
         var personalNames: Set<String> = []
+        var ordinaryWords: Set<ExactText> = []
         let importer = ImportRunner(root: root)
         var stats: [SourceStats] = []
         var records: [SourcedRecord] = []
         for source in manifest.sources where ImportRunner.hasImporter(source.code) {
             let result = try importer.importSource(source.code, manifest: manifest)
             personalNames.formUnion(result.personalNames)
+            ordinaryWords.formUnion(result.ordinaryWords)
             var sourceStats = SourceStats(
                 code: source.code,
                 rowsRead: result.rowsRead,
@@ -147,7 +217,26 @@ internal struct BuildRunner {
                 nullsSkipped: 0
             ))
         records += overrides.map { SourcedRecord(source: PipelineConstants.override, record: $0) }
-        return ImportedSources(stats: stats, records: records, personalNames: personalNames)
+        return ImportedSources(
+            stats: stats,
+            records: records,
+            personalNames: personalNames,
+            ordinaryWords: ordinaryWords
+        )
+    }
+
+    /// Writes what the category pass is still to be asked, and the lines of known kind to hide
+    /// among it, to `data/out/` (REQ-CAT-3, REQ-CAT-6).
+    ///
+    /// - Parameter merged: The merge's result.
+    /// - Throws: `PipelineError.writeFailed`.
+    private func writeQuestions(of merged: MergeResult) throws(PipelineError) {
+        try SafeFile.write(
+            Data(CategoryLines.text(of: merged.questions).utf8),
+            to: root.appendingPathComponent(PipelineConstants.uncategorizedPath))
+        try SafeFile.write(
+            Data(CategoryLines.text(of: merged.controls).utf8),
+            to: root.appendingPathComponent(PipelineConstants.categoryControlsPath))
     }
 
     /// Writes the report and the full list of disagreements to `data/out/` (REQ-OUT-2, D-118).

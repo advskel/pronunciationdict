@@ -308,10 +308,10 @@ files in git, and the documents.
 - [x] **M21** Accessibility, iPad, and the icon — 2026-12-19, commit "M21: Accessibility, iPad, and the icon"
 - [x] **M25** Speech, with the IPA in Apple's style (D-333) — 2026-12-19, commit "M25: Speech, with the IPA in Apple's style"
 - [x] **R4** Final review *(review)* — 2026-12-19, commit "R4: review fixes"
-- [ ] **M26** One card for each sound, and search that does not read the kind — in progress
-- [ ] **M27** Faster suggestions
-- [ ] **M28** Categories
-- [ ] **M29** Fictional names
+- [x] **M26** One card for each sound, and search that does not read the kind — 2026-12-21, commit "M26 to M29: one card for each sound, categories, and fictional names"
+- [x] **M27** Faster suggestions — 2026-12-21, in the same commit
+- [x] **M28** Categories — 2026-12-21, in the same commit
+- [x] **M29** Fictional names — 2026-12-21, in the same commit
 - [ ] **R6** Review: cards, categories, and fictional names (M26–M29) *(review)*
 - [ ] **M22** Release — in progress; waits for M26 to R6 (D-405)
 - [ ] **M23** Bring your own key for AI answers (after version 1)
@@ -1904,18 +1904,18 @@ kind, so that M28 can change the kinds without changing a search.
 §3 (REQ-FLOW-4, REQ-WF-1, -3 to -5); `03` §3.4; D-394 to D-398, D-400 to
 D-402; P-ENT-1, P-ENT-5, P-MRG-1, P-MRG-2, P-CAT-7.
 
-- [ ] `PronounceKit`: the twelve kinds and `topic`; contexts optional;
+- [x] `PronounceKit`: the twelve kinds and `topic`; contexts optional;
   plain entries (REQ-ENT-9), which the word forms use; the same-sound
   test over a group with ɝ read as ɚ.
-- [ ] `PronounceFlow`: cards by sound, their meanings, labels, sources,
+- [x] `PronounceFlow`: cards by sound, their meanings, labels, sources,
   and order; favorites by spelling and sound; the copied line; the
   phrases and compounds from plain entries.
-- [ ] The app: the card with its lines of meanings and "N more", the
+- [x] The app: the card with its lines of meanings and "N more", the
   Favorites row, VoiceOver, and the largest text sizes.
-- [ ] The pipeline: possessives left out; words cut from longer names;
+- [x] The pipeline: possessives left out; words cut from longer names;
   Wikipedia's optional (j); popularity and context keys without the
   kind; table 3.2's new rows.
-- [ ] The dictionary rebuilt, with a list of lookups (plurals,
+- [x] The dictionary rebuilt, with a list of lookups (plurals,
   possessives, phrases, compounds, typos, popular names) compared before
   and after, every difference intended.
 
@@ -1936,13 +1936,13 @@ several meanings, then the same search again.
 **Spec:** `04` §3, §4 (REQ-DB-2, -5, REQ-READ-2, -6); `05` §5
 (REQ-IDX-5); `07` §2 (REQ-SRCH-1, -2, -4); D-404; P-DEV-3, P-DEV-6.
 
-- [ ] `search_key.listed`, schema version 2, the reads, and the key list
+- [x] `search_key.listed`, schema version 2, the reads, and the key list
   without the keys that are not listed.
-- [ ] Prefix matches ranked together from the list and the dictionary,
+- [x] Prefix matches ranked together from the list and the dictionary,
   the same as before; typo matches from the list alone; every question
   whether a word is a key also asked of the dictionary.
-- [ ] The benchmark on the Mac before and after; the phone's Timing
-  check with M29's dictionary.
+- [x] The benchmark on the Mac before and after (p95 14.65 ms before,
+  11.96 ms with M29's dictionary). The phone's Timing check is R6's.
 
 **Decisions, setup:** none.
 
@@ -1957,13 +1957,13 @@ look for.
 **Spec:** `05` §4.1 (REQ-CAT-1 to -8), §5 (REQ-IDX-3); `08` §2; D-394,
 D-399; P-CAT-1 to -7.
 
-- [ ] The kinds the sources and the lists decide.
-- [ ] `build` writes what is left to ask; `categories` and
+- [x] The kinds the sources and the lists decide.
+- [x] `build` writes what is left to ask; `categories` and
   `check-categories`, with hidden lines; `data/categories/`, its
   instructions, its log, and `series.tsv`.
-- [ ] The answers applied at the end of the merge.
-- [ ] A pilot of 10 chunks, and the owner's look at 50 results.
-- [ ] The full run, and the dictionary rebuilt.
+- [x] The answers applied at the end of the merge.
+- [x] A pilot of 10 chunks, and the owner's look at 50 results.
+- [x] The full run, and the dictionary rebuilt.
 
 **Decisions:** the pilot's results (D-399).
 
@@ -1976,14 +1976,14 @@ D-399; P-CAT-1 to -7.
 **Spec:** `08` §1 to §3 (REQ-GEN-1 to -5, REQ-EVAL-1, -5); `05` §4.1
 (REQ-CAT-7); `09` §2; D-403; P-GEN-5, P-EVAL-2, P-CAT-6.
 
-- [ ] The lists: Wikidata by narrative universe and its Pokémon species,
+- [x] The lists: Wikidata by narrative universe and its Pokémon species,
   MTGJSON's Magic names, and `data/fictional-names.tsv`, in the
   manifest and in `licenses/DATA.md`.
-- [ ] The `fictional-names` list of `gaps`, with each line's series and
+- [x] The `fictional-names` list of `gaps`, with each line's series and
   detail, and the generator's instructions for it.
-- [ ] At least 40 fictional names in the evaluation set, the generator
+- [x] At least 40 fictional names in the evaluation set, the generator
   scored on them, and the owner's look at the figure.
-- [ ] The run, `fiction` meanings for names the dictionary has, and the
+- [x] The run, `fiction` meanings for names the dictionary has, and the
   dictionary rebuilt.
 
 **Decisions:** the score (D-403).
@@ -1999,6 +1999,7 @@ description says about a real person.
 
 - [ ] `docs/reviews/R6.md` written and presented
 - [ ] Approved fixes made with regression tests; the gate green
+- [ ] The phone's Timing check on the final dictionary (P-DEV-3, M27)
 - [ ] The Release build installed on the owner's iPhone, with exact
   steps to test; nothing uploaded or pushed (D-405)
 
@@ -2238,3 +2239,4 @@ against the code.
 | 2026-12-19 | R4 done: 47 findings (none high, 11 medium, 36 low) and 34 spec problems, decided with the owner as D-351 to D-366 (D-362 and D-363 narrowed after their first build), all fixed with regression tests by four agents in parallel; the dictionary rebuilt twice, data version 2026-12-19.5; `make check-faults` gains `check-faults-inputs`. Two answers wait for `/generate 2` before M22. |
 | 2026-12-20 | M22's planning (D-368 to D-377): with no A12 iPhone at hand, the times are measured on the owner's iPhone 16 Pro Max against stand-in limits, by a Debug-only Timing check; every raw input is kept; the age rating is 9+; the history rewrite uses git-filter-repo, removes the account name from all three places and the `Claude-Session` lines; the issues are the contact; free everywhere but China mainland; the agent takes the screenshots and carries out the outward steps at the owner's word. M22's entry gains boxes for the Timing check, the repository's readiness for the public, and the history rewrite; its Spec, Decisions, Setup, and Manual verification lines are rewritten; the coverage map counts REQ-UI-24 and -32 for M22. |
 | 2026-12-21 | M26's to M29's planning, in one round with the owner (D-394 to D-405): twelve kinds, one card for each sound, about 19,000 fictional names, and faster suggestions, all before 1.0, after App Review rejected build 2. M22 waits for them and R6. |
+| 2026-12-21 | M26 to M29 built together, since they share schema version 2 and one dictionary, and committed as one: twelve kinds, one card for each sound, the key list without rare AI-only names, the category pass (557 chunks) and the fictional names (79 chunks). Their chunks were committed with the code that reads them, not one by one, an exception to D-322. The owner looked at 50 results of the category pilot and at the generator's score on fictional names, and had both runs go on. D-406 to D-413 were added while building. The category pass ran 67 chunks more than the 490 planned: *Germany* and other frequent words that the dictionary had only as names had not been asked (P-CAT-1). |

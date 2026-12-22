@@ -124,68 +124,6 @@ public enum DisplayTexts {
         }
     }
 
-    /// The line under a card's spelling: its kinds, then its context if it has one
-    /// (REQ-UI-10, D-125, D-130).
-    ///
-    /// - Parameter card: The card.
-    /// - Returns: The line, such as "Place · Peabody, Massachusetts".
-    public static func kindLine(of card: EntryCard) -> String {
-        kindLine(kinds: card.kinds, context: card.context)
-    }
-
-    /// The line under a favorite's spelling: its card's line, or, when its copy cannot be read,
-    /// its kind, then its context if it has one, as its key keeps them (REQ-UI-17, D-251,
-    /// R3-7).
-    ///
-    /// - Parameter favorite: The favorite.
-    /// - Returns: The line, such as "Place · Peabody, Massachusetts".
-    public static func kindLine(of favorite: FavoriteItem) -> String {
-        guard let card = favorite.card else {
-            return kindLine(kinds: [favorite.key.kind], context: favorite.key.context)
-        }
-        return kindLine(of: card)
-    }
-
-    /// A line of kinds, then a context if there is one (REQ-UI-10, D-130).
-    ///
-    /// - Parameters:
-    ///   - kinds: The kinds.
-    ///   - context: The context, or empty for none.
-    /// - Returns: The line.
-    private static func kindLine(kinds: [EntryKind], context: String) -> String {
-        let parts =
-            kinds.map { String(localized: kindText($0)) } + (context.isEmpty ? [] : [context])
-        return parts.dropFirst().reduce(parts.first ?? "") { line, part in
-            String(localized: kindJoin(line, part))
-        }
-    }
-
-    /// The name of a kind (D-130).
-    ///
-    /// - Parameter kind: The kind.
-    /// - Returns: Its name.
-    private static func kindText(_ kind: EntryKind) -> LocalizedStringResource {
-        switch kind {
-        case .word:
-            LocalizedStringResource("Word", comment: "D-130: the kind word")
-
-        case .name:
-            LocalizedStringResource("Name", comment: "D-130: the kind name")
-
-        case .place:
-            LocalizedStringResource("Place", comment: "D-130: the kind place")
-
-        case .person:
-            LocalizedStringResource("Person", comment: "D-130: the kind person")
-
-        case .organization:
-            LocalizedStringResource("Organization", comment: "D-130: the kind organization")
-
-        case .topic:
-            LocalizedStringResource("Topic", comment: "D-130: the kind topic")
-        }
-    }
-
     /// An engine's name on a guess's source line (D-259).
     ///
     /// - Parameter source: A source code.

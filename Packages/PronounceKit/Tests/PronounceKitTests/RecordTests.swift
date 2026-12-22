@@ -54,6 +54,8 @@ internal struct RecordTests {
         #expect(
             Self.error(Self.line(kind: "place"))
                 == RecordError(field: "context", problem: .entry(.contextRequired)))
+        // D-395: a brand may say only what the spelling is.
+        #expect(Self.error(Self.line(kind: "brand")) == nil)
         #expect(
             Self.error(Self.line(kind: "word", prons: "[]"))
                 == RecordError(field: "prons", problem: .entry(.noPronunciations)))

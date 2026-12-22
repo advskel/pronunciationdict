@@ -71,6 +71,24 @@ internal struct WikipediaImporterTests {
     }
 
     @Test
+    internal func `D-411 a page that lists things about its subject is named for the subject`()
+        throws
+    {
+        for title in ["List of cemeteries in Idaho", "Outline of Idaho", "Names of Idaho"] {
+            let read = try Self.imported(
+                title: title,
+                lead: "Cemeteries in '''Idaho''' ({{IPAc-en|ˈ|aɪ|d|ə|h|oʊ}}) are many.",
+                shortDescription: "None"
+            )
+            let record = try #require(read.records.first)
+            #expect(record.spelling == "Idaho")
+            #expect(record.context == "Idaho")
+            #expect(record.detail == nil)
+            #expect(record.reference == title)
+        }
+    }
+
+    @Test
     internal func `D-162 a locally label in IPA gives a local pronunciation`() throws {
         let worcester = try #require(Self.records("Worcester, Massachusetts").first)
         #expect(worcester.pronunciations.map(\.ipa) == ["ˈwʊstɚ", "ˈwɪstə"])
@@ -114,7 +132,7 @@ internal struct WikipediaImporterTests {
     {
         let thusnelda = try #require(Self.records("219 Thusnelda").first)
         #expect(thusnelda.spelling == "219 Thusnelda" || thusnelda.spelling == "Thusnelda")
-        #expect(thusnelda.kind == .topic)
+        #expect(thusnelda.kind == .science)
         let siobhan = try #require(Self.records("Siobhan").first)
         #expect(siobhan.kind == .name)
         #expect(siobhan.spelling.hasPrefix("Siobh"))

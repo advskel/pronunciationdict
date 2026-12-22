@@ -13,6 +13,30 @@
         }
       }
     },
+    "%@ (AI)" : {
+      "comment" : "D-406: a description the AI wrote",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (AI)"
+          }
+        }
+      }
+    },
+    "%@ (local)" : {
+      "comment" : "REQ-UI-11: a place whose local pronunciation this is",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (local)"
+          }
+        }
+      }
+    },
     "%@ (may be wrong)" : {
       "comment" : "D-252: the end of the copied line of a guess or an AI answer",
       "extractionState" : "manual",
@@ -37,6 +61,18 @@
         }
       }
     },
+    "%@ (own pronunciation)" : {
+      "comment" : "REQ-UI-11: a person whose own pronunciation this is",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (own pronunciation)"
+          }
+        }
+      }
+    },
     "%@ + %@" : {
       "comment" : "REQ-UI-15: between the parts of a composed card",
       "extractionState" : "manual",
@@ -45,6 +81,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ + %@"
+          }
+        }
+      }
+    },
+    "%@ more" : {
+      "comment" : "REQ-UI-10: opens the full list of a kind's meanings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ more"
           }
         }
       }
@@ -73,6 +121,18 @@
         }
       }
     },
+    "%@, written by AI" : {
+      "comment" : "D-406: VoiceOver's reading of a description the AI wrote",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, written by AI"
+          }
+        }
+      }
+    },
     "%@: %@" : {
       "comment" : "D-252: the copied line of a card without a context",
       "extractionState" : "manual",
@@ -81,6 +141,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: %@"
+          }
+        }
+      }
+    },
+    "%@; %@" : {
+      "comment" : "REQ-UI-10: a semicolon between two meanings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@; %@"
           }
         }
       }
@@ -105,6 +177,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI answer"
+          }
+        }
+      }
+    },
+    "AI sorted part of the entries into their categories. The descriptions it wrote are marked \"(AI)\"." : {
+      "comment" : "D-406: the AI's part in the entries, on Data Sources",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI sorted part of the entries into their categories. The descriptions it wrote are marked \"(AI)\"."
           }
         }
       }
@@ -213,6 +297,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "BSD 2-Clause License"
+          }
+        }
+      }
+    },
+    "Brand" : {
+      "comment" : "D-394: the kind brand",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brand"
           }
         }
       }
@@ -385,6 +481,18 @@
         }
       }
     },
+    "Fiction" : {
+      "comment" : "D-394: the kind fiction",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiction"
+          }
+        }
+      }
+    },
     "From its parts" : {
       "comment" : "P-ENT-2: the label derived",
       "extractionState" : "manual",
@@ -405,6 +513,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "IPA, %@"
+          }
+        }
+      }
+    },
+    "Language or people" : {
+      "comment" : "D-394: the kind language, a language or a people",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language or people"
           }
         }
       }
@@ -477,6 +597,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "May be wrong"
+          }
+        }
+      }
+    },
+    "Medicine" : {
+      "comment" : "D-394: the kind medicine",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medicine"
+          }
+        }
+      }
+    },
+    "Myth & religion" : {
+      "comment" : "D-394: the kind myth",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Myth & religion"
           }
         }
       }
@@ -637,6 +781,18 @@
         }
       }
     },
+    "Science" : {
+      "comment" : "D-394: the kind science",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Science"
+          }
+        }
+      }
+    },
     "Search %@ ms; key list %@ ms, %@ MB" : {
       "comment" : "REQ-UI-24: the Debug line with the key list's load time and size",
       "extractionState" : "manual",
@@ -717,6 +873,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share figures"
+          }
+        }
+      }
+    },
+    "Show less" : {
+      "comment" : "REQ-UI-10: closes a kind's full list",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show less"
           }
         }
       }
@@ -897,6 +1065,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Timing on the full dictionary…"
+          }
+        }
+      }
+    },
+    "Title" : {
+      "comment" : "D-394: the kind title, a film, a show, a book, or a game",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
           }
         }
       }

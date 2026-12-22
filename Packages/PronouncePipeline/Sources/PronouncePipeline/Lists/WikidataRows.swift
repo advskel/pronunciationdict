@@ -1,7 +1,8 @@
 import Foundation
 
-/// The rows of a Wikidata query's answer, as the lists of D-389 write it in JSON: each row an
-/// item, its English label, a count that ranks it, and for a US feature its state.
+/// The rows of a Wikidata query's answer, as the lists of D-389, D-399, and D-403 write it in
+/// JSON: each row an item, its English label, a count that ranks it, and what else the query
+/// asks for: a state, a description, a universe.
 internal struct WikidataRows: Equatable {
     /// One row of the answer.
     internal struct Row: Equatable {
@@ -16,7 +17,16 @@ internal struct WikidataRows: Equatable {
         internal let count: Int
 
         /// The US state the item lies in, if the row names one.
-        internal let state: String?
+        internal var state: String?
+
+        /// The item's English description, if the row has one.
+        internal var description: String?
+
+        /// The narrative universe the item is from, if the row names one (D-403).
+        internal var universe: String?
+
+        /// Whether the row counts the item as an organization other than a company (REQ-CAT-1).
+        internal var isOrganization = false
     }
 
     /// The answer, as a SPARQL query service writes it in JSON.
@@ -44,6 +54,15 @@ internal struct WikidataRows: Equatable {
 
         /// The state's English label, when the query asks for one and the item has it.
         let state: Value?
+
+        /// The item's English description, when the query asks for it and the item has one.
+        let description: Value?
+
+        /// The English label of the item's narrative universe, when the query asks for it.
+        let universe: Value?
+
+        /// How many kinds of organization the item is, as text, when the query counts them.
+        let organization: Value?
     }
 
     /// One value of a row.
@@ -81,7 +100,10 @@ internal struct WikidataRows: Equatable {
                     item: binding.item.value,
                     label: binding.label.value,
                     count: count,
-                    state: binding.state?.value
+                    state: binding.state?.value,
+                    description: binding.description?.value,
+                    universe: binding.universe?.value,
+                    isOrganization: (Int(binding.organization?.value ?? "") ?? 0) > 0
                 ))
         }
         return Self(rows: read)

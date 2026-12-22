@@ -68,6 +68,22 @@ internal struct EvaluationTests {
     }
 
     @Test
+    internal func `D-403 a fictional name of the set is fiction with its series`() throws {
+        let line = { (kind: String, context: String) in
+            EvaluationFixture.line(
+                "Fremen",
+                kind: kind,
+                context: context,
+                prons: [EvaluationFixture.pron("ˈfɹɛmən")],
+                category: EvaluationCategory.fictionalName.rawValue
+            )
+        }
+        let items = try EvaluationFixture.items([line("fiction", "Dune"), line("name", "")])
+        let problems = EvaluationSet.problems(items).filter { $0.contains("D-403: a fictional") }
+        #expect(problems.count == 1)
+    }
+
+    @Test
     internal func `REQ-REC-3 an item breaking the record rules is refused with its line`() throws {
         let unknownField = EvaluationFixture.line(
             "lead",
@@ -88,7 +104,9 @@ internal struct EvaluationTests {
         #expect(EvaluationSet.problems(try Self.fullSet()).isEmpty)
         let short = EvaluationSet.problems(try Self.fullSet(short: .slang))
         #expect(short.contains { $0.hasPrefix("P-EVAL-2: 29 slang") })
-        #expect(short.contains { $0.hasPrefix("P-EVAL-1: 299") })
+        // The floors add up to more than P-EVAL-1, so only a set cut short is under it.
+        let small = EvaluationSet.problems(Array(try Self.fullSet().prefix(299)))
+        #expect(small.contains { $0.hasPrefix("P-EVAL-1: 299") })
     }
 
     @Test

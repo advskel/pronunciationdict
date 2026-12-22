@@ -116,7 +116,7 @@ public final class TimingCheck {
         for text in TimingQueries.lookups(rows) {
             let elapsed = clock.start()
             let outcome = try await lookup.outcome(for: text, correcting: true, turnedDown: [])
-            _ = builder.cards(for: outcome.entries)
+            _ = builder.cards(for: outcome.entries, typed: outcome.text)
             times.append(elapsed())
         }
         return TimingFigures(times: times)

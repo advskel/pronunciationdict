@@ -46,7 +46,7 @@ extension SearchModel {
     ///
     /// - Parameter favorite: The favorite.
     public func submit(favorite: FavoriteItem) async {
-        await submit(suggestion: favorite.key.spelling)
+        await submit(suggestion: favorite.spelling)
     }
 
     /// After a correction, looks up the query as typed without correcting it: step 4 only

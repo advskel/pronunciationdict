@@ -29,6 +29,15 @@ public struct SameSoundKey: Sendable, Hashable {
     ///
     /// - Parameter ipa: The pronunciation.
     public init(_ ipa: AmericanIPA) {
+        self.init(ipa, joinsRColoredVowels: false)
+    }
+
+    /// Makes the key of a pronunciation taken alone, as the merge or as a card reads it.
+    ///
+    /// - Parameters:
+    ///   - ipa: The pronunciation.
+    ///   - joinsRColoredVowels: Whether ɝ is read as ɚ, as a card reads it (REQ-UI-9).
+    private init(_ ipa: AmericanIPA, joinsRColoredVowels: Bool) {
         let syllables = Array(ipa.words.joined())
         phonemes = syllables.flatMap { syllable in
             // D-27, D-112: an ɪ without primary stress reads as ə, secondary stress being
@@ -36,7 +45,11 @@ public struct SameSoundKey: Sendable, Hashable {
             // (REQ-IPA-5), so it is unstressed here without a rule of its own.
             let isStressed = syllable.stress == .primary
             return syllable.phonemes.map { phoneme in
-                !isStressed && phoneme == IPASymbols.reducibleVowel ? IPASymbols.schwa : phoneme
+                if joinsRColoredVowels, phoneme == IPASymbols.rColoredVowel {
+                    return IPASymbols.rColoredSchwa
+                }
+                return !isStressed && phoneme == IPASymbols.reducibleVowel
+                    ? IPASymbols.schwa : phoneme
             }
         }
         primaries = syllables.indices.filter { syllables[$0].stress == .primary }
@@ -52,10 +65,32 @@ public struct SameSoundKey: Sendable, Hashable {
     /// - Parameter forms: The pronunciations.
     /// - Returns: The key of each pronunciation.
     public static func keys(of forms: some Sequence<AmericanIPA>) -> [AmericanIPA: Self] {
+        keys(of: forms, joinsRColoredVowels: false)
+    }
+
+    /// The keys that put pronunciations on the cards of a result (REQ-UI-9, D-396): those of
+    /// `keys(of:)`, with ɝ read as ɚ, which sources write for one another in a syllable without
+    /// stress (*Berlin* bɝˈlɪn and bɚˈlɪn) and which are respelled alike.
+    ///
+    /// - Parameter forms: The pronunciations of the entries that share a spelling.
+    /// - Returns: The key of each pronunciation.
+    public static func cardKeys(of forms: some Sequence<AmericanIPA>) -> [AmericanIPA: Self] {
+        keys(of: forms, joinsRColoredVowels: true)
+    }
+
+    /// The keys of a set of pronunciations, as the merge or as a card reads them.
+    ///
+    /// - Parameters:
+    ///   - forms: The pronunciations.
+    ///   - joinsRColoredVowels: Whether ɝ is read as ɚ.
+    /// - Returns: The key of each pronunciation.
+    private static func keys(
+        of forms: some Sequence<AmericanIPA>, joinsRColoredVowels: Bool
+    ) -> [AmericanIPA: Self] {
         let distinct = Array(Set(forms)).sorted { lhs, rhs in
             lhs.text.unicodeScalars.lexicographicallyPrecedes(rhs.text.unicodeScalars)
         }
-        let keys = distinct.map(Self.init)
+        let keys = distinct.map { Self($0, joinsRColoredVowels: joinsRColoredVowels) }
         // Each form's class, as the index of the class's first form (`distinct` is sorted).
         var classes = Array(distinct.indices)
         for index in distinct.indices {

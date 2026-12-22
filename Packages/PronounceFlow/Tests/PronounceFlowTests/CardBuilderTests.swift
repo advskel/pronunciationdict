@@ -13,16 +13,16 @@ internal struct CardBuilderTests {
     /// - Throws: An error if the fixture cannot be read.
     private static func fixtureCards(_ query: String) async throws -> [EntryCard] {
         let dictionary = try await FixtureDictionary.opened()
-        let entries = try await ExactLookup(reader: dictionary.reader).entries(for: query)
-        return CardBuilder(sources: dictionary.sources).cards(for: entries)
+        let entries = try await ExactLookup(reader: dictionary.reader).sortedEntries(for: query)
+        return CardBuilder(sources: dictionary.sources).cards(for: entries, typed: query)
     }
 
-    /// The cards for entries made in a test.
+    /// The cards for entries made in a test, for a query none of them is spelled as.
     ///
-    /// - Parameter entries: The entries.
+    /// - Parameter entries: The entries, in `sort` order.
     /// - Returns: The cards.
     private static func cards(_ entries: [Entry]) -> [EntryCard] {
-        CardBuilder(sources: TestEntries.sources).cards(for: entries)
+        CardBuilder(sources: TestEntries.sources).cards(for: entries, typed: "")
     }
 
     @Test
@@ -145,73 +145,6 @@ internal struct CardBuilderTests {
         let guess = try TestEntries.american("blɔɹp", ["cmudict"], label: .guess, note: nil)
         let card = try #require(Self.cards([TestEntries.entry("blorp", .word, [guess])]).first)
         #expect(card.pronunciations.first?.flags == [.mayBeWrong])
-    }
-
-    @Test
-    internal func `D-125 a word and a name with the same letters and pronunciations share a card`()
-        throws
-    {
-        let word = try TestEntries.entry(
-            "bill", .word, [TestEntries.american("bɪl", ["misaki_gold", "cmudict"])])
-        let name = try TestEntries.entry(
-            "Bill",
-            .name,
-            [TestEntries.american("bɪl", ["amepd", "cmudict"])],
-            context: "",
-            detail: "surname and given name"
-        )
-        let cards = Self.cards([word, name])
-        #expect(cards.count == 1)
-        let card = try #require(cards.first)
-        #expect(card.spelling == "Bill")
-        #expect(card.kinds == [.word, .name])
-        #expect(card.detail == "surname and given name")
-        #expect(card.pronunciations.map(\.sourceNames) == [["Misaki (gold)", "AmEPD", "CMUdict"]])
-    }
-
-    @Test
-    internal func `D-125 a possessive and a surname stay two cards`() throws {
-        let possessive = try TestEntries.entry(
-            "al's", .word, [TestEntries.american("ælz", ["amepd", "cmudict"])])
-        let surname = try TestEntries.entry(
-            "Als", .name, [TestEntries.american("ælz", ["misaki_silver", "amepd"])])
-        #expect(Self.cards([possessive, surname]).map(\.spelling) == ["al's", "Als"])
-    }
-
-    @Test
-    internal func `D-125 a different label, note, or pronunciation keeps two cards`() throws {
-        let word = try TestEntries.entry("rose", .word, [TestEntries.american("ɹoʊz", ["amepd"])])
-        let others = try [
-            TestEntries.american("ɹoʊz", ["generated"], label: .aiAnswer, note: nil),
-            TestEntries.american("ɹoʊz", ["amepd"], label: .common, note: "noun"),
-            TestEntries.american("ɹoʊs", ["amepd"]),
-        ]
-        for other in others {
-            let name = try TestEntries.entry("Rose", .name, [other])
-            #expect(Self.cards([word, name]).count == 2)
-        }
-        let both = try [
-            TestEntries.american("ɹoʊz", ["amepd"]), TestEntries.american("ɹoʊs", ["amepd"]),
-        ]
-        let twoPronunciations = try TestEntries.entry("Rose", .name, both)
-        #expect(Self.cards([word, twoPronunciations]).count == 2)
-        let twoWords = try TestEntries.entry("Rose", .word, [TestEntries.american("ɹoʊz", ["x"])])
-        #expect(Self.cards([word, twoWords]).count == 2)
-    }
-
-    @Test
-    internal func `D-125 the same IPA in another original language keeps two cards (R1-28)`()
-        throws
-    {
-        let american = try TestEntries.american("ɹoʊz", ["amepd"])
-        let word = try TestEntries.entry(
-            "rose", .word, [american, TestEntries.original("ʁoz", "fr", note: nil)])
-        let name = try TestEntries.entry(
-            "Rose", .name, [american, TestEntries.original("ʁoz", "de", note: nil)])
-        #expect(Self.cards([word, name]).count == 2)
-        let sameLanguage = try TestEntries.entry(
-            "Rose", .name, [american, TestEntries.original("ʁoz", "fr", note: nil)])
-        #expect(Self.cards([word, sameLanguage]).count == 1)
     }
 
     @Test

@@ -82,7 +82,8 @@ internal struct StubReader: EntryReading {
         if let error {
             throw error
         }
-        return Array(keys.filter { key == nil || $0.key > (key ?? "") }.prefix(limit))
+        let listed = keys.filter(\.isListed)
+        return Array(listed.filter { key == nil || $0.key > (key ?? "") }.prefix(limit))
     }
 
     /// The stub's keys that start with some text, most popular first.
@@ -100,6 +101,21 @@ internal struct StubReader: EntryReading {
         }
         let found = keys.filter { $0.key.hasPrefix(prefix) }
         return Array(found.sorted { $0.popularity > $1.popularity }.prefix(limit))
+    }
+
+    /// The stub's keys that are not listed and start with some text, most popular first.
+    ///
+    /// - Parameters:
+    ///   - prefix: The text.
+    ///   - limit: The most rows.
+    /// - Returns: The rows.
+    /// - Throws: The stub's error, if it has one.
+    internal func unlistedSearchKeys(startingWith prefix: String, limit: Int)
+        throws(DictionaryReadError) -> [SearchKeyRow]
+    {
+        Array(
+            try searchKeys(startingWith: prefix, limit: keys.count).filter { !$0.isListed }
+                .prefix(limit))
     }
 
     /// The stub's full-text matches, or its error.

@@ -14,6 +14,9 @@ internal enum GapList: String, Sendable {
     /// Wikidata's fictional characters and places, deities, and mythical beings (D-389).
     case fiction = "fiction"
 
+    /// The words of fictional names, each with its series (D-403).
+    case fictionalNames = "fictional-names"
+
     /// Wikidata's dishes, drinks, grape varieties, and distilleries (D-389).
     case food = "food"
 
@@ -35,7 +38,7 @@ internal enum GapList: String, Sendable {
     /// The lists in P-GEN-5's order.
     internal static let ordered: [Self] = [
         .places, .surnames, .givenNames, .words, .drugs, .brands, .features, .food, .fiction,
-        .notableNames,
+        .notableNames, .fictionalNames,
     ]
 
     /// The kind of entry each list's lines and canaries are (D-319): places and features are
@@ -51,6 +54,28 @@ internal enum GapList: String, Sendable {
 
         case .words, .drugs, .brands, .food, .fiction:
             .word
+
+        case .fictionalNames:
+            .fiction
         }
+    }
+
+    /// The kinds of entry the list's canaries may be: its own, and for the fictional names, few
+    /// of which two source families give, mythical and ordinary names too (REQ-GEN-2, D-403).
+    internal var canaryKinds: [EntryKind] {
+        self == .fictionalNames ? [.fiction, .myth, .name] : [kind]
+    }
+
+    /// The kinds an answer to a line may have (REQ-GEN-4, D-318): for a line with a context, a
+    /// `place`, or in the fictional names `fiction`; for one without, a `word` or a `name`, or
+    /// there also a `myth`.
+    ///
+    /// - Parameter hasContext: Whether the line has a context.
+    /// - Returns: The kinds.
+    internal func answerKinds(hasContext: Bool) -> Set<EntryKind> {
+        if self == .fictionalNames {
+            return hasContext ? [.fiction] : [.word, .name, .myth]
+        }
+        return hasContext ? [.place] : [.word, .name]
     }
 }

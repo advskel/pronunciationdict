@@ -26,4 +26,8 @@ internal struct MergeUnit: Sendable {
     /// Its place among its record's pronunciations, from 0, which an entry of AI answers alone
     /// keeps (D-360).
     internal var position = 0
+
+    /// Whether it comes from an article whose title is not the spelling itself, such as
+    /// *Nice (biscuit)*, and so does not change the entry's own order (REQ-CAT-5, D-407).
+    internal var isBehind = false
 }

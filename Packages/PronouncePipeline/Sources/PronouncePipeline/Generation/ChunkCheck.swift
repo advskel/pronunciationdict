@@ -5,8 +5,9 @@ import PronounceKit
 ///
 /// An answer matches the line asked with its spelling's search key and its exact context; a
 /// line with a context must be answered with a `place`, and one without with a `word` or a
-/// `name`. A line asked fails when its answer is missing, invalid (`08` §1), or given twice,
-/// and each answer that matches no line asked is one more failure (D-318).
+/// `name`, or as D-403 says for the fictional names. A line asked fails when its answer is
+/// missing, invalid (`08` §1), or given twice, and each answer that matches no line asked is one
+/// more failure (D-318).
 internal struct ChunkCheck: Sendable {
     /// The JSON field of a record's spelling.
     private static let spellingField = "spelling"
@@ -39,7 +40,8 @@ internal struct ChunkCheck: Sendable {
     ///   - lines: The lines asked, canaries included, in their order.
     ///   - canaries: The chunk's canaries.
     ///   - answers: The answer lines, the parts joined (D-314); blank lines are ignored.
-    internal init(lines: [GapLine], canaries: [Canary], answers: [String]) {
+    ///   - list: The list, which says what kinds an answer may have (D-403).
+    internal init(lines: [GapLine], canaries: [Canary], answers: [String], list: GapList) {
         var found: [GapMatch: [Record?]] = [:]
         let lineMatches = Set(lines.map(\.match))
         var unasked = 0
@@ -48,7 +50,8 @@ internal struct ChunkCheck: Sendable {
                 unasked += 1
                 continue
             }
-            found[match, default: []].append(Self.record(answer, match: match))
+            let kinds = list.answerKinds(hasContext: !match.context.isEmpty)
+            found[match, default: []].append(Self.record(answer, match: match, kinds: kinds))
         }
         let canaryMatches = Set(canaries.map(\.line.match))
         var keptRecords: [Record] = []
@@ -67,7 +70,7 @@ internal struct ChunkCheck: Sendable {
             if canaryMatches.contains(line.match) {
                 canaryAnswers[line.match] = record
             } else {
-                keptRecords.append(Self.unreviewed(record))
+                keptRecords.append(Self.unreviewed(record, detail: line.detail))
             }
         }
         let close = canaries.count { canary in
@@ -107,20 +110,25 @@ internal struct ChunkCheck: Sendable {
     /// - Parameters:
     ///   - answer: The line.
     ///   - match: Its match.
+    ///   - kinds: The kinds it may have.
     /// - Returns: The record, or nil when the answer is invalid.
-    private static func record(_ answer: String, match: GapMatch) -> Record? {
+    private static func record(_ answer: String, match: GapMatch, kinds: Set<EntryKind>)
+        -> Record?
+    {
         guard let record = try? AnswerCheck.check(lines: [answer], query: match.key).first else {
             return nil
         }
-        let kinds: Set<EntryKind> = match.context.isEmpty ? [.word, .name] : [.place]
         return kinds.contains(record.kind) ? record : nil
     }
 
-    /// A record with every pronunciation marked not reviewed (`05` §3, D-323).
+    /// A record with every pronunciation marked not reviewed (`05` §3, D-323), and with its
+    /// line's detail (D-403).
     ///
-    /// - Parameter record: The record.
+    /// - Parameters:
+    ///   - record: The record.
+    ///   - detail: The whole name its line gives, or no text.
     /// - Returns: The same record, not reviewed.
-    private static func unreviewed(_ record: Record) -> Record {
+    private static func unreviewed(_ record: Record, detail: String) -> Record {
         let pronunciations = record.pronunciations.map { pronunciation in
             RecordPronunciation(
                 ipa: pronunciation.ipa,
@@ -136,7 +144,7 @@ internal struct ChunkCheck: Sendable {
                 kind: record.kind,
                 pronunciations: pronunciations,
                 context: record.context,
-                detail: record.detail,
+                detail: detail.isEmpty ? record.detail : detail,
                 reference: record.reference
             )) ?? record
     }

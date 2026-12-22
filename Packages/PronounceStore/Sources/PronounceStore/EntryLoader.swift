@@ -9,7 +9,7 @@ import PronounceKit
 internal enum EntryLoader {
     /// The columns of `entry` that a query handed to `entries` must select.
     internal static let entryColumns =
-        "entry.id, entry.spelling, entry.kind, entry.context, entry.detail"
+        "entry.id, entry.spelling, entry.kind, entry.context, entry.detail, entry.detail_ai"
 
     /// Reads the entries a query selects, in its order.
     ///
@@ -56,13 +56,15 @@ internal enum EntryLoader {
         let spelling: String = try row.value("spelling", in: "entry")
         let context: String = try row.value("context", in: "entry")
         let detail: String? = try row.value("detail", in: "entry")
+        let isDetailFromAI: Bool = try row.value("detail_ai", in: "entry")
         do {
             return try Entry(
                 spelling: spelling,
                 kind: kind,
                 pronunciations: pronunciations,
                 context: context,
-                detail: detail
+                detail: detail,
+                isDetailFromAI: isDetailFromAI
             )
         } catch {
             throw DictionaryReadError.damaged("entry \(rowID): \(error)")

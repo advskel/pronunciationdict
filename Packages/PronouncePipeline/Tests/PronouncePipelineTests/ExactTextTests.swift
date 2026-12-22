@@ -62,11 +62,11 @@ internal struct ExactTextTests {
         // each of them against the third by code point, and six input orders gave three results.
         let records = [
             try MergeFixture.specific(
-                "wikipedia", Self.composed, .topic, ["kæˈfeɪ"], context: "A"),
+                "wikipedia", Self.composed, .place, ["kæˈfeɪ"], context: "A"),
             try MergeFixture.specific(
-                "wikipedia", Self.decomposed, .topic, ["kæˈfeɪ"], context: "B"),
+                "wikipedia", Self.decomposed, .place, ["kæˈfeɪ"], context: "B"),
             try MergeFixture.specific(
-                "wikipedia", "Cafe\u{0302}", .topic, ["kæˈfeɪ"], context: "C"),
+                "wikipedia", "Cafe\u{0302}", .place, ["kæˈfeɪ"], context: "C"),
         ]
         for order in Self.orders(of: records) {
             let result = try MergeFixture.merge(order)

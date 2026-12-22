@@ -102,4 +102,35 @@ internal struct EntryCopyTests {
                 from: text.replacingOccurrences(of: #""spelling":"live""#, with: #""spelling":"""#))
         }
     }
+
+    @Test
+    internal func `D-406 a copy keeps whether the AI wrote the detail, and an older copy has none`()
+        throws
+    {
+        let sound = try Pronunciation(
+            ipa: "ˈdʒɝməni",
+            language: .americanEnglish,
+            label: .common,
+            sources: [SourceCode(rawValue: "cmudict")],
+            confidence: 0.8
+        )
+        let entry = try Entry(
+            spelling: "Germany",
+            kind: .place,
+            pronunciations: [sound],
+            detail: "Country in Europe",
+            isDetailFromAI: true
+        )
+        let text = EntryCopy.text(of: [entry])
+        #expect(try EntryCopy.entries(from: text) == [entry])
+        let older = text.replacingOccurrences(of: #""detailBy":"ai","#, with: "")
+        #expect(older != text)
+        let read = try #require(try EntryCopy.entries(from: older).first)
+        #expect(read.detail == "Country in Europe")
+        #expect(!read.isDetailFromAI)
+        // Without a detail there is nothing to mark.
+        let bare = try Entry(
+            spelling: "Germany", kind: .place, pronunciations: [sound], isDetailFromAI: true)
+        #expect(!bare.isDetailFromAI)
+    }
 }

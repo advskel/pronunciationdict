@@ -1,7 +1,7 @@
 {"spelling": "Cairo", "kind": "place", "context": "Cairo", "detail": "Capital and largest city of Egypt", "ref": "Cairo", "prons": [{"ipa": "ˈkaɪɹoʊ", "lang": "en-US", "tags": []}]}
 {"spelling": "Des Moines", "kind": "place", "context": "Des Moines, Iowa", "detail": "Capital and most populous city of Iowa, US", "ref": "Des Moines, Iowa", "prons": [{"ipa": "də ˈmɔɪn", "lang": "en-US", "tags": []}]}
 {"spelling": "Łódź", "kind": "place", "context": "Łódź", "detail": "City in central Poland", "ref": "Łódź", "prons": [{"ipa": "ludʒ", "lang": "en-US", "tags": []}]}
-{"spelling": "quinoa", "kind": "topic", "context": "Quinoa", "detail": "Edible plant in the family Amaranthaceae", "ref": "Quinoa", "prons": [{"ipa": "ˈkinwɑ", "lang": "en-US", "tags": []}, {"ipa": "kiˈnoʊə", "lang": "en-US", "tags": []}]}
+{"spelling": "quinoa", "kind": "science", "context": "Quinoa", "detail": "Edible plant in the family Amaranthaceae", "ref": "Quinoa", "prons": [{"ipa": "ˈkinwɑ", "lang": "en-US", "tags": []}, {"ipa": "kiˈnoʊə", "lang": "en-US", "tags": []}]}
 {"spelling": "Toronto", "kind": "place", "context": "Toronto", "detail": "Most populous city in Canada", "ref": "Toronto", "prons": [{"ipa": "təˈɹɑntoʊ", "lang": "en-US", "tags": []}, {"ipa": "təˈɹɑnoʊ", "lang": "en-US", "label": "local", "tags": []}]}
 {"spelling": "Worcester", "kind": "place", "context": "Worcester, Massachusetts", "detail": "City in Massachusetts, United States", "ref": "Worcester, Massachusetts", "prons": [{"ipa": "ˈwʊstɚ", "lang": "en-US", "tags": []}, {"ipa": "ˈwɪstə", "lang": "en-US", "label": "local", "tags": []}]}
 {"spelling": "Cairo", "kind": "place", "context": "Cairo, Illinois", "detail": "City in the United States", "ref": "Cairo, Illinois", "prons": [{"ipa": "ˈkɛɹoʊ", "lang": "en-US", "tags": []}]}
@@ -9,3 +9,7 @@
 {"spelling": "Koch", "kind": "person", "context": "Ed Koch", "detail": "Mayor of New York City from 1978 to 1989", "ref": "Ed Koch", "prons": [{"ipa": "kɑtʃ", "lang": "en-US", "tags": []}]}
 {"spelling": "Koch", "kind": "name", "ref": "Koch (surname)", "prons": [{"ipa": "koʊk", "lang": "en-US", "tags": []}, {"ipa": "kɑtʃ", "lang": "en-US", "tags": []}, {"ipa": "kɑk", "lang": "en-US", "tags": []}, {"ipa": "kʊk", "lang": "en-US", "tags": []}, {"ipa": "kɔk", "lang": "en-US", "tags": []}]}
 {"spelling": "Nike, Inc.", "kind": "organization", "context": "Nike, Inc.", "detail": "American athletic equipment company", "ref": "Nike, Inc.", "prons": [{"ipa": "ˈnaɪki", "lang": "en-US", "tags": []}, {"ipa": "naɪk", "lang": "en-US", "tags": []}]}
+{"spelling": "Anubis", "kind": "myth", "context": "Anubis", "detail": "Ancient Egyptian god of funerary rites", "ref": "Anubis", "prons": [{"ipa": "əˈnubɪs", "lang": "en-US", "tags": []}]}
+{"spelling": "Comanche", "kind": "language", "context": "Comanche", "detail": "Southern Plains Native American tribe", "ref": "Comanche", "prons": [{"ipa": "kəˈmæntʃi", "lang": "en-US", "tags": []}]}
+{"spelling": "Bass", "kind": "brand", "context": "Bass Brewery", "detail": "British brewery", "ref": "Bass Brewery", "prons": [{"ipa": "bæs", "lang": "en-US", "tags": []}]}
+{"spelling": "Koyaanisqatsi", "kind": "title", "context": "Koyaanisqatsi", "detail": "1982 film by Godfrey Reggio", "ref": "Koyaanisqatsi", "prons": [{"ipa": "koʊˌjɑniˈskɑtsi", "lang": "en-US", "tags": []}]}

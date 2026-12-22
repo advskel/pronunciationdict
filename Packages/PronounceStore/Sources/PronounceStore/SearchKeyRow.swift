@@ -1,5 +1,5 @@
-/// One row of the `search_key` table: a distinct key, its popularity, and the text a suggestion
-/// shows for it (REQ-DB-5, REQ-READ-2).
+/// One row of the `search_key` table: a distinct key, its popularity, the text a suggestion
+/// shows for it, and whether the key list in memory has it (REQ-DB-5, REQ-READ-2).
 public struct SearchKeyRow: Sendable, Hashable {
     /// The search key (REQ-KEY-1).
     public let key: String
@@ -10,15 +10,21 @@ public struct SearchKeyRow: Sendable, Hashable {
     /// The text a suggestion shows (REQ-IDX-4).
     public let display: String
 
+    /// Whether the key list in memory has the key: false when every entry of the key is a `name`
+    /// that only the AI answers give (REQ-IDX-5, D-404).
+    public let isListed: Bool
+
     /// Makes a row.
     ///
     /// - Parameters:
     ///   - key: The key.
     ///   - popularity: Its popularity.
     ///   - display: The text shown.
-    public init(key: String, popularity: Int, display: String) {
+    ///   - isListed: Whether the key list in memory has the key.
+    public init(key: String, popularity: Int, display: String, isListed: Bool = true) {
         self.key = key
         self.popularity = popularity
         self.display = display
+        self.isListed = isListed
     }
 }

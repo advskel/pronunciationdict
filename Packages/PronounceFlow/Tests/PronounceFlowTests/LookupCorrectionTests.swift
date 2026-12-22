@@ -174,4 +174,56 @@ internal struct LookupCorrectionTests {
         #expect(built.entries.first?.detail == "from Adres")
         #expect(built.correction == nil)
     }
+
+    @Test
+    internal func `D-413 a form of an AI-only name is not corrected to the name itself`()
+        async throws
+    {
+        let entries = try [
+            "tionne": [
+                TestEntries.entry(
+                    "Tionne", .name, [TestEntries.american("tiˈɑn", ["generated"])])
+            ],
+            "tonnes": [
+                TestEntries.entry("tonnes", .word, [TestEntries.american("tʌnz", ["cmudict"])])
+            ],
+        ]
+        // *Tionne* is the nearest key to *Tionnes*, popular enough to be corrected to.
+        let near = StubReader(entries, error: nil, keys: [Self.row("tionne", 90, "Tionne")])
+        // With only *tonnes* to correct to, a plural is taken for a typo of it (D-353), and a
+        // possessive, whose apostrophe nobody types by mistake, is not.
+        let far = StubReader(entries, error: nil, keys: [Self.row("tonnes", 100, "tonnes")])
+        for (reader, query, corrected) in [
+            (near, "tionnes", nil), (near, "Tionne's", nil), (far, "Tionne's", nil),
+            (far, "tionnes", "tonnes"),
+        ] {
+            let keyList = KeyListLoader()
+            await keyList.start(reading: reader)
+            let outcome = try await Lookup(reader: reader, keyList: keyList)
+                .outcome(for: query, correcting: true, turnedDown: [])
+            #expect(outcome.correction?.shown == corrected, "\(query)")
+            #expect(
+                outcome.entries.first?.detail == (corrected == nil ? "from Tionne" : nil),
+                "\(query)")
+        }
+    }
+
+    @Test
+    internal func `D-404 a word only an unlisted key has is known, so it is not corrected`()
+        async throws
+    {
+        // *Peabodi* is an AI-only surname one letter from *Peabody*: the list lacks it, but the
+        // dictionary has it, so the query keeps it.
+        let rows = [
+            SearchKeyRow(key: "maslach", popularity: 70, display: "Maslach"),
+            SearchKeyRow(key: "peabodi", popularity: 40, display: "Peabodi", isListed: false),
+            SearchKeyRow(key: "peabody", popularity: 89, display: "Peabody"),
+        ]
+        let known = try await Self.lookup(keys: rows).outcome(
+            for: "peabodi maslach", correcting: true, turnedDown: [])
+        #expect(known.correction == nil)
+        let unknown = try await Self.lookup(keys: rows.filter(\.isListed)).outcome(
+            for: "peabodi maslach", correcting: true, turnedDown: [])
+        #expect(unknown.correction?.shown == "Peabody maslach")
+    }
 }

@@ -4,9 +4,10 @@ import PronounceStore
 /// Merges every source's records into one set of entries, the same way whatever order they
 /// arrive in (`05` §4, §5, REQ-PIPE-2).
 ///
-/// It discards nothing (D-7) but what the drop list names (REQ-MRG-10, D-188) and the
-/// original-language pronunciations of an entry without an American one, which A-8 leaves out
-/// and the report counts (D-150).
+/// It discards nothing (D-7) but what the drop list names (REQ-MRG-10, D-188), the possessives
+/// the lookup answers without an entry (REQ-MRG-11, D-400), and the original-language
+/// pronunciations of an entry without an American one, which A-8 leaves out and the report
+/// counts (D-150).
 ///
 /// Every choice among records is made by rank and then by code point, and text is compared by
 /// its scalars, so neither the order of the records nor a Dictionary's order shows in the result
@@ -29,8 +30,14 @@ internal struct Merger: Sendable {
     /// which orders places of one spelling (D-362); empty when the build has no such list.
     internal var placePopulations: [ExactText: Int] = [:]
 
-    /// Orders entries by kind (P-ENT-1), then spelling, then context, in code-point order
-    /// (REQ-IDX-3, D-114).
+    /// The accepted answers of the category pass (REQ-CAT-2).
+    internal var categories = CategoryAnswers.empty
+
+    /// What the category step knows beyond the entries (REQ-CAT-1, REQ-CAT-3).
+    internal var evidence = CategoryEvidence()
+
+    /// Orders entries by kind (P-ENT-1), then spelling, then context, in code-point order: the
+    /// order of entries whose kinds have one place among their spelling's (REQ-IDX-3, D-114).
     ///
     /// Spellings count as the same only when their scalars are, so that the order is one order
     /// for text that Swift's `==` would call equal (R1-47).
@@ -47,67 +54,6 @@ internal struct Merger: Sendable {
             return first.spelling.precedesInCodePoints(second.spelling)
         }
         return first.context.precedesInCodePoints(second.context)
-    }
-
-    /// Puts the US places of one spelling in order of population (REQ-IDX-3, D-362).
-    ///
-    /// The largest comes first, among the positions they hold in `sorts(_:_:)`'s order. A US
-    /// place is one the Census list of places has, by its context. A place the list lacks, such
-    /// as one outside the United States, keeps its position, and so does every other entry:
-    /// "Cambridge" still shows England before Massachusetts, and "St. Paul" shows Minnesota's
-    /// capital first among its US places. Places of one population keep their order.
-    ///
-    /// - Parameters:
-    ///   - entries: The entries, in `sorts(_:_:)`'s order.
-    ///   - populations: Each listed place's population, by its context.
-    internal static func orderPlacesByPopulation(
-        _ entries: inout [Entry], populations: [ExactText: Int]
-    ) {
-        guard !populations.isEmpty else {
-            return
-        }
-        var start = entries.startIndex
-        while start < entries.endIndex {
-            let spelling = ExactText(entries[start].spelling)
-            var end = start + 1
-            while end < entries.endIndex, entries[end].kind == entries[start].kind,
-                ExactText(entries[end].spelling) == spelling
-            {
-                end += 1
-            }
-            if entries[start].kind == .place, end - start > 1 {
-                let listed = (start..<end).filter { index in
-                    populations[ExactText(entries[index].context)] != nil
-                }
-                let run = entries
-                let size = { (index: Int) in populations[ExactText(run[index].context)] ?? 0 }
-                // Places of one population keep their order: the sort compares slots last.
-                let largestFirst = listed.sorted { one, other in
-                    size(one) != size(other) ? size(one) > size(other) : one < other
-                }
-                let ordered = largestFirst.map { index in run[index] }
-                for (slot, entry) in zip(listed, ordered) {
-                    entries[slot] = entry
-                }
-            }
-            start = end
-        }
-    }
-
-    /// The population of each place of the Census list by the context a place entry has,
-    /// "<Name>, <State>" (D-362); of two places with one context, the larger.
-    ///
-    /// - Parameter places: The list's places.
-    /// - Returns: Their populations.
-    internal static func populations(of places: [PlaceList.Place]) -> [ExactText: Int] {
-        Dictionary(
-            places.map { place in
-                (
-                    ExactText(place.name + PipelineConstants.regionSeparator + place.state),
-                    place.population
-                )
-            },
-            uniquingKeysWith: max)
     }
 
     /// The profile of a source (P-SRC).
@@ -176,29 +122,6 @@ internal struct Merger: Sendable {
         }
     }
 
-    /// The records without the AI place answers whose context is a place's that another source
-    /// gives with an American pronunciation (D-352).
-    ///
-    /// An AI answer never hides a sourced pronunciation of the same place: Wikipedia stores
-    /// *New Melle, Missouri* as *Melle*, so the AI's *New Melle* with that context is left out,
-    /// whatever its spelling.
-    ///
-    /// - Parameter records: Every source's records.
-    /// - Returns: The records kept, in their order.
-    internal static func withoutHiddenPlaces(_ records: [SourcedRecord]) -> [SourcedRecord] {
-        let generated = PipelineConstants.generated
-        let sourcedPlaces = Set(
-            records.filter { sourced in
-                sourced.source != generated && sourced.record.kind == .place
-                    && sourced.record.pronunciations.contains(where: \.language.isAmericanEnglish)
-            }
-            .map { ExactText($0.record.context) })
-        return records.filter { sourced in
-            sourced.source != generated || sourced.record.kind != .place
-                || !sourcedPlaces.contains(ExactText(sourced.record.context))
-        }
-    }
-
     /// Merges records.
     ///
     /// - Parameter records: Every source's records, in any order.
@@ -211,8 +134,7 @@ internal struct Merger: Sendable {
         var placed = try place(kept)
         // REQ-MRG-10, D-208: after records are placed, before pronunciations are joined.
         let dropped = try DropMatcher.apply(drops, to: &placed)
-        var entries: [Entry] = []
-        var made: [SpellingForm] = []
+        var drafts: [EntryDraft] = []
         var originalsLeftOut = 0
         for (entryID, units) in placed {
             guard units.contains(where: \.pronunciation.language.isAmericanEnglish) else {
@@ -220,20 +142,80 @@ internal struct Merger: Sendable {
                 originalsLeftOut += Set(units.map(\.identity)).count
                 continue
             }
-            entries.append(try EntryBuilder.entry(entryID: entryID, units: units, names: names))
-            made.append(entryID.form)
+            drafts.append(try EntryDraft(entryID: entryID, units: units, names: names))
         }
-        entries.sort(by: Self.sorts)
+        let forms = drafts.map(\.entryID.form)
+        drafts.sort { Self.sorts($0.entry, $1.entry) }
+        // REQ-MRG-11, D-400: the lookup answers these from the entries that stay.
+        let possessives = PossessiveFilter.leftOut(
+            among: drafts.map(\.entry), keeping: Set(evidence.possessiveBrands.keys))
+        drafts = drafts.indices.filter { !possessives.contains($0) }.map { drafts[$0] }
+        // REQ-MRG-12, D-401.
+        let innerWords = try InnerWords(names: names, lists: evidence.lists)
+            .drafts(from: drafts.map(\.entry))
+        let every = drafts + innerWords
+        // D-398: no kind changes a figure, so the figures are known before the category step.
+        let popularity = Popularity.figures(of: every, names: names, wordRanks: wordRanks)
+        let outcome = try categorized(every, popularity: popularity)
+        var result = index(try sorted(outcome))
+        result.originalsLeftOut = originalsLeftOut
+        result.dropped = dropped
+        result.capitalsApart = forms.count(where: \.isCapitalsOnly)
+        result.accentsApart = forms.count { !$0.accents.isEmpty }
+        result.generatedPlacesLeftOut = records.count - kept.count
+        result.possessivesLeftOut = possessives.count
+        result.innerWords = innerWords.count
+        result.questions = outcome.questions
+        result.controls = CategoryControls(
+            ordinaryWords: evidence.ordinaryWords, popular: Popularity.mostPopular(popularity)
+        )
+        .lines(from: outcome)
+        result.categoryCounts = outcome.counts
+        return result
+    }
+
+    /// Gives every entry its kind (REQ-CAT-1).
+    ///
+    /// - Parameters:
+    ///   - drafts: The entries.
+    ///   - popularity: The figures of their search keys.
+    /// - Returns: The entries with their kinds, and what is still to be asked.
+    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
+    private func categorized(_ drafts: [EntryDraft], popularity: [String: Int])
+        throws(PipelineError) -> CategoryOutcome
+    {
+        let step = CategoryStep(
+            answers: categories,
+            evidence: evidence,
+            names: names,
+            popularity: popularity,
+            popular: Popularity.mostPopular(popularity),
+            wordRanks: wordRanks
+        )
+        return try step.apply(to: drafts)
+    }
+
+    /// The entries in `sort` order: by the place of their kind among their spelling's, the main
+    /// one first, then as `sorts(_:_:)` orders them, the US places of one spelling by
+    /// population (REQ-IDX-3, D-362, D-399).
+    ///
+    /// - Parameter outcome: The entries with the order of each spelling's kinds.
+    /// - Returns: The entries.
+    /// - Throws: `PipelineError.mergeFailed` for two entries that share a kind, a spelling, and
+    ///   a context.
+    private func sorted(_ outcome: CategoryOutcome) throws(PipelineError) -> [Entry] {
+        let ranked = outcome.drafts.map { draft in
+            (rank: outcome.rank(of: draft.entryID), entry: draft.entry)
+        }
+        var entries = ranked.sorted { first, second in
+            first.rank != second.rank
+                ? first.rank < second.rank : Self.sorts(first.entry, second.entry)
+        }
+        .map(\.entry)
         try Self.checkDistinct(entries)
         // D-362: after the check, which needs entries of one kind, spelling, and context adjacent.
         Self.orderPlacesByPopulation(&entries, populations: placePopulations)
-        var result = index(entries)
-        result.originalsLeftOut = originalsLeftOut
-        result.dropped = dropped
-        result.capitalsApart = made.count(where: \.isCapitalsOnly)
-        result.accentsApart = made.count { !$0.accents.isEmpty }
-        result.generatedPlacesLeftOut = records.count - kept.count
-        return result
+        return entries
     }
 
     /// Places each pronunciation of each record in the entry it joins (REQ-MRG-1, REQ-IMP-5).
@@ -281,7 +263,7 @@ internal struct Merger: Sendable {
         return placed
     }
 
-    /// Gives sorted entries their places, keys, and search-key rows (REQ-IDX-1 to -4).
+    /// Gives sorted entries their places, keys, and search-key rows (REQ-IDX-1 to -5).
     ///
     /// - Parameter entries: The entries, in `sort` order.
     /// - Returns: The merge's result.
@@ -309,7 +291,13 @@ internal struct Merger: Sendable {
                     display = entry.context
                 }
                 let popularity = max(rows[key.key]?.popularity ?? figure, figure)
-                rows[key.key] = SearchKeyRow(key: key.key, popularity: popularity, display: display)
+                // REQ-IDX-5, D-404: a key is listed unless all its entries are names that only
+                // the AI answers give, and it is not popular (D-407).
+                let isListed =
+                    rows[key.key]?.isListed == true || entry.kind != .name || !entry.isGeneratedOnly
+                    || popularity >= PipelineConstants.listedNamePopularity
+                rows[key.key] = SearchKeyRow(
+                    key: key.key, popularity: popularity, display: display, isListed: isListed)
             }
         }
         let searchKeys = rows.values.sorted { $0.key.precedesInCodePoints($1.key) }

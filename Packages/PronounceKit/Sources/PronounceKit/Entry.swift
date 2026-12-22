@@ -14,14 +14,26 @@ public struct Entry: Sendable, Hashable {
     /// What sort of thing the entry is (P-ENT-1).
     public let kind: EntryKind
 
-    /// What the entry refers to (P-ENT-5); empty for a `word` or `name` (REQ-ENT-2).
+    /// What the entry refers to (P-ENT-5): one specific thing, a `fiction` entry's series, or
+    /// empty; always empty for a `word` or `name` (REQ-ENT-2, D-395).
     public let context: String
 
     /// One line shown under the context, if any.
     public let detail: String?
 
+    /// Whether the AI pass wrote the detail, which the screens then mark (REQ-ENT-1, D-406);
+    /// false without a detail.
+    public let isDetailFromAI: Bool
+
     /// The pronunciations, in display order, at least one (REQ-ENT-3).
     public let pronunciations: [Pronunciation]
+
+    /// Whether the entry stands for its spelling alone: it has no context, or is a `fiction`
+    /// entry, whose context is only its series (REQ-ENT-9).
+    ///
+    /// The lookup builds plurals, possessives, compounds, and phrases from plain entries only
+    /// (`07` §3, D-398).
+    public var isPlain: Bool { context.isEmpty || kind == .fiction }
 
     /// Whether only the AI answers give the entry an American pronunciation: none of its `en-US`
     /// pronunciations has a source other than `generated`, so one with only AI answers and a
@@ -42,6 +54,7 @@ public struct Entry: Sendable, Hashable {
     ///   - pronunciations: The pronunciations in display order.
     ///   - context: The context, empty for a `word` or `name`.
     ///   - detail: The detail, if any.
+    ///   - isDetailFromAI: Whether the AI pass wrote the detail (D-406).
     /// - Throws: `EntryError` for a spelling, context, or detail that breaks a text rule, a
     ///   spelling whose search key is empty, a context that does not fit the kind (REQ-ENT-2), no
     ///   pronunciation (REQ-ENT-3), or the same pronunciation twice.
@@ -50,7 +63,8 @@ public struct Entry: Sendable, Hashable {
         kind: EntryKind,
         pronunciations: [Pronunciation],
         context: String = "",
-        detail: String? = nil
+        detail: String? = nil,
+        isDetailFromAI: Bool = false
     ) throws(EntryError) {
         try Self.check(spelling: spelling)
         try Self.check(context: context, kind: kind)
@@ -75,6 +89,7 @@ public struct Entry: Sendable, Hashable {
         self.kind = kind
         self.context = context
         self.detail = detail
+        self.isDetailFromAI = isDetailFromAI && detail != nil
         self.pronunciations = pronunciations
     }
 
@@ -90,18 +105,14 @@ public struct Entry: Sendable, Hashable {
         }
     }
 
-    /// Checks that a context fits its kind: required for a specific kind, empty otherwise
-    /// (REQ-ENT-2).
+    /// Checks that a context fits its kind: a `word` and a `name` have none (REQ-ENT-2, D-395).
     ///
     /// - Parameters:
     ///   - context: The context.
     ///   - kind: The kind.
-    /// - Throws: `EntryError.contextRequired` or `EntryError.contextNotAllowed`.
+    /// - Throws: `EntryError.contextNotAllowed`.
     internal static func check(context: String, kind: EntryKind) throws(EntryError) {
-        if kind.isSpecific, context.isEmpty {
-            throw .contextRequired
-        }
-        if !kind.isSpecific, !context.isEmpty {
+        if !kind.allowsContext, !context.isEmpty {
             throw .contextNotAllowed
         }
     }

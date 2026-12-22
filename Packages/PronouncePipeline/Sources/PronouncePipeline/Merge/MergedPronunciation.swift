@@ -12,10 +12,15 @@ internal struct MergedPronunciation: Sendable {
     /// Every source, in rank order, each once.
     internal let sources: [SourceCode]
 
-    /// The rank of the best source (REQ-MRG-3).
+    /// The rank of the best source (REQ-MRG-3), an article that joined behind not counting
+    /// beside the entry's own sources (REQ-CAT-5).
     internal let bestRank: Int
 
-    /// How many source families give it (REQ-MRG-3, REQ-MRG-5).
+    /// How many source families give it, counted as `bestRank` is, which orders it
+    /// (REQ-MRG-3, REQ-CAT-5).
+    private let rankedFamilies: Int
+
+    /// How many source families give it, whichever way they joined (REQ-MRG-5).
     internal let familyCount: Int
 
     /// The label a source set: the highest-ranked source's, and of two that one source set, the
@@ -57,6 +62,9 @@ internal struct MergedPronunciation: Sendable {
     /// (REQ-MRG-9, D-114).
     internal var reviewed: Bool { !isOnlyGenerated }
 
+    /// Whether only articles that joined the entry behind it give it (REQ-CAT-5, D-407).
+    internal var isBehind: Bool { units.allSatisfy(\.isBehind) }
+
     /// The earliest place among its records' pronunciations of the ones joined (D-360).
     private var recordPosition: Int { units.map(\.position).min() ?? 0 }
 
@@ -71,7 +79,10 @@ internal struct MergedPronunciation: Sendable {
         stored = Self.shown(among: units)
         let bySource = Dictionary(units.map { ($0.source, $0.profile) }) { first, _ in first }
         sources = bySource.keys.sorted { bySource[$0]?.rank ?? 0 < bySource[$1]?.rank ?? 0 }
-        bestRank = units.map(\.profile.rank).min() ?? stored.profile.rank
+        let own = units.filter { !$0.isBehind }
+        let ranked = own.isEmpty ? units : own
+        bestRank = ranked.map(\.profile.rank).min() ?? stored.profile.rank
+        rankedFamilies = Set(ranked.map(\.profile.family)).count
         familyCount = Set(units.map(\.profile.family)).count
         sourceLabel = Self.label(of: units)
         tags = PronunciationNote.distinct(units.flatMap(\.pronunciation.tags))
@@ -150,8 +161,8 @@ internal struct MergedPronunciation: Sendable {
         if first.bestRank != second.bestRank {
             return first.bestRank < second.bestRank
         }
-        if first.familyCount != second.familyCount {
-            return first.familyCount > second.familyCount
+        if first.rankedFamilies != second.rankedFamilies {
+            return first.rankedFamilies > second.rankedFamilies
         }
         let firstIPA = first.stored.pronunciation.ipa
         let secondIPA = second.stored.pronunciation.ipa
@@ -172,7 +183,9 @@ internal struct MergedPronunciation: Sendable {
     /// - Parameter merged: The entry's pronunciations, in any order.
     /// - Returns: The pronunciations in the entry's order.
     internal static func ordered(_ merged: [Self]) -> [Self] {
-        let sorted = merged.sorted(by: precedes)
+        let byRank = merged.sorted(by: precedes)
+        // REQ-CAT-5: an article's sounds that the entry lacks follow the entry's own.
+        let sorted = byRank.filter { !$0.isBehind } + byRank.filter(\.isBehind)
         let american = sorted.filter(\.isAmerican)
         guard !american.isEmpty, american.allSatisfy(\.isOnlyGenerated) else {
             return sorted

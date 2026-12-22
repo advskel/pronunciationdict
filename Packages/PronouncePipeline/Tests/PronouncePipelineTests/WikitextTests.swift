@@ -79,8 +79,9 @@ internal struct WikitextTests {
             (("{{Infobox given name}}", "Siobhan"), .name),
             (("{{Infobox name}}", "A"), .name),
             (("{{Infobox_UK_place}}", "A"), .place),
-            (("{{Infobox drug}}", "Peabody, Massachusetts"), .topic),
-            (("{{Drugbox}}", "A"), .topic),
+            (("{{Infobox drug}}", "Peabody, Massachusetts"), .medicine),
+            (("{{Drugbox}}", "A"), .medicine),
+            (("{{Infobox weapon}}", "Peabody, Massachusetts"), .topic),
             (("", "Koch (surname)"), .name),
             (("", "Siobhan (given name)"), .name),
             (("", "Milo (name)"), .name),
@@ -100,6 +101,31 @@ internal struct WikitextTests {
         #expect(WikipediaKind.reportName(of: try Self.template("{{Drugbox}}")) == "drugbox")
         #expect(WikipediaKind.isInfobox("speciesbox"))
         #expect(!WikipediaKind.isInfobox("ipac-en"))
+    }
+
+    @Test
+    internal func `D-394 table 3.2 gives the twelve kinds`() {
+        let kinds: [(lead: String, kind: EntryKind)] = [
+            ("{{Infobox company}}", .brand), ("{{Infobox television channel}}", .brand),
+            ("{{Infobox television}}", .title), ("{{Infobox video game}}", .title),
+            ("{{Infobox video game character}}", .fiction), ("{{Infobox character}}", .fiction),
+            ("{{Infobox comics character}}", .fiction), ("{{Infobox comics creator}}", .person),
+            ("{{Infobox fictional organisation}}", .fiction), ("{{Infobox deity}}", .myth),
+            ("{{Speciesbox}}", .science), ("{{Automatic taxobox}}", .science),
+            ("{{Infobox planet}}", .science), ("{{Infobox medical condition (new)}}", .science),
+            ("{{Infobox language}}", .language), ("{{Infobox ethnic group}}", .language),
+            // Two names that hold a word of a later row, but are not of its kind.
+            ("{{Infobox programming language}}", .topic),
+            ("{{Infobox character encoding}}", .topic),
+            ("{{Infobox university}}", .organization), ("{{Infobox gymnast}}", .person),
+            ("{{Infobox museum}}", .place),
+        ]
+        for (lead, kind) in kinds {
+            #expect(
+                WikipediaKind.kind(
+                    title: "A", templates: Self.templates(lead), shortDescription: nil) == kind,
+                "\(lead)")
+        }
     }
 
     @Test

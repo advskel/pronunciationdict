@@ -1,0 +1,34 @@
+import Foundation
+import PronounceKit
+
+// swift-format's NoAccessLevelOnExtensionDeclaration keeps the access on each member.
+/// The kinds in words (P-ENT-1, D-130, D-394).
+extension DisplayTexts {
+    /// The name of each kind.
+    private static let kindNames: [EntryKind: LocalizedStringResource] = [
+        .word: LocalizedStringResource("Word", comment: "D-130: the kind word"),
+        .name: LocalizedStringResource("Name", comment: "D-130: the kind name"),
+        .place: LocalizedStringResource("Place", comment: "D-130: the kind place"),
+        .person: LocalizedStringResource("Person", comment: "D-130: the kind person"),
+        .brand: LocalizedStringResource("Brand", comment: "D-394: the kind brand"),
+        .organization: LocalizedStringResource(
+            "Organization", comment: "D-130: the kind organization"),
+        .fiction: LocalizedStringResource("Fiction", comment: "D-394: the kind fiction"),
+        .myth: LocalizedStringResource("Myth & religion", comment: "D-394: the kind myth"),
+        .title: LocalizedStringResource(
+            "Title", comment: "D-394: the kind title, a film, a show, a book, or a game"),
+        .medicine: LocalizedStringResource("Medicine", comment: "D-394: the kind medicine"),
+        .science: LocalizedStringResource("Science", comment: "D-394: the kind science"),
+        .language: LocalizedStringResource(
+            "Language or people", comment: "D-394: the kind language, a language or a people"),
+        .topic: LocalizedStringResource("Topic", comment: "D-130: the kind topic"),
+    ]
+
+    /// The name of a kind.
+    ///
+    /// - Parameter kind: The kind.
+    /// - Returns: Its name.
+    public static func kindName(of kind: EntryKind) -> String {
+        kindNames[kind].map { String(localized: $0) } ?? kind.code
+    }
+}

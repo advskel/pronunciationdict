@@ -3,6 +3,9 @@
 /// The cases are in alphabetical order; the report lists the categories in the order of
 /// `PipelineConstants.evaluationFloors`.
 internal enum EvaluationCategory: String, Sendable, Hashable, CaseIterable {
+    /// Names of characters, places, and things of fiction, each with its series (D-403).
+    case fictionalName = "fictional-name"
+
     /// Loanwords with both pronunciations, the American and the original (REQ-ENT-4).
     case loanword = "loanword"
 
@@ -47,6 +50,9 @@ internal enum EvaluationCategory: String, Sendable, Hashable, CaseIterable {
 
         case .sameSpelling:
             "Same-spelling words"
+
+        case .fictionalName:
+            "Fictional names"
         }
     }
 }
