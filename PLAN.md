@@ -10,8 +10,8 @@ is right.
 - **One milestone at a time, in the order of §5,** each in its own
   session. A milestone is done when the gate passes (§3) and it is
   committed. The next one does not start before that.
-- **Two kinds of milestone.** A build milestone (`M0` to `M29`) adds one
-  increment and its tests. A review milestone (`R1` to `R6`) adds no
+- **Two kinds of milestone.** A build milestone (`M0` to `M31`) adds one
+  increment and its tests. A review milestone (`R1` to `R7`) adds no
   feature: it reviews the whole codebase (§4).
 - **The order** (D-46). The core logic, the dictionary file, and a first
   dictionary from the four simple sources come first, then a first app
@@ -220,7 +220,7 @@ the full dictionary in M12, M13, and M22 (REQ-DEV-9).
 - **A regression test for every bug fixed,** named for the bug and the
   requirement it broke.
 
-## 4. Review milestones (`R1` to `R6`)
+## 4. Review milestones (`R1` to `R7`)
 
 A review adds no feature. It covers the **whole** codebase, not the
 last diff: every package, the app, the `Makefile` and scripts, the data
@@ -313,7 +313,10 @@ files in git, and the documents.
 - [x] **M28** Categories — 2026-12-21, in the same commit
 - [x] **M29** Fictional names — 2026-12-21, in the same commit
 - [x] **R6** Review: cards, categories, and fictional names (M26–M29) *(review)* — 2026-12-22, commit "R6: review fixes"
-- [ ] **M22** Release — in progress; the new build waits for the owner's test on the iPhone (D-405)
+- [ ] **M30** Clear cards: which meaning a sound belongs to — planned 2026-12-22, not started
+- [ ] **M31** The full AI review — planned 2026-12-22, not started
+- [ ] **R7** Review: the cards and the AI review (M30, M31) *(review)*
+- [ ] **M22** Release — in progress; it waits for M30, M31, and R7 (D-435)
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -2003,9 +2006,172 @@ description says about a real person.
 - [ ] The Release build installed on the owner's iPhone, with exact
   steps to test; nothing uploaded or pushed (D-405)
 
+### M30 — Clear cards: which meaning a sound belongs to
+
+**Goal:** a card says at a glance which meaning its sound belongs to, and
+shows nothing the reader did not ask for.
+
+**Spec:** `04` §1, §3, §5 (REQ-ENT-1, -2, -5, REQ-DB-1, -2, REQ-USR-2,
+-5); `05` §4 (REQ-MRG-6, -11) and a new §4.2, the review (REQ-REV-1 to
+-4); `06` §3, §5, §7, §8 (REQ-UI-9 to -14, -17, -18, REQ-A11Y-1, flows 1,
+3, 4, 5); `07` §1 (REQ-FLOW-10); `09` §2, §3 (REQ-PRIV-4); D-430 to
+D-432; P-ENT-2, P-CAT-7, and new values. The rules change when the
+milestone begins; until then the spec describes the app as it is.
+
+- [ ] The rules above rewritten.
+- [ ] **An entry for each meaning that is said its own way.** An entry has
+  a `sense`, its parts of speech ("verb"), schema version 3: a `word`
+  whose sound depends on the part of speech is one entry for each, the
+  one most people mean first, so each has a card of its own (*affect*,
+  *bow*, *lead*). Today's one-word hints (*fish*, *metal*) stay where two
+  would read the same. An old favorite's copy still reads.
+- [ ] **The noun and verb check** (D-432): the command `review` with its
+  first list, `senses`, for 3,123 words in 16 batches: the words whose
+  labels differ, and the popular ones that have several meanings. The AI
+  says which sounds go with which parts of speech and which comes first;
+  it writes no definition and no pronunciation. Hidden lines in each
+  batch, a pass mark, instructions, and a log, in `data/review/`; a
+  reviewer agent of its own, whose only tool writes its answers.
+- [ ] **The cards** (D-430), in `PronounceFlow` and the app: a tag with
+  the category, and for such a word the part of speech ("Word · verb"),
+  filled for the first meaning and tinted for the others, what it names
+  beside it, and the first one's description under it; the respelling
+  larger; the other sounds under one heading, "Also said", in one row
+  each, saying whose the sound is when the first meaning is not said so
+  (*Nancy*, France), at most four and then "N more".
+- [ ] **Labels and sources** (D-431): "Common US", "American English",
+  "Also heard", and "From its parts" are not shown; "Show sources" in
+  Settings, off, kept in `UserDefaults`, with Apple's privacy manifest
+  naming that category; the AI's marks always shown; "Sources" in a
+  card's long press, so that each entry still links to its article.
+- [ ] **Possessives** typed without an apostrophe show again when they are
+  another word, said as their base makes them (*karens*: Karen's); those
+  that only repeat the word, and the odd ones out (*months'*, mɑnθs),
+  leave the dictionary (it changes D-424).
+- [ ] The dictionary rebuilt, the 20,000 most popular searches compared
+  with today's, and every difference intended.
+
+**Tests:** the split of a word by its answer, and a word of one meaning
+left whole; schema 3; an old favorite's copy; the review's check at its
+pass mark; which labels show; whose a sound is; sources on and off, with
+the AI's marks in both; the setting kept; the tag's contrast in light and
+dark; the privacy manifest; a planted fault for the review's data.
+
+**Decisions:** settled in planning on December 22, 2026: D-430 to D-432.
+The agent's own choices, which the owner can overturn before the start:
+"Also heard" and "From its parts" go too; the "Checked" mark shows with
+the sources; "Sources" in the long press; four other sounds, then "N
+more"; the hints stay; a person's years only in the full list; the
+possessives as above.
+
+**Setup:** none.
+
+**Manual verification:** on the phone: *affect*, *bow*, *bass*, *lead*,
+*koch*, *lebron*, *nancy*, *croissant*, *the*, *geralt*, *blorpington*,
+*karens*; Show sources on and off, and Sources in the long press; a star
+on each card of *affect*, then Favorites; the largest text size, dark
+appearance, and VoiceOver's headings; the Timing check (P-DEV-3, -4).
+
+**Exit:** the boxes of §2.3.
+
+### M31 — The full AI review
+
+**Goal:** every spelling has been looked at by the AI once: those with
+several meanings begin with the right one, wrong contexts are corrected,
+the missing words are in, and it is known how wrong the pronunciations
+are, by category and by source.
+
+**Spec:** `02` §1; `05` §4, §4.1, §4.2, §5 (REQ-REV, REQ-MRG-3,
+REQ-CAT-4, REQ-IDX-3); `07` §1 (REQ-FLOW-4); `08` §2, §3 (REQ-GEN-1,
+REQ-EVAL); `09` §2; D-433 to D-435; P-REV, P-GEN-5. The rules change when
+the milestone begins.
+
+| Checked | What happens |
+|---|---|
+| Which card, which sound of a card, and which person or place comes first | corrected, when two reviewers agree |
+| Category, part of speech, series, description; a meaning on the wrong card, or that the spelling does not have | corrected, when two reviewers agree |
+| A well-known meaning that is missing | added with an AI sound, marked as one, when two reviewers agree |
+| A pronunciation | never changed: measured, and the doubtful ones listed |
+
+- [ ] The rules above rewritten, and `CLAUDE.md` shortened: its milestone
+  history moves to `docs/history.md`, since it goes into every batch.
+- [ ] `compare`: how near our pronunciations are to a private reference
+  dictionary that the owner holds, outside the repository. Totals only
+  are kept in the project. It is never shown to a reviewer, no entry is
+  changed to match it, and it takes a second reference later.
+- [ ] `review` gains two lists. `order`: a spelling's cards as the app
+  makes them, shuffled, with everything they name. `say`: a spelling and
+  its context alone, for which the reviewer writes the pronunciation
+  without seeing ours, and the code measures the distance. Hidden lines
+  in each batch; every proposed change asked again of a second reviewer,
+  who is not told which version is today's.
+- [ ] **A pilot** of 24 batches: low and medium effort, small and large
+  batches, our sound shown or not; scored on the hidden lines, the
+  evaluation set, the private reference, and, for the order, counts of
+  how American books use a word and in how many languages Wikipedia
+  writes about a person. Then a stop: the owner sees 50 results and the
+  measured usage.
+- [ ] **Stage A,** the 59,931 spellings with several meanings or sounds
+  (300 batches): the order applied over the basic rules, which decide
+  only what no review covers, and no longer who is famous (D-425); the
+  dictionary rebuilt; the 20,000 most popular searches compared; the
+  owner sees 50.
+- [ ] **Stage B,** the 49,877 with one meaning that are popular or that
+  the AI described (100 batches), and **stage C,** the other 575,186
+  (1,151 batches), in groups of about 96, each checked and committed, so
+  that the run can stop after any group.
+- [ ] The report: how wrong, by category, source, and popularity, how far
+  the reviewer can be trusted, and the list of doubtful pronunciations,
+  most popular first, for the owner to decide on.
+- [ ] The missing words: those the private reference has and we lack, when
+  an open source has them too (1,152 in Wiktionary), and the missing
+  meanings, answered as bulk answers are.
+- [ ] The last build, the evaluation and `compare` again, and the budgets.
+
+**Done when:** every spelling is reviewed or listed as not; the first
+pronunciation is right for at least 365 of the evaluation set's 430 items,
+as today; the first sound matches the private reference more often than
+today's 85.5%, of at most 91.0% that order alone can give; at least 90% of
+the hidden lines are right; and the file is within P-DEV-5.
+
+**Tests:** a line as the app shows it; the order applied, for a query with
+and without a capital; a spelling no review covers; an answer whose line
+has changed; two reviewers who disagree; the measure's classes; a
+reference's partial forms and half-given phrases; no line of a private
+reference in a tracked file.
+
+**Decisions:** settled in planning on December 22, 2026: D-433 to D-435.
+The agent's own choices, which the owner can overturn before the start:
+two reviewers for each change; shuffled lines; the pronunciation written
+blind; a missing word only when an open source has it; for stage C only
+what differs from ours kept in git, and one commit for each group (an
+exception to D-322).
+
+**Setup:** the owner's: 50 results and the usage after the pilot, 50 after
+stage A, and a second reference dictionary if they want it compared. The
+agent's: about 100 small requests to Wikidata, for the pilot's counts.
+
+**Manual verification:** on the phone: *lebron*, *mahler*, *assad*,
+*amor*, *live*, *object*, and ten searches of the owner's own.
+
+**Exit:** the boxes of §2.3.
+
+### R7 — Review: the cards and the AI review (M30, M31)
+
+Per §4, over everything M30 and M31 touched and whatever it reaches, then
+the build on the owner's iPhone. Special attention: popular searches whose
+order got worse, two cards that read the same, a category or description
+the review changed wrongly, and anything of a private reference in the
+repository.
+
+- [ ] `docs/reviews/R7.md` written and presented
+- [ ] Approved fixes made with regression tests; the gate green
+
 ### M22 — Release
 
-**Goal:** version 1 in the App Store, and the dictionary public.
+**Goal:** version 1 in the App Store, and the dictionary public. It waits
+for M30, M31, and R7 (D-435); its screenshots and its notes for App
+Review are then made again.
 
 **Spec:** `09` §1 to §4 (REQ-LIC-2, -3, -4; REQ-PRIV-1, -4; REQ-SEC-1);
 REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-GEN-10; REQ-PROD-10, -12; REQ-UI-24,
@@ -2185,6 +2351,7 @@ against the code.
 | REQ-SAVE-1 to -3 | M16 (-1 to -3), M17 (-2) |
 | REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
 | REQ-CAT-1 to -8 | M28; M29 (-7); R6 (D-415, D-421, D-423, D-425) |
+| REQ-REV | M30 (the noun and verb check), M31 (the order, the measure) |
 | REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names) |
 | REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6), M29 (-1, -5) |
 | REQ-LIC-1 to -6 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package; R2 (-6, D-205) |
@@ -2244,3 +2411,4 @@ against the code.
 | 2026-12-21 | M26's to M29's planning, in one round with the owner (D-394 to D-405): twelve kinds, one card for each sound, about 19,000 fictional names, and faster suggestions, all before 1.0, after App Review rejected build 2. M22 waits for them and R6. |
 | 2026-12-21 | M26 to M29 built together, since they share schema version 2 and one dictionary, and committed as one: twelve kinds, one card for each sound, the key list without rare AI-only names, the category pass (557 chunks) and the fictional names (79 chunks). Their chunks were committed with the code that reads them, not one by one, an exception to D-322. The owner looked at 50 results of the category pilot and at the generator's score on fictional names, and had both runs go on. D-406 to D-413 were added while building. The category pass ran 67 chunks more than the 490 planned: *Germany* and other frequent words that the dictionary had only as names had not been asked (P-CAT-1). |
 | 2026-12-22 | R6 done: 39 findings (7 high, 18 medium, 14 low), all fixed with regression tests, decided with the owner as D-414 to D-423: an article never takes over a word, two dictionaries before Wikipedia alone, everyday words in phrases, a star for each sound, and 102 drop rows and 18 override lines. Comparing the 20,000 most popular searches with the version before M26 then gave D-424 to D-427 and D-429, which the agent decided and the owner has still to confirm (O-253): possessives only with their apostrophe, a famous person's own sound first, ties by the source's own order, one entry for the dictionaries' word and the article of its title, and, for a query in small letters, what most people mean first. D-428 followed the owner's question about *Hawaii* on the iPhone. The dictionary has 722,601 entries, data version 2026-12-22.2. |
+| 2026-12-22 | M30, clear cards, and M31, the full AI review, planned with the owner after they tried build 6 on the iPhone (D-430 to D-435), followed by R7. Neither is started: each begins at the owner's word. Version 1.0 waits for both (D-435), so M22 comes after R7. O-253's five rules are taken up there: the possessives in M30, the order in M31. |

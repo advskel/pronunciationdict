@@ -12,7 +12,7 @@ These documents steer the work:
 - `OPEN_QUESTIONS.md` lists what is still undecided or unverified. Do not settle those on your own. When one is answered, record the answer in the spec and delete the entry.
 - `TODO.md` lists tasks that are not build steps. Delete a task when it is done.
 - `docs/design-notes.md` is the archived plan the spec was written from: the source survey, measurements, and reasoning. It is background only. Where it differs from the spec, the spec is right.
-- `PLAN.md` is the milestone plan: the order of the work (M0 to M25, R1 to R5), the full protocol, the gate, and one entry per milestone. It orders the work and overrides nothing in the spec.
+- `PLAN.md` is the milestone plan: the order of the work (M0 to M31, R1 to R7), the full protocol, the gate, and one entry per milestone. It orders the work and overrides nothing in the spec.
 
 ## How we work: spec-driven development
 
@@ -151,7 +151,7 @@ M22, the release, is under way, with D-368 to D-377 from its planning and D-378 
 - A card has no "…" menu; Copy and Share are in the long press (D-379). A source line reads "Source:" or "Sources:" and the names; only Wikipedia is a link, to the first article; no name opens Data Sources, which is in Settings (`DisplayTexts.sourceLabel(of:)`, D-378).
 - The icons have no alpha channel, the app declares no encryption (`ITSAppUsesNonExemptEncryption`), the pipeline's User-Agent names the repository, `PRIVACY.md` is the privacy policy, `docs/release.md` holds the listing, the questionnaires' answers, the budgets, and the reading of Apple's license, and the raw inputs' archives wait in `data/out/snapshots/` for the owner to copy to iCloud Drive (D-370), each with a gate test where one applies.
 
-The history was rewritten, the repository made public with release `v1.0`, and builds 1 and 2 uploaded on December 20 and 21, 2026; App Review rejected build 2 (`docs/release.md` has every step and date). What is left of M22 is outward, each step at the owner's word (D-377, D-405): the owner tests the new build on the iPhone; then the push, the upload, release `v1.0` moved to it, new screenshots, the notes for App Review checked against it, and the owner's submission. Do not start a milestone or add feature code until asked.
+The history was rewritten, the repository made public with release `v1.0`, and builds 1 and 2 uploaded on December 20 and 21, 2026; App Review rejected build 2 (`docs/release.md` has every step and date). M30 (clear cards) and M31 (the full AI review) are planned (D-430 to D-435, `PLAN.md`) and come first, with the review R7 after them; neither is started, and each begins at the owner's word. What is left of M22 is outward, each step at the owner's word (D-377, D-405): the owner tests the new build on the iPhone; then the push, the upload, release `v1.0` moved to it, new screenshots, the notes for App Review checked against it, and the owner's submission. Do not start a milestone or add feature code until asked.
 
 ## Commands
 
