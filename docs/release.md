@@ -8,12 +8,12 @@ Connect. The spec's rules are in `docs/spec/`; the decisions cited are in
 
 | | |
 |---|---|
-| App version | 1.0 (build 5), on the owner's iPhone for testing since December 22, 2026; not uploaded. Uploaded so far: builds 1 and 2; App Review rejected build 2. Builds 3 and 4 were test builds on the iPhone only |
+| App version | 1.0 (build 6), on the owner's iPhone for testing since December 22, 2026; not uploaded. Uploaded so far: builds 1 and 2; App Review rejected build 2. Builds 3 to 5 were test builds on the iPhone only |
 | Bundle identifier | `io.github.advskel.pronunciationdict` (P-VER-10) |
 | Name on the home screen | Say Me (P-VER-13, D-327) |
 | Name in the App Store | Say Me: Pronunciation Guide (P-VER-13, D-382) |
 | Minimum | iOS 18.0, iPhone and iPad |
-| Dictionary data version | 2026-12-22 |
+| Dictionary data version | 2026-12-22.2 |
 | Apple's on-phone model | off in every build (P-FB-4, D-303) |
 | Export compliance | `ITSAppUsesNonExemptEncryption` = NO: the app encrypts nothing and makes no network request of its own (REQ-PRIV-3) |
 
@@ -28,8 +28,8 @@ Debug-only Timing check in a Debug build compiled with the Release build's optim
 |---|---|---|---|
 | P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 15.44 ms over 6,286 queries (p99 17.14, worst 19.77) at data version 2026-12-22, on the dictionary built just before D-427, whose key list has five keys more: met; two words 15.73, long names the dictionary lacks 15.63 (16.84 from letter 8). It was 20.46 ms at 2026-12-20.6 (D-392), before the key list lost the rare AI-only names (D-404) | iPhone 16 Pro Max, Timing check |
 | P-DEV-4 exact lookup to results | 100 ms on an A12; 32 ms on the 16 Pro Max | at 2026-12-22: lookup alone 0.24 ms (p95 of 128); submit to first card, the median of three tries for each of ten searches: 25.1 to 44.7 ms (*Massachusetts* 25.1, *Smith* 26.1, *Pikachu* 26.2, *photosynthesis* 27.9, *Colorado* 33.9, *bass* 36.3, *Lima* 36.7, *Koch* 43.5, *gnocchi* 44.0, *Worcester* 44.7): four of the ten meet the stand-in, and all but *Worcester* are faster than the version before M26 measured the same way (30.4 to 53.6 ms; `docs/reviews/R6.md`). At 2026-12-20.2: 28.0 to 37.4 ms on other searches (D-380) | iPhone 16 Pro Max, the Debug line |
-| P-DEV-5 dictionary file | 150 MB | 132,866,048 bytes (133.3 MB): 722,601 entries, 742,052 search keys (data version 2026-12-22) | Mac |
-| P-DEV-6 key list in memory | 30 MB | 18,333,536 bytes (18.3 MB) for 542,012 keys, loaded in 405 ms (data version 2026-12-22) | iPhone 16 Pro Max, Timing check |
+| P-DEV-5 dictionary file | 150 MB | 132,866,048 bytes (133.3 MB): 722,601 entries, 742,052 search keys (data version 2026-12-22.2) | Mac |
+| P-DEV-6 key list in memory | 30 MB | 18,333,536 bytes (18.3 MB) for 542,012 keys at data version 2026-12-22.2, counted on the Mac; loaded in 405 ms at 2026-12-22 on the iPhone, with five keys more | iPhone 16 Pro Max, Timing check |
 
 ## Apple's standard license (D-356)
 
@@ -44,8 +44,8 @@ had without restriction from the repository and each release (REQ-LIC-3).
 
 First launch of a fresh install of the Release build on the iPhone 16 Pro Max: the first frame 0.43 s after iOS starts the app (most of it iOS's own start-up), the search field usable at once, and the key list loaded at 1.14 s. No launch screen is added (the owner, December 20, 2026).
 
-On the Mac (release build, the benchmark of `CLAUDE.md`), for comparison: suggestions p95 11.51 ms
-over 6,285 queries (worst 15.07 ms), exact lookups p95 0.24 ms over 128.
+On the Mac (release build, the benchmark of `CLAUDE.md`), for comparison: suggestions p95 11.77 ms
+over 6,285 queries (worst 16.68 ms), exact lookups p95 0.24 ms over 128.
 
 ## The listing
 
@@ -227,5 +227,5 @@ and Reduced Motion are supported (M21).
 | Screen recording on the iPhone, reply in App Store Connect, Notes field replaced | owner | |
 | App Review rejects build 2 | | 2026-12-21 |
 | Categories, one card for each sound, fictional names, and faster suggestions decided for 1.0 (D-394 to D-405, M26 to M29, R6); the next build goes to the owner's iPhone first, and nothing is uploaded until the owner has tested it | owner | 2026-12-21 |
-| Review R6 of M26 to M29: 39 findings fixed; dictionary rebuilt, data version 2026-12-22; build 1.0 (5) installed on the owner's iPhone, nothing uploaded or pushed | agent | 2026-12-22 |
-| Test of build 5 on the iPhone; then, at the owner's word, push, upload, release `v1.0` moved, new screenshots, reply to App Review, and submission | owner and agent | |
+| Review R6 of M26 to M29: 39 findings fixed; dictionary rebuilt, data version 2026-12-22.2; build 1.0 (6) installed on the owner's iPhone, nothing uploaded or pushed | agent | 2026-12-22 |
+| Test of build 6 on the iPhone; then, at the owner's word, push, upload, release `v1.0` moved, new screenshots, reply to App Review, and submission | owner and agent | |

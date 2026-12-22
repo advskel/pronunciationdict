@@ -150,10 +150,11 @@ internal struct CardShare {
     ///
     /// It does when each of its entries is on that card already (D-412), or adds nothing to it
     /// (D-428): one that says no more than a kind the earlier card describes one of, as the
-    /// dictionaries' *Cerritos*, a place, does beside Cerritos, California; or, when the two
-    /// cards' own sounds are nearly the same, the name alone, as *Raleigh* ˈɹɔli does beside
-    /// Raleigh, North Carolina, ˈɹɑli. A place or a person keeps its card, however little its
-    /// sound differs: Peabody, Massachusetts, is ˈpibədi and the surname ˈpiˌbɑdi.
+    /// dictionaries' *Cerritos*, a place, does beside Cerritos, California; or the name alone,
+    /// when the two cards' own sounds are nearly the same, as *Raleigh* ˈɹɔli does beside
+    /// Raleigh, North Carolina, ˈɹɑli, or when something else is said both ways, as the pastry
+    /// *croissant* is. A place or a person keeps its card, however little its sound differs:
+    /// Peabody, Massachusetts, is ˈpibədi and the surname ˈpiˌbɑdi.
     ///
     /// - Parameters:
     ///   - earlier: The earlier card's share.
@@ -167,15 +168,18 @@ internal struct CardShare {
         let isNear =
             earlier.ownSound(in: entries)
             .map { own?.isNearlySameBySyllable(as: $0) == true } ?? false
+        let isSaidBothWays = shown.keys.contains { index in
+            earlier.shown[index] != nil && entries[index].kind != .name
+        }
         return shown.keys.allSatisfy { index in
             let entry = entries[index]
             let isDescribed =
-                entry.isBare
+                entry.isBare && entry.kind != .person
                 && earlier.shown.keys.contains { other in
                     entries[other].kind == entry.kind && !entries[other].isBare
                 }
             return earlier.shown[index] != nil || isDescribed
-                || (isNear && entry.kind == .name && entry.context.isEmpty)
+                || ((isNear || isSaidBothWays) && entry.kind == .name && entry.context.isEmpty)
         }
     }
 

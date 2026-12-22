@@ -17,7 +17,8 @@ repository, and the budgets (M22).
       (D-182 asks for two published sources each, and the owner's approval): *Mahler* (Gustav,
       ˈmɑlɚ; the only Mahler with an entry is Rick, ˈmeɪlɚ), *Assad* (Bashar), *Berle* (Milton), and
       *karens*, the plural of Karen, which finds only the language (D-424, D-425); and *affect*,
-      the verb, which now begins with the noun's ˈæfɛkt, Misaki's first (D-426).
+      the verb, which now begins with the noun's ˈæfɛkt, Misaki's first (D-426). Typed in small
+      letters, *amor* begins with the surname's ˈæmɚ, not the Spanish word's ˈɑmɔɹ (D-429).
 
 ## Any time
 - [ ] Look for second sources for the override list's candidates that M12's planning left out

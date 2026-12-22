@@ -10,7 +10,7 @@
 {"key":"ables","meanings":[{"ipa":"ˈeɪbəlz","kind":"name"}],"spelling":"Ables"}
 {"key":"treyvon","meanings":[{"ipa":"ˈtɹeɪvɑn","kind":"name"}],"spelling":"Treyvon"}
 {"key":"mizrahi","meanings":[{"ipa":"mɪzˈɹɑhi","kind":"name"}],"spelling":"Mizrahi"}
-{"key":"im","meanings":[{"ipa":"ɪm","kind":"name"},{"ipa":"aɪm","kind":"word","spelling":"im"}],"spelling":"Im"}
+{"key":"im","meanings":[{"ipa":"aɪm","kind":"word"},{"ipa":"ɪm","kind":"name","spelling":"Im"}],"spelling":"im"}
 {"key":"cheap","meanings":[{"ipa":"tʃip","kind":"word"}],"spelling":"cheap"}
 {"key":"mcgough","meanings":[{"ipa":"məˈɡju","kind":"name"}],"spelling":"McGough"}
 {"key":"mazza","meanings":[{"ipa":"ˈmæzə","kind":"name"}],"spelling":"Mazza"}

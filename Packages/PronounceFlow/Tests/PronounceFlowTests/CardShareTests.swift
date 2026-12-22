@@ -254,4 +254,45 @@ internal struct CardShareTests {
         ]
         #expect(TestEntries.cards(peabody, typed: "Peabody").count == 2)
     }
+
+    @Test
+    internal func `REQ-UI-9 a name said as the word also is joins it (croissant)`() throws {
+        let croissant = try [
+            TestEntries.said("croissant", .word, ["kɹəˈsɑnt", "kwɑˈsɑnt"]),
+            TestEntries.said("Croissant", .name, ["kwɑˈsɑnt"], "", detail: "surname"),
+        ]
+        let cards = TestEntries.cards(croissant, typed: "croissant")
+        #expect(cards.map(\.lines) == [["Word", "Name · surname"]])
+        #expect(Self.sounds(cards) == [["kɹəˈsɑnt", "kwɑˈsɑnt"]])
+        // A person said so has a card, and a bare person keeps the sound that is their own.
+        let geronimo = try [
+            TestEntries.said("Geronimo", .person, ["dʒəˈɹɑnɪmoʊ"]),
+            TestEntries.said("Geronimo", .person, ["hɛˈɹɑnɪmoʊ"], "Sarah Geronimo"),
+            TestEntries.said("geronimo", .word, ["dʒəˈɹɑnɪmoʊ"]),
+        ]
+        #expect(
+            Self.sounds(TestEntries.cards(geronimo, typed: "geronimo")) == [
+                ["dʒəˈɹɑnɪmoʊ"], ["hɛˈɹɑnɪmoʊ"],
+            ])
+    }
+
+    @Test
+    internal func `D-429 small letters show first what most people mean (maria)`() throws {
+        let maria = try [
+            TestEntries.said("Maria", .name, ["məˈɹiə"], "", detail: "given name"),
+            TestEntries.said("maria", .word, ["ˈmɑɹiə"]),
+        ]
+        let first = { (entries: [Entry], text: String) in
+            TestEntries.cards(entries, typed: text).first?.pronunciations.first?.ipa
+        }
+        #expect(first(maria, "maria") == "məˈɹiə")
+        #expect(first(maria, "Maria") == "məˈɹiə")
+        // Within a kind, the spelling typed still comes first (D-277).
+        let start = try [
+            TestEntries.said("START", .word, ["stɑt"]),
+            TestEntries.said("start", .word, ["stɑɹt"]),
+        ]
+        #expect(first(start, "start") == "stɑɹt")
+        #expect(first(start, "START") == "stɑt")
+    }
 }
