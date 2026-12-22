@@ -224,3 +224,5 @@ and Reduced Motion are supported (M21).
 | Build 1 removed from review, build 2 chosen, submitted again; TestFlight check of build 2 | owner | |
 | App Review asks for information on build 2 (Guideline 2.1, Information Needed); the guidelines read, the notes written again | agent | 2026-12-21 |
 | Screen recording on the iPhone, reply in App Store Connect, Notes field replaced | owner | |
+| App Review rejects build 2 | | 2026-12-21 |
+| Categories, one card for each sound, fictional names, and faster suggestions decided for 1.0 (D-394 to D-405, M26 to M29, R6); the next build goes to the owner's iPhone first, and nothing is uploaded until the owner has tested it | owner | 2026-12-21 |

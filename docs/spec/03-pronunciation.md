@@ -173,7 +173,10 @@ aliases. Any other token rejects the variant it is in (D-161).
 - `,_` separates variants, and each variant is read as its own
   pronunciation (D-161).
 - `(` and `)` mark an optional part and give two readings; a variant
-  gives at most P-CONV-1 distinct readings (D-161).
+  gives at most P-CONV-1 distinct readings (D-161). A `j` that is the
+  whole optional part, right after t, d, n, s, z, θ, l, ɹ, tʃ, dʒ, ʃ, or
+  ʒ and before uː or ʊ, is left out instead: most Americans do not say it
+  there (*Massachusetts* `tʃ|(|j|)|uː`, D-402).
 - A variant that holds `-` or `–` anywhere, or `...`, is a partial
   pronunciation and is skipped (D-161).
 - A variant of several words, each of one syllable, with no stress

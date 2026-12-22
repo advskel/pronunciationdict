@@ -36,11 +36,11 @@ anything else (D-58, D-283).
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-ENT-1 | Kinds, in display order | `word`, `name`, `place`, `person`, `organization`, `topic` |
+| P-ENT-1 | Kinds, in display order, as code and text shown (D-394) | `word` "Word", `name` "Name", `place` "Place", `person` "Person", `brand` "Brand", `organization` "Organization", `fiction` "Fiction", `myth` "Myth & religion", `title` "Title", `medicine` "Medicine", `science` "Science", `language` "Language or people"; and last `topic` "Topic", which only a record before the category step (REQ-CAT-1) or an old favorite may have |
 | P-ENT-2 | Labels, as code and text shown | `common` "Common US"; `also` "Also heard"; `local` "Local"; `self` "Own pronunciation"; `american` "American English"; `original` "<Language> (original)", with the language named in English without region or script (D-129); `derived` "From its parts"; `ai` "AI answer"; `guess` "On-phone guess" |
 | P-ENT-3 | Tags on a pronunciation | `noun`, `verb`, `adjective`, `adverb`, `past`, `past participle`, `present`, `determiner`, `pronoun`, `preposition`, `interjection`, `conjunction`, `numeral`, `stressed`, and `usage:<text>`. The five after `determiner` were added by D-98 |
 | P-ENT-4 | Language code for American English | `en-US` |
-| P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name, or from Wikipedia the article's title (D-157). `organization`, `topic`: the title. `word`, `name`: empty |
+| P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name, or from Wikipedia the article's title (D-157). `fiction`: the series it comes from (*Pokémon*). Any other kind: the title, or empty when the entry only says what the spelling is (D-395). `word`, `name`: empty |
 | P-ENT-6 | Longest original-language pronunciation (`03` §6) | 64 characters, counted as a reader sees them: a letter with its marks counts once (D-83), and a spacing mark such as ʰ or ː counts as one of its own (D-151) |
 | P-ENT-7 | Prefixes followed by a capital, in a `name` that no case-aware source spells (REQ-MRG-8, D-107) | O' and D' at the start of a word, and Mc |
 
@@ -106,7 +106,7 @@ in manifest order (D-117).
 | P-SRCH-4 | Cost of an edit | 1.0. It is 0.5 for a swap of two neighboring letters, a substitution between neighboring keys on a QWERTY keyboard (P-SRCH-9), or a doubled or undoubled letter: a letter inserted beside the same letter, or one of two same letters side by side deleted. Add 0.5, once, when the first letter changes: the match's first letter is not the query's (D-236) |
 | P-SRCH-5 | Automatic correction | the best match is the only one at the lowest cost, or, when several share it, has a popularity (P-SRCH-7) at least 42 higher than every other at that cost (D-353); that cost is at most 1.0, and that match has a popularity of at least 64 (D-245); and no other match at most 0.5 dearer has a popularity at least 42 higher (D-307) |
 | P-SRCH-6 | "Did you mean" entries | up to 3 |
-| P-SRCH-7 | Popularity | 1–255. From a rank r in a frequency list: 255 − 42 × log10(r), rounded, at least 1. A `place`, `person`, `organization`, or `topic` entry with no better figure: 64. No data: 1 |
+| P-SRCH-7 | Popularity | 1–255. From a rank r in a frequency list: 255 − 42 × log10(r), rounded, at least 1. An entry with a context: 64, except a `fiction` entry that only the AI answers give, which is ranked as a plain entry is (REQ-IDX-2, D-398). No data: 1 |
 | P-SRCH-8 | Recent searches kept | 50 (D-253) |
 | P-SRCH-9 | Neighboring keys on a QWERTY keyboard (P-SRCH-4, D-236): the keys that touch, left and right in a row and above and below | q: w a; w: q e a s; e: w r s d; r: e t d f; t: r y f g; y: t u g h; u: y i h j; i: u o j k; o: i p k l; p: o l; a: q w s z; s: w e a d z x; d: e r s f x c; f: r t d g c v; g: t y f h v b; h: y u g j b n; j: u i h k n m; k: i o j l m; l: o p k; z: a s x; x: z c s d; c: x v d f; v: c b f g; b: v n g h; n: b m h j; m: n j k. Digits and other letters have none |
 | P-SRCH-10 | Search keys read at once while the key list loads (REQ-READ-2) | 4,096 (D-276) |
@@ -140,7 +140,7 @@ in manifest order (D-117).
 | P-GEN-2 | Words per chunk | 200 |
 | P-GEN-3 | Canary words per chunk | 5 |
 | P-GEN-4 | A chunk is rejected when | fewer than 4 canaries are close matches (P-EVAL-3), whatever the number of canaries, or it does not hold exactly P-GEN-3 canaries (R4-41), or more than 10% of its lines fail validation: the lines asked, canaries included, each failing when its answer is missing, invalid, or doubled, and each answer to no line asked one more failure (D-318) |
-| P-GEN-5 | Word lists, in order | US place names (`places`, D-315), surnames (`surnames`), given names (`given-names`), then frequent words the dictionary lacks (`words`, D-317), then the words of approved drugs (`drugs`) and brands (`brands`, D-386), then US natural features and counties (`features`), food and drink (`food`), fiction and myth (`fiction`), and notable people's names (`notable-names`, D-389) |
+| P-GEN-5 | Word lists, in order | US place names (`places`, D-315), surnames (`surnames`), given names (`given-names`), then frequent words the dictionary lacks (`words`, D-317), then the words of approved drugs (`drugs`) and brands (`brands`, D-386), then US natural features and counties (`features`), food and drink (`food`), fiction and myth (`fiction`), and notable people's names (`notable-names`, D-389), then the words of fictional names with their series (`fictional-names`, D-403) |
 | P-GEN-6 | Lines in each part a generator subagent writes | 50 (D-314) |
 | P-GEN-7 | Frequent words considered for generation | the 100,000 most frequent of wordfreq's English list (D-313, D-317, D-345) |
 | P-GEN-8 | Rejections of one chunk in a row before `/generate` stops | 3 (D-322) |
@@ -151,7 +151,7 @@ in manifest order (D-117).
 | ID | Parameter | Value |
 |---|---|---|
 | P-EVAL-1 | Test set size | at least 300 items |
-| P-EVAL-2 | Smallest count per category | Massachusetts place names 60; other US place names 40; people with a stated pronunciation of their own name 50; surnames and given names 50; slang 30; loanwords with both pronunciations 40; same-spelling words 30, each a word with every pronunciation it has by meaning accepted (D-289) |
+| P-EVAL-2 | Smallest count per category | Massachusetts place names 60; other US place names 40; people with a stated pronunciation of their own name 50; surnames and given names 50; slang 30; loanwords with both pronunciations 40; same-spelling words 30, each a word with every pronunciation it has by meaning accepted (D-289); fictional names 40 (D-403) |
 | P-EVAL-3 | "Close" | at most one phoneme inserted, deleted, or substituted, after the comparison of `05` §4 (REQ-MRG-2), with the primary stress on the right syllable (REQ-EVAL-3, D-290) |
 | P-EVAL-4 | Apple's on-phone model is switched on when | its rate of exact or close answers is at least 5 points above the small model's, overall and on names: the four name categories of P-EVAL-2 taken together, Massachusetts place names, other US place names, people with a stated pronunciation of their own name, and surnames and given names (D-298) |
 
@@ -185,3 +185,17 @@ in manifest order (D-117).
 | ID | Parameter | Value |
 |---|---|---|
 | P-UI-1 | Smallest contrast between the accent color and each background it stands on, in light and in dark appearance (REQ-A11Y-3, REQ-UI-27, D-329) | 4.5:1, as WCAG 2 computes contrast |
+
+## 15. Merge and categories (P-MRG, P-CAT)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-MRG-1 | Contractions, which are never left out as possessives (REQ-MRG-11, D-400) | he's, here's, how's, it's, let's, she's, that's, there's, this's, what's, when's, where's, who's, why's |
+| P-MRG-2 | Shortest word cut out of a longer name (REQ-MRG-12, D-401) | 3 letters |
+| P-CAT-1 | Popular spellings the AI pass is asked about whatever their kind (REQ-CAT-3) | the 20,000 most popular search keys |
+| P-CAT-2 | Lines in a category chunk, without its hidden lines | 200 |
+| P-CAT-3 | Hidden lines of known kind in a category chunk | 10 |
+| P-CAT-4 | A category chunk is rejected when | fewer than 9 hidden lines are right, or more than 10% of its lines fail (REQ-CAT-6) |
+| P-CAT-5 | Longest description the AI pass gives | 60 characters |
+| P-CAT-6 | Wikipedia editions from which a one-word fictional name that the dictionary already has gains a `fiction` meaning (REQ-CAT-7, D-403) | 10; a Pokémon species, any number |
+| P-CAT-7 | Meanings of one kind a card names before "more" (REQ-UI-10, D-396) | 3 |

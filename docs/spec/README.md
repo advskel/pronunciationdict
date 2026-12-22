@@ -18,7 +18,7 @@ English first.
 | `02-architecture.md` | Components, repository layout, the quality gate | `REQ-ARCH`, `REQ-DEV` |
 | `03-pronunciation.md` | Folding, the IPA symbol set, conversions, syllables, respelling, the speech form | `REQ-KEY`, `REQ-IPA`, `REQ-CONV`, `REQ-SYL`, `REQ-RSP`, `REQ-SPK` |
 | `04-data-model.md` | Entries, the record format, the dictionary file, the phone's own data | `REQ-ENT`, `REQ-REC`, `REQ-DB`, `REQ-READ`, `REQ-USR` |
-| `05-pipeline.md` | Sources, importers, the merge, the build | `REQ-PIPE`, `REQ-SRC`, `REQ-IMP`, `REQ-MRG`, `REQ-IDX`, `REQ-OUT` |
+| `05-pipeline.md` | Sources, importers, the merge, the build | `REQ-PIPE`, `REQ-SRC`, `REQ-IMP`, `REQ-MRG`, `REQ-CAT`, `REQ-IDX`, `REQ-OUT` |
 | `06-app.md` | Screens, results, states, speech and its test, accessibility, the name, icon, and look | `REQ-UI`, `REQ-A11Y`, `REQ-UITEST` |
 | `07-lookup-fallback.md` | The lookup flow, typo-tolerant search, word forms, the models | `REQ-FLOW`, `REQ-SRCH`, `REQ-WF`, `REQ-FB`, `REQ-SAVE` |
 | `08-ai-answers-evaluation.md` | Valid AI answers, bulk generation, the evaluation, the server and the cloud model that were set aside | `REQ-ANS`, `REQ-GEN`, `REQ-EVAL` |
@@ -55,8 +55,11 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | Search key | A spelling folded loosely, so that what is typed finds it (`03` §1). |
 | Merge key | A spelling folded strictly, to decide whether two sources mean the same spelling. |
 | Entry | A spelling in a context: one thing the spelling can name. |
-| Kind | What sort of thing an entry is: a word, a name, a place, a person, an organization, or a topic. |
-| Context | What an entry refers to, such as "Peabody, Massachusetts". Empty for a plain word or name. |
+| Kind | What sort of thing an entry is, one of twelve: a word, a name, a place, a person, a brand, and so on (P-ENT-1). The screens and the plans also say category. |
+| Plain entry | An entry that stands for its spelling alone: one without a context, or a fictional one, whose context is only its series. |
+| Context | What an entry refers to, such as "Peabody, Massachusetts", or the series a fictional name comes from. Empty for a word or a name, and for an entry that only says what the spelling is. |
+| Card | What a result shows for one sound of a spelling: the spelling, everything it names, and how it is said. |
+| Category step | The end of the merge, where every entry gets its kind (REQ-CAT). |
 | Pronunciation | One way of saying an entry, stored as IPA with a label, sources, and a confidence. |
 | American English IPA | The symbol set and writing rules of `03` §2. |
 | Original-language pronunciation | How a loanword or foreign name is said in its own language. IPA only. |
@@ -146,3 +149,4 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | 2026-12-21 | D-391 added in M22: the last 142 notable names, rejected twice for American English IPA they could not be given, are left out. |
 | 2026-12-21 | D-392 added in M22: 1.0 ships with suggestions at p95 20.46 ms on the 16 Pro Max (P-DEV-3's 16 ms stand-in missed); a speed-up that keeps AI-only names out of the typo search follows 1.0. |
 | 2026-12-21 | D-393 added in M22: a query of several words builds its name or phrase of known words before the models (REQ-FLOW-3), a misspelled word replaced only by its automatic correction (P-SRCH-5). |
+| 2026-12-21 | D-394 to D-405 added in the planning of M26 to M29: twelve kinds, contexts optional, one card for each sound, the category step (REQ-CAT, `05` §4.1), possessives left out and words cut from longer names (REQ-MRG-11, -12), Wikipedia's optional (j), fictional names with their series, the key list without AI-only names (schema version 2), all before 1.0 is released. |
