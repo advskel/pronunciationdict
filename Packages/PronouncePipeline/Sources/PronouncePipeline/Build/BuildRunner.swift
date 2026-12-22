@@ -173,7 +173,7 @@ internal struct BuildRunner {
         if manifest.sources.contains(where: { $0.code == universes }) {
             // REQ-CAT-7: the well-known fictional names the dictionary has as something else.
             evidence.fictionalNames =
-                try FictionalNames.read(root: root, manifest: manifest).knownSeries
+                try FictionalNames.read(root: root, manifest: manifest).known
         }
         return evidence
     }

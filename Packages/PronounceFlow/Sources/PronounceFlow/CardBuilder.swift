@@ -33,27 +33,58 @@ public struct CardBuilder: Sendable {
         return values.filter { seen.insert($0).inserted }
     }
 
+    /// The entries without those that say no more than a kind another entry describes one of,
+    /// when the rest give the same pronunciations (REQ-UI-9, D-428).
+    ///
+    /// The dictionaries' *Valdez*, vælˈdɛz, is a surname and "a place", but the place the result
+    /// describes is Valdez, Alaska, vælˈdiz.
+    ///
+    /// - Parameter entries: The entries.
+    /// - Returns: The entries that say something.
+    private static func telling(_ entries: [Entry]) -> [Entry] {
+        entries.filter { entry in
+            guard entry.isBare else {
+                return true
+            }
+            let others = entries.filter { other in
+                !other.isBare
+                    && SpellingKeys.cardKey(other.spelling)
+                        == SpellingKeys.cardKey(entry.spelling)
+            }
+            let isGiven = entry.pronunciations.allSatisfy { pronunciation in
+                others.contains { other in
+                    other.pronunciations.contains { given in
+                        given.ipa == pronunciation.ipa && given.language == pronunciation.language
+                            && Set(given.sources).isSuperset(of: pronunciation.sources)
+                    }
+                }
+            }
+            return !isGiven || !others.contains { $0.kind == entry.kind }
+        }
+    }
+
     /// The cards for a result's entries: one for each distinct sound of a spelling (REQ-UI-9,
     /// D-396).
     ///
     /// The cards stand in the order of the first entry, in REQ-FLOW-4's order for the text,
     /// whose first pronunciation they hold; within a card the entries keep the order given. A
-    /// card that names nothing an earlier one does not joins that one (D-412).
+    /// card that would only repeat an earlier one joins it (D-412, D-428).
     ///
     /// - Parameters:
-    ///   - entries: The entries, in `sort` order.
+    ///   - found: The entries, in `sort` order.
     ///   - text: The text whose spelling places the cards: the query, or its correction.
     /// - Returns: The cards.
-    public func cards(for entries: [Entry], typed text: String) -> [EntryCard] {
+    public func cards(for found: [Entry], typed text: String) -> [EntryCard] {
+        let entries = Self.telling(found)
         var places = Array(repeating: entries.count, count: entries.count)
-        for (place, index) in ExactLookup.order(of: entries, typed: text).enumerated() {
+        for (place, index) in EntryOrder.places(of: entries, typed: text).enumerated() {
             places[index] = place
         }
         let shares = CardShare.shares(of: entries).map { share in
             (share: share, place: share.owners.map { places[$0] }.min() ?? entries.count)
         }
         let ordered = shares.sorted { $0.place < $1.place }.map(\.share)
-        return CardShare.joined(ordered).enumerated().compactMap { position, share in
+        return CardShare.joined(ordered, of: entries).enumerated().compactMap { position, share in
             card(position: position, entries: share.entries(of: entries))
         }
     }
@@ -92,11 +123,20 @@ public struct CardBuilder: Sendable {
                 lostLabel: SoundForms.labelLost(by: entry, in: sounds)
             )
         }
+        let lines = KindMeanings.grouped(meanings)
+        let namesSeveral = lines.flatMap(\.meanings).count > 1
         return EntryCard(
             position: position,
             spelling: main.spelling,
-            names: KindMeanings.grouped(meanings),
-            pronunciations: sounds.map(pronunciation(of:)),
+            names: lines,
+            pronunciations: sounds.enumerated().map { index, sound in
+                // D-422: a sound that is not the card's own says whose it is, if not everything's.
+                let givers =
+                    index > 0 && namesSeveral
+                    ? zip(entries, meanings).filter { sound.isLocalOrOwn(by: $0.0) } : []
+                return pronunciation(
+                    of: sound, givenBy: givers.compactMap { DisplayTexts.title(of: $0.1) })
+            },
             builtFrom: builtFrom,
             entries: entries
         )
@@ -105,9 +145,14 @@ public struct CardBuilder: Sendable {
     /// One pronunciation of a card, joined from the forms its entries give: the text most of
     /// their sources give, all their sources and references, and each note once (REQ-UI-11).
     ///
-    /// - Parameter sound: The forms and the label.
+    /// - Parameters:
+    ///   - sound: The forms and the label.
+    ///   - meanings: What names the meanings that give the label `local` or `self`, for the note;
+    ///     none when the note does not say.
     /// - Returns: The card's pronunciation.
-    private func pronunciation(of sound: SoundForms) -> CardPronunciation {
+    private func pronunciation(of sound: SoundForms, givenBy meanings: [String])
+        -> CardPronunciation
+    {
         let shown = mostGiven(of: sound.forms)
         let sources = ranked(Self.distinct(sound.forms.flatMap(\.sources)))
         return CardPronunciation(
@@ -118,7 +163,7 @@ public struct CardBuilder: Sendable {
             // REQ-SPK-3: the speech form is made from this when it is spoken, never stored.
             americanIPA: shown.americanIPA,
             language: shown.language,
-            note: shown.language.isAmericanEnglish ? note(of: sound.forms) : nil,
+            note: shown.language.isAmericanEnglish ? note(of: sound.forms, givenBy: meanings) : nil,
             sources: sources,
             // D-259: an engine is named in words; it is no source of the dictionary.
             sourceNames: sources.map(name(of:)),
@@ -175,17 +220,20 @@ public struct CardBuilder: Sendable {
     }
 
     /// The notes of a sound's forms, each once and none that only ends another, with semicolons
-    /// between them (REQ-UI-11).
+    /// between them, then the meanings that give the sound its label (REQ-UI-11, D-422).
     ///
-    /// - Parameter forms: The forms.
-    /// - Returns: The note, or nil when no form has one.
-    private func note(of forms: [Pronunciation]) -> String? {
+    /// - Parameters:
+    ///   - forms: The forms.
+    ///   - meanings: What names those meanings, if the note says them.
+    /// - Returns: The note, or nil when there is nothing to say.
+    private func note(of forms: [Pronunciation], givenBy meanings: [String]) -> String? {
         let notes = Self.distinct(forms.compactMap(\.note))
         // A note that ends another adds nothing: "fish" beside "noun: fish".
         let telling = notes.filter { note in
             !notes.contains { $0 != note && $0.hasSuffix(note) }
         }
-        return telling.isEmpty ? nil : DisplayTexts.joinedBySemicolons(telling)
+        let parts = Self.distinct(telling + meanings)
+        return parts.isEmpty ? nil : DisplayTexts.joinedBySemicolons(parts)
     }
 
     /// Sources in P-SRC's rank order; those with no rank, the engines, keep their order, P-FB-3's

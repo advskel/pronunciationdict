@@ -54,6 +54,16 @@ internal enum WikipediaText {
         return text
     }
 
+    /// The plain text of a short description, without marks of italics (D-423).
+    ///
+    /// A few pages write them in it, as in "Fictional school in ''Harry Potter''".
+    ///
+    /// - Parameter text: The description.
+    /// - Returns: Its plain text, or nil when SwiftSoup cannot read it.
+    internal static func description(_ text: String) -> String? {
+        html(text.replacing("''", with: ""))
+    }
+
     /// Decodes HTML entities and drops tags, citations, and comments through SwiftSoup.
     ///
     /// - Parameter text: The text.

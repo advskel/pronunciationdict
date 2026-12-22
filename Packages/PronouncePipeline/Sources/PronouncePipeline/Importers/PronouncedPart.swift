@@ -11,19 +11,30 @@ internal enum PronouncedPart {
     ///
     /// - Parameters:
     ///   - names: The names given before the pronunciation, nearest first.
+    ///   - abbreviation: The abbreviation right before the pronunciation, if any: it is the part
+    ///     when nothing else fits, or when it agrees with the sounds better than what does
+    ///     (D-416).
     ///   - readings: The pronunciation's readings; a candidate fits when it fits one of them.
     ///   - kind: The kind of the entry, which says which end of a name a pronunciation of one
     ///     word is sought from (D-202).
     /// - Returns: The part, or nil when nothing fits.
-    internal static func part(of names: [String], readings: [AmericanIPA], kind: EntryKind)
-        -> String?
-    {
-        for name in names {
-            if let part = part(of: name, surname: nil, readings: readings, kind: kind) {
-                return part
-            }
+    internal static func part(
+        of names: [String], abbreviation: String?, readings: [AmericanIPA], kind: EntryKind
+    ) -> String? {
+        let found = names.lazy
+            .compactMap { part(of: $0, surname: nil, readings: readings, kind: kind) }
+            .first
+        guard let abbreviation, let found else {
+            return found ?? abbreviation
         }
-        return nil
+        let agreement = { (text: String) -> Double in
+            readings.map { reading in
+                LetterAgreement.share(of: text, with: reading.phonemesByWord.flatMap(\.self))
+            }
+            .max() ?? 0
+        }
+        let needed = agreement(found) + PipelineConstants.abbreviationAgreement
+        return agreement(abbreviation) >= needed ? abbreviation : found
     }
 
     /// The part of one name pronounced.

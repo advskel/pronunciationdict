@@ -4,12 +4,6 @@ import PronounceKit
 /// own facts, from the list an AI answer was made for, and from the accepted answers of the
 /// category pass.
 internal struct CategoryStep {
-    /// The most pronunciations a question names.
-    private static let mostSounds = 6
-
-    /// The most entries a question says the dictionary has already.
-    private static let mostKnown = 8
-
     /// The accepted answers.
     internal let answers: CategoryAnswers
 
@@ -37,7 +31,9 @@ internal struct CategoryStep {
         let ordered = drafts.filter(\.entry.isPlain) + drafts.filter { !$0.entry.isPlain }
         var sounds: [AmericanIPA] = []
         for sound in ordered.flatMap(\.sounds)
-        where sounds.count < mostSounds && !sounds.contains(where: { $0.isSameSound(as: sound) }) {
+        where sounds.count < PipelineConstants.questionSounds
+            && !sounds.contains(where: { $0.isSameSound(as: sound) })
+        {
             sounds.append(sound)
         }
         return sounds.map(\.text)
@@ -105,11 +101,14 @@ internal struct CategoryStep {
             if let answer = answers.spelling(key.text) {
                 let isFiction = evidence.fictionAnswers.contains(key)
                 try group.apply(answer, isFictionAnswer: isFiction)
+                outcome.mainSounds[key] = group.mainSound
                 outcome.counts.spellings += 1
                 outcome.counts.differing += Self.isMissingKind(of: members, from: answer) ? 1 : 0
             }
-            if let series = evidence.fictionalNames[key] {
-                try group.addFiction(series: series)
+            try group.joinArticlesOnNouns()
+            try group.joinTitled()
+            if let name = evidence.fictionalNames[key] {
+                try group.addFiction(name, series: answers.seriesName(of: name.series))
             }
             outcome.drafts += group.drafts
             outcome.kinds[key] = group.kinds
@@ -168,7 +167,7 @@ internal struct CategoryStep {
                     known: (isOrdinary ? [EntryKind.word.code] : [])
                         + known
                         .sorted(by: Merger.sorts)
-                        .prefix(Self.mostKnown)
+                        .prefix(PipelineConstants.questionEntries)
                         .map(Self.description),
                     popularity: figure
                 ))
@@ -177,16 +176,19 @@ internal struct CategoryStep {
     }
 
     /// Whether an entry is asked about as a topic: a `topic` with its context, or a fictional
-    /// entry of a source that does not say its series (REQ-CAT-3).
+    /// entry of a source that does not say its series; none of the override list, whose kind no
+    /// answer changes (REQ-CAT-3).
     ///
     /// - Parameter draft: The entry.
     /// - Returns: True when it is.
     private func isAskedAsTopic(_ draft: EntryDraft) -> Bool {
         let entry = draft.entry
-        return entry.kind == .topic || (entry.kind == .fiction && !draft.isGeneratedOnly)
+        return !draft.isOverridden
+            && (entry.kind == .topic || (entry.kind == .fiction && !draft.isGeneratedOnly))
     }
 
-    /// Whether a spelling is asked about (REQ-CAT-3).
+    /// Whether a spelling is asked about (REQ-CAT-3): a possessive is not, which names nothing
+    /// of its own.
     ///
     /// - Parameters:
     ///   - drafts: Its entries.
@@ -197,7 +199,7 @@ internal struct CategoryStep {
         guard evidence.possessiveBrands[key] == nil else {
             return false
         }
-        let plain = drafts.filter(\.entry.isPlain)
+        let plain = drafts.filter { $0.entry.isPlain && !$0.entry.isBarePossessive }
         // P-CAT-1: *Germany* and *areas* are surnames to the Census, and nothing else to the
         // sources, which hides what most people mean by them.
         let isFrequent =

@@ -78,7 +78,7 @@
 {"key":"losses","meanings":[{"ipa":"ˈlɔsɪz","kind":"word"}],"spelling":"losses"}
 {"key":"gregoire","meanings":[{"ipa":"ɡɹɪˈɡwɑɹ","kind":"name"}],"spelling":"Gregoire"}
 {"key":"wright","meanings":[{"ipa":"ɹaɪt","kind":"name"},{"ipa":"ɹaɪt","kind":"word","spelling":"wright"}],"spelling":"Wright"}
-{"key":"catholic","meanings":[{"detail":"Of the Roman Catholic Church","ipa":"ˈkæθəlɪk","kind":"myth"},{"ipa":"ˈkæθəlɪk","kind":"word","spelling":"catholic"}],"spelling":"Catholic"}
+{"key":"catholic","meanings":[{"ipa":"ˈkæθəlɪk","kind":"word"}],"spelling":"Catholic"}
 {"key":"chapin","meanings":[{"ipa":"ˈtʃæpɪn","kind":"name"}],"spelling":"Chapin"}
 {"key":"poverty","meanings":[{"ipa":"ˈpɑvɚti","kind":"word"}],"spelling":"poverty"}
 {"key":"unlikely","meanings":[{"ipa":"ˌʌnˈlaɪkli","kind":"word"}],"spelling":"unlikely"}

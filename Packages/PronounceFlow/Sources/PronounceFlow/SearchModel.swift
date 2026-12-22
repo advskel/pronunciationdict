@@ -215,7 +215,8 @@ public final class SearchModel {
                 guard let loaded = await keyList.finished() else {
                     return
                 }
-                await userData.guesses(asking: fallback).sweep(keyList: loaded)
+                await userData.guesses(asking: fallback)
+                    .sweep(keyList: loaded, reader: opened.reader)
             }
 
         case .failure(let problem):

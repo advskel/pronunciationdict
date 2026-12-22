@@ -1,4 +1,3 @@
-import Foundation
 import GRDB
 import PronounceKit
 
@@ -17,7 +16,7 @@ extension UserStore {
             let rows = try Row.fetchAll(
                 database,
                 sql: """
-                    SELECT spelling, kind, context, entries, added_at FROM favorite
+                    SELECT spelling, kind, context, sound, entries, added_at FROM favorite
                     ORDER BY added_at DESC, id DESC
                     """)
             return try rows.compactMap { row in
@@ -30,36 +29,31 @@ extension UserStore {
                     spelling: try row.decode(String.self, forColumn: "spelling"),
                     kind: kind,
                     context: try row.decode(String.self, forColumn: "context"),
+                    sound: try row.decode(String.self, forColumn: "sound"),
                     entries: try row.decode(String.self, forColumn: "entries"),
                     addedAt: try row.decode(String.self, forColumn: "added_at"))
             }
         }
     }
 
-    /// Adds a favorite, or replaces the copy of one with the same spelling, kind, and context
-    /// and moves it to the top (REQ-USR-2, D-251).
+    /// Adds a favorite, or replaces the copy of one with the same spelling, kind, context, and
+    /// sound and moves it to the top (REQ-USR-2, D-251, D-419).
     ///
-    /// - Parameters:
-    ///   - spelling: The spelling.
-    ///   - kind: The kind.
-    ///   - context: The context.
-    ///   - entries: The copy of the card's entries.
-    ///   - date: When it was added.
+    /// - Parameter favorite: The favorite.
     /// - Throws: `UserStoreError.database`.
-    public func addFavorite(
-        spelling: String, kind: EntryKind, context: String, entries: String, at date: Date
-    ) async throws(UserStoreError) {
+    public func addFavorite(_ favorite: NewFavorite) async throws(UserStoreError) {
         try await write { database in
             let newest = try String.fetchOne(database, sql: Self.newestAdded)
             try database.execute(
                 sql: """
-                    INSERT INTO favorite (spelling, kind, context, entries, added_at)
-                    VALUES (?, ?, ?, ?, ?)
-                    ON CONFLICT (spelling, kind, context) DO UPDATE SET
+                    INSERT INTO favorite (spelling, kind, context, sound, entries, added_at)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (spelling, kind, context, sound) DO UPDATE SET
                         entries = excluded.entries, added_at = excluded.added_at
                     """,
                 arguments: [
-                    spelling, kind.code, context, entries, UserTime.text(of: date, after: newest),
+                    favorite.spelling, favorite.kind.code, favorite.context, favorite.sound,
+                    favorite.entries, UserTime.text(of: favorite.date, after: newest),
                 ])
         }
     }
@@ -70,14 +64,18 @@ extension UserStore {
     ///   - spelling: Its spelling.
     ///   - kind: Its kind.
     ///   - context: Its context.
+    ///   - sound: The IPA of its sound, or empty, as its row has it.
     /// - Throws: `UserStoreError.database`.
-    public func removeFavorite(spelling: String, kind: EntryKind, context: String)
+    public func removeFavorite(spelling: String, kind: EntryKind, context: String, sound: String)
         async throws(UserStoreError)
     {
         try await write { database in
             try database.execute(
-                sql: "DELETE FROM favorite WHERE spelling = ? AND kind = ? AND context = ?",
-                arguments: [spelling, kind.code, context])
+                sql: """
+                    DELETE FROM favorite
+                    WHERE spelling = ? AND kind = ? AND context = ? AND sound = ?
+                    """,
+                arguments: [spelling, kind.code, context, sound])
         }
     }
 }

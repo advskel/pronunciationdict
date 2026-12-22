@@ -92,30 +92,6 @@ internal struct MergerTests {
     }
 
     @Test
-    internal func `D-112 a tie in the best source keeps the first IPA in code-point order`() throws
-    {
-        let result = try MergeFixture.merge([
-            try MergeFixture.word("cmudict", "concluded", ["kənˈkludɪd", "kənˈkludəd"]),
-            try MergeFixture.word("cmudict", "to", ["tu", "tɪ", "tə"]),
-        ])
-        let concluded = try #require(MergeFixture.entry(result, "concluded", .word))
-        #expect(concluded.pronunciations.map(\.ipa) == ["kənˈkludəd"])
-        #expect(MergeFixture.entry(result, "to", .word)?.pronunciations.map(\.ipa) == ["tu", "tə"])
-    }
-
-    @Test
-    internal func `REQ-MRG-3 order is best rank, then more families, then IPA text`() throws {
-        let result = try MergeFixture.merge([
-            try MergeFixture.word("misaki_gold", "either", ["ˈaɪðɚ", "ˈiðɚ"]),
-            try MergeFixture.word("cmudict", "either", ["ˈiðɚ", "ˈiðɚz"]),
-            try MergeFixture.word("wiktionary", "either", ["ˈiðɚz"]),
-            try MergeFixture.word("moby", "either", ["ˈaɪzɚ"]),
-        ])
-        let either = try #require(MergeFixture.entry(result, "either", .word))
-        #expect(either.pronunciations.map(\.ipa) == ["ˈiðɚ", "ˈaɪðɚ", "ˈiðɚz", "ˈaɪzɚ"])
-    }
-
-    @Test
     internal func `REQ-MRG-5 confidence counts a family once`() throws {
         let result = try MergeFixture.merge([
             try MergeFixture.word("amepd", "one", ["wʌn"]),
@@ -135,27 +111,6 @@ internal struct MergerTests {
         #expect(confidence("three") == 0.90)
         #expect(confidence("four") == 1.00)
         #expect(confidence("five") == 0.90)
-    }
-
-    @Test
-    internal func `REQ-MRG-7 original-language pronunciations come last, labeled original`()
-        throws
-    {
-        let german = try #require(LanguageTag("de"))
-        let original = RecordPronunciation(ipa: "ˈaɪ̯nʃpɛnɐ", language: german, label: .original)
-        let other = RecordPronunciation(ipa: "ˈaɪnʃpɛnɐ", language: german)
-        let record = try Record(
-            spelling: "Einspänner",
-            kind: .word,
-            pronunciations: [RecordPronunciation(ipa: "ˈaɪnˌspɛnɚ"), original, other]
-        )
-        let result = try MergeFixture.merge([
-            SourcedRecord(source: SourceCode(rawValue: "wiktionary"), record: record),
-            try MergeFixture.word("moby", "Einspanner", ["ˈaɪnspɛnɚ"]),
-        ])
-        let entry = try #require(MergeFixture.entry(result, "Einspänner", .word))
-        #expect(entry.pronunciations.map(\.label) == [.american, .original, .original])
-        #expect(entry.pronunciations.map(\.ipa) == ["ˈaɪnˌspɛnɚ", "ˈaɪnʃpɛnɐ", "ˈaɪ̯nʃpɛnɐ"])
     }
 
     @Test

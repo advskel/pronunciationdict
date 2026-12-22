@@ -66,6 +66,24 @@ internal struct InnerWords {
         }
     }
 
+    /// Whether step 3 of the lookup builds a word from an entry of a source other than the AI
+    /// answers, so that it needs no entry (D-423): *women's*, of the Women's Ordination
+    /// Conference, comes from *women*.
+    ///
+    /// - Parameters:
+    ///   - word: The word as written.
+    ///   - bySpelling: Every entry, by its spelling's search key, in `sort` order.
+    /// - Returns: True when it does.
+    private static func isBuilt(_ word: String, from bySpelling: [String: [Entry]]) -> Bool {
+        let bases = InflectionBase.candidates(of: word).map { base in
+            let entries = bySpelling[SpellingKeys.searchKey(base.text)] ?? []
+            let places = EntryOrder.places(of: entries, typed: base.text)
+            return (base: base, entries: places.map { entries[$0] })
+        }
+        return WordForms.inflection(of: word, bases: bases, skippingGeneratedOnly: true).entry
+            != nil
+    }
+
     /// The word's kind and context, from the longer entry's: a `name` for a name or a person;
     /// for an AI answer its list's kind, else a `word` for a word or a topic; and otherwise the
     /// longer entry's kind, with the series of a `fiction` entry and no other context.
@@ -116,11 +134,52 @@ internal struct InnerWords {
                 }
             }
         }
+        let bySpelling = Dictionary(grouping: entries) { SpellingKeys.searchKey($0.spelling) }
         var drafts: [EntryDraft] = []
-        for (_, group) in holders.sorted(by: { $0.key.precedesInCodePoints($1.key) }) {
+        for (_, group) in holders.sorted(by: { $0.key.precedesInCodePoints($1.key) })
+        where !group.contains(where: { Self.isBuilt($0.word, from: bySpelling) }) {
             drafts.append(try draft(of: group))
         }
         return drafts
+    }
+
+    /// Gives each word cut out of a longer name the kind and the series that name ends with,
+    /// unless an answer of the category pass is about the word itself (REQ-MRG-12, D-423):
+    /// *Umbridge* is from Harry Potter once *Dolores Umbridge* is.
+    ///
+    /// - Parameters:
+    ///   - outcome: What the category step made.
+    ///   - answers: The accepted answers.
+    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
+    internal func settle(_ outcome: inout CategoryOutcome, answers: CategoryAnswers)
+        throws(PipelineError)
+    {
+        let longerNames = Set(outcome.drafts.compactMap(\.longerName))
+        var longer: [ExactText: [Entry]] = [:]
+        for draft in outcome.drafts {
+            let key = ExactText(draft.entryID.mergeKey)
+            if longerNames.contains(key) {
+                longer[key, default: []].append(draft.entry)
+            }
+        }
+        for index in outcome.drafts.indices {
+            let draft = outcome.drafts[index]
+            guard let name = draft.longerName, answers.spelling(draft.entryID.mergeKey) == nil,
+                let main = outcome.kinds[name]?.first,
+                let entry = longer[name]?.first(where: { $0.kind == main })
+            else {
+                continue
+            }
+            let (kind, context) = kind(from: entry)
+            guard kind != .word, kind != draft.entryID.kind || context != draft.entryID.context
+            else {
+                continue
+            }
+            outcome.drafts[index].entryID = EntryID(
+                mergeKey: draft.entryID.mergeKey, kind: kind, context: context)
+            try outcome.drafts[index].rebuild(names: names)
+            outcome.kinds[ExactText(draft.entryID.mergeKey)] = [kind]
+        }
     }
 
     /// The entry of a word: its sounds in every longer entry, joined as any entry's are, with
@@ -161,6 +220,8 @@ internal struct InnerWords {
         }
         let entryID = EntryID(
             mergeKey: SpellingKeys.mergeKey(main.word), kind: kind, context: context)
-        return try EntryDraft(entryID: entryID, units: units, names: names)
+        var draft = try EntryDraft(entryID: entryID, units: units, names: names)
+        draft.longerName = ExactText(SpellingKeys.mergeKey(main.entry.spelling))
+        return draft
     }
 }

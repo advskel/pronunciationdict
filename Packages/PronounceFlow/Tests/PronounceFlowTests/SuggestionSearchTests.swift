@@ -151,4 +151,18 @@ internal struct SuggestionSearchTests {
         // A typo finds only listed keys: "jonsa" is one letter from *Johnsa*.
         #expect(try await search.suggestions(for: "jonsa").contains("Johnsa") == false)
     }
+
+    @Test
+    internal func `REQ-SRCH-2 a full-text match of a fictional entry shows its spelling (D-423)`()
+        async throws
+    {
+        let hunter = try TestEntries.said(
+            "Van Helsing", .fiction, ["væn ˈhɛlsɪŋ"], "Dracula")
+        let person = try TestEntries.said(
+            "Helsing", .person, ["ˈhɛlsɪŋ"], "Van Helsing Smith")
+        let reader = StubReader([:], error: nil, keys: [], fullText: [hunter, person])
+        let search = SuggestionSearch(reader: reader, keyList: try Self.loaded([]))
+        #expect(
+            try await search.suggestions(for: "van hels") == ["Van Helsing", "Van Helsing Smith"])
+    }
 }

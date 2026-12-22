@@ -163,7 +163,9 @@ internal struct UserDataTests {
         await data.toggleFavorite(card)
         let item = try #require(data.favorites.first)
         #expect(
-            item.key == FavoriteKey(spelling: "Zzyzx", kind: .place, context: "Zzyzx, California"))
+            item.key
+                == FavoriteKey(
+                    spelling: "Zzyzx", kind: .place, context: "Zzyzx, California", sound: ""))
         #expect(item.card?.pronunciations.first?.ipa == "ˈzaɪzəks")
         #expect(item.card?.pronunciations.first?.note == "a made-up name")
         await data.remove(item)
@@ -178,12 +180,14 @@ internal struct UserDataTests {
         defer { Self.remove(url) }
         let store = try #require(UserStore.open(url: url))
         try await store.addFavorite(
-            spelling: "Peabody",
-            kind: .place,
-            context: "Peabody, Massachusetts",
-            entries: "not a copy",
-            at: Self.start
-        )
+            NewFavorite(
+                spelling: "Peabody",
+                kind: .place,
+                context: "Peabody, Massachusetts",
+                sound: "",
+                entries: "not a copy",
+                date: Self.start
+            ))
         // R3-7: the row has no card, and shows its kind and context from its key.
         let data = await Self.data(at: url)
         let item = try #require(data.favorites.first)

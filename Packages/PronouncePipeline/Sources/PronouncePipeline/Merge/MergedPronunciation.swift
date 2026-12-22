@@ -20,6 +20,14 @@ internal struct MergedPronunciation: Sendable {
     /// (REQ-MRG-3, REQ-CAT-5).
     private let rankedFamilies: Int
 
+    /// How many of the best source's records give it, counted by their references: *Kenya* and
+    /// *Outline of Kenya* both give ˈkɛnjə (D-426).
+    private let bestRecords: Int
+
+    /// Its first place among the pronunciations of a record of the best source, from 0; 0 for
+    /// a source whose order says nothing (D-426).
+    private let bestPosition: Int
+
     /// How many source families give it, whichever way they joined (REQ-MRG-5).
     internal let familyCount: Int
 
@@ -62,7 +70,23 @@ internal struct MergedPronunciation: Sendable {
     /// (REQ-MRG-9, D-114).
     internal var reviewed: Bool { !isOnlyGenerated }
 
-    /// Whether only articles that joined the entry behind it give it (REQ-CAT-5, D-407).
+    /// Whether only guides to people and places give it, Wikipedia, Say How?, or VOA, which on an
+    /// entry without a context counts for less than two dictionaries that agree (REQ-MRG-3,
+    /// D-417, D-427).
+    private var isOnlyFromGuides: Bool { sources.allSatisfy(PipelineConstants.guides.contains) }
+
+    /// Whether two or more source families other than the guides and the AI answers give it
+    /// (REQ-MRG-3, D-417, D-427).
+    private var isAgreed: Bool {
+        let others = units.filter { unit in
+            !PipelineConstants.guides.contains(unit.source)
+                && unit.source != PipelineConstants.generated
+        }
+        return Set(others.map(\.profile.family)).count >= PipelineConstants.agreeingFamilies
+    }
+
+    /// Whether only an article or a word that joined the entry behind it gives it (REQ-CAT-4,
+    /// REQ-CAT-5, D-415, D-426).
     internal var isBehind: Bool { units.allSatisfy(\.isBehind) }
 
     /// The earliest place among its records' pronunciations of the ones joined (D-360).
@@ -70,8 +94,8 @@ internal struct MergedPronunciation: Sendable {
 
     /// Joins pronunciations that count as the same.
     ///
-    /// Nothing here depends on the order of `units`: every choice among them is made by rank and
-    /// then by code point (REQ-PIPE-2).
+    /// Nothing here depends on the order of `units`: every choice among them is made by rank, by
+    /// the place in a record, and by code point (REQ-PIPE-2).
     ///
     /// - Parameter units: The pronunciations, at least one, in any order.
     internal init(units: [MergeUnit]) {
@@ -82,6 +106,11 @@ internal struct MergedPronunciation: Sendable {
         let own = units.filter { !$0.isBehind }
         let ranked = own.isEmpty ? units : own
         bestRank = ranked.map(\.profile.rank).min() ?? stored.profile.rank
+        let best = ranked.filter { [bestRank] in $0.profile.rank == bestRank }
+        bestRecords = Set(best.map { $0.reference ?? "" }).count
+        // D-426: only where the source gives the most common first.
+        let ordered = best.filter { PipelineConstants.sourcesByUse.contains($0.source) }
+        bestPosition = ordered.map(\.position).min() ?? 0
         rankedFamilies = Set(ranked.map(\.profile.family)).count
         familyCount = Set(units.map(\.profile.family)).count
         sourceLabel = Self.label(of: units)
@@ -143,8 +172,9 @@ internal struct MergedPronunciation: Sendable {
     }
 
     /// Orders pronunciations: American ones first, then by best source rank, then more source
-    /// families first, then IPA text in code-point order, then the language code in code-point
-    /// order (REQ-MRG-3, REQ-MRG-7, D-114, D-136).
+    /// families first, then for American ones as that source has them, more of its records first
+    /// and then their own order (D-426), then IPA text in code-point order, then the language
+    /// code in code-point order (REQ-MRG-3, REQ-MRG-7, D-114, D-136).
     ///
     /// The language code comes last so that the same original-language text in two languages has
     /// one order in every build (REQ-PIPE-2, R1-45). Two pronunciations of one entry never share
@@ -164,6 +194,12 @@ internal struct MergedPronunciation: Sendable {
         if first.rankedFamilies != second.rankedFamilies {
             return first.rankedFamilies > second.rankedFamilies
         }
+        if first.isAmerican, first.bestRecords != second.bestRecords {
+            return first.bestRecords > second.bestRecords
+        }
+        if first.isAmerican, first.bestPosition != second.bestPosition {
+            return first.bestPosition < second.bestPosition
+        }
         let firstIPA = first.stored.pronunciation.ipa
         let secondIPA = second.stored.pronunciation.ipa
         if ExactText(firstIPA) != ExactText(secondIPA) {
@@ -180,12 +216,23 @@ internal struct MergedPronunciation: Sendable {
     /// (D-360). *Katlyn*'s record gives ˈkætlɪn, then ˈkeɪtlɪn, and the entry keeps that order.
     /// Original-language ones come after, as ever.
     ///
-    /// - Parameter merged: The entry's pronunciations, in any order.
+    /// - Parameters:
+    ///   - merged: The entry's pronunciations, in any order.
+    ///   - hasContext: Whether the entry has a context, of which Wikipedia's article then tells
+    ///     (D-417).
     /// - Returns: The pronunciations in the entry's order.
-    internal static func ordered(_ merged: [Self]) -> [Self] {
-        let byRank = merged.sorted(by: precedes)
-        // REQ-CAT-5: an article's sounds that the entry lacks follow the entry's own.
-        let sorted = byRank.filter { !$0.isBehind } + byRank.filter(\.isBehind)
+    internal static func ordered(_ merged: [Self], hasContext: Bool) -> [Self] {
+        let ranked = merged.sorted(by: precedes)
+        let byRank = hasContext ? ranked : agreedFirst(ranked)
+        // REQ-CAT-5: an article's sounds that the entry lacks follow the entry's own. D-426: so
+        // do those of a word that joins it, unless two families agree on them and on none of its.
+        let own = byRank.filter { !$0.isBehind }
+        let hasAgreed = own.contains { $0.isAmerican && $0.isAgreed }
+        let isLeading = { (joined: Self) in
+            !hasAgreed && joined.isBehind && joined.isAmerican && joined.isAgreed
+        }
+        let sorted =
+            byRank.filter(isLeading) + own + byRank.filter { $0.isBehind && !isLeading($0) }
         let american = sorted.filter(\.isAmerican)
         guard !american.isEmpty, american.allSatisfy(\.isOnlyGenerated) else {
             return sorted
@@ -197,6 +244,21 @@ internal struct MergedPronunciation: Sendable {
                 ? first.recordPosition < second.recordPosition : precedes(first, second)
         }
         return inRecordOrder + sorted.filter { !$0.isAmerican }
+    }
+
+    /// Pronunciations with those only the guides give after the last one that two or more other
+    /// source families give (REQ-MRG-3, D-417): *Jose* begins with hoʊˈzeɪ, not with the dʒoʊz
+    /// of a Cornish surname, and *Philippines* with ˈfɪləˌpinz.
+    ///
+    /// - Parameter ranked: The pronunciations by rank.
+    /// - Returns: The pronunciations, otherwise in the same order.
+    private static func agreedFirst(_ ranked: [Self]) -> [Self] {
+        guard let last = ranked.lastIndex(where: { $0.isAmerican && $0.isAgreed }) else {
+            return ranked
+        }
+        let upTo = ranked[...last]
+        return upTo.filter { !$0.isOnlyFromGuides } + upTo.filter(\.isOnlyFromGuides)
+            + ranked[ranked.index(after: last)...]
     }
 
     /// Makes the pronunciation the dictionary stores.

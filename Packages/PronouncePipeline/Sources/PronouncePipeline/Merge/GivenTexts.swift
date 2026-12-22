@@ -7,6 +7,9 @@ internal struct GivenTexts: Sendable {
     /// The description of the list an AI answer was made for, if any (REQ-CAT-1).
     internal let listDetail: String?
 
+    /// The description of an article titled with the spelling that joined it, if any (REQ-CAT-5).
+    internal let articleDetail: String?
+
     /// The description the AI pass wrote, if any, used only when nothing else gives one, and
     /// then marked (D-406).
     internal let aiDetail: String?

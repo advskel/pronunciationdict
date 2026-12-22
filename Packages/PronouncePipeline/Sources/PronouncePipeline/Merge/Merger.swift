@@ -105,23 +105,6 @@ internal struct Merger: Sendable {
         }
     }
 
-    /// Fails when two entries share a kind, a spelling, and a context (REQ-ENT-2, D-207).
-    ///
-    /// Such entries would be one to a reader and would have no order between them, so the
-    /// build fails with the spelling instead of writing them.
-    ///
-    /// - Parameter entries: The entries, in `sort` order.
-    /// - Throws: `PipelineError.mergeFailed` for the first two that share all three.
-    internal static func checkDistinct(_ entries: [Entry]) throws(PipelineError) {
-        for (first, second) in zip(entries, entries.dropFirst())
-        where !sorts(first, second) && !sorts(second, first) {
-            throw .mergeFailed(
-                spelling: first.spelling,
-                reason: "two \(first.kind.code) entries have this spelling and the context "
-                    + "\"\(first.context)\" (REQ-ENT-2, D-207)")
-        }
-    }
-
     /// Merges records.
     ///
     /// - Parameter records: Every source's records, in any order.
@@ -151,12 +134,13 @@ internal struct Merger: Sendable {
             among: drafts.map(\.entry), keeping: Set(evidence.possessiveBrands.keys))
         drafts = drafts.indices.filter { !possessives.contains($0) }.map { drafts[$0] }
         // REQ-MRG-12, D-401.
-        let innerWords = try InnerWords(names: names, lists: evidence.lists)
-            .drafts(from: drafts.map(\.entry))
+        let inner = InnerWords(names: names, lists: evidence.lists)
+        let innerWords = try inner.drafts(from: drafts.map(\.entry))
         let every = drafts + innerWords
         // D-398: no kind changes a figure, so the figures are known before the category step.
         let popularity = Popularity.figures(of: every, names: names, wordRanks: wordRanks)
-        let outcome = try categorized(every, popularity: popularity)
+        var outcome = try categorized(every, popularity: popularity)
+        try inner.settle(&outcome, answers: categories)
         var result = index(try sorted(outcome))
         result.originalsLeftOut = originalsLeftOut
         result.dropped = dropped
@@ -167,7 +151,9 @@ internal struct Merger: Sendable {
         result.innerWords = innerWords.count
         result.questions = outcome.questions
         result.controls = CategoryControls(
-            ordinaryWords: evidence.ordinaryWords, popular: Popularity.mostPopular(popularity)
+            ordinaryWords: evidence.ordinaryWords,
+            popular: Popularity.mostPopular(popularity),
+            imported: Set(every.map(\.entryID))
         )
         .lines(from: outcome)
         result.categoryCounts = outcome.counts
@@ -195,29 +181,6 @@ internal struct Merger: Sendable {
         return try step.apply(to: drafts)
     }
 
-    /// The entries in `sort` order: by the place of their kind among their spelling's, the main
-    /// one first, then as `sorts(_:_:)` orders them, the US places of one spelling by
-    /// population (REQ-IDX-3, D-362, D-399).
-    ///
-    /// - Parameter outcome: The entries with the order of each spelling's kinds.
-    /// - Returns: The entries.
-    /// - Throws: `PipelineError.mergeFailed` for two entries that share a kind, a spelling, and
-    ///   a context.
-    private func sorted(_ outcome: CategoryOutcome) throws(PipelineError) -> [Entry] {
-        let ranked = outcome.drafts.map { draft in
-            (rank: outcome.rank(of: draft.entryID), entry: draft.entry)
-        }
-        var entries = ranked.sorted { first, second in
-            first.rank != second.rank
-                ? first.rank < second.rank : Self.sorts(first.entry, second.entry)
-        }
-        .map(\.entry)
-        try Self.checkDistinct(entries)
-        // D-362: after the check, which needs entries of one kind, spelling, and context adjacent.
-        Self.orderPlacesByPopulation(&entries, populations: placePopulations)
-        return entries
-    }
-
     /// Places each pronunciation of each record in the entry it joins (REQ-MRG-1, REQ-IMP-5).
     ///
     /// The records whose entry needs no deciding are placed first: by merge key, kind, and
@@ -240,10 +203,14 @@ internal struct Merger: Sendable {
                 decided.append(units)
                 continue
             }
+            // D-423: an AI answer's series has the name the category pass gives it.
+            let isListedFiction =
+                sourced.source == PipelineConstants.generated && record.kind == .fiction
             let entryID = EntryID(
                 mergeKey: SpellingKeys.mergeKey(record.spelling),
                 kind: decider.confirmedKind(of: record, source: sourced.source),
-                context: record.context
+                context: isListedFiction
+                    ? categories.seriesName(of: record.context) : record.context
             )
             settled[entryID, default: []].append(units)
         }

@@ -22,12 +22,14 @@ internal struct SearchModelProblemTests {
         let store = try GuessScreen.store(at: url)
         try await store.addRecentSearch("Peabody", key: "peabody", at: start)
         try await store.addFavorite(
-            spelling: "Peabody",
-            kind: .place,
-            context: "Peabody, Massachusetts",
-            entries: "[]",
-            at: start
-        )
+            NewFavorite(
+                spelling: "Peabody",
+                kind: .place,
+                context: "Peabody, Massachusetts",
+                sound: "",
+                entries: "[]",
+                date: start
+            ))
         try await store.saveAnswer(
             key: "blorf", query: "blorf", records: "[]", engines: "", at: start)
         return store
@@ -66,7 +68,7 @@ internal struct SearchModelProblemTests {
         let broken = SearchModel(clock: FlowClock(ManualClock())) { .failure(.missingOrDamaged) }
         await broken.start()
         let favorite = FavoriteItem(
-            key: FavoriteKey(spelling: "Peabody", kind: .place, context: ""), card: nil)
+            key: FavoriteKey(spelling: "Peabody", kind: .place, context: "", sound: ""), card: nil)
         await broken.submit(favorite: favorite)
         await broken.submit(recent: RecentSearch(key: "peabody", query: "Peabody", usedAt: ""))
         await broken.submit(suggestion: "Peabody")

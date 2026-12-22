@@ -21,6 +21,9 @@ internal struct CategoryControls {
     /// The most popular search keys (P-CAT-1).
     internal let popular: Set<String>
 
+    /// The entries as the importers gave them: a kind the AI pass gave is not certain (D-423).
+    internal let imported: Set<EntryID>
+
     /// The lines.
     ///
     /// - Parameter outcome: What the category step made.
@@ -53,6 +56,7 @@ internal struct CategoryControls {
     private func topic(_ draft: EntryDraft, key: ExactText) -> CategoryControl? {
         let entry = draft.entry
         guard Self.topicKinds.contains(entry.kind), !entry.context.isEmpty,
+            imported.contains(draft.entryID),
             !(Self.everydayKinds.contains(entry.kind) && ordinaryWords.contains(key)),
             let detail = entry.detail, !entry.isDetailFromAI,
             draft.units.contains(where: { $0.source == PipelineConstants.wikipedia })
@@ -84,7 +88,7 @@ internal struct CategoryControls {
             return nil
         }
         let named = drafts.filter { draft in
-            !draft.entry.isPlain
+            !draft.entry.isPlain && imported.contains(draft.entryID)
                 && ExactText(draft.entry.context) == ExactText(draft.entry.spelling)
                 && draft.units.contains { $0.source == PipelineConstants.wikipedia }
         }

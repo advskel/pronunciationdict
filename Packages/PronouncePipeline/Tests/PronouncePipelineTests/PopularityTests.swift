@@ -83,6 +83,19 @@ internal struct PopularityTests {
     }
 
     @Test
+    internal func `D-423 a sourced fictional name has its spelling's rank, else the fixed one`()
+        throws
+    {
+        let fiction = { (spelling: String, ipa: String) in
+            try MergeFixture.specific("wikipedia", spelling, .fiction, [ipa], context: "Star Wars")
+        }
+        let result = try MergeFixture.merge(
+            [try fiction("Jedi", "ˈdʒɛdaɪ"), try fiction("Kashyyyk", "kəˈʃik")],
+            wordRanks: ["jedi": 100])
+        #expect(result.searchKeys.map(\.popularity) == [171, 64])
+    }
+
+    @Test
     internal func `REQ-IDX-5 a key only AI names have is not listed`() throws {
         let result = try MergeFixture.merge([
             try MergeFixture.name("generated", "Woldu", ["ˈwoʊldu"]),
@@ -94,5 +107,21 @@ internal struct PopularityTests {
         ])
         let unlisted = result.searchKeys.filter { !$0.isListed }.map(\.key)
         #expect(unlisted == ["woldu"])
+    }
+
+    @Test
+    internal func `P-SRCH-11 an AI-only name is listed from popularity 80`() throws {
+        // 255 − 42 × log10(rank) is 80 at rank 15,000, and 79 at rank 15,500.
+        #expect(Popularity.figure(rank: 15_000) == PipelineConstants.listedNamePopularity)
+        #expect(Popularity.figure(rank: 15_500) == PipelineConstants.listedNamePopularity - 1)
+        let ranked = NameLists(
+            surnames: [("COMMON", 15_000), ("SCARCE", 15_500)].map(NameListEntry.init),
+            givenNames: [])
+        let merger = Merger(names: ranked, wordRanks: [:])
+        let names = try merger.merge([
+            try MergeFixture.name("generated", "Common", ["ˈkɑmən"]),
+            try MergeFixture.name("generated", "Scarce", ["skɛɹs"]),
+        ])
+        #expect(names.searchKeys.map(\.isListed) == [true, false])
     }
 }

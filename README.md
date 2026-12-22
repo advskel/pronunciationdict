@@ -4,8 +4,8 @@ Say Me (repository `pronunciationdict`) is an iOS app that shows how
 to say a word or name, as IPA and as a plain-letter respelling. For example, *Peabody* is /ˈpibədi/, or
 PEE-buh-dee. American English first.
 
-**Status:** version 1 is being released (M22): every milestone, M0 to M25, and the
-reviews R1 to R4 are done. The early checks' results are in
+**Status:** version 1 is being released (M22): every milestone but M23, which comes after it,
+and the reviews R1 to R4 and R6 are done. The early checks' results are in
 [docs/early-checks.md](docs/early-checks.md), and the release's record in
 [docs/release.md](docs/release.md).
 
@@ -33,10 +33,14 @@ It also reads lists that carry no pronunciations: the 2020 Census's last
 and first names, wordfreq's word frequencies, the Census Bureau's city
 and town populations, and, to choose what the AI answers, the FDA's
 approved drugs and Wikidata's brands, US natural features and counties,
-food and drink, fiction and myth, and people's names.
+food and drink, fiction and myth, people's names, and fictional names
+with the world each is from (with MTGJSON's, and a list of this
+project's own). Wikidata also describes the brands.
 
 The app suggests words and names while you type, forgiving typos, looks
-a word up, shows its cards, links each Wikipedia pronunciation to its
+a word up, shows a card for each way it is said with everything it
+names (a place, a brand, a character of a series), links each Wikipedia
+pronunciation to its
 article, and says each American English pronunciation aloud in the
 system's US English voice. When a word is missing, the app:
 1. matches the words of a longer query;
@@ -52,7 +56,7 @@ system's US English voice. When a word is missing, the app:
 It keeps recent searches, favorites, and saved guesses on the phone,
 copies or shares a card's pronunciation, and credits every source and
 license in Settings. The pipeline also scores the sources and the models
-against an evaluation set of 361 checked items (`evaluate`).
+against an evaluation set of 430 checked items (`evaluate`).
 What version 1 is lives in [docs/spec/](docs/spec/README.md).
 The order of the work is in [PLAN.md](PLAN.md). What is still undecided
 is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in

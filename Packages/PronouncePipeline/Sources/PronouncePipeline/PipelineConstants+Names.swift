@@ -29,9 +29,18 @@ extension PipelineConstants {
     /// *Dumas*, *Bordeaux*, *Renault*, *Proulx*; *Nineveh*, *Leigh*).
     internal static let silentAfterVowel = ["s", "t", "d", "x", "z", "h", "gh", "lt", "lx"]
 
-    /// `05` §3, D-411: how the title of a Wikipedia page begins that lists things about its
-    /// subject.
-    internal static let listTitleBeginnings = ["List of ", "Lists of ", "Outline of ", "Names of "]
+    /// `05` §3, D-411, D-420: how the title of a Wikipedia page begins that lists or tells things
+    /// about its subject.
+    internal static let listTitleBeginnings = [
+        "List of ", "Lists of ", "Outline of ", "Names of ", "History of ", "Bibliography of ",
+    ]
+
+    /// `05` §3, D-420: how the title of a Wikipedia page begins that names a person by what was
+    /// done to them.
+    internal static let fateTitleBeginnings = [
+        "Murder of ", "Murders of ", "Killing of ", "Killings of ", "Death of ", "Shooting of ",
+        "Assassination of ", "Disappearance of ", "Suicide of ",
+    ]
 
     /// P-NAME-1 (D-194): the particles, which never stand alone as a candidate of REQ-IMP-4.
     internal static let particles: Set<String> = [
@@ -48,6 +57,18 @@ extension PipelineConstants {
 
     /// `05` table 3.2 (D-221): the infoboxes that give no kind, so that the title decides.
     internal static let infoboxesWithoutKind: Set<String> = ["given name2", "family name"]
+
+    /// `05` table 3.2, D-423: what a short description says of a figure of scripture or myth,
+    /// in small letters.
+    internal static let scripturePhrases = [
+        "biblical", "the bible", "hebrew bible", "new testament", "book of ",
+        "acts of the apostles",
+        "abrahamic", "archangel", "hebrew prophet", "israelite prophet", "jaredite prophet",
+        "mytholog", "mythical", "legendary", "deity",
+    ]
+
+    /// `05` table 3.2, D-423: the word that tells a scholar of scripture from a figure in it.
+    internal static let scholarWord = "scholar"
 
     /// D-220: the words of a short description that make a musical artist without a
     /// `background` field a group.

@@ -16,8 +16,15 @@ internal struct EntryDraft: Sendable {
     /// (REQ-CAT-1), if any.
     internal var listDetail: String?
 
+    /// The description of an article titled with the spelling that joined it, if any (REQ-CAT-5,
+    /// D-415).
+    internal var articleDetail: String?
+
     /// The description the AI pass wrote for it, if any (D-406).
     internal var aiDetail: String?
+
+    /// For a word cut out of a longer name, the merge key of that name (REQ-MRG-12, D-423).
+    internal var longerName: ExactText?
 
     /// Whether it is an article that became a plain entry (REQ-CAT-5), whose capitals are its
     /// title's.
@@ -33,6 +40,9 @@ internal struct EntryDraft: Sendable {
 
     /// Whether only the AI answers give it an American pronunciation (D-351).
     internal var isGeneratedOnly: Bool { entry.isGeneratedOnly }
+
+    /// Whether the override list gives it, so that nothing changes its kind (REQ-CAT-1).
+    internal var isOverridden: Bool { units.contains { $0.source == PipelineConstants.override } }
 
     /// Whether a source with capitals, other than the AI answers, spells it (REQ-CAT-4).
     internal var hasCaseAwareSpelling: Bool {
@@ -53,7 +63,8 @@ internal struct EntryDraft: Sendable {
             entryID: entryID,
             units: units,
             names: names,
-            given: GivenTexts(spelling: nil, listDetail: nil, aiDetail: nil)
+            given: GivenTexts(
+                spelling: nil, listDetail: nil, articleDetail: nil, aiDetail: nil)
         )
     }
 
@@ -85,6 +96,7 @@ internal struct EntryDraft: Sendable {
         }
         units += other.units
         listDetail = listDetail ?? other.listDetail
+        articleDetail = articleDetail ?? other.articleDetail
         aiDetail = aiDetail ?? other.aiDetail
     }
 
@@ -97,7 +109,12 @@ internal struct EntryDraft: Sendable {
             entryID: entryID,
             units: units,
             names: names,
-            given: GivenTexts(spelling: spelling, listDetail: listDetail, aiDetail: aiDetail)
+            given: GivenTexts(
+                spelling: spelling,
+                listDetail: listDetail,
+                articleDetail: articleDetail,
+                aiDetail: aiDetail
+            )
         )
     }
 }

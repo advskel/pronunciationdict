@@ -6,9 +6,7 @@ import Testing
 /// Tests of the category step (REQ-CAT-1, REQ-CAT-3, REQ-CAT-4, REQ-CAT-7, REQ-IDX-3, D-399).
 internal struct CategoryStepTests {
     @Test
-    internal func `REQ-CAT-4 a word that is really a place becomes one, beside the source's`()
-        throws
-    {
+    internal func `REQ-CAT-4 a word that is really a place becomes one, the source's own`() throws {
         let state = try MergeFixture.specific(
             "wikipedia", "Massachusetts", .place, ["mæsəˈtʃusɪts"], context: "Massachusetts")
         let result = try CategoryFixture.merge(
@@ -17,9 +15,7 @@ internal struct CategoryStepTests {
             [CategoryFixture.meaning(.place, "ˌmæsəˈtʃusəts", detail: "U.S. state")]
         )
         #expect(
-            CategoryFixture.lines(result) == [
-                "Massachusetts: place", "Massachusetts: place, Massachusetts, U.S. state (AI)",
-            ])
+            CategoryFixture.lines(result) == ["Massachusetts: place, U.S. state (AI)"])
         #expect(result.categoryCounts == CategoryCounts(spellings: 1))
     }
 
@@ -132,19 +128,22 @@ internal struct CategoryStepTests {
     @Test
     internal func `REQ-CAT-7 a fictional name the dictionary has gains its series, last`() throws {
         var given = CategoryFixture.Given()
-        given.evidence.fictionalNames = [
-            ExactText("jordan"): "Pokémon", ExactText("lead"): "Pokémon",
-        ]
+        given.evidence.fictionalNames = CategoryFixture.fictionalNames([
+            ("Jordan", "Pokémon"), ("Zelda", "Pokémon"), ("Catwoman", "DC Comics"),
+        ])
         let result = try CategoryFixture.merge(
             [
                 try MergeFixture.name("wiktionary", "Jordan", ["ˈdʒɔɹdən"]),
                 try MergeFixture.word("cmudict", "lead", ["lid"]),
+                try MergeFixture.word("cmudict", "catwoman", ["ˈkæˌtwʊmən"]),
             ],
             given
         )
+        // D-423: the meaning has the list's capitals, though the word has none.
         #expect(
-            CategoryFixture.lines(result).filter { $0.hasPrefix("Jordan") } == [
-                "Jordan: name, surname and given name", "Jordan: fiction, Pokémon",
+            CategoryFixture.lines(result).filter { !$0.hasPrefix("lead") } == [
+                "catwoman: word", "Jordan: name, surname and given name",
+                "Catwoman: fiction, DC Comics", "Jordan: fiction, Pokémon",
             ])
     }
 
@@ -159,6 +158,8 @@ internal struct CategoryStepTests {
             [
                 try MergeFixture.word("cmudict", "gazebo", ["ɡəˈziboʊ"]),
                 try MergeFixture.word("cmudict", "grabman", ["ˈɡɹæbmən"]),
+                // A possessive names nothing of its own.
+                try MergeFixture.word("cmudict", "grabman's", ["ˈɡɹɑbmənz"]),
                 try MergeFixture.word("wiktionary", "Boston", ["ˈbɔstən"]), town,
                 try MergeFixture.word("wiktionary", "simp", ["sɪmp"]),
                 try MergeFixture.name("generated", "Bilbo Baggins", ["ˈbɪlboʊ ˈbæɡɪnz"]),
@@ -173,6 +174,8 @@ internal struct CategoryStepTests {
         #expect(boston.known == ["place: Boston, Lincolnshire"])
         #expect(boston.sounds == ["ˈbɔstən"])
         #expect(result.questions.first { $0.key == "gazebo" }?.known == ["word"])
+        #expect(result.questions.contains { $0.key == "grabman" })
+        #expect(!result.questions.contains { $0.key == "grabman's" })
     }
 
     @Test

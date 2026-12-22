@@ -6,9 +6,6 @@ import PronounceKit
 /// drops the apostrophe, so *massachusetts'* stood beside *Massachusetts* as a second,
 /// small-letter one.
 internal enum PossessiveFilter {
-    /// The letter a possessive ends in, before or after its apostrophe.
-    private static let possessiveLetter: Character = "s"
-
     /// The entries to leave out.
     ///
     /// None of them counts as an answer for another, so the result does not depend on their
@@ -42,22 +39,10 @@ internal enum PossessiveFilter {
     /// - Parameter entry: The entry.
     /// - Returns: True when it may be.
     private static func isCandidate(_ entry: Entry) -> Bool {
-        let spelling = SpellingKeys.plainApostrophes(entry.spelling)
-        return entry.kind == .word && !SpellingForm.hasCapital(spelling) && isPossessive(spelling)
-            && !PipelineConstants.contractions.contains(spelling)
+        entry.kind == .word && !SpellingForm.hasCapital(entry.spelling)
+            && SpellingKeys.isPossessive(entry.spelling)
+            && !SpellingKeys.isContraction(entry.spelling)
             && !entry.pronunciations.contains { $0.sources.contains(PipelineConstants.override) }
-    }
-
-    /// Whether a spelling ends in an s and an apostrophe, in either order.
-    ///
-    /// - Parameter spelling: The spelling.
-    /// - Returns: True for *abbott's* and *texas'*.
-    private static func isPossessive(_ spelling: String) -> Bool {
-        guard let last = spelling.last, let before = spelling.dropLast().last else {
-            return false
-        }
-        return (last == possessiveLetter && SpellingKeys.isApostrophe(before))
-            || endsInApostrophe(spelling) && before == possessiveLetter
     }
 
     /// Whether a spelling ends in an apostrophe.
@@ -69,7 +54,8 @@ internal enum PossessiveFilter {
     }
 
     /// Whether the lookup answers a possessive with its own first sound from other entries: by
-    /// the entries of its search key when it has any, and else by step 3 (`07` §1, §3).
+    /// the entry of its search key that it shows first for the spelling, when there is any, and
+    /// else by step 3 (`07` §1, §3), whose bases come in the lookup's order too (D-423).
     ///
     /// - Parameters:
     ///   - entry: The possessive.
@@ -81,16 +67,24 @@ internal enum PossessiveFilter {
         }
         let sameKey = byKey[SpellingKeys.searchKey(entry.spelling)] ?? []
         guard sameKey.isEmpty else {
-            let firsts = sameKey.compactMap { $0.pronunciations.first(where: isAmerican) }
+            let places = EntryOrder.places(of: sameKey, typed: entry.spelling)
+            // *queen's* stays while *Queen's*, of a regiment, is what the lookup shows first.
+            guard let shown = places.first.map({ sameKey[$0] }),
+                let first = shown.pronunciations.first(where: isAmerican)
+            else {
+                return false
+            }
             // *james'* is said ˈdʒeɪmzɪz as well as dʒeɪmz: either is James's possessive.
             let extended =
                 endsInApostrophe(entry.spelling)
-                ? firsts.compactMap { WordForms.inflected($0, ending: .plural) } : []
-            return (firsts + extended).compactMap(\.americanIPA)
+                ? WordForms.inflected(first, ending: .plural) : nil
+            return [first, extended].compactMap { $0?.americanIPA }
                 .contains { $0.isSameSound(as: sound) }
         }
         let bases = InflectionBase.candidates(of: entry.spelling).map { base in
-            (base: base, entries: byKey[SpellingKeys.searchKey(base.text)] ?? [])
+            let entries = byKey[SpellingKeys.searchKey(base.text)] ?? []
+            let places = EntryOrder.places(of: entries, typed: base.text)
+            return (base: base, entries: places.map { entries[$0] })
         }
         let built = WordForms.inflection(
             of: entry.spelling, bases: bases, skippingGeneratedOnly: true)

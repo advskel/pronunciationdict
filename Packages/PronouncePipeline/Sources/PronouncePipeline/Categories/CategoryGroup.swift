@@ -7,16 +7,20 @@ internal struct CategoryGroup {
     internal let key: String
 
     /// The entries.
-    internal private(set) var drafts: [EntryDraft]
+    internal var drafts: [EntryDraft]
 
     /// The kinds the answer gave, the main one first; empty without an answer.
-    internal private(set) var order: [EntryKind] = []
+    internal var order: [EntryKind] = []
 
     /// Whether the answer named a sound that no entry has any more (REQ-CAT-4).
-    internal private(set) var hasStaleSound = false
+    internal var hasStaleSound = false
+
+    /// The sound of the answer's main meaning, which leads the entries of its kind (REQ-IDX-3,
+    /// D-420).
+    internal var mainSound: AmericanIPA?
 
     /// The name lists.
-    private let names: NameLists
+    internal let names: NameLists
 
     /// The kinds of the entries, the main one first: those of the answer, then the others in
     /// P-ENT-1's order (REQ-IDX-3).
@@ -41,12 +45,16 @@ internal struct CategoryGroup {
     /// Gives each `topic` its answer's kind, or `word` without one, and each fictional entry of
     /// Wikipedia its series (REQ-CAT-1, REQ-CAT-5).
     ///
+    /// The articles titled with the spelling come first, so that another article joins the entry
+    /// one of them makes, whatever the order they arrive in.
+    ///
     /// - Parameter answers: The accepted answers.
     /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
     internal mutating func answerTopics(_ answers: CategoryAnswers) throws(PipelineError) {
-        for index in drafts.indices {
+        let titled = drafts.indices.filter { drafts[$0].isTitledWithSpelling }
+        for index in titled + drafts.indices.filter({ !titled.contains($0) }) {
             let entry = drafts[index].entry
-            guard entry.kind == .topic || entry.kind == .fiction else {
+            guard entry.kind == .topic || entry.kind == .fiction, !drafts[index].isOverridden else {
                 continue
             }
             let answer = answers.topic(TopicID(spelling: entry.spelling, context: entry.context))
@@ -59,17 +67,58 @@ internal struct CategoryGroup {
                 try change(index, to: kind, context: answer?.series ?? entry.context)
 
             case .word, .name:
-                let form = plainForm(of: drafts[index], as: kind)
-                drafts[index].units = drafts[index].plainUnits(as: kind)
-                drafts[index].isArticle = true
-                try change(index, to: kind, context: "")
-                drafts[index].entryID.form = form
+                try settleArticle(index, as: kind)
 
             default:
                 try change(index, to: kind, context: entry.context)
             }
         }
         try joinEqual()
+    }
+
+    /// Gives an article the AI pass calls a word or a name its place (REQ-CAT-5, D-415).
+    ///
+    /// It joins the plain entry of its kind, behind that entry's own sounds, when it is titled
+    /// with the spelling or said nearly as that entry is first said; its description goes along
+    /// only when both hold. One named as the spelling is that has no entry to join becomes the
+    /// plain entry.
+    ///
+    /// Two join as any other source of the entry would, by rank: a `name`'s article named so,
+    /// which is on the name itself (*Margot* ˈmɑɹɡoʊ), and one titled with a word whose first
+    /// sound no two dictionaries agree on (*ciabatta*, which only Misaki says sɪˈbɑtə). Any other
+    /// keeps its title as its context: *Cairo*, the warship USS Cairo.
+    ///
+    /// - Parameters:
+    ///   - index: The article's place.
+    ///   - kind: The kind, `word` or `name`.
+    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
+    private mutating func settleArticle(_ index: Int, as kind: EntryKind) throws(PipelineError) {
+        let article = drafts[index]
+        let form = plainForm(of: article, as: kind)
+        let target = drafts.first { other in
+            other.entryID.kind == kind && other.entryID.context.isEmpty
+                && other.entryID.form == form
+        }
+        let isNear = target?.isSaidNearly(as: article) ?? false
+        let isTitled = article.isTitledWithSpelling
+        let isOnName = kind == .name && article.isNamedAsSpelling
+        guard isTitled || isNear || isOnName || (target == nil && article.isNamedAsSpelling)
+        else {
+            try change(index, to: kind, context: article.entry.context)
+            return
+        }
+        let keepsDetail = kind != .name
+        drafts[index].isArticle = true
+        if let target {
+            let isSource = isOnName || (isTitled && !target.isFirstSoundAgreed)
+            drafts[index].units = article.units.map { $0.withoutDetail(isBehind: !isSource) }
+            drafts[index].articleDetail =
+                keepsDetail && isTitled && isNear ? article.entry.detail : nil
+        } else if !keepsDetail {
+            drafts[index].units = article.units.map { $0.withoutDetail(isBehind: false) }
+        }
+        try change(index, to: kind, context: "")
+        drafts[index].entryID.form = form
     }
 
     /// The form of spelling a topic takes as a plain entry: that of the plain entry it joins, or
@@ -81,7 +130,7 @@ internal struct CategoryGroup {
     ///   - kind: The kind it takes, `word` or `name`.
     /// - Returns: The form.
     private func plainForm(of draft: EntryDraft, as kind: EntryKind) -> SpellingForm {
-        let plain = drafts.filter { $0.entryID.kind == kind }
+        let plain = drafts.filter { $0.entryID.kind == kind && $0.entryID.context.isEmpty }
         let spelling = draft.entry.spelling
         if let same = plain.first(where: { ExactText($0.entry.spelling) == ExactText(spelling) }) {
             return same.entryID.form
@@ -102,7 +151,7 @@ internal struct CategoryGroup {
     /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
     internal mutating func take(_ list: ListCategory) throws(PipelineError) {
         for index in drafts.indices
-        where drafts[index].entryID.kind == .word && drafts[index].isGeneratedOnly {
+        where isPlainWord(drafts[index]) && drafts[index].isGeneratedOnly {
             drafts[index].listDetail = list.detail
             try change(index, to: list.kind, context: "")
         }
@@ -115,7 +164,7 @@ internal struct CategoryGroup {
     /// - Parameter brand: The brand.
     /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
     internal mutating func take(_ brand: BrandFact) throws(PipelineError) {
-        for index in drafts.indices where drafts[index].entryID.kind == .word {
+        for index in drafts.indices where isPlainWord(drafts[index]) {
             if !drafts[index].hasCaseAwareSpelling {
                 drafts[index].spelling = brand.name
             }
@@ -125,152 +174,13 @@ internal struct CategoryGroup {
         try joinEqual()
     }
 
-    /// Applies the answer for the spelling (REQ-CAT-4).
+    /// Whether an entry is a `word` without a context whose kind may change: not one of the
+    /// override list's (REQ-CAT-1).
     ///
-    /// - Parameters:
-    ///   - answer: The answer.
-    ///   - isFictionAnswer: Whether a `name` that only the AI answers give was made for the list
-    ///     `fiction`, and so is treated as a `word` is.
-    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
-    internal mutating func apply(_ answer: SpellingCategories, isFictionAnswer: Bool)
-        throws(PipelineError)
-    {
-        for kind in answer.meanings.map(\.kind) where !order.contains(kind) {
-            order.append(kind)
-        }
-        let plainWords = drafts.indices.filter { drafts[$0].entryID.kind == .word }
-        guard plainWords.count <= 1 else {
-            // D-189, D-227: words that stand apart keep their kind; only the order is taken.
-            return
-        }
-        var moving =
-            plainWords.first
-            ?? drafts.indices.first { index in
-                isFictionAnswer && drafts[index].entryID.kind == .name
-                    && drafts[index].isGeneratedOnly
-            }
-        if let index = moving, order.contains(drafts[index].entryID.kind) {
-            moving = nil
-        }
-        let sounds = answer.meanings.map { sound(of: $0) }
-        for (place, meaning) in answer.meanings.enumerated() {
-            guard let sound = sounds[place] else {
-                continue
-            }
-            let others = sounds.compactMap(\.self).filter { !$0.isSameSound(as: sound) }
-            try take(meaning, sound: sound, others: others, moving: &moving)
-        }
-        if let index = moving, let first = answer.meanings.first {
-            // Every meaning has its entry already, so the word joins the main one's.
-            try change(index, to: first.kind, context: first.context)
-        }
-        try joinEqual()
-        try respell(answer)
-    }
-
-    /// Adds a `fiction` meaning with a series, last, to a spelling the dictionary has only as
-    /// something else (REQ-CAT-7, D-403).
-    ///
-    /// - Parameter series: The series.
-    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
-    internal mutating func addFiction(series: String) throws(PipelineError) {
-        guard !drafts.contains(where: { $0.entryID.kind == .fiction }),
-            let sound = drafts.first(where: \.entry.isPlain)?.sounds.first
-        else {
-            return
-        }
-        order = kinds
-        let meaning = CategoryMeaning(
-            kind: .fiction, ipa: sound.text, detail: nil, series: series, spelling: nil)
-        try add(meaning, sound: sound, others: [])
-        order.append(.fiction)
-    }
-
-    /// The group's own pronunciation with the sound a meaning names, or the group's first when
-    /// none has it any more (REQ-CAT-4).
-    ///
-    /// - Parameter meaning: The meaning.
-    /// - Returns: The sound, or nil for a group without one.
-    private mutating func sound(of meaning: CategoryMeaning) -> AmericanIPA? {
-        let ordered = drafts.filter(\.entry.isPlain) + drafts.filter { !$0.entry.isPlain }
-        let sounds = ordered.flatMap(\.sounds)
-        if let named = try? AmericanIPA(meaning.ipa),
-            let found = sounds.first(where: { $0.isSameSound(as: named) })
-        {
-            return found
-        }
-        hasStaleSound = true
-        return sounds.first
-    }
-
-    /// Finds or makes the entry of one meaning (REQ-CAT-4).
-    ///
-    /// - Parameters:
-    ///   - meaning: The meaning.
-    ///   - sound: Its sound.
-    ///   - others: The other meanings' sounds.
-    ///   - moving: The place of the `word` that no meaning calls a word, until one takes it.
-    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
-    private mutating func take(
-        _ meaning: CategoryMeaning, sound: AmericanIPA, others: [AmericanIPA], moving: inout Int?
-    ) throws(PipelineError) {
-        let present = drafts.indices.filter { index in
-            let entry = drafts[index].entry
-            return entry.kind == meaning.kind && drafts[index].has(sound)
-                && (meaning.kind != .fiction
-                    || SpellingKeys.searchKey(entry.context)
-                        == SpellingKeys.searchKey(meaning.context))
-        }
-        if present.count == 1, let detail = meaning.detail, drafts[present[0]].entry.detail == nil {
-            drafts[present[0]].aiDetail = detail
-            try drafts[present[0]].rebuild(names: names)
-        }
-        let hasPlain = present.contains { drafts[$0].entry.isPlain }
-        if let index = moving, !hasPlain, drafts[index].has(sound) {
-            // The word was this all along: *Massachusetts* is a place.
-            drafts[index].units.removeAll { unit in
-                !unit.isSame(as: sound) && others.contains { unit.isSame(as: $0) }
-            }
-            if present.isEmpty {
-                drafts[index].aiDetail = meaning.detail
-            }
-            try change(index, to: meaning.kind, context: meaning.context)
-            moving = nil
-        } else if present.isEmpty {
-            try add(meaning, sound: sound, others: others)
-        }
-    }
-
-    /// Adds a plain entry for a meaning no entry has, with the pronunciations of its sound
-    /// (REQ-CAT-4).
-    ///
-    /// They come from the plain entry that has the sound, else from any. When it is that
-    /// entry's first sound, the entry's other sounds that no meaning has are variants of it and
-    /// come too, as its original-language ones do.
-    ///
-    /// - Parameters:
-    ///   - meaning: The meaning.
-    ///   - sound: Its sound.
-    ///   - others: The other meanings' sounds.
-    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
-    private mutating func add(_ meaning: CategoryMeaning, sound: AmericanIPA, others: [AmericanIPA])
-        throws(PipelineError)
-    {
-        let holders = drafts.filter { $0.has(sound) }
-        guard let holder = holders.first(where: \.entry.isPlain) ?? holders.first else {
-            return
-        }
-        let isFirst = holder.sounds.first?.isSameSound(as: sound) == true
-        let units = holder.units.filter { unit in
-            unit.isSame(as: sound)
-                || (isFirst && !others.contains { unit.isSame(as: $0) })
-        }
-        let entryID = EntryID(mergeKey: key, kind: meaning.kind, context: meaning.context)
-        let kept = meaning.kind == .word ? units : units.map(\.withoutPartsOfSpeech)
-        var draft = try EntryDraft(entryID: entryID, units: kept, names: names)
-        draft.aiDetail = meaning.detail
-        try draft.rebuild(names: names)
-        drafts.append(draft)
+    /// - Parameter draft: The entry.
+    /// - Returns: True when it is.
+    internal func isPlainWord(_ draft: EntryDraft) -> Bool {
+        draft.entryID.kind == .word && draft.entryID.context.isEmpty && !draft.isOverridden
     }
 
     /// Gives an entry a kind and a context.
@@ -280,7 +190,7 @@ internal struct CategoryGroup {
     ///   - kind: The kind.
     ///   - context: The context.
     /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
-    private mutating func change(_ index: Int, to kind: EntryKind, context: String)
+    internal mutating func change(_ index: Int, to kind: EntryKind, context: String)
         throws(PipelineError)
     {
         var entryID = EntryID(
@@ -296,7 +206,7 @@ internal struct CategoryGroup {
     /// Joins the entries that now have one kind and one context (REQ-CAT-4, REQ-CAT-5).
     ///
     /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
-    private mutating func joinEqual() throws(PipelineError) {
+    internal mutating func joinEqual() throws(PipelineError) {
         var joined: [EntryDraft] = []
         for draft in drafts {
             // REQ-ENT-2: one entry for a kind, a spelling, and a context, whatever set the
@@ -324,10 +234,13 @@ internal struct CategoryGroup {
     ///
     /// - Parameter answer: The answer.
     /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
-    private mutating func respell(_ answer: SpellingCategories) throws(PipelineError) {
+    internal mutating func respell(_ answer: SpellingCategories) throws(PipelineError) {
         for index in drafts.indices where drafts[index].entry.isPlain {
             let entry = drafts[index].entry
-            guard let meaning = answer.meanings.first(where: { $0.kind == entry.kind }) else {
+            // D-425: a `name` may be the word of an answer that gives only a person.
+            let named = answer.meanings.first { $0.kind == entry.kind }
+            let person = answer.meanings.first { $0.kind == .person }
+            guard let meaning = named ?? (entry.kind == .name ? person : nil) else {
                 continue
             }
             let spelling = meaning.spelling ?? answer.spelling

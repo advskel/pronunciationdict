@@ -152,10 +152,18 @@ internal struct DropListTests {
         #expect(others.contains { $0.spelling == "Anderson" && $0.ipa == "suˈlɑm" })
         // D-276: R3-37's row, Wikipedia's *Jonesboro* under the spelling *Jones*, then D-385's,
         // Misaki (silver)'s one-syllable *slainte*.
+        let two = list.rows.dropFirst(38).prefix(2)
         #expect(
-            list.rows.dropFirst(38).map { "\($0.spelling) \($0.context) \($0.source)" } == [
+            two.map { "\($0.spelling) \($0.context) \($0.source)" } == [
                 "Jones Jonesboro, Arkansas wikipedia", "slainte  misaki_silver",
             ])
+        // D-414: R6's 101 more sounds that Wikipedia gives another word of a title (*Jones* was
+        // there already), then the AI's sounds of nine fictional names.
+        let last = list.rows.dropFirst(40)
+        #expect(last.count == 110)
+        #expect(last.prefix(101).allSatisfy { $0.source == PipelineConstants.wikipedia })
+        #expect(last.suffix(9).allSatisfy { $0.source == PipelineConstants.generated })
+        #expect(last.contains { $0.spelling == "George" && $0.ipa == "ɡuʒ" })
         let american = list.rows.allSatisfy(\.language.isAmericanEnglish)
         #expect(american)
         // D-188: a link to a file names the line.

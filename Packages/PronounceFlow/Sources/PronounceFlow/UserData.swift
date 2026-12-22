@@ -98,26 +98,14 @@ public final class UserData {
         let builder = CardBuilder(sources: sources)
         return stored.map { favorite in
             let key = FavoriteKey(
-                spelling: favorite.spelling, kind: favorite.kind, context: favorite.context)
+                spelling: favorite.spelling,
+                kind: favorite.kind,
+                context: favorite.context,
+                sound: favorite.sound
+            )
             let entries = try? EntryCopy.entries(from: favorite.entries)
             return FavoriteItem(key: key, card: entries.flatMap(builder.card(ofCopy:)))
         }
-    }
-
-    /// The row a card is kept under: its first entry's (REQ-USR-2), or, when a favorite of
-    /// another sound has that row, the next of its entries' that is free.
-    ///
-    /// The table has one row for a spelling, kind, and context, and the word *bass* is the first
-    /// entry of the fish's card and of the music's, so the second star would replace the first.
-    ///
-    /// - Parameters:
-    ///   - card: The card.
-    ///   - others: The favorites that stay.
-    /// - Returns: The row's key; nil for a card that shows no entry.
-    private static func row(for card: EntryCard, besides others: [FavoriteItem]) -> FavoriteKey? {
-        let taken = Set(others.map(\.key))
-        return card.entries.map(FavoriteKey.init(entry:)).first { !taken.contains($0) }
-            ?? FavoriteKey(card: card)
     }
 
     /// Opens the store once and reads its lists; a second call waits for the first.
@@ -296,12 +284,14 @@ public final class UserData {
     ///   - key: The row's key.
     private func add(_ card: EntryCard, as key: FavoriteKey) async {
         try? await store?.addFavorite(
-            spelling: key.spelling,
-            kind: key.kind,
-            context: key.context,
-            entries: EntryCopy.text(of: card.entries),
-            at: clock.now()
-        )
+            NewFavorite(
+                spelling: key.spelling,
+                kind: key.kind,
+                context: key.context,
+                sound: key.sound,
+                entries: EntryCopy.text(of: card.entries),
+                date: clock.now()
+            ))
     }
 
     /// Deletes favorites' rows.
@@ -310,7 +300,7 @@ public final class UserData {
     private func delete(_ keys: [FavoriteKey]) async {
         for key in keys {
             try? await store?.removeFavorite(
-                spelling: key.spelling, kind: key.kind, context: key.context)
+                spelling: key.spelling, kind: key.kind, context: key.context, sound: key.sound)
         }
     }
 
@@ -324,7 +314,7 @@ public final class UserData {
             let starred = favorites.filter { $0.stars(card) }
             if !starred.isEmpty {
                 await delete(starred.map(\.key))
-            } else if let key = Self.row(for: card, besides: favorites) {
+            } else if let key = FavoriteKey(card: card) {
                 await add(card, as: key)
             }
             await reloadFavorites()
@@ -348,7 +338,7 @@ public final class UserData {
         }
         let replaced = favorites.filter { $0.stars(earlier) || $0.stars(card) }
         let others = favorites.filter { !replaced.contains($0) }
-        guard let key = Self.row(for: card, besides: others) else {
+        guard let key = FavoriteKey(card: card) else {
             return
         }
         favorites = [FavoriteItem(key: key, card: card)] + others

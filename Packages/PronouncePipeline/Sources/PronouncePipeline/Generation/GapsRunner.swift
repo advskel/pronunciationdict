@@ -30,13 +30,14 @@ internal struct GapsRunner {
     /// - Parameters:
     ///   - name: The chunk's name.
     ///   - lines: The chunk's lines.
-    ///   - pool: The canaries of its kind.
-    /// - Returns: P-GEN-3 canaries.
+    ///   - pool: The canaries of its kinds.
+    ///   - first: Those of the kinds the list wants first, if it names any (D-423).
+    /// - Returns: P-GEN-3 canaries, P-GEN-10 of them from `first` when it has as many.
     /// - Throws: `PipelineError.badChunk` when the pool cannot give P-GEN-3 canaries not asked
     ///   in the chunk.
-    internal static func canaries(for name: ChunkName, lines: [GapLine], pool: [Canary])
-        throws(PipelineError) -> [Canary]
-    {
+    internal static func canaries(
+        for name: ChunkName, lines: [GapLine], pool: [Canary], first: [Canary]
+    ) throws(PipelineError) -> [Canary] {
         guard !pool.isEmpty else {
             throw .badChunk("No entry of the kind of \(name) can be a canary (D-319).")
         }
@@ -44,7 +45,11 @@ internal struct GapsRunner {
         let asked = Set(lines.map(\.match))
         var picked: [Canary] = []
         var seen: Set<GapMatch> = []
-        for canary in pool.shuffled(using: &seed)
+        let shuffled = pool.shuffled(using: &seed)
+        let wanted = first.filter { !asked.contains($0.line.match) }
+            .shuffled(using: &seed)
+            .prefix(PipelineConstants.fewestFirstCanaries)
+        for canary in wanted + shuffled
         where !asked.contains(canary.line.match) && seen.insert(canary.line.match).inserted {
             picked.append(canary)
             if picked.count == PipelineConstants.canariesPerChunk {
@@ -94,6 +99,29 @@ internal struct GapsRunner {
         }
     }
 
+    /// The next lines of a list that are gaps, enough for one chunk (P-GEN-2) if there are any
+    /// more.
+    ///
+    /// - Parameters:
+    ///   - list: The list.
+    ///   - candidates: Its lines not looked at yet.
+    ///   - gaps: The filter.
+    /// - Returns: The lines; none when the list has no more gaps.
+    /// - Throws: `PipelineError` when the dictionary cannot be read.
+    private static func nextLines(
+        of list: GapList,
+        from candidates: inout IndexingIterator<[GapLine]>,
+        through gaps: inout GapFilter
+    ) async throws(PipelineError) -> [GapLine] {
+        var lines: [GapLine] = []
+        while lines.count < PipelineConstants.chunkLines, let line = candidates.next() {
+            if try await gaps.takes(line, list: list) {
+                lines.append(line)
+            }
+        }
+        return lines
+    }
+
     /// Lists the chunks waiting, then writes new ones.
     ///
     /// - Parameter count: How many new chunks to write.
@@ -126,12 +154,7 @@ internal struct GapsRunner {
         for list in GapList.ordered where written < count {
             var candidates = try lists.lines(of: list).makeIterator()
             while written < count {
-                var lines: [GapLine] = []
-                while lines.count < PipelineConstants.chunkLines, let line = candidates.next() {
-                    if try await gaps.takes(line, list: list) {
-                        lines.append(line)
-                    }
-                }
+                let lines = try await Self.nextLines(of: list, from: &candidates, through: &gaps)
                 guard !lines.isEmpty else {
                     break
                 }
@@ -143,7 +166,9 @@ internal struct GapsRunner {
                     try write(
                         name,
                         lines: lines,
-                        pool: list.canaryKinds.flatMap { snapshot.canaries[$0] ?? [] }))
+                        pool: list.canaryKinds.flatMap { snapshot.canaries[$0] ?? [] },
+                        first: list.firstCanaryKinds.flatMap { snapshot.canaries[$0] ?? [] }
+                    ))
                 written += 1
             }
         }
@@ -159,14 +184,15 @@ internal struct GapsRunner {
     /// - Parameters:
     ///   - name: The chunk's name.
     ///   - lines: The lines of its list.
-    ///   - pool: The canaries of its kind.
+    ///   - pool: The canaries of its kinds.
+    ///   - first: Those of the kinds the list wants first, if it names any.
     /// - Returns: The line to print.
     /// - Throws: `PipelineError.badChunk` when the pool cannot give P-GEN-3 canaries, or
     ///   `PipelineError.writeFailed`.
-    private func write(_ name: ChunkName, lines: [GapLine], pool: [Canary]) throws(PipelineError)
-        -> String
-    {
-        let canaries = try Self.canaries(for: name, lines: lines, pool: pool)
+    private func write(
+        _ name: ChunkName, lines: [GapLine], pool: [Canary], first: [Canary]
+    ) throws(PipelineError) -> String {
+        let canaries = try Self.canaries(for: name, lines: lines, pool: pool, first: first)
         let mixed = Self.placing(canaries.map(\.line), among: lines, name: name)
         try PendingChunk(name: name, root: root).write(lines: mixed, canaries: canaries)
         return "\(name): \(mixed.count) lines (\(lines.count) and \(canaries.count) canaries), "

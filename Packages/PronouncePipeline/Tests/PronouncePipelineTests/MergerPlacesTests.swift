@@ -80,4 +80,27 @@ internal struct MergerPlacesTests {
                 "Cambridge", "Cambridge, Ohio", "Cambridge, New Zealand", "Cambridge, Maryland",
             ])
     }
+
+    @Test
+    internal func `D-427 a place of another name keeps its slot among the largest (Albany)`() throws
+    {
+        let place = { (context: String) in
+            try MergeFixture.specific(
+                "wikipedia", "Albany", .place, ["ˈɔlbəni"], context: context)
+        }
+        var merger = Merger(names: MergeFixture.names, wordRanks: [:])
+        merger.placePopulations = Merger.populations(of: [
+            PlaceList.Place(name: "Albany", state: "Georgia", population: 67_000),
+            PlaceList.Place(name: "Albany", state: "New York", population: 100_000),
+            PlaceList.Place(name: "New Albany", state: "Indiana", population: 38_000),
+            PlaceList.Place(name: "Albany", state: "Ohio", population: 900),
+        ])
+        let contexts = [
+            "New Albany, Indiana", "Albany, Ohio", "Albany, Georgia", "Albany, New York",
+        ]
+        #expect(
+            try merger.merge(try contexts.map(place)).entries.map(\.entry.context) == [
+                "Albany, New York", "Albany, Georgia", "Albany, Ohio", "New Albany, Indiana",
+            ])
+    }
 }

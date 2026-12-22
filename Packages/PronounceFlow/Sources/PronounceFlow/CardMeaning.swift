@@ -49,6 +49,18 @@ public struct CardMeaning: Sendable, Hashable {
     /// (REQ-UI-10).
     internal var isOnlyKind: Bool { context.isEmpty && detail == nil }
 
+    /// The meaning by what a card shows of it, so that two that read alike are equal: one whose
+    /// context is the spelling and one without a context, with the same detail (REQ-UI-10).
+    internal var asShown: Self {
+        Self(
+            kind: kind,
+            context: title ?? "",
+            detail: detailBesideTitle,
+            isDetailFromAI: detail != nil && isDetailFromAI,
+            lostLabel: lostLabel
+        )
+    }
+
     /// Makes a meaning.
     ///
     /// - Parameters:

@@ -93,6 +93,15 @@ define build_errors
 	{ grep -m 40 -E 'error:' $(1) || tail -n 40 $(1); }
 endef
 
+# Has SourceKit expand macros in a process of their own, by the build log $(1). Inside SwiftLint's
+# process the macro server's cache corrupts memory after about a hundred test files, and SwiftLint
+# crashed on PronouncePipeline once it had 109 (Xcode 27.3, R6).
+PLUGIN_SERVER = $(shell xcrun --find swift-plugin-server)
+define external_macros
+	sed -i '' -E -e 's| -in-process-plugin-server-path [^ ]+||g' \
+		-e 's| -plugin-path ([^ ]+)| -external-plugin-path \1\#$(PLUGIN_SERVER)|g' $(1)
+endef
+
 # SwiftLint's analyzer rules read the log of a full build, so each of these lanes first builds
 # from nothing, in a build folder of its own (D-63). The app's is a Debug build, as Xcode builds
 # while working: the app lane compiles the Release-only code with warnings as errors, and an
@@ -102,6 +111,7 @@ $(addprefix analyze-,$(PACKAGES)): analyze-%: ## Lane: a full rebuild of one pac
 	swift build --package-path Packages/$* --scratch-path Packages/$*/.build/analyze \
 		$(RESOLVED_ONLY) --build-tests -v > $(GATE_LOGS)/analyze-$*.build.txt 2>&1 \
 		|| { $(call build_errors,$(GATE_LOGS)/analyze-$*.build.txt); exit 1; }
+	@$(call external_macros,$(GATE_LOGS)/analyze-$*.build.txt)
 	$(call analyze,$(GATE_LOGS)/analyze-$*.build.txt,Packages/$*)
 
 analyze-app: ## Lane: a full rebuild of the app, then SwiftLint's analyzer rules (D-63)
@@ -136,14 +146,19 @@ check: ## The gate: the versions, then every lane at once (REQ-DEV-1, -2)
 	exit $$status
 
 # One planted fault: a copy of the repository gets the fault, and the lane must fail on it, for the
-# fault's own reason. The copy is made under the ignored `.build/`: under /tmp or /var the app's
-# analyzer reads no file and fails whatever is planted (D-63, R1-43). $(1) is the fault's name, $(2) the lane, $(3) the text the lane's output must
-# hold, and $(4) the commands that plant the fault, run inside the copy. A folder `fault-bin` in
-# the copy comes first in the search path, for a stand-in tool.
+# fault's own reason; commands that change no file plant nothing, and fail (R6-23). The copy is made
+# under the ignored `.build/`: under /tmp or /var the app's analyzer reads no file and fails
+# whatever is planted (D-63, R1-43). $(1) is the fault's name, $(2) the lane, $(3) the text the
+# lane's output must hold, and $(4) the commands that plant the fault, run inside the copy. A folder
+# `fault-bin` in the copy comes first in the search path, for a stand-in tool.
 define fault
 	@mkdir -p .build && copy=$$(mktemp -d "$(CURDIR)/.build/fault.XXXXXX") && \
 	rsync -a --exclude .git --exclude .build --exclude .gate --exclude .swiftpm ./ "$$copy/" && \
 	(cd "$$copy" && $(4)) && \
+	{ if diff -rq -x .git -x .build -x .gate -x .swiftpm -x raw -x work -x out . "$$copy" \
+		> /dev/null; then \
+		echo "fault $(1): its commands changed no file"; rm -rf "$$copy"; exit 1; \
+	fi; } && \
 	if PATH="$$copy/fault-bin:$$PATH" $(MAKE) --no-print-directory -C "$$copy" \
 		GATE_TOOL="$(abspath $(GATE_TOOL))" $(2) > "$$copy/fault.log" 2>&1; then \
 		echo "fault $(1): NOT CAUGHT by 'make $(2)'"; rm -rf "$$copy"; exit 1; \
@@ -193,7 +208,7 @@ check-faults-inputs: $(GATE_TOOL) ## Plant a fault in each pinned input and see 
 	$(call fault,a changed dictionary under the last data version,test-PronouncePipeline,'App/Resources/dictionary.sqlite changed since the last commit. and the data version is still', \
 		$(FAULT_LAST_INPUTS) && printf 'x' >> App/Resources/dictionary.sqlite)
 	$(call fault,a data version the dictionary does not carry,test-PronouncePipeline,'App/Resources/dictionary.sqlite has the data version .* and data/sources.json', \
-		sed -i '' 's/"revision": [0-9]*/"revision": 99/' data/sources.json)
+		sed -i '' 's/^  "date": "[0-9-]*"/  "date": "2099-01-01"/' data/sources.json)
 	$(call fault,an override line that is not first in its entry,test-PronouncePipeline,'the override line of Quincy \(place\) is not first in the dictionary', \
 		sed -i '' 's/ˈkwɪnzi/ˈkwɪnsi/' data/overrides.jsonl)
 	$(call fault,a drop-list pronunciation still in the dictionary,test-PronouncePipeline,'ˈkwɪnzi. which data/drops.tsv removes from Quincy. is in the dictionary', \

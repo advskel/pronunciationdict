@@ -11,6 +11,9 @@ internal struct CategoryAnswers: Sendable {
     /// The answers for `topic` entries.
     private let byTopic: [TopicID: TopicCategory]
 
+    /// The one name of each series written in another way (REQ-CAT-6).
+    private let seriesNames: [String: String]
+
     /// Indexes answers.
     ///
     /// - Parameters:
@@ -20,6 +23,7 @@ internal struct CategoryAnswers: Sendable {
     internal init(
         spellings: [SpellingCategories], topics: [TopicCategory], series: [String: String]
     ) {
+        seriesNames = series
         let spellingPairs = spellings.map { answer in
             let meanings = answer.meanings.map { meaning in
                 CategoryMeaning(
@@ -87,6 +91,15 @@ internal struct CategoryAnswers: Sendable {
                 folder.appendingPathComponent(PipelineConstants.seriesFile),
                 path: "\(path)/\(PipelineConstants.seriesFile)")
         )
+    }
+
+    /// The one name of a series, which the lists of fictional names may write in another way
+    /// too (REQ-CAT-6, D-423).
+    ///
+    /// - Parameter series: The series as written.
+    /// - Returns: Its name.
+    internal func seriesName(of series: String) -> String {
+        seriesNames[series] ?? series
     }
 
     /// The answer for a spelling.

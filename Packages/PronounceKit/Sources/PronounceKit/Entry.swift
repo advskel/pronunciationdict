@@ -15,7 +15,7 @@ public struct Entry: Sendable, Hashable {
     public let kind: EntryKind
 
     /// What the entry refers to (P-ENT-5): one specific thing, a `fiction` entry's series, or
-    /// empty; always empty for a `word` or `name` (REQ-ENT-2, D-395).
+    /// empty; for a `word` or `name`, empty or an article's title (REQ-ENT-2, D-395, D-415).
     public let context: String
 
     /// One line shown under the context, if any.
@@ -35,6 +35,26 @@ public struct Entry: Sendable, Hashable {
     /// (`07` §3, D-398).
     public var isPlain: Bool { context.isEmpty || kind == .fiction }
 
+    /// Whether the entry says no more than its kind: a place, a person, a brand, or another thing,
+    /// without a context or a detail (D-427, D-428).
+    public var isBare: Bool {
+        kind.allowsContext && kind != .fiction && context.isEmpty && detail == nil
+    }
+
+    /// Whether the entry is no more than the possessive of one word, such as CMUdict's *months'*,
+    /// which shares the word's search key because the key drops the apostrophe (REQ-FLOW-10).
+    ///
+    /// A contraction (P-MRG-1), an entry with a context, such as *Job's* of Job's tears, and a
+    /// brand whose name is written so, such as *Wendy's* (D-410), are more.
+    public var isBarePossessive: Bool {
+        guard context.isEmpty, SpellingKeys.isPossessive(spelling),
+            !SpellingKeys.isContraction(spelling), !spelling.contains(where: \.isWhitespace)
+        else {
+            return false
+        }
+        return kind != .brand || !SpellingKeys.endsInPossessive(spelling)
+    }
+
     /// Whether only the AI answers give the entry an American pronunciation: none of its `en-US`
     /// pronunciations has a source other than `generated`, so one with only AI answers and a
     /// Wiktionary original counts (D-351, D-353).
@@ -52,12 +72,13 @@ public struct Entry: Sendable, Hashable {
     ///   - spelling: The spelling.
     ///   - kind: The kind.
     ///   - pronunciations: The pronunciations in display order.
-    ///   - context: The context, empty for a `word` or `name`.
+    ///   - context: The context, empty for a plain entry; for a `word` or a `name`, an article's
+    ///     title (REQ-ENT-2, D-415).
     ///   - detail: The detail, if any.
     ///   - isDetailFromAI: Whether the AI pass wrote the detail (D-406).
     /// - Throws: `EntryError` for a spelling, context, or detail that breaks a text rule, a
-    ///   spelling whose search key is empty, a context that does not fit the kind (REQ-ENT-2), no
-    ///   pronunciation (REQ-ENT-3), or the same pronunciation twice.
+    ///   spelling whose search key is empty, no pronunciation (REQ-ENT-3), or the same
+    ///   pronunciation twice.
     public init(
         spelling: String,
         kind: EntryKind,
@@ -67,7 +88,6 @@ public struct Entry: Sendable, Hashable {
         isDetailFromAI: Bool = false
     ) throws(EntryError) {
         try Self.check(spelling: spelling)
-        try Self.check(context: context, kind: kind)
         if !context.isEmpty {
             try Self.checkText(context, field: "context")
         }
@@ -105,7 +125,10 @@ public struct Entry: Sendable, Hashable {
         }
     }
 
-    /// Checks that a context fits its kind: a `word` and a `name` have none (REQ-ENT-2, D-395).
+    /// Checks that a record's context fits its kind: a `word` and a `name` have none
+    /// (REQ-REC-3, D-395).
+    ///
+    /// Only the category step makes an entry of one with a context (D-415).
     ///
     /// - Parameters:
     ///   - context: The context.

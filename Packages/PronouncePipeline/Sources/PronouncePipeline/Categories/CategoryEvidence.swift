@@ -15,9 +15,8 @@ internal struct CategoryEvidence: Sendable {
     /// asked about as words are (REQ-CAT-3, REQ-CAT-4).
     internal var fictionAnswers: Set<ExactText> = []
 
-    /// The series of the one-word fictional names that gain a `fiction` meaning, by merge key
-    /// (REQ-CAT-7).
-    internal var fictionalNames: [ExactText: String] = [:]
+    /// The one-word fictional names that gain a `fiction` meaning, by merge key (REQ-CAT-7).
+    internal var fictionalNames: [ExactText: FictionalName] = [:]
 
     /// The brands and businesses whose name is a possessive, such as *Wendy's*, by merge key: a
     /// possessive in small letters that names one is that brand (REQ-CAT-1, REQ-MRG-11, D-410).

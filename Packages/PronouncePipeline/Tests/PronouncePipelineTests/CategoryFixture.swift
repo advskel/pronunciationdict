@@ -112,6 +112,26 @@ internal enum CategoryFixture {
             spelling: spelling, context: context, kind: kind, series: nil, written: nil)
     }
 
+    /// Fictional names as the lists give them, each with articles in as many editions as make it
+    /// known (P-CAT-6), by merge key.
+    ///
+    /// - Parameter names: Each name with its series.
+    /// - Returns: The names.
+    internal static func fictionalNames(_ names: [(String, String)]) -> [ExactText: FictionalName] {
+        Dictionary(
+            uniqueKeysWithValues: names.map { name, series in
+                (
+                    ExactText(SpellingKeys.mergeKey(name)),
+                    FictionalName(
+                        text: name,
+                        series: series,
+                        editions: PipelineConstants.knownFictionEditions,
+                        isSpecies: false
+                    )
+                )
+            })
+    }
+
     /// Each entry of a result as "Spelling: kind, context, detail", in `sort` order.
     ///
     /// - Parameter result: The result.

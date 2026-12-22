@@ -25,15 +25,18 @@ internal enum EntryBuilder {
         // transitive.
         let groups = SoundGroups.grouping(units)
         // REQ-MRG-3, REQ-MRG-7; D-360 for an entry of AI answers alone.
-        let merged = MergedPronunciation.ordered(groups.values.map(MergedPronunciation.init))
+        let merged = MergedPronunciation.ordered(
+            groups.values.map(MergedPronunciation.init), hasContext: !entryID.context.isEmpty)
         let labels = labels(of: merged)
-        // REQ-CAT-5, D-407: an article that joined behind gives no capitals and no description.
+        // REQ-CAT-5, D-407: an article that joined behind gives no capitals and no description
+        // but the one the category step keeps of it (D-415).
         let own = units.filter { !$0.isBehind }
         let telling = own.isEmpty ? units : own
         let spelling = given.spelling ?? spelling(of: entryID, units: telling, merged: merged)
         let sourced =
             detail(of: telling)
-            ?? (entryID.kind == .name ? names.ranks(of: spelling)?.detail : nil) ?? given.listDetail
+            ?? (entryID.kind == .name ? names.ranks(of: spelling)?.detail : nil)
+            ?? given.listDetail ?? given.articleDetail
         // D-147, D-229: parts of speech are noted only where they tell pronunciations apart.
         let keepsPartsOfSpeech = PronunciationNote.partsOfSpeechTellApart(
             merged.filter(\.isAmerican).map(\.tags))

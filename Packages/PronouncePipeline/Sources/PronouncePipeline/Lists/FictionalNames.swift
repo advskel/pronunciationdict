@@ -34,18 +34,18 @@ internal struct FictionalNames: Sendable {
         }
     }
 
-    /// The series of each one-word name known widely enough to be a meaning of a spelling the
-    /// dictionary already has, by merge key; of two, the one asked first (REQ-CAT-7, P-CAT-6).
-    internal var knownSeries: [ExactText: String] {
-        var series: [ExactText: String] = [:]
+    /// Each one-word name known widely enough to be a meaning of a spelling the dictionary already
+    /// has, by merge key; of two, the one asked first (REQ-CAT-7, P-CAT-6).
+    internal var known: [ExactText: FictionalName] {
+        var first: [ExactText: FictionalName] = [:]
         for name in names
         where !name.series.isEmpty && !name.text.contains(" ")
             && (name.isSpecies || name.editions >= PipelineConstants.knownFictionEditions)
         {
             let key = ExactText(SpellingKeys.mergeKey(name.text))
-            series[key] = series[key] ?? name.series
+            first[key] = first[key] ?? name
         }
-        return series
+        return first
     }
 
     /// Joins the lists.
@@ -97,7 +97,8 @@ internal struct FictionalNames: Sendable {
     /// - Parameter word: The word.
     /// - Returns: The word to ask.
     private static func word(_ word: String) -> String {
-        let bare = word.trimmingCharacters(in: .punctuationCharacters)
+        let bare = SpellingKeys.withoutIgnoredEnd(
+            word.trimmingCharacters(in: .punctuationCharacters))
         return SpellingKeys.endsInPossessive(bare)
             ? String(bare.dropLast(PipelineConstants.possessiveEndingLetters)) : bare
     }

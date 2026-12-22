@@ -304,7 +304,8 @@ internal struct GapsRunnerRunTests {
                 for: ChunkName(list: .words, number: 1),
                 lines: [],
                 pool: Array(
-                    repeating: Canary(line: GapLine(spelling: "a"), accepted: ["ə"]), count: 4)
+                    repeating: Canary(line: GapLine(spelling: "a"), accepted: ["ə"]), count: 4),
+                first: []
             )
         }
     }

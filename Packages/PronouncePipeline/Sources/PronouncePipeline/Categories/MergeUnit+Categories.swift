@@ -24,19 +24,19 @@ extension MergeUnit {
         )
     }
 
-    /// The same as a plain entry's pronunciation (REQ-CAT-5).
+    /// The same without its record's description: what a meaning takes from an entry that names
+    /// something else, or an article that joins a plain entry gives it (REQ-CAT-4, REQ-CAT-5,
+    /// D-415).
     ///
-    /// - Parameters:
-    ///   - keepsDetail: Whether it keeps the article's description, which a `name` does not take:
-    ///     its own says what name it is (REQ-ENT-6).
-    ///   - isBehind: Whether the article's title is not the spelling itself.
+    /// - Parameter isBehind: Whether it comes from an article that joins a plain entry, whose own
+    ///   sounds it then follows.
     /// - Returns: The pronunciation.
-    internal func ofPlainEntry(keepsDetail: Bool, isBehind: Bool) -> Self {
+    internal func withoutDetail(isBehind: Bool) -> Self {
         Self(
             source: source,
             profile: profile,
             spelling: spelling,
-            detail: keepsDetail ? detail : nil,
+            detail: nil,
             reference: reference,
             pronunciation: pronunciation,
             identity: identity,
@@ -54,16 +54,42 @@ extension MergeUnit {
     }
 }
 
-/// An article that becomes a plain entry (REQ-CAT-5).
+/// An article among a spelling's entries (REQ-CAT-5).
 extension EntryDraft {
-    /// Its pronunciations as those of a plain entry: behind the entry's own unless the article's
-    /// title is the spelling (D-407), and without a description for a `name`.
+    /// Whether it is titled with the spelling itself: *Leading*, but neither *Spanish real* nor
+    /// *Nice (biscuit)*.
+    internal var isTitledWithSpelling: Bool {
+        !entry.context.isEmpty
+            && SpellingKeys.mergeKey(entry.context) == SpellingKeys.mergeKey(entry.spelling)
+    }
+
+    /// Whether its title is the spelling but for a part in parentheses, such as *Nice (biscuit)*.
+    internal var isNamedAsSpelling: Bool {
+        SpellingKeys.mergeKey(WikipediaKind.withoutParentheses(entry.context))
+            == SpellingKeys.mergeKey(entry.spelling)
+    }
+
+    /// Whether two or more source families, other than the guides and the AI answers, agree on
+    /// the way it is first said (D-415).
+    internal var isFirstSoundAgreed: Bool {
+        guard let first = sounds.first else {
+            return false
+        }
+        let agreeing = units.filter { unit in
+            !PipelineConstants.guides.contains(unit.source)
+                && unit.source != PipelineConstants.generated && unit.isSame(as: first)
+        }
+        return Set(agreeing.map(\.profile.family)).count >= PipelineConstants.agreeingFamilies
+    }
+
+    /// Whether another entry is said nearly as this one is first said (D-415).
     ///
-    /// - Parameter kind: The kind it takes, `word` or `name`.
-    /// - Returns: The pronunciations.
-    internal func plainUnits(as kind: EntryKind) -> [MergeUnit] {
-        let isBehind =
-            SpellingKeys.mergeKey(entry.context) != SpellingKeys.mergeKey(entry.spelling)
-        return units.map { $0.ofPlainEntry(keepsDetail: kind != .name, isBehind: isBehind) }
+    /// - Parameter other: The other entry.
+    /// - Returns: True when one of its sounds is.
+    internal func isSaidNearly(as other: Self) -> Bool {
+        guard let first = sounds.first else {
+            return false
+        }
+        return other.sounds.contains { $0.isNearlySame(as: first) }
     }
 }

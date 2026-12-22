@@ -67,18 +67,17 @@ internal struct CardShareTests {
     internal func `REQ-UI-9 a word's second sound has a card only when it is some entry's first`()
         throws
     {
-        let bass = try TestEntries.said("bass", .word, ["bæs", "beɪs"])
-        let singer = try TestEntries.said("Bass", .person, ["bæs"], "Lance Bass")
-        let sound = try TestEntries.said("Bass", .title, ["beɪs"], "Bass (sound)")
-        let both = TestEntries.cards([bass, singer, sound], typed: "bass")
-        #expect(Self.sounds(both) == [["bæs"], ["beɪs"]])
+        let lead = try TestEntries.said("lead", .word, ["lɛd", "lid"])
+        let miner = try TestEntries.said("Lead", .person, ["lɛd"], "Ann Lead")
+        let city = try TestEntries.said("Lead", .place, ["lid"], "Lead, South Dakota")
+        let both = TestEntries.cards([lead, miner, city], typed: "lead")
+        #expect(Self.sounds(both) == [["lɛd"], ["lid"]])
         #expect(
             both.map(\.lines) == [
-                ["Word", "Person · Lance Bass"], ["Word", "Title · Bass (sound)"],
+                ["Word", "Person · Ann Lead"], ["Word", "Place · Lead, South Dakota"],
             ])
-        // Without it the word is one card with both sounds, the way *lead* is.
-        let lead = try TestEntries.said("lead", .word, ["lid", "lɛd"])
-        #expect(Self.sounds(TestEntries.cards([lead], typed: "lead")) == [["lid", "lɛd"]])
+        // Without them the word is one card with both sounds.
+        #expect(Self.sounds(TestEntries.cards([lead], typed: "lead")) == [["lɛd", "lid"]])
     }
 
     @Test
@@ -113,8 +112,8 @@ internal struct CardShareTests {
         // With the city typed, its card comes first and names all that the metal's does.
         let joined = TestEntries.cards([word, city], typed: "Lead")
         #expect(Self.sounds(joined) == [["lid", "lɛd"]])
-        // REQ-UI-11: each is the first sound of what it names, so both are common.
-        #expect(joined.first?.pronunciations.map(\.label) == [.common, .common])
+        // REQ-UI-11: each is the first sound of what it names, but only the card's own is common.
+        #expect(joined.first?.pronunciations.map(\.label) == [.common, .also])
     }
 
     @Test
@@ -131,14 +130,42 @@ internal struct CardShareTests {
     }
 
     @Test
-    internal func `REQ-UI-9 spellings of different merge keys never share a card`() throws {
+    internal func `REQ-UI-9 another spelling has a card of its own when it names more`() throws {
         let entries = try [
-            TestEntries.said("al's", .word, ["ælz"]), TestEntries.said("Als", .name, ["ælz"]),
-            TestEntries.said("ALS", .word, ["ælz"]),
+            TestEntries.said("al's", .brand, ["ælz"], "", detail: "Restaurant chain"),
+            TestEntries.said("Als", .name, ["ælz"]), TestEntries.said("ALS", .word, ["ælz"]),
         ]
         // *Als* and *ALS* are alike apart from capitals; *al's* is another spelling.
-        #expect(
-            TestEntries.cards(entries, typed: "als").map(\.spelling) == ["al's", "Als"].reversed())
+        #expect(TestEntries.cards(entries, typed: "als").map(\.spelling) == ["Als", "al's"])
+        // One said otherwise names something else, whatever its kind.
+        let said = try [
+            TestEntries.said("we'll", .word, ["wil"]), TestEntries.said("well", .word, ["wɛl"]),
+        ]
+        #expect(TestEntries.cards(said, typed: "well").map(\.spelling) == ["well", "we'll"])
+    }
+
+    @Test
+    internal func `REQ-UI-9 the same letters said the same are not shown twice (O'Brien)`() throws {
+        let brien = try [
+            TestEntries.said("O'Brien", .name, ["oʊˈbɹaɪən"], "", detail: "surname"),
+            TestEntries.said("Obrien", .name, ["oʊˈbɹaɪən"], "", detail: "surname and given name"),
+        ]
+        // The spelling typed is the one shown.
+        #expect(TestEntries.cards(brien, typed: "obrien").map(\.spelling) == ["Obrien"])
+        #expect(TestEntries.cards(brien, typed: "O'Brien").map(\.spelling) == ["O'Brien"])
+        // A person of the other spelling is something more.
+        let person = try TestEntries.said("O'Brien", .person, ["oʊˈbɹaɪən"], "Conan O'Brien")
+        #expect(TestEntries.cards([person] + brien, typed: "obrien").count == 2)
+    }
+
+    @Test
+    internal func `REQ-UI-9 the ʻokina makes no other spelling (Hawaii)`() throws {
+        let hawaii = try [
+            TestEntries.said("Hawaii", .place, ["həˈwaɪi"], "", detail: "U.S. state"),
+            TestEntries.said("Hawaiʻi", .place, ["həˈwaɪi"], "Hawaiʻi (island)"),
+        ]
+        let cards = TestEntries.cards(hawaii, typed: "Hawaii")
+        #expect(cards.map(\.lines) == [["Place · U.S. state; Hawaiʻi (island)"]])
     }
 
     @Test
@@ -179,5 +206,52 @@ internal struct CardShareTests {
             "rose", .word, [TestEntries.original("ʁoz", "fr", note: nil)])
         let cards = TestEntries.cards([original, try TestEntries.said("Rose", .name, ["ɹoʊz"])])
         #expect(Self.sounds(cards) == [["ʁoz"], ["ɹoʊz"]])
+    }
+
+    @Test
+    internal func `REQ-UI-9 a place that says nothing goes where one is described (Valdez)`() throws
+    {
+        // The dictionaries' word is a surname and "a place", with one set of pronunciations; the
+        // place is Alaska's, said otherwise.
+        let valdez = try [
+            TestEntries.said("Valdez", .place, ["vælˈdiz"], "Valdez, Alaska"),
+            TestEntries.said("Valdez", .place, ["vælˈdɛz"]),
+            TestEntries.said("Valdez", .name, ["vælˈdɛz"], "", detail: "surname"),
+        ]
+        let cards = TestEntries.cards(valdez, typed: "Valdez")
+        #expect(cards.map(\.lines) == [["Place · Valdez, Alaska"], ["Name · surname"]])
+        #expect(Self.sounds(cards) == [["vælˈdiz"], ["vælˈdɛz"]])
+        // With no other word for its sound, it is another way to say the place described.
+        let cerritos = try [
+            TestEntries.said("Cerritos", .place, ["səˈɹitoʊz"], "Cerritos, California"),
+            TestEntries.said("Cerritos", .place, ["sɛˈɹaɪtoʊs"]),
+        ]
+        let one = TestEntries.cards(cerritos, typed: "cerritos")
+        #expect(one.map(\.lines) == [["Place · Cerritos, California"]])
+        #expect(Self.sounds(one) == [["səˈɹitoʊz", "sɛˈɹaɪtoʊs"]])
+        // Alone, it still shows.
+        #expect(
+            TestEntries.cards([cerritos[1]], typed: "cerritos").map(\.lines) == [["Place"]])
+    }
+
+    @Test
+    internal func `REQ-UI-9 a name said nearly as an earlier card joins it (Raleigh)`() throws {
+        let raleigh = try [
+            TestEntries.said("Raleigh", .place, ["ˈɹɑli"], "Raleigh, North Carolina"),
+            TestEntries.said("Raleigh", .name, ["ˈɹɔli"], "", detail: "surname"),
+        ]
+        let cards = TestEntries.cards(raleigh, typed: "Raleigh")
+        #expect(
+            cards.map(\.lines) == [["Place · Raleigh, North Carolina", "Name · surname"]])
+        #expect(Self.sounds(cards) == [["ˈɹɑli", "ˈɹɔli"]])
+        // REQ-USR-2: a favorite's copy makes the same card again.
+        let copy = try #require(cards.first?.entries)
+        #expect(TestEntries.cards(copy, typed: "Raleigh") == cards)
+        // A place keeps its card: how it differs from the surname is what one looks up.
+        let peabody = try [
+            TestEntries.said("Peabody", .name, ["ˈpiˌbɑdi"], "", detail: "surname"),
+            TestEntries.said("Peabody", .place, ["ˈpibədi"], "Peabody, Massachusetts"),
+        ]
+        #expect(TestEntries.cards(peabody, typed: "Peabody").count == 2)
     }
 }

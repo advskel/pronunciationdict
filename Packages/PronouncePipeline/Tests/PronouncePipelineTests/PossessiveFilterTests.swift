@@ -53,6 +53,27 @@ internal struct PossessiveFilterTests {
     }
 
     @Test
+    internal func `D-423 a possessive stays while another entry spelled so is shown first`()
+        throws
+    {
+        let rangers = try MergeFixture.specific(
+            "wikipedia",
+            "Queen's",
+            .organization,
+            ["ˈkwaɪɹæŋ"],
+            context: "Queen's York Rangers"
+        )
+        let records = [
+            try MergeFixture.word("cmudict", "queen", ["kwin"]),
+            try MergeFixture.word("cmudict", "queens", ["kwinz"]),
+            try MergeFixture.word("cmudict", "queen's", ["kwinz"]),
+        ]
+        #expect(try MergeFixture.merge(records).possessivesLeftOut == 1)
+        // The lookup shows *Queen's* first for "queen's", and it is said otherwise.
+        #expect(try MergeFixture.merge(records + [rangers]).possessivesLeftOut == 0)
+    }
+
+    @Test
     internal func `D-400 contractions, names with a capital, and other sounds stay`() throws {
         let result = try MergeFixture.merge([
             // P-MRG-1: *it's* is "it is", though *its* sounds the same.

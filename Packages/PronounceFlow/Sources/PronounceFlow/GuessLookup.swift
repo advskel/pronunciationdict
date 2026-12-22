@@ -76,9 +76,20 @@ internal struct GuessLookup: Sendable {
 
     /// REQ-SAVE-3: deletes every saved answer whose key the dictionary has.
     ///
-    /// - Parameter keyList: The dictionary's search keys.
-    internal func sweep(keyList: LoadedKeyList) async {
-        await sweep { keyList.matcher.contains(key: $0) }
+    /// The key list does not hold every key (D-404), so the dictionary is asked for a key the
+    /// list lacks, and only for such a one. A read that fails leaves the answer.
+    ///
+    /// - Parameters:
+    ///   - keyList: The dictionary's listed search keys.
+    ///   - reader: Where the dictionary is read.
+    internal func sweep(keyList: LoadedKeyList, reader: any EntryReading) async {
+        await sweep { key in
+            if keyList.matcher.contains(key: key) {
+                return true
+            }
+            let entries = try? await reader.entries(forKey: key)
+            return entries?.isEmpty == false
+        }
     }
 
     /// REQ-SAVE-3: deletes every saved answer whose key is known, the keys matched off the main
@@ -86,11 +97,14 @@ internal struct GuessLookup: Sendable {
     ///
     /// - Parameter isKnown: Whether the dictionary has a key.
     @concurrent
-    internal func sweep(isKnown: @Sendable (String) -> Bool) async {
+    internal func sweep(isKnown: @Sendable (String) async -> Bool) async {
         guard let store, let keys = try? await store.savedAnswerKeys() else {
             return
         }
-        let known = keys.filter(isKnown)
+        var known: [String] = []
+        for key in keys where await isKnown(key) {
+            known.append(key)
+        }
         try? await store.deleteSavedAnswers(keys: known)
     }
 

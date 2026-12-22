@@ -41,6 +41,19 @@ internal struct BrandFactsTests {
     }
 
     @Test
+    internal func `D-423 a description that is an advertisement is left out`() {
+        #expect(BrandFacts.detail("telelift moves your samples safely") == nil)
+        #expect(BrandFacts.detail("Listed company - details at http://www.gpw.pl/karta") == nil)
+        #expect(BrandFacts.detail("Our automated transport systems") == nil)
+        // *Hour* and *web* hold no word of a company's own.
+        #expect(BrandFacts.detail("web hosting by the hour") == "Web hosting by the hour")
+        // P-CAT-8, at the limit and past it.
+        let limit = PipelineConstants.longestBrandDetail
+        #expect(BrandFacts.detail(String(repeating: "a", count: limit))?.count == limit)
+        #expect(BrandFacts.detail(String(repeating: "a", count: limit + 1)) == nil)
+    }
+
+    @Test
     internal func `REQ-CAT-3 an English headword is read from its line without decoding it`() {
         let line =
             #"{"pos": "noun", "derived": [{"word": "texasful"}], "word": "texas", "#

@@ -35,6 +35,9 @@ internal enum StoreConstants {
     /// REQ-USR-1 to -4: the identifier of the phone's own data's first numbered migration.
     internal static let firstUserMigration = "1"
 
+    /// REQ-USR-2, D-419: the identifier of the second, which adds the sound to `favorite`.
+    internal static let secondUserMigration = "2"
+
     /// REQ-USR-7, D-255: what follows the base name of a damaged file set aside.
     internal static let damagedSuffix = "-damaged"
 

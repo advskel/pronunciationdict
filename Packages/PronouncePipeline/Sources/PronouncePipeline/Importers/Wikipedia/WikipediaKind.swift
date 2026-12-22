@@ -49,7 +49,8 @@ internal enum WikipediaKind {
                 && !PipelineConstants.infoboxesWithoutKind.contains(reportName(of: template))
         }
         if let infobox {
-            return kind(ofInfobox: infobox, shortDescription: shortDescription)
+            let kind = kind(ofInfobox: infobox, shortDescription: shortDescription)
+            return kind == .person && isOfScriptureOrMyth(shortDescription) ? .myth : kind
         }
         if PipelineConstants.nameTitleEndings.contains(where: title.hasSuffix) {
             return .name
@@ -62,6 +63,19 @@ internal enum WikipediaKind {
             return isPerson ? .person : .place
         }
         return .topic
+    }
+
+    /// Whether a short description tells of a figure of scripture or myth, whose infobox is a
+    /// person's: "Biblical prophet known for building an ark" (table 3.2, D-423).
+    ///
+    /// - Parameter description: The article's short description.
+    /// - Returns: True when it has one of the phrases, and is not about a scholar of them.
+    private static func isOfScriptureOrMyth(_ description: String?) -> Bool {
+        guard let text = description?.lowercased() else {
+            return false
+        }
+        return PipelineConstants.scripturePhrases.contains(where: text.contains)
+            && !text.contains(PipelineConstants.scholarWord)
     }
 
     /// The kind an infobox gives by table 3.2: `topic` for any infobox the rows do not name.

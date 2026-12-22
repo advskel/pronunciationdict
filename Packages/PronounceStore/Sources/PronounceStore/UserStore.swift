@@ -29,28 +29,6 @@ public final class UserStore: Sendable {
     /// The files SQLite keeps beside a database, moved with it when it is set aside.
     private static let companionSuffixes = ["-journal", "-wal", "-shm"]
 
-    /// The numbered migrations: the first creates the three tables of `04` §5.
-    private static var migrator: DatabaseMigrator {
-        var numbered = DatabaseMigrator()
-        numbered.registerMigration(StoreConstants.firstUserMigration) { database in
-            try database.execute(
-                sql: """
-                    CREATE TABLE recent (
-                        key TEXT PRIMARY KEY, query TEXT NOT NULL, used_at TEXT NOT NULL
-                    ) WITHOUT ROWID;
-                    CREATE TABLE favorite (
-                        id INTEGER PRIMARY KEY, spelling TEXT NOT NULL, kind TEXT NOT NULL,
-                        context TEXT NOT NULL, entries TEXT NOT NULL, added_at TEXT NOT NULL,
-                        UNIQUE (spelling, kind, context));
-                    CREATE TABLE saved_answer (
-                        key TEXT PRIMARY KEY, query TEXT NOT NULL, records TEXT NOT NULL,
-                        engines TEXT NOT NULL, updated_at TEXT NOT NULL, used_at TEXT NOT NULL
-                    ) WITHOUT ROWID;
-                    """)
-        }
-        return numbered
-    }
-
     /// The result of `PRAGMA quick_check` on a sound file.
     private static let soundFile = "ok"
 

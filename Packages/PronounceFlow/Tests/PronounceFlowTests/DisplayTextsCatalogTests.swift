@@ -141,10 +141,10 @@ internal struct DisplayTextsCatalogTests {
     {
         // R3-7: the row's second line, from the favorite's key alone.
         let place = FavoriteKey(
-            spelling: "Peabody", kind: .place, context: "Peabody, Massachusetts")
+            spelling: "Peabody", kind: .place, context: "Peabody, Massachusetts", sound: "")
         let unread = FavoriteItem(key: place, card: nil)
         #expect(DisplayTexts.namesLine(of: unread) == "Place · Peabody, Massachusetts")
-        let word = FavoriteKey(spelling: "lead", kind: .word, context: "")
+        let word = FavoriteKey(spelling: "lead", kind: .word, context: "", sound: "")
         #expect(DisplayTexts.namesLine(of: FavoriteItem(key: word, card: nil)) == "Word")
         // With a copy that can be read, the line is the first of its card's.
         let shared = [
@@ -158,7 +158,7 @@ internal struct DisplayTextsCatalogTests {
             try TestEntries.entry("Rose", .name, [TestEntries.american("ɹoʊz", ["cmudict"])]),
         ]
         let card = try #require(CardBuilder(sources: []).card(ofCopy: shared))
-        let name = FavoriteKey(spelling: "Rose", kind: .name, context: "")
+        let name = FavoriteKey(spelling: "Rose", kind: .name, context: "", sound: "")
         #expect(
             DisplayTexts.namesLine(of: FavoriteItem(key: name, card: card)) == "Place · Rose Hill")
         #expect(DisplayTexts.namesLine(of: FavoriteItem(key: name, card: nil)) == "Name")

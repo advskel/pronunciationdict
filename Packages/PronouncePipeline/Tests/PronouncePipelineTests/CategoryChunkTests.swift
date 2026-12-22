@@ -91,6 +91,24 @@ internal struct CategoryChunkTests {
     }
 
     @Test
+    internal func `P-CAT-4 at most a tenth of the lines may fail`() {
+        // Ten hidden lines, all right, and thirty others, of which some have no answer.
+        let lines =
+            Self.hidden + (0..<30).map { CategoryControl(asking: Self.question("ask\($0)")) }
+        let answers = { (missing: Int) -> [CategoryAnswerLine?] in
+            Self.rightAnswers
+                + (0..<(30 - missing)).map { index in
+                    Self.answer(index + 11, "ask\(index)", #"{"kind": "word"}"#)
+                }
+        }
+        let four = CategoryCheck(lines: lines, answers: answers(4))
+        #expect(four.failures == 4 && four.isAccepted)
+        let five = CategoryCheck(lines: lines, answers: answers(5))
+        #expect(five.failures == 5 && !five.isAccepted)
+        #expect(five.right == 10)
+    }
+
+    @Test
     internal func `REQ-CAT-2 an answer that breaks a rule fails its line`() throws {
         let line = CategoryControl(asking: Self.question("nyquil"))
         let kept = { (spelling: String, meanings: String) in

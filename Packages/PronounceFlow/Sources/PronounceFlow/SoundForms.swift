@@ -27,31 +27,57 @@ internal struct SoundForms {
         let originals = grouped(all.filter { !$0.language.isAmericanEnglish }) { pronunciation in
             [pronunciation.language.code, pronunciation.ipa]
         }
-        let labeled = american.indices.map { index in
+        let labeled = american.enumerated().map { index, forms in
             // REQ-UI-11: what a label becomes when the entries do not agree on it.
             let common: PronunciationLabel = index == 0 ? .common : .also
+            let unsettled = originals.isEmpty ? common : .american
             return Self(
-                forms: american[index],
-                label: label(of: american[index], unsettled: originals.isEmpty ? common : .american)
+                forms: forms,
+                label: index == 0
+                    ? agreedLabel(of: forms) ?? unsettled
+                    : otherLabel(of: forms, unsettled: unsettled)
             )
         }
         return labeled + originals.map { Self(forms: $0, label: .original) }
     }
 
-    /// The label of a sound: the one its entries give it when they agree, an AI answer's or a
-    /// guess's counting only when no other entry has the sound (REQ-UI-11).
+    /// The label a sound's entries give it when they agree, an AI answer's or a guess's counting
+    /// only when no other entry has the sound (REQ-UI-11).
     ///
-    /// - Parameters:
-    ///   - forms: The sound's forms.
-    ///   - unsettled: The label when the entries do not agree.
-    /// - Returns: The label.
-    private static func label(of forms: [Pronunciation], unsettled: PronunciationLabel)
-        -> PronunciationLabel
-    {
+    /// - Parameter forms: The sound's forms.
+    /// - Returns: The label, or nil when the entries do not agree.
+    private static func agreedLabel(of forms: [Pronunciation]) -> PronunciationLabel? {
         let labels = Set(forms.map(\.label))
         let sourced = labels.subtracting([.aiAnswer, .guess])
         let counted = sourced.isEmpty ? labels : sourced
-        return counted.count == 1 ? counted.first ?? unsettled : unsettled
+        return counted.count == 1 ? counted.first : nil
+    }
+
+    /// The label of a sound that is not the card's own: the `local` or `self` that an entry gives
+    /// it, the first entry's when they differ, else the one its entries agree on, but never
+    /// `common`, which only the card's own sound is (REQ-UI-11, D-422).
+    ///
+    /// - Parameters:
+    ///   - forms: The sound's forms.
+    ///   - unsettled: The label in place of `common`, and when the entries do not agree.
+    /// - Returns: The label.
+    private static func otherLabel(of forms: [Pronunciation], unsettled: PronunciationLabel)
+        -> PronunciationLabel
+    {
+        if let kept = forms.first(where: { isLocalOrOwn($0.label) }) {
+            return kept.label
+        }
+        let agreed = agreedLabel(of: forms) ?? unsettled
+        return agreed == .common ? unsettled : agreed
+    }
+
+    /// Whether a label says whose pronunciation a sound is: a place's people's, or the person's
+    /// own.
+    ///
+    /// - Parameter label: The label.
+    /// - Returns: True for `local` and `self`.
+    private static func isLocalOrOwn(_ label: PronunciationLabel) -> Bool {
+        label == .local || label == .own
     }
 
     /// Pronunciations grouped by a key, each group where its first one stands.
@@ -77,20 +103,34 @@ internal struct SoundForms {
         return groups
     }
 
-    /// The label `local` or `self` that an entry gives one of a card's sounds and the card does
-    /// not show, which the entry's meaning says instead (REQ-UI-11).
+    /// The label `local` or `self` that an entry gives the card's own sound and the card does not
+    /// show, which the entry's meaning says instead (REQ-UI-11).
+    ///
+    /// Any other sound keeps such a label, so the meaning says nothing of it: "(local)" after
+    /// Chicago would be read as the sound above it (D-422).
     ///
     /// - Parameters:
     ///   - entry: The entry, with only the pronunciations the card shows.
     ///   - sounds: The card's sounds.
     /// - Returns: The label, or nil when none was lost.
     internal static func labelLost(by entry: Entry, in sounds: [Self]) -> PronunciationLabel? {
-        entry.pronunciations.first { pronunciation in
-            (pronunciation.label == .local || pronunciation.label == .own)
-                && sounds.contains { sound in
-                    sound.label != pronunciation.label && sound.forms.contains(pronunciation)
-                }
+        guard let own = sounds.first else {
+            return nil
+        }
+        return entry.pronunciations.first { pronunciation in
+            isLocalOrOwn(pronunciation.label) && pronunciation.label != own.label
+                && own.forms.contains(pronunciation)
         }?
         .label
+    }
+
+    /// Whether the sound's label is a `local` or `self` that an entry gives it, so that its note
+    /// names the entry's meaning when it is not the card's own sound (REQ-UI-11, D-422).
+    ///
+    /// - Parameter entry: The entry, with only the pronunciations the card shows.
+    /// - Returns: True when the entry labels the sound so.
+    internal func isLocalOrOwn(by entry: Entry) -> Bool {
+        Self.isLocalOrOwn(label)
+            && entry.pronunciations.contains { $0.label == label && forms.contains($0) }
     }
 }

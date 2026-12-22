@@ -69,3 +69,21 @@
 {"spelling": "palmer", "kind": "word", "prons": [{"ipa": "ˈpɑmɚ", "lang": "en-US", "tags": []}]}
 {"spelling": "the", "kind": "word", "prons": [{"ipa": "ðə", "lang": "en-US", "tags": []}, {"ipa": "ði", "lang": "en-US", "tags": []}]}
 {"spelling": "sláinte", "kind": "word", "prons": [{"ipa": "ˈslɑntʃə", "lang": "en-US", "tags": []}, {"ipa": "ˈsˠl̪ˠɑːnʲtʲə", "lang": "ga", "tags": []}]}
+{"spelling": "Middle-earth", "kind": "fiction", "context": "Middle-earth", "prons": [{"ipa": "ˌmɪdəˈlɝθ", "lang": "en-US", "tags": []}]}
+{"spelling": "Cthulhu", "kind": "fiction", "context": "Cthulhu Mythos", "prons": [{"ipa": "kəˈθulu", "lang": "en-US", "tags": []}]}
+{"spelling": "Fremen", "kind": "fiction", "context": "Dune", "prons": [{"ipa": "ˈfɹɛmən", "lang": "en-US", "tags": []}]}
+{"spelling": "Ygritte", "kind": "fiction", "context": "A Song of Ice and Fire", "prons": [{"ipa": "ˈiɡɹɪt", "lang": "en-US", "tags": []}]}
+{"spelling": "Shang-Chi", "kind": "fiction", "context": "Marvel Comics", "prons": [{"ipa": "ˈʃɑŋtʃi", "lang": "en-US", "tags": []}]}
+{"spelling": "Klaue", "kind": "fiction", "context": "Marvel Comics", "prons": [{"ipa": "klɔ", "lang": "en-US", "tags": []}]}
+{"spelling": "Abaddon", "kind": "fiction", "context": "Warhammer 40,000", "prons": [{"ipa": "ˈæbəˌdɑn", "lang": "en-US", "tags": []}]}
+{"spelling": "Morozova", "kind": "fiction", "context": "Shadow and Bone", "prons": [{"ipa": "ˌmɔɹoʊtˈsoʊvə", "lang": "en-US", "tags": []}]}
+{"spelling": "Atreus", "kind": "fiction", "context": "God of War", "prons": [{"ipa": "əˈtɹeɪəs", "lang": "en-US", "tags": []}]}
+{"spelling": "Suicune", "kind": "fiction", "context": "Pokémon", "prons": [{"ipa": "ˈswikun", "lang": "en-US", "tags": []}]}
+{"spelling": "Yveltal", "kind": "fiction", "context": "Pokémon", "prons": [{"ipa": "iˈvɛltɔl", "lang": "en-US", "tags": []}]}
+{"spelling": "Rayquaza", "kind": "fiction", "context": "Pokémon", "prons": [{"ipa": "ɹeɪˈkweɪzə", "lang": "en-US", "tags": []}]}
+{"spelling": "dæmon", "kind": "fiction", "context": "His Dark Materials", "prons": [{"ipa": "ˈdimən", "lang": "en-US", "tags": []}]}
+{"spelling": "Pensieve", "kind": "fiction", "context": "Harry Potter", "prons": [{"ipa": "ˈpɛnsɪv", "lang": "en-US", "tags": []}]}
+{"spelling": "Aang", "kind": "fiction", "context": "Avatar: The Last Airbender", "prons": [{"ipa": "æŋ", "lang": "en-US", "tags": []}]}
+{"spelling": "Sokka", "kind": "fiction", "context": "Avatar: The Last Airbender", "prons": [{"ipa": "ˈsɑkə", "lang": "en-US", "tags": []}]}
+{"spelling": "Evangelion", "kind": "fiction", "context": "Neon Genesis Evangelion", "prons": [{"ipa": "ˌɛvænˈɡɛliɑn", "lang": "en-US", "tags": []}]}
+{"spelling": "Batman", "kind": "fiction", "context": "DC Comics", "prons": [{"ipa": "ˈbætˌmæn", "lang": "en-US", "tags": []}]}

@@ -90,7 +90,14 @@ internal struct UserStoreTests {
         let store = try Self.store()
         try await Self.addSearches(2, to: store)
         try await store.addFavorite(
-            spelling: "live", kind: .word, context: "", entries: "[]", at: Self.start)
+            NewFavorite(
+                spelling: "live",
+                kind: .word,
+                context: "",
+                sound: "",
+                entries: "[]",
+                date: Self.start
+            ))
         let queue = try DatabaseQueue(path: Self.url.path)
         try await queue.write { database in
             try database.execute(
@@ -111,25 +118,37 @@ internal struct UserStoreTests {
     {
         let store = try Self.store()
         try await store.addFavorite(
-            spelling: "live", kind: .word, context: "", entries: "[1]", at: Self.start)
+            NewFavorite(
+                spelling: "live",
+                kind: .word,
+                context: "",
+                sound: "",
+                entries: "[1]",
+                date: Self.start
+            ))
         try await store.addFavorite(
-            spelling: "Peabody",
-            kind: .place,
-            context: "Peabody, Massachusetts",
-            entries: "[2]",
-            at: Self.start.addingTimeInterval(1)
-        )
+            NewFavorite(
+                spelling: "Peabody",
+                kind: .place,
+                context: "Peabody, Massachusetts",
+                sound: "",
+                entries: "[2]",
+                date: Self.start.addingTimeInterval(1)
+            ))
         try await store.addFavorite(
-            spelling: "live",
-            kind: .word,
-            context: "",
-            entries: "[3]",
-            at: Self.start.addingTimeInterval(2)
-        )
+            NewFavorite(
+                spelling: "live",
+                kind: .word,
+                context: "",
+                sound: "",
+                entries: "[3]",
+                date: Self.start.addingTimeInterval(2)
+            ))
         let favorites = try await store.favorites()
         #expect(favorites.map(\.entries) == ["[3]", "[2]"])
         #expect(favorites.last?.kind == .place)
-        try await store.removeFavorite(spelling: "live", kind: .word, context: "")
+        try await store.removeFavorite(
+            spelling: "live", kind: .word, context: "", sound: "")
         #expect(try await store.favorites().map(\.spelling) == ["Peabody"])
     }
 
@@ -172,13 +191,13 @@ internal struct UserStoreTests {
         }
         let queue = try DatabaseQueue(path: Self.url.path)
         try await queue.write { database in
-            try database.execute(sql: "INSERT INTO grdb_migrations VALUES ('2')")
+            try database.execute(sql: "INSERT INTO grdb_migrations VALUES ('3')")
         }
         #expect(UserStore.open(url: Self.url) == nil)
         let still = try await queue.read { database in
             try String.fetchAll(database, sql: "SELECT identifier FROM grdb_migrations")
         }
-        #expect(still.sorted() == ["1", "2"])
+        #expect(still.sorted() == ["1", "2", "3"])
     }
 
     @Test
@@ -205,10 +224,17 @@ internal struct UserStoreTests {
     {
         let store = try Self.store()
         try await store.addFavorite(
-            spelling: "Pikachu", kind: .topic, context: "", entries: "[]", at: Self.start)
+            NewFavorite(
+                spelling: "Pikachu",
+                kind: .topic,
+                context: "",
+                sound: "",
+                entries: "[]",
+                date: Self.start
+            ))
         try await DatabaseQueue(path: Self.url.path).write { database in
             try database.execute(
-                sql: "INSERT INTO favorite VALUES (9, 'x', 'thing', '', '[]', 'now')")
+                sql: "INSERT INTO favorite VALUES (9, 'x', 'thing', '', '', '[]', 'now')")
         }
         // `topic`, which the dictionary no longer has, still reads.
         #expect(try await store.favorites().map(\.spelling) == ["Pikachu"])

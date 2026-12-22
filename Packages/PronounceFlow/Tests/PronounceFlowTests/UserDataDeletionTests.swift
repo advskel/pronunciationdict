@@ -24,12 +24,14 @@ internal struct UserDataDeletionTests {
         try await store.addRecentSearch("Peabody", key: "peabody", at: start)
         try await store.addRecentSearch("lead", key: "lead", at: start)
         try await store.addFavorite(
-            spelling: "Peabody",
-            kind: .place,
-            context: "Peabody, Massachusetts",
-            entries: "[]",
-            at: start
-        )
+            NewFavorite(
+                spelling: "Peabody",
+                kind: .place,
+                context: "Peabody, Massachusetts",
+                sound: "",
+                entries: "[]",
+                date: start
+            ))
         try await store.saveAnswer(
             key: "blorf", query: "blorf", records: "[]", engines: "", at: start)
         return store
@@ -88,7 +90,8 @@ internal struct UserDataDeletionTests {
         defer { GuessScreen.remove(url) }
         let store = try await Self.filledStore(at: url)
         let data = Self.data(at: url)
-        let key = FavoriteKey(spelling: "Peabody", kind: .place, context: "Peabody, Massachusetts")
+        let key = FavoriteKey(
+            spelling: "Peabody", kind: .place, context: "Peabody, Massachusetts", sound: "")
         await data.remove(FavoriteItem(key: key, card: nil))
         #expect(try await store.favorites().isEmpty)
         #expect(data.favorites.isEmpty)

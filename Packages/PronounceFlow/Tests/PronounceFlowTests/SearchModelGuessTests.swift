@@ -259,6 +259,33 @@ internal struct SearchModelGuessTests {
     }
 
     @Test
+    internal func `REQ-SAVE-3 a key the key list lacks is looked for in the dictionary`()
+        async throws
+    {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let store = try #require(UserStore.open(url: url))
+        for key in ["listed", "unlisted", "zxqvort"] {
+            try await store.saveAnswer(
+                key: key, query: key, records: "[]", engines: "", at: Self.start)
+        }
+        // D-404: the dictionary has an entry whose key the list leaves out. The stub has none for
+        // the listed key, which goes without a read.
+        let entry = try TestEntries.said("Unlisted", .name, ["ʌnˈlɪstɪd"])
+        var list = SearchKeyList()
+        try list.append(key: "listed", popularity: 1, display: "listed")
+        let loaded = LoadedKeyList(list: list, loadTime: .zero)
+        let data = UserData { UserStore.open(url: url) }
+        let guesses = await data.guesses(asking: Fallback(engines: []))
+        await guesses.sweep(
+            keyList: loaded, reader: StubReader([:], error: .damaged("read")))
+        #expect(try await store.savedAnswerKeys() == ["unlisted", "zxqvort"])
+        await guesses.sweep(
+            keyList: loaded, reader: StubReader(["unlisted": [entry]], error: nil))
+        #expect(try await store.savedAnswerKeys() == ["zxqvort"])
+    }
+
+    @Test
     internal func `REQ-USR-7 without the phone's data, a guess still shows and nothing is saved`()
         async
     {

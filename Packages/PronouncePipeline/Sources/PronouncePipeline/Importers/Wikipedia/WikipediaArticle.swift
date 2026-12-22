@@ -39,7 +39,14 @@ internal struct WikipediaArticle {
         let bolds = Wikitext.boldTerms(in: characters)
         var collected: [(spelling: String, prons: [RecordPronunciation])] = []
         for template in sounds {
-            readTemplate(template, bolds: bolds, title: title, kind: kind, into: &collected)
+            readTemplate(
+                template,
+                names: Self.names(
+                    for: template, bolds: bolds, in: characters, title: title, kind: kind),
+                title: title,
+                kind: kind,
+                into: &collected
+            )
         }
         for (spelling, prons) in collected {
             makeRecord(spelling: spelling, prons: prons, kind: kind, page: page)
@@ -66,16 +73,6 @@ internal struct WikipediaArticle {
         }
     }
 
-    /// Whether a template stands inside an infobox.
-    ///
-    /// - Parameter template: The template.
-    /// - Returns: True when its outermost template is an infobox.
-    private static func isInInfobox(_ template: WikiTemplate) -> Bool {
-        template.outermost.map { outermost in
-            WikipediaKind.isInfobox(WikiTemplate.fold(outermost))
-        } ?? false
-    }
-
     /// Whether an infobox field is the pronunciation field, the one whose templates are read
     /// (D-203): its name, without a number at its end, is one of the names infoboxes give it.
     ///
@@ -89,42 +86,17 @@ internal struct WikipediaArticle {
         return PipelineConstants.pronunciationFields.contains(name)
     }
 
-    /// The names a template's spelling is found among: the bold terms before it, nearest first,
-    /// or the lead's first bold term for a template in an infobox field (D-165, D-166).
-    ///
-    /// For a person, the article's title without its parenthesized part comes first (D-204).
-    ///
-    /// - Parameters:
-    ///   - template: The template.
-    ///   - bolds: The lead's bold terms.
-    ///   - title: The article's title.
-    ///   - kind: The article's kind.
-    /// - Returns: The names as written, and those readable as plain text.
-    private static func names(
-        for template: WikiTemplate, bolds: [BoldTerm], title: String, kind: EntryKind
-    ) -> (raw: [String], plain: [String]) {
-        let raw =
-            isInInfobox(template)
-            ? Array(bolds.prefix(1).map(\.text))
-            : bolds.filter { $0.end <= template.start }.reversed().map(\.text)
-        let plain = raw.compactMap(WikipediaText.plain)
-        guard kind == .person else {
-            return (raw, plain)
-        }
-        return (raw, [WikipediaKind.withoutParentheses(title)] + plain)
-    }
-
     /// Reads one pronunciation template, adding what it pronounces or a rejection.
     ///
     /// - Parameters:
     ///   - template: The template.
-    ///   - bolds: The lead's bold terms.
-    ///   - title: The article's title, for the log and for a person's spelling.
+    ///   - names: The names its spelling is found among.
+    ///   - title: The article's title.
     ///   - kind: The article's kind.
     ///   - collected: The spellings found so far, each with its pronunciations.
     private mutating func readTemplate(
         _ template: WikiTemplate,
-        bolds: [BoldTerm],
+        names: WikipediaArticleNames,
         title: String,
         kind: EntryKind,
         into collected: inout [(spelling: String, prons: [RecordPronunciation])]
@@ -142,7 +114,6 @@ internal struct WikipediaArticle {
             reject(title, reason, text: text)
 
         case .success(let sound):
-            let names = Self.names(for: template, bolds: bolds, title: title, kind: kind)
             guard !names.plain.isEmpty else {
                 guard !names.raw.isEmpty else {
                     reject(title, .noBoldTerm, text: text)
@@ -153,7 +124,11 @@ internal struct WikipediaArticle {
             }
             // REQ-IMP-4, D-202: the part of the names a reading pronounces, sought by the kind.
             let part = { (readings: [AmericanIPA]) in
-                PronouncedPart.part(of: names.plain, readings: readings, kind: kind)
+                PronouncedPart.part(
+                    of: names.plain,
+                    abbreviation: names.abbreviation,
+                    readings: readings,
+                    kind: kind)
             }
             for variant in sound.variants {
                 if let found = read(variant, sound: sound, part: part, title: title, text: text) {
@@ -183,15 +158,18 @@ internal struct WikipediaArticle {
         let form: IPAForm = sound.isLocal ? .keepingVowelsBeforeR : .generalAmerican
         do throws(NotationError) {
             let first = try variant.readings(form: form, spelling: "")
-            guard let spelling = part(first) else {
+            guard let found = part(first) else {
                 reject(title, .nothingFits, text: text)
                 return nil
             }
+            let spelling =
+                first.first.map { Self.singular(of: found, title: title, ipa: $0) } ?? found
             // D-190: once REQ-IMP-4 has chosen the spelling, t then ʃ (or d then ʒ) written as
             // two tokens is read as tʃ (dʒ), unless the spelling has t before sh (d before zh,
             // s, or g). Readings that become the same are kept once.
             var readings: [AmericanIPA] = []
-            for reading in try variant.readings(form: form, spelling: spelling) {
+            for reading in try variant.readings(form: form, spelling: spelling)
+            where sound.isLocal || !Self.lacksFinalR(reading, spelling: spelling) {
                 let joined: AmericanIPA
                 do throws(IPAError) {
                     joined = try reading.joiningAffricates(spelling: spelling, form: form)
@@ -201,6 +179,11 @@ internal struct WikipediaArticle {
                 if !readings.contains(joined) {
                     readings.append(joined)
                 }
+            }
+            guard !readings.isEmpty else {
+                // D-417: every reading lacks the r that Americans say.
+                reject(title, .britishTranscription(.missingR(spelling)), text: text)
+                return nil
             }
             let label: PronunciationLabel? = sound.isLocal ? .local : nil
             return (spelling, readings.map { RecordPronunciation(ipa: $0.text, label: label) })
@@ -222,11 +205,12 @@ internal struct WikipediaArticle {
     ) {
         // D-160: a name has no context and no detail; its title is only the reference.
         let isName = kind == .name
-        // D-411: "List of cemeteries in Idaho" says how Idaho is said, not what it is.
-        let isList = PipelineConstants.listTitleBeginnings.contains(where: page.title.hasPrefix)
-        let context = isName ? "" : (isList ? spelling : page.title)
+        // D-411, D-420: "List of cemeteries in Idaho" says how Idaho is said, not what it is.
+        let subject = Self.subject(of: page.title, spelling: spelling)
+        let context = isName ? "" : (subject ?? page.title)
         let described =
-            isName || isList ? nil : page.shortDescription.flatMap(WikipediaText.html)
+            isName || subject != nil
+            ? nil : page.shortDescription.flatMap(WikipediaText.description)
         let detail = described?.isEmpty == false ? described : nil
         let make = { (detail: String?) throws(RecordError) -> Record in
             try Record(

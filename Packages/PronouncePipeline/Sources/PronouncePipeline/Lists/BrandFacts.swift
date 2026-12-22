@@ -55,8 +55,12 @@ internal enum BrandFacts {
     /// - Returns: The detail, or nil.
     internal static func detail(_ description: String) -> String? {
         let text = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        // D-423: a description that is long, or speaks for the company, is an advertisement.
+        let words = text.lowercased().split { !$0.isLetter }.map(String.init)
         guard let first = text.first, !emptyDescriptions.contains(text.lowercased()),
-            !text.contains(where: \.isNewline)
+            !text.contains(where: \.isNewline),
+            text.count <= PipelineConstants.longestBrandDetail,
+            !words.contains(where: PipelineConstants.companyWords.contains)
         else {
             return nil
         }

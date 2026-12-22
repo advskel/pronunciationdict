@@ -312,8 +312,8 @@ files in git, and the documents.
 - [x] **M27** Faster suggestions — 2026-12-21, in the same commit
 - [x] **M28** Categories — 2026-12-21, in the same commit
 - [x] **M29** Fictional names — 2026-12-21, in the same commit
-- [ ] **R6** Review: cards, categories, and fictional names (M26–M29) *(review)*
-- [ ] **M22** Release — in progress; waits for M26 to R6 (D-405)
+- [x] **R6** Review: cards, categories, and fictional names (M26–M29) *(review)* — 2026-12-22, commit "R6: review fixes"
+- [ ] **M22** Release — in progress; the new build waits for the owner's test on the iPhone (D-405)
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -1997,9 +1997,9 @@ the build on the owner's iPhone for testing (D-405). Special attention:
 searches that got worse, wrong kinds among popular spellings, and what a
 description says about a real person.
 
-- [ ] `docs/reviews/R6.md` written and presented
-- [ ] Approved fixes made with regression tests; the gate green
-- [ ] The phone's Timing check on the final dictionary (P-DEV-3, M27)
+- [x] `docs/reviews/R6.md` written and presented
+- [x] Approved fixes made with regression tests; the gate green
+- [x] The phone's Timing check on the final dictionary (P-DEV-3, M27): p95 15.44 ms
 - [ ] The Release build installed on the owner's iPhone, with exact
   steps to test; nothing uploaded or pushed (D-405)
 
@@ -2049,6 +2049,8 @@ D-356, D-368 to D-377.
   region but China mainland (D-375), the privacy label "Data Not
   Collected" (REQ-PRIV-4), and the build uploaded (D-377) and
   submitted.
+- [ ] The notes for App Review and the description checked, number by
+  number, against the build that is uploaded (R6-25).
 
 **Decisions:** settled in planning on December 20, 2026: D-368 to D-377
 (O-22, O-244 to O-251). O-1 was answered by D-327. While building, after
@@ -2164,30 +2166,31 @@ against the code.
 | REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243) |
 | REQ-SPK-1 to -3 | M25 |
 | REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
-| REQ-ENT-1 to -8, REQ-REC-1 to -3 | M3; M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164) |
+| REQ-ENT-1 to -9, REQ-REC-1 to -3 | M3; M26 (REQ-ENT-1, -2, -9); M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164) |
 | REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8) |
 | REQ-READ-1 to -6 | M4 (-1 to -5), M13 (-6, D-235) |
 | REQ-USR-1 to -7 | M15 (-1 to -7), M16 (-3) |
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
 | REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2) |
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
-| REQ-MRG-1 to -10, REQ-IDX-1 to -4 | M6; M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363) |
+| REQ-MRG-1 to -12, REQ-IDX-1 to -5 | M6; M26 (REQ-MRG-11, -12; REQ-IDX-1 to -3), M27 (REQ-IDX-5); M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363) |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2) |
 | REQ-UI-1 to -32 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31), M22 (-24, -32) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole; M25 (-1, -2, -4, the Listen button) |
 | REQ-UITEST-1 to -6 (`06` §8, flow tests 1 to 6) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5), M25 (6) |
-| REQ-FLOW-1 to -8 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7) |
+| REQ-FLOW-1 to -10 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7), M26 (-9), R6 (-10) |
 | REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4) |
 | REQ-WF-1 to -6 | M14 |
 | REQ-FB-1 to -11 | M16 (-1, -2, -5, -7, -9), M17 (-3, -5, -6, -8, -10, -11), M19 (-10); -4 was removed by D-49 |
 | REQ-SAVE-1 to -3 | M16 (-1 to -3), M17 (-2) |
 | REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
-| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352) |
-| REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6) |
+| REQ-CAT-1 to -8 | M28; M29 (-7); R6 (D-415, D-421, D-423, D-425) |
+| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names) |
+| REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6), M29 (-1, -5) |
 | REQ-LIC-1 to -6 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package; R2 (-6, D-205) |
 | REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M25 (-2, speech), M22 (-1, -4) |
 | REQ-SEC-1 to -5 | M0 (-2), M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
-| `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated` |
+| `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated`; M28 `categories`, `check-categories` |
 | `05` §3 sources | M5 `amepd`, `cmudict`, `misaki_gold`, `misaki_silver`; M7 and M12 `override`; M9 `wiktionary`; M10 `wikipedia`; M11 `sayhow`, `voa`, `moby`; M20 `generated` |
 | `07` §1 lookup steps | M8 step 1; M14 steps 2 to 5; M16 steps 6 and 7; M17 Apple's on-phone model in step 7 |
 
@@ -2240,3 +2243,4 @@ against the code.
 | 2026-12-20 | M22's planning (D-368 to D-377): with no A12 iPhone at hand, the times are measured on the owner's iPhone 16 Pro Max against stand-in limits, by a Debug-only Timing check; every raw input is kept; the age rating is 9+; the history rewrite uses git-filter-repo, removes the account name from all three places and the `Claude-Session` lines; the issues are the contact; free everywhere but China mainland; the agent takes the screenshots and carries out the outward steps at the owner's word. M22's entry gains boxes for the Timing check, the repository's readiness for the public, and the history rewrite; its Spec, Decisions, Setup, and Manual verification lines are rewritten; the coverage map counts REQ-UI-24 and -32 for M22. |
 | 2026-12-21 | M26's to M29's planning, in one round with the owner (D-394 to D-405): twelve kinds, one card for each sound, about 19,000 fictional names, and faster suggestions, all before 1.0, after App Review rejected build 2. M22 waits for them and R6. |
 | 2026-12-21 | M26 to M29 built together, since they share schema version 2 and one dictionary, and committed as one: twelve kinds, one card for each sound, the key list without rare AI-only names, the category pass (557 chunks) and the fictional names (79 chunks). Their chunks were committed with the code that reads them, not one by one, an exception to D-322. The owner looked at 50 results of the category pilot and at the generator's score on fictional names, and had both runs go on. D-406 to D-413 were added while building. The category pass ran 67 chunks more than the 490 planned: *Germany* and other frequent words that the dictionary had only as names had not been asked (P-CAT-1). |
+| 2026-12-22 | R6 done: 39 findings (7 high, 18 medium, 14 low), all fixed with regression tests, decided with the owner as D-414 to D-423: an article never takes over a word, two dictionaries before Wikipedia alone, everyday words in phrases, a star for each sound, and 102 drop rows and 18 override lines. Comparing the 20,000 most popular searches with the version before M26 then gave D-424 to D-427, which the agent decided and the owner has still to confirm (O-253): possessives only with their apostrophe, a famous person's own sound first, ties by the source's own order, and one entry for the dictionaries' word and the article of its title. D-428 followed the owner's question about *Hawaii* on the iPhone. The dictionary has 722,601 entries, data version 2026-12-22. |

@@ -49,7 +49,9 @@ extension Lookup {
     {
         guard SpellingKeys.endsInPossessive(typed),
             !found.contains(where: { $0.spelling.contains(where: SpellingKeys.isApostrophe) }),
-            let built = try await inflection(of: typed, skipsGeneratedOnly: { true }),
+            // R6-32: the form is spelled without a sign typed after it, as in *elmo's?*.
+            let built = try await inflection(
+                of: SpellingKeys.withoutIgnoredEnd(typed), skipsGeneratedOnly: { true }),
             let sound = built.pronunciations.first?.americanIPA
         else {
             return nil
@@ -116,11 +118,44 @@ extension Lookup {
         return nil
     }
 
-    /// Step 5 for several words: a name made of known words, each word's `name` entry before
-    /// its other plain entries, found exactly or by inflection (REQ-WF-5, D-248, D-398).
+    /// The entry a phrase takes for one of its words that has entries (REQ-WF-5, D-418).
     ///
-    /// Each word's entries come in step 1's order for the word as typed (D-277). It needs no key
-    /// list, so it is built also when the list failed to load (D-278).
+    /// A word in small letters is the plain entry spelled exactly so: the *job* of "nice job" is
+    /// the everyday word, not the surname. Any other word, and one without such an entry, is the
+    /// first plain entry in `sort` order, which is of the spelling's main kind (REQ-IDX-3), those
+    /// spelled as typed apart from case before any other: *kline* is Kline, not *k-line*. A
+    /// possessive is what it would be alone (REQ-FLOW-9): the form that step 3 builds, or the
+    /// first plain entry in step 1's order, so that *levi's* is Levi's and not Levis.
+    ///
+    /// - Parameter word: The word as typed.
+    /// - Returns: The entry, or nil when no plain entry has the word's key.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    private func part(for word: String) async throws(DictionaryReadError) -> Entry? {
+        let found = try await exact.sortedEntries(for: word)
+        if !found.isEmpty, SpellingKeys.endsInPossessive(word) {
+            if let built = try await possessive(word, found: found) {
+                return built
+            }
+            let bare = SpellingKeys.withoutIgnoredEnd(word)
+            let first = EntryOrder.places(of: found, typed: bare).first { found[$0].isPlain }
+            return first.map { found[$0] }
+        }
+        let plain = found.filter(\.isPlain)
+        // REQ-KEY-1: a sign typed beside the word, as in "nice job?", is no part of it.
+        let bare = Self.keyed(word[...])
+        let asTyped = plain.filter { entry in
+            [word, bare].contains { SpellingKeys.sameIgnoringCase(entry.spelling, $0) }
+        }
+        let small =
+            word == word.lowercased()
+            ? asTyped.first { $0.spelling == word } ?? asTyped.first { $0.spelling == bare } : nil
+        return small ?? asTyped.first ?? plain.first
+    }
+
+    /// Step 5 for several words: a name or phrase made of known words, each found exactly, as
+    /// `part(for:)` picks its entry, or by inflection (REQ-WF-5, D-248, D-418).
+    ///
+    /// It needs no key list, so it is built also when the list failed to load (D-278).
     ///
     /// - Parameters:
     ///   - typed: The query as typed.
@@ -132,10 +167,7 @@ extension Lookup {
     {
         var parts: [Entry] = []
         for word in words {
-            let entries = try await exact.entries(for: word)
-            let known =
-                entries.first { $0.kind == .name } ?? entries.first(where: \.isPlain)
-            if let known {
+            if let known = try await part(for: word) {
                 parts.append(known)
             } else if let derived = try await inflection(of: word, skipsGeneratedOnly: { false }) {
                 parts.append(derived)

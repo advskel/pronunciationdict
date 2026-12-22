@@ -119,7 +119,7 @@
 {"key":"smita","meanings":[{"ipa":"ˈsmitə","kind":"name"}],"spelling":"Smita"}
 {"key":"class","meanings":[{"ipa":"klæs","kind":"word"}],"spelling":"class"}
 {"key":"armani","meanings":[{"detail":"Italian fashion house","ipa":"ˌɑɹˈmɑni","kind":"brand"},{"ipa":"ˌɑɹˈmɑni","kind":"name"}],"spelling":"Armani"}
-{"key":"mormon","meanings":[{"detail":"Member of the Latter-day Saint movement","ipa":"ˈmɔɹmən","kind":"myth"},{"ipa":"ˈmɔɹmən","kind":"name"}],"spelling":"Mormon"}
+{"key":"mormon","meanings":[{"ipa":"ˈmɔɹmən","kind":"word"},{"ipa":"ˈmɔɹmən","kind":"name"}],"spelling":"Mormon"}
 {"key":"stored","meanings":[{"ipa":"stɔɹd","kind":"word"}],"spelling":"stored"}
 {"key":"mystery","meanings":[{"ipa":"ˈmɪstəɹi","kind":"word"}],"spelling":"mystery"}
 {"key":"devera","meanings":[{"ipa":"deɪˈvɛɹə","kind":"name"}],"spelling":"Devera"}

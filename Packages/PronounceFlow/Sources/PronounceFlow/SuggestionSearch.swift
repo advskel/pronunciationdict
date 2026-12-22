@@ -65,7 +65,8 @@ internal struct SuggestionSearch: Sendable {
             // Room for the texts already listed and for repeats among the matches.
             let entries = try await reader.fullTextMatches(
                 for: text, limit: count + texts.count + count)
-            let shown = entries.map { $0.context.isEmpty ? $0.spelling : $0.context }
+            // D-423: a fictional entry's context is its series, which names something else.
+            let shown = entries.map { $0.isPlain ? $0.spelling : $0.context }
             texts = Array(Self.distinct(texts + shown).prefix(count))
         }
         if texts.count < count, !Task.isCancelled {

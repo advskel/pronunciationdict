@@ -157,7 +157,7 @@
 {"key":"sunset","meanings":[{"ipa":"ˈsʌnˌsɛt","kind":"word"}],"spelling":"sunset"}
 {"key":"verona","meanings":[{"ipa":"vəˈɹoʊnə","kind":"place"},{"ipa":"vəˈɹoʊnə","kind":"name"}],"spelling":"Verona"}
 {"key":"worst","meanings":[{"ipa":"wɝst","kind":"word"}],"spelling":"worst"}
-{"key":"muslim","meanings":[{"detail":"Follower of Islam","ipa":"ˈmʊzlɪm","kind":"myth"},{"ipa":"ˈmʊzlɪm","kind":"name"}],"spelling":"Muslim"}
+{"key":"muslim","meanings":[{"ipa":"ˈmʊzlɪm","kind":"word"},{"ipa":"ˈmʊzlɪm","kind":"name"}],"spelling":"Muslim"}
 {"key":"counted","meanings":[{"ipa":"ˈkaʊntɪd","kind":"word"}],"spelling":"counted"}
 {"key":"hussey","meanings":[{"ipa":"ˈhʌsi","kind":"name"},{"ipa":"ˈhʌsi","kind":"word","spelling":"hussey"}],"spelling":"Hussey"}
 {"key":"porterfield","meanings":[{"ipa":"ˈpɔɹtɚˌfild","kind":"name"}],"spelling":"Porterfield"}

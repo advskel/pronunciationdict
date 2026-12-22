@@ -3,8 +3,9 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of what an article becomes (REQ-CAT-5, D-399, D-407), and of which names are listed
-/// (REQ-IDX-5).
+/// Tests of what a topic becomes (REQ-CAT-5, D-399), and of which names are listed (REQ-IDX-5).
+///
+/// How an article joins a word is in `CategoryArticleTests`.
 internal struct CategoryTopicTests {
     /// An article of Wikipedia without an infobox that decides.
     ///
@@ -53,33 +54,6 @@ internal struct CategoryTopicTests {
         #expect(word.pronunciations.first?.sources.map(\.rawValue) == ["wikipedia", "cmudict"])
         // REQ-CAT-3: only the one without an answer is asked, and the two words it makes.
         #expect(result.questions.filter { $0.list == .topicEntries }.map(\.spelling) == ["Kvass"])
-    }
-
-    @Test
-    internal func `REQ-CAT-5 an article of another title joins behind a word`() throws {
-        let nice = try Self.article("Nice", "nis", context: "Nice (biscuit)")
-        let given = CategoryFixture.Given(
-            topics: [CategoryFixture.topic("Nice", "Nice (biscuit)", .word)])
-        let result = try CategoryFixture.merge(
-            [nice, try MergeFixture.word("cmudict", "nice", ["naɪs"])], given)
-        // Wikipedia outranks CMUdict, but the word keeps its first sound and its capitals.
-        let word = try #require(MergeFixture.entry(result, "nice", .word))
-        #expect(word.pronunciations.map(\.ipa) == ["naɪs", "nis"])
-        #expect(result.entries.count == 1)
-        // D-407: where the word has the article's sound already, its order does not change.
-        let both = try CategoryFixture.merge(
-            [
-                nice, try MergeFixture.word("wiktionary", "nice", ["naɪs", "nis"]),
-                try MergeFixture.word("cmudict", "nice", ["naɪs"]),
-            ],
-            given
-        )
-        let known = try #require(MergeFixture.entry(both, "nice", .word)?.pronunciations)
-        #expect(known.map(\.ipa) == ["naɪs", "nis"])
-        #expect(known.last?.sources.map(\.rawValue) == ["wikipedia", "wiktionary"])
-        // Alone, the article is a word of its own.
-        let alone = try CategoryFixture.merge([nice], given)
-        #expect(CategoryFixture.lines(alone) == ["Nice: word"])
     }
 
     @Test

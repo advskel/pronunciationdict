@@ -66,6 +66,12 @@ internal enum GapList: String, Sendable {
         self == .fictionalNames ? [.fiction, .myth, .name] : [kind]
     }
 
+    /// The kinds of canary that at least P-GEN-10 of a chunk's are, when the list has others too:
+    /// in the fictional names, `fiction` and `myth` (REQ-GEN-2, D-423).
+    internal var firstCanaryKinds: [EntryKind] {
+        self == .fictionalNames ? [.fiction, .myth] : []
+    }
+
     /// The kinds an answer to a line may have (REQ-GEN-4, D-318): for a line with a context, a
     /// `place`, or in the fictional names `fiction`; for one without, a `word` or a `name`, or
     /// there also a `myth`.

@@ -29,18 +29,20 @@ public struct KindMeanings: Sendable, Hashable {
     ///
     /// A meaning that says nothing but its kind is left out when another of its kind is there,
     /// and a person of whom nothing is said when the card has a name (D-412). Meanings that read
-    /// the same are one: two surnames that differ only in accents.
+    /// the same are one: two surnames that differ only in accents, or a brand named for the
+    /// spelling and one without a context.
     ///
     /// - Parameter meanings: The meanings, one for each entry, in the dictionary's order.
     /// - Returns: The lines.
     internal static func grouped(_ meanings: [CardMeaning]) -> [Self] {
         var kinds: [EntryKind] = []
         var ofKind: [EntryKind: [CardMeaning]] = [:]
+        var seen: Set<CardMeaning> = []
         for meaning in meanings {
             if ofKind[meaning.kind] == nil {
                 kinds.append(meaning.kind)
             }
-            if ofKind[meaning.kind]?.contains(meaning) != true {
+            if seen.insert(meaning.asShown).inserted {
                 ofKind[meaning.kind, default: []].append(meaning)
             }
         }

@@ -46,13 +46,8 @@ public struct InflectionBase: Sendable, Hashable {
     /// - Returns: The bases, in order.
     public static func candidates(of query: String) -> [Self] {
         let typed = query.trimmingCharacters(in: .whitespaces)
-        var characters = Array(typed)
         // REQ-KEY-1: what the search key deletes does not hide the ending (R3-12).
-        while let last = characters.last, !SpellingKeys.isApostrophe(last),
-            SpellingKeys.searchKey(String(last)).isEmpty
-        {
-            characters.removeLast()
-        }
+        let characters = Array(SpellingKeys.withoutIgnoredEnd(typed))
         var bases: [Self] = []
         for rule in rules {
             for stem in rule.stems(of: characters) {

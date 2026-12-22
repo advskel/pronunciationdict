@@ -36,6 +36,27 @@ internal enum IPASymbols {
     /// The vowel that the comparison of REQ-MRG-2 reads as ə where it is unstressed (D-27).
     internal static let reducibleVowel = "ɪ"
 
+    /// The j of REQ-IPA-1, which D-415 leaves out after another consonant.
+    internal static let palatalGlide = "j"
+
+    /// The glide that joins a vowel ending so to the next one, as in ˈnuwɚk (D-428).
+    internal static let linkingGlide: [Character: String] = [
+        "i": "j", "ɪ": "j", "u": "w", "ʊ": "w",
+    ]
+
+    /// The stop said where a nasal is, which speakers add before a voiceless fricative, as in
+    /// ˈmɛmpfəs (D-428).
+    internal static let stopAfterNasal = ["m": "p", "n": "t", "ŋ": "k"]
+
+    /// The fricatives said without the voice (D-428).
+    internal static let voicelessFricatives: Set<String> = ["f", "θ", "s", "ʃ"]
+
+    /// The vowel ɔ, which D-415 reads as ɑ where no ɹ follows it.
+    internal static let openMidBackVowel = "ɔ"
+
+    /// The vowel ɑ.
+    internal static let openBackVowel = "ɑ"
+
     /// The schwa of REQ-IPA-1.
     internal static let schwa = "ə"
 

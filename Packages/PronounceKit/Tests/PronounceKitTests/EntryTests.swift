@@ -99,14 +99,10 @@ internal struct EntryTests {
     }
 
     @Test
-    internal func `REQ-ENT-2 a word or name has no context and any other kind may have one`()
-        throws
-    {
+    internal func `REQ-ENT-2 an entry of any kind may have a context, and need not`() throws {
         let prons = [try Self.pron()]
-        #expect(Self.error(kind: .name, context: "", pronunciations: prons) == nil)
-        #expect(Self.error(kind: .word, context: "x", pronunciations: prons) == .contextNotAllowed)
-        #expect(Self.error(kind: .name, context: "x", pronunciations: prons) == .contextNotAllowed)
-        for kind in EntryKind.allCases where kind.allowsContext {
+        // D-415: *real*, a word, with the context "Spanish real"; a record of one has none.
+        for kind in EntryKind.allCases {
             #expect(Self.error(kind: kind, context: "", pronunciations: prons) == nil)
             #expect(Self.error(kind: kind, context: "Peabody", pronunciations: prons) == nil)
         }
@@ -210,5 +206,29 @@ internal struct EntryTests {
             #expect(!labels.isEmpty)
             #expect(!labels.contains { $0.lowercased().contains("respell") }, "\(labels)")
         }
+    }
+
+    @Test
+    internal func `REQ-FLOW-10 a bare possessive is one word with nothing more to it`() throws {
+        let isBare = { (spelling: String, kind: EntryKind, context: String) in
+            try Entry(
+                spelling: spelling,
+                kind: kind,
+                pronunciations: [Self.pron()],
+                context: context
+            )
+            .isBarePossessive
+        }
+        #expect(try isBare("months'", .word, ""))
+        #expect(try isBare("France’s", .place, ""))
+        #expect(try isBare("Olympus'", .brand, ""))
+        // A brand's own name, a contraction, an article's title, a name of two words, and words
+        // that are none.
+        #expect(try !isBare("Wendy's", .brand, ""))
+        #expect(try !isBare("It’s", .word, ""))
+        #expect(try !isBare("Job's", .science, "Job's tears"))
+        #expect(try !isBare("St. John's", .place, ""))
+        #expect(try !isBare("months", .word, ""))
+        #expect(try !isBare("s", .word, ""))
     }
 }

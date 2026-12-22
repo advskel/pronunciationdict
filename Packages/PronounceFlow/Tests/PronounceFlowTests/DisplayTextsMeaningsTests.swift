@@ -100,7 +100,7 @@ internal struct DisplayTextsMeaningsTests {
         #expect(try Self.card("Gandhi", person).lines == ["Person"])
         let leader = CardMeaning(kind: .person, context: "Indira Gandhi")
         #expect(
-            try Self.card("Gandhi", person, name, leader).lines == [
+            try Self.card("Gandhi", person, leader, name).lines == [
                 "Person · Indira Gandhi", "Name · surname",
             ])
     }
@@ -155,6 +155,30 @@ internal struct DisplayTextsMeaningsTests {
         )
         #expect(try Self.lines(jose) == ["Name · surname"])
         #expect(jose.entries.count == 2)
+    }
+
+    @Test
+    internal func `REQ-UI-10 meanings that read alike on the card are one (Dewar's)`()
+        throws
+    {
+        let maker = "Scotch whisky maker"
+        let named = CardMeaning(kind: .brand, context: "Dewar's", detail: maker)
+        let plain = CardMeaning(kind: .brand, detail: maker)
+        for meanings in [(named, plain), (plain, named)] {
+            let card = try Self.card("Dewar's", meanings.0, meanings.1)
+            #expect(try Self.lines(card) == ["Brand · \(maker)"])
+            #expect(card.entries.count == 2)
+        }
+        // The AI's mark, or a series beside the detail, reads otherwise.
+        let marked = CardMeaning(kind: .brand, detail: maker, isDetailFromAI: true)
+        #expect(
+            try Self.card("Dewar's", named, marked).lines == ["Brand · \(maker); \(maker) (AI)"])
+        let ogre = try Self.card(
+            "Shrek",
+            CardMeaning(kind: .fiction, context: "Shrek", detail: "Ogre"),
+            CardMeaning(kind: .fiction, context: "Shrek", detail: "Film")
+        )
+        #expect(ogre.names.first?.meanings.count == 2)
     }
 
     @Test

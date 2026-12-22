@@ -11,13 +11,19 @@ internal struct CategoryControlsTests {
     ///   - drafts: The entries.
     ///   - ordinaryWords: Wiktionary's small-letter headwords.
     ///   - popular: The most popular search keys.
+    ///   - imported: The entries as the importers gave them.
     /// - Returns: Each line's spelling and the kind expected.
     private static func lines(
-        _ drafts: [EntryDraft], ordinaryWords: Set<ExactText>, popular: Set<String>
+        _ drafts: [EntryDraft],
+        ordinaryWords: Set<ExactText>,
+        popular: Set<String>,
+        imported: [EntryDraft]
     ) -> [String] {
-        CategoryControls(ordinaryWords: ordinaryWords, popular: popular)
-            .lines(from: CategoryOutcome(drafts: drafts))
-            .map { "\($0.question.spelling): \($0.expected ?? "")" }
+        CategoryControls(
+            ordinaryWords: ordinaryWords, popular: popular, imported: Set(imported.map(\.entryID))
+        )
+        .lines(from: CategoryOutcome(drafts: drafts))
+        .map { "\($0.question.spelling): \($0.expected ?? "")" }
     }
 
     /// An article of Wikipedia whose infobox decides its kind.
@@ -40,10 +46,22 @@ internal struct CategoryControlsTests {
                 try MergeFixture.word(source, "beta", ["ˈbeɪtə"])
             })
         let rare = try MergeFixture.draft([MergeFixture.word("wiktionary", "gamma", ["ˈɡæmə"])])
+        let both = [beta, rare]
         #expect(
-            Self.lines([beta, rare], ordinaryWords: [], popular: ["beta", "gamma"])
+            Self.lines(both, ordinaryWords: [], popular: ["beta", "gamma"], imported: both)
                 == ["beta: word"])
-        #expect(Self.lines([beta, rare], ordinaryWords: [], popular: []).isEmpty)
+        #expect(Self.lines(both, ordinaryWords: [], popular: [], imported: both).isEmpty)
+    }
+
+    @Test
+    internal func `D-423 a kind the category pass gave is no hidden line`() throws {
+        let asTopic = try Self.article("Aaru", .topic)
+        let answered = try Self.article("Aaru", .myth)
+        let infobox = try Self.article("Anubis", .myth)
+        #expect(
+            Self.lines(
+                [answered, infobox], ordinaryWords: [], popular: [], imported: [asTopic, infobox])
+                == ["Anubis: myth"])
     }
 
     @Test
@@ -54,7 +72,7 @@ internal struct CategoryControlsTests {
         ]
         let ordinary = Set(["beetle", "aspirin", "mona"].map { ExactText($0) })
         #expect(
-            Self.lines(drafts, ordinaryWords: ordinary, popular: [])
+            Self.lines(drafts, ordinaryWords: ordinary, popular: [], imported: drafts)
                 == ["Betula: science", "Mona: title"])
     }
 }

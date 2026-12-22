@@ -146,6 +146,7 @@ in manifest order (D-117).
 | P-GEN-7 | Frequent words considered for generation | the 100,000 most frequent of wordfreq's English list (D-313, D-317, D-345) |
 | P-GEN-8 | Rejections of one chunk in a row before `/generate` stops | 3 (D-322) |
 | P-GEN-9 | Chunks `/generate` runs at once, each with its own generator subagent | 100 (D-343, D-344) |
+| P-GEN-10 | The canaries of a `fictional-names` chunk that are `fiction` or `myth`, at least (REQ-GEN-2, D-423) | 3 |
 
 ## 10. Evaluation (P-EVAL)
 
@@ -191,12 +192,14 @@ in manifest order (D-117).
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-MRG-1 | Contractions, which are never left out as possessives (REQ-MRG-11, D-400) | he's, here's, how's, it's, let's, she's, that's, there's, this's, what's, when's, where's, who's, why's |
+| P-MRG-1 | Contractions, which are never left out as possessives (REQ-MRG-11, REQ-FLOW-10, D-400) | he's, here's, how's, it's, let's, she's, that's, there's, this's, what's, when's, where's, who's, why's |
 | P-MRG-2 | Shortest word cut out of a longer name (REQ-MRG-12, D-401) | 3 letters |
 | P-CAT-1 | Popular spellings the AI pass is asked about whatever their kind (REQ-CAT-3) | the 20,000 most popular search keys, and those of the P-GEN-7 most frequent words that the dictionary has only as a `name`, such as *Germany* and *areas*, which are surnames in the Census lists |
 | P-CAT-2 | Lines in a category chunk, without its hidden lines | 200 |
-| P-CAT-3 | Hidden lines of known kind in a category chunk | 10 |
+| P-CAT-3 | Hidden lines of known kind in a category chunk | 10; in a chunk of spellings at most 5 are ordinary words, the rest names (REQ-CAT-6) |
 | P-CAT-4 | A category chunk is rejected when | fewer than 8 hidden lines are right, or more than 10% of its lines fail (REQ-CAT-6). Set by the pilot of December 21, 2026, in two rounds of 10 chunks: 93 of 100 hidden lines were right in the first, five of the other seven being right by the instructions (*ermine* as a `word`), which REQ-CAT-6 no longer hides; and 97 of 100 in the second |
 | P-CAT-5 | Longest description the AI pass gives | 60 characters |
 | P-CAT-6 | Wikipedia editions from which a one-word fictional name that the dictionary already has gains a `fiction` meaning (REQ-CAT-7, D-403) | 10; a Pokémon species, any number |
 | P-CAT-7 | Meanings of one kind a card names before "more" (REQ-UI-10, D-396) | 3 |
+| P-CAT-8 | The longest description of a brand taken from Wikidata (REQ-CAT-1, D-423) | 100 characters |
+| P-CAT-9 | What a line of the category pass tells of a spelling, at most (REQ-CAT-6) | 6 of its sounds and 8 of its entries |

@@ -6,16 +6,19 @@ extension Merger {
     /// Puts the US places of one spelling in order of population (REQ-IDX-3, D-362).
     ///
     /// The largest comes first, among the positions they hold in `sorts(_:_:)`'s order. A US
-    /// place is one the Census list of places has, by its context. A place the list lacks, such
-    /// as one outside the United States, keeps its position, and so does every other entry:
+    /// place is one the Census list of places has, by its context, "<Spelling>, <State>". A place
+    /// the list lacks, such as one outside the United States, or one of another name, such as New
+    /// Albany among the Albanys (D-427), keeps its position, and so does every other entry:
     /// "Cambridge" still shows England before Massachusetts, and "St. Paul" shows Minnesota's
     /// capital first among its US places. Places of one population keep their order.
     ///
     /// - Parameters:
-    ///   - entries: The entries, in `sorts(_:_:)`'s order.
+    ///   - entries: The entries, in `sort` order but for this.
+    ///   - leading: For each entry, whether it is said as the spelling's main meaning, which
+    ///     keeps it before the others (D-420).
     ///   - populations: Each listed place's population, by its context.
     internal static func orderPlacesByPopulation(
-        _ entries: inout [Entry], populations: [ExactText: Int]
+        _ entries: inout [Entry], leading: [Bool], populations: [ExactText: Int]
     ) {
         guard !populations.isEmpty else {
             return
@@ -25,13 +28,15 @@ extension Merger {
             let spelling = ExactText(entries[start].spelling)
             var end = start + 1
             while end < entries.endIndex, entries[end].kind == entries[start].kind,
-                ExactText(entries[end].spelling) == spelling
+                ExactText(entries[end].spelling) == spelling, leading[end] == leading[start]
             {
                 end += 1
             }
             if entries[start].kind == .place, end - start > 1 {
+                let name = entries[start].spelling + PipelineConstants.regionSeparator
                 let listed = (start..<end).filter { index in
-                    populations[ExactText(entries[index].context)] != nil
+                    entries[index].context.hasPrefix(name)
+                        && populations[ExactText(entries[index].context)] != nil
                 }
                 let run = entries
                 let size = { (index: Int) in populations[ExactText(run[index].context)] ?? 0 }

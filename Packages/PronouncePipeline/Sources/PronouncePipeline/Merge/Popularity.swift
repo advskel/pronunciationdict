@@ -16,10 +16,10 @@ internal enum Popularity {
         return max(PipelineConstants.lowestPopularity, Int(raw.rounded()))
     }
 
-    /// An entry's figure (REQ-IDX-2, D-398): the better name-list rank for a `name` (D-113); the
-    /// word-frequency rank for any other entry without a context, whatever its kind, and for a
-    /// `fiction` entry that only the AI answers give; and the fixed figure for any other entry
-    /// with a context; 1 with no data.
+    /// An entry's figure (REQ-IDX-2, D-398, D-423): the better name-list rank for a `name`
+    /// (D-113); the word-frequency rank for any other plain entry, whatever its kind; the fixed
+    /// figure for any other entry with a context, and for a sourced `fiction` entry whose
+    /// spelling has no rank; and 1 with no data.
     ///
     /// - Parameters:
     ///   - entry: The entry.
@@ -32,12 +32,15 @@ internal enum Popularity {
         let rank: Int?
         if entry.kind == .name {
             rank = names.ranks(of: entry.spelling)?.best
-        } else if entry.context.isEmpty || (entry.isPlain && entry.isGeneratedOnly) {
+        } else if entry.isPlain {
             rank = wordRanks[SpellingKeys.searchKey(entry.spelling)]
         } else {
             return PipelineConstants.specificPopularity
         }
-        return rank.map(figure(rank:)) ?? PipelineConstants.lowestPopularity
+        let isSourcedFiction = entry.kind == .fiction && !entry.isGeneratedOnly
+        return rank.map(figure(rank:))
+            ?? (isSourcedFiction
+                ? PipelineConstants.specificPopularity : PipelineConstants.lowestPopularity)
     }
 
     /// The figure of each search key of some entries: the highest of its entries'

@@ -3,13 +3,6 @@ import PronounceKit
 /// The values of the end of the merge: possessives, words inside longer names, and the category
 /// step (`05` §4, §4.1, D-399 to D-401).
 extension PipelineConstants {
-    /// P-MRG-1: the contractions that are never left out as possessives (REQ-MRG-11), with the
-    /// apostrophe a merge key writes.
-    internal static let contractions: Set<String> = [
-        "he's", "here's", "how's", "it's", "let's", "she's", "that's", "there's", "this's",
-        "what's", "when's", "where's", "who's", "why's",
-    ]
-
     /// P-MRG-2: the fewest letters of a word cut out of a longer name (REQ-MRG-12).
     internal static let shortestInnerWord = 3
 
@@ -40,6 +33,47 @@ extension PipelineConstants {
     /// P-CAT-5: the longest description the AI pass gives, in characters.
     internal static let longestCategoryDetail = 60
 
+    /// P-CAT-8: the longest of Wikidata's descriptions of a brand that is kept, in characters.
+    internal static let longestBrandDetail = 100
+
+    /// REQ-CAT-1, D-423: what shows that a brand's description on Wikidata speaks for the company:
+    /// its own words for itself and its reader, and web addresses.
+    internal static let companyWords: Set<String> = [
+        "our", "we", "us", "your", "you", "http", "https", "www",
+    ]
+
+    /// P-CAT-9: the most pronunciations a question names.
+    internal static let questionSounds = 6
+
+    /// P-CAT-9: the most entries a question says the dictionary has already.
+    internal static let questionEntries = 8
+
+    /// REQ-MRG-3, D-417, D-427: the guides to people and places, whose pronunciation is of one
+    /// bearer of a name.
+    internal static let guides: Set<SourceCode> = [wikipedia, sayHow, voa]
+
+    /// REQ-MRG-3, D-417: how many source families besides the guides must agree on a pronunciation
+    /// for it to come before one that only a guide gives.
+    internal static let agreeingFamilies = 2
+
+    /// REQ-MRG-3, D-426: the sources that give the most common pronunciation first.
+    ///
+    /// In CMUdict and AmEPD a name's first is often a machine's guess and its second the
+    /// correction (*Raul*, *Grier*), and Moby gives each on a line of its own.
+    internal static let sourcesByUse: Set<SourceCode> = [
+        override, wikipedia, sayHow, voa, misakiGold, misakiSilver, wiktionary, generated,
+    ]
+
+    /// REQ-CAT-4, D-425: how many source families must give a spelling a sound for an answer's
+    /// person to have it against the person's own entry.
+    internal static let attestingFamilies = 3
+
+    /// REQ-CAT-5, D-421: the words of a description that tell of a thing in the sky, whose article
+    /// does not join the common noun it is named after: *Dorado* the constellation.
+    internal static let skyWords: Set<String> = [
+        "asteroid", "constellation", "moon", "planet", "star",
+    ]
+
     /// REQ-CAT-2: the most meanings one answer gives.
     internal static let mostMeanings = 4
 
@@ -56,7 +90,7 @@ extension PipelineConstants {
     /// REQ-CAT-6: the file that gives one name to each series.
     internal static let seriesFile = "series.tsv"
 
-    /// REQ-CAT-6: the most hidden lines of ordinary words in a chunk of spellings; the rest are
+    /// P-CAT-3: the most hidden lines of ordinary words in a chunk of spellings; the rest are
     /// names of known kind.
     internal static let categoryHiddenWords = 5
 

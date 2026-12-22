@@ -43,7 +43,7 @@
 {"key":"hupeh","meanings":[{"detail":"Province of China, now Hubei","ipa":"ˌhuˈpeɪ","kind":"place"}],"spelling":"Hupeh"}
 {"key":"marienbonn","meanings":[{"ipa":"ˈmɛɹinˌbɔn","kind":"name"}],"spelling":"Marienbonn"}
 {"key":"ortegas","meanings":[{"ipa":"ɔɹˈteɪɡəs","kind":"name"}],"spelling":"Ortegas"}
-{"key":"shias","meanings":[{"detail":"Followers of Shia Islam","ipa":"ˈʃiˌɑz","kind":"myth"}],"spelling":"Shias"}
+{"key":"shias","meanings":[{"ipa":"ˈʃiˌɑz","kind":"word"}],"spelling":"Shias"}
 {"key":"drm","meanings":[{"ipa":"ˌdiˌɑˈɹɛm","kind":"word"}],"spelling":"DRM"}
 {"key":"daimler","meanings":[{"detail":"German carmaker, now Mercedes-Benz Group","ipa":"ˈdaɪmlɚ","kind":"brand"},{"ipa":"ˈdaɪmlɚ","kind":"name"}],"spelling":"Daimler"}
 {"key":"caulonia","meanings":[{"detail":"Town in Calabria, Italy","ipa":"kaʊˈlɔnjɑ","kind":"place"}],"spelling":"Caulonia"}
@@ -175,7 +175,7 @@
 {"key":"ibr","meanings":[{"ipa":"ˌaɪ ˌbi ˈɑɹ","kind":"word"}],"spelling":"IBR"}
 {"key":"pompeian","meanings":[{"ipa":"pɑmˈpeɪən","kind":"word"}],"spelling":"Pompeian"}
 {"key":"malleton","meanings":[{"ipa":"ˈmælɪtən","kind":"name"}],"spelling":"Malleton"}
-{"key":"saiva","meanings":[{"detail":"Follower of Shiva","ipa":"ˈsivə","kind":"myth"}],"spelling":"Saiva"}
+{"key":"saiva","meanings":[{"ipa":"ˈsivə","kind":"word"}],"spelling":"Saiva"}
 {"key":"ashelman run","meanings":[{"ipa":"ˈæʃəlmən ˈɹʌn","kind":"place"}],"spelling":"Ashelman Run"}
 {"key":"bengali","meanings":[{"ipa":"bɛŋˈɡɔli","kind":"language"},{"ipa":"bɛŋˈɡɔli","kind":"name"}],"spelling":"Bengali"}
 {"key":"questech","meanings":[{"ipa":"ˈkwɛˌstɛk","kind":"brand"}],"spelling":"Questech"}

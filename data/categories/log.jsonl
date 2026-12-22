@@ -555,3 +555,5 @@
 {"asked":210,"chunk":"spellings-501","date":"2026-12-22","effort":"medium","hidden":10,"instructions":4,"kept":200,"model":"Claude Opus 5.5","right":9}
 {"asked":124,"chunk":"spellings-503","date":"2026-12-22","effort":"medium","hidden":10,"instructions":4,"kept":114,"model":"Claude Opus 5.5","right":8}
 {"asked":58,"chunk":"topics-54","date":"2026-12-22","effort":"medium","hidden":10,"instructions":4,"kept":48,"model":"Claude Opus 5.5","right":10}
+{"asked":24,"chunk":"spellings-504","date":"2026-12-22","effort":"medium","hidden":10,"instructions":4,"kept":14,"model":"Claude Opus 5.5","right":10}
+{"asked":108,"chunk":"topics-55","date":"2026-12-22","effort":"medium","hidden":10,"instructions":4,"kept":98,"model":"Claude Opus 5.5","right":10}

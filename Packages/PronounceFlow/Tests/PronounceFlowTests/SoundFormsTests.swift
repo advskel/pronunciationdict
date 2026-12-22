@@ -39,6 +39,29 @@ internal struct SoundFormsTests {
         )
     }
 
+    /// A place whose pronunciations are its common sound and a local one.
+    ///
+    /// - Parameters:
+    ///   - context: The context.
+    ///   - common: The common sound's IPA.
+    ///   - local: The local sound's IPA, and its own note, if any.
+    /// - Returns: The entry.
+    /// - Throws: `EntryError` if it breaks a rule.
+    private static func place(_ context: String, _ common: String, local: (String, String?)) throws
+        -> Entry
+    {
+        try TestEntries.entry(
+            "Rose",
+            .place,
+            [
+                TestEntries.american(common, ["wikipedia"]),
+                TestEntries.american(local.0, ["wikipedia"], label: .local, note: local.1),
+            ],
+            context: context,
+            detail: nil
+        )
+    }
+
     @Test
     internal func `REQ-UI-11 the text is the one most sources give, each counted once`() throws {
         // Wikipedia gives ə twice, which counts once; three sources give ɪ.
@@ -119,7 +142,8 @@ internal struct SoundFormsTests {
         let also = try TestEntries.american("ɹoʊs", ["cmudict"], label: .also, note: nil)
         let local = try TestEntries.american("ɹoʊs", ["wikipedia"], label: .local, note: nil)
         let card = try Self.card([[american, also], [common, local]])
-        #expect(card.pronunciations.map(\.label) == [.common, .also])
+        // D-422: a sound that is not the card's own keeps `local`.
+        #expect(card.pronunciations.map(\.label) == [.common, .local])
         // The entries agree: the label stays, whatever the card's other entries say.
         #expect(try Self.card([[american], [american]]).pronunciations.map(\.label) == [.american])
         #expect(
@@ -185,5 +209,69 @@ internal struct SoundFormsTests {
         let alone = try #require(TestEntries.cards([entries[1]]).first)
         #expect(alone.pronunciations.map(\.label) == [.local, .local])
         #expect(alone.lines == ["Place · Worcester, Massachusetts"])
+    }
+
+    @Test
+    internal func `REQ-UI-11 another sound's local label stays, and its note names the place`()
+        throws
+    {
+        let local = "ɹoʊs"
+        let entries = try [
+            TestEntries.said("Rose", .name, ["ɹoʊz", local]),
+            Self.place("Rose, Ohio", "ɹoʊz", local: (local, "older")),
+        ]
+        let card = try #require(TestEntries.cards(entries).first)
+        // D-422: the meaning says nothing of a sound that is not the card's own.
+        #expect(card.lines == ["Name", "Place · Rose, Ohio"])
+        #expect(card.pronunciations.map(\.label) == [.common, .local])
+        #expect(card.pronunciations.map(\.note) == [nil, "older; Rose, Ohio"])
+        // REQ-USR-2: a favorite's copy makes the same card.
+        let builder = CardBuilder(sources: TestEntries.sources)
+        #expect(builder.card(ofCopy: card.entries) == card)
+        // Two places say it so; a card with one meaning has no need to.
+        let two = try #require(
+            TestEntries.cards(entries + [try Self.place("Rose, Iowa", "ɹoʊz", local: (local, nil))])
+                .first)
+        #expect(two.pronunciations.last?.note == "older; Rose, Ohio; Rose, Iowa")
+        let alone = try #require(TestEntries.cards([entries[1]]).first)
+        #expect(alone.pronunciations.map(\.note) == [nil, "older"])
+    }
+
+    @Test
+    internal func `REQ-UI-11 of local and self for another sound, the first entry's label stays`()
+        throws
+    {
+        let singer = try TestEntries.entry(
+            "Rose",
+            .person,
+            [
+                TestEntries.american("ɹoʊz", ["wikipedia"]),
+                TestEntries.american("ɹoʊs", ["wikipedia"], label: .own, note: nil),
+            ],
+            context: "Ann Rose",
+            detail: nil
+        )
+        let town = try Self.place("Rose, Ohio", "ɹoʊz", local: ("ɹoʊs", nil))
+        for (entries, label, note) in [
+            ([singer, town], PronunciationLabel.own, "Ann Rose"),
+            ([town, singer], .local, "Rose, Ohio"),
+        ] {
+            let last = try #require(TestEntries.cards(entries).first?.pronunciations.last)
+            #expect(last.label == label)
+            #expect(last.note == note)
+        }
+    }
+
+    @Test
+    internal func `REQ-UI-11 only the card's own sound is common`() throws {
+        let common = try TestEntries.american("ɹoʊz", ["cmudict"])
+        let other = try TestEntries.american("ɹoʊs", ["cmudict"])
+        #expect(
+            try Self.card([[common, other]]).pronunciations.map(\.label) == [.common, .also])
+        // Beside an original-language pronunciation it is American, not "Also heard".
+        let french = try TestEntries.original("ʁoz", "fr", note: nil)
+        #expect(
+            try Self.card([[common, other, french]]).pronunciations.map(\.label)
+                == [.common, .american, .original])
     }
 }

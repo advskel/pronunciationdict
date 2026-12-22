@@ -18,6 +18,10 @@ extension PipelineConstants {
     /// P-GEN-3: the hidden canaries in each chunk.
     internal static let canariesPerChunk = 5
 
+    /// P-GEN-10: how many of a chunk's canaries are of the kinds its list wants first, such as
+    /// `fiction` and `myth` in the fictional names (REQ-GEN-2, D-423).
+    internal static let fewestFirstCanaries = 3
+
     /// P-GEN-4: the fewest close canaries an accepted chunk has.
     internal static let fewestCloseCanaries = 4
 

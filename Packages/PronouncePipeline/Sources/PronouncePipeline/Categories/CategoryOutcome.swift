@@ -8,6 +8,9 @@ internal struct CategoryOutcome: Sendable {
     /// The kinds of each merge key's entries, the main one first (REQ-IDX-3).
     internal var kinds: [ExactText: [EntryKind]] = [:]
 
+    /// The sound of each answered merge key's main meaning (REQ-IDX-3, D-420).
+    internal var mainSounds: [ExactText: AmericanIPA] = [:]
+
     /// What no accepted answer covers, the most popular first (REQ-CAT-3).
     internal var questions: [CategoryQuestion] = []
 

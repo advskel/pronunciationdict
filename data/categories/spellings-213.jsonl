@@ -73,7 +73,7 @@
 {"key":"wnt","meanings":[{"detail":"Family of cell signaling proteins","ipa":"ˌdʌbəlju ˌɛn ˈti","kind":"science"}],"spelling":"Wnt"}
 {"key":"kirghizia","meanings":[{"detail":"Former name of Kyrgyzstan","ipa":"kɚˈɡiʒə","kind":"place"}],"spelling":"Kirghizia"}
 {"key":"semicollar","meanings":[{"ipa":"ˌsɛmɪˈkɑlɚ","kind":"word"}],"spelling":"semicollar"}
-{"key":"sikh","meanings":[{"detail":"Follower of Sikhism","ipa":"sik","kind":"myth"}],"spelling":"Sikh"}
+{"key":"sikh","meanings":[{"ipa":"sik","kind":"word"}],"spelling":"Sikh"}
 {"key":"faraha","meanings":[{"ipa":"ˈfɑɹəhɑ","kind":"name"}],"spelling":"Faraha"}
 {"key":"wotou","meanings":[{"ipa":"ˈwoʊˌtoʊ","kind":"word"}],"spelling":"wotou"}
 {"key":"sheepmint","meanings":[{"ipa":"ˈʃipmɪnt","kind":"word"}],"spelling":"sheepmint"}
@@ -112,7 +112,7 @@
 {"key":"overtediously","meanings":[{"ipa":"ˌoʊvɚˈtidiəsli","kind":"word"}],"spelling":"overtediously"}
 {"key":"corybant","meanings":[{"detail":"Armed dancer who worshipped Cybele","ipa":"ˈkɔɹəˌbænt","kind":"myth"}],"spelling":"Corybant"}
 {"key":"bbm","meanings":[{"detail":"BlackBerry Messenger app","ipa":"ˌbi ˌbi ˈɛm","kind":"brand"}],"spelling":"BBM"}
-{"key":"pelagians","meanings":[{"detail":"Followers of the Christian teaching of Pelagius","ipa":"pɪˈleɪdʒiənz","kind":"myth"}],"spelling":"Pelagians"}
+{"key":"pelagians","meanings":[{"ipa":"pɪˈleɪdʒiənz","kind":"word"}],"spelling":"Pelagians"}
 {"key":"mecir","meanings":[{"ipa":"mɛˈtʃɪɹ","kind":"name"}],"spelling":"Mecir"}
 {"key":"nonecstatically","meanings":[{"ipa":"ˌnɑnɛkˈstætɪkli","kind":"word"}],"spelling":"nonecstatically"}
 {"key":"sx","meanings":[{"ipa":"ˌɛˈsɛks","kind":"word"}],"spelling":"sx"}

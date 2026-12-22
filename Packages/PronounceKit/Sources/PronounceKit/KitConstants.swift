@@ -15,6 +15,9 @@ internal enum KitConstants {
         "'", "’", "‘", "ʼ", "`", "´", "ʻ", "\u{02BE}", "\u{02BF}", "\u{02BD}",
     ]
 
+    /// The ʻokina of Hawaiian names, which English leaves out (REQ-UI-9, D-428).
+    internal static let okina: Character = "ʻ"
+
     /// P-KEY-2: the period, deleted from a search key.
     internal static let period: Character = "."
 
@@ -29,6 +32,13 @@ internal enum KitConstants {
     /// Unicode space counts as a space.
     internal static let hyphens: Set<Character> = [
         "-", "\u{2010}", "\u{2011}", "\u{2012}", "\u{2013}", "\u{2014}", "\u{2015}", "\u{2212}",
+    ]
+
+    /// P-MRG-1: the contractions, which are no possessives (REQ-MRG-11, REQ-FLOW-10), with the
+    /// apostrophe a merge key writes.
+    internal static let contractions: Set<String> = [
+        "he's", "here's", "how's", "it's", "let's", "she's", "that's", "there's", "this's",
+        "what's", "when's", "where's", "who's", "why's",
     ]
 
     /// P-ENT-6: the longest original-language pronunciation, in characters as a reader sees them

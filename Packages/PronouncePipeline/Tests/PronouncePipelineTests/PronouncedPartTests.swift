@@ -16,14 +16,15 @@ internal struct PronouncedPartTests {
     private static func part(_ names: [String], _ ipa: String, kind: EntryKind = .person) throws
         -> String?
     {
-        PronouncedPart.part(of: names, readings: [try AmericanIPA(ipa)], kind: kind)
+        PronouncedPart.part(
+            of: names, abbreviation: nil, readings: [try AmericanIPA(ipa)], kind: kind)
     }
 
     /// Whether no name gives no part.
     ///
     /// - Returns: True when an empty list of names gives nil.
     private static func partOfNothing() -> Bool {
-        PronouncedPart.part(of: [String](), readings: [], kind: .person) == nil
+        PronouncedPart.part(of: [String](), abbreviation: nil, readings: [], kind: .person) == nil
     }
 
     @Test
@@ -68,7 +69,7 @@ internal struct PronouncedPartTests {
     internal func `D-165 a pronunciation fits when one of its readings does`() throws {
         let readings = [try AmericanIPA("jɪvˈseɪ ˈæɡɹɑn"), try AmericanIPA("ɪvˈseɪ ˈæɡɹɑn")]
         let part = PronouncedPart.part(
-            of: ["Evsei Borisovich Agron"], readings: readings, kind: .person)
+            of: ["Evsei Borisovich Agron"], abbreviation: nil, readings: readings, kind: .person)
         #expect(part == "Evsei Agron")
     }
 

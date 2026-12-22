@@ -47,8 +47,8 @@ public enum EntryKind: Sendable, Hashable, CaseIterable, Comparable {
     /// The code written in records and in the dictionary (P-ENT-1).
     public var code: String { KitConstants.kindCodes[self] ?? "" }
 
-    /// Whether an entry of the kind may have a context: every kind but `word` and `name`
-    /// (REQ-ENT-2, D-395).
+    /// Whether a record of the kind may have a context: every kind but `word` and `name`, which
+    /// get one, an article's title, only from the category step (REQ-ENT-2, D-395, D-415).
     public var allowsContext: Bool { self != .word && self != .name }
 
     /// Whether a record of the kind must give a context: a source that names a place, a person,

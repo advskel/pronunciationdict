@@ -14,6 +14,13 @@ internal struct SearchModelWarmUpTests {
     /// A fixed time, December 18, 2026, 14:03:22 UTC.
     nonisolated private static let start = Date(timeIntervalSince1970: 1_797_602_602)
 
+    /// Whether the caller runs on the main thread; an asynchronous closure cannot ask itself.
+    ///
+    /// - Returns: True on the main thread.
+    nonisolated private static func isOnMainThread() -> Bool {
+        Thread.isMainThread
+    }
+
     @Test
     internal func `REQ-FB-11 a tapped row that fills the empty field warms the engines`() async {
         let url = GuessScreen.newFile()
@@ -35,7 +42,7 @@ internal struct SearchModelWarmUpTests {
         #expect(engine.prewarmCount == 2)
         model.query = ""
         let favorite = FavoriteItem(
-            key: FavoriteKey(spelling: "Peabody", kind: .place, context: ""), card: nil)
+            key: FavoriteKey(spelling: "Peabody", kind: .place, context: "", sound: ""), card: nil)
         await model.submit(favorite: favorite)
         await GuessScreen.finished(model.warming)
         #expect(engine.prewarmCount == 3)
@@ -98,7 +105,7 @@ internal struct SearchModelWarmUpTests {
         // R3-29: the full dictionary's keys are matched against up to P-FB-5 saved answers.
         await guesses.sweep { key in
             matched.add()
-            if Thread.isMainThread {
+            if Self.isOnMainThread() {
                 onMain.add()
             }
             return key == "peabody"
@@ -122,7 +129,8 @@ internal struct SearchModelWarmUpTests {
         // changes none of them. A row written behind the data's back would show in a list
         // read again.
         try await GuessScreen.store(at: url).addFavorite(
-            spelling: "lead", kind: .word, context: "", entries: "[]", at: Date())
+            NewFavorite(
+                spelling: "lead", kind: .word, context: "", sound: "", entries: "[]", date: Date()))
         model.query = "lead"
         await GuessScreen.submit(model)
         #expect(model.userData.recentSearches.map(\.query) == ["lead", "Peabody"])

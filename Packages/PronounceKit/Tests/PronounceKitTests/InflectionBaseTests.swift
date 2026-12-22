@@ -67,4 +67,17 @@ internal struct InflectionBaseTests {
         #expect(Self.bases("ox's").isEmpty)
         #expect(Self.bases("walk").isEmpty)
     }
+
+    @Test
+    internal func `REQ-FLOW-9 signs the search key ignores do not hide a possessive's ending`() {
+        for text in ["elmo's", "ELMO'S", "elmo's?", "elmo\u{2019}s.", "elmo's!? "] {
+            #expect(SpellingKeys.endsInPossessive(text), "\(text)")
+        }
+        for text in ["elmos", "elmos?", "elmos'", "boys'?", "'s's x", "?", ""] {
+            #expect(!SpellingKeys.endsInPossessive(text), "\(text)")
+        }
+        #expect(SpellingKeys.withoutIgnoredEnd("elmo's?") == "elmo's")
+        #expect(SpellingKeys.withoutIgnoredEnd("boys'?") == "boys'")
+        #expect(SpellingKeys.withoutIgnoredEnd("?!").isEmpty)
+    }
 }

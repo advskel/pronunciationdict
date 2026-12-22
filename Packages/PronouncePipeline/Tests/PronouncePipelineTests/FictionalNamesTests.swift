@@ -94,9 +94,12 @@ internal struct FictionalNamesTests {
 
     @Test
     internal func `REQ-CAT-7 a species or a name in ten editions is known`() throws {
-        let known = try Self.names().knownSeries
+        let known = try Self.names().known.mapValues { "\($0.text), \($0.series)" }
         #expect(
-            known == [ExactText("zelda"): "The Legend of Zelda", ExactText("ditto"): "Pokémon"])
+            known == [
+                ExactText("zelda"): "Zelda, The Legend of Zelda",
+                ExactText("ditto"): "Ditto, Pokémon",
+            ])
     }
 
     @Test

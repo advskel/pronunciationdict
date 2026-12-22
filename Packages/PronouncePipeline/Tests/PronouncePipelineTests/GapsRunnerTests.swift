@@ -164,6 +164,22 @@ internal struct GapsRunnerTests {
     }
 
     @Test
+    internal func `D-403 a hyphened word of a longer name is skipped when its words are known`()
+        async throws
+    {
+        var filter = try await Self.filter()
+        let lines = [
+            // Two known words of a longer name, one known word with another, and a whole name.
+            GapLine(spelling: "Walk-Koch", context: "Alice", detail: "The Walk-Koch Baker"),
+            GapLine(spelling: "Walk-Zindagi", context: "Alice", detail: "The Walk-Zindagi Baker"),
+            GapLine(spelling: "Koch-Walk", context: "Batman"),
+        ]
+        #expect(
+            try await Self.taken(lines, list: .fictionalNames, filter: &filter)
+                == ["Walk-Zindagi | Alice | The Walk-Zindagi Baker", "Koch-Walk | Batman"])
+    }
+
+    @Test
     internal func `D-389 a feature is listed once a name, and a name of known words is skipped`()
         async throws
     {
@@ -208,18 +224,50 @@ internal struct GapsRunnerTests {
         #expect(places.allSatisfy { !$0.line.context.isEmpty })
         let name = ChunkName(list: .words, number: 3)
         let lines = [GapLine(spelling: "zindagi")]
-        let first = try GapsRunner.canaries(for: name, lines: lines, pool: words)
+        let first = try GapsRunner.canaries(for: name, lines: lines, pool: words, first: [])
         #expect(first.count == PipelineConstants.canariesPerChunk)
-        #expect(try GapsRunner.canaries(for: name, lines: lines, pool: words) == first)
+        #expect(try GapsRunner.canaries(for: name, lines: lines, pool: words, first: []) == first)
         let other = try GapsRunner.canaries(
-            for: ChunkName(list: .words, number: 4), lines: lines, pool: words)
+            for: ChunkName(list: .words, number: 4), lines: lines, pool: words, first: [])
         #expect(other != first)
         let mixed = GapsRunner.placing(first.map(\.line), among: lines, name: name)
         #expect(mixed.count == 6)
         #expect(mixed == GapsRunner.placing(first.map(\.line), among: lines, name: name))
         #expect(throws: PipelineError.self) {
-            try GapsRunner.canaries(for: name, lines: lines, pool: [])
+            try GapsRunner.canaries(for: name, lines: lines, pool: [], first: [])
         }
+    }
+
+    @Test
+    internal func `D-423 three canaries of a fictional chunk are fictional or mythical`() throws {
+        #expect(GapList.fictionalNames.firstCanaryKinds == [.fiction, .myth])
+        #expect(GapList.surnames.firstCanaryKinds.isEmpty)
+        let canary = { (index: Int, context: String) in
+            Canary(line: GapLine(spelling: "N\(index)", context: context), accepted: ["ə"])
+        }
+        let names = (0..<200).map { canary($0, "") }
+        let fiction = (200..<210).map { canary($0, "Star Wars") }
+        for number in 1...20 {
+            let picked = try GapsRunner.canaries(
+                for: ChunkName(list: .fictionalNames, number: number),
+                lines: [fiction[0].line],
+                pool: names + fiction,
+                first: fiction
+            )
+            #expect(picked.count == PipelineConstants.canariesPerChunk)
+            #expect(Set(picked).count == picked.count)
+            #expect(!picked.contains(fiction[0]))
+            let own = picked.count { !$0.line.context.isEmpty }
+            #expect(own >= PipelineConstants.fewestFirstCanaries)
+        }
+        // With too few of them, the others fill the chunk.
+        let few = try GapsRunner.canaries(
+            for: ChunkName(list: .fictionalNames, number: 1),
+            lines: [],
+            pool: names + [fiction[1]],
+            first: [fiction[1]]
+        )
+        #expect(few.contains(fiction[1]) && few.count == PipelineConstants.canariesPerChunk)
     }
 
     @Test

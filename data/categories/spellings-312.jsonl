@@ -26,7 +26,7 @@
 {"key":"guysborough county","meanings":[{"detail":"County in Nova Scotia, Canada","ipa":"ˈɡaɪzbəɹoʊ ˈkaʊnti","kind":"place"}],"spelling":"Guysborough County"}
 {"key":"negritude","meanings":[{"ipa":"ˈnɛɡɹəˌtud","kind":"word"}],"spelling":"Negritude"}
 {"key":"hammarskjold","meanings":[{"ipa":"ˈhɑmɚˌʃoʊld","kind":"person"},{"ipa":"ˈhɑmɚˌʃoʊld","kind":"name"}],"spelling":"Hammarskjold"}
-{"key":"sunni muslim","meanings":[{"detail":"Follower of Sunni Islam","ipa":"ˈsʊni ˈmʌzlɪm","kind":"myth"}],"spelling":"Sunni Muslim"}
+{"key":"sunni muslim","meanings":[{"ipa":"ˈsʊni ˈmʌzlɪm","kind":"word"}],"spelling":"Sunni Muslim"}
 {"key":"unsolemnness","meanings":[{"ipa":"ʌnˈsɑləmnəs","kind":"word"}],"spelling":"unsolemnness"}
 {"key":"newedge","meanings":[{"detail":"Former brokerage firm","ipa":"ˈnuədʒ","kind":"brand"}],"spelling":"Newedge"}
 {"key":"sercquiais","meanings":[{"detail":"Norman dialect of Sark","ipa":"ˈsɛɹkijeɪ","kind":"language"}],"spelling":"Sercquiais"}
@@ -182,7 +182,7 @@
 {"key":"sulfamidic","meanings":[{"ipa":"ˌsʌlfəˈmɪdɪk","kind":"word"}],"spelling":"sulfamidic"}
 {"key":"clausius cycle","meanings":[{"detail":"Thermodynamic cycle","ipa":"ˈklaʊziəs ˈsaɪkəl","kind":"science"}],"spelling":"Clausius cycle"}
 {"key":"freakin","meanings":[{"ipa":"ˈfɹikɪn","kind":"word"}],"spelling":"freakin"}
-{"key":"campbellite","meanings":[{"detail":"Member of the Restoration Movement churches","ipa":"ˈkæmbəˌlaɪt","kind":"myth"}],"spelling":"Campbellite"}
+{"key":"campbellite","meanings":[{"ipa":"ˈkæmbəˌlaɪt","kind":"word"}],"spelling":"Campbellite"}
 {"key":"rfra","meanings":[{"ipa":"ˌɑɹ ˌɛf ˌɑɹ ˈeɪ","kind":"word"}],"spelling":"RFRA"}
 {"key":"egide bochely davidson","meanings":[{"ipa":"ɛˈdʒid boʊˈʃɛli dɑˈvɪdsʊn","kind":"person"}],"spelling":"Egide Bochely-Davidson"}
 {"key":"plugmen","meanings":[{"ipa":"ˈplʌɡmɛn","kind":"word"}],"spelling":"plugmen"}
@@ -197,4 +197,4 @@
 {"key":"swarga","meanings":[{"detail":"Heaven in Hindu belief","ipa":"ˈswɑɹɡə","kind":"myth"}],"spelling":"Swarga"}
 {"key":"cebriones","meanings":[{"detail":"Charioteer of Hector in the Iliad","ipa":"səˈbɹaɪəˌniz","kind":"myth"}],"spelling":"Cebriones"}
 {"key":"zurve","meanings":[{"ipa":"zɝv","kind":"word"}],"spelling":"zurve"}
-{"key":"ismaili","meanings":[{"detail":"Follower of a branch of Shia Islam","ipa":"ˌɪsmɑˈili","kind":"myth"},{"ipa":"ˌɪsmɑˈili","kind":"name"}],"spelling":"Ismaili"}
+{"key":"ismaili","meanings":[{"ipa":"ˌɪsmɑˈili","kind":"word"},{"ipa":"ˌɪsmɑˈili","kind":"name"}],"spelling":"Ismaili"}

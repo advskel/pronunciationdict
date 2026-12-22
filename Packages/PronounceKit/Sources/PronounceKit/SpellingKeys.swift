@@ -112,12 +112,38 @@ public enum SpellingKeys {
         character.unicodeScalars.first.map(isApostrophe) ?? false
     }
 
-    /// Whether a text ends in an apostrophe and an s, as a typed possessive does (REQ-FLOW-9).
+    /// The merge key of a spelling without the ʻokina, which English leaves out, by which entries
+    /// share cards: *Hawaiʻi*, the island, is on the card of *Hawaii* (REQ-UI-9, D-428).
+    ///
+    /// - Parameter spelling: The spelling.
+    /// - Returns: The key.
+    public static func cardKey(_ spelling: String) -> String {
+        mergeKey(spelling.filter { $0 != KitConstants.okina })
+    }
+
+    /// A text without the characters at its end that a search key ignores, such as a period or a
+    /// question mark, so that they do not hide its ending (REQ-KEY-1, R3-12, R6-32).
+    ///
+    /// An apostrophe stays, as a possessive's: *boys'?* gives *boys'*.
     ///
     /// - Parameter text: The text.
-    /// - Returns: True for *elmo's* and *ELMO'S*.
+    /// - Returns: The text up to its last character that the search key keeps, or its last
+    ///   apostrophe if that comes later.
+    public static func withoutIgnoredEnd(_ text: String) -> String {
+        let ignored = text.reversed().prefix { character in
+            !isApostrophe(character) && searchKey(String(character)).isEmpty
+        }
+        return String(text.dropLast(ignored.count))
+    }
+
+    /// Whether a text ends in an apostrophe and an s, apart from the signs after them that a
+    /// search key ignores, as a typed possessive does (REQ-FLOW-9).
+    ///
+    /// - Parameter text: The text.
+    /// - Returns: True for *elmo's*, *ELMO'S*, and *elmo's?*.
     public static func endsInPossessive(_ text: String) -> Bool {
-        guard let last = text.last, last == "s" || last == "S", let mark = text.dropLast().last
+        let bare = withoutIgnoredEnd(text)
+        guard let last = bare.last, last == "s" || last == "S", let mark = bare.dropLast().last
         else {
             return false
         }

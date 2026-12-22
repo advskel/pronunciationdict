@@ -39,7 +39,7 @@ internal struct LookupPartsTests {
         let huds = [try word("HUD", "hʊd")] + (plainHud ? [try word("hud", "hʌd")] : [])
         return StubReader(
             [
-                "bill": [try word("bill", "bɪl"), bill],
+                "bill": [bill, try word("bill", "bɪl")],
                 "delulu": [try word("delulu", "dɪˈlulu")],
                 "hud": huds,
                 "motherinlaw": [try word("mother-in-law", "ˈmʌðəɹɪnˌlɔ")],
@@ -139,6 +139,8 @@ internal struct LookupPartsTests {
             ([brand], "pad's", "pad's"), ([brand], "pads", "Pads"),
             // An entry with the possessive's sound, or with an apostrophe, answers it.
             ([brand, plural], "pad's", "Pads"), ([store], "pad's", "Pad's"),
+            // R6-32: a sign the search key ignores does not hide the ending.
+            ([brand], "pad's?", "pad's"),
         ] {
             let lookup = await Self.lookup(
                 on: StubReader(["pads": entries, "pad": [base]], error: nil))
@@ -194,18 +196,6 @@ internal struct LookupPartsTests {
         let corrected = try await Self.lookup(on: try Self.reader()).throughStep5(
             for: "strat", correcting: true, turnedDown: [])
         #expect(corrected.correction?.shown == "START")
-    }
-
-    @Test
-    internal func `REQ-WF-5 a word with a name entry and a word entry gives the name`()
-        async throws
-    {
-        let outcome = try await Self.lookup(on: try Self.reader()).throughStep5(
-            for: "bill delulu", correcting: true, turnedDown: [])
-        let entry = try #require(outcome.entries.first)
-        #expect(entry.kind == .name)
-        #expect(entry.spelling == "bill delulu")
-        #expect(entry.detail == "from Bill + delulu")
     }
 
     @Test

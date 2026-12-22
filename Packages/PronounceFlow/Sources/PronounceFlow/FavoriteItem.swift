@@ -28,7 +28,7 @@ public struct FavoriteItem: Sendable, Hashable {
     ///   English pronunciation, true when its row is the card's.
     internal func stars(_ card: EntryCard) -> Bool {
         guard let sound = self.card?.sound else {
-            return key == FavoriteKey(card: card)
+            return key.isKey(of: card)
         }
         return card.sound.map(sound.matches) ?? false
     }

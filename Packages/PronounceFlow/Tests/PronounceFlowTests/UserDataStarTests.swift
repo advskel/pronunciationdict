@@ -19,15 +19,14 @@ internal struct UserDataStarTests {
         return data
     }
 
-    /// The word *bass*, said both ways, and one entry of each sound.
+    /// The word *lead*, said both ways, and the city said the second way.
     ///
     /// - Returns: The entries, in `sort` order.
     /// - Throws: `EntryError` if one breaks a rule.
-    private static func bass() throws -> [Entry] {
+    private static func lead() throws -> [Entry] {
         try [
-            TestEntries.said("bass", .word, ["bæs", "beɪs"]),
-            TestEntries.said("Bass", .person, ["bæs"], "Lance Bass"),
-            TestEntries.said("Bass", .topic, ["beɪs"], "Bass (sound)"),
+            TestEntries.said("lead", .word, ["lɛd", "lid"]),
+            TestEntries.said("Lead", .place, ["lid"], "Lead, South Dakota"),
         ]
     }
 
@@ -56,7 +55,7 @@ internal struct UserDataStarTests {
                 isDetailFromAI: true
             ),
         ]
-        for card in try TestEntries.cards(entries) + TestEntries.cards(Self.bass()) {
+        for card in try TestEntries.cards(entries) + TestEntries.cards(Self.lead()) {
             await Self.data(at: url).toggleFavorite(card)
             // A new launch reads it back.
             let favorite = try #require(await Self.data(at: url).favorites.first)
@@ -70,22 +69,30 @@ internal struct UserDataStarTests {
     }
 
     @Test
-    internal func `D-397 each sound of a word has a star of its own, whose row is not the other's`()
-        async throws
-    {
-        let url = GuessScreen.newFile()
-        defer { GuessScreen.remove(url) }
-        let data = await Self.data(at: url)
-        let cards = TestEntries.cards(try Self.bass(), typed: "bass")
-        await data.toggleFavorite(cards[0])
-        #expect(cards.map(data.isFavorite) == [true, false])
-        // The word is the first entry of both cards, and the table has one row for it.
-        await data.toggleFavorite(cards[1])
-        #expect(cards.map(data.isFavorite) == [true, true])
-        #expect(data.favorites.map(\.key.kind) == [.topic, .word])
-        #expect(data.favorites.map(\.spelling) == ["bass", "bass"])
-        await data.toggleFavorite(cards[0])
-        #expect(cards.map(data.isFavorite) == [false, true])
+    internal func `REQ-USR-2 each sound of a word keeps its own star (lead)`() async throws {
+        // As the dictionary has it, and as two cards that have only the word (R6-3).
+        let both = TestEntries.cards(try Self.lead(), typed: "lead")
+        let single = try ["lɛd", "lid"].flatMap { ipa in
+            TestEntries.cards([try TestEntries.said("lead", .word, [ipa])])
+        }
+        for (first, second) in [
+            (both[0], both[1]), (both[1], both[0]), (single[0], single[1]), (single[1], single[0]),
+        ] {
+            let url = GuessScreen.newFile()
+            defer { GuessScreen.remove(url) }
+            let data = await Self.data(at: url)
+            await data.toggleFavorite(first)
+            #expect([first, second].map(data.isFavorite) == [true, false])
+            await data.toggleFavorite(second)
+            #expect([first, second].map(data.isFavorite) == [true, true])
+            // D-419: both rows are the word's, apart by their sound.
+            #expect(data.favorites.map(\.key.kind) == [.word, .word])
+            #expect(
+                data.favorites.map(\.key.sound)
+                    == [second, first].map { $0.pronunciations.first?.ipa })
+            await data.toggleFavorite(first)
+            #expect([first, second].map(data.isFavorite) == [false, true])
+        }
     }
 
     @Test
@@ -125,12 +132,14 @@ internal struct UserDataStarTests {
         ]
         for entry in entries {
             try await store.addFavorite(
-                spelling: entry.spelling,
-                kind: entry.kind,
-                context: entry.context,
-                entries: EntryCopy.text(of: [entry]),
-                at: Date(timeIntervalSince1970: 0)
-            )
+                NewFavorite(
+                    spelling: entry.spelling,
+                    kind: entry.kind,
+                    context: entry.context,
+                    sound: "",
+                    entries: EntryCopy.text(of: [entry]),
+                    date: Date(timeIntervalSince1970: 0)
+                ))
         }
         let data = await Self.data(at: url)
         #expect(data.favorites.count == 3)
@@ -148,12 +157,14 @@ internal struct UserDataStarTests {
         let url = GuessScreen.newFile()
         defer { GuessScreen.remove(url) }
         try await GuessScreen.store(at: url).addFavorite(
-            spelling: "Peabody",
-            kind: .place,
-            context: "Peabody, Massachusetts",
-            entries: "not a copy",
-            at: Date(timeIntervalSince1970: 0)
-        )
+            NewFavorite(
+                spelling: "Peabody",
+                kind: .place,
+                context: "Peabody, Massachusetts",
+                sound: "",
+                entries: "not a copy",
+                date: Date(timeIntervalSince1970: 0)
+            ))
         let data = await Self.data(at: url)
         let town = try TestEntries.said(
             "Peabody", .place, ["ˈpibədi"], "Peabody, Massachusetts")
