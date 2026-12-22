@@ -142,6 +142,10 @@ internal struct BuildReport {
                 + "\(counts.topics) topics; \(counts.staleSounds) name a sound that is gone "
                 + "(REQ-CAT-4), and \(counts.differing) lack a kind that a source decides for "
                 + "the same spelling (REQ-CAT-8)",
+            "- Words the review split by part of speech or meaning, and left whole (REQ-REV-4): "
+                + "\(merged.review.split) and \(merged.review.whole); "
+                + "\(merged.review.questions.count) still to be asked (REQ-REV-1); answers' sounds "
+                + "that are gone: \(merged.review.staleSounds)",
             "- Still to be asked (REQ-CAT-3): \(merged.questions.count - topics) spellings and "
                 + "\(topics) topics, `\(PipelineConstants.uncategorizedPath)`",
         ]

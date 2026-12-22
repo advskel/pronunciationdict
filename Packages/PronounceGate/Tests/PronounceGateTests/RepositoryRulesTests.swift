@@ -26,8 +26,7 @@ internal struct RepositoryRulesTests {
     /// kinds and the screen's other texts (D-130), and the patterns that place dictionary text
     /// (REQ-UI-10, REQ-UI-11, D-159), as DisplayTexts in PronounceFlow uses them (R2-14).
     private static let screenTexts = [
-        "Common US", "Also heard", "Local", "Own pronunciation", "American English",
-        "%@ (original)", "From its parts", "AI answer", "On-phone guess", "Small on-phone model",
+        "Local", "Own pronunciation", "%@ (original)", "Small on-phone model",
         "Apple Intelligence",
         "Word", "Name", "Place", "Person", "Brand", "Organization", "Fiction", "Myth & religion",
         "Title", "Medicine", "Science", "Language or people", "Topic",
@@ -52,8 +51,14 @@ internal struct RepositoryRulesTests {
         // REQ-UI-10, REQ-UI-11, D-396, D-406: what a card names.
         "%@; %@", "%@ more", "Show less", "%@ (local)", "%@ (own pronunciation)", "%@ (AI)",
         "%@, written by AI",
-        "AI sorted part of the entries into their categories. The descriptions it wrote are "
-            + "marked \"(AI)\".",
+        "AI sorted part of the entries into their categories, and told which sounds of some "
+            + "words go with which part of speech. The descriptions it wrote are marked \"(AI)\".",
+        // D-430, D-431: clear cards.
+        "noun", "verb", "adjective", "adverb", "past tense", "past participle", "present tense",
+        "determiner", "pronoun", "preposition", "interjection", "conjunction", "numeral",
+        "also %@", "Also said", "AI answer, may be wrong", "On-phone guess, may be wrong",
+        "Sources", "Done", "Show sources",
+        "Shows where each pronunciation comes from. AI answers and guesses are always marked.",
         "With the model's weights, bart_g2p.safetensors, from "
             + "PeterReid/graphemes_to_phonemes_en_us on Hugging Face, also under the Apache "
             + "License 2.0.",

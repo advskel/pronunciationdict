@@ -74,8 +74,10 @@ Nothing in the listing or the release notes names Anthropic or its models (D-312
 > and other open sources, with the US places, surnames, and given names the others miss.
 >
 > • Suggestions while you type, forgiving typos.
-> • One card for each way to say a word, with what it names: places, people, brands, characters
->   from books, films, and games, linked to their Wikipedia article.
+> • One card for each way to say a word, with a tag for what it names: noun or verb, place, person,
+>   brand, or a character from a book, film, or game.
+> • Where a pronunciation comes from, with a link to its Wikipedia article: turn on Show sources
+>   in Settings, or touch and hold a card.
 > • Plurals, past tenses, and compounds built from their parts.
 > • Listen to any American pronunciation in your device's voice.
 > • For a word the dictionary lacks, a guess from a model that runs on your device, marked "May be
@@ -91,7 +93,7 @@ respelling.
 **What's new (1.0):** First release.
 
 **Notes for App Review** (written again on December 22, 2026, for the build that follows build 2;
-3,635 of the field's 4,000 characters). Before the upload, every number and example is
+3,742 of the field's 4,000 characters). Before the upload, every number and example is
 checked against that build (M22). The version for build 2 answered App Review's Guideline 2.1
 "Information Needed" request item by item; this one keeps its order, and serves as the reply in App
 Store Connect with a new screen recording attached. It names neither Anthropic nor its models
@@ -103,20 +105,20 @@ Store Connect with a new screen recording attached. It names neither Anthropic n
 >
 > 3. How to use it: no account, sign-in, setup, or sample files.
 > - Type in the search field; suggestions show while you type, typos forgiven. Tap one, or tap Search.
-> - Each result card is one way to say it: the IPA, the respelling, the source, a speaker button, and what is said so, by kind (type "Lima": Peru's capital on one card, Lima, Ohio on another).
-> - A Wikipedia source links to its article in the browser.
+> - Each result card is one way to say it: a tag with what it names (type "affect": the verb, then the noun), the respelling, the IPA, a speaker button, and under "Also said" other ways.
+> - Sources are off at first: turn on "Show sources" in Settings, or touch and hold a card and choose Sources. A Wikipedia source links to its article in the browser.
 > - A misspelling is corrected: try "worcseter".
 > - Plurals and compounds are built from their parts.
-> - A made-up word, such as "blorpington", gets a guess from a small model bundled in the app, marked "May be wrong".
+> - A made-up word, such as "blorpington", gets a guess from a small model bundled in the app, marked "On-phone guess, may be wrong".
 > - Star a card to keep it in Favorites (star button at the top). Touch and hold a card to copy or share it.
 > - Recent searches show when the field is empty.
-> - Settings (gear): Data Sources, Licenses, About (with the privacy policy), and Clear History.
+> - Settings (gear): Show sources, Data Sources, Licenses, About (with the privacy policy), and Clear History.
 >
 > 4. External services: none. The app makes no network requests of its own, has no server, analytics, ads, or accounts, and sends nothing the user types anywhere. Everything runs on the device:
 > - The dictionary is a file in the app bundle.
 > - The guesser is a small open-source model bundled in the app (swift-bart-g2p); it downloads nothing.
 > - Speech uses Apple's AVSpeechSynthesizer.
-> The dictionary was built before release from open sources. For names and words those sources lack, about 280,000 of the 720,000 entries, the developer had a cloud AI model write the pronunciations during development. They ship as fixed data, with the source "AI answers" and the mark "May be wrong". The model also sorted entries into kinds and wrote short descriptions of some, marked "(AI)", none of a person. No AI service is called while the app runs. No user data is shared with anyone (privacy label: Data Not Collected).
+> The dictionary was built before release from open sources. For names and words those sources lack, about 280,000 of the 720,000 entries, the developer had a cloud AI model write the pronunciations during development. They ship as fixed data, marked "AI answer, may be wrong". The model also sorted entries into kinds and wrote short descriptions of some, marked "(AI)", none of a person. No AI service is called while the app runs. No user data is shared with anyone (privacy label: Data Not Collected).
 >
 > 5. Regions: the app works the same wherever it is offered. It is not offered in China mainland, which needs an ICP filing, nor in the EU, because the developer has not made the Digital Services Act trader declaration.
 >
@@ -138,15 +140,15 @@ Screen Recording, from the Home Screen, about two minutes. Avoid typing two-lett
 
 1. Tap Say Me on the Home Screen; recent searches or the hint show.
 2. Type *Worc* slowly so the suggestions show, then tap *Worcester*; tap the speaker button.
-3. Tap the Wikipedia source link, let Safari open, and come back.
+3. Touch and hold the card, choose Sources, tap Wikipedia, let Safari open, and come back; tap Done.
 4. Type *worcseter* and press Search: the correction line shows.
 5. Type *Siobhan*, then *Peabody*, and tap Search.
-6. Type *blorpington* and press Search: the guess shows, marked "May be wrong" (if a correction
+6. Type *blorpington* and press Search: the guess shows, marked "On-phone guess, may be wrong" (if a correction
    shows instead, use another made-up word).
 7. Star a card, open Favorites with the star at the top, then go back.
-8. Touch and hold a card: Copy and Share.
+8. Touch and hold a card: Copy, Share, and Sources.
 9. Clear the field: recent searches show.
-10. Open Settings: Data Sources, Licenses, About (tap the privacy policy link), then Clear History.
+10. Open Settings: turn Show sources on and off, Data Sources, Licenses, About (tap the privacy policy link), then Clear History.
 
 ## App Review Guidelines, as read
 
@@ -169,7 +171,7 @@ What applies to Say Me, and the answer:
 | 4.2, 4.2.2 | More than a repackaged website, web clippings, or a collection of links; catalogs are allowed | An offline dictionary with search, typo correction, built forms, guesses, and speech; links are secondary |
 | 4.3(b) | Not indistinguishable from what is widely available | The notes say what sets it apart: names and places, offline, sources shown |
 | 1.1, 1.1.1 | No offensive or mean-spirited content | The dictionary holds vulgar words and slurs as entries, as any dictionary does; suggestions can show a vulgar word for a short prefix; whether one can suggest a slur is not checked. A risk if a reviewer meets one; not raised in the notes |
-| 1.1.6 | No false information | Every AI answer and guess is marked "May be wrong"; the notes say so |
+| 1.1.6 | No false information | Every AI answer and guess is marked "may be wrong", whatever the settings; the notes say so |
 | 5.1.1(i) | A privacy policy link in the metadata and in the app | `PRIVACY.md`, linked from About |
 | 5.1.1(viii) | No compiling of personal information from public databases | Only pronunciations of names, with Wikipedia's titles as context; short descriptions, some with birth and death years; the notes say so |
 | 5.1.2(i) | Disclose and ask before sharing personal data with third-party AI | Nothing is shared; the models run on the phone |

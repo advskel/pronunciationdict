@@ -26,11 +26,15 @@ internal struct PronunciationDictApp: App {
     /// across every window (REQ-UI-28, REQ-UI-29, D-340).
     @State private var speech = SpeechPlayer(voice: SystemSpeechVoice())
 
+    /// What the user chose to see, kept in `UserDefaults` (REQ-USR-5, D-431).
+    @State private var settings = DisplaySettings(store: UserDefaults.standard)
+
     /// The app's windows, each with a search screen of its own (REQ-UI-1, R1-24).
     internal var body: some Scene {
         WindowGroup {
             SearchScreen(keyList: keyList, userData: userData, fallback: fallback)
                 .environment(speech)
+                .environment(settings)
         }
     }
 }

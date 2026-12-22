@@ -9,7 +9,7 @@ import Testing
 /// REQ-A11Y-3, REQ-A11Y-4), read from the repository's own files.
 internal struct AppLookRulesTests {
     /// The accent color's file (REQ-UI-27).
-    private static let accentPath = "App/Assets.xcassets/AccentColor.colorset/Contents.json"
+    internal static let accentPath = "App/Assets.xcassets/AccentColor.colorset/Contents.json"
 
     /// The app's project file.
     private static let projectPath = "PronunciationDict.xcodeproj/project.xcproj"
@@ -26,14 +26,14 @@ internal struct AppLookRulesTests {
 
     /// The backgrounds the accent color stands on in light appearance: the plain background, and
     /// the grouped list's background (iOS's systemBackground and systemGroupedBackground).
-    private static let lightBackgrounds: [[Double]] = [
+    internal static let lightBackgrounds: [[Double]] = [
         [1, 1, 1], [242, 242, 247].map { $0 / 255 },
     ]
 
     /// The backgrounds in dark appearance: the plain background, and the grouped list's rows
     /// and its raised rows (systemBackground, secondarySystemGroupedBackground,
     /// tertiarySystemGroupedBackground).
-    private static let darkBackgrounds: [[Double]] = [
+    internal static let darkBackgrounds: [[Double]] = [
         [0, 0, 0], [28, 28, 30].map { $0 / 255 }, [44, 44, 46].map { $0 / 255 },
     ]
 
@@ -58,7 +58,7 @@ internal struct AppLookRulesTests {
     /// - Parameter data: The color set's `Contents.json`.
     /// - Returns: Each color's red, green, and blue, from 0 to 1, by whether it is the dark one.
     /// - Throws: An error if the file is not JSON.
-    private static func colors(in data: Data) throws -> [Bool: [Double]] {
+    internal static func colors(in data: Data) throws -> [Bool: [Double]] {
         let root = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         let entries = root?["colors"] as? [[String: Any]] ?? []
         var found: [Bool: [Double]] = [:]
@@ -100,7 +100,7 @@ internal struct AppLookRulesTests {
     ///   - first: One color.
     ///   - second: The other.
     /// - Returns: The ratio, from 1 to 21.
-    private static func contrast(_ first: [Double], _ second: [Double]) -> Double {
+    internal static func contrast(_ first: [Double], _ second: [Double]) -> Double {
         let (one, two) = (luminance(first), luminance(second))
         return (max(one, two) + 0.05) / (min(one, two) + 0.05)
     }

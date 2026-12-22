@@ -48,7 +48,7 @@ internal struct PipelineToolTests {
         #expect(
             names == [
                 "fetch", "import", "build", "fixture", "report", "categories", "check-categories",
-                "gaps", "check-generated", "evaluate",
+                "review", "check-review", "gaps", "check-generated", "evaluate",
             ])
         #expect(PipelineTool.configuration.commandName == "pronounce-pipeline")
     }

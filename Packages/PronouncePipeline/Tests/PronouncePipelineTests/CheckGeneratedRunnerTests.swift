@@ -91,7 +91,7 @@ internal struct CheckGeneratedRunnerTests {
             line
                 == GeneratedLogLine(
                     chunk: "places-2",
-                    model: "Claude Opus 5.5",
+                    model: "Claude Opus 5.6",
                     effort: "medium",
                     instructions: 3,
                     date: "2026-12-19",

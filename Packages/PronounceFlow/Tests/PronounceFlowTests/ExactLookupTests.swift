@@ -37,50 +37,20 @@ internal struct ExactLookupTests {
     }
 
     @Test
-    internal func `REQ-FLOW-10 a word typed without an apostrophe is not its possessive`()
+    internal func `REQ-FLOW-10 a word typed without an apostrophe shows its possessive after it`()
         async throws
     {
-        let entry = { (spelling: String, kind: EntryKind, ipa: String, context: String) in
-            try TestEntries.entry(
-                spelling,
-                kind,
-                [TestEntries.american(ipa, ["cmudict"])],
-                context: context,
-                detail: nil
-            )
-        }
-        let months = try entry("months", .word, "mʌnθs", "")
-        let its = try entry("its", .word, "ɪts", "")
-        let wendys = try entry("Wendys", .name, "ˈwɛndiz", "")
-        let jobs = try entry("jobs", .word, "dʒɑbz", "")
-        let disease = try entry("Alzheimer's", .science, "ˈɑltsˌhaɪmɚz", "")
-        let olympus = try entry("Olympus", .place, "əˈlɪmpəs", "")
-        let lookup = ExactLookup(
-            reader: StubReader(
-                [
-                    "months": [months, try entry("months'", .word, "mɑnθs", "")],
-                    // Contractions, brands, and entries with a context are more than possessives.
-                    "its": [its, try entry("it’s", .word, "ɪts", "")],
-                    "wendys": [wendys, try entry("Wendy's", .brand, "ˈwɛndiz", "")],
-                    "jobs": [jobs, try entry("Job's", .science, "dʒoʊbz", "Job's tears")],
-                    // No brand's name ends in an apostrophe.
-                    "olympus": [olympus, try entry("Olympus'", .brand, "oʊˈlɪmpəs", "")],
-                    // Nothing else answers it.
-                    "alzheimers": [disease],
-                ],
-                error: nil))
-        let found = { (query: String) in
-            try await lookup.sortedEntries(for: query).map(\.spelling)
-        }
-        #expect(try await found("months") == ["months"])
-        #expect(try await found("Months?") == ["months"])
-        #expect(try await found("months'") == ["months", "months'"])
-        #expect(try await found("months’.") == ["months", "months'"])
-        #expect(try await found("its") == ["its", "it’s"])
-        #expect(try await found("wendys") == ["Wendys", "Wendy's"])
-        #expect(try await found("jobs") == ["jobs", "Job's"])
-        #expect(try await found("olympus") == ["Olympus"])
-        #expect(try await found("alzheimers") == ["Alzheimer's"])
+        let people = try TestEntries.entry(
+            "Karens", .language, [TestEntries.american("kəˈɹɛnz", ["misaki_gold"])])
+        let karens = try TestEntries.entry(
+            "Karen's", .name, [TestEntries.american("ˈkɛɹənz", ["cmudict"])])
+        // The merge keeps only a possessive that is another word (REQ-MRG-11), and `sort` has it
+        // first here.
+        let lookup = ExactLookup(reader: StubReader(["karens": [karens, people]], error: nil))
+        #expect(
+            try await lookup.entries(for: "karens").map(\.spelling) == ["Karens", "Karen's"])
+        #expect(
+            try await lookup.entries(for: "karen's").map(\.spelling) == ["Karen's", "Karens"])
     }
 
     @Test

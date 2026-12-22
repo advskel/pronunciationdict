@@ -39,6 +39,27 @@ internal struct PronunciationNoteTests {
     }
 
     @Test
+    internal func `P-UI-3 when a sound is used is said in plain words, each once`() {
+        let text = { (usages: [String]) in
+            PronunciationNote.text(of: usages.map(PronunciationTag.usage))
+        }
+        #expect(text(["strong form"]) == "when stressed")
+        #expect(text(["rhotic; weak form"]) == "when unstressed")
+        #expect(text(["prevocalic", "weak form before vowels"]) == "before vowels")
+        #expect(text(["weak form before consonants"]) == "before consonants")
+        #expect(text(["rhotic"]) == nil)
+        #expect(text(["inanimate; pipe"]) == "inanimate; pipe")
+        #expect(
+            PronunciationNote.text(of: [.determiner, .stressed, .usage("strong form")])
+                == "determiner: when stressed")
+        #expect(
+            PronunciationNote.circumstances([
+                .noun, .usage("metal"), .stressed, .usage("weak form"),
+            ])
+                == [.stressed, .usage("weak form")])
+    }
+
+    @Test
     internal func `D-229 a part of speech that every pronunciation carries is dropped`() throws {
         // Parts of speech tell pronunciations apart only when they differ.
         #expect(!PronunciationNote.partsOfSpeechTellApart([]))

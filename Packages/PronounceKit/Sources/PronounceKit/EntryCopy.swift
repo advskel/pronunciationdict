@@ -24,6 +24,10 @@ public enum EntryCopy {
         /// copies made before it.
         let detailBy: String?
 
+        /// The sense (REQ-ENT-1, D-430); absent for an entry without one, as in the copies made
+        /// before there were any.
+        let sense: String?
+
         /// The pronunciations, in display order.
         let prons: [PronunciationForm]
     }
@@ -83,6 +87,7 @@ public enum EntryCopy {
                 context: entry.context,
                 detail: entry.detail,
                 detailBy: entry.isDetailFromAI ? writtenByAI : nil,
+                sense: PronunciationTag.text(of: entry.sense),
                 prons: entry.pronunciations.map(form(of:))
             )
         }
@@ -157,7 +162,8 @@ public enum EntryCopy {
                 pronunciations: pronunciations,
                 context: form.context,
                 detail: form.detail,
-                isDetailFromAI: form.detailBy == writtenByAI
+                isDetailFromAI: form.detailBy == writtenByAI,
+                sense: PronunciationTag.tags(from: form.sense)
             )
         } catch {
             throw .invalid(error)

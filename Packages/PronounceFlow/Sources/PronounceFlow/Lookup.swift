@@ -105,9 +105,7 @@ internal struct Lookup: Sendable {
             // REQ-FLOW-6, D-285: what was turned down is not offered again.
             let typo = matcher.correction(of: typed, skipping: turnedDown)
             if correcting, let correction = typo.automatic {
-                let entries = ExactLookup.answering(
-                    try await reader.entries(forKey: matcher.key(of: correction)),
-                    typed: correction.text)
+                let entries = try await reader.entries(forKey: matcher.key(of: correction))
                 if !entries.isEmpty {
                     let shown = SearchCorrection(shown: correction.text, typed: typed)
                     return LookupOutcome(

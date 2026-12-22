@@ -66,10 +66,9 @@ internal struct FavoritesScreen: View {
             VStack(alignment: .leading) {
                 Text(verbatim: item.spelling)
                     .font(.headline)
-                Text(verbatim: DisplayTexts.namesLine(of: item))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .accessibilityLabel(Text(verbatim: DisplayTexts.namesLine(of: item, .spoken)))
+                if let line = DisplayTexts.names(of: item) {
+                    NamesLineView(line: line, isFirst: true)
+                }
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)

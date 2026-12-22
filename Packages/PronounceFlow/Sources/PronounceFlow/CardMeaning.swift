@@ -20,6 +20,10 @@ public struct CardMeaning: Sendable, Hashable {
     /// D-406).
     public let isDetailFromAI: Bool
 
+    /// The parts of speech that go with the sound, of a word split by them (D-430); empty for any
+    /// other meaning.
+    public let sense: [PronunciationTag]
+
     /// The label `local` or `self` that the entry gives the sound and the card's pronunciation
     /// lost to another entry's label, which the meaning says instead (REQ-UI-11); nil for none.
     public let lostLabel: PronunciationLabel?
@@ -57,6 +61,7 @@ public struct CardMeaning: Sendable, Hashable {
             context: title ?? "",
             detail: detailBesideTitle,
             isDetailFromAI: detail != nil && isDetailFromAI,
+            sense: sense,
             lostLabel: lostLabel
         )
     }
@@ -69,6 +74,7 @@ public struct CardMeaning: Sendable, Hashable {
     ///   - contextIsSpelling: Whether the context is only the card's spelling.
     ///   - detail: The detail, if any.
     ///   - isDetailFromAI: Whether the AI pass wrote the detail.
+    ///   - sense: The parts of speech that go with the sound, for a split word.
     ///   - lostLabel: The label the card's pronunciation lost, if any.
     public init(
         kind: EntryKind,
@@ -76,6 +82,7 @@ public struct CardMeaning: Sendable, Hashable {
         contextIsSpelling: Bool = false,
         detail: String? = nil,
         isDetailFromAI: Bool = false,
+        sense: [PronunciationTag] = [],
         lostLabel: PronunciationLabel? = nil
     ) {
         self.kind = kind
@@ -83,6 +90,7 @@ public struct CardMeaning: Sendable, Hashable {
         self.contextIsSpelling = contextIsSpelling
         self.detail = detail
         self.isDetailFromAI = isDetailFromAI
+        self.sense = sense
         self.lostLabel = lostLabel
     }
 }

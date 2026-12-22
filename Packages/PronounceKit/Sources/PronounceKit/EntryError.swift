@@ -33,6 +33,10 @@ public enum EntryError: Error, Sendable, Hashable {
     /// twice, or names a source the pronunciation does not have (REQ-DB-10, R1-20).
     case invalidReference(SourceReference)
 
+    /// A sense on an entry other than a `word` without a context, or one that repeats a tag, is
+    /// too long, or holds a usage (REQ-ENT-1, D-430).
+    case invalidSense
+
     /// `original` on an `en-US` pronunciation, or another label on another language (REQ-ENT-7).
     case labelContradictsLanguage
 

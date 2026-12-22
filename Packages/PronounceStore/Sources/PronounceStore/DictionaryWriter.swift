@@ -201,12 +201,12 @@ public enum DictionaryWriter {
         let entry = item.entry
         try database.execute(
             sql: """
-                INSERT INTO entry (id, spelling, kind, context, detail, detail_ai, sort)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO entry (id, spelling, kind, context, detail, detail_ai, sense, sort)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
             arguments: [
                 rowID, entry.spelling, entry.kind.code, entry.context, entry.detail,
-                entry.isDetailFromAI, item.sort,
+                entry.isDetailFromAI, PronunciationTag.text(of: entry.sense), item.sort,
             ]
         )
         for key in Set(item.keys.map(StoredKey.init)).sorted().map(\.text) {

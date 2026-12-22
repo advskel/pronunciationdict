@@ -23,6 +23,9 @@ internal struct EntryDraft: Sendable {
     /// The description the AI pass wrote for it, if any (D-406).
     internal var aiDetail: String?
 
+    /// What the review says of the word, if it covers it (REQ-REV-4).
+    internal var review: ReviewedWord?
+
     /// For a word cut out of a longer name, the merge key of that name (REQ-MRG-12, D-423).
     internal var longerName: ExactText?
 
@@ -64,7 +67,7 @@ internal struct EntryDraft: Sendable {
             units: units,
             names: names,
             given: GivenTexts(
-                spelling: nil, listDetail: nil, articleDetail: nil, aiDetail: nil)
+                spelling: nil, listDetail: nil, articleDetail: nil, aiDetail: nil, review: nil)
         )
     }
 
@@ -113,7 +116,8 @@ internal struct EntryDraft: Sendable {
                 spelling: spelling,
                 listDetail: listDetail,
                 articleDetail: articleDetail,
-                aiDetail: aiDetail
+                aiDetail: aiDetail,
+                review: review
             )
         )
     }

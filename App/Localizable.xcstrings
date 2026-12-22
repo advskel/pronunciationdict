@@ -169,26 +169,26 @@
         }
       }
     },
-    "AI answer" : {
-      "comment" : "P-ENT-2: the label ai",
+    "AI answer, may be wrong" : {
+      "comment" : "D-431: the warning on an AI answer",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI answer"
+            "value" : "AI answer, may be wrong"
           }
         }
       }
     },
-    "AI sorted part of the entries into their categories. The descriptions it wrote are marked \"(AI)\"." : {
+    "AI sorted part of the entries into their categories, and told which sounds of some words go with which part of speech. The descriptions it wrote are marked \"(AI)\"." : {
       "comment" : "D-406: the AI's part in the entries, on Data Sources",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI sorted part of the entries into their categories. The descriptions it wrote are marked \"(AI)\"."
+            "value" : "AI sorted part of the entries into their categories, and told which sounds of some words go with which part of speech. The descriptions it wrote are marked \"(AI)\"."
           }
         }
       }
@@ -217,26 +217,14 @@
         }
       }
     },
-    "Also heard" : {
-      "comment" : "P-ENT-2: the label also",
+    "Also said" : {
+      "comment" : "REQ-UI-11: above a card's other sounds",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Also heard"
-          }
-        }
-      }
-    },
-    "American English" : {
-      "comment" : "P-ENT-2: the label american",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "American English"
+            "value" : "Also said"
           }
         }
       }
@@ -385,18 +373,6 @@
         }
       }
     },
-    "Common US" : {
-      "comment" : "P-ENT-2: the label common",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Common US"
-          }
-        }
-      }
-    },
     "Copy" : {
       "comment" : "D-257: copies a card's line",
       "extractionState" : "manual",
@@ -457,6 +433,18 @@
         }
       }
     },
+    "Done" : {
+      "comment" : "D-431: closes a card's sources",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
     "Download the dictionary" : {
       "comment" : "D-257: the link to the latest release",
       "extractionState" : "manual",
@@ -489,18 +477,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fiction"
-          }
-        }
-      }
-    },
-    "From its parts" : {
-      "comment" : "P-ENT-2: the label derived",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From its parts"
           }
         }
       }
@@ -590,7 +566,7 @@
       }
     },
     "May be wrong" : {
-      "comment" : "D-130: the warning on an AI answer or a guess",
+      "comment" : "D-130: the warning on an original-language AI answer",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -661,14 +637,14 @@
         }
       }
     },
-    "On-phone guess" : {
-      "comment" : "P-ENT-2: the label guess",
+    "On-phone guess, may be wrong" : {
+      "comment" : "D-431: the warning on a guess",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On-phone guess"
+            "value" : "On-phone guess, may be wrong"
           }
         }
       }
@@ -889,6 +865,18 @@
         }
       }
     },
+    "Show sources" : {
+      "comment" : "D-431: the switch in Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show sources"
+          }
+        }
+      }
+    },
     "Showing results for %@." : {
       "comment" : "REQ-UI-15: the correction line, the correction in italics",
       "extractionState" : "manual",
@@ -897,6 +885,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Showing results for %@."
+          }
+        }
+      }
+    },
+    "Shows where each pronunciation comes from. AI answers and guesses are always marked." : {
+      "comment" : "D-431: under the switch in Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows where each pronunciation comes from. AI answers and guesses are always marked."
           }
         }
       }
@@ -933,6 +933,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Source: %@"
+          }
+        }
+      }
+    },
+    "Sources" : {
+      "comment" : "D-431: shows a card's sources",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources"
           }
         }
       }
@@ -1141,6 +1153,66 @@
         }
       }
     },
+    "adjective" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adjective"
+          }
+        }
+      }
+    },
+    "adverb" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adverb"
+          }
+        }
+      }
+    },
+    "also %@" : {
+      "comment" : "REQ-UI-10: before the names of a line's next meanings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "also %@"
+          }
+        }
+      }
+    },
+    "conjunction" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conjunction"
+          }
+        }
+      }
+    },
+    "determiner" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "determiner"
+          }
+        }
+      }
+    },
     "from %@" : {
       "comment" : "REQ-UI-15: a built card, before its base or parts",
       "extractionState" : "manual",
@@ -1153,6 +1225,102 @@
         }
       }
     },
+    "interjection" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "interjection"
+          }
+        }
+      }
+    },
+    "noun" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noun"
+          }
+        }
+      }
+    },
+    "numeral" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "numeral"
+          }
+        }
+      }
+    },
+    "past participle" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "past participle"
+          }
+        }
+      }
+    },
+    "past tense" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "past tense"
+          }
+        }
+      }
+    },
+    "preposition" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preposition"
+          }
+        }
+      }
+    },
+    "present tense" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "present tense"
+          }
+        }
+      }
+    },
+    "pronoun" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pronoun"
+          }
+        }
+      }
+    },
     "testset.jsonl is not in this build." : {
       "comment" : "D-294: a build without the evaluation set",
       "extractionState" : "manual",
@@ -1161,6 +1329,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "testset.jsonl is not in this build."
+          }
+        }
+      }
+    },
+    "verb" : {
+      "comment" : "D-430: a tag's part of speech",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verb"
           }
         }
       }

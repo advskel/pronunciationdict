@@ -25,6 +25,10 @@ public struct Entry: Sendable, Hashable {
     /// false without a detail.
     public let isDetailFromAI: Bool
 
+    /// The parts of speech that go with the entry's sounds, the main one first, when a `word` is
+    /// said otherwise as another (REQ-ENT-1, REQ-ENT-5, D-430); empty for any other entry.
+    public let sense: [PronunciationTag]
+
     /// The pronunciations, in display order, at least one (REQ-ENT-3).
     public let pronunciations: [Pronunciation]
 
@@ -76,16 +80,18 @@ public struct Entry: Sendable, Hashable {
     ///     title (REQ-ENT-2, D-415).
     ///   - detail: The detail, if any.
     ///   - isDetailFromAI: Whether the AI pass wrote the detail (D-406).
+    ///   - sense: The parts of speech that go with its sounds, for a `word` split by them.
     /// - Throws: `EntryError` for a spelling, context, or detail that breaks a text rule, a
-    ///   spelling whose search key is empty, no pronunciation (REQ-ENT-3), or the same
-    ///   pronunciation twice.
+    ///   spelling whose search key is empty, a sense that breaks REQ-ENT-1, no pronunciation
+    ///   (REQ-ENT-3), or the same pronunciation twice.
     public init(
         spelling: String,
         kind: EntryKind,
         pronunciations: [Pronunciation],
         context: String = "",
         detail: String? = nil,
-        isDetailFromAI: Bool = false
+        isDetailFromAI: Bool = false,
+        sense: [PronunciationTag] = []
     ) throws(EntryError) {
         try Self.check(spelling: spelling)
         if !context.isEmpty {
@@ -93,6 +99,9 @@ public struct Entry: Sendable, Hashable {
         }
         if let detail {
             try Self.checkText(detail, field: "detail")
+        }
+        guard Self.isSense(sense), sense.isEmpty || (kind == .word && context.isEmpty) else {
+            throw .invalidSense
         }
         guard !pronunciations.isEmpty else {
             throw .noPronunciations
@@ -110,7 +119,18 @@ public struct Entry: Sendable, Hashable {
         self.context = context
         self.detail = detail
         self.isDetailFromAI = isDetailFromAI && detail != nil
+        self.sense = sense
         self.pronunciations = pronunciations
+    }
+
+    /// Whether tags can be a sense: at most P-REV-6 parts of speech and verb forms, each once
+    /// (REQ-ENT-1).
+    ///
+    /// - Parameter tags: The tags.
+    /// - Returns: True when they can; none can too.
+    public static func isSense(_ tags: [PronunciationTag]) -> Bool {
+        tags.count <= KitConstants.longestSense && Set(tags).count == tags.count
+            && tags.allSatisfy(\.isInSense)
     }
 
     /// Checks a spelling: text that passes `checkText`, with a search key that is not empty

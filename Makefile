@@ -213,6 +213,8 @@ check-faults-inputs: $(GATE_TOOL) ## Plant a fault in each pinned input and see 
 		sed -i '' 's/ˈkwɪnzi/ˈkwɪnsi/' data/overrides.jsonl)
 	$(call fault,a drop-list pronunciation still in the dictionary,test-PronouncePipeline,'ˈkwɪnzi. which data/drops.tsv removes from Quincy. is in the dictionary', \
 		printf '%b\n' $(FAULT_DROP_ROW) >> data/drops.tsv)
+	$(call fault,a review answer with a symbol no pronunciation has,test-PronouncePipeline,'REQ-REV-3 every accepted answer.*(failed|recorded an issue)', \
+		sed -i '' 's/ˈæfɛkt/ˈæfɛkq/' data/review/senses-*.jsonl)
 	$(call fault,a missing resolved-versions file,test-PronounceStore,'a resolved file is required', \
 		rm Packages/PronounceStore/Package.resolved)
 	@echo "check-faults-inputs: every planted fault was caught"

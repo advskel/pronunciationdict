@@ -35,7 +35,8 @@ internal struct MergedPronunciation: Sendable {
     /// first in code-point order of its code (REQ-MRG-4, D-114, D-136).
     internal let sourceLabel: PronunciationLabel?
 
-    /// Every tag, each exact text once, in the order of a note (REQ-MRG-2, REQ-MRG-6).
+    /// Every tag, each exact text once, in the order of a note, or only the override list's when it
+    /// gives some (REQ-MRG-2, REQ-MRG-6, D-438).
     internal let tags: [PronunciationTag]
 
     /// Whether it is American English rather than an original language (REQ-MRG-7).
@@ -47,7 +48,7 @@ internal struct MergedPronunciation: Sendable {
     /// Its confidence: 1.00 with the override list, 0.90 when two or more families agree, and
     /// otherwise the highest value among its sources (REQ-MRG-5, P-CONF-1 to -3, D-114).
     internal var confidence: Double {
-        if sources.contains(PipelineConstants.override) {
+        if isOverridden {
             return PipelineConstants.overrideConfidence
         }
         if familyCount > 1 {
@@ -65,6 +66,9 @@ internal struct MergedPronunciation: Sendable {
             }
         ).sorted()
     }
+
+    /// Whether the override list gives it (P-CONF-1, D-438).
+    internal var isOverridden: Bool { sources.contains(PipelineConstants.override) }
 
     /// False only when every source is the AI answers; a record's own flag is not used
     /// (REQ-MRG-9, D-114).
@@ -114,7 +118,11 @@ internal struct MergedPronunciation: Sendable {
         rankedFamilies = Set(ranked.map(\.profile.family)).count
         familyCount = Set(units.map(\.profile.family)).count
         sourceLabel = Self.label(of: units)
-        tags = PronunciationNote.distinct(units.flatMap(\.pronunciation.tags))
+        // D-438: the override list's own tags say what the note says.
+        let checked = units.filter { $0.source == PipelineConstants.override }
+            .flatMap(\.pronunciation.tags)
+        tags = PronunciationNote.distinct(
+            checked.isEmpty ? units.flatMap(\.pronunciation.tags) : checked)
     }
 
     /// The pronunciation whose text is shown for those that count as the same (REQ-MRG-2,
@@ -171,10 +179,11 @@ internal struct MergedPronunciation: Sendable {
         return labels.min { $0.code.precedesInCodePoints($1.code) }
     }
 
-    /// Orders pronunciations: American ones first, then by best source rank, then more source
-    /// families first, then for American ones as that source has them, more of its records first
-    /// and then their own order (D-426), then IPA text in code-point order, then the language
-    /// code in code-point order (REQ-MRG-3, REQ-MRG-7, D-114, D-136).
+    /// Orders pronunciations: American ones first, then by best source rank, then the override
+    /// list's own by their place in its line (D-438), then more source families first, then for
+    /// American ones as that source has them, more of its records first and then their own order
+    /// (D-426), then IPA text in code-point order, then the language code in code-point order
+    /// (REQ-MRG-3, REQ-MRG-7, D-114, D-136).
     ///
     /// The language code comes last so that the same original-language text in two languages has
     /// one order in every build (REQ-PIPE-2, R1-45). Two pronunciations of one entry never share
@@ -190,6 +199,11 @@ internal struct MergedPronunciation: Sendable {
         }
         if first.bestRank != second.bestRank {
             return first.bestRank < second.bestRank
+        }
+        if first.isAmerican, first.isOverridden, second.isOverridden,
+            first.bestPosition != second.bestPosition
+        {
+            return first.bestPosition < second.bestPosition
         }
         if first.rankedFamilies != second.rankedFamilies {
             return first.rankedFamilies > second.rankedFamilies
@@ -265,21 +279,19 @@ internal struct MergedPronunciation: Sendable {
     ///
     /// - Parameters:
     ///   - label: Its label.
-    ///   - keepsPartsOfSpeech: Whether its note names parts of speech: only in an entry with
-    ///     more than one American pronunciation (REQ-MRG-6, D-147).
+    ///   - noted: Which of its tags its note says (REQ-MRG-6, D-147).
     /// - Returns: The pronunciation.
     /// - Throws: `EntryError` when it breaks a rule of `04` §1.
-    internal func pronunciation(label: PronunciationLabel, keepsPartsOfSpeech: Bool)
+    internal func pronunciation(label: PronunciationLabel, noted: NotedTags)
         throws(EntryError) -> Pronunciation
     {
-        let noted = keepsPartsOfSpeech ? tags : PronunciationNote.withoutPartsOfSpeech(tags)
-        return try Pronunciation(
+        try Pronunciation(
             ipa: stored.pronunciation.ipa,
             language: stored.pronunciation.language,
             label: label,
             sources: sources,
             confidence: confidence,
-            note: PronunciationNote.text(of: noted),
+            note: PronunciationNote.text(of: noted.kept(tags)),
             reviewed: reviewed,
             references: references
         )

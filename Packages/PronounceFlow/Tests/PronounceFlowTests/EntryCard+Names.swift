@@ -14,5 +14,15 @@ extension EntryCard {
     internal var detail: String? { onlyMeaning?.detail }
 
     /// The card's lines of what it names, as shown.
-    internal var lines: [String] { names.map { DisplayTexts.namesLine(of: $0) } }
+    internal var lines: [String] { names.map(\.text) }
+}
+
+/// What the tests read of a line.
+extension KindMeanings {
+    /// The tag, then every name the closed line gives, with semicolons between them.
+    internal var text: String {
+        let titles = shown.compactMap { DisplayTexts.title(of: $0) }
+        let tag = DisplayTexts.tag(of: self)
+        return titles.isEmpty ? tag : "\(tag) · \(titles.joined(separator: "; "))"
+    }
 }

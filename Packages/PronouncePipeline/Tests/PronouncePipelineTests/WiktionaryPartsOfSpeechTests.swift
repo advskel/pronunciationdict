@@ -20,7 +20,7 @@ internal struct WiktionaryPartsOfSpeechTests {
             spelling: "test",
             kind: kind,
             partOfSpeech: pos,
-            isFirstEtymology: true,
+            etymology: 1,
             pronunciations: try ipa.map { (try AmericanIPA($0), []) },
             link: nil
         )

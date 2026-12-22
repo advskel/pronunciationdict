@@ -52,7 +52,7 @@ internal struct SearchModelFavoriteTests {
         let submitting = Task { await model.submit() }
         await GuessScreen.until { GuessScreen.shown(model) == [["blɔɹf"]] && model.isGuessing }
         let early = try #require(GuessScreen.cards(model).first)
-        #expect(early.kinds == [.word])
+        #expect(early.kinds.isEmpty)
         await model.userData.toggleFavorite(early)
         #expect(Self.favorites(model) == ["word: "])
         open.yield()

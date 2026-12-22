@@ -48,7 +48,7 @@ internal struct OpenedDictionaryTests {
 
     @Test
     internal func `D-130 only a newer schema version is too new`() {
-        #expect(DictionaryProblem(.unsupportedSchemaVersion("3")) == .tooNew)
+        #expect(DictionaryProblem(.unsupportedSchemaVersion("4")) == .tooNew)
         #expect(DictionaryProblem(.unsupportedSchemaVersion("1")) == .missingOrDamaged)
         #expect(DictionaryProblem(.damaged("row")) == .missingOrDamaged)
         #expect(DictionaryProblem(.database("io")) == .missingOrDamaged)

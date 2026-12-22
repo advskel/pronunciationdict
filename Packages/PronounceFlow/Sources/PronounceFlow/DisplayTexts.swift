@@ -62,66 +62,70 @@ public enum DisplayTexts {
         }
     }
 
-    /// The words of a mark added to a pronunciation's sources (REQ-UI-12, D-126).
+    /// The words of a mark on a pronunciation (REQ-UI-12, D-126, D-431).
     ///
-    /// - Parameter flag: The mark.
-    /// - Returns: "May be wrong" (D-130) or "Checked".
-    public static func text(of flag: PronunciationFlag) -> LocalizedStringResource {
-        switch flag {
-        case .mayBeWrong:
+    /// - Parameters:
+    ///   - flag: The mark.
+    ///   - pronunciation: The pronunciation.
+    /// - Returns: The warning, which says what an American English one is, or "Checked".
+    public static func text(of flag: PronunciationFlag, on pronunciation: CardPronunciation)
+        -> LocalizedStringResource
+    {
+        switch (flag, pronunciation.label) {
+        case (.mayBeWrong, .aiAnswer):
             LocalizedStringResource(
-                "May be wrong", comment: "D-130: the warning on an AI answer or a guess")
+                "AI answer, may be wrong", comment: "D-431: the warning on an AI answer")
 
-        case .checked:
+        case (.mayBeWrong, .guess):
+            LocalizedStringResource(
+                "On-phone guess, may be wrong", comment: "D-431: the warning on a guess")
+
+        case (.mayBeWrong, _):
+            LocalizedStringResource(
+                "May be wrong", comment: "D-130: the warning on an original-language AI answer")
+
+        case (.checked, _):
             LocalizedStringResource(
                 "Checked", comment: "REQ-UI-12: the mark on a hand-checked pronunciation")
         }
     }
 
-    /// The text of a pronunciation's label (P-ENT-2); an original-language one names its
-    /// language (D-129).
+    /// The text of a pronunciation's label, when it tells something (P-ENT-2, REQ-UI-11, D-431):
+    /// whose it is, or the language of an original one (D-129).
     ///
     /// - Parameter pronunciation: The pronunciation.
-    /// - Returns: The label's text.
-    public static func label(of pronunciation: CardPronunciation) -> String {
-        String(localized: labelText(pronunciation))
-    }
-
-    /// The text of a label (P-ENT-2).
-    ///
-    /// - Parameter pronunciation: The pronunciation whose label it is.
-    /// - Returns: Its text.
-    private static func labelText(_ pronunciation: CardPronunciation) -> LocalizedStringResource {
+    /// - Returns: The label's text; nil for a label that is not shown.
+    public static func label(of pronunciation: CardPronunciation) -> String? {
         switch pronunciation.label {
-        case .common:
-            LocalizedStringResource("Common US", comment: "P-ENT-2: the label common")
-
-        case .also:
-            LocalizedStringResource("Also heard", comment: "P-ENT-2: the label also")
-
         case .local:
-            LocalizedStringResource("Local", comment: "P-ENT-2: the label local")
+            String(
+                localized: LocalizedStringResource("Local", comment: "P-ENT-2: the label local"))
 
         case .own:
-            LocalizedStringResource("Own pronunciation", comment: "P-ENT-2: the label self")
-
-        case .american:
-            LocalizedStringResource("American English", comment: "P-ENT-2: the label american")
+            String(
+                localized: LocalizedStringResource(
+                    "Own pronunciation", comment: "P-ENT-2: the label self"))
 
         case .original:
             // REQ-ENT-7: only a language other than American English has this label, so it
             // always has a language to name (R1-26).
-            originalLabel(LanguageNames.englishName(of: pronunciation.language))
+            String(
+                localized: originalLabel(LanguageNames.englishName(of: pronunciation.language)))
 
-        case .derived:
-            LocalizedStringResource("From its parts", comment: "P-ENT-2: the label derived")
-
-        case .aiAnswer:
-            LocalizedStringResource("AI answer", comment: "P-ENT-2: the label ai")
-
-        case .guess:
-            LocalizedStringResource("On-phone guess", comment: "P-ENT-2: the label guess")
+        case .common, .also, .american, .derived, .aiAnswer, .guess:
+            nil
         }
+    }
+
+    /// What stands beside a sound of "Also said" (REQ-UI-11): whose it is, or its label when that
+    /// does not say it already, then its note.
+    ///
+    /// - Parameter pronunciation: The pronunciation.
+    /// - Returns: The text, such as "Nancy, France"; nil when there is nothing to say.
+    public static func aside(of pronunciation: CardPronunciation) -> String? {
+        let own = pronunciation.whose.isEmpty ? label(of: pronunciation).map { [$0] } ?? [] : []
+        let parts = pronunciation.whose + own + [pronunciation.note].compactMap(\.self)
+        return parts.isEmpty ? nil : joinedBySemicolons(parts)
     }
 
     /// An engine's name on a guess's source line (D-259).

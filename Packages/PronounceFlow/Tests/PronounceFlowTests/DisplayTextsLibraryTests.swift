@@ -117,6 +117,13 @@ internal struct DisplayTextsLibraryTests {
                 DisplayTexts.clearHistoryQuestion,
                 "Clear your recent searches and saved answers? Favorites are kept."
             ),
+            (DisplayTexts.sources, "Sources"), (DisplayTexts.done, "Done"),
+            (DisplayTexts.showSources, "Show sources"), (DisplayTexts.alsoSaid, "Also said"),
+            (
+                DisplayTexts.showSourcesHelp,
+                "Shows where each pronunciation comes from. AI answers and guesses are always "
+                    + "marked."
+            ),
             (DisplayTexts.cancel, "Cancel"), (DisplayTexts.dataSources, "Data Sources"),
             (DisplayTexts.licenses, "Licenses"), (DisplayTexts.about, "About"),
             (
@@ -126,8 +133,9 @@ internal struct DisplayTextsLibraryTests {
             ),
             (
                 DisplayTexts.categoriesByAI,
-                "AI sorted part of the entries into their categories. The descriptions it wrote "
-                    + "are marked \"(AI)\"."
+                "AI sorted part of the entries into their categories, and told which sounds of "
+                    + "some words go with which part of speech. The descriptions it wrote are "
+                    + "marked \"(AI)\"."
             ),
             (DisplayTexts.downloadDictionary, "Download the dictionary"),
             (DisplayTexts.appCode, "This app's code"), (DisplayTexts.sourceCode, "Source code"),

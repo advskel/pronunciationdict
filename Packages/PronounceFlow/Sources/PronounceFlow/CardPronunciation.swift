@@ -25,6 +25,10 @@ public struct CardPronunciation: Sendable, Hashable {
         language.isAmericanEnglish ? nil : LanguageNames.englishName(of: language)
     }
 
+    /// What names the meanings that have the sound, when the card's first meaning has not, or that
+    /// give it its label `local` or `self` (REQ-UI-11, D-422, D-430); empty for the card's own.
+    public let whose: [String]
+
     /// The note, shown only for American English (REQ-UI-11).
     public let note: String?
 
@@ -61,6 +65,7 @@ public struct CardPronunciation: Sendable, Hashable {
     ///   - sourceNames: The sources' names.
     ///   - references: The references.
     ///   - flags: The marks.
+    ///   - whose: What names the meanings that have it, when the first has not.
     public init(
         label: PronunciationLabel,
         ipa: String,
@@ -71,13 +76,15 @@ public struct CardPronunciation: Sendable, Hashable {
         sources: [SourceCode],
         sourceNames: [String],
         references: [SourceReference],
-        flags: [PronunciationFlag]
+        flags: [PronunciationFlag],
+        whose: [String] = []
     ) {
         self.label = label
         self.ipa = ipa
         self.respelling = respelling
         self.americanIPA = americanIPA
         self.language = language
+        self.whose = whose
         self.note = note
         self.sources = sources
         self.sourceNames = sourceNames

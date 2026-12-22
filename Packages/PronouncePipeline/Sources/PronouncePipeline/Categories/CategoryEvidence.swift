@@ -7,6 +7,9 @@ internal struct CategoryEvidence: Sendable {
     /// (REQ-CAT-3).
     internal var ordinaryWords: Set<ExactText> = []
 
+    /// What Wiktionary's pages say of a headword's meanings (REQ-REV-1, REQ-REV-2).
+    internal var headwords = HeadwordMeanings()
+
     /// What the list of an AI answer says of it, by merge key: the kind, and a description when
     /// the list has one (REQ-CAT-1).
     internal var lists: [ExactText: ListCategory] = [:]

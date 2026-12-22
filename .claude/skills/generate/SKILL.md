@@ -2,8 +2,12 @@
 name: generate
 description: Run chunks of bulk AI answers end to end (D-322, D-343) - gaps, one pronunciation-generator subagent per chunk with up to P-GEN-9 at once, check-generated, and a commit for each accepted chunk; or the chunks of the category pass (REQ-CAT-6). Use when the user types /generate.
 argument-hint: "[categories] [count of chunks, or all; default 1]"
+model: claude-opus-5-6
 effort: medium
 ---
+
+<!-- The model is named by its full ID: the short name `opus` can mean an older Opus than the newest
+one, depending on the version of Claude Code (PLAN.md §2.0). -->
 
 Run **$ARGUMENTS** chunks of AI answers (blank means 1), up to P-GEN-9 (100) at once, as D-322,
 D-343, D-344, and REQ-GEN-1 to -6 say. This skill also takes `all`, its own shorthand for no
@@ -75,3 +79,16 @@ REQ-CAT-6 (`05` §4.1), run the same way with these differences:
   answers write in two ways gets one name in `data/categories/series.tsv`.
 - An answer that names the AI's maker or its model (D-312) has that meaning taken out by hand.
 - The questions that remain are asked after the next build, which lists them again.
+
+## The review
+
+With `review` as the first word (`/generate review all`), the chunks are those of REQ-REV-2 (`05`
+§4.2), run as the category pass's are, with these differences:
+
+- A `build` must have written `data/out/senses.jsonl` and `data/out/sense-controls.jsonl` since the
+  last accepted chunk.
+- `pp review senses --count <n>` writes the chunks, `pp review senses --unanswered <chunk>` gives a
+  waiting chunk's lines, and `pp check-review <chunk>` judges it. The subagent is
+  `dictionary-reviewer` (P-REV-1), its prompt holds `data/review/INSTRUCTIONS.md` whole, and the parts
+  go to `data/work/review/<chunk>.part-<n>.jsonl`.
+- Accepted chunks are committed together, with `data/review/log.jsonl`.

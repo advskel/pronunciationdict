@@ -25,8 +25,9 @@ internal enum EntryBuilder {
         // transitive.
         let groups = SoundGroups.grouping(units)
         // REQ-MRG-3, REQ-MRG-7; D-360 for an entry of AI answers alone.
-        let merged = MergedPronunciation.ordered(
+        var merged = MergedPronunciation.ordered(
             groups.values.map(MergedPronunciation.init), hasContext: !entryID.context.isEmpty)
+        given.review?.lead(&merged)
         let labels = labels(of: merged)
         // REQ-CAT-5, D-407: an article that joined behind gives no capitals and no description
         // but the one the category step keeps of it (D-415).
@@ -38,19 +39,30 @@ internal enum EntryBuilder {
             ?? (entryID.kind == .name ? names.ranks(of: spelling)?.detail : nil)
             ?? given.listDetail ?? given.articleDetail
         // D-147, D-229: parts of speech are noted only where they tell pronunciations apart.
-        let keepsPartsOfSpeech = PronunciationNote.partsOfSpeechTellApart(
+        let tellApart = PronunciationNote.partsOfSpeechTellApart(
             merged.filter(\.isAmerican).map(\.tags))
+        let noted: NotedTags =
+            if let review = given.review {
+                review.noted
+            } else if entryID.kind == .word {
+                tellApart ? .all : .withoutPartsOfSpeech
+            } else {
+                .withoutSense
+            }
         do {
             let pronunciations = try zip(merged, labels).map { pair throws(EntryError) in
-                try pair.0.pronunciation(label: pair.1, keepsPartsOfSpeech: keepsPartsOfSpeech)
+                try pair.0.pronunciation(label: pair.1, noted: noted)
             }
             return try Entry(
                 spelling: spelling,
                 kind: entryID.kind,
                 pronunciations: pronunciations,
                 context: entryID.context,
-                detail: sourced ?? given.aiDetail,
-                isDetailFromAI: sourced == nil && given.aiDetail != nil
+                // D-437: the hint, a source's own word, tells the meaning from the others.
+                detail: given.review?.hint ?? sourced ?? given.aiDetail,
+                isDetailFromAI: given.review?.hint == nil && sourced == nil
+                    && given.aiDetail != nil,
+                sense: given.review?.sense ?? []
             )
         } catch {
             throw .mergeFailed(spelling: spelling, reason: "\(error)")

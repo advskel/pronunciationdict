@@ -66,6 +66,16 @@ internal struct CardBuilderTests {
     }
 
     @Test
+    internal func `REQ-UITEST-1 a word whose sound depends on its use has a card for each`()
+        async throws
+    {
+        let read = try await Self.fixtureCards("read")
+        #expect(read.map { $0.pronunciations.map(\.ipa) } == [["ɹid"], ["ɹɛd"]])
+        #expect(read.map(\.lines) == [["Word · verb"], ["Word · verb, past tense"]])
+        #expect(read.map { $0.pronunciations.map(\.note) } == [[nil], [nil]])
+    }
+
+    @Test
     internal func `REQ-PROD-4 a Wiktionary loanword shows its American and original forms`()
         async throws
     {

@@ -3,9 +3,6 @@ import Foundation
 /// Runs `check-categories <chunk>` (`05` §1, §4.1): judges a chunk's answers and saves an
 /// accepted chunk with its log line, or discards a rejected chunk's answers (REQ-CAT-6).
 internal struct CheckCategoriesRunner {
-    /// The word before the version's number in the instructions.
-    private static let versionWord = "Version"
-
     /// The repository's folder.
     internal let root: URL
 
@@ -48,7 +45,8 @@ internal struct CheckCategoriesRunner {
             chunk: name.description,
             model: PipelineConstants.generatorModel,
             effort: PipelineConstants.generatorEffort,
-            instructions: try instructionsVersion(),
+            instructions: try InstructionsVersion.read(
+                folder: PipelineConstants.categoriesFolder, root: root),
             date: date,
             asked: check.asked,
             kept: check.spellings.count + check.topics.count,
@@ -62,27 +60,5 @@ internal struct CheckCategoriesRunner {
         return ["\(name) accepted: \(summary); \(log.kept) answers saved."]
             + check.wrong.map { "hidden line wrong: \($0)" }
             + check.failed.map { "dropped, to be asked again: \($0)" }
-    }
-
-    /// The version of the category pass's instructions.
-    ///
-    /// - Returns: The number after "Version".
-    /// - Throws: `PipelineError.missingInput` or `PipelineError.unreadableFile`.
-    private func instructionsVersion() throws(PipelineError) -> Int {
-        let path =
-            "\(PipelineConstants.categoriesFolder)/\(PipelineConstants.generatorInstructions)"
-        guard
-            let data = FileManager.default.contents(atPath: root.appendingPathComponent(path).path),
-            let text = String(data: data, encoding: .utf8)
-        else {
-            throw .missingInput(path)
-        }
-        let words = text.split { $0.isWhitespace || $0 == "," }
-        guard let index = words.firstIndex(of: Substring(Self.versionWord)),
-            words.indices.contains(index + 1), let version = Int(words[index + 1])
-        else {
-            throw .unreadableFile(file: path, reason: "no \"Version <number>\"")
-        }
-        return version
     }
 }

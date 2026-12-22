@@ -65,6 +65,8 @@ brands and businesses (CC0 1.0), not in git either, are in the dictionary: a bra
 | `data/generated/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project ("AI answers": made by an AI model for this dictionary, not checked by a person, D-312) | Generated in bulk, checked by `check-generated`, and saved not reviewed (REQ-GEN-4, REQ-GEN-5); the log records how each chunk was made |
 | `data/categories/INSTRUCTIONS.md` | CC BY-SA 4.0 | This project | Written for the category pass (REQ-CAT-6, D-399) |
 | `data/categories/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project: made by an AI model for this dictionary, not checked by a person (D-399, D-406) | Which kind of thing each spelling is, its capitals, and short descriptions, checked by `check-categories`; the pronunciations it quotes are the dictionary's own |
+| `data/review/INSTRUCTIONS.md` | CC BY-SA 4.0 | This project | Written for the review (REQ-REV-2, D-432) |
+| `data/review/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project: made by an AI model for this dictionary, not checked by a person (D-432) | Which sounds of a word go with which parts of speech, checked by `check-review`; the pronunciations and the hint words it quotes are the dictionary's own |
 | `data/fictional-names.tsv` | CC BY-SA 4.0 | This project | Names of characters, places, and things of about 180 series, listed by an AI model and checked by a second pass of it, only to choose what to generate (D-403) |
 | `data/fictional-series.tsv` | CC BY-SA 4.0 | This project | The series each of Wikidata's narrative universes is shown as, written by hand (D-403) |
 
@@ -80,6 +82,7 @@ writes them, some trimmed or written by hand for a test.
 | `data/fixtures/drops.tsv` | CC BY-SA 4.0 | This project | Written by hand for the tests: the fixture's drop list (D-119, D-188) |
 | `data/fixtures/generated.jsonl` | CC BY-SA 4.0 | This project | Written by hand to stand for an AI answer |
 | `data/fixtures/categories/` | CC BY-SA 4.0 | This project | Written by hand to stand for accepted answers of the category pass (REQ-CAT-2) |
+| `data/fixtures/review/` | CC BY-SA 4.0 | This project | Written by hand to stand for accepted answers of the review (REQ-REV-3) |
 | `data/fixtures/wikipedia.jsonl` | CC BY-SA 4.0 | Wikipedia (en.wikipedia.org), by its contributors | Cut from the import: pronunciations converted, each with its article's title and short description |
 | `data/fixtures/wiktionary.jsonl` | CC BY-SA 4.0 | Wiktionary (wiktionary.org), by its contributors, as extracted by kaikki.org with Wiktextract (Tatu Ylonen) | Cut from the import: pronunciations converted |
 | `data/fixtures/sayhow.jsonl` | Public domain | Say How?, National Library Service for the Blind and Print Disabled, Library of Congress | Cut from the import: respellings converted to IPA |

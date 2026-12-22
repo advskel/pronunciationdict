@@ -1,5 +1,5 @@
-/// The texts the category step gives an entry, beside what its sources give (REQ-CAT-1,
-/// REQ-CAT-4).
+/// What the category step and the review give an entry, beside what its sources give (REQ-CAT-1,
+/// REQ-CAT-4, REQ-REV-4).
 internal struct GivenTexts: Sendable {
     /// The capitals the step gives it, if any (REQ-CAT-4).
     internal let spelling: String?
@@ -13,4 +13,7 @@ internal struct GivenTexts: Sendable {
     /// The description the AI pass wrote, if any, used only when nothing else gives one, and
     /// then marked (D-406).
     internal let aiDetail: String?
+
+    /// What the review says of a word it covers (REQ-REV-4).
+    internal let review: ReviewedWord?
 }

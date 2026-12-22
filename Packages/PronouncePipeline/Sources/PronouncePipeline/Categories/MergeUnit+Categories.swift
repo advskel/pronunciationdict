@@ -5,6 +5,22 @@ extension MergeUnit {
     /// The same without parts of speech, which only a `word` notes (REQ-MRG-6), and with only
     /// the tags that say something else.
     internal var withoutPartsOfSpeech: Self {
+        with(tags: PronunciationNote.withoutPartsOfSpeech(pronunciation.tags))
+    }
+
+    /// The same without some tags (REQ-REV-4).
+    ///
+    /// - Parameter tags: The tags.
+    /// - Returns: The pronunciation, with its other tags.
+    internal func without(_ tags: [PronunciationTag]) -> Self {
+        with(tags: pronunciation.tags.filter { !tags.contains($0) })
+    }
+
+    /// The same with other tags.
+    ///
+    /// - Parameter tags: The tags.
+    /// - Returns: The pronunciation.
+    private func with(tags: [PronunciationTag]) -> Self {
         Self(
             source: source,
             profile: profile,
@@ -15,7 +31,7 @@ extension MergeUnit {
                 ipa: pronunciation.ipa,
                 language: pronunciation.language,
                 label: pronunciation.label,
-                tags: PronunciationNote.withoutPartsOfSpeech(pronunciation.tags),
+                tags: tags,
                 reviewed: pronunciation.reviewed
             ),
             identity: identity,

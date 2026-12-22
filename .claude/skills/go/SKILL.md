@@ -2,8 +2,12 @@
 name: go
 description: Build a planned milestone or run a planned review (PLAN.md §2.2, §2.3, §4), then report and notify. Use when the user types /go, or when the prep skill begins the work.
 argument-hint: "[M<n> or R<n>; default: the item planned in this session]"
+model: claude-opus-5-6
 effort: medium
 ---
+
+<!-- The model is named by its full ID: the short name `opus` can mean an older Opus than the newest
+one, depending on the version of Claude Code (PLAN.md §2.0). -->
 
 Do **$ARGUMENTS** (if blank, the item planned in this session). This is step 3 of the flow in
 `PLAN.md` §2.0. Either planning found nothing for the owner to decide or set up (D-43), or the
@@ -29,6 +33,10 @@ and say so.
 - **Resuming:** if the work is already partly done (a typed reply ended the turn and brought the
   session's effort back, say, or a compaction happened), check `docs/prep/`, the boxes in
   `PLAN.md`, `docs/reviews/`, `git status`, and `git log`, then carry on from there.
+- **After an interruption** (Escape, or Stop on the phone, ends the turn at once and nothing
+  restarts it): answer the owner's next message first, then carry on in the same turn without
+  being asked, unless the message says to stop. When you stop a gate or a build yourself, say so
+  and why in the same message.
 - **Testing:** targeted checks first, the full gate last (§2.3 steps 1 and 2). While building,
   run only the checks and tests for what you changed. Run `make check` only once those pass. If
   `make check` fails, fix it, re-run that piece on its own until it passes, then run the full

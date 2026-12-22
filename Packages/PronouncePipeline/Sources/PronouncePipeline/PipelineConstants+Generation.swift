@@ -7,7 +7,11 @@ import PronounceKit
 /// `.claude/skills/generate/SKILL.md`.
 extension PipelineConstants {
     /// P-GEN-1: the model that answers the chunks, as the log records it (REQ-GEN-5).
-    internal static let generatorModel = "Claude Opus 5.5"
+    internal static let generatorModel = "Claude Opus 5.6"
+
+    /// P-GEN-1: the models that answered chunks before the current one (D-436), whose log lines
+    /// stay as they are.
+    internal static let earlierGeneratorModels: Set<String> = ["Claude Opus 5.5"]
 
     /// P-GEN-1: the model's effort, as the log records it (REQ-GEN-5).
     internal static let generatorEffort = "medium"

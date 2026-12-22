@@ -181,7 +181,9 @@ internal struct PrivacyScanTests {
     }
 
     @Test
-    internal func `D-357 the app carries a privacy manifest that declares nothing`() throws {
+    internal func `REQ-PRIV-4 the manifest declares only the app's UserDefaults (D-431)`()
+        throws
+    {
         // App/ is a synchronized folder of the app target, so the file lands in the app bundle.
         let url = RepositoryRulesTests.root.appendingPathComponent("App/PrivacyInfo.xcprivacy")
         let data = try Data(contentsOf: url)
@@ -189,12 +191,17 @@ internal struct PrivacyScanTests {
             try PropertyListSerialization.propertyList(from: data, format: nil)
                 as? [String: Any])
         #expect(manifest["NSPrivacyTracking"] as? Bool == false)
-        for key in [
-            "NSPrivacyTrackingDomains", "NSPrivacyCollectedDataTypes", "NSPrivacyAccessedAPITypes",
-        ] {
+        for key in ["NSPrivacyTrackingDomains", "NSPrivacyCollectedDataTypes"] {
             let list = manifest[key] as? [Any]
             #expect(list?.isEmpty == true, "\(key) is \(String(describing: manifest[key]))")
         }
+        let used = try #require(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        #expect(used.count == 1)
+        #expect(
+            used.first?["NSPrivacyAccessedAPIType"] as? String
+                == "NSPrivacyAccessedAPICategoryUserDefaults")
+        // CA92.1: what only this app reads and writes.
+        #expect(used.first?["NSPrivacyAccessedAPITypeReasons"] as? [String] == ["CA92.1"])
         #expect(manifest.count == 4)
         let project = try RepositoryRulesTests.text(
             of: "PronunciationDict.xcodeproj/project.xcproj")

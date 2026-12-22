@@ -33,6 +33,12 @@ internal struct Merger: Sendable {
     /// The accepted answers of the category pass (REQ-CAT-2).
     internal var categories = CategoryAnswers.empty
 
+    /// The accepted answers of the review's list `senses` (REQ-REV-3).
+    internal var senses = SenseAnswers.empty
+
+    /// The evaluation set, whose same-spelling words are the review's hidden lines (REQ-REV-2).
+    internal var evaluation: [EvaluationItem] = []
+
     /// What the category step knows beyond the entries (REQ-CAT-1, REQ-CAT-3).
     internal var evidence = CategoryEvidence()
 
@@ -141,7 +147,23 @@ internal struct Merger: Sendable {
         let popularity = Popularity.figures(of: every, names: names, wordRanks: wordRanks)
         var outcome = try categorized(every, popularity: popularity)
         try inner.settle(&outcome, answers: categories)
+        let controls = CategoryControls(
+            ordinaryWords: evidence.ordinaryWords,
+            popular: Popularity.mostPopular(popularity),
+            imported: Set(every.map(\.entryID))
+        )
+        .lines(from: outcome)
+        // REQ-REV-4: last, so that everything before it sees one word.
+        let review = try SenseStep(
+            answers: senses,
+            headwords: evidence.headwords,
+            popularity: popularity,
+            evaluation: evaluation,
+            names: names
+        )
+        .apply(to: &outcome.drafts)
         var result = index(try sorted(outcome))
+        result.review = review
         result.originalsLeftOut = originalsLeftOut
         result.dropped = dropped
         result.capitalsApart = forms.count(where: \.isCapitalsOnly)
@@ -150,12 +172,7 @@ internal struct Merger: Sendable {
         result.possessivesLeftOut = possessives.count
         result.innerWords = innerWords.count
         result.questions = outcome.questions
-        result.controls = CategoryControls(
-            ordinaryWords: evidence.ordinaryWords,
-            popular: Popularity.mostPopular(popularity),
-            imported: Set(every.map(\.entryID))
-        )
-        .lines(from: outcome)
+        result.controls = controls
         result.categoryCounts = outcome.counts
         return result
     }

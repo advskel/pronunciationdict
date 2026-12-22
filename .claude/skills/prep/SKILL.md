@@ -2,8 +2,12 @@
 name: prep
 description: Plan a milestone or review (PLAN.md §2.1), collect the owner's decisions and setup, then begin it. Use when the user types /prep or asks to plan, prepare, or start a milestone or review.
 argument-hint: "[M<n> or R<n>; default: the next unticked item in PLAN.md §5]"
+model: claude-opus-5-6
 effort: max
 ---
+
+<!-- The model is named by its full ID: the short name `opus` can mean an older Opus than the newest
+one, depending on the version of Claude Code (PLAN.md §2.0). -->
 
 Plan **$ARGUMENTS** (if blank, the first unticked item in `PLAN.md` §5). This is step 1 of the
 flow in `PLAN.md` §2.0. Build nothing in this step.

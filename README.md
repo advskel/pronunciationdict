@@ -106,7 +106,8 @@ Say Me, and its icon are not: they are reserved, all rights reserved
   (`data/fixtures/sources.json`, `override.jsonl`, `drops.tsv`,
   `generated.jsonl`).
 - The bulk AI answers (`data/generated/`), the AI's kinds
-  (`data/categories/`), the lists of fictional names and series
+  (`data/categories/`), the AI review's answers (`data/review/`), the lists
+  of fictional names and series
   (`data/fictional-names.tsv`, `data/fictional-series.tsv`), the evaluation set
   (`data/eval/testset.jsonl`), and the evaluation's reports and scores
   are under CC BY-SA 4.0 too. The evaluation's copies of each source's

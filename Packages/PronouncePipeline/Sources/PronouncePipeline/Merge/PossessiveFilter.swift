@@ -22,7 +22,7 @@ internal enum PossessiveFilter {
         var candidates: [Int] = []
         var byKey: [String: [Entry]] = [:]
         for (index, entry) in entries.enumerated() {
-            if isCandidate(entry),
+            if isCandidate(entry) || isBare(entry),
                 !brands.contains(ExactText(SpellingKeys.mergeKey(entry.spelling)))
             {
                 candidates.append(index)
@@ -30,7 +30,98 @@ internal enum PossessiveFilter {
                 byKey[SpellingKeys.searchKey(entry.spelling), default: []].append(entry)
             }
         }
-        return Set(candidates.filter { isAnswered(entries[$0], by: byKey) })
+        return Set(
+            candidates.filter { index in
+                let entry = entries[index]
+                return (isBare(entry) && isNoOtherWord(entry, by: byKey))
+                    || (isCandidate(entry) && isAnswered(entry, by: byKey))
+            })
+    }
+
+    /// Whether an entry is the possessive of one word, in any letters, that is not the override
+    /// list's (REQ-FLOW-10).
+    ///
+    /// - Parameter entry: The entry.
+    /// - Returns: True when it is.
+    private static func isBare(_ entry: Entry) -> Bool {
+        entry.isBarePossessive
+            && !entry.pronunciations.contains { $0.sources.contains(PipelineConstants.override) }
+    }
+
+    /// Whether a possessive beside the word it is spelled as without its apostrophe is no other
+    /// word: a plural's or a name's own, said nearly as the word is, or not as any of its bases
+    /// would have it (REQ-MRG-11, O-253).
+    ///
+    /// *Karen's* ˈkɛɹənz is another word beside *Karens* kəˈɹɛnz, though the word *karen* is
+    /// said kəˈɹɛn: the name is not. *sons'* beside *sons* is that word's own, and *month's*
+    /// mɑnθs a slip. One in 's whose base the dictionary lacks stays: nothing tells that it is
+    /// wrong. A word that differs in its capitals counts by its first sound alone, since CMUdict
+    /// has no capitals: *illinois'* is Illinois's, and *tour's* not that of *Tours* tʊɹ.
+    ///
+    /// - Parameters:
+    ///   - entry: The possessive.
+    ///   - byKey: The other entries, by search key, in `sort` order.
+    /// - Returns: True when it is no other word; false when there is no such word.
+    private static func isNoOtherWord(_ entry: Entry, by byKey: [String: [Entry]]) -> Bool {
+        let others = byKey[SpellingKeys.searchKey(entry.spelling)] ?? []
+        let bare = entry.spelling.filter { !SpellingKeys.isApostrophe($0) }
+        let words = others.filter { other in
+            other.isPlain && SpellingKeys.mergeKey(other.spelling) == SpellingKeys.mergeKey(bare)
+        }
+        guard let sound = entry.pronunciations.lazy.compactMap(\.americanIPA).first,
+            !words.isEmpty,
+            // D-423: one spelled so too is what the lookup shows for the possessive itself.
+            !others.contains(where: { SpellingKeys.isPossessive($0.spelling) })
+        else {
+            return false
+        }
+        let isNearWord = words.contains { word in
+            let sounds = word.pronunciations.lazy.compactMap(\.americanIPA)
+            return ExactText(word.spelling) == ExactText(bare)
+                ? sounds.contains { $0.isNearlySame(as: sound) }
+                : sounds.first?.isNearlySame(as: sound) == true
+        }
+        guard !endsInApostrophe(entry.spelling), !isNearWord else {
+            return true
+        }
+        let forms = everyForm(entry.spelling, from: byKey)
+        return !forms.isEmpty
+            && !forms.contains { form in
+                form.pronunciations.contains { $0.americanIPA?.isSameSound(as: sound) == true }
+            }
+    }
+
+    /// What step 3 would build for a spelling from each plain entry of its bases, taken alone.
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - byKey: The entries, by search key, in `sort` order.
+    /// - Returns: The forms; none when the dictionary has no base.
+    private static func everyForm(_ spelling: String, from byKey: [String: [Entry]]) -> [Entry] {
+        InflectionBase.candidates(of: spelling).flatMap { base in
+            (byKey[SpellingKeys.searchKey(base.text)] ?? []).filter(\.isPlain).compactMap { entry in
+                WordForms.inflection(
+                    of: spelling,
+                    bases: [(base: base, entries: [entry])],
+                    skippingGeneratedOnly: true
+                ).entry
+            }
+        }
+    }
+
+    /// What step 3 of the lookup builds for a spelling (`07` §3), its bases in the lookup's order.
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - byKey: The entries, by search key, in `sort` order.
+    /// - Returns: The form, or nil.
+    private static func built(_ spelling: String, from byKey: [String: [Entry]]) -> Entry? {
+        let bases = InflectionBase.candidates(of: spelling).map { base in
+            let entries = byKey[SpellingKeys.searchKey(base.text)] ?? []
+            let places = EntryOrder.places(of: entries, typed: base.text)
+            return (base: base, entries: places.map { entries[$0] })
+        }
+        return WordForms.inflection(of: spelling, bases: bases, skippingGeneratedOnly: true).entry
     }
 
     /// Whether an entry is a possessive that may be left out: a `word` in small letters that
@@ -81,14 +172,8 @@ internal enum PossessiveFilter {
             return [first, extended].compactMap { $0?.americanIPA }
                 .contains { $0.isSameSound(as: sound) }
         }
-        let bases = InflectionBase.candidates(of: entry.spelling).map { base in
-            let entries = byKey[SpellingKeys.searchKey(base.text)] ?? []
-            let places = EntryOrder.places(of: entries, typed: base.text)
-            return (base: base, entries: places.map { entries[$0] })
-        }
-        let built = WordForms.inflection(
-            of: entry.spelling, bases: bases, skippingGeneratedOnly: true)
-        return built.entry?.pronunciations.first?.americanIPA?.isSameSound(as: sound) == true
+        let form = built(entry.spelling, from: byKey)
+        return form?.pronunciations.first?.americanIPA?.isSameSound(as: sound) == true
     }
 
     /// Whether a pronunciation is American English.

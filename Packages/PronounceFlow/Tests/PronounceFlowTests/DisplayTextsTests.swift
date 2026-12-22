@@ -87,16 +87,32 @@ internal struct DisplayTextsTests {
         )
     }
 
-    @Test(arguments: [
-        (PronunciationLabel.common, "Common US"), (.also, "Also heard"), (.local, "Local"),
-        (.own, "Own pronunciation"), (.american, "American English"), (.derived, "From its parts"),
-        (.aiAnswer, "AI answer"), (.guess, "On-phone guess"),
-    ])
-    internal func `P-ENT-2 each label has its text (R1-28)`(
-        _ label: PronunciationLabel, _ text: String
-    ) throws {
-        #expect(DisplayTexts.label(of: Self.pronunciation(label)) == text)
-        #expect(try Self.catalogText(text) == text)
+    @Test
+    internal func `P-ENT-2 only a label that tells something shows (D-431)`() throws {
+        for (label, text) in [(PronunciationLabel.local, "Local"), (.own, "Own pronunciation")] {
+            #expect(DisplayTexts.label(of: Self.pronunciation(label)) == text)
+            #expect(try Self.catalogText(text) == text)
+        }
+        let hidden: [PronunciationLabel] = [.common, .also, .american, .derived, .aiAnswer, .guess]
+        for label in hidden {
+            #expect(DisplayTexts.label(of: Self.pronunciation(label)) == nil)
+            #expect(DisplayTexts.aside(of: Self.pronunciation(label)) == nil)
+        }
+    }
+
+    @Test
+    internal func `REQ-UI-12 a warning says what the answer is (D-431)`() throws {
+        let warning = { (label: PronunciationLabel) in
+            try Self.shown(DisplayTexts.text(of: .mayBeWrong, on: Self.pronunciation(label)))
+        }
+        #expect(try warning(.aiAnswer) == "AI answer, may be wrong")
+        #expect(try warning(.guess) == "On-phone guess, may be wrong")
+        let italian = Self.pronunciation(.original, try #require(LanguageTag("it")))
+        #expect(
+            try Self.shown(DisplayTexts.text(of: .mayBeWrong, on: italian)) == "May be wrong")
+        #expect(
+            try Self.shown(DisplayTexts.text(of: .checked, on: Self.pronunciation(.common)))
+                == "Checked")
     }
 
     @Test
@@ -222,8 +238,6 @@ internal struct DisplayTextsTests {
         #expect(
             try Self.shown(DisplayTexts.hint) == "Type a word or a name, then tap Search.")
         #expect(try Self.shown(DisplayTexts.nothingFound) == "No pronunciation found")
-        #expect(try Self.shown(DisplayTexts.text(of: .mayBeWrong)) == "May be wrong")
-        #expect(try Self.shown(DisplayTexts.text(of: .checked)) == "Checked")
         #expect(
             try Self.shown(DisplayTexts.message(for: .missingOrDamaged))
                 == "The dictionary is missing or damaged. Reinstall the app.")

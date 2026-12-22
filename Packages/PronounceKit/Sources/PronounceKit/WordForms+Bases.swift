@@ -24,6 +24,73 @@ extension WordForms {
         entry.kind == .name || entry.kind == .fiction
     }
 
+    /// The base an ending is added to: the entry itself, or, for a word split by its senses, one
+    /// with the pronunciations of those whose sense fits the ending (REQ-WF-3, D-430).
+    ///
+    /// *record's* comes from the noun, *recorded* from the verb, and *records* from both, each of
+    /// whose pronunciations then has its sense for its note.
+    ///
+    /// - Parameters:
+    ///   - entry: The base's first entry.
+    ///   - entries: The base's plain entries.
+    ///   - spelling: The query as typed, whose apostrophe tells a possessive.
+    ///   - ending: The ending.
+    /// - Returns: The base.
+    private static func fitting(
+        _ entry: Entry, among entries: [Entry], spelling: String, ending: InflectionEnding
+    ) -> Entry {
+        let senses = entries.filter { $0.spelling == entry.spelling && !$0.sense.isEmpty }
+        guard !entry.sense.isEmpty, senses.count > 1 else {
+            return entry
+        }
+        let wanted: Set<PronunciationTag> =
+            switch ending {
+            case .past, .ing:
+                [.verb]
+
+            case .plural:
+                SpellingKeys.isPossessive(SpellingKeys.withoutIgnoredEnd(spelling))
+                    ? [.noun, .pronoun] : []
+            }
+        let fit = senses.filter { wanted.isEmpty || !wanted.isDisjoint(with: $0.sense) }
+        let chosen = fit.isEmpty ? senses : fit
+        let sounds = chosen.map { sense in
+            sense.pronunciations.filter(\.language.isAmericanEnglish).map { pronunciation in
+                chosen.count > 1
+                    ? noted(pronunciation, PronunciationTag.text(of: sense.sense)) : pronunciation
+            }
+        }
+        var all: [Pronunciation] = []
+        for pronunciation in sounds.flatMap({ $0.prefix(1) }) + sounds.flatMap({ $0.dropFirst() })
+        where !all.contains(where: { $0.ipa == pronunciation.ipa }) {
+            all.append(pronunciation)
+        }
+        // The pronunciations are a valid entry's own, so they always make one.
+        return (try? Entry(spelling: entry.spelling, kind: entry.kind, pronunciations: all))
+            ?? entry
+    }
+
+    /// A pronunciation with another note.
+    ///
+    /// - Parameters:
+    ///   - pronunciation: The pronunciation.
+    ///   - note: The note.
+    /// - Returns: The same with it.
+    private static func noted(_ pronunciation: Pronunciation, _ note: String?) -> Pronunciation {
+        let made = try? Pronunciation(
+            ipa: pronunciation.ipa,
+            language: pronunciation.language,
+            label: pronunciation.label,
+            sources: pronunciation.sources,
+            confidence: pronunciation.confidence,
+            note: note,
+            reviewed: pronunciation.reviewed,
+            references: pronunciation.references,
+            builtFromKeptVowels: pronunciation.keepsVowelsBeforeR
+        )
+        return made ?? pronunciation
+    }
+
     /// Step 3: the inflection built from the first base that gives one, every base's plain entry
     /// other than a `name` or `fiction` before any base's name or character (REQ-WF-1, D-244,
     /// D-398, D-407).
@@ -79,7 +146,11 @@ extension WordForms {
                     skippingGeneratedOnly
                     ? entries.first { !$0.isGeneratedOnly } : entries.first
                 if let entry,
-                    let derived = inflection(spelling: spelling, base: entry, ending: base.ending)
+                    let derived = inflection(
+                        spelling: spelling,
+                        base: fitting(
+                            entry, among: entries, spelling: spelling, ending: base.ending),
+                        ending: base.ending)
                 {
                     return (derived, metGeneratedOnly)
                 }

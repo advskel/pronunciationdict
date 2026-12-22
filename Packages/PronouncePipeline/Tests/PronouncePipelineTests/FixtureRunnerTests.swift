@@ -47,7 +47,7 @@ internal struct FixtureRunnerTests {
             !(String(bytes: head, encoding: .utf8) ?? "").hasPrefix("version https://git-lfs"),
             "App/Resources/dictionary.sqlite is a Git LFS pointer; run `git lfs pull`")
         let reader = try DictionaryReader(url: url)
-        #expect(reader.facts.schemaVersion == 2)
+        #expect(reader.facts.schemaVersion == 3)
         #expect(reader.facts.entryCount > 0)
     }
 
@@ -68,11 +68,11 @@ internal struct FixtureRunnerTests {
     }
 
     @Test
-    internal func `D-119 the fixture has 40 to 70 entries, of every kind but topic (R1-7)`()
+    internal func `D-119 the fixture has 40 to 80 entries, of every kind but topic (R1-7)`()
         async throws
     {
         let reader = try DictionaryReader(url: Self.committedFixture)
-        #expect((40...70).contains(reader.facts.entryCount))
+        #expect((40...80).contains(reader.facts.entryCount))
         var kinds: Set<EntryKind> = []
         var labels: Set<PronunciationLabel> = []
         for row in try await reader.searchKeys() {

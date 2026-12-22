@@ -127,6 +127,13 @@ internal struct BuildRunner {
         merger.categories = try CategoryAnswers.read(
             folder: root.appendingPathComponent(PipelineConstants.categoriesFolder),
             path: PipelineConstants.categoriesFolder)
+        merger.senses = try SenseAnswers.read(
+            folder: root.appendingPathComponent(PipelineConstants.reviewFolder),
+            path: PipelineConstants.reviewFolder)
+        let evaluationSet = root.appendingPathComponent(PipelineConstants.evaluationSetPath)
+        if FileManager.default.fileExists(atPath: evaluationSet.path) {
+            merger.evaluation = try EvaluationSet.read(root: root)
+        }
         merger.evidence = try categoryEvidence(manifest: manifest, imported: imported)
         return merger
     }
@@ -169,6 +176,7 @@ internal struct BuildRunner {
             chunks: try AcceptedChunks.read(root: root),
             brands: facts
         )
+        evidence.headwords = imported.headwords
         let universes = PipelineConstants.wikidataUniverses.rawValue
         if manifest.sources.contains(where: { $0.code == universes }) {
             // REQ-CAT-7: the well-known fictional names the dictionary has as something else.
@@ -188,6 +196,7 @@ internal struct BuildRunner {
     private func importEverySource(manifest: Manifest) throws(PipelineError) -> ImportedSources {
         var personalNames: Set<String> = []
         var ordinaryWords: Set<ExactText> = []
+        var headwords = HeadwordMeanings()
         let importer = ImportRunner(root: root)
         var stats: [SourceStats] = []
         var records: [SourcedRecord] = []
@@ -195,6 +204,9 @@ internal struct BuildRunner {
             let result = try importer.importSource(source.code, manifest: manifest)
             personalNames.formUnion(result.personalNames)
             ordinaryWords.formUnion(result.ordinaryWords)
+            if source.code == PipelineConstants.wiktionary.rawValue {
+                headwords = result.headwords
+            }
             var sourceStats = SourceStats(
                 code: source.code,
                 rowsRead: result.rowsRead,
@@ -221,12 +233,13 @@ internal struct BuildRunner {
             stats: stats,
             records: records,
             personalNames: personalNames,
-            ordinaryWords: ordinaryWords
+            ordinaryWords: ordinaryWords,
+            headwords: headwords
         )
     }
 
-    /// Writes what the category pass is still to be asked, and the lines of known kind to hide
-    /// among it, to `data/out/` (REQ-CAT-3, REQ-CAT-6).
+    /// Writes what the category pass and the review are still to be asked, and the lines of known
+    /// answer to hide among them, to `data/out/` (REQ-CAT-3, REQ-CAT-6, REQ-REV-1, REQ-REV-2).
     ///
     /// - Parameter merged: The merge's result.
     /// - Throws: `PipelineError.writeFailed`.
@@ -237,6 +250,12 @@ internal struct BuildRunner {
         try SafeFile.write(
             Data(CategoryLines.text(of: merged.controls).utf8),
             to: root.appendingPathComponent(PipelineConstants.categoryControlsPath))
+        try SafeFile.write(
+            Data(CategoryLines.text(of: merged.review.questions).utf8),
+            to: root.appendingPathComponent(PipelineConstants.sensesPath))
+        try SafeFile.write(
+            Data(CategoryLines.text(of: merged.review.controls).utf8),
+            to: root.appendingPathComponent(PipelineConstants.senseControlsPath))
     }
 
     /// Writes the report and the full list of disagreements to `data/out/` (REQ-OUT-2, D-118).

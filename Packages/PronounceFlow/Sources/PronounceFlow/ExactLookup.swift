@@ -13,26 +13,6 @@ public struct ExactLookup: Sendable {
         self.reader = reader
     }
 
-    /// The entries of a key that answer a text: when the text is typed without a possessive's
-    /// apostrophe, and an entry is spelled without one too, the bare possessives are left out,
-    /// which share the key only because it drops the apostrophe (REQ-FLOW-10, D-424).
-    ///
-    /// So *months* does not show *months'* beside itself, and *alzheimers*, which nothing else
-    /// answers, shows *Alzheimer's*.
-    ///
-    /// - Parameters:
-    ///   - entries: The entries of the key.
-    ///   - text: The text as typed, or a correction's.
-    /// - Returns: The entries, in the order given.
-    internal static func answering(_ entries: [Entry], typed text: String) -> [Entry] {
-        guard !SpellingKeys.isPossessive(SpellingKeys.withoutIgnoredEnd(text)),
-            entries.contains(where: { !SpellingKeys.isPossessive($0.spelling) })
-        else {
-            return entries
-        }
-        return entries.filter { !$0.isBarePossessive }
-    }
-
     /// The entries for a query, in `sort` order, as a result's cards and a phrase's words take
     /// them (REQ-READ-1, REQ-FLOW-10, REQ-UI-9, REQ-WF-5).
     ///
@@ -44,7 +24,7 @@ public struct ExactLookup: Sendable {
         guard !key.isEmpty else {
             return []
         }
-        return Self.answering(try await reader.entries(forKey: key), typed: query)
+        return try await reader.entries(forKey: key)
     }
 
     /// The entries for a query in step 1's order, which picks a base (REQ-FLOW-4,

@@ -41,4 +41,7 @@ internal struct MergeResult: Sendable, Hashable {
 
     /// What the category step counted (REQ-CAT-8).
     internal var categoryCounts = CategoryCounts()
+
+    /// What the review's step did, and what it is still to be asked (REQ-REV-1, REQ-OUT-2).
+    internal var review = SenseOutcome()
 }

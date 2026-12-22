@@ -14,6 +14,19 @@ internal enum PronunciationNote {
         .conjunction, .numeral,
     ]
 
+    /// The texts of P-UI-3 that sources use for when a sound is used, in plain words; an empty one
+    /// is left out.
+    private static let plainWords: [String: String] = [
+        "strong form": "when stressed", "stressed form": "when stressed",
+        "stressed": "when stressed", "weak form": "when unstressed",
+        "unstressed form": "when unstressed", "unstressed": "when unstressed",
+        "prevocalic": "before vowels", "weak form before vowels": "before vowels",
+        "weak form before consonants": "before consonants", "rhotic": "",
+    ]
+
+    /// What separates two texts that one source gives as one usage.
+    private static let usagePartSeparator = "; "
+
     /// The tags in the order of a note, each once: the tags other than usages in the order of
     /// P-ENT-3, then the usages in code-point order of their texts (REQ-MRG-6).
     ///
@@ -55,20 +68,68 @@ internal enum PronunciationNote {
         Set(pronunciations.map { tags in Set(tags.filter(partsOfSpeech.contains)) }).count > 1
     }
 
+    /// Tags without those of a sense, the parts of speech and the verb forms, for the notes of
+    /// what is no `word` and of a word that the review covers (REQ-MRG-6, REQ-REV-4).
+    ///
+    /// - Parameter tags: The tags.
+    /// - Returns: The others, in order.
+    internal static func withoutSense(_ tags: [PronunciationTag]) -> [PronunciationTag] {
+        tags.filter { !$0.isInSense }
+    }
+
+    /// The tags that say only when a sound is used, those of P-UI-3 (REQ-REV-4).
+    ///
+    /// - Parameter tags: The tags.
+    /// - Returns: Those, in order.
+    internal static func circumstances(_ tags: [PronunciationTag]) -> [PronunciationTag] {
+        tags.filter { tag in
+            switch tag {
+            case .usage(let text):
+                text.components(separatedBy: usagePartSeparator)
+                    .contains { plainWords[$0]?.isEmpty == false }
+
+            default:
+                tag == .stressed
+            }
+        }
+    }
+
+    /// A usage in plain words: each part of it that P-UI-3 lists in the words it gives, or the
+    /// usage as it is when none is.
+    ///
+    /// - Parameter usage: The usage's text.
+    /// - Returns: The texts; none for one that is left out.
+    private static func plainTexts(of usage: String) -> [String] {
+        let parts = usage.components(separatedBy: usagePartSeparator)
+        guard parts.contains(where: { plainWords[$0] != nil }) else {
+            return [usage]
+        }
+        return parts.map { plainWords[$0] ?? $0 }.filter { !$0.isEmpty }
+    }
+
     /// The note of a pronunciation with these tags.
     ///
-    /// It lists the tags other than usages in the order of P-ENT-3, then the usage texts in
-    /// code-point order, after a colon when other tags come first.
+    /// It lists the tags other than usages and `stressed` in the order of P-ENT-3, then the usage
+    /// texts in plain words (P-UI-3), each once, in code-point order of the sources' texts, after a
+    /// colon when other tags come first.
     ///
     /// - Parameter tags: The tags, in any order.
     /// - Returns: The note, or nil when there are no tags.
     internal static func text(of tags: [PronunciationTag]) -> String? {
         var plain: [String] = []
         var usages: [String] = []
+        // R1-47: two texts are the same only when their scalars are.
+        var said: Set<ExactText> = []
         for tag in distinct(tags) {
-            if case .usage(let text) = tag {
-                usages.append(text)
-            } else {
+            switch tag {
+            case .usage(let text):
+                usages += plainTexts(of: text).filter { said.insert(ExactText($0)).inserted }
+
+            case .stressed:
+                usages += plainTexts(of: tag.code)
+                    .filter { said.insert(ExactText($0)).inserted }
+
+            default:
                 plain.append(tag.code)
             }
         }

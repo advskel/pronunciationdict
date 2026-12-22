@@ -74,6 +74,47 @@ internal struct PossessiveFilterTests {
     }
 
     @Test
+    internal func `REQ-MRG-11 beside other words only a possessive that is another word stays`()
+        throws
+    {
+        let result = try MergeFixture.merge([
+            // *Karen's* is said as the name is, and *Karens* and the word *karen* otherwise.
+            try MergeFixture.word("misaki_silver", "karen", ["kəˈɹɛn"]),
+            try MergeFixture.name("cmudict", "Karen", ["ˈkɛɹən"]),
+            try MergeFixture.name("cmudict", "Karen's", ["ˈkɛɹənz"]),
+            try MergeFixture.word("misaki_gold", "Karens", ["kəˈɹɛnz"]),
+            // A slip, and one that repeats the plural's second sound.
+            try MergeFixture.word("cmudict", "month", ["mʌnθ"]),
+            try MergeFixture.word("cmudict", "months", ["mʌnθs"]),
+            try MergeFixture.word("cmudict", "months'", ["mɑnθs"]),
+            try MergeFixture.word("cmudict", "object", ["əbˈdʒɛkt", "ˈɑbdʒɛkt"]),
+            try MergeFixture.word("cmudict", "objects", ["əbˈdʒɛkts", "ˈɑbdʒɛkts"]),
+            try MergeFixture.word("cmudict", "object's", ["ˈɑbdʒɛkts"]),
+            // A plural's own, however it is said, and one that differs in a weak vowel.
+            try MergeFixture.word("cmudict", "property", ["ˈpɹɑpɚti"]),
+            try MergeFixture.word("cmudict", "properties", ["ˈpɹɑpɚtiz"]),
+            try MergeFixture.word("cmudict", "properties'", ["ˈpɹoʊpɚtiz"]),
+            try MergeFixture.word("cmudict", "volumes", ["ˈvɑljumz"]),
+            try MergeFixture.word("cmudict", "volume's", ["ˈvɑljəmz"]),
+            // The place's own, in CMUdict's small letters.
+            try MergeFixture.name("wiktionary", "Illinois", ["ˌɪləˈnɔɪz"]),
+            try MergeFixture.word("cmudict", "illinois'", ["ˈɪlɪnɔɪz"]),
+            // Neither a place nor a word with a capital is the word, though said so second.
+            try MergeFixture.word("wiktionary", "Tours", ["tʊɹ", "tʊɹz"]),
+            try MergeFixture.word("cmudict", "tour", ["tʊɹ"]),
+            try MergeFixture.word("cmudict", "tour's", ["tʊɹz"]),
+            try MergeFixture.specific(
+                "wikipedia", "Tours", .place, ["tʊɹ", "tʊɹz"], context: "Tours, France"),
+            // No base tells that this one is wrong.
+            try MergeFixture.name("cmudict", "Zabars", ["ˈzɑbɑɹs"]),
+            try MergeFixture.word("cmudict", "zabar's", ["ˈzeɪbɑɹz"]),
+        ])
+        let kept = result.entries.map(\.entry.spelling).filter { $0.contains("'") }
+        #expect(kept.sorted() == ["Karen's", "tour's", "zabar's"])
+        #expect(result.possessivesLeftOut == 5)
+    }
+
+    @Test
     internal func `D-400 contractions, names with a capital, and other sounds stay`() throws {
         let result = try MergeFixture.merge([
             // P-MRG-1: *it's* is "it is", though *its* sounds the same.

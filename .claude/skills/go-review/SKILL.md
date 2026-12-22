@@ -2,8 +2,12 @@
 name: go-review
 description: Run a planned review milestone (R<n>) at max effort (PLAN.md §2.0, §4). Use when the user types /go-review, or when the prep skill begins a review.
 argument-hint: "[R<n>; default: the review planned in this session]"
+model: claude-opus-5-6
 effort: max
 ---
+
+<!-- The model is named by its full ID: the short name `opus` can mean an older Opus than the newest
+one, depending on the version of Claude Code (PLAN.md §2.0). -->
 
 A skill's effort is fixed in its frontmatter, so this skill exists to run a review at `max`
 (`PLAN.md` §2.0, D-47).

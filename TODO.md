@@ -15,9 +15,8 @@ repository, and the budgets (M22).
 
 - [ ] Override lines for names and words that begin wrongly because no source gives them right
       (D-182 asks for two published sources each, and the owner's approval): *Mahler* (Gustav,
-      ˈmɑlɚ; the only Mahler with an entry is Rick, ˈmeɪlɚ), *Assad* (Bashar), *Berle* (Milton), and
-      *karens*, the plural of Karen, which finds only the language (D-424, D-425); and *affect*,
-      the verb, which now begins with the noun's ˈæfɛkt, Misaki's first (D-426). Typed in small
+      ˈmɑlɚ; the only Mahler with an entry is Rick, ˈmeɪlɚ), *Assad* (Bashar), and *Berle* (Milton)
+      (D-425). Typed in small
       letters, *amor* begins with the surname's ˈæmɚ, not the Spanish word's ˈɑmɔɹ (D-429).
 
 ## Any time

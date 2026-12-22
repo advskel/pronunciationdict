@@ -125,7 +125,8 @@ internal struct CardShare {
             pronunciations: pronunciations,
             context: entry.context,
             detail: entry.detail,
-            isDetailFromAI: entry.isDetailFromAI
+            isDetailFromAI: entry.isDetailFromAI,
+            sense: entry.sense
         )
         // Some of a valid entry's pronunciations always make a valid entry.
         return kept ?? entry
@@ -140,7 +141,8 @@ internal struct CardShare {
     ///   - other: The other.
     /// - Returns: True when it says no more than the other's kind, or the same.
     private static func names(_ entry: Entry, as other: Entry) -> Bool {
-        guard entry.kind == other.kind, entry.context == other.context else {
+        guard entry.kind == other.kind, entry.context == other.context, entry.sense == other.sense
+        else {
             return false
         }
         return entry.kind == .name || entry.detail == nil || entry.detail == other.detail

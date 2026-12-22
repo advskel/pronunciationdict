@@ -19,7 +19,7 @@ internal struct WiktionaryOriginalTests {
             spelling: "gnocchi",
             kind: .word,
             partOfSpeech: "noun",
-            isFirstEtymology: true,
+            etymology: 1,
             pronunciations: [],
             link: link
         )

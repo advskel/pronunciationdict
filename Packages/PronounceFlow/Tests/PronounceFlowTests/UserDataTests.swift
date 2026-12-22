@@ -192,7 +192,7 @@ internal struct UserDataTests {
         let data = await Self.data(at: url)
         let item = try #require(data.favorites.first)
         #expect(item.card == nil)
-        #expect(DisplayTexts.namesLine(of: item) == "Place · Peabody, Massachusetts")
+        #expect(DisplayTexts.names(of: item)?.text == "Place · Peabody, Massachusetts")
     }
 
     @Test

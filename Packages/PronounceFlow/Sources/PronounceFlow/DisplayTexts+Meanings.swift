@@ -1,4 +1,5 @@
 import Foundation
+import PronounceKit
 
 /// The lines of what a card names, as shown and as VoiceOver says them (REQ-UI-10, REQ-UI-11,
 /// REQ-A11Y-1, D-396, D-406).
@@ -20,19 +21,83 @@ extension DisplayTexts {
         LocalizedStringResource("Show less", comment: "REQ-UI-10: closes a kind's full list")
     }
 
-    /// The line of one kind on a card: the kind, then what names its meanings, at most P-CAT-7 of
-    /// them, with semicolons between them (REQ-UI-10).
+    /// The tag of a line: its kind, and for a word split by them its parts of speech (REQ-UI-10,
+    /// D-430).
+    ///
+    /// - Parameter line: The kind's meanings.
+    /// - Returns: The tag, such as "Word · verb".
+    public static func tag(of line: KindMeanings) -> String {
+        let kind = kindName(of: line.kind)
+        return line.sense.isEmpty
+            ? kind : String(localized: kindJoin(kind, senseText(of: line.sense)))
+    }
+
+    /// What stands beside a line's tag: what names its first meaning (REQ-UI-10).
+    ///
+    /// - Parameter line: The kind's meanings.
+    /// - Returns: The text; nil for a meaning that is only its kind.
+    public static func mainTitle(of line: KindMeanings) -> String? {
+        line.meanings.first.flatMap { title(of: $0) }
+    }
+
+    /// What stands under a line's tag: its first meaning's detail, without the years at its end,
+    /// and the names of the next ones, P-CAT-7 in all (REQ-UI-10).
     ///
     /// - Parameters:
     ///   - line: The kind's meanings.
-    ///   - reading: Whether the line is shown or spoken.
-    /// - Returns: The line, such as "Place · Lima, Ohio; Lima, New York".
-    public static func namesLine(of line: KindMeanings, _ reading: Reading = .shown) -> String {
-        let titles = line.shown.compactMap { title(of: $0, reading) }
-        guard !titles.isEmpty else {
-            return kindName(of: line.kind)
+    ///   - reading: Whether the text is shown or spoken.
+    /// - Returns: The text, such as "American actor; also Don Swayze"; nil when there is none.
+    public static func underTitle(of line: KindMeanings, _ reading: Reading = .shown) -> String? {
+        let main = line.meanings.first.flatMap { meaning in
+            meaning.detailBesideTitle.map { detail in
+                let short = withoutYears(detail)
+                return meaning.isDetailFromAI ? markedAsAI(short, reading) : short
+            }
         }
-        return String(localized: kindJoin(kindName(of: line.kind), joinedBySemicolons(titles)))
+        let others = line.shown.dropFirst().compactMap { title(of: $0, reading) }
+        let also = others.isEmpty ? nil : String(localized: alsoText(joinedBySemicolons(others)))
+        let parts = [main, also].compactMap(\.self)
+        return parts.isEmpty ? nil : joinedBySemicolons(parts)
+    }
+
+    /// A description without a last part in parentheses that holds a digit, a person's years
+    /// (REQ-UI-10).
+    ///
+    /// - Parameter detail: The description.
+    /// - Returns: "American actor" for "American actor (1952–2009)".
+    internal static func withoutYears(_ detail: String) -> String {
+        guard detail.last == ")", let start = detail.lastIndex(of: "("),
+            detail[start...].contains(where: \.isNumber)
+        else {
+            return detail
+        }
+        let kept = detail[..<start].trimmingCharacters(in: .whitespaces)
+        return kept.isEmpty ? detail : kept
+    }
+
+    /// What names a meaning beside a sound of "Also said" (REQ-UI-11): a split word's parts of
+    /// speech, else its title, else its kind.
+    ///
+    /// - Parameters:
+    ///   - meaning: The meaning.
+    ///   - label: The label `local` or `self` it gives the sound, if any.
+    /// - Returns: The name, such as "noun" or "Lancaster, Ohio (local)".
+    internal static func name(of meaning: CardMeaning, labeled label: PronunciationLabel?)
+        -> String
+    {
+        let name =
+            meaning.sense.isEmpty
+            ? title(of: meaning) ?? kindName(of: meaning.kind) : senseText(of: meaning.sense)
+        switch label {
+        case .local:
+            return String(localized: localText(name))
+
+        case .own:
+            return String(localized: ownPronunciationText(name))
+
+        default:
+            return name
+        }
     }
 
     /// What names a meaning after its kind: its context, or its detail in the context's place,
@@ -74,19 +139,17 @@ extension DisplayTexts {
         }
     }
 
-    /// The first line of what a favorite names: its card's, or, when its copy cannot be read, its
+    /// The line of what a favorite names: its card's first, or, when its copy cannot be read, its
     /// kind, then its context if it has one, as its row keeps them (REQ-UI-17, D-251, R3-7).
     ///
-    /// - Parameters:
-    ///   - favorite: The favorite.
-    ///   - reading: Whether the line is shown or spoken.
-    /// - Returns: The line, such as "Place · Peabody, Massachusetts".
-    public static func namesLine(of favorite: FavoriteItem, _ reading: Reading = .shown)
-        -> String
-    {
-        let row = CardMeaning(kind: favorite.key.kind, context: favorite.key.context)
-        let line = favorite.card?.names.first ?? KindMeanings(kind: row.kind, meanings: [row])
-        return namesLine(of: line, reading)
+    /// - Parameter favorite: The favorite.
+    /// - Returns: The line; nil for a guess's card, which names nothing.
+    public static func names(of favorite: FavoriteItem) -> KindMeanings? {
+        guard let card = favorite.card else {
+            let row = CardMeaning(kind: favorite.key.kind, context: favorite.key.context)
+            return KindMeanings(kind: row.kind, meanings: [row])
+        }
+        return card.names.first
     }
 
     /// The button under a kind's line that opens the full list of its meanings (REQ-UI-10).
@@ -94,7 +157,28 @@ extension DisplayTexts {
     /// - Parameter line: The kind's meanings, more than P-CAT-7.
     /// - Returns: The text, such as "16 more".
     public static func moreButton(for line: KindMeanings) -> String {
-        String(localized: moreText(line.hiddenCount.formatted()))
+        moreButton(count: line.hiddenCount)
+    }
+
+    /// The button that opens what a card does not show at first (REQ-UI-10, REQ-UI-11).
+    ///
+    /// - Parameter count: How many wait.
+    /// - Returns: The text, such as "3 more".
+    public static func moreButton(count: Int) -> String {
+        String(localized: moreText(count.formatted()))
+    }
+
+    /// What VoiceOver says for a line of what a card names: its tag and names, then what stands
+    /// under them (REQ-A11Y-1).
+    ///
+    /// - Parameter line: The line.
+    /// - Returns: The text, such as "Person · Patrick Swayze, American actor".
+    public static func spokenLine(of line: KindMeanings) -> String {
+        let title = line.meanings.first.flatMap { self.title(of: $0, .spoken) }
+        let parts = [tag(of: line), title, underTitle(of: line, .spoken)].compactMap(\.self)
+        return parts.dropFirst().reduce(parts[0]) { text, part in
+            String(localized: commaJoin(text, part))
+        }
     }
 
     /// What VoiceOver says for the button that opens or closes a kind's full list: its text, then
@@ -106,7 +190,7 @@ extension DisplayTexts {
     /// - Returns: The label, such as "16 more, Person" or "Show less, Person".
     public static func spokenListButton(for line: KindMeanings, isOpen: Bool) -> String {
         let text = isOpen ? String(localized: showLess) : moreButton(for: line)
-        return String(localized: commaJoin(text, kindName(of: line.kind)))
+        return String(localized: commaJoin(text, tag(of: line)))
     }
 
     /// Joins parts with semicolons: a line's meanings, or a pronunciation's notes (REQ-UI-10,

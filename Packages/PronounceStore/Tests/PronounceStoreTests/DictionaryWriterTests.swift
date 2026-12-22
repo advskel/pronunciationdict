@@ -116,7 +116,7 @@ internal struct DictionaryWriterTests {
         #expect(
             meta == [
                 "data_version=2026-12-13", "entry_count=9", "license=CC-BY-SA-4.0", "pron_count=10",
-                "schema_version=2",
+                "schema_version=3",
             ])
     }
 

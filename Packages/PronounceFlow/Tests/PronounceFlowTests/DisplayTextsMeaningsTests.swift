@@ -38,7 +38,10 @@ internal struct DisplayTextsMeaningsTests {
     ) throws -> [String] {
         let only = try #require(card.onlyMeaning)
         let line = try #require(card.names.first)
-        return [DisplayTexts.namesLine(of: line, reading)]
+        let title = DisplayTexts.title(of: only, reading)
+        return [
+            ([DisplayTexts.tag(of: line)] + [title].compactMap(\.self)).joined(separator: " · ")
+        ]
             + [DisplayTexts.detail(of: only, reading)].compactMap(\.self)
     }
 

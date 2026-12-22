@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// One card: the spelling, what it names, and each pronunciation (REQ-UI-10), with a favorite
-/// star, and Copy and Share in a long press (REQ-UI-14, D-379).
+/// star, and Copy, Share, and Sources in a long press (REQ-UI-14, D-379, D-431).
 internal struct EntryCardView: View {
     /// The card.
     internal let card: EntryCard
@@ -32,6 +32,13 @@ internal struct EntryCardView: View {
     /// The text size, which at accessibility sizes stacks the header (REQ-A11Y-2).
     @Environment(\.dynamicTypeSize)
     private var typeSize
+
+    /// What the user chose to see, shared by every window (REQ-UI-18, D-431).
+    @Environment(DisplaySettings.self)
+    private var settings
+
+    /// Whether the card's sources are open (REQ-UI-14).
+    @State private var showsCardSources = false
 
     /// The spelling, a heading for VoiceOver (D-331).
     private var spellingText: some View {
@@ -69,23 +76,31 @@ internal struct EntryCardView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            ForEach(card.pronunciations.indices, id: \.self) { index in
+            if let own = card.ownPronunciation {
                 PronunciationRow(
-                    pronunciation: card.pronunciations[index],
+                    pronunciation: own,
                     spelling: card.spelling,
-                    showsSources: true
+                    showsSources: settings.showsSources
                 )
                 .padding(.top)
+            }
+            if !card.otherSounds.isEmpty || !card.originals.isEmpty {
+                OtherSoundsView(card: card, showsSources: settings.showsSources)
+                    .padding(.top)
             }
         }
         // O-252: in the cards' stack, lines that wrap, such as a long source line inside its
         // button, start at the left as they did in a list.
         .multilineTextAlignment(.leading)
-        // D-254: a long press offers the star's action, Copy, and Share.
+        // D-254, D-431: a long press offers the star's action, Copy, Share, and Sources.
         .contextMenu {
             favoriteButton
             copyButton
             shareLink
+            sourcesButton
+        }
+        .sheet(isPresented: $showsCardSources) {
+            CardSourcesScreen(card: card)
         }
     }
 
@@ -133,6 +148,19 @@ internal struct EntryCardView: View {
                 Text(DisplayTexts.share)
             } icon: {
                 Image(systemName: "square.and.arrow.up")
+            }
+        }
+    }
+
+    /// Sources: where each of the card's sounds comes from (D-431).
+    private var sourcesButton: some View {
+        Button {
+            showsCardSources = true
+        } label: {
+            Label {
+                Text(DisplayTexts.sources)
+            } icon: {
+                Image(systemName: "text.book.closed")
             }
         }
     }

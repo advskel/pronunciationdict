@@ -214,4 +214,10 @@ internal enum KitConstants {
     /// P-EVAL-3: the most phonemes inserted, deleted, or substituted in an answer that is still
     /// close, after the comparison of REQ-MRG-2 (D-290).
     internal static let closeEdits = 1
+
+    /// P-REV-6: the most parts of speech a sense has (REQ-ENT-1).
+    internal static let longestSense = 3
+
+    /// REQ-DB-1: what separates the tags of a stored sense.
+    internal static let tagSeparator = ", "
 }

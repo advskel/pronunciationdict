@@ -75,13 +75,12 @@ internal struct WiktionaryEnglishPass {
         for sound in chosen.sounds where seen.insert([sound.ipa, sound.usage ?? ""]).inserted {
             pronunciations += read(sound, of: entry.word, at: location)
         }
-        let number = entry.etymologyNumber ?? WiktionaryTags.firstEtymology
         readings.append(
             WiktionaryReading(
                 spelling: entry.word,
                 kind: isProperNoun ? .name : .word,
                 partOfSpeech: partOfSpeech,
-                isFirstEtymology: number == WiktionaryTags.firstEtymology,
+                etymology: entry.etymologyNumber ?? WiktionaryTags.firstEtymology,
                 pronunciations: pronunciations,
                 link: WiktionaryLink.first(in: entry.etymologyTemplates)
             ))
@@ -200,7 +199,8 @@ internal struct WiktionaryEnglishPass {
             nullsSkipped: 0,
             flapsWithoutT: [],
             personalNames: personalNames,
-            ordinaryWords: ordinaryWords
+            ordinaryWords: ordinaryWords,
+            headwords: HeadwordMeanings(readings: readings)
         )
     }
 }

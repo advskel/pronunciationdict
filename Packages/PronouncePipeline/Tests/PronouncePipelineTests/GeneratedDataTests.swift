@@ -54,7 +54,11 @@ internal struct GeneratedDataTests {
         for (name, records) in accepted.chunks {
             let line = try #require(log.first { $0.chunk == name.description })
             #expect(line.kept == records.count, "\(name)")
-            #expect(line.model == PipelineConstants.generatorModel)
+            // D-436: a chunk keeps the model that answered it.
+            let models = PipelineConstants.earlierGeneratorModels.union([
+                PipelineConstants.generatorModel
+            ])
+            #expect(models.contains(line.model), "\(name)")
             for record in records {
                 // D-323: kept answers are not reviewed.
                 #expect(record.pronunciations.allSatisfy { !$0.reviewed }, "\(record.spelling)")

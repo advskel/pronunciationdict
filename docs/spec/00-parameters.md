@@ -37,7 +37,7 @@ anything else (D-58, D-283).
 | ID | Parameter | Value |
 |---|---|---|
 | P-ENT-1 | Kinds, in display order, as code and text shown (D-394) | `word` "Word", `name` "Name", `place` "Place", `person` "Person", `brand` "Brand", `organization` "Organization", `fiction` "Fiction", `myth` "Myth & religion", `title` "Title", `medicine` "Medicine", `science` "Science", `language` "Language or people"; and last `topic` "Topic", which only a record before the category step (REQ-CAT-1) or an old favorite may have |
-| P-ENT-2 | Labels, as code and text shown | `common` "Common US"; `also` "Also heard"; `local` "Local"; `self` "Own pronunciation"; `american` "American English"; `original` "<Language> (original)", with the language named in English without region or script (D-129); `derived` "From its parts"; `ai` "AI answer"; `guess` "On-phone guess" |
+| P-ENT-2 | Labels, as code and text shown | `common` "Common US"; `also` "Also heard"; `local` "Local"; `self` "Own pronunciation"; `american` "American English"; `original` "<Language> (original)", with the language named in English without region or script (D-129); `derived` "From its parts"; `ai` "AI answer"; `guess` "On-phone guess". `common`, `also`, `american`, and `derived` are stored and not shown (D-431) |
 | P-ENT-3 | Tags on a pronunciation | `noun`, `verb`, `adjective`, `adverb`, `past`, `past participle`, `present`, `determiner`, `pronoun`, `preposition`, `interjection`, `conjunction`, `numeral`, `stressed`, and `usage:<text>`. The five after `determiner` were added by D-98 |
 | P-ENT-4 | Language code for American English | `en-US` |
 | P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name, or from Wikipedia the article's title (D-157). `fiction`: the series it comes from (*Pokémon*). Any other kind: the title, or empty when the entry only says what the spelling is (D-395). `word`, `name`: empty |
@@ -137,7 +137,7 @@ in manifest order (D-117).
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-GEN-1 | Model | Claude Opus 5.5 at medium effort, as Claude Code subagents on the owner's subscription |
+| P-GEN-1 | Model | Claude Opus 5.6 at medium effort, as Claude Code subagents on the owner's subscription (D-436); Claude Opus 5.5 until December 22, 2026 (D-39) |
 | P-GEN-2 | Words per chunk | 200 |
 | P-GEN-3 | Canary words per chunk | 5 |
 | P-GEN-4 | A chunk is rejected when | fewer than 4 canaries are close matches (P-EVAL-3), whatever the number of canaries, or it does not hold exactly P-GEN-3 canaries (R4-41), or more than 10% of its lines fail validation: the lines asked, canaries included, each failing when its answer is missing, invalid, or doubled, and each answer to no line asked one more failure (D-318) |
@@ -187,6 +187,9 @@ in manifest order (D-117).
 | ID | Parameter | Value |
 |---|---|---|
 | P-UI-1 | Smallest contrast between the accent color and each background it stands on, in light and in dark appearance (REQ-A11Y-3, REQ-UI-27, D-329) | 4.5:1, as WCAG 2 computes contrast |
+| P-UI-2 | Other American English sounds a card lists before "N more" (REQ-UI-11) | 4 |
+| P-UI-3 | Usages written in plain words (REQ-MRG-6, D-437) | "strong form", "stressed form", "stressed": "when stressed"; "weak form", "unstressed form", "unstressed": "when unstressed"; "prevocalic", "weak form before vowels": "before vowels"; "weak form before consonants": "before consonants"; "rhotic": left out |
+| P-UI-4 | Strength of the accent color behind a tinted tag (REQ-UI-27) | 12% |
 
 ## 15. Merge and categories (P-MRG, P-CAT)
 
@@ -203,3 +206,14 @@ in manifest order (D-117).
 | P-CAT-7 | Meanings of one kind a card names before "more" (REQ-UI-10, D-396) | 3 |
 | P-CAT-8 | The longest description of a brand taken from Wikidata (REQ-CAT-1, D-423) | 100 characters |
 | P-CAT-9 | What a line of the category pass tells of a spelling, at most (REQ-CAT-6) | 6 of its sounds and 8 of its entries |
+
+## 16. The review (P-REV)
+
+| ID | Parameter | Value |
+|---|---|---|
+| P-REV-1 | Model of the review (REQ-REV-2) | Claude Opus 5.6 at medium effort, as Claude Code subagents on the owner's subscription |
+| P-REV-2 | Lines in a review chunk, without its hidden lines | 200 |
+| P-REV-3 | Hidden lines in a review chunk | 10 |
+| P-REV-4 | A review chunk is rejected when | fewer than 8 hidden lines are right, or more than 10% of its lines fail |
+| P-REV-5 | Popularity from which a word with two parts of speech or etymologies in Wiktionary is asked about (REQ-REV-1) | 75 |
+| P-REV-6 | Parts of speech in a sense, at most (REQ-ENT-1) | 3 |

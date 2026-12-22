@@ -1,11 +1,15 @@
 import PronounceFlow
 import SwiftUI
 
-/// Settings: Clear History, and the ways to Data Sources, Licenses, and About (REQ-UI-18 to
-/// -20, D-257).
+/// Settings: "Show sources", Clear History, and the ways to Data Sources, Licenses, and About
+/// (REQ-UI-18 to -20, D-257, D-431).
 internal struct SettingsScreen: View {
     /// The search screen's state, for its data, sources, and data version.
     internal let model: SearchModel
+
+    /// What the user chose to see, shared by every window (REQ-UI-18, D-431).
+    @Environment(DisplaySettings.self)
+    private var settings
 
     /// Whether Clear History is asking first.
     @State private var asksToClear = false
@@ -14,6 +18,7 @@ internal struct SettingsScreen: View {
     internal var body: some View {
         NavigationStack {
             List {
+                sourcesSection
                 clearSection
                 creditsSection
                 #if DEBUG
@@ -40,6 +45,18 @@ internal struct SettingsScreen: View {
                 #endif
             }
             .navigationTitle(Text(DisplayTexts.settings))
+        }
+    }
+
+    /// The switch "Show sources", off until the user turns it on (REQ-UI-18, D-431).
+    private var sourcesSection: some View {
+        @Bindable var settings = settings
+        return Section {
+            Toggle(isOn: $settings.showsSources) {
+                Text(DisplayTexts.showSources)
+            }
+        } footer: {
+            Text(DisplayTexts.showSourcesHelp)
         }
     }
 

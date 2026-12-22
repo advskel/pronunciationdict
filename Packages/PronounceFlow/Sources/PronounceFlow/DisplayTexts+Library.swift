@@ -48,6 +48,35 @@ extension DisplayTexts {
         LocalizedStringResource("Share", comment: "D-257: shares a card's line")
     }
 
+    /// D-431: the long press's action that shows a card's sources, and the title of what it opens.
+    public static var sources: LocalizedStringResource {
+        LocalizedStringResource("Sources", comment: "D-431: shows a card's sources")
+    }
+
+    /// D-431: the button that closes a card's sources.
+    public static var done: LocalizedStringResource {
+        LocalizedStringResource("Done", comment: "D-431: closes a card's sources")
+    }
+
+    /// D-431: Settings' switch for the sources under each pronunciation (REQ-UI-18).
+    public static var showSources: LocalizedStringResource {
+        LocalizedStringResource("Show sources", comment: "D-431: the switch in Settings")
+    }
+
+    /// D-431: what the switch does, under it (REQ-UI-18).
+    public static var showSourcesHelp: LocalizedStringResource {
+        LocalizedStringResource(
+            """
+            Shows where each pronunciation comes from. AI answers and guesses are always marked.
+            """,
+            comment: "D-431: under the switch in Settings")
+    }
+
+    /// REQ-UI-11: the heading of a card's other sounds.
+    public static var alsoSaid: LocalizedStringResource {
+        LocalizedStringResource("Also said", comment: "REQ-UI-11: above a card's other sounds")
+    }
+
     /// D-257: what an empty Favorites says.
     public static var noFavorites: LocalizedStringResource {
         LocalizedStringResource(
@@ -107,8 +136,8 @@ extension DisplayTexts {
     public static var categoriesByAI: LocalizedStringResource {
         LocalizedStringResource(
             """
-            AI sorted part of the entries into their categories. The descriptions it wrote are \
-            marked "(AI)".
+            AI sorted part of the entries into their categories, and told which sounds of some \
+            words go with which part of speech. The descriptions it wrote are marked "(AI)".
             """,
             comment: "D-406: the AI's part in the entries, on Data Sources")
     }
@@ -196,7 +225,7 @@ extension DisplayTexts {
 
     /// The line Copy puts on the pasteboard and Share sends: the card's first pronunciation only,
     /// after its spelling, and the context of a card that names one thing, unless it is only the
-    /// spelling (REQ-UI-14, D-252, D-396).
+    /// spelling, or a split word's part of speech (REQ-UI-14, D-252, D-396, D-430).
     ///
     /// - Parameter card: The card.
     /// - Returns: The line, such as `Peabody (Peabody, Massachusetts): /ˈpibədi/, PEE-buh-dee`;
@@ -206,7 +235,9 @@ extension DisplayTexts {
             return card.spelling
         }
         let said = saidPart(of: first)
-        let context = card.onlyMeaning.flatMap { $0.contextIsSpelling ? nil : $0.context } ?? ""
+        let named = card.onlyMeaning.flatMap { $0.contextIsSpelling ? nil : $0.context } ?? ""
+        // D-430: a word split by its parts of speech says which it is.
+        let context = named.isEmpty ? senseText(of: card.names.first?.sense ?? []) : named
         let line =
             context.isEmpty
             ? String(localized: copiedText(card.spelling, said: said))

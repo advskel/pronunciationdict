@@ -43,6 +43,7 @@ internal struct DisplayTextsCatalogTests {
             (DisplayTexts.kindJoin("Place", "Peabody"), "Place · Peabody"),
             (DisplayTexts.semicolonJoin("Lima, Ohio", "Lima"), "Lima, Ohio; Lima"),
             (DisplayTexts.moreText("16"), "16 more"),
+            (DisplayTexts.alsoText("Lima, Ohio"), "also Lima, Ohio"),
             (DisplayTexts.localText("Worcester"), "Worcester (local)"),
             (DisplayTexts.ownPronunciationText("Ed Koch"), "Ed Koch (own pronunciation)"),
             (DisplayTexts.byAIText("Country in Europe"), "Country in Europe (AI)"),
@@ -143,9 +144,9 @@ internal struct DisplayTextsCatalogTests {
         let place = FavoriteKey(
             spelling: "Peabody", kind: .place, context: "Peabody, Massachusetts", sound: "")
         let unread = FavoriteItem(key: place, card: nil)
-        #expect(DisplayTexts.namesLine(of: unread) == "Place · Peabody, Massachusetts")
+        #expect(DisplayTexts.names(of: unread)?.text == "Place · Peabody, Massachusetts")
         let word = FavoriteKey(spelling: "lead", kind: .word, context: "", sound: "")
-        #expect(DisplayTexts.namesLine(of: FavoriteItem(key: word, card: nil)) == "Word")
+        #expect(DisplayTexts.names(of: FavoriteItem(key: word, card: nil))?.text == "Word")
         // With a copy that can be read, the line is the first of its card's.
         let shared = [
             try TestEntries.entry(
@@ -160,8 +161,9 @@ internal struct DisplayTextsCatalogTests {
         let card = try #require(CardBuilder(sources: []).card(ofCopy: shared))
         let name = FavoriteKey(spelling: "Rose", kind: .name, context: "", sound: "")
         #expect(
-            DisplayTexts.namesLine(of: FavoriteItem(key: name, card: card)) == "Place · Rose Hill")
-        #expect(DisplayTexts.namesLine(of: FavoriteItem(key: name, card: nil)) == "Name")
+            DisplayTexts.names(of: FavoriteItem(key: name, card: card))?.text == "Place · Rose Hill"
+        )
+        #expect(DisplayTexts.names(of: FavoriteItem(key: name, card: nil))?.text == "Name")
     }
 
     @Test

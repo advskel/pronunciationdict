@@ -38,13 +38,16 @@ extension Merger {
                     entries[index].context.hasPrefix(name)
                         && populations[ExactText(entries[index].context)] != nil
                 }
-                let run = entries
-                let size = { (index: Int) in populations[ExactText(run[index].context)] ?? 0 }
+                // Only the run: a copy of every entry for each name made the build minutes longer.
+                let run = Array(entries[start..<end])
+                let size = { [start] (index: Int) in
+                    populations[ExactText(run[index - start].context)] ?? 0
+                }
                 // Places of one population keep their order: the sort compares slots last.
                 let largestFirst = listed.sorted { one, other in
                     size(one) != size(other) ? size(one) > size(other) : one < other
                 }
-                let ordered = largestFirst.map { index in run[index] }
+                let ordered = largestFirst.map { [start] index in run[index - start] }
                 for (slot, entry) in zip(listed, ordered) {
                     entries[slot] = entry
                 }

@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M21, M24 to M29, and the reviews R1 to R4 and R6 are done, and M22, the release, is under way (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 to M18 and R3 on December 18; M19, M24, M20, M21, M25, and R4 on December 19; M26 to M29 on December 21; R6 on December 22). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
+M0 to M21, M24 to M30, and the reviews R1 to R4 and R6 are done, and M22, the release, is under way (M0 to M3 on December 12, 2026; M4 to M8 on December 13; R1 and M9 to M11 on December 15; M12 and R2 on December 16; M13 to M18 and R3 on December 18; M19, M24, M20, M21, M25, and R4 on December 19; M26 to M29 on December 21; R6 and M30 on December 22). M0 built the gate, and every later line has to pass it. M1's early checks are in `docs/early-checks.md`:
 - swift-bart-g2p runs on iOS 18.
 - A Mac command-line tool can call Apple's on-phone model.
 - The whole dictionary schema works through GRDB on iOS 18.0.
@@ -140,6 +140,15 @@ R6 reviewed M26 to M29 (`docs/reviews/R6.md`: 39 findings, all fixed with regres
 - **The gate** also reads the accepted category answers and the two tables of fictional names (`CategoryDataTests`), and `make check-faults` stops when a planted fault changes no file.
 - The drop list has 150 rows and the override list 89 lines. The dictionary has 722,601 entries (132,866,048 bytes), 742,052 search keys of which 542,012 are in the key list (18.3 MB in memory), and data version 2026-12-22.2; suggestions take p95 11.77 ms on the Mac and 15.44 ms on the owner's iPhone. The first pronunciation shown is right for 365 of the evaluation set's 430 items (342 before).
 
+M30 made the cards clear (D-430 to D-432, D-436 to D-438):
+- **An entry for each use that is said its own way** (REQ-ENT-5): `Entry.sense`, a `word`'s parts of speech, in schema version 3. The last step of the merge, `SenseStep` (`Review/`, `05` §4.2), splits a word by the accepted answers of an AI pass, `data/review/senses-<n>.jsonl`; everything before it sees one word. A form is built from the entry whose sense fits its ending (`WordForms.fitting`).
+- **The review:** `build` writes what to ask to `data/out/senses.jsonl`, `review senses` makes chunks, the agent `dictionary-reviewer` answers them, and `check-review` judges them (P-REV-4). It splits words and picks one of the sources' own hint words (*bass*, "fish"), and writes no pronunciation and no definition. M31 adds its other lists there.
+- **The cards** (REQ-UI-10 to -12): a colored tag for each kind ("Word · verb", `KindMeanings`, `App/TagView.swift`), the card's own sound large, and the others under "Also said", each saying whose it is when the first meaning is not said so (`CardPronunciation.whose`). "Common US", "American English", "Also heard", and "From its parts" are stored and not shown. A guess has no tag.
+- **Sources** show only with "Show sources" in Settings (`DisplaySettings`, kept in `UserDefaults`, which the privacy manifest names) or in a card's long press (`CardSourcesScreen`); warnings on AI answers and guesses always show.
+- **The merge:** the override list's own order and notes come first (*the*, D-438); notes are written in plain words (P-UI-3); and only a possessive that is another word stays beside one (*karens*: Karen's, REQ-MRG-11), so the lookup hides none.
+- The review split 1,419 words in 19 chunks. The dictionary has 723,698 entries (133,619,712 bytes), 742,052 search keys, 542,010 of them in the key list, and data version 2026-12-22.3. The first sound is right for 365 of the evaluation set's 430, as before.
+- Bulk AI answers and the review come from Claude Opus 5.6, pinned by its full ID in the agents and the four skills (`PLAN.md` §2.0).
+
 `PronounceGate` holds the gate's own tool. Every target uses the Swift 6 language mode with warnings as errors (D-23, REQ-DEV-7). Milestones commit on `main` (D-48).
 
 M22, the release, is under way, with D-368 to D-377 from its planning and D-378 to D-380 from the owner's checks on the iPhone. Its local part is done:
@@ -151,7 +160,7 @@ M22, the release, is under way, with D-368 to D-377 from its planning and D-378 
 - A card has no "…" menu; Copy and Share are in the long press (D-379). A source line reads "Source:" or "Sources:" and the names; only Wikipedia is a link, to the first article; no name opens Data Sources, which is in Settings (`DisplayTexts.sourceLabel(of:)`, D-378).
 - The icons have no alpha channel, the app declares no encryption (`ITSAppUsesNonExemptEncryption`), the pipeline's User-Agent names the repository, `PRIVACY.md` is the privacy policy, `docs/release.md` holds the listing, the questionnaires' answers, the budgets, and the reading of Apple's license, and the raw inputs' archives wait in `data/out/snapshots/` for the owner to copy to iCloud Drive (D-370), each with a gate test where one applies.
 
-The history was rewritten, the repository made public with release `v1.0`, and builds 1 and 2 uploaded on December 20 and 21, 2026; App Review rejected build 2 (`docs/release.md` has every step and date). M30 (clear cards) and M31 (the full AI review) are planned (D-430 to D-435, `PLAN.md`) and come first, with the review R7 after them; neither is started, and each begins at the owner's word. What is left of M22 is outward, each step at the owner's word (D-377, D-405): the owner tests the new build on the iPhone; then the push, the upload, release `v1.0` moved to it, new screenshots, the notes for App Review checked against it, and the owner's submission. Do not start a milestone or add feature code until asked.
+The history was rewritten, the repository made public with release `v1.0`, and builds 1 and 2 uploaded on December 20 and 21, 2026; App Review rejected build 2 (`docs/release.md` has every step and date). M31 (the full AI review, D-433 to D-435, `PLAN.md`) comes first, with the review R7 after it; it is not started, and begins at the owner's word. What is left of M22 is outward, each step at the owner's word (D-377, D-405): the owner tests the new build on the iPhone; then the push, the upload, release `v1.0` moved to it, new screenshots, the notes for App Review checked against it, and the owner's submission. Do not start a milestone or add feature code until asked.
 
 ## Commands
 
@@ -195,6 +204,8 @@ swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --u
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-generated <chunk>   # judges a chunk's parts (P-GEN-4); accepted: data/generated/<chunk>.jsonl and log.jsonl
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline categories --count <n>   # after a build: chunks of what it left to sort into kinds, under data/work/categories/ (REQ-CAT-6); --unanswered <chunk> for a waiting one
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-categories <chunk>   # judges a chunk's kinds (P-CAT-4); accepted: data/categories/<chunk>.jsonl and log.jsonl
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline review senses --count <n>   # after a build: chunks of words whose sounds to sort by part of speech, under data/work/review/ (REQ-REV-2)
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-review <chunk>   # judges a review chunk (P-REV-4); accepted: data/review/<chunk>.jsonl and log.jsonl
 
 # PronounceFallback (the model engines; tests use stand-ins, never the real model)
 swift test --package-path Packages/PronounceFallback
@@ -232,7 +243,7 @@ sources -> data/raw -> PronouncePipeline -> dictionary.sqlite -> App -> screen
 | `Packages/PronouncePipeline/` | Swift command-line tool (`pronounce-pipeline`) run on a Mac: one importer per source, the merge, the dictionary build, bulk-generation checks, and the evaluation. Never linked into the app. |
 | `Packages/PronounceGate/` | The gate's own tools, as the command-line tool `pronounce-gate`: the doc-comment checker (on swift-syntax), the coverage check, the version check, and tests of the repository's rules (D-57). Never linked into the app. |
 | `App/` | SwiftUI app, target `PronunciationDict`: typo-tolerant search, one card for each way of saying a word with what it names, favorites, model guesses when the dictionary has no match. |
-| `data/` | The source manifest, `overrides.jsonl`, the drop list `drops.tsv`, bulk AI answers (`generated/`: accepted chunks, `log.jsonl`, the generator's `INSTRUCTIONS.md`), the AI's kinds (`categories/`, the same way), the fictional names' two tables, the evaluation set, and fixtures are in git. `raw/`, `work/`, and `out/` are not. |
+| `data/` | The source manifest, `overrides.jsonl`, the drop list `drops.tsv`, bulk AI answers (`generated/`: accepted chunks, `log.jsonl`, the generator's `INSTRUCTIONS.md`), the AI's kinds (`categories/`, the same way), the AI review's answers (`review/`), the fictional names' two tables, the evaluation set, and fixtures are in git. `raw/`, `work/`, and `out/` are not. |
 
 Rules that span components and are easy to break by accident (all from the spec):
 

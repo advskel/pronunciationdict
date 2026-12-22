@@ -1,6 +1,6 @@
 # Privacy policy for Say Me
 
-Effective December 20, 2026.
+Effective December 22, 2026.
 
 Say Me is an iPhone and iPad app that shows how to say a word or name. It is
 made by one person and published from this repository. This policy covers the
@@ -19,8 +19,8 @@ server.
   device. Nothing you type is sent anywhere.
 - **Speech.** The Listen button uses your device's own voice; the sound is
   made on the device.
-- **What the app keeps.** Your recent searches, your favorites, and the app's
-  saved guesses are stored in the app's own storage on your device. Like any
+- **What the app keeps.** Your recent searches, your favorites, the app's
+  saved guesses, and whether you turned on "Show sources" are stored in the app's own storage on your device. Like any
   app's data, they are included in your device's own backups (iCloud Backup or
   a computer) if you back up your device; those backups are yours, and the
   developer cannot read them.

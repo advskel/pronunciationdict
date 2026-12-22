@@ -88,7 +88,7 @@ internal struct SearchModelGuessTests {
         let card = try #require(Self.cards(model).first)
         #expect(Self.cards(model).count == 1)
         #expect(card.spelling == "Zxqvort")
-        #expect(card.kinds == [.word])
+        #expect(card.kinds.isEmpty)
         let pronunciation = try #require(card.pronunciations.first)
         #expect(pronunciation.label == .guess)
         #expect(pronunciation.ipa == "ˈzikˌvɔɹt")
@@ -98,7 +98,9 @@ internal struct SearchModelGuessTests {
         #expect(pronunciation.sourceNames == ["Small on-phone model"])
         #expect(DisplayTexts.sourceLine(of: pronunciation) == "Small on-phone model")
         #expect(DisplayTexts.sourceLabel(of: pronunciation).runs.allSatisfy { $0.link == nil })
-        #expect(DisplayTexts.label(of: pronunciation) == "On-phone guess")
+        #expect(
+            String(localized: DisplayTexts.text(of: .mayBeWrong, on: pronunciation))
+                == "On-phone guess, may be wrong")
         #expect(log.all == ["zxqvort"])
         // REQ-SAVE-1, step 6: the second time, the saved answer shows without asking.
         model.query = "zxqvort"

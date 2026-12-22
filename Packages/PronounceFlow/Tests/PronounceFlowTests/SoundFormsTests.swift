@@ -212,7 +212,7 @@ internal struct SoundFormsTests {
     }
 
     @Test
-    internal func `REQ-UI-11 another sound's local label stays, and its note names the place`()
+    internal func `REQ-UI-11 another sound's local label stays, and it says whose it is`()
         throws
     {
         let local = "ɹoʊs"
@@ -224,7 +224,10 @@ internal struct SoundFormsTests {
         // D-422: the meaning says nothing of a sound that is not the card's own.
         #expect(card.lines == ["Name", "Place · Rose, Ohio"])
         #expect(card.pronunciations.map(\.label) == [.common, .local])
-        #expect(card.pronunciations.map(\.note) == [nil, "older; Rose, Ohio"])
+        #expect(card.pronunciations.map(\.note) == [nil, "older"])
+        #expect(card.pronunciations.map(\.whose) == [[], ["Rose, Ohio (local)"]])
+        #expect(
+            card.pronunciations.last.flatMap(DisplayTexts.aside) == "Rose, Ohio (local); older")
         // REQ-USR-2: a favorite's copy makes the same card.
         let builder = CardBuilder(sources: TestEntries.sources)
         #expect(builder.card(ofCopy: card.entries) == card)
@@ -232,7 +235,7 @@ internal struct SoundFormsTests {
         let two = try #require(
             TestEntries.cards(entries + [try Self.place("Rose, Iowa", "ɹoʊz", local: (local, nil))])
                 .first)
-        #expect(two.pronunciations.last?.note == "older; Rose, Ohio; Rose, Iowa")
+        #expect(two.pronunciations.last?.whose == ["Rose, Ohio (local)", "Rose, Iowa (local)"])
         let alone = try #require(TestEntries.cards([entries[1]]).first)
         #expect(alone.pronunciations.map(\.note) == [nil, "older"])
     }
@@ -252,13 +255,13 @@ internal struct SoundFormsTests {
             detail: nil
         )
         let town = try Self.place("Rose, Ohio", "ɹoʊz", local: ("ɹoʊs", nil))
-        for (entries, label, note) in [
-            ([singer, town], PronunciationLabel.own, "Ann Rose"),
-            ([town, singer], .local, "Rose, Ohio"),
+        for (entries, label, whose) in [
+            ([singer, town], PronunciationLabel.own, "Ann Rose (own pronunciation)"),
+            ([town, singer], .local, "Rose, Ohio (local)"),
         ] {
             let last = try #require(TestEntries.cards(entries).first?.pronunciations.last)
             #expect(last.label == label)
-            #expect(last.note == note)
+            #expect(last.whose == [whose])
         }
     }
 

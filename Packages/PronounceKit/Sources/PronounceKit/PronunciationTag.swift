@@ -63,6 +63,17 @@ public enum PronunciationTag: Sendable, Hashable, Comparable {
         KitConstants.tagOrder.firstIndex(of: self) ?? KitConstants.tagOrder.count
     }
 
+    /// Whether the tag can stand in a sense: a part of speech or a verb form (REQ-ENT-1).
+    public var isInSense: Bool {
+        switch self {
+        case .stressed, .usage:
+            false
+
+        default:
+            true
+        }
+    }
+
     /// Reads a tag from its code.
     ///
     /// - Parameter code: A code of P-ENT-3, or `usage:` followed by its text.
@@ -75,6 +86,33 @@ public enum PronunciationTag: Sendable, Hashable, Comparable {
             return nil
         }
         self = tag
+    }
+
+    /// Tags written as one text, as `entry.sense` stores them (REQ-DB-1).
+    ///
+    /// Their codes stand in order, with a comma and a space between them.
+    ///
+    /// - Parameter tags: The tags, none a usage.
+    /// - Returns: The text, or nil for no tag.
+    public static func text(of tags: [Self]) -> String? {
+        tags.isEmpty ? nil : tags.map(\.code).joined(separator: KitConstants.tagSeparator)
+    }
+
+    /// Reads tags written by `text(of:)`.
+    ///
+    /// - Parameter text: The text, or nil for no tag.
+    /// - Returns: The tags, in order.
+    /// - Throws: `EntryError.invalidSense` when some part is no tag.
+    public static func tags(from text: String?) throws(EntryError) -> [Self] {
+        guard let text else {
+            return []
+        }
+        let codes = text.components(separatedBy: KitConstants.tagSeparator)
+        let tags = codes.compactMap(Self.init(code:))
+        guard tags.count == codes.count else {
+            throw .invalidSense
+        }
+        return tags
     }
 
     /// Orders tags as P-ENT-3 lists them, then usages by their text in code-point order, the

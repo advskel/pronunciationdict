@@ -28,6 +28,10 @@ internal struct ImportResult {
     /// (REQ-CAT-3); empty for every source but Wiktionary.
     internal var ordinaryWords: Set<ExactText> = []
 
+    /// What the source's pages say of its headwords' meanings (REQ-REV-1, REQ-REV-2); empty for
+    /// every source but Wiktionary.
+    internal var headwords = HeadwordMeanings()
+
     /// The infobox names of Wikipedia's articles, with their counts and kinds, for the report
     /// (D-167); empty for every source but Wikipedia.
     internal var infoboxes: [String: InfoboxTally] = [:]

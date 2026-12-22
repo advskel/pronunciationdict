@@ -35,6 +35,9 @@ extension Merger {
         /// How near its context is to its spelling.
         let nearness: Nearness
 
+        /// The place of its sense among its word's, 0 for a word that is not split (REQ-REV-4).
+        let sensePlace: Int
+
         /// Whether it stands before another.
         ///
         /// - Parameter other: The other.
@@ -47,6 +50,9 @@ extension Merger {
                 || ExactText(entry.spelling) != ExactText(other.entry.spelling)
             {
                 return Merger.sorts(entry, other.entry)
+            }
+            if sensePlace != other.sensePlace {
+                return sensePlace < other.sensePlace
             }
             if isBare != other.isBare {
                 return other.isBare
@@ -87,7 +93,8 @@ extension Merger {
             && SpellingKeys.mergeKey(String(parts[1])) == SpellingKeys.mergeKey(entry.spelling)
     }
 
-    /// Fails when two entries share a kind, a spelling, and a context (REQ-ENT-2, D-207).
+    /// Fails when two entries share a kind, a spelling, a context, a sense, and a first
+    /// pronunciation (REQ-ENT-2, D-207).
     ///
     /// Such entries would be one to a reader and would have no order between them, so the
     /// build fails with the spelling instead of writing them.
@@ -97,7 +104,11 @@ extension Merger {
     internal static func checkDistinct(_ entries: [Entry]) throws(PipelineError) {
         var seen: Set<[ExactText]> = []
         for entry in entries {
-            let texts = [entry.kind.code, entry.spelling, entry.context].map(ExactText.init)
+            // REQ-ENT-2: a word's entries differ in their senses, or else in how they begin.
+            let sense = PronunciationTag.text(of: entry.sense)
+            let first = sense == nil ? "" : entry.pronunciations.first?.ipa ?? ""
+            let texts = [entry.kind.code, entry.spelling, entry.context, sense ?? "", first]
+                .map(ExactText.init)
             guard seen.insert(texts).inserted else {
                 throw .mergeFailed(
                     spelling: entry.spelling,
@@ -108,11 +119,11 @@ extension Merger {
     }
 
     /// The entries in `sort` order: by the place of their kind among their spelling's, the main
-    /// one first, then by kind and spelling; then those that say what they are before a plain one
-    /// that does not (D-427); then those first said as the spelling's main meaning is, but for
-    /// weak vowels; then those whose context is the spelling, or the
-    /// spelling and its region, and the rest, by context; the US places among them by
-    /// population (REQ-IDX-3, D-362, D-399, D-420).
+    /// one first, then by kind and spelling; then a word's senses in the review's order
+    /// (REQ-REV-4); then those that say what they are before a plain one that does not (D-427);
+    /// then those first said as the spelling's main meaning is, but for weak vowels; then those
+    /// whose context is the spelling, or the spelling and its region, and the rest, by context;
+    /// the US places among them by population (REQ-IDX-3, D-362, D-399, D-420).
     ///
     /// What is named after the spelling comes after all others: *Nice* is a city before it is the
     /// Nice biscuit (`isNamedAfter(_:)`).
@@ -133,7 +144,8 @@ extension Merger {
                 rank: rank,
                 isBare: entry.isBare && entry.kind != .person,
                 leads: rank == 0 && isMainSound,
-                nearness: Self.nearness(of: entry)
+                nearness: Self.nearness(of: entry),
+                sensePlace: draft.review?.place ?? 0
             )
         }
         .sorted { $0.precedes($1) }

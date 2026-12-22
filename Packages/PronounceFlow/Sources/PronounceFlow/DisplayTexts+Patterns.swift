@@ -70,6 +70,15 @@ extension DisplayTexts {
             comment: "REQ-UI-11: a person whose own pronunciation this is")
     }
 
+    /// REQ-UI-10: before the names of a line's next meanings.
+    ///
+    /// - Parameter names: The names.
+    /// - Returns: The text.
+    internal static func alsoText(_ names: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "also \(names)", comment: "REQ-UI-10: before the names of a line's next meanings")
+    }
+
     /// D-406: a description the AI wrote, with its mark.
     ///
     /// - Parameter detail: The description.

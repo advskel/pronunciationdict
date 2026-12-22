@@ -65,6 +65,48 @@ public struct CardBuilder: Sendable {
         }
     }
 
+    /// What names the meanings a sound that is not the card's own belongs to (REQ-UI-11): those
+    /// that give it its label `local` or `self`, with the label (D-422), or, when the card's first
+    /// meaning is not said so, those that are.
+    ///
+    /// - Parameters:
+    ///   - sound: The sound.
+    ///   - entries: The card's entries.
+    ///   - meanings: The meaning of each entry.
+    /// - Returns: The names, each once, at most P-CAT-7; none for a sound of the first meaning.
+    private static func whose(_ sound: SoundForms, entries: [Entry], meanings: [CardMeaning])
+        -> [String]
+    {
+        let givers = zip(entries, meanings).filter { sound.isLocalOrOwn(by: $0.0) }
+        if !givers.isEmpty {
+            return distinct(
+                givers.map { DisplayTexts.name(of: $0.1, labeled: sound.label) })
+        }
+        let speakers = zip(entries, meanings).filter { entry, _ in
+            entry.pronunciations.contains(where: sound.forms.contains)
+        }
+        guard entries.first.map({ $0 == speakers.first?.0 }) == false else {
+            return []
+        }
+        return Array(
+            distinct(speakers.map { DisplayTexts.name(of: $0.1, labeled: nil) })
+                .prefix(FlowConstants.meaningsShown))
+    }
+
+    /// The notes of a sound's forms, each once and none that only ends another, with semicolons
+    /// between them (REQ-UI-11).
+    ///
+    /// - Parameter forms: The forms.
+    /// - Returns: The note, or nil when there is nothing to say.
+    private static func note(of forms: [Pronunciation]) -> String? {
+        let notes = distinct(forms.compactMap(\.note))
+        // A note that ends another adds nothing: "fish" beside "noun: fish".
+        let telling = notes.filter { note in
+            !notes.contains { $0 != note && $0.hasSuffix(note) }
+        }
+        return telling.isEmpty ? nil : DisplayTexts.joinedBySemicolons(telling)
+    }
+
     /// The cards for a result's entries: one for each distinct sound of a spelling (REQ-UI-9,
     /// D-396).
     ///
@@ -122,22 +164,25 @@ public struct CardBuilder: Sendable {
                 // REQ-UI-15: a built card names its base or parts in a line of its own.
                 detail: builtFrom.isEmpty ? entry.detail : nil,
                 isDetailFromAI: entry.isDetailFromAI,
+                sense: entry.sense,
                 lostLabel: SoundForms.labelLost(by: entry, in: sounds)
             )
         }
-        let lines = KindMeanings.grouped(meanings)
+        // D-431: a guess's `word` says nothing of what it is.
+        let isOnlyGuess =
+            main.kind == .word && main.context.isEmpty && entries.count == 1
+            && main.pronunciations.allSatisfy { $0.label == .guess }
+        let lines = isOnlyGuess ? [] : KindMeanings.grouped(meanings)
         let namesSeveral = lines.flatMap(\.meanings).count > 1
         return EntryCard(
             position: position,
             spelling: main.spelling,
             names: lines,
             pronunciations: sounds.enumerated().map { index, sound in
-                // D-422: a sound that is not the card's own says whose it is, if not everything's.
-                let givers =
-                    index > 0 && namesSeveral
-                    ? zip(entries, meanings).filter { sound.isLocalOrOwn(by: $0.0) } : []
-                return pronunciation(
-                    of: sound, givenBy: givers.compactMap { DisplayTexts.title(of: $0.1) })
+                pronunciation(
+                    of: sound,
+                    whose: index > 0 && namesSeveral
+                        ? Self.whose(sound, entries: entries, meanings: meanings) : [])
             },
             builtFrom: builtFrom,
             entries: entries
@@ -149,10 +194,9 @@ public struct CardBuilder: Sendable {
     ///
     /// - Parameters:
     ///   - sound: The forms and the label.
-    ///   - meanings: What names the meanings that give the label `local` or `self`, for the note;
-    ///     none when the note does not say.
+    ///   - whose: What names the meanings it belongs to, if the card says so.
     /// - Returns: The card's pronunciation.
-    private func pronunciation(of sound: SoundForms, givenBy meanings: [String])
+    private func pronunciation(of sound: SoundForms, whose: [String])
         -> CardPronunciation
     {
         let shown = mostGiven(of: sound.forms)
@@ -165,14 +209,15 @@ public struct CardBuilder: Sendable {
             // REQ-SPK-3: the speech form is made from this when it is spoken, never stored.
             americanIPA: shown.americanIPA,
             language: shown.language,
-            note: shown.language.isAmericanEnglish ? note(of: sound.forms, givenBy: meanings) : nil,
+            note: shown.language.isAmericanEnglish ? Self.note(of: sound.forms) : nil,
             sources: sources,
             // D-259: an engine is named in words; it is no source of the dictionary.
             sourceNames: sources.map(name(of:)),
             // REQ-UI-13: in the order of the meanings, so the first article is that of the
             // first meaning that has one.
             references: Self.distinct(sound.forms.flatMap(\.references)),
-            flags: flags(of: sound, sources: sources)
+            flags: flags(of: sound, sources: sources),
+            whose: shown.language.isAmericanEnglish ? whose : []
         )
     }
 
@@ -219,23 +264,6 @@ public struct CardBuilder: Sendable {
                 : lhs.order < rhs.order
         }
         return forms.first { $0.ipa == best?.text } ?? forms[0]
-    }
-
-    /// The notes of a sound's forms, each once and none that only ends another, with semicolons
-    /// between them, then the meanings that give the sound its label (REQ-UI-11, D-422).
-    ///
-    /// - Parameters:
-    ///   - forms: The forms.
-    ///   - meanings: What names those meanings, if the note says them.
-    /// - Returns: The note, or nil when there is nothing to say.
-    private func note(of forms: [Pronunciation], givenBy meanings: [String]) -> String? {
-        let notes = Self.distinct(forms.compactMap(\.note))
-        // A note that ends another adds nothing: "fish" beside "noun: fish".
-        let telling = notes.filter { note in
-            !notes.contains { $0 != note && $0.hasSuffix(note) }
-        }
-        let parts = Self.distinct(telling + meanings)
-        return parts.isEmpty ? nil : DisplayTexts.joinedBySemicolons(parts)
     }
 
     /// Sources in P-SRC's rank order; those with no rank, the engines, keep their order, P-FB-3's

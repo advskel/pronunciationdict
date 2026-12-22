@@ -15,7 +15,7 @@ internal enum DictionarySchema {
         CREATE TABLE entry (
             id INTEGER PRIMARY KEY, spelling TEXT NOT NULL, kind TEXT NOT NULL,
             context TEXT NOT NULL DEFAULT '', detail TEXT,
-            detail_ai INTEGER NOT NULL DEFAULT 0, sort INTEGER NOT NULL)
+            detail_ai INTEGER NOT NULL DEFAULT 0, sense TEXT, sort INTEGER NOT NULL)
         """,
         """
         CREATE TABLE entry_key (

@@ -62,6 +62,7 @@ data/
   drops.tsv                  hand-checked pronunciations the merge removes from their source (D-188)
   generated/                 bulk AI answers and their instructions
   categories/                the AI pass's kinds, its instructions, and the series' names (REQ-CAT)
+  review/                    the AI review's answers and instructions (REQ-REV)
   fictional-names.tsv        fictional names listed by hand (D-403)
   fictional-series.tsv       the series of each of Wikidata's universes (D-403)
   eval/                      the test set and results

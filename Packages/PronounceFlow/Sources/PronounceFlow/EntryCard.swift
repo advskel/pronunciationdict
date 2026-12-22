@@ -3,6 +3,9 @@ import PronounceKit
 /// One card of a result: a sound of a spelling, everything it names, and how it is said
 /// (REQ-UI-9, REQ-UI-10, D-396).
 public struct EntryCard: Sendable, Hashable {
+    /// How many of the other American English sounds show before "N more" (P-UI-2).
+    public static var otherSoundsShown: Int { FlowConstants.otherSoundsShown }
+
     /// The card's place in the result, from 0.
     public let position: Int
 
@@ -27,6 +30,19 @@ public struct EntryCard: Sendable, Hashable {
     /// The spelling and sound a star on the card follows (D-397); nil for a card without an
     /// American English pronunciation.
     internal let sound: CardSound?
+
+    /// The card's own sound, which stands first and large (REQ-UI-11).
+    public var ownPronunciation: CardPronunciation? { pronunciations.first }
+
+    /// The other American English sounds, under "Also said" (REQ-UI-11).
+    public var otherSounds: [CardPronunciation] {
+        pronunciations.dropFirst().filter(\.language.isAmericanEnglish)
+    }
+
+    /// The original-language pronunciations after the card's own, which always show (REQ-PROD-4).
+    public var originals: [CardPronunciation] {
+        pronunciations.dropFirst().filter { !$0.language.isAmericanEnglish }
+    }
 
     /// The one meaning of a card that names one thing; nil for a card with more (REQ-UI-10).
     public var onlyMeaning: CardMeaning? {
