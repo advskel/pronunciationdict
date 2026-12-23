@@ -20,11 +20,14 @@ extension CategoryGroup {
         }
         let before = drafts
         let sounds = answer.meanings.map { sound(of: $0) }
-        mainSound = sounds.first.flatMap(\.self)
+        let bearers = zip(answer.meanings, sounds).map { meaning, sound in
+            sound.map { isBearer(meaning, saidOtherwiseThan: $0, by: answer) } == true
+        }
+        mainSound = bearers.first == true ? nil : sounds.first.flatMap(\.self)
         var movable = movableEntries(by: answer, sounds: sounds, isFictionAnswer: isFictionAnswer)
         let isAlone = movable.count == 1
         for (place, meaning) in answer.meanings.enumerated() {
-            guard let sound = sounds[place] else {
+            guard let sound = sounds[place], !bearers[place] else {
                 continue
             }
             let others = sounds.compactMap(\.self).filter { !$0.isSameSound(as: sound) }
@@ -38,14 +41,16 @@ extension CategoryGroup {
             }
         }
         if isAlone, let index = movable.first {
-            // Every meaning has its entry already, so the word joins that of its own sound.
+            // Every meaning has its entry already, so the word joins that of its own sound; a
+            // person's word said otherwise is a name.
             let own = answer.meanings.indices.first { place in
                 sounds[place].map { drafts[index].has($0) } == true
             }
             if let own {
                 let meaning = answer.meanings[own]
                 drafts[index].articleDetail = nil
-                try change(joining: index, to: meaning.kind, context: meaning.context)
+                let kind = bearers[own] ? EntryKind.name : meaning.kind
+                try change(joining: index, to: kind, context: meaning.context)
             }
         }
         try joinEqual()
@@ -204,6 +209,38 @@ extension CategoryGroup {
             }
         }
         try change(index, to: kind, context: context)
+    }
+
+    /// Whether a meaning is a person whom a source's entry already names, said otherwise than
+    /// the answer has it (REQ-CAT-4, D-425).
+    ///
+    /// The question for *Swayze* listed CMUdict's sweɪz, which the answer gives the person;
+    /// Patrick Swayze's own entry says ˈsweɪzi. A sound the answer calls a word too
+    /// (*Geronimo*), or that several source families give the spelling (*Euler*), stands.
+    ///
+    /// - Parameters:
+    ///   - meaning: The meaning.
+    ///   - sound: The sound the answer has for it.
+    ///   - answer: The answer.
+    /// - Returns: True when the source's entries stand for the person.
+    private func isBearer(
+        _ meaning: CategoryMeaning,
+        saidOtherwiseThan sound: AmericanIPA,
+        by answer: SpellingCategories
+    ) -> Bool {
+        let bearers = drafts.filter { $0.entryID.kind == .person && !$0.entry.context.isEmpty }
+        guard meaning.kind == .person, !bearers.isEmpty, !bearers.contains(where: { $0.has(sound) })
+        else {
+            return false
+        }
+        let isWord = answer.meanings.contains { other in
+            other.kind == .word && (try? AmericanIPA(other.ipa))?.isSameSound(as: sound) == true
+        }
+        let units = drafts.filter(\.entry.isPlain).flatMap(\.units).filter { unit in
+            unit.source != PipelineConstants.generated && unit.isSame(as: sound)
+        }
+        return !isWord
+            && Set(units.map(\.profile.family)).count < PipelineConstants.attestingFamilies
     }
 
     /// Gives the one entry that is a meaning already the answer's description, when it has none

@@ -237,7 +237,7 @@ internal struct CategoryGroup {
     internal mutating func respell(_ answer: SpellingCategories) throws(PipelineError) {
         for index in drafts.indices where drafts[index].entry.isPlain {
             let entry = drafts[index].entry
-            // A `name` takes the capitals of an answer that gives only a person.
+            // D-425: a `name` may be the word of an answer that gives only a person.
             let named = answer.meanings.first { $0.kind == entry.kind }
             let person = answer.meanings.first { $0.kind == .person }
             guard let meaning = named ?? (entry.kind == .name ? person : nil) else {

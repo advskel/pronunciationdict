@@ -158,19 +158,43 @@ internal struct CategoryMeaningTests {
     }
 
     @Test
-    internal func `D-447 an answer's person stands beside a person said otherwise (Swayze)`()
-        throws
-    {
+    internal func `D-425 a person's own entry says how the person is said (Swayze)`() throws {
         let patrick = try MergeFixture.specific(
             "wikipedia", "Swayze", .person, ["ˈsweɪzi"], context: "Patrick Swayze")
         let word = try MergeFixture.word("cmudict", "swayze", ["sweɪz"])
-        let result = try CategoryFixture.merge(
-            [patrick, word], "Swayze", [CategoryFixture.meaning(.person, "sweɪz")])
-        // REQ-CAT-4: no rule about who is famous changes the answer; the review's order does.
+        let person = CategoryFixture.meaning(.person, "sweɪz")
+        let name = CategoryFixture.meaning(.name, "sweɪz")
+        // The word is the surname, and the person's sound is the person's own.
+        for meanings in [[person, name], [person]] {
+            let result = try CategoryFixture.merge([patrick, word], "Swayze", meanings)
+            #expect(
+                CategoryFixture.lines(result) == ["Swayze: person, Patrick Swayze", "Swayze: name"])
+            #expect(result.entries.first?.entry.pronunciations.map(\.ipa) == ["ˈsweɪzi"])
+        }
+        // Without a person's entry of a source, and with one said so, the answer's person stands.
         #expect(
-            CategoryFixture.lines(result) == ["Swayze: person", "Swayze: person, Patrick Swayze"])
-        #expect(
-            result.entries.map { $0.entry.pronunciations.map(\.ipa) } == [["sweɪz"], ["ˈsweɪzi"]])
+            CategoryFixture.lines(try CategoryFixture.merge([word], "Swayze", [person])) == [
+                "Swayze: person"
+            ])
+    }
+
+    @Test
+    internal func `D-425 a sound several sources give, or a word's, is the person's too`() throws {
+        let leonhard = try MergeFixture.specific(
+            "sayhow", "Euler", .person, ["ˈjulɚ"], context: "Leonhard Euler")
+        let euler = try ["cmudict", "moby", "wiktionary"].map { source in
+            try MergeFixture.word(source, "euler", ["ˈɔɪlɚ"])
+        }
+        let person = CategoryFixture.meaning(.person, "ˈɔɪlɚ")
+        let three = try CategoryFixture.merge(euler + [leonhard], "Euler", [person])
+        #expect(three.entries.first?.entry.pronunciations.map(\.ipa) == ["ˈɔɪlɚ"])
+        let two = try CategoryFixture.merge(Array(euler.dropLast()) + [leonhard], "Euler", [person])
+        #expect(two.entries.first?.entry.pronunciations.map(\.ipa) == ["ˈjulɚ"])
+        let called = try CategoryFixture.merge(
+            Array(euler.dropLast()) + [leonhard],
+            "Euler",
+            [person, CategoryFixture.meaning(.word, "ˈɔɪlɚ")])
+        #expect(called.entries.first?.entry.pronunciations.map(\.ipa) == ["ˈɔɪlɚ"])
     }
 
     @Test

@@ -43,7 +43,7 @@ public struct CardBuilder: Sendable {
     /// - Returns: The entries that say something.
     private static func telling(_ entries: [Entry]) -> [Entry] {
         entries.filter { entry in
-            // REQ-UI-9: a bare person stays, whose sound an answer chose; it is not listed anyway
+            // A bare person has a sound that is the person's own (D-425), and is not listed anyway
             // beside a name (REQ-UI-10).
             guard entry.isBare, entry.kind != .person else {
                 return true
