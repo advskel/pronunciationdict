@@ -126,7 +126,7 @@ internal struct OrderLineTests {
     }
 
     @Test(arguments: [
-        #""order": []"#, #""order": [9]"#, #""order": [1, 1]"#, #""order": [1, 2, 3, 1]"#,
+        #""order": [9]"#, #""order": [1, 1]"#, #""order": [1, 2, 3, 1]"#,
         #""order": [1], "say": {"1": "z"}"#, #""order": [1], "say": {"x": "a"}"#,
         #""order": [1], "doubt": ["?"]"#, #""order": [1], "fix": [{"m": 1, "kind": "thing"}]"#,
         #""order": [1], "fix": [{"m": 1, "kind": "topic"}]"#, #""order": [1], "fix": [{"m": 1}]"#,
@@ -168,8 +168,12 @@ internal struct OrderLineTests {
         let whole =
             #""order": [\#(noun)], "use": {"\#(noun)": "a home", "\#(verb)": "to speak to"}"#
         #expect(try SpellingReviewFixture.kept(whole, for: question)?.uses[place] == "a home")
+        // A use may go without one, and an answer that cannot tell gives no order.
+        let partly = try SpellingReviewFixture.kept(
+            #""use": {"\#(noun)": "a home"}"#, for: question)
+        #expect(partly?.uses == [place: "a home"])
+        #expect(partly?.order.isEmpty == true)
         for wrong in [
-            #""order": [1]"#, #""order": [1], "use": {"\#(noun)": "a home"}"#,
             #""order": [1], "use": {"1": "the same", "2": "the same"}"#,
             #""order": [1], "use": {"1": "a (home)", "2": "to speak"}"#,
             #""order": [1], "use": {"1": "a home that is much too long for a card", "2": "x"}"#,

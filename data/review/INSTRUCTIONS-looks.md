@@ -1,6 +1,6 @@
 # Instructions for the second look at a proposed change
 
-Version 1, December 22, 2026. This file is the whole brief (REQ-REV-10, D-433). It is given to each
+Version 2, December 22, 2026. This file is the whole brief (REQ-REV-10, D-433). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it answers from what it knows, then writes its answers to the files its
 prompt names.
@@ -44,20 +44,20 @@ parentheses. The versions name meanings by those numbers.
 
 ## The answers
 
-Write one JSON object for each line:
+Write one line for each line you are given: its number, a bar, and your pick.
 
-```json
-{"n": 1, "pick": 1}
-{"n": 2, "pick": 1}
-{"n": 3, "pick": 2}
-{"n": 4, "pick": 2}
+```
+1|1
+2|1
+3|2
+4|2
 ```
 
-- `n`: the line's number. Every line has an answer.
-- `pick`: 1 or 2, the better version; 0 when neither is right or you cannot tell. With 0 nothing is
-  changed.
+- The number is the line's. Every line has an answer.
+- The pick is 1 or 2, the better version, or 0 when neither is right or you cannot tell. With 0
+  nothing is changed.
 
 ## What you write
 
-One JSON object a line, one for each line you are given, in order, nothing before or after: no
-heading, no code fence, no comment, and no other field.
+One answer a line, one for each line you are given, in order, nothing before or after: no heading, no
+code fence, and no comment.

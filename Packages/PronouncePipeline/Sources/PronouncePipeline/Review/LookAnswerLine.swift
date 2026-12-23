@@ -14,4 +14,15 @@ internal struct LookAnswerLine: ReviewAnswerLine, Hashable {
 
     /// The number of the better version, or 0 for neither.
     internal let pick: Int
+
+    /// Reads an answer: `12|1`, or the same as a JSON object.
+    ///
+    /// - Parameter text: The line.
+    /// - Returns: The answer, or nil for a line that is none.
+    internal static func read(_ text: String) -> Self? {
+        guard let short = short(text) else {
+            return json(text)
+        }
+        return Int(short.answer).map { Self(number: short.number, pick: $0) }
+    }
 }

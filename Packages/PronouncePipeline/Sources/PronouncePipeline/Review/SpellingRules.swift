@@ -99,23 +99,25 @@ internal struct SpellingRules {
         for letter in line.doubts {
             kept.doubts.append(try sound(named: letter))
         }
-        kept.uses = try uses(of: line, besides: kept.fixes)
+        kept.uses = try uses(of: line)
         return kept
     }
 
-    /// The order an answer gives, as places; none for a line with one meaning.
+    /// The order an answer gives, as places; none for a line with one meaning, or when the
+    /// reviewer cannot tell, which leaves today's.
     ///
     /// - Parameter line: The answer.
     /// - Returns: The places.
-    /// - Throws: `ReviewAnswerError` for no order, one too long, or a number the line lacks.
+    /// - Throws: `ReviewAnswerError` for an order that is too long, names a meaning twice, or has a
+    ///   number the line lacks.
     private func order(of line: SpellingAnswerLine) throws(ReviewAnswerError) -> [Int] {
-        guard question.meanings.count > 1 else {
+        guard question.meanings.count > 1, !line.order.isEmpty else {
             return []
         }
-        guard (1...PipelineConstants.mostOrdered).contains(line.order.count),
+        guard line.order.count <= PipelineConstants.mostOrdered,
             Set(line.order).count == line.order.count
         else {
-            throw ReviewAnswerError(reason: "no order of one to three meanings")
+            throw ReviewAnswerError(reason: "no order of at most three meanings")
         }
         var places: [Int] = []
         for number in line.order {
@@ -196,17 +198,15 @@ internal struct SpellingRules {
         )
     }
 
-    /// The explainers an answer gives (REQ-REV-13): one for every use without a description, none
-    /// for any other meaning.
+    /// The explainers an answer gives, of uses without a description (REQ-REV-13).
     ///
-    /// - Parameters:
-    ///   - line: The answer.
-    ///   - fixes: Its fixes, which say of a use that it is gone, or describe it.
+    /// One of any other meaning is passed over, and a use may go without one: a "past tense" needs
+    /// none.
+    ///
+    /// - Parameter line: The answer.
     /// - Returns: The explainers, by place.
-    /// - Throws: `ReviewAnswerError` for one that breaks a rule or is missing.
-    private func uses(of line: SpellingAnswerLine, besides fixes: [ReviewFix])
-        throws(ReviewAnswerError) -> [String: String]
-    {
+    /// - Throws: `ReviewAnswerError` for one that breaks a rule.
+    private func uses(of line: SpellingAnswerLine) throws(ReviewAnswerError) -> [String: String] {
         var uses: [String: String] = [:]
         for (number, text) in line.uses {
             let meaning = try meaning(numbered: number)
@@ -220,14 +220,6 @@ internal struct SpellingRules {
                 throw ReviewAnswerError(reason: "an explainer that cannot stand on a card")
             }
             uses[String(meaning.place)] = text
-        }
-        let fixed = Set(fixes.map(\.meaning))
-        let isMissing = question.meanings.contains { meaning in
-            !meaning.sense.isEmpty && meaning.detail == nil && uses[String(meaning.place)] == nil
-                && !fixed.contains(meaning.place)
-        }
-        guard !isMissing else {
-            throw ReviewAnswerError(reason: "a use without an explainer")
         }
         return uses
     }

@@ -89,6 +89,9 @@ internal struct ReviewStep {
             }
         }
         outcome.entries = entries.indices.flatMap { replaced[$0] ?? [entries[$0]] }
+        outcome.counts.unexplained = outcome.entries.count { entry in
+            !entry.sense.isEmpty && entry.detail == nil
+        }
         outcome.controls = candidates.picked()
         Self.sort(&outcome)
         return outcome

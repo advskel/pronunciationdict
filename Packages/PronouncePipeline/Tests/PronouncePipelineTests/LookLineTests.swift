@@ -63,6 +63,14 @@ internal struct LookLineTests {
     }
 
     @Test
+    internal func `REQ-REV-10 a pick is written in short, or as an object`() {
+        #expect(LookAnswerLine.read("7|2") == LookAnswerLine.read(#"{"n": 7, "pick": 2}"#))
+        #expect(LookAnswerLine.read("7|2")?.pick == 2)
+        #expect(LookAnswerLine.read("7|two") == nil)
+        #expect(LookAnswerLine.read("7") == nil)
+    }
+
+    @Test
     internal func `REQ-REV-10 a look holds for a change, whatever else is said about it`() {
         let first = Self.proposal()
         #expect(first.identity.count == PipelineConstants.lookDigits)

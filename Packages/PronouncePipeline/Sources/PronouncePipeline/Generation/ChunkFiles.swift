@@ -59,19 +59,26 @@ internal struct ChunkFiles {
     /// - Returns: The answers.
     /// - Throws: `PipelineError.missingInput` when a part cannot be read.
     internal func answers<Answer: Decodable>() throws(PipelineError) -> [Answer?] {
-        var answers: [Answer?] = []
+        try answerLines().map { try? JSONDecoder().decode(Answer.self, from: Data($0.utf8)) }
+    }
+
+    /// The lines of every part, joined in order, without the blank ones.
+    ///
+    /// - Returns: The lines.
+    /// - Throws: `PipelineError.missingInput` when a part cannot be read.
+    internal func answerLines() throws(PipelineError) -> [String] {
+        var lines: [String] = []
         for part in parts {
             guard let data = FileManager.default.contents(atPath: part.path),
                 let text = String(data: data, encoding: .utf8)
             else {
                 throw .missingInput(part.path)
             }
-            for line in text.split(whereSeparator: \.isNewline)
-            where !line.allSatisfy(\.isWhitespace) {
-                answers.append(try? JSONDecoder().decode(Answer.self, from: Data(line.utf8)))
-            }
+            lines += text.split(whereSeparator: \.isNewline)
+                .filter { !$0.allSatisfy(\.isWhitespace) }
+                .map(String.init)
         }
-        return answers
+        return lines
     }
 
     /// Writes the chunk's lines and its questions.

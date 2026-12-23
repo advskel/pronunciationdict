@@ -36,7 +36,7 @@ internal struct ReviewChunk<Line: ReviewLine> {
     /// - Returns: The answers.
     /// - Throws: `PipelineError.missingInput` when a part cannot be read.
     internal func answers() throws(PipelineError) -> [Line.Answer?] {
-        try files.answers()
+        try files.answerLines().map(Line.Answer.read)
     }
 
     /// The lines no part answers yet, as the next subagent is given them after a cut-off.

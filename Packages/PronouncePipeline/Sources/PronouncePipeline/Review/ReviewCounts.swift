@@ -17,4 +17,7 @@ internal struct ReviewCounts: Sendable, Hashable {
 
     /// How many agreed changes could not be made (REQ-ENT-2).
     internal var impossible = 0
+
+    /// How many uses of split words have nothing that tells them from the others (REQ-REV-13).
+    internal var unexplained = 0
 }

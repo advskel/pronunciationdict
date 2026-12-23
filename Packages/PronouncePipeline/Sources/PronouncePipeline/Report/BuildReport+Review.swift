@@ -32,6 +32,7 @@ extension BuildReport {
         lines += [
             "- Changes the second reviewer turned down: \(counts.refused); that could not be made "
                 + "(REQ-ENT-2): \(counts.impossible)",
+            "- Uses of split words without an explainer (REQ-REV-13): \(counts.unexplained)",
             "",
         ]
         return lines + measureTable(review.measure)

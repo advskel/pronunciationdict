@@ -1,6 +1,6 @@
 # Instructions for the review of spellings with one meaning
 
-Version 1, December 22, 2026. This file is the whole brief (REQ-REV-7, D-433). It is given to each
+Version 2, December 22, 2026. This file is the whole brief (REQ-REV-7, D-433). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it answers from what it knows, then writes its answers to the files its
 prompt names.
@@ -34,8 +34,8 @@ sure, leave it as it is.
   name comes from, and then a description. A line may have neither.
 - `(AI)` marks a description that no source gives. It may be right.
 - **Our own pronunciation, between slashes, may stand at the end of each line.** Then leave out
-  `ipa` when ours is right, and write it only when most Americans say it otherwise. When the lines
-  have none, always write `ipa`.
+  `ipa` when ours is right, so that `{"n": 6}` is a whole answer, and write it only when most
+  Americans say it otherwise. When the lines have none, always write the pronunciation.
 
 The categories, with the code you write for each: Word `word` (an ordinary word), Name `name` (a
 surname or a given name), Place `place`, Person `person`, Brand `brand` (a company, a product, an
@@ -46,18 +46,20 @@ Language / People `language`.
 
 ## The answers
 
-Write one JSON object for each line:
+Write one line for each line you are given. Most need only the pronunciation: then write the line's
+number, a bar, and the IPA, and nothing else. When something is wrong or missing, write a JSON object
+instead:
 
-```json
-{"n": 1, "ipa": "ˈlɛtəs"}
-{"n": 2, "ipa": "wəˈnætʃi"}
+```
+1|ˈlɛtəs
+2|wəˈnætʃi
 {"n": 3, "ipa": "kwəˈtʃɑn", "fix": {"kind": "language"}}
-{"n": 4, "ipa": "luˈpitə"}
-{"n": 5, "ipa": "ˈvæskɛz"}
+4|luˈpitə
+5|ˈvæskɛz
 ```
 
-- `n`: the line's number. Every line has an answer.
-- `ipa`: one pronunciation, the most common one in America, of the spelling as the meaning means
+- The number, `n` in an object: the line's. Every line has an answer.
+- The pronunciation, `ipa` in an object: one, the most common one in America, of the spelling as the meaning means
   it: a person's name as the person says it, a town as the people there say it, a fictional name as
   its author or its film says it, a brand as its company says it. Of a little word such as *to* or
   *for*, the full form, said alone. Of a name you have never heard, the
@@ -89,6 +91,6 @@ Only these symbols, for American English:
 
 ## What you write
 
-One JSON object a line, one for each line you are given, in order, nothing before or after: no
-heading, no code fence, no comment, and no field that is not named above. Leave out every field that
+One answer a line, one for each line you are given, in order, nothing before or after: no heading, no
+code fence, no comment, and in an object no field that is not named above. Leave out every field that
 has nothing to say. Name no maker of an AI and no AI model as the source of anything.

@@ -70,4 +70,29 @@ internal struct SpellingAnswerLine: ReviewAnswerLine, Hashable {
             fixes = try fields.decodeIfPresent([ReviewFix].self, forKey: .fixes) ?? []
         }
     }
+
+    /// Makes an answer of a pronunciation alone.
+    ///
+    /// - Parameters:
+    ///   - number: The line's number.
+    ///   - ipa: The pronunciation.
+    private init(number: Int, ipa: String) {
+        self.number = number
+        self.ipa = ipa
+        order = []
+        sounds = [:]
+        fixes = []
+        additions = []
+        doubts = []
+        uses = [:]
+    }
+
+    /// Reads an answer: `12|ˈlɛtəs`, a pronunciation and nothing else (REQ-REV-7), or a JSON
+    /// object.
+    ///
+    /// - Parameter text: The line.
+    /// - Returns: The answer, or nil for a line that is none.
+    internal static func read(_ text: String) -> Self? {
+        short(text).map { Self(number: $0.number, ipa: $0.answer) } ?? json(text)
+    }
 }

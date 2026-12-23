@@ -1,6 +1,6 @@
 # Instructions for the review of spellings with several meanings or sounds
 
-Version 1, December 22, 2026. This file is the whole brief (REQ-REV-6, D-433). It is given to each
+Version 2, December 22, 2026. This file is the whole brief (REQ-REV-6, D-433). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it answers from what it knows, then writes its answers to the files its
 prompt names.
@@ -60,8 +60,8 @@ Write one JSON object for each line:
 
 - `n`: the line's number. Every line has an answer.
 - `order`: the numbers of one to three meanings, **the one most Americans mean first when they look
-  the spelling up**. Leave it out only when the line has one meaning. Name as many as you are sure
-  of; the others follow as they are.
+  the spelling up**. Name as many as you are sure of; the others follow as they are. Leave it out
+  when the line has one meaning, or when you cannot tell at all.
   - An ordinary word comes before a rare name, and before a place or a thing that few know.
   - A very well-known person, place, or brand comes before an obscure one, and before a word that
     few use.
@@ -86,7 +86,7 @@ Write one JSON object for each line:
 - `use`: for a word listed more than once, each time with its part of speech. For **each** such
   meaning that has no description, a few words, at most 30 characters, that tell this use from
   the others, taken from the definitions: "where someone lives", "to speak to". No parentheses, not
-  the word itself, no two alike, and not only the part of speech.
+  the word itself, no two alike, and not only the part of speech. A "past tense" needs none.
 
 ## The IPA you write
 

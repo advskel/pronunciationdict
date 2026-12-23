@@ -68,6 +68,16 @@ internal struct SayLineTests {
     }
 
     @Test
+    internal func `REQ-REV-7 a pronunciation alone is written in short`() throws {
+        let short = try #require(SpellingAnswerLine.read("12|ˈlɛtəs"))
+        #expect(short == SpellingAnswerLine.read(#"{"n": 12, "ipa": "ˈlɛtəs"}"#))
+        #expect(SpellingAnswerLine.read(" 12 | ˌɹɛd ˈsɑks ")?.ipa == "ˌɹɛd ˈsɑks")
+        for none in ["12|", "|ˈlɛtəs", "12", "12|a|b", "twelve|ˈlɛtəs", #"{"ipa": "ˈlɛtəs"}"#] {
+            #expect(SpellingAnswerLine.read(none) == nil, "\(none)")
+        }
+    }
+
+    @Test
     internal func `REQ-REV-7 an answer without IPA fails, but where ours is shown`() throws {
         let line = try Self.line()
         #expect(try !Self.kept(#""add": []"#, for: line).0)
