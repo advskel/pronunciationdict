@@ -36,6 +36,12 @@ internal struct Merger: Sendable {
     /// The accepted answers of the review's list `senses` (REQ-REV-3).
     internal var senses = SenseAnswers.empty
 
+    /// The accepted answers about the descriptions the AI wrote (REQ-REV-9).
+    internal var descriptions = DescriptionAnswers.empty
+
+    /// What the second reviewers said of the proposed changes (REQ-REV-10).
+    internal var looks = LookAnswers.empty
+
     /// The evaluation set, whose same-spelling words are the review's hidden lines (REQ-REV-2).
     internal var evaluation: [EvaluationItem] = []
 
@@ -162,7 +168,7 @@ internal struct Merger: Sendable {
             names: names
         )
         .apply(to: &outcome.drafts)
-        var result = index(try sorted(outcome))
+        var result = try reviewed(try sorted(outcome), popularity: popularity)
         result.review = review
         result.originalsLeftOut = originalsLeftOut
         result.dropped = dropped
@@ -174,6 +180,25 @@ internal struct Merger: Sendable {
         result.questions = outcome.questions
         result.controls = controls
         result.categoryCounts = outcome.counts
+        return result
+    }
+
+    /// Applies the review's answers to the entries as they are to be written (REQ-REV-12), and
+    /// gives them their keys.
+    ///
+    /// - Parameters:
+    ///   - entries: The entries, in `sort` order.
+    ///   - popularity: The figures of their search keys.
+    /// - Returns: The merge's result.
+    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
+    private func reviewed(_ entries: [Entry], popularity: [String: Int]) throws(PipelineError)
+        -> MergeResult
+    {
+        var entries = entries
+        let step = DescriptionStep(answers: descriptions, looks: looks, popularity: popularity)
+        let outcome = try step.apply(to: &entries)
+        var result = index(entries)
+        result.descriptions = outcome
         return result
     }
 

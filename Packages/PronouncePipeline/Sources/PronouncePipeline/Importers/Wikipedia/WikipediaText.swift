@@ -25,6 +25,17 @@ internal enum WikipediaText {
     /// The templates that write a space.
     private static let spaceTemplates: Set<String> = ["nbsp", "thinsp"]
 
+    /// The templates that show their first parameter, which only `reading(_:)` keeps.
+    private static let shownTemplates: Set<String> = [
+        "nihongo", "nowrap", "nobr", "visible anchor", "vanchor", "transliteration", "script",
+    ]
+
+    /// The template of a measure, whose first two parameters are a number and its unit.
+    private static let measureTemplate = "convert"
+
+    /// How many parameters of a measure are shown.
+    private static let measureParts = 2
+
     /// The ʻokina (U+02BB).
     private static let okina = "\u{02BB}"
 
@@ -43,15 +54,43 @@ internal enum WikipediaText {
         guard let expanded = expandingTemplates(Wikitext.withoutComments(wikitext)) else {
             return nil
         }
-        let linked = expanded.replacing(#/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/#) { match in
-            match.output.1
-        }
-        let unitalic = linked.replacing("''", with: "")
+        let unitalic = unlinked(expanded).replacing("''", with: "")
         // A brace left over is a template never closed: markup, not text.
         guard !unitalic.contains("{{"), let text = html(unitalic), !text.isEmpty else {
             return nil
         }
         return text
+    }
+
+    /// Wikitext with each link as the text it shows.
+    ///
+    /// - Parameter text: The wikitext.
+    /// - Returns: The text.
+    private static func unlinked(_ text: String) -> String {
+        text.replacing(#/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/#) { match in
+            match.output.1
+        }
+    }
+
+    /// Wikitext without its comments and the templates that show no text, for a reader rather than
+    /// an importer: what is not known here is left out, not refused (REQ-REV-8).
+    ///
+    /// - Parameter wikitext: The wikitext.
+    /// - Returns: The wikitext, its links and marks still in it.
+    internal static func withoutTemplates(_ wikitext: String) -> String {
+        expandingTemplates(Wikitext.withoutComments(wikitext), leavingOutUnknown: true) ?? ""
+    }
+
+    /// The text of a line that `withoutTemplates(_:)` gave, as a reader sees it (REQ-REV-8).
+    ///
+    /// - Parameter line: The line.
+    /// - Returns: The text, without the brackets that a template left empty.
+    internal static func reading(_ line: String) -> String {
+        let marked = unlinked(line).replacing(#/'{2,5}/#, with: "")
+        let text = html(marked) ?? ""
+        return text.replacing(#/\s*\([\s,;:]*\)/#, with: "")
+            .replacing(#/\(\s*[,;:]\s*/#, with: "(")
+            .replacing(#/\s+([,.;:)])/#) { $0.output.1 }
     }
 
     /// The plain text of a short description, without marks of italics (D-423).
@@ -80,9 +119,14 @@ internal enum WikipediaText {
 
     /// Replaces each outermost template with the text it gives.
     ///
-    /// - Parameter text: The text.
-    /// - Returns: The text without templates, or nil when one is not known here.
-    private static func expandingTemplates(_ text: String) -> String? {
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - leavingOutUnknown: Whether a template not known here is left out.
+    /// - Returns: The text without templates, or nil when one is not known here and is not to be
+    ///   left out.
+    private static func expandingTemplates(_ text: String, leavingOutUnknown: Bool = false)
+        -> String?
+    {
         let characters = Array(text)
         let outermost = Wikitext.templates(in: characters).filter { $0.depth == 0 }
         guard !outermost.isEmpty else {
@@ -92,7 +136,8 @@ internal enum WikipediaText {
         var cursor = 0
         for template in outermost {
             guard let end = closingEnd(in: characters, from: template.start),
-                let replacement = replacement(for: template)
+                let replacement = leavingOutUnknown
+                    ? shown(by: template) : replacement(for: template)
             else {
                 return nil
             }
@@ -100,6 +145,20 @@ internal enum WikipediaText {
             cursor = end
         }
         return result + String(characters[cursor...])
+    }
+
+    /// The text a template shows a reader, as far as it is known here.
+    ///
+    /// - Parameter template: The template.
+    /// - Returns: Its text; nothing for a template not known here.
+    private static func shown(by template: WikiTemplate) -> String {
+        if template.key == measureTemplate {
+            return template.positional.prefix(measureParts).joined(separator: " ")
+        }
+        if shownTemplates.contains(template.key), let text = template.positional.first {
+            return expandingTemplates(text, leavingOutUnknown: true) ?? ""
+        }
+        return replacement(for: template) ?? ""
     }
 
     /// The text a known template gives.

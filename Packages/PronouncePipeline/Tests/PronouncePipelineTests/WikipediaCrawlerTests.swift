@@ -194,7 +194,7 @@ internal struct WikipediaCrawlerTests {
 
     @Test
     internal func `D-155 a title with a plus sign is sent encoded`() {
-        let url = WikipediaCrawler.url([("titles", "C++|A&B")])
+        let url = WikipediaAPI.url([("titles", "C++|A&B")])
         #expect(url.absoluteString.contains("titles=C%2B%2B%7CA%26B"))
         #expect(Self.items(url)["titles"] == "C++|A&B")
         #expect(url.absoluteString.hasPrefix("https://en.wikipedia.org/w/api.php?action=query"))

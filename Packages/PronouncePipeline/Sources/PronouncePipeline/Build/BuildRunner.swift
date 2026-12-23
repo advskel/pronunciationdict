@@ -130,6 +130,9 @@ internal struct BuildRunner {
         merger.senses = try SenseAnswers.read(
             folder: root.appendingPathComponent(PipelineConstants.reviewFolder),
             path: PipelineConstants.reviewFolder)
+        merger.descriptions = try DescriptionAnswers.read(
+            folder: root.appendingPathComponent(PipelineConstants.reviewFolder),
+            path: PipelineConstants.reviewFolder)
         let evaluationSet = root.appendingPathComponent(PipelineConstants.evaluationSetPath)
         if FileManager.default.fileExists(atPath: evaluationSet.path) {
             merger.evaluation = try EvaluationSet.read(root: root)

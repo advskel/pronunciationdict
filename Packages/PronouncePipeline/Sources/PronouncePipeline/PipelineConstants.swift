@@ -192,8 +192,11 @@ internal enum PipelineConstants {
     internal static let moby = SourceCode(rawValue: "moby")
 
     /// The sources pinned by a snapshot that cannot be downloaded again: Wikipedia's crawl
-    /// (D-155) and M1's archives of the two respelling sources, `sayhow` and `voa` (D-170).
-    internal static let snapshotSources: Set<SourceCode> = [wikipedia, sayHow, voa]
+    /// (D-155), M1's archives of the two respelling sources, `sayhow` and `voa` (D-170), and what
+    /// Wikipedia says about the described entries (REQ-REV-8).
+    internal static let snapshotSources: Set<SourceCode> = [
+        wikipedia, sayHow, voa, wikipediaEvidence,
+    ]
 
     /// P-SRC: the sources in rank order; the first has rank 1.
     internal static let sourcesByRank: [SourceCode] = [

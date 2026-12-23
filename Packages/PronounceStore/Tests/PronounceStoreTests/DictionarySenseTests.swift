@@ -50,6 +50,46 @@ internal struct DictionarySenseTests {
     }
 
     @Test
+    internal func `REQ-REV-8 the entries with a detail or a sense are read, but no name`()
+        async throws
+    {
+        let words = try await DictionaryReader(url: Self.affect()).describedEntries()
+        #expect(words.map(\.sense) == [[.verb], [.noun]])
+        let described = { (kind: EntryKind, detail: String?) throws in
+            try Entry(
+                spelling: "Peabody",
+                kind: kind,
+                pronunciations: [
+                    Pronunciation(
+                        ipa: "ˈpibədi",
+                        language: .americanEnglish,
+                        label: .common,
+                        sources: [SampleDictionary.wikipedia],
+                        confidence: 0.85
+                    )
+                ],
+                detail: detail,
+                isDetailFromAI: kind == .place
+            )
+        }
+        let entries = try [
+            described(.place, "City in Massachusetts"), described(.name, "surname"),
+            described(.brand, nil),
+        ]
+        let contents = DictionaryContents(
+            dataVersion: SampleDictionary.dataVersion,
+            sources: SampleDictionary.sources,
+            entries: entries.enumerated().map { place, entry in
+                IndexedEntry(entry: entry, sort: place + 1, keys: ["peabody"])
+            },
+            searchKeys: [SearchKeyRow(key: "peabody", popularity: 1, display: "Peabody")]
+        )
+        let url = try SampleDictionary.newURL()
+        try DictionaryWriter.write(contents, to: url)
+        #expect(try await DictionaryReader(url: url).describedEntries() == [entries[0]])
+    }
+
+    @Test
     internal func `REQ-DB-1 a sense that names no part of speech is damage`() throws {
         let url = try Self.affect()
         try DatabaseQueue(path: url.path).write { database in

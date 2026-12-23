@@ -1,0 +1,86 @@
+import Foundation
+
+/// The accepted answers of the review's lists `contexts` and `search`, from `data/review/`
+/// (REQ-REV-9).
+internal struct DescriptionAnswers: Sendable {
+    /// No answers.
+    internal static let empty = Self(contexts: [], searches: [])
+
+    /// The answers from the evidence, by what they are about.
+    private let contexts: [DescriptionKey: DescriptionAnswer]
+
+    /// The answers from a search of the web, by what they are about.
+    private let searches: [DescriptionKey: DescriptionAnswer]
+
+    /// The descriptions with an answer.
+    internal var keys: Set<DescriptionKey> { Set(contexts.keys).union(searches.keys) }
+
+    /// Indexes answers; of two about one description, the later counts.
+    ///
+    /// - Parameters:
+    ///   - contexts: The answers from the evidence.
+    ///   - searches: The answers from a search of the web.
+    internal init(contexts: [DescriptionAnswer], searches: [DescriptionAnswer]) {
+        self.contexts = Dictionary(contexts.map { ($0.key, $0) }) { _, later in later }
+        self.searches = Dictionary(searches.map { ($0.key, $0) }) { _, later in later }
+    }
+
+    /// Reads the files `contexts-<n>.jsonl` and `search-<n>.jsonl` of a folder.
+    ///
+    /// - Parameters:
+    ///   - folder: The folder, `data/review/`.
+    ///   - path: Its path from the repository's folder, for errors.
+    /// - Returns: The answers; none when the folder has none.
+    /// - Throws: `PipelineError` for a file that cannot be read or a line that is no answer.
+    internal static func read(folder: URL, path: String) throws(PipelineError) -> Self {
+        Self(
+            contexts: try answers(of: .contexts, folder: folder, path: path),
+            searches: try answers(of: .search, folder: folder, path: path)
+        )
+    }
+
+    /// Reads a list's files.
+    ///
+    /// - Parameters:
+    ///   - list: The list.
+    ///   - folder: The folder.
+    ///   - path: Its path from the repository's folder, for errors.
+    /// - Returns: The answers, in the files' order.
+    /// - Throws: `PipelineError` for a file that cannot be read or a line that is no answer.
+    private static func answers(of list: ReviewList, folder: URL, path: String)
+        throws(PipelineError) -> [DescriptionAnswer]
+    {
+        var answers: [DescriptionAnswer] = []
+        for name in ReviewChunkName.accepted(list, in: folder) {
+            answers += try CategoryLines.read(
+                folder.appendingPathComponent("\(name).\(PipelineConstants.recordsExtension)"),
+                path: "\(path)/\(name)")
+        }
+        return answers
+    }
+
+    /// The answer about a description: the one from the evidence, or for one it left open, the one
+    /// from a search, if there is one.
+    ///
+    /// - Parameter key: What it is about.
+    /// - Returns: The answer and the list it is of, or nil when it was never asked about.
+    internal func answer(for key: DescriptionKey) -> (list: ReviewList, answer: DescriptionAnswer)?
+    {
+        if let answer = contexts[key], answer.judgment != .open {
+            return (.contexts, answer)
+        }
+        if let answer = searches[key] {
+            return (.search, answer)
+        }
+        return contexts[key].map { (.contexts, $0) }
+    }
+
+    /// Whether a description is to be looked up on the web: the evidence left it open, and no
+    /// search was made.
+    ///
+    /// - Parameter key: What it is about.
+    /// - Returns: True when it is.
+    internal func isToBeSearched(_ key: DescriptionKey) -> Bool {
+        contexts[key]?.judgment == .open && searches[key] == nil
+    }
+}
