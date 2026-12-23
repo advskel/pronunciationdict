@@ -118,12 +118,7 @@ internal struct DisplayTextsLibraryTests {
                 "Clear your recent searches and saved answers? Favorites are kept."
             ),
             (DisplayTexts.sources, "Sources"), (DisplayTexts.done, "Done"),
-            (DisplayTexts.showSources, "Show sources"), (DisplayTexts.alsoSaid, "Also said"),
-            (
-                DisplayTexts.showSourcesHelp,
-                "Shows where each pronunciation comes from. AI answers and guesses are always "
-                    + "marked."
-            ),
+            (DisplayTexts.alsoSaid, "Also said"),
             (DisplayTexts.cancel, "Cancel"), (DisplayTexts.dataSources, "Data Sources"),
             (DisplayTexts.licenses, "Licenses"), (DisplayTexts.about, "About"),
             (

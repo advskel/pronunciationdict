@@ -18,15 +18,18 @@ extension DisplayTexts {
             comment: "P-ENT-2: the label original, after the language's name")
     }
 
-    /// REQ-UI-10: the line under a spelling, a kind and what names its meanings.
+    /// REQ-UI-10: a word's parts of speech, then which use it is (D-437, D-440).
     ///
     /// - Parameters:
-    ///   - kind: The kind's name.
-    ///   - titles: What names its meanings.
-    /// - Returns: The text, such as "Place · Peabody, Massachusetts".
-    internal static func kindJoin(_ kind: String, _ titles: String) -> LocalizedStringResource {
+    ///   - sense: The parts of speech.
+    ///   - explainer: Which use it is.
+    /// - Returns: The text, such as "noun (fish)".
+    internal static func explainedUse(_ sense: String, _ explainer: String)
+        -> LocalizedStringResource
+    {
         LocalizedStringResource(
-            "\(kind) · \(titles)", comment: "REQ-UI-10: between kind and context")
+            "\(sense) (\(explainer))",
+            comment: "REQ-UI-10: a word's part of speech, then which use of the word it is")
     }
 
     /// REQ-UI-10, REQ-UI-11: two meanings of a line, or two notes, with a semicolon between them.

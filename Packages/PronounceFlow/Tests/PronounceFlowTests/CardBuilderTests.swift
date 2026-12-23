@@ -71,7 +71,7 @@ internal struct CardBuilderTests {
     {
         let read = try await Self.fixtureCards("read")
         #expect(read.map { $0.pronunciations.map(\.ipa) } == [["ɹid"], ["ɹɛd"]])
-        #expect(read.map(\.lines) == [["Word · verb"], ["Word · verb, past tense"]])
+        #expect(read.map(\.lines) == [["Word · verb"], ["Word · past tense"]])
         #expect(read.map { $0.pronunciations.map(\.note) } == [[nil], [nil]])
     }
 

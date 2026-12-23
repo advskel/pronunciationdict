@@ -36,7 +36,7 @@ anything else (D-58, D-283).
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-ENT-1 | Kinds, in display order, as code and text shown (D-394) | `word` "Word", `name` "Name", `place` "Place", `person` "Person", `brand` "Brand", `organization` "Organization", `fiction` "Fiction", `myth` "Myth & religion", `title` "Title", `medicine` "Medicine", `science` "Science", `language` "Language or people"; and last `topic` "Topic", which only a record before the category step (REQ-CAT-1) or an old favorite may have |
+| P-ENT-1 | Kinds, in display order, as code and text shown (D-394, D-440) | `word` "Word", `name` "Name", `place` "Place", `person` "Person", `brand` "Brand", `organization` "Organization", `fiction` "Fiction", `myth` "Myth / Religion", `title` "Title", `medicine` "Medicine", `science` "Science", `language` "Language / People"; and last `topic` "Topic", which only a record before the category step (REQ-CAT-1) or an old favorite may have |
 | P-ENT-2 | Labels, as code and text shown | `common` "Common US"; `also` "Also heard"; `local` "Local"; `self` "Own pronunciation"; `american` "American English"; `original` "<Language> (original)", with the language named in English without region or script (D-129); `derived` "From its parts"; `ai` "AI answer"; `guess` "On-phone guess". `common`, `also`, `american`, and `derived` are stored and not shown (D-431) |
 | P-ENT-3 | Tags on a pronunciation | `noun`, `verb`, `adjective`, `adverb`, `past`, `past participle`, `present`, `determiner`, `pronoun`, `preposition`, `interjection`, `conjunction`, `numeral`, `stressed`, and `usage:<text>`. The five after `determiner` were added by D-98 |
 | P-ENT-4 | Language code for American English | `en-US` |
@@ -189,7 +189,8 @@ in manifest order (D-117).
 | P-UI-1 | Smallest contrast between the accent color and each background it stands on, in light and in dark appearance (REQ-A11Y-3, REQ-UI-27, D-329) | 4.5:1, as WCAG 2 computes contrast |
 | P-UI-2 | Other American English sounds a card lists before "N more" (REQ-UI-11) | 4 |
 | P-UI-3 | Usages written in plain words (REQ-MRG-6, D-437) | "strong form", "stressed form", "stressed": "when stressed"; "weak form", "unstressed form", "unstressed": "when unstressed"; "prevocalic", "weak form before vowels": "before vowels"; "weak form before consonants": "before consonants"; "rhotic": left out |
-| P-UI-4 | Strength of the accent color behind a tinted tag (REQ-UI-27) | 12% |
+| P-UI-4 | *Removed by D-440.* It was the strength of the accent color behind a tinted tag | |
+| P-UI-5 | Text styles of a card, the system's own, which follow Dynamic Type (REQ-UI-27, D-441) | Its spelling: large title, or the first of title and title 2 that fits on one line, and title 2 on several lines when none does; its own pronunciation's respelling: title 2 in bold; its tags, what stands beside and under them, and the notes: footnote. A favorite's spelling: title 2 |
 
 ## 15. Merge and categories (P-MRG, P-CAT)
 

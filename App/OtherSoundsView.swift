@@ -11,9 +11,6 @@ internal struct OtherSoundsView: View {
     /// The card.
     internal let card: EntryCard
 
-    /// Whether the rows show their sources.
-    internal let showsSources: Bool
-
     /// Whether every American English sound shows.
     @State private var showsAll = false
 
@@ -29,7 +26,7 @@ internal struct OtherSoundsView: View {
     internal var body: some View {
         VStack(alignment: .leading) {
             Text(DisplayTexts.alsoSaid)
-                .font(.footnote.weight(.semibold))
+                .font(.cardContext)
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             ForEach(shown, id: \.self) { row($0) }
@@ -39,7 +36,7 @@ internal struct OtherSoundsView: View {
                     showsAll.toggle()
                 } label: {
                     buttonText
-                        .font(.subheadline)
+                        .font(.cardContext)
                         .padding(.vertical, Self.buttonReach)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
@@ -66,6 +63,6 @@ internal struct OtherSoundsView: View {
     /// - Returns: The row.
     private func row(_ pronunciation: CardPronunciation) -> some View {
         OtherSoundRow(
-            pronunciation: pronunciation, spelling: card.spelling, showsSources: showsSources)
+            pronunciation: pronunciation, spelling: card.spelling, showsSources: false)
     }
 }

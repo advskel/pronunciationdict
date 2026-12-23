@@ -65,9 +65,9 @@ internal struct FavoritesScreen: View {
             // REQ-SEC-4: the copy's text is shown as plain text only.
             VStack(alignment: .leading) {
                 Text(verbatim: item.spelling)
-                    .font(.headline)
+                    .font(.rowSpelling)
                 if let line = DisplayTexts.names(of: item) {
-                    NamesLineView(line: line, isFirst: true)
+                    NamesLineView(line: line)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -75,7 +75,7 @@ internal struct FavoritesScreen: View {
             .accessibilityAction { open(item) }
             if let card = item.card, let first = card.pronunciations.first {
                 // D-335: its Listen button is a target of its own; a tap elsewhere opens it.
-                PronunciationRow(pronunciation: first, spelling: card.spelling, showsSources: false)
+                PronunciationRow(pronunciation: first, spelling: card.spelling)
             }
         }
         .accessibilityElement(children: .contain)

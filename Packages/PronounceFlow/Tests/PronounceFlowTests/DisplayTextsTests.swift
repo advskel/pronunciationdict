@@ -128,12 +128,29 @@ internal struct DisplayTextsTests {
     @Test(arguments: [
         (EntryKind.word, "Word"), (.name, "Name"), (.place, "Place"), (.person, "Person"),
         (.organization, "Organization"), (.topic, "Topic"), (.brand, "Brand"),
-        (.fiction, "Fiction"), (.myth, "Myth & religion"), (.title, "Title"),
-        (.medicine, "Medicine"), (.science, "Science"), (.language, "Language or people"),
+        (.fiction, "Fiction"), (.myth, "Myth / Religion"), (.title, "Title"),
+        (.medicine, "Medicine"), (.science, "Science"), (.language, "Language / People"),
     ])
     internal func `D-130 each kind has its name (R1-28)`(_ kind: EntryKind, _ text: String) throws {
         #expect(DisplayTexts.kindName(of: kind) == text)
         #expect(try Self.catalogText(text) == text)
+    }
+
+    @Test
+    internal func `REQ-A11Y-1 a kind's name is said without its slash (D-440)`() throws {
+        for kind in EntryKind.allCases {
+            let line = KindMeanings(kind: kind, meanings: [CardMeaning(kind: kind)])
+            let spoken = DisplayTexts.spokenHead(of: line)
+            #expect(!spoken.contains("/"), "\(spoken)")
+            #expect(try Self.catalogText(spoken) == spoken)
+        }
+        let people = KindMeanings(
+            kind: .language, meanings: [CardMeaning(kind: .language, detail: "Peoples")])
+        #expect(DisplayTexts.tag(of: people) == "Language / People")
+        #expect(DisplayTexts.spokenLine(of: people) == "Language or people, Peoples")
+        #expect(
+            DisplayTexts.spokenListButton(for: people, isOpen: true)
+                == "Show less, Language or people")
     }
 
     @Test

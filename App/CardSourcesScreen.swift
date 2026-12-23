@@ -1,8 +1,8 @@
 import PronounceFlow
 import SwiftUI
 
-/// The sources of a card's sounds, opened from its long press whatever the setting, so that every
-/// entry leads to its Wikipedia article (REQ-UI-14, D-431, `09` §2).
+/// The sources of a card's sounds, opened by its Sources button or from its long press, so that
+/// every entry leads to its Wikipedia article (REQ-UI-14, D-439, `09` §2).
 internal struct CardSourcesScreen: View {
     /// The card.
     internal let card: EntryCard

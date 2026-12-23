@@ -1,8 +1,8 @@
 import PronounceFlow
 import SwiftUI
 
-/// What stands under a pronunciation: its warning, always, and its sources and the "Checked" mark
-/// when the user asks for them (REQ-UI-12, REQ-UI-13, D-431).
+/// What stands under a pronunciation: its warning, always, and in the sheet of a card's sources its
+/// source line and the "Checked" mark (REQ-UI-12 to -14, D-439).
 internal struct PronunciationMarks: View {
     /// The pronunciation.
     internal let pronunciation: CardPronunciation

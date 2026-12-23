@@ -111,8 +111,7 @@ internal struct CardStack: View {
         #endif
     }
 
-    /// A card with its star, its menu, and its source names that open Data Sources
-    /// (REQ-UI-13, REQ-UI-14).
+    /// A card with its Sources button and its star (REQ-UI-14).
     ///
     /// - Parameters:
     ///   - card: The card.

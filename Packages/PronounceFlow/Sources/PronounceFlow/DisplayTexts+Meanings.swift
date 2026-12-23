@@ -21,23 +21,43 @@ extension DisplayTexts {
         LocalizedStringResource("Show less", comment: "REQ-UI-10: closes a kind's full list")
     }
 
-    /// The tag of a line: its kind, and for a word split by them its parts of speech (REQ-UI-10,
-    /// D-430).
+    /// The tag of a line: its kind, and nothing else (REQ-UI-10, D-440).
     ///
     /// - Parameter line: The kind's meanings.
-    /// - Returns: The tag, such as "Word · verb".
+    /// - Returns: The tag, such as "Word" or "Language / People".
     public static func tag(of line: KindMeanings) -> String {
-        let kind = kindName(of: line.kind)
-        return line.sense.isEmpty
-            ? kind : String(localized: kindJoin(kind, senseText(of: line.sense)))
+        kindName(of: line.kind)
     }
 
-    /// What stands beside a line's tag: what names its first meaning (REQ-UI-10).
+    /// A word's uses, each its parts of speech and, in parentheses, which use it is, joined by
+    /// commas (REQ-UI-10, D-430, D-440).
     ///
-    /// - Parameter line: The kind's meanings.
-    /// - Returns: The text; nil for a meaning that is only its kind.
-    public static func mainTitle(of line: KindMeanings) -> String? {
-        line.meanings.first.flatMap { title(of: $0) }
+    /// - Parameters:
+    ///   - line: The kind's meanings.
+    ///   - reading: Whether the text is shown or spoken.
+    /// - Returns: The text, such as "noun (fish), verb"; nil for a line without uses.
+    public static func uses(of line: KindMeanings, _ reading: Reading = .shown) -> String? {
+        let texts = line.uses.map { use -> String in
+            let sense = senseText(of: [use.sense])
+            guard let explainer = use.explainer else {
+                return sense
+            }
+            let text = String(localized: explainedUse(sense, explainer))
+            return use.isExplainerFromAI ? markedAsAI(text, reading) : text
+        }
+        return texts.isEmpty ? nil : joinedByCommas(texts)
+    }
+
+    /// What stands beside a line's tag: a word's uses, or what names the first meaning
+    /// (REQ-UI-10).
+    ///
+    /// - Parameters:
+    ///   - line: The kind's meanings.
+    ///   - reading: Whether the text is shown or spoken.
+    /// - Returns: The text, such as "Nancy, France" or "noun (fish)"; nil for a meaning that is
+    ///   only its kind.
+    public static func mainTitle(of line: KindMeanings, _ reading: Reading = .shown) -> String? {
+        uses(of: line, reading) ?? line.meanings.first.flatMap { title(of: $0, reading) }
     }
 
     /// What stands under a line's tag: its first meaning's detail, without the years at its end,
@@ -48,13 +68,14 @@ extension DisplayTexts {
     ///   - reading: Whether the text is shown or spoken.
     /// - Returns: The text, such as "American actor; also Don Swayze"; nil when there is none.
     public static func underTitle(of line: KindMeanings, _ reading: Reading = .shown) -> String? {
-        let main = line.meanings.first.flatMap { meaning in
+        let besideTag = line.namesFirstBesideTag ? 1 : 0
+        let main = line.meanings.prefix(besideTag).first.flatMap { meaning in
             meaning.detailBesideTitle.map { detail in
                 let short = withoutYears(detail)
                 return meaning.isDetailFromAI ? markedAsAI(short, reading) : short
             }
         }
-        let others = line.shown.dropFirst().compactMap { title(of: $0, reading) }
+        let others = line.shown.dropFirst(besideTag).compactMap { title(of: $0, reading) }
         let also = others.isEmpty ? nil : String(localized: alsoText(joinedBySemicolons(others)))
         let parts = [main, also].compactMap(\.self)
         return parts.isEmpty ? nil : joinedBySemicolons(parts)
@@ -87,7 +108,7 @@ extension DisplayTexts {
     {
         let name =
             meaning.sense.isEmpty
-            ? title(of: meaning) ?? kindName(of: meaning.kind) : senseText(of: meaning.sense)
+            ? title(of: meaning) ?? kindName(of: meaning.kind) : senseText(of: [meaning.sense])
         switch label {
         case .local:
             return String(localized: localText(name))
@@ -168,17 +189,27 @@ extension DisplayTexts {
         String(localized: moreText(count.formatted()))
     }
 
-    /// What VoiceOver says for a line of what a card names: its tag and names, then what stands
+    /// What VoiceOver says for a line of what a card names: its kind and names, then what stands
     /// under them (REQ-A11Y-1).
     ///
     /// - Parameter line: The line.
-    /// - Returns: The text, such as "Person · Patrick Swayze, American actor".
+    /// - Returns: The text, such as "Person, Patrick Swayze, American actor".
     public static func spokenLine(of line: KindMeanings) -> String {
-        let title = line.meanings.first.flatMap { self.title(of: $0, .spoken) }
-        let parts = [tag(of: line), title, underTitle(of: line, .spoken)].compactMap(\.self)
-        return parts.dropFirst().reduce(parts[0]) { text, part in
-            String(localized: commaJoin(text, part))
-        }
+        joinedByCommas(
+            [
+                spokenKindName(of: line.kind), mainTitle(of: line, .spoken),
+                underTitle(of: line, .spoken),
+            ].compactMap(\.self))
+    }
+
+    /// What VoiceOver says at the head of a kind's full list: its kind, and a word's uses
+    /// (REQ-A11Y-1).
+    ///
+    /// - Parameter line: The kind's meanings.
+    /// - Returns: The text, such as "Person" or "Word, noun (fish)".
+    public static func spokenHead(of line: KindMeanings) -> String {
+        joinedByCommas(
+            [spokenKindName(of: line.kind), uses(of: line, .spoken)].compactMap(\.self))
     }
 
     /// What VoiceOver says for the button that opens or closes a kind's full list: its text, then
@@ -190,7 +221,18 @@ extension DisplayTexts {
     /// - Returns: The label, such as "16 more, Person" or "Show less, Person".
     public static func spokenListButton(for line: KindMeanings, isOpen: Bool) -> String {
         let text = isOpen ? String(localized: showLess) : moreButton(for: line)
-        return String(localized: commaJoin(text, tag(of: line)))
+        return String(localized: commaJoin(text, spokenKindName(of: line.kind)))
+    }
+
+    /// Joins parts with commas: a word's uses, or what VoiceOver says of a line (REQ-UI-10,
+    /// REQ-A11Y-1).
+    ///
+    /// - Parameter parts: The parts.
+    /// - Returns: The text; empty for no part.
+    internal static func joinedByCommas(_ parts: [String]) -> String {
+        parts.dropFirst().reduce(parts.first ?? "") { line, part in
+            String(localized: commaJoin(line, part))
+        }
     }
 
     /// Joins parts with semicolons: a line's meanings, or a pronunciation's notes (REQ-UI-10,

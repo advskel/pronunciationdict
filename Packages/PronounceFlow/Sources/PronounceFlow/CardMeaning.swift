@@ -12,6 +12,10 @@ public struct CardMeaning: Sendable, Hashable {
     /// it tells the user nothing (*Texas*, a place named "Texas").
     public let contextIsSpelling: Bool
 
+    /// The part in parentheses of a context that is otherwise the card's spelling, such as
+    /// "drink" of "Mate (drink)" (REQ-UI-10); nil for any other context.
+    public let qualifier: String?
+
     /// The detail, if any; nil for an entry the lookup built, whose card says what it was built
     /// from instead (REQ-UI-15).
     public let detail: String?
@@ -59,6 +63,7 @@ public struct CardMeaning: Sendable, Hashable {
         Self(
             kind: kind,
             context: title ?? "",
+            qualifier: qualifier,
             detail: detailBesideTitle,
             isDetailFromAI: detail != nil && isDetailFromAI,
             sense: sense,
@@ -72,6 +77,7 @@ public struct CardMeaning: Sendable, Hashable {
     ///   - kind: The kind.
     ///   - context: The context, or empty.
     ///   - contextIsSpelling: Whether the context is only the card's spelling.
+    ///   - qualifier: The part in parentheses of a context that is otherwise the spelling.
     ///   - detail: The detail, if any.
     ///   - isDetailFromAI: Whether the AI pass wrote the detail.
     ///   - sense: The parts of speech that go with the sound, for a split word.
@@ -80,6 +86,7 @@ public struct CardMeaning: Sendable, Hashable {
         kind: EntryKind,
         context: String = "",
         contextIsSpelling: Bool = false,
+        qualifier: String? = nil,
         detail: String? = nil,
         isDetailFromAI: Bool = false,
         sense: [PronunciationTag] = [],
@@ -88,6 +95,7 @@ public struct CardMeaning: Sendable, Hashable {
         self.kind = kind
         self.context = context
         self.contextIsSpelling = contextIsSpelling
+        self.qualifier = qualifier
         self.detail = detail
         self.isDetailFromAI = isDetailFromAI
         self.sense = sense

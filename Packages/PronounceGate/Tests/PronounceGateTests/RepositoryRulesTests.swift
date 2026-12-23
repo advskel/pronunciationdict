@@ -28,12 +28,14 @@ internal struct RepositoryRulesTests {
     private static let screenTexts = [
         "Local", "Own pronunciation", "%@ (original)", "Small on-phone model",
         "Apple Intelligence",
-        "Word", "Name", "Place", "Person", "Brand", "Organization", "Fiction", "Myth & religion",
-        "Title", "Medicine", "Science", "Language or people", "Topic",
+        "Word", "Name", "Place", "Person", "Brand", "Organization", "Fiction", "Myth / Religion",
+        "Title", "Medicine", "Science", "Language / People", "Topic",
+        // D-440: VoiceOver's reading of the two kinds with a slash.
+        "Myth or religion", "Language or people",
         "Word or name", "Type a word or a name, then tap Search.", "No pronunciation found",
         "May be wrong", "Checked", "The dictionary is missing or damaged. Reinstall the app.",
         "This dictionary is too new for this version of the app. Update the app.",
-        "%@ · %@", "%@, %@", "/%@/", "Source: %@", "Sources: %@",
+        "%@ (%@)", "%@, %@", "/%@/", "Source: %@", "Sources: %@",
         "Search %@ ms; key list loading", "Search %@ ms; key list %@ ms, %@ MB",
         "Showing results for %@.", "Search instead for %@.", "Did you mean", "from %@", "%@ + %@",
         "IPA, %@", "testset.jsonl is not in this build.",
@@ -57,8 +59,7 @@ internal struct RepositoryRulesTests {
         "noun", "verb", "adjective", "adverb", "past tense", "past participle", "present tense",
         "determiner", "pronoun", "preposition", "interjection", "conjunction", "numeral",
         "also %@", "Also said", "AI answer, may be wrong", "On-phone guess, may be wrong",
-        "Sources", "Done", "Show sources",
-        "Shows where each pronunciation comes from. AI answers and guesses are always marked.",
+        "Sources", "Done",
         "With the model's weights, bart_g2p.safetensors, from "
             + "PeterReid/graphemes_to_phonemes_en_us on Hugging Face, also under the Apache "
             + "License 2.0.",

@@ -40,7 +40,7 @@ internal struct DisplayTextsCatalogTests {
         let licenses = ["CC-BY-SA-4.0", "Apache-2.0", "BSD-2-Clause"]
         let fixed: [(LocalizedStringResource, String)] = [
             (DisplayTexts.originalLabel("Italian"), "Italian (original)"),
-            (DisplayTexts.kindJoin("Place", "Peabody"), "Place · Peabody"),
+            (DisplayTexts.explainedUse("noun", "fish"), "noun (fish)"),
             (DisplayTexts.semicolonJoin("Lima, Ohio", "Lima"), "Lima, Ohio; Lima"),
             (DisplayTexts.moreText("16"), "16 more"),
             (DisplayTexts.alsoText("Lima, Ohio"), "also Lima, Ohio"),

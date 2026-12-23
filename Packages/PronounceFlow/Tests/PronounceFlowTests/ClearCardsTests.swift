@@ -4,7 +4,7 @@ import Testing
 @testable import PronounceFlow
 
 /// Tests of clear cards: whose each sound is, tags with parts of speech, and what is not shown
-/// (REQ-UI-10, REQ-UI-11, REQ-UI-14, D-430, D-431).
+/// (REQ-UI-10, REQ-UI-11, REQ-UI-14, D-430, D-431, D-440).
 internal struct ClearCardsTests {
     /// A word's entry for one use.
     ///
@@ -27,14 +27,6 @@ internal struct ClearCardsTests {
         )
     }
 
-    /// The tag of each line of each card.
-    ///
-    /// - Parameter cards: The cards.
-    /// - Returns: The tags, by card.
-    private static func tags(_ cards: [EntryCard]) -> [[String]] {
-        cards.map { $0.names.map(DisplayTexts.tag) }
-    }
-
     @Test
     internal func `REQ-UI-10 each use said its own way has a card with its part of speech`()
         throws
@@ -43,9 +35,9 @@ internal struct ClearCardsTests {
             try Self.word("affect", [.verb], ["əˈfɛkt"], hint: nil),
             try Self.word("affect", [.noun], ["ˈæfɛkt"], hint: nil),
         ])
-        #expect(Self.tags(affect) == [["Word · verb"], ["Word · noun"]])
+        #expect(affect.map(\.lines) == [["Word · verb"], ["Word · noun"]])
         #expect(DisplayTexts.copiedLine(of: affect[0]) == "affect (verb): /əˈfɛkt/, uh-FEKT")
-        // D-437: the hint stands beside the tag.
+        // D-437: the hint stands after the part of speech, in parentheses (D-440).
         let bass = TestEntries.cards([
             try Self.word("bass", [.noun], ["bæs"], hint: "fish"),
             try Self.word("bass", [.noun], ["beɪs"], hint: "sound"),
@@ -53,33 +45,123 @@ internal struct ClearCardsTests {
         ])
         #expect(
             bass.map(\.lines) == [
-                ["Word · noun · fish", "Name · surname"], ["Word · noun · sound"],
+                ["Word · noun (fish)", "Name · surname"], ["Word · noun (sound)"],
             ])
-        #expect(bass[0].names.map(DisplayTexts.mainTitle) == ["fish", "surname"])
+        #expect(
+            bass[0].names.map { DisplayTexts.mainTitle(of: $0) } == ["noun (fish)", "surname"])
+        #expect(DisplayTexts.spokenLine(of: bass[0].names[0]) == "Word, noun (fish)")
+        #expect(DisplayTexts.copiedLine(of: bass[0]) == "bass (noun): /bæs/, BASS")
         let read = TestEntries.cards([
             try Self.word("read", [.verb], ["ɹid"], hint: nil),
             try Self.word("read", [.verb, .past], ["ɹɛd"], hint: nil),
         ])
-        #expect(Self.tags(read) == [["Word · verb"], ["Word · verb, past tense"]])
-        #expect(DisplayTexts.spokenLine(of: read[1].names[0]) == "Word · verb, past tense")
+        #expect(read.map(\.lines) == [["Word · verb"], ["Word · past tense"]])
+        #expect(DisplayTexts.spokenLine(of: read[1].names[0]) == "Word, past tense")
+    }
+
+    @Test(arguments: [
+        ([PronunciationTag.noun], "noun"), ([.noun, .adjective], "noun, adjective"),
+        ([.preposition, .adverb, .adjective], "preposition, adverb, adjective"),
+        // A form of a verb says by itself that the word is one.
+        ([.verb, .past], "past tense"), ([.verb, .pastParticiple], "past participle"),
+        ([.verb, .present], "present tense"), ([.noun, .verb, .past], "noun, past tense"),
+        ([.verb, .past, .adjective], "past tense, adjective"),
+    ])
+    internal func `D-440 the tag is the kind alone, and the parts of speech stand beside it`(
+        _ sense: [PronunciationTag], _ text: String
+    ) {
+        let line = KindMeanings(kind: .word, meanings: [], uses: [WordUse(sense: sense)])
+        #expect(DisplayTexts.tag(of: line) == "Word")
+        #expect(DisplayTexts.uses(of: line) == text)
+        #expect(DisplayTexts.mainTitle(of: line) == text)
+        #expect(DisplayTexts.underTitle(of: line) == nil)
+        #expect(DisplayTexts.spokenLine(of: line) == "Word, \(text)")
+        #expect(DisplayTexts.spokenHead(of: line) == "Word, \(text)")
+        #expect(DisplayTexts.spokenListButton(for: line, isOpen: true) == "Show less, Word")
     }
 
     @Test
-    internal func `REQ-UI-10 a word's article stands in its line, and two uses have two`() throws {
-        let bow = try #require(
-            TestEntries.cards([
-                try Self.word("bow", [.noun], ["boʊ"], hint: nil),
-                try TestEntries.said("bow", .word, ["boʊ"], "Bow tie", detail: "Necktie"),
-            ]).first)
-        #expect(bow.lines == ["Word · noun · Bow tie"])
+    internal func `D-440 a card has one word line, its uses joined by commas`() throws {
         // *address* the noun is said both ways, the verb one: one card, whose other sound says
         // that it is the noun's (D-412).
         let address = TestEntries.cards([
             try Self.word("address", [.verb], ["əˈdɹɛs"], hint: nil),
             try Self.word("address", [.noun], ["ˈædɹɛs", "əˈdɹɛs"], hint: nil),
         ])
-        #expect(Self.tags(address) == [["Word · verb", "Word · noun"]])
+        #expect(address.map(\.lines) == [["Word · verb, noun"]])
         #expect(address[0].otherSounds.map(\.whose) == [["noun"]])
+        #expect(address[0].onlyMeaning == nil)
+        #expect(DisplayTexts.copiedLine(of: address[0]).hasPrefix("address (verb, noun): "))
+        let sound = ["ɹɛd"]
+        let uses = [
+            try Self.word("red", [.verb], sound, hint: nil),
+            try Self.word("red", [.noun, .adjective], sound, hint: "metal"),
+            try Self.word("red", [.verb, .past], sound, hint: nil),
+            try TestEntries.said("Red", .name, sound, "", detail: "surname"),
+            try Self.word("red", [.noun], sound, hint: "a color, or a wine"),
+            try Self.word("red", [.verb], sound, hint: nil),
+        ]
+        let card = try #require(TestEntries.cards(uses).first)
+        // "verb" stays beside "past tense" when a use of its own is the plain verb.
+        #expect(
+            card.lines == [
+                "Word · verb, noun, adjective (metal), past tense, noun (a color, or a wine)",
+                "Name · surname",
+            ])
+    }
+
+    @Test
+    internal func `D-440 an article explains a noun, and any other is named under the line`()
+        throws
+    {
+        // The title's own part in parentheses is the explainer, its description stands under.
+        let mate = try #require(
+            TestEntries.cards([
+                try Self.word("mate", [.noun], ["ˈmɑteɪ"], hint: nil),
+                try TestEntries.said("mate", .word, ["ˈmɑteɪ"], "Mate (drink)", detail: "Herbal"),
+                try TestEntries.said("mate", .word, ["ˈmɑteɪ"], "Yerba mate", detail: "Plant"),
+            ]).first?.names.first)
+        #expect(DisplayTexts.mainTitle(of: mate) == "noun (drink)")
+        #expect(DisplayTexts.underTitle(of: mate) == "Herbal; also Yerba mate")
+        #expect(DisplayTexts.spokenLine(of: mate) == "Word, noun (drink), Herbal; also Yerba mate")
+        // A title that is another name stands whole; "(1)" of another title is no part of it.
+        let won = try #require(
+            TestEntries.cards([
+                try Self.word("won", [.noun], ["wɑn"], hint: nil),
+                try TestEntries.said("won", .word, ["wɑn"], "Korean won (1902)", detail: "Money"),
+            ]).first?.names.first)
+        #expect(DisplayTexts.mainTitle(of: won) == "noun (Korean won (1902))")
+        // The article that says what the hint says is that use; another is not.
+        for (title, under) in [("Bass (sound)", "Tone"), ("Bass (voice)", "also Bass (voice)")] {
+            let bass = try #require(
+                TestEntries.cards([
+                    try Self.word("bass", [.noun], ["beɪs"], hint: "sound"),
+                    try TestEntries.said("bass", .word, ["beɪs"], title, detail: "Tone"),
+                ]).first?.names.first)
+            #expect(DisplayTexts.mainTitle(of: bass) == "noun (sound)")
+            #expect(DisplayTexts.underTitle(of: bass) == under)
+        }
+        // A verb is no thing: its article is named under it.
+        let winding = try #require(
+            TestEntries.cards([
+                try Self.word("winding", [.verb], ["ˈwaɪndɪŋ"], hint: nil),
+                try TestEntries.said(
+                    "winding", .word, ["ˈwaɪndɪŋ"], "Winding hole", detail: "Part of a canal"),
+            ]).first?.names.first)
+        #expect(DisplayTexts.mainTitle(of: winding) == "verb")
+        #expect(DisplayTexts.underTitle(of: winding) == "also Winding hole")
+    }
+
+    @Test
+    internal func `D-406 an explainer the AI wrote is marked wherever it shows`() {
+        let use = WordUse(sense: [.noun], explainer: "where one lives", isExplainerFromAI: true)
+        let line = KindMeanings(
+            kind: .word, meanings: [], uses: [use, WordUse(sense: [.verb], explainer: "speak to")])
+        #expect(
+            DisplayTexts.mainTitle(of: line) == "noun (where one lives) (AI), verb (speak to)")
+        #expect(
+            DisplayTexts.spokenLine(of: line)
+                == "Word, noun (where one lives), written by AI, verb (speak to)")
     }
 
     @Test
@@ -150,15 +232,5 @@ internal struct ClearCardsTests {
                 try TestEntries.entry("Blorp", .place, [guess], context: "Blorp, Ohio", detail: nil)
             ]).first)
         #expect(place.lines == ["Place · Blorp, Ohio"])
-    }
-
-    @MainActor
-    @Test
-    internal func `REQ-USR-5 Show sources is off at first, and is kept`() {
-        let store = StandInSettings()
-        let settings = DisplaySettings(store: store)
-        #expect(!settings.showsSources)
-        settings.showsSources = true
-        #expect(DisplaySettings(store: store).showsSources)
     }
 }

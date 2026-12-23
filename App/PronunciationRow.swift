@@ -1,17 +1,14 @@
 import PronounceFlow
 import SwiftUI
 
-/// A card's own pronunciation, large: any label that says whose it is, its respelling, its IPA,
-/// its Listen button, its note, and its marks (REQ-UI-11, REQ-UI-12, REQ-UI-22).
+/// A card's own pronunciation: any label that says whose it is, its respelling in bold, its IPA,
+/// its Listen button, its note, and its warning (REQ-UI-11, REQ-UI-12, REQ-UI-22, D-441).
 internal struct PronunciationRow: View {
     /// The pronunciation.
     internal let pronunciation: CardPronunciation
 
     /// The card's spelling, which the Listen button speaks (REQ-UI-28).
     internal let spelling: String
-
-    /// Whether the row shows its sources.
-    internal let showsSources: Bool
 
     /// The text size, which at accessibility sizes puts the Listen button under the respelling
     /// (REQ-A11Y-2, D-335).
@@ -33,6 +30,9 @@ internal struct PronunciationRow: View {
                         heading
                         ipaLine
                     }
+                    // D-336: read whole before the button beside it, which stands higher than
+                    // the IPA and would come between the two.
+                    .accessibilityElement(children: .contain)
                     Spacer()
                     ListenButton(pronunciation: pronunciation, spelling: spelling)
                         .alignmentGuide(.respellingLine) { $0[VerticalAlignment.center] }
@@ -40,9 +40,9 @@ internal struct PronunciationRow: View {
             }
             if let note = pronunciation.note {
                 Text(verbatim: note)
-                    .font(.subheadline)
+                    .font(.cardContext)
             }
-            PronunciationMarks(pronunciation: pronunciation, showsSources: showsSources)
+            PronunciationMarks(pronunciation: pronunciation, showsSources: false)
         }
     }
 
@@ -56,7 +56,7 @@ internal struct PronunciationRow: View {
             }
             if let respelling = pronunciation.respelling {
                 Text(verbatim: respelling)
-                    .font(.title.bold())
+                    .font(.cardRespelling)
                     .alignmentGuide(.respellingLine) { $0[VerticalAlignment.center] }
             }
         }

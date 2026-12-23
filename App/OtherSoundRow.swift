@@ -42,7 +42,7 @@ internal struct OtherSoundRow: View {
     @ViewBuilder private var texts: some View {
         if let respelling = pronunciation.respelling {
             Text(verbatim: respelling)
-                .font(.body.weight(.semibold))
+                .font(.body)
         }
         // D-168: an original-language IPA stands without slashes. D-331: how it is read.
         Text(verbatim: DisplayTexts.ipa(of: pronunciation))
@@ -51,7 +51,7 @@ internal struct OtherSoundRow: View {
             .accessibilityLabel(Text(verbatim: DisplayTexts.spokenIPA(pronunciation.ipa)))
         if let aside = DisplayTexts.aside(of: pronunciation) {
             Text(verbatim: aside)
-                .font(.subheadline)
+                .font(.cardContext)
         }
     }
 }

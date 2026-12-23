@@ -11,7 +11,8 @@ import SwiftSyntax
 /// - A shared-row button: a button that stands in a stack with other views, without a button
 ///   style; in a `List` it takes a tap anywhere on the row (REQ-UI-15).
 /// - A narrow tap area: `.contentShape` on a view that does not first span the row's width, so
-///   that only its text takes a tap (REQ-UI-17, D-335).
+///   that only its text takes a tap (REQ-UI-17, D-335). An icon button that first widens its
+///   own area with padding is meant to be narrow (REQ-UI-14, D-439).
 internal enum ViewRuleScan {
     /// The calls whose label takes the accent color.
     private static let tintedCalls: Set<String> = ["Button", "Link"]
@@ -79,7 +80,8 @@ internal enum ViewRuleScan {
         }
     }
 
-    /// Each `.contentShape` on a view that does not first span the row's width (R4-38).
+    /// Each `.contentShape` on a view that does not first span the row's width (R4-38), and is no
+    /// icon with room around it (D-439).
     ///
     /// - Parameter source: Swift code.
     /// - Returns: Each such call, as written.
@@ -100,7 +102,9 @@ internal enum ViewRuleScan {
                     argument.label?.text == "maxWidth"
                         && argument.expression.trimmedDescription == ".infinity"
                 } == true
-            return isFrame && spans ? nil : call.trimmedDescription
+            let modifiers = member.base.map { modifierChain(of: $0).modifiers } ?? []
+            let isIcon = modifiers.first == "padding" && modifiers.contains("labelStyle")
+            return (isFrame && spans) || isIcon ? nil : call.trimmedDescription
         }
     }
 

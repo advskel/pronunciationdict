@@ -1,6 +1,18 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ (%@)" : {
+      "comment" : "REQ-UI-10: a word's part of speech, then which use of the word it is",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        }
+      }
+    },
     "%@ (%@): %@" : {
       "comment" : "D-252: the copied line of a card with a context",
       "extractionState" : "manual",
@@ -93,18 +105,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ more"
-          }
-        }
-      }
-    },
-    "%@ · %@" : {
-      "comment" : "REQ-UI-10: between kind and context",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
           }
         }
       }
@@ -434,7 +434,7 @@
       }
     },
     "Done" : {
-      "comment" : "D-431: closes a card's sources",
+      "comment" : "D-439: closes a card's sources",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -493,8 +493,20 @@
         }
       }
     },
+    "Language / People" : {
+      "comment" : "D-440: the kind language, a language or a people",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language / People"
+          }
+        }
+      }
+    },
     "Language or people" : {
-      "comment" : "D-394: the kind language, a language or a people",
+      "comment" : "D-440: VoiceOver's reading of the kind language",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -589,14 +601,26 @@
         }
       }
     },
-    "Myth & religion" : {
-      "comment" : "D-394: the kind myth",
+    "Myth / Religion" : {
+      "comment" : "D-440: the kind myth",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Myth & religion"
+            "value" : "Myth / Religion"
+          }
+        }
+      }
+    },
+    "Myth or religion" : {
+      "comment" : "D-440: VoiceOver's reading of the kind myth",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Myth or religion"
           }
         }
       }
@@ -865,18 +889,6 @@
         }
       }
     },
-    "Show sources" : {
-      "comment" : "D-431: the switch in Settings",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show sources"
-          }
-        }
-      }
-    },
     "Showing results for %@." : {
       "comment" : "REQ-UI-15: the correction line, the correction in italics",
       "extractionState" : "manual",
@@ -885,18 +897,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Showing results for %@."
-          }
-        }
-      }
-    },
-    "Shows where each pronunciation comes from. AI answers and guesses are always marked." : {
-      "comment" : "D-431: under the switch in Settings",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows where each pronunciation comes from. AI answers and guesses are always marked."
           }
         }
       }
@@ -938,7 +938,7 @@
       }
     },
     "Sources" : {
-      "comment" : "D-431: shows a card's sources",
+      "comment" : "D-439: shows a card's sources",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1154,7 +1154,7 @@
       }
     },
     "adjective" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1166,7 +1166,7 @@
       }
     },
     "adverb" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1190,7 +1190,7 @@
       }
     },
     "conjunction" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1202,7 +1202,7 @@
       }
     },
     "determiner" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1226,7 +1226,7 @@
       }
     },
     "interjection" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1238,7 +1238,7 @@
       }
     },
     "noun" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1250,7 +1250,7 @@
       }
     },
     "numeral" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1262,7 +1262,7 @@
       }
     },
     "past participle" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1274,7 +1274,7 @@
       }
     },
     "past tense" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1286,7 +1286,7 @@
       }
     },
     "preposition" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1298,7 +1298,7 @@
       }
     },
     "present tense" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1310,7 +1310,7 @@
       }
     },
     "pronoun" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1334,7 +1334,7 @@
       }
     },
     "verb" : {
-      "comment" : "D-430: a tag's part of speech",
+      "comment" : "D-430: a part of speech",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

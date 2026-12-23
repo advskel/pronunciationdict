@@ -1,4 +1,5 @@
 import PronounceFlow
+import PronounceKit
 import SwiftUI
 
 /// What a card names, under its spelling: one line for each kind, and for a line with more
@@ -15,25 +16,24 @@ internal struct CardNamesView: View {
     internal let card: EntryCard
 
     /// The lines whose full list is open.
-    @State private var openLines: Set<KindMeanings.Heading> = []
+    @State private var openLines: Set<EntryKind> = []
 
     /// The lines.
     internal var body: some View {
         // Each line is an element of its own for VoiceOver (REQ-A11Y-1).
         VStack(alignment: .leading, spacing: Self.lineSpace) {
-            ForEach(card.names, id: \.heading) { line in
-                let isFirst = line.heading == card.names.first?.heading
-                if openLines.contains(line.heading) {
-                    fullList(line, isFirst: isFirst)
+            ForEach(card.names, id: \.kind) { line in
+                if openLines.contains(line.kind) {
+                    fullList(line)
                 } else {
-                    NamesLineView(line: line, isFirst: isFirst)
+                    NamesLineView(line: line)
                     if line.hiddenCount > 0 {
                         moreButton(line)
                     }
                 }
             }
         }
-        .font(.subheadline)
+        .font(.cardContext)
         // The view stays when the next result's first card takes its place: that one starts
         // closed.
         .onChange(of: card) { openLines = [] }
@@ -46,7 +46,7 @@ internal struct CardNamesView: View {
     private func moreButton(_ line: KindMeanings) -> some View {
         // REQ-A11Y-4: the list opens at once, without motion.
         Button {
-            openLines.insert(line.heading)
+            openLines.insert(line.kind)
         } label: {
             tappable(Text(verbatim: DisplayTexts.moreButton(for: line)))
         }
@@ -58,13 +58,13 @@ internal struct CardNamesView: View {
     /// A kind's full list: the kind, each meaning on a line of its own with its detail under it,
     /// and the button that closes the list (REQ-UI-10).
     ///
-    /// - Parameters:
-    ///   - line: The kind's meanings.
-    ///   - isFirst: Whether the line is the card's first.
+    /// - Parameter line: The kind's meanings.
     /// - Returns: The list's view.
     @ViewBuilder
-    private func fullList(_ line: KindMeanings, isFirst: Bool) -> some View {
-        TagView(text: DisplayTexts.tag(of: line), isFilled: isFirst)
+    private func fullList(_ line: KindMeanings) -> some View {
+        TagLineView(tag: DisplayTexts.tag(of: line), title: DisplayTexts.uses(of: line))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: DisplayTexts.spokenHead(of: line)))
         ForEach(line.meanings, id: \.self) { meaning in
             VStack(alignment: .leading) {
                 if let title = DisplayTexts.title(of: meaning),
@@ -82,7 +82,7 @@ internal struct CardNamesView: View {
             .accessibilityElement(children: .combine)
         }
         Button {
-            openLines.remove(line.heading)
+            openLines.remove(line.kind)
         } label: {
             tappable(Text(DisplayTexts.showLess))
         }

@@ -48,28 +48,15 @@ extension DisplayTexts {
         LocalizedStringResource("Share", comment: "D-257: shares a card's line")
     }
 
-    /// D-431: the long press's action that shows a card's sources, and the title of what it opens.
+    /// D-439: the name of a card's Sources button and of its action in the long press, and the
+    /// title of the sheet they open.
     public static var sources: LocalizedStringResource {
-        LocalizedStringResource("Sources", comment: "D-431: shows a card's sources")
+        LocalizedStringResource("Sources", comment: "D-439: shows a card's sources")
     }
 
-    /// D-431: the button that closes a card's sources.
+    /// D-439: the button that closes a card's sources.
     public static var done: LocalizedStringResource {
-        LocalizedStringResource("Done", comment: "D-431: closes a card's sources")
-    }
-
-    /// D-431: Settings' switch for the sources under each pronunciation (REQ-UI-18).
-    public static var showSources: LocalizedStringResource {
-        LocalizedStringResource("Show sources", comment: "D-431: the switch in Settings")
-    }
-
-    /// D-431: what the switch does, under it (REQ-UI-18).
-    public static var showSourcesHelp: LocalizedStringResource {
-        LocalizedStringResource(
-            """
-            Shows where each pronunciation comes from. AI answers and guesses are always marked.
-            """,
-            comment: "D-431: under the switch in Settings")
+        LocalizedStringResource("Done", comment: "D-439: closes a card's sources")
     }
 
     /// REQ-UI-11: the heading of a card's other sounds.
@@ -237,7 +224,8 @@ extension DisplayTexts {
         let said = saidPart(of: first)
         let named = card.onlyMeaning.flatMap { $0.contextIsSpelling ? nil : $0.context } ?? ""
         // D-430: a word split by its parts of speech says which it is.
-        let context = named.isEmpty ? senseText(of: card.names.first?.sense ?? []) : named
+        let context =
+            named.isEmpty ? senseText(of: card.names.first?.uses.map(\.sense) ?? []) : named
         let line =
             context.isEmpty
             ? String(localized: copiedText(card.spelling, said: said))

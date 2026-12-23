@@ -13,9 +13,6 @@ internal enum FlowConstants {
     /// P-UI-2: the other American English sounds a card lists before its "more" button (REQ-UI-11).
     internal static let otherSoundsShown = 4
 
-    /// REQ-USR-5: the key of "Show sources" in `UserDefaults`.
-    internal static let showsSourcesKey = "showsSources"
-
     /// REQ-UI-13, D-159: the address an article's title follows.
     internal static let wikipediaArticleBase = "https://en.wikipedia.org/wiki/"
 

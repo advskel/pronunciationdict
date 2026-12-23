@@ -44,9 +44,10 @@ public struct EntryCard: Sendable, Hashable {
         pronunciations.dropFirst().filter { !$0.language.isAmericanEnglish }
     }
 
-    /// The one meaning of a card that names one thing; nil for a card with more (REQ-UI-10).
+    /// The one meaning of a card that names one thing; nil for a card with more, and for a word's
+    /// uses (REQ-UI-10).
     public var onlyMeaning: CardMeaning? {
-        guard names.count == 1, let line = names.first, line.meanings.count == 1 else {
+        guard names.count == 1, let line = names.first, line.uses.isEmpty, line.count == 1 else {
             return nil
         }
         return line.meanings.first

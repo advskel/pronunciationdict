@@ -93,6 +93,28 @@ public struct CardBuilder: Sendable {
                 .prefix(FlowConstants.meaningsShown))
     }
 
+    /// The part in parentheses of an entry's context when the rest is its spelling, as Wikipedia
+    /// tells apart the articles of one title (REQ-UI-10).
+    ///
+    /// - Parameter entry: The entry.
+    /// - Returns: The part, such as "drink" of "Mate (drink)"; nil for any other context.
+    private static func qualifier(of entry: Entry) -> String? {
+        let context = entry.context
+        guard context.last == ")", let open = context.lastIndex(of: "("), open > context.startIndex
+        else {
+            return nil
+        }
+        let space = context.index(before: open)
+        let part = context[context.index(after: open)...].dropLast()
+        guard context[space] == " ", !part.isEmpty,
+            SpellingKeys.mergeKey(String(context[..<space]))
+                == SpellingKeys.mergeKey(entry.spelling)
+        else {
+            return nil
+        }
+        return String(part)
+    }
+
     /// The notes of a sound's forms, each once and none that only ends another, with semicolons
     /// between them (REQ-UI-11).
     ///
@@ -161,6 +183,7 @@ public struct CardBuilder: Sendable {
                 context: entry.context,
                 contextIsSpelling: SpellingKeys.mergeKey(entry.context)
                     == SpellingKeys.mergeKey(entry.spelling),
+                qualifier: Self.qualifier(of: entry),
                 // REQ-UI-15: a built card names its base or parts in a line of its own.
                 detail: builtFrom.isEmpty ? entry.detail : nil,
                 isDetailFromAI: entry.isDetailFromAI,
@@ -173,7 +196,7 @@ public struct CardBuilder: Sendable {
             main.kind == .word && main.context.isEmpty && entries.count == 1
             && main.pronunciations.allSatisfy { $0.label == .guess }
         let lines = isOnlyGuess ? [] : KindMeanings.grouped(meanings)
-        let namesSeveral = lines.flatMap(\.meanings).count > 1
+        let namesSeveral = lines.map(\.count).reduce(0, +) > 1
         return EntryCard(
             position: position,
             spelling: main.spelling,

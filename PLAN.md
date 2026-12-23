@@ -2028,7 +2028,7 @@ shows nothing the reader did not ask for.
 review (REQ-REV-1 to -4); `06` §3, §5, §7 to §9 (REQ-UI-9 to -15, -17 to
 -19, -27, REQ-A11Y-1, -3, flows 1, 3, 4, 5); `07` §1, §3 (REQ-FLOW-9,
 -10, REQ-WF-1, -3); `09` §1 to §3 (REQ-LIC-6, REQ-PRIV-4); D-430 to
-D-432, D-437, D-438; P-ENT-2, P-CAT-7, and new values. The rules change
+D-432, D-437 to D-441; P-ENT-1, P-ENT-2, P-CAT-7, and new values. The rules change
 when the milestone begins; until then the spec describes the app as it
 is.
 
@@ -2051,17 +2051,17 @@ is.
   and a log, in `data/review/`; a reviewer agent of its own, whose only
   tool writes its answers.
 - [x] **The cards** (D-430), in `PronounceFlow` and the app: a tag with
-  the category, and for such a word the part of speech ("Word · verb"),
-  filled for the first meaning and tinted for the others, what it names
-  beside it, and the first one's description under it; the respelling
-  larger; the other sounds under one heading, "Also said", in one row
+  the category, outlined (D-440), beside it what it names, for such a
+  word its uses ("noun (fish), verb"), and the first one's description
+  under it; the entry much larger, the pronunciation the only bold text, and the
+  context small (D-441); the other sounds under one heading, "Also said", in one row
   each, saying whose the sound is when the first meaning is not said so
   (*Nancy*, France), at most four and then "N more".
 - [x] **Labels and sources** (D-431): "Common US", "American English",
-  "Also heard", and "From its parts" are not shown; "Show sources" in
-  Settings, off, kept in `UserDefaults`, with Apple's privacy manifest
-  naming that category; the AI's marks always shown; "Sources" in a
-  card's long press, so that each entry still links to its article.
+  "Also heard", and "From its parts" are not shown; the sources in a
+  sheet, opened by a button beside each card's star and from its long
+  press (D-439, which took the place of a switch in Settings), so that
+  each entry still links to its article; the AI's marks always shown.
 - [x] **Possessives** typed without an apostrophe show again when they are
   another word, said as their base makes them (*karens*: Karen's); those
   that only repeat the word, and the odd ones out (*months'*, mɑnθs),
@@ -2078,9 +2078,10 @@ is.
 
 **Tests:** the split of a word by its answer, and a word of one meaning
 left whole; schema 3; an old favorite's copy; the review's check at its
-pass mark; which labels show; whose a sound is; sources on and off, with
-the AI's marks in both; the setting kept; the tag's contrast in light and
-dark; the privacy manifest; a planted fault for the review's data.
+pass mark; which labels show; whose a sound is; the tags' names, shown
+and spoken; a word's uses beside its tag, on one line, and the article
+that explains one; the tag's color, with no fill; the one bold text; the privacy
+manifest, which declares nothing; a planted fault for the review's data.
 
 **Decisions:** settled in planning on December 22, 2026: D-430 to D-432,
 and in a second pass that day D-437 and D-438 (O-254, O-255); O-253's
@@ -2089,7 +2090,9 @@ overturn before the start: "Also heard" and "From its parts" go too; the
 "Checked" mark shows with the sources; "Sources" in the long press; four
 other sounds, then "N more", with the original-language ones always
 shown; a guess without a "Word" tag; notes in plain words; a person's
-years only in the full list; the possessives as above.
+years only in the full list; the possessives as above. On seeing the
+cards the owner asked for a Sources button in place of the switch, short
+and outlined tags, and one bold text (D-439 to D-441).
 
 **Setup:** none before the start. At the end the owner's iPhone, unlocked
 and connected, for the test build. The agent runs the 18 batches on the
@@ -2097,7 +2100,7 @@ owner's subscription, about 1.1 million tokens.
 
 **Manual verification:** on the phone: *affect*, *bow*, *bass*, *lead*,
 *read*, *koch*, *lebron*, *nancy*, *croissant*, *the*, *geralt*,
-*blorpington*, *karens*; Show sources on and off, and Sources in the long
+*blorpington*, *karens*; the book beside the star, and Sources in the long
 press; a star on each card of *affect*, then Favorites; the largest text
 size, dark appearance, and VoiceOver's headings; the Timing check
 (P-DEV-3, -4).
@@ -2121,7 +2124,7 @@ are, by category and by source.
 
 **Spec:** `02` §1; `05` §4, §4.1, §4.2, §5 (REQ-REV, REQ-MRG-3,
 REQ-CAT-4, REQ-IDX-3); `07` §1 (REQ-FLOW-4); `08` §2, §3 (REQ-GEN-1,
-REQ-EVAL); `09` §2; D-433 to D-435; P-REV, P-GEN-5. The rules change when
+REQ-EVAL); `09` §2; D-433 to D-435, D-442; P-REV, P-GEN-5. The rules change when
 the milestone begins.
 
 | Checked | What happens |
@@ -2129,6 +2132,7 @@ the milestone begins.
 | Which card, which sound of a card, and which person or place comes first | corrected, when two reviewers agree |
 | Category, part of speech, series, description; a meaning on the wrong card, or that the spelling does not have | corrected, when two reviewers agree |
 | A well-known meaning that is missing | added with an AI sound, marked as one, when two reviewers agree |
+| A use of a word that is said its own way, without an explainer (*address*, noun and verb) | a few words written for it (D-442) |
 | A pronunciation | never changed: measured, and the doubtful ones listed |
 
 - [ ] The rules above rewritten, and `CLAUDE.md` shortened: its milestone
@@ -2154,6 +2158,10 @@ the milestone begins.
   only what no review covers, and no longer who is famous (D-425); the
   dictionary rebuilt; the 20,000 most popular searches compared; the
   owner sees 50.
+- [ ] **An explainer for every use** of a word split by its parts of
+  speech (D-442), in stage A: 1,386 of the 1,419 words lack one for some
+  use. A few words, written by the reviewer where no source gives one;
+  the source's own stay (*bass*, "fish").
 - [ ] **Stage B,** the 49,877 with one meaning that are popular or that
   the AI described (100 batches), and **stage C,** the other 575,186
   (1,151 batches), in groups of about 96, each checked and committed, so
@@ -2178,7 +2186,9 @@ has changed; two reviewers who disagree; the measure's classes; a
 reference's partial forms and half-given phrases; no line of a private
 reference in a tracked file.
 
-**Decisions:** settled in planning on December 22, 2026: D-433 to D-435.
+**Decisions:** settled in planning on December 22, 2026: D-433 to D-435,
+and D-442 on seeing M30's cards. To decide when it begins: O-253, and how
+an explainer the AI wrote is marked (O-257).
 The agent's own choices, which the owner can overturn before the start:
 two reviewers for each change; shuffled lines; the pronunciation written
 blind; a missing word only when an open source has it; for stage C only
@@ -2190,7 +2200,7 @@ stage A, and a second reference dictionary if they want it compared. The
 agent's: about 100 small requests to Wikidata, for the pilot's counts.
 
 **Manual verification:** on the phone: *lebron*, *mahler*, *assad*,
-*amor*, *live*, *object*, and ten searches of the owner's own.
+*amor*, *live*, *object*, *address*, and ten searches of the owner's own.
 
 **Exit:** the boxes of §2.3.
 
@@ -2452,3 +2462,5 @@ against the code.
 | 2026-12-22 | M30, clear cards, and M31, the full AI review, planned with the owner after they tried build 6 on the iPhone (D-430 to D-435), followed by R7. Neither is started: each begins at the owner's word. Version 1.0 waits for both (D-435), so M22 comes after R7. O-253's five rules are taken up there: the possessives in M30, the order in M31. |
 | 2026-12-22 | M30's second planning pass (`/prep`), against the spec, the code, and the dictionary. The noun and verb check asks about 3,400 words in 18 batches, since the first rule missed *mow* and *axes*; one hint word shows beside a part of speech (D-437); *the* keeps the override list's order and notes (D-438); M30's entry gains the forms built from a noun or a verb, notes in plain words, and the release texts that describe the old cards. O-253 waits for M31, but for the possessives and *affect*. The generator answers with Claude Opus 5.6 from now on (D-436), without a new score, at the owner's word. The four skills name Claude Opus 5.6 too, by its full ID, and §2.0 lists the latest models, at the owner's request. |
 | 2026-12-22 | M30 done. A possessive is another word unless it is said nearly as the word, or as no plain entry of its bases would have it (REQ-MRG-11). |
+| 2026-12-22 | M30's cards changed at the owner's wish, on seeing them: D-439 to D-441, in a second commit. |
+| 2026-12-22 | M31 gains an explainer for every use of a split word (D-442, O-257), at the owner's wish. |

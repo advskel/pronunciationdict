@@ -19,10 +19,15 @@ extension EntryCard {
 
 /// What the tests read of a line.
 extension KindMeanings {
-    /// The tag, then every name the closed line gives, with semicolons between them.
+    /// The tag, a word's uses, then every name the closed line gives, with semicolons between
+    /// them.
     internal var text: String {
-        let titles = shown.compactMap { DisplayTexts.title(of: $0) }
-        let tag = DisplayTexts.tag(of: self)
-        return titles.isEmpty ? tag : "\(tag) · \(titles.joined(separator: "; "))"
+        let isUsed = !uses.isEmpty && namesFirstBesideTag
+        let titles = shown.dropFirst(isUsed ? 1 : 0).compactMap { DisplayTexts.title(of: $0) }
+        let parts = [
+            DisplayTexts.tag(of: self), DisplayTexts.uses(of: self) ?? "",
+            titles.joined(separator: "; "),
+        ]
+        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

@@ -8,7 +8,7 @@ Connect. The spec's rules are in `docs/spec/`; the decisions cited are in
 
 | | |
 |---|---|
-| App version | 1.0 (build 6), on the owner's iPhone for testing since December 22, 2026; not uploaded. Uploaded so far: builds 1 and 2; App Review rejected build 2. Builds 3 to 5 were test builds on the iPhone only |
+| App version | 1.0 (build 7), the test build of M30 for the owner's iPhone, December 22, 2026; not uploaded. Uploaded so far: builds 1 and 2; App Review rejected build 2. Builds 3 to 6 were test builds on the iPhone only |
 | Bundle identifier | `io.github.advskel.pronunciationdict` (P-VER-10) |
 | Name on the home screen | Say Me (P-VER-13, D-327) |
 | Name in the App Store | Say Me: Pronunciation Guide (P-VER-13, D-382) |
@@ -74,10 +74,9 @@ Nothing in the listing or the release notes names Anthropic or its models (D-312
 > and other open sources, with the US places, surnames, and given names the others miss.
 >
 > • Suggestions while you type, forgiving typos.
-> • One card for each way to say a word, with a tag for what it names: noun or verb, place, person,
->   brand, or a character from a book, film, or game.
-> • Where a pronunciation comes from, with a link to its Wikipedia article: turn on Show sources
->   in Settings, or touch and hold a card.
+> • One card for each way to say a word, with what it names: a noun or a verb, a place, a person,
+>   a brand, or a character from a book, film, or game.
+> • Where a pronunciation comes from, with a link to its Wikipedia article: tap the book on its card.
 > • Plurals, past tenses, and compounds built from their parts.
 > • Listen to any American pronunciation in your device's voice.
 > • For a word the dictionary lacks, a guess from a model that runs on your device, marked "May be
@@ -93,7 +92,7 @@ respelling.
 **What's new (1.0):** First release.
 
 **Notes for App Review** (written again on December 22, 2026, for the build that follows build 2;
-3,742 of the field's 4,000 characters). Before the upload, every number and example is
+3,698 of the field's 4,000 characters). Before the upload, every number and example is
 checked against that build (M22). The version for build 2 answered App Review's Guideline 2.1
 "Information Needed" request item by item; this one keeps its order, and serves as the reply in App
 Store Connect with a new screen recording attached. It names neither Anthropic nor its models
@@ -105,14 +104,14 @@ Store Connect with a new screen recording attached. It names neither Anthropic n
 >
 > 3. How to use it: no account, sign-in, setup, or sample files.
 > - Type in the search field; suggestions show while you type, typos forgiven. Tap one, or tap Search.
-> - Each result card is one way to say it: a tag with what it names (type "affect": the verb, then the noun), the respelling, the IPA, a speaker button, and under "Also said" other ways.
-> - Sources are off at first: turn on "Show sources" in Settings, or touch and hold a card and choose Sources. A Wikipedia source links to its article in the browser.
+> - Each result card is one way to say it: what it names (type "affect": the verb, then the noun), the respelling, the IPA, a speaker button, and under "Also said" other ways.
+> - The book at a card's top right shows where each pronunciation comes from. A Wikipedia source links to its article in the browser.
 > - A misspelling is corrected: try "worcseter".
 > - Plurals and compounds are built from their parts.
 > - A made-up word, such as "blorpington", gets a guess from a small model bundled in the app, marked "On-phone guess, may be wrong".
-> - Star a card to keep it in Favorites (star button at the top). Touch and hold a card to copy or share it.
+> - Star a card to keep it in Favorites (star button at the top of the screen). Touch and hold a card to copy or share it.
 > - Recent searches show when the field is empty.
-> - Settings (gear): Show sources, Data Sources, Licenses, About (with the privacy policy), and Clear History.
+> - Settings (gear): Data Sources, Licenses, About (with the privacy policy), and Clear History.
 >
 > 4. External services: none. The app makes no network requests of its own, has no server, analytics, ads, or accounts, and sends nothing the user types anywhere. Everything runs on the device:
 > - The dictionary is a file in the app bundle.
@@ -140,7 +139,7 @@ Screen Recording, from the Home Screen, about two minutes. Avoid typing two-lett
 
 1. Tap Say Me on the Home Screen; recent searches or the hint show.
 2. Type *Worc* slowly so the suggestions show, then tap *Worcester*; tap the speaker button.
-3. Touch and hold the card, choose Sources, tap Wikipedia, let Safari open, and come back; tap Done.
+3. Tap the book on the card, tap Wikipedia, let Safari open, and come back; tap Done.
 4. Type *worcseter* and press Search: the correction line shows.
 5. Type *Siobhan*, then *Peabody*, and tap Search.
 6. Type *blorpington* and press Search: the guess shows, marked "On-phone guess, may be wrong" (if a correction
@@ -148,7 +147,7 @@ Screen Recording, from the Home Screen, about two minutes. Avoid typing two-lett
 7. Star a card, open Favorites with the star at the top, then go back.
 8. Touch and hold a card: Copy, Share, and Sources.
 9. Clear the field: recent searches show.
-10. Open Settings: turn Show sources on and off, Data Sources, Licenses, About (tap the privacy policy link), then Clear History.
+10. Open Settings: Data Sources, Licenses, About (tap the privacy policy link), then Clear History.
 
 ## App Review Guidelines, as read
 
@@ -171,7 +170,7 @@ What applies to Say Me, and the answer:
 | 4.2, 4.2.2 | More than a repackaged website, web clippings, or a collection of links; catalogs are allowed | An offline dictionary with search, typo correction, built forms, guesses, and speech; links are secondary |
 | 4.3(b) | Not indistinguishable from what is widely available | The notes say what sets it apart: names and places, offline, sources shown |
 | 1.1, 1.1.1 | No offensive or mean-spirited content | The dictionary holds vulgar words and slurs as entries, as any dictionary does; suggestions can show a vulgar word for a short prefix; whether one can suggest a slur is not checked. A risk if a reviewer meets one; not raised in the notes |
-| 1.1.6 | No false information | Every AI answer and guess is marked "may be wrong", whatever the settings; the notes say so |
+| 1.1.6 | No false information | Every AI answer and guess is marked "may be wrong"; the notes say so |
 | 5.1.1(i) | A privacy policy link in the metadata and in the app | `PRIVACY.md`, linked from About |
 | 5.1.1(viii) | No compiling of personal information from public databases | Only pronunciations of names, with Wikipedia's titles as context; short descriptions, some with birth and death years; the notes say so |
 | 5.1.2(i) | Disclose and ask before sharing personal data with third-party AI | Nothing is shared; the models run on the phone |
@@ -230,4 +229,4 @@ and Reduced Motion are supported (M21).
 | App Review rejects build 2 | | 2026-12-21 |
 | Categories, one card for each sound, fictional names, and faster suggestions decided for 1.0 (D-394 to D-405, M26 to M29, R6); the next build goes to the owner's iPhone first, and nothing is uploaded until the owner has tested it | owner | 2026-12-21 |
 | Review R6 of M26 to M29: 39 findings fixed; dictionary rebuilt, data version 2026-12-22.2; build 1.0 (6) installed on the owner's iPhone, nothing uploaded or pushed | agent | 2026-12-22 |
-| Test of build 6 on the iPhone; then, at the owner's word, push, upload, release `v1.0` moved, new screenshots, reply to App Review, and submission | owner and agent | |
+| Test of build 7 on the iPhone; then, at the owner's word, push, upload, release `v1.0` moved, new screenshots, reply to App Review, and submission | owner and agent | |
