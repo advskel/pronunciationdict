@@ -138,16 +138,16 @@ internal struct GapFilter {
         case .brands, .features, .food, .fiction, .notableNames:
             // D-386, D-389: a name of words the dictionary has, such as *Burger King*, is left
             // to the lookup, which builds it from its words.
-            return !isKnownWords(spelling)
+            return !snapshot.isKnownWords(spelling)
 
         case .fictionalNames:
             // D-403: *Canned-Food* of a longer name is two words; *Two-Face* is a name.
-            return line.detail.isEmpty || !isKnownWords(spelling)
+            return line.detail.isEmpty || !snapshot.isKnownWords(spelling)
 
         case .headwords:
             // D-446: not a phrase of words the last build has, nor a form step 3 builds; step 4's
             // correction would take a rare word for another, as it would a drug's.
-            guard !isKnownWords(spelling) else {
+            guard !snapshot.isKnownWords(spelling) else {
                 return false
             }
             return try await !snapshot.inflectionAnswers(spelling)
@@ -155,18 +155,6 @@ internal struct GapFilter {
         case .places, .surnames, .givenNames:
             return true
         }
-    }
-
-    /// Whether a name of two or more words has only words the last build has, each split at
-    /// spaces and hyphens (D-386).
-    ///
-    /// - Parameter spelling: The name.
-    /// - Returns: True for *Burger King* or *Coca-Cola*, false for *CeraVe* or *La Roche-Posay*.
-    private func isKnownWords(_ spelling: String) -> Bool {
-        let keys = spelling.split { $0 == " " || $0 == "-" }
-            .map { SpellingKeys.searchKey(String($0)) }
-            .filter { !$0.isEmpty }
-        return keys.count > 1 && keys.allSatisfy(snapshot.keys.contains)
     }
 
     /// Whether the last build has a place entry with this context that a source other than the

@@ -177,4 +177,16 @@ internal struct DictionarySnapshot {
         let built = await WordForms.inflection(of: word, bases: bases) { true }
         return built != nil
     }
+
+    /// Whether a name or phrase of two or more words has only words the last build has, split at
+    /// spaces and hyphens, so that the lookup builds it from them (D-386, D-446).
+    ///
+    /// - Parameter spelling: The name or phrase.
+    /// - Returns: True for *Burger King* or *Coca-Cola*, false for *CeraVe* or *La Roche-Posay*.
+    internal func isKnownWords(_ spelling: String) -> Bool {
+        let words = spelling.split { $0 == " " || $0 == "-" }
+            .map { SpellingKeys.searchKey(String($0)) }
+            .filter { !$0.isEmpty }
+        return words.count > 1 && words.allSatisfy(keys.contains)
+    }
 }
