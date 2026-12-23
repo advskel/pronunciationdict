@@ -73,11 +73,10 @@ internal struct WikipediaEvidence {
             for move in query.moves {
                 moves[move.from] = move.target
             }
-            for page in query.pages {
-                // A batch that goes on names its pages in every answer, some without their text.
-                if pages[page.title]?.revisions.isEmpty != false || !page.revisions.isEmpty {
-                    pages[page.title] = page
-                }
+            // A batch that goes on names its pages in every answer, some without their text.
+            for page in query.pages
+            where !page.revisions.isEmpty || pages[page.title]?.revisions.isEmpty != false {
+                pages[page.title] = page
             }
         }
     }

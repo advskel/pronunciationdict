@@ -1,7 +1,9 @@
 import PronounceKit
 
 /// A line of the review's list `search`: a description no evidence settled, to be looked up on the
-/// web (REQ-REV-9). The list has no hidden lines.
+/// web (REQ-REV-9).
+///
+/// The list has no hidden lines.
 internal struct SearchLine: ReviewLine {
     /// The question.
     internal let question: DescriptionQuestion
