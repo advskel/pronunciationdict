@@ -251,7 +251,9 @@ internal struct BuildRunner {
             Data(CategoryLines.text(of: merged.controls).utf8),
             to: root.appendingPathComponent(PipelineConstants.categoryControlsPath))
         try SafeFile.write(
-            Data(CategoryLines.text(of: merged.review.questions).utf8),
+            Data(
+                CategoryLines.text(of: merged.review.questions.map(SenseControl.init(asking:))).utf8
+            ),
             to: root.appendingPathComponent(PipelineConstants.sensesPath))
         try SafeFile.write(
             Data(CategoryLines.text(of: merged.review.controls).utf8),

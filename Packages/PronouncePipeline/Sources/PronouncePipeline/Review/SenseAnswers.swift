@@ -23,14 +23,11 @@ internal struct SenseAnswers: Sendable {
     /// - Returns: The answers; none when the folder has none.
     /// - Throws: `PipelineError` for a file that cannot be read or a line that is no answer.
     internal static func read(folder: URL, path: String) throws(PipelineError) -> Self {
-        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-        let suffix = "." + PipelineConstants.recordsExtension
-        let names = files.filter { $0.hasSuffix(suffix) }
-            .compactMap { ReviewChunkName(String($0.dropLast(suffix.count))) }
         var answers: [SenseAnswer] = []
-        for name in names.sorted() {
+        for name in ReviewChunkName.accepted(.wordSenses, in: folder) {
             answers += try CategoryLines.read(
-                folder.appendingPathComponent("\(name)\(suffix)"), path: "\(path)/\(name)\(suffix)")
+                folder.appendingPathComponent("\(name).\(PipelineConstants.recordsExtension)"),
+                path: "\(path)/\(name)")
         }
         return Self(answers)
     }

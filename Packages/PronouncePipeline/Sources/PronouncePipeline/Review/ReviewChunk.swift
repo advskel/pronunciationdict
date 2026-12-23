@@ -1,7 +1,7 @@
 import Foundation
 
 /// A review chunk waiting for its answers in `data/work/review/` (REQ-REV-2).
-internal struct ReviewChunk {
+internal struct ReviewChunk<Line: ReviewLine> {
     /// The chunk's name.
     internal let name: ReviewChunkName
 
@@ -10,39 +10,23 @@ internal struct ReviewChunk {
 
     /// Its files.
     internal var files: ChunkFiles {
-        ChunkFiles(folder: Self.folder(root: root), name: name.description)
-    }
-
-    /// The folder of waiting chunks.
-    ///
-    /// - Parameter root: The repository's folder.
-    /// - Returns: The folder.
-    private static func folder(root: URL) -> URL {
-        root.appendingPathComponent(PipelineConstants.reviewWorkFolder)
-    }
-
-    /// The names of every chunk waiting, in order.
-    ///
-    /// - Parameter root: The repository's folder.
-    /// - Returns: The names.
-    internal static func names(root: URL) -> [ReviewChunkName] {
-        ChunkFiles.names(in: folder(root: root)).compactMap(ReviewChunkName.init).sorted()
+        ChunkFiles(folder: ReviewChunkName.waitingFolder(root: root), name: name.description)
     }
 
     /// Writes a new chunk.
     ///
     /// - Parameter lines: Its lines, the hidden ones among them.
     /// - Throws: `PipelineError.writeFailed`.
-    internal func write(_ lines: [SenseControl]) throws(PipelineError) {
+    internal func write(_ lines: [Line]) throws(PipelineError) {
         try files.write(
-            lines: lines.enumerated().map { $1.question.line(number: $0 + 1) }, questions: lines)
+            lines: lines.enumerated().map { $1.line(number: $0 + 1) }, questions: lines)
     }
 
     /// The chunk's lines, the hidden ones among them.
     ///
     /// - Returns: The lines, in order.
     /// - Throws: `PipelineError.missingInput` when the chunk is not waiting.
-    internal func lines() throws(PipelineError) -> [SenseControl] {
+    internal func lines() throws(PipelineError) -> [Line] {
         try CategoryLines.read(
             files.questionsFile, path: "\(PipelineConstants.reviewWorkFolder)/\(name)")
     }
@@ -51,7 +35,7 @@ internal struct ReviewChunk {
     ///
     /// - Returns: The answers.
     /// - Throws: `PipelineError.missingInput` when a part cannot be read.
-    internal func answers() throws(PipelineError) -> [SenseAnswerLine?] {
+    internal func answers() throws(PipelineError) -> [Line.Answer?] {
         try files.answers()
     }
 
@@ -63,6 +47,6 @@ internal struct ReviewChunk {
         let answered = Set(try answers().compactMap { $0?.number })
         return try lines().enumerated()
             .filter { !answered.contains($0.offset + 1) }
-            .map { $0.element.question.line(number: $0.offset + 1) }
+            .map { $0.element.line(number: $0.offset + 1) }
     }
 }

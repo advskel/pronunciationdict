@@ -6,15 +6,18 @@ internal enum InstructionsVersion {
     /// The word before the version's number.
     private static let versionWord = "Version"
 
-    /// The version of the `INSTRUCTIONS.md` of a folder.
+    /// The version of the instructions of a folder.
     ///
     /// - Parameters:
+    ///   - file: The file's name.
     ///   - folder: The folder, from the repository's.
     ///   - root: The repository's folder.
     /// - Returns: The number after "Version".
     /// - Throws: `PipelineError.missingInput` or `PipelineError.unreadableFile`.
-    internal static func read(folder: String, root: URL) throws(PipelineError) -> Int {
-        let path = "\(folder)/\(PipelineConstants.generatorInstructions)"
+    internal static func read(
+        file: String, folder: String, root: URL
+    ) throws(PipelineError) -> Int {
+        let path = "\(folder)/\(file)"
         guard
             let data = FileManager.default.contents(atPath: root.appendingPathComponent(path).path),
             let text = String(data: data, encoding: .utf8)

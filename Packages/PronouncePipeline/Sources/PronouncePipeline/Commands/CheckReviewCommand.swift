@@ -18,6 +18,10 @@ internal struct CheckReviewCommand: ParsableCommand {
     @Option(help: "The repository's folder.")
     internal var root = "."
 
+    /// The effort of the subagent that answered it, which the log records (P-REV-1).
+    @Option(help: "The effort the chunk was answered at, for the log.")
+    internal var effort = PipelineConstants.reviewEffort
+
     /// The UTC date the log records, by default today.
     @Option(help: "The date the log records, YYYY-MM-DD; by default today in UTC.")
     internal var date: String?
@@ -38,7 +42,18 @@ internal struct CheckReviewCommand: ParsableCommand {
         guard let name = ReviewChunkName(chunk) else {
             return
         }
-        let runner = CheckReviewRunner(root: URL(fileURLWithPath: root))
+        try check(name, as: name.list.lineType)
+    }
+
+    /// Checks a chunk and prints the verdict.
+    ///
+    /// - Parameters:
+    ///   - name: The chunk's name.
+    ///   - _: Its list's type of line.
+    /// - Throws: `PipelineError` when the chunk is rejected or a file fails.
+    private func check<Line: ReviewLine>(_ name: ReviewChunkName, as _: Line.Type) throws {
+        var runner = CheckReviewRunner<Line>(root: URL(fileURLWithPath: root))
+        runner.effort = effort
         for line in try runner.run(name, date: date ?? EvaluateCommand.today) {
             print(line)
         }

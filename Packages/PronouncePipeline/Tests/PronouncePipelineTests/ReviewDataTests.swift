@@ -59,7 +59,9 @@ internal struct ReviewDataTests {
         #expect(log.count == counts.count)
         for line in log {
             #expect(counts[line.chunk] == line.kept, "\(line.chunk)")
-            #expect(line.right >= PipelineConstants.reviewFewestRight, "\(line.chunk)")
+            #expect(
+                Double(line.right) >= PipelineConstants.reviewFewestRight * Double(line.hidden),
+                "\(line.chunk)")
         }
     }
 

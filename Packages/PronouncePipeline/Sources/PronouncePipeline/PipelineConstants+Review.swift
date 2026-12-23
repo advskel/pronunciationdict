@@ -9,11 +9,21 @@ extension PipelineConstants {
     /// P-REV-2: the lines of a review chunk, without its hidden lines.
     internal static let reviewChunkLines = 200
 
-    /// P-REV-3: the hidden lines of a review chunk that are split words, and as many whole ones.
-    internal static let reviewHiddenOfEach = 5
+    /// P-REV-3, P-REV-10: the hidden lines of a review chunk.
+    internal static let reviewHiddenLines = 10
 
-    /// P-REV-4: the fewest hidden lines that must be right in an accepted review chunk.
-    internal static let reviewFewestRight = 8
+    /// P-REV-10: the lines of a chunk of the list `say`, without its hidden lines.
+    internal static let reviewSayLines = 500
+
+    /// P-REV-10: the hidden lines of a chunk of the list `say`.
+    internal static let reviewSayHiddenLines = 20
+
+    /// P-REV-10: the lines of a chunk of the list `search`, which has no hidden ones.
+    internal static let reviewSearchLines = 40
+
+    /// P-REV-4, P-REV-11: the smallest share of the hidden lines that must be right in an accepted
+    /// review chunk.
+    internal static let reviewFewestRight = 0.80
 
     /// P-REV-4: the largest share of a review chunk's lines that may fail.
     internal static let reviewLargestFailure = 0.10
@@ -36,4 +46,11 @@ extension PipelineConstants {
 
     /// REQ-REV-2: the lines whose answer is certain, which `build` writes, to hide in chunks.
     internal static let senseControlsPath = "data/out/sense-controls.jsonl"
+
+    /// REQ-REV-5: how the files start that `build` writes for the review's later lists; the list's
+    /// name follows.
+    internal static let reviewQuestionsPrefix = "data/out/review-"
+
+    /// REQ-REV-14: the extension of the file that names the lines an accepted chunk covered.
+    internal static let reviewFingerprintsExtension = "seen"
 }

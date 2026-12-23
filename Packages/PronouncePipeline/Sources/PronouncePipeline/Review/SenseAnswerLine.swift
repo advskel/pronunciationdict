@@ -1,5 +1,5 @@
 /// One line a review subagent writes for the list `senses` (REQ-REV-3).
-internal struct SenseAnswerLine: Decodable, Hashable, Sendable {
+internal struct SenseAnswerLine: ReviewAnswerLine, Hashable {
     /// The JSON names of the fields.
     private enum CodingKeys: String, CodingKey {
         /// `groups`.
