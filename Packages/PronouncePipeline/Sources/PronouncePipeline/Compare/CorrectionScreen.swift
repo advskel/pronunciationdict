@@ -17,7 +17,7 @@ internal struct CorrectionScreen {
     /// - Throws: `SearchKeyListError` when the keys are not in order.
     internal init(keys: [SearchKeyRow]) throws {
         var list = SearchKeyList()
-        for row in keys where row.popularity >= PipelineConstants.correctedPopularity {
+        for row in keys where row.popularity >= KeyMatcher.lowestCorrectedPopularity {
             try list.append(key: row.key, popularity: row.popularity, display: row.display)
         }
         matcher = KeyMatcher(list: list)

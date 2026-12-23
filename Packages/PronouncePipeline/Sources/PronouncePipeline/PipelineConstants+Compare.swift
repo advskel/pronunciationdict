@@ -41,9 +41,6 @@ extension PipelineConstants {
     /// REQ-EVAL-7: the popularity from which a word counts as popular, P-REV-8's.
     internal static let comparedPopularity = 75
 
-    /// P-SRCH-5: the lowest popularity of a key that a word is corrected to (D-245).
-    internal static let correctedPopularity = 64
-
     /// How many rows one task compares.
     internal static let comparedTogether = 256
 

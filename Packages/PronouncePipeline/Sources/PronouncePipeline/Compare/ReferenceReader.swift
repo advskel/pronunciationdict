@@ -58,9 +58,7 @@ internal struct ReferenceReader {
                 return nil
             }
             return row(
-                headword: String(line[..<tab]).precomposedStringWithCanonicalMapping,
-                sounds: String(line[line.index(after: tab)...])
-                    .precomposedStringWithCanonicalMapping)
+                headword: String(line[..<tab]), sounds: String(line[line.index(after: tab)...]))
         }
     }
 

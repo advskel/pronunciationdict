@@ -8,7 +8,10 @@ internal struct ReferenceNotation: Sendable {
     private static let space: Character = " "
 
     /// The symbols and marks, the longest first, so that a digraph is read before its letters.
-    private let symbols: [(text: [Unicode.Scalar], piece: ReferencePiece)]
+    ///
+    /// Characters compare the same whether their accents are composed or not, so a table and a
+    /// reference may write them either way.
+    private let symbols: [(text: [Character], piece: ReferencePiece)]
 
     /// The phonemes that are a syllable by themselves between consonants or at a word's end.
     private let syllabic: Set<String>
@@ -20,37 +23,28 @@ internal struct ReferenceNotation: Sendable {
     ///   - path: The table's path, for errors.
     /// - Throws: `PipelineError.unreadableFile` when a symbol's phonemes are not of REQ-IPA-1.
     internal init(values: [ReferenceDirective: [[String]]], path: String) throws(PipelineError) {
-        var read: [(text: [Unicode.Scalar], piece: ReferencePiece)] = []
+        var read: [(text: [Character], piece: ReferencePiece)] = []
         for fields in values[.symbol] ?? [] {
             let phonemes = fields[1].split(separator: Self.space).map(String.init)
             for phoneme in phonemes where !Self.isPhoneme(phoneme) {
                 throw .unreadableFile(file: path, reason: "\(phoneme) is no phoneme of REQ-IPA-1")
             }
-            read.append((Self.scalars(fields[0]), .phonemes(phonemes)))
+            read.append((Array(fields[0]), .phonemes(phonemes)))
         }
         let marks: [(ReferenceDirective, ReferenceMark)] = [
             (.primary, .primary), (.secondary, .secondary), (.either, .either),
             (.ignore, .ignored),
         ]
         for (directive, mark) in marks {
-            read += (values[directive] ?? []).map { (Self.scalars($0[0]), .mark(mark)) }
+            read += (values[directive] ?? []).map { (Array($0[0]), .mark(mark)) }
         }
         for fields in values[.optional] ?? [] {
-            read.append((Self.scalars(fields[0]), .mark(.opening)))
-            read.append((Self.scalars(fields[1]), .mark(.closing)))
+            read.append((Array(fields[0]), .mark(.opening)))
+            read.append((Array(fields[1]), .mark(.closing)))
         }
-        read.append((Self.scalars(String(Self.space)), .space))
+        read.append((Array(String(Self.space)), .space))
         symbols = read.sorted { $0.text.count > $1.text.count }
         syllabic = Set((values[.syllabic] ?? []).compactMap(\.first))
-    }
-
-    /// A text's code points, its accents composed, so that a table and a reference written either
-    /// way agree.
-    ///
-    /// - Parameter text: The text.
-    /// - Returns: The code points.
-    private static func scalars(_ text: String) -> [Unicode.Scalar] {
-        Array(text.precomposedStringWithCanonicalMapping.unicodeScalars)
     }
 
     /// Whether a text is a phoneme of REQ-IPA-1: a vowel, or a consonant, which makes a valid
@@ -142,7 +136,7 @@ internal struct ReferenceNotation: Sendable {
     /// - Returns: The pieces, without the marks that say nothing, or none when some text is not in
     ///   the table.
     private func pieces(of form: String) -> [ReferencePiece] {
-        var rest = Self.scalars(form)[...]
+        var rest = Array(form)[...]
         var pieces: [ReferencePiece] = []
         while !rest.isEmpty {
             guard let symbol = symbols.first(where: { rest.starts(with: $0.text) }) else {

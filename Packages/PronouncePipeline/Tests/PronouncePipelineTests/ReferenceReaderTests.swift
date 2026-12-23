@@ -25,6 +25,9 @@ internal struct ReferenceReaderTests {
         #expect(try Self.sounds("zam\t*zAm", table: first) == ["zæm"])
         #expect(try Self.sounds("zaam\t*zAAmII", table: first) == ["ˈzɑmi"])
         #expect(try Self.sounds("zix\t*zIXU", table: first) == ["ˈzɪksə"])
+        // An accent may be composed in one file and not in the other.
+        let accented = first + "symbol\te\u{301}\tɔ\n"
+        #expect(try Self.sounds("zem\t*z\u{E9}m", table: accented) == ["zɔm"])
         // A symbol the table does not have leaves the form out, and not the others.
         #expect(try Self.sounds("zam\t*z9m=*zEm", table: first) == ["zɛm"])
     }

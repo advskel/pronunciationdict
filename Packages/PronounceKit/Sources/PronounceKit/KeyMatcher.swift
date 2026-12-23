@@ -6,6 +6,10 @@
 /// allows cost what P-SRCH-4 charges for their cheapest beginning (D-236). Both kinds are found
 /// separately, so that full-text matches can stand between them (D-237).
 public struct KeyMatcher: Sendable {
+    /// P-SRCH-5: the lowest popularity of a key that a query is corrected to automatically, for the
+    /// pipeline, which passes over the keys below it (D-245).
+    public static var lowestCorrectedPopularity: Int { KitConstants.automaticCorrectionPopularity }
+
     /// The keys.
     private let list: SearchKeyList
 

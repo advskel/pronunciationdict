@@ -29,8 +29,10 @@ internal struct HeadwordCandidate: Sendable {
     /// - Returns: The line, a `name` when Wiktionary has the spelling only as a proper noun, or
     ///   nil without a headword.
     internal func line(from headwords: [WiktionaryHeadword]) -> MissingHeadword? {
-        let written = spellings.first { spelling in headwords.contains { $0.spelling == spelling } }
-        guard let spelling = written ?? headwords.first?.spelling else {
+        let written = spellings.lazy.compactMap { spelling in
+            headwords.first { $0.spelling == spelling }
+        }
+        guard let spelling = (written.first ?? headwords.first)?.spelling else {
             return nil
         }
         let isName = headwords.allSatisfy { $0.spelling != spelling || $0.isProperNoun }
