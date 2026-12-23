@@ -2140,29 +2140,33 @@ P-GEN-5. The rules change when the milestone begins.
 
 - [x] The rules above rewritten, and `CLAUDE.md` shortened: its milestone
   history moves to `docs/history.md`, since it goes into every batch.
-- [ ] **The "th" of *this*** written th with a line under it (D-443), on
+- [x] **The "th" of *this*** written th with a line under it (D-443), on
   cards and in Favorites; in copied text the letters alone. Done first,
   with a picture for the owner.
-- [ ] `compare`: how near our pronunciations are to the two private
+- [x] `compare`: how near our pronunciations are to the two private
   reference dictionaries that the owner holds, outside the repository
   (D-434, D-445): the first sound, the best sound, the noun and verb
   cards, by category and source, and the words on which both references
   differ from us. Totals only are kept in the project; the words, and the
   table of each reference's symbols, stay beside the references. They are
   never shown to a reviewer, and no entry is changed to match them.
-- [ ] `review` gains three lists. `order`: a spelling's cards as the app
+- [x] `review` gains three lists. `order`: a spelling's cards as the app
   makes them, shuffled, with everything they name. `say`: a spelling and
   its context alone, for which the reviewer writes the pronunciation
   without seeing ours, and the code measures the distance. `contexts`: a
   description the AI wrote, with what Wikipedia and Wiktionary say. Hidden
   lines in each batch; every proposed change asked again of a second
   reviewer, who is not told which version is today's.
-- [ ] **A pilot** of 24 batches: low and medium effort, small and large
+- [x] **A pilot** of 24 batches: low and medium effort, small and large
   batches, our sound shown or not; scored on the hidden lines, the
   evaluation set, the private references, and, for the order, counts of
   how American books use a word and in how many languages Wikipedia
   writes about a person. With it, 2 batches of `contexts`, and 2 of the
-  missing words, scored on the second reference (REQ-GEN-9). Then a stop:
+  missing words, scored on the second reference (REQ-GEN-9). *Done on
+  December 22, 2026, 34 batches with the second looks: low effort does as
+  well as medium; the best-known person comes first for 69% of 62 shared
+  names, 39% before; the missing words are 72% as the second reference;
+  a blind reviewer notices half of the AI's wrong sounds.* Then a stop:
   the owner sees 50 results, the measured usage, the score of the missing
   words, and how many wrong AI sounds the blind reviewer finds, which says
   what stage C is worth.
