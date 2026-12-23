@@ -1,4 +1,3 @@
-import Foundation
 import PronounceKit
 
 /// Reads one form of a reference into American English IPA by the symbols of its table

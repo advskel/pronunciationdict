@@ -1,6 +1,3 @@
-import Foundation
-import PronounceKit
-
 /// How one reference writes its pronunciations, read from the table kept beside it in the private
 /// folder (REQ-EVAL-7, D-445): the project holds no symbol and no shorthand of either (`09` §2).
 internal struct ReferenceTable: Sendable {
