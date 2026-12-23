@@ -2119,88 +2119,120 @@ as before. The phone checks are the owner's.
 
 **Goal:** every spelling has been looked at by the AI once: those with
 several meanings begin with the right one, wrong contexts are corrected,
-the missing words are in, and it is known how wrong the pronunciations
-are, by category and by source.
+what the AI wrote about an entry is confirmed by a source or marked, the
+missing words are in, and it is known how wrong the pronunciations are,
+by category and by source.
 
-**Spec:** `02` §1; `05` §4, §4.1, §4.2, §5 (REQ-REV, REQ-MRG-3,
-REQ-CAT-4, REQ-IDX-3); `07` §1 (REQ-FLOW-4); `08` §2, §3 (REQ-GEN-1,
-REQ-EVAL); `09` §2; D-433 to D-435, D-442; P-REV, P-GEN-5. The rules change when
-the milestone begins.
+**Spec:** `02` §1; `03` §5 (REQ-RSP-5, table 5.2); `05` §1, §4, §4.1,
+§4.2, §5 (REQ-REV, REQ-MRG-3, REQ-CAT-4, REQ-IDX-3, -5); `06` §3, §5, §9
+(REQ-UI-10, -11, -14, -17, -19, -27); `07` §1 (REQ-FLOW-4); `08` §2, §3
+(REQ-GEN-1, REQ-EVAL); `09` §2; D-433 to D-435, D-442 to D-447; P-REV,
+P-GEN-5. The rules change when the milestone begins.
 
 | Checked | What happens |
 |---|---|
 | Which card, which sound of a card, and which person or place comes first | corrected, when two reviewers agree |
 | Category, part of speech, series, description; a meaning on the wrong card, or that the spelling does not have | corrected, when two reviewers agree |
+| A description that the AI wrote (20,157), and the new explainers | on the web (D-444): confirmed, its "(AI)" goes; wrong, corrected from the source, when two reviewers agree; nothing found, it keeps the mark |
 | A well-known meaning that is missing | added with an AI sound, marked as one, when two reviewers agree |
-| A use of a word that is said its own way, without an explainer (*address*, noun and verb) | a few words written for it (D-442) |
+| A use of a word that is said its own way, without an explainer (*address*, noun and verb) | a few words written for it (D-442), from Wiktionary's definitions |
 | A pronunciation | never changed: measured, and the doubtful ones listed |
 
 - [ ] The rules above rewritten, and `CLAUDE.md` shortened: its milestone
   history moves to `docs/history.md`, since it goes into every batch.
-- [ ] `compare`: how near our pronunciations are to a private reference
-  dictionary that the owner holds, outside the repository. Totals only
-  are kept in the project. It is never shown to a reviewer, no entry is
-  changed to match it, and it takes a second reference later.
-- [ ] `review` gains two lists. `order`: a spelling's cards as the app
+- [ ] **The "th" of *this*** written th with a line under it (D-443), on
+  cards and in Favorites; in copied text the letters alone. Done first,
+  with a picture for the owner.
+- [ ] `compare`: how near our pronunciations are to the two private
+  reference dictionaries that the owner holds, outside the repository
+  (D-434, D-445): the first sound, the best sound, the noun and verb
+  cards, by category and source, and the words on which both references
+  differ from us. Totals only are kept in the project; the words, and the
+  table of each reference's symbols, stay beside the references. They are
+  never shown to a reviewer, and no entry is changed to match them.
+- [ ] `review` gains three lists. `order`: a spelling's cards as the app
   makes them, shuffled, with everything they name. `say`: a spelling and
   its context alone, for which the reviewer writes the pronunciation
-  without seeing ours, and the code measures the distance. Hidden lines
-  in each batch; every proposed change asked again of a second reviewer,
-  who is not told which version is today's.
+  without seeing ours, and the code measures the distance. `contexts`: a
+  description the AI wrote, with what Wikipedia and Wiktionary say. Hidden
+  lines in each batch; every proposed change asked again of a second
+  reviewer, who is not told which version is today's.
 - [ ] **A pilot** of 24 batches: low and medium effort, small and large
   batches, our sound shown or not; scored on the hidden lines, the
-  evaluation set, the private reference, and, for the order, counts of
+  evaluation set, the private references, and, for the order, counts of
   how American books use a word and in how many languages Wikipedia
-  writes about a person. Then a stop: the owner sees 50 results and the
-  measured usage.
+  writes about a person. With it, 2 batches of `contexts`, and 2 of the
+  missing words, scored on the second reference (REQ-GEN-9). Then a stop:
+  the owner sees 50 results, the measured usage, the score of the missing
+  words, and how many wrong AI sounds the blind reviewer finds, which says
+  what stage C is worth.
+- [ ] **The AI's descriptions** (D-444): `fetch` asks Wikipedia for the
+  20,157 titles, 50 a request, and for the pages of several meanings they
+  lead to (about 460 requests); 101 batches compare; what they leave open,
+  about 3,000, gets a web search each, by an agent whose only tools are
+  the search and writing its answers. The link that settled each is kept.
 - [ ] **Stage A,** the 59,931 spellings with several meanings or sounds
   (300 batches): the order applied over the basic rules, which decide
-  only what no review covers, and no longer who is famous (D-425); the
+  only what no review covers, and no longer who is famous (D-447); the
   dictionary rebuilt; the 20,000 most popular searches compared; the
   owner sees 50.
 - [ ] **An explainer for every use** of a word split by its parts of
   speech (D-442), in stage A: 1,386 of the 1,419 words lack one for some
-  use. A few words, written by the reviewer where no source gives one;
-  the source's own stay (*bass*, "fish").
+  use. A few words, written by the reviewer from Wiktionary's definitions
+  where no source gives one; the source's own stay (*bass*, "fish").
+- [ ] **The missing words in real use** (D-446): the 12,850 of the word
+  frequency list, or of both references, that Wiktionary has too (65
+  batches), answered as bulk answers are. A word that only the AI answers
+  give and the frequency list lacks stays out of the key list.
 - [ ] **Stage B,** the 49,877 with one meaning that are popular or that
   the AI described (100 batches), and **stage C,** the other 575,186
   (1,151 batches), in groups of about 96, each checked and committed, so
   that the run can stop after any group.
+- [ ] **The other missing words** (D-446), about 36,000 that one reference
+  and Wiktionary have (180 batches), and the missing meanings.
 - [ ] The report: how wrong, by category, source, and popularity, how far
   the reviewer can be trusted, and the list of doubtful pronunciations,
-  most popular first, for the owner to decide on.
-- [ ] The missing words: those the private reference has and we lack, when
-  an open source has them too (1,152 in Wiktionary), and the missing
-  meanings, answered as bulk answers are.
+  for the owner to decide on: first those that both references say
+  otherwise than any sound we show, most popular first.
 - [ ] The last build, the evaluation and `compare` again, and the budgets.
 
 **Done when:** every spelling is reviewed or listed as not; the first
 pronunciation is right for at least 365 of the evaluation set's 430 items,
-as today; the first sound matches the private reference more often than
-today's 85.5%, of at most 91.0% that order alone can give; at least 90% of
-the hidden lines are right; and the file is within P-DEV-5.
+as today; the first sound matches each private reference more often than
+today, 85.5% and 81.3% by rough scripts, of at most 91.0% and 86.3% that
+order alone can give; at least 90% of the hidden lines are right; the file
+is within P-DEV-5 (about 144 of 150 MB expected), and suggestions within
+P-DEV-3 on the phone.
 
-**Tests:** a line as the app shows it; the order applied, for a query with
-and without a capital; a spelling no review covers; an answer whose line
-has changed; two reviewers who disagree; the measure's classes; a
-reference's partial forms and half-given phrases; no line of a private
-reference in a tracked file.
+**Tests:** the underlined letters, in a respelling, on a card, in
+Favorites, and gone from copied text; a line as the app shows it; the
+order applied, for a query with and without a capital; a spelling no
+review covers; an answer whose line has changed; two reviewers who
+disagree; a description confirmed, corrected, and left open, and one
+changed since it was confirmed; a link that is none; a rare word of the
+AI's, found by its beginning and not in the key list; the measure's
+classes; a reference's partial forms and half-given phrases; no line of a
+private reference in a tracked file.
 
 **Decisions:** settled in planning on December 22, 2026: D-433 to D-435,
-and D-442 on seeing M30's cards. To decide when it begins: O-253, and how
-an explainer the AI wrote is marked (O-257).
+D-442 on seeing M30's cards, and D-443 to D-447 in a second pass that
+evening (O-253, O-257 to O-260). None is open.
 The agent's own choices, which the owner can overturn before the start:
 two reviewers for each change; shuffled lines; the pronunciation written
-blind; a missing word only when an open source has it; for stage C only
-what differs from ours kept in git, and one commit for each group (an
-exception to D-322).
+blind; a confirmed description keeps the AI's words, and a disputed place
+its neutral ones; no legend for the underlined th; the words added here
+measured, not reviewed again; for stage C only what differs from ours kept
+in git, and one commit for each group (an exception to D-322).
 
-**Setup:** the owner's: 50 results and the usage after the pilot, 50 after
-stage A, and a second reference dictionary if they want it compared. The
-agent's: about 100 small requests to Wikidata, for the pilot's counts.
+**Setup:** the owner's: Claude Code's limit of 200 web searches a session
+raised for this project; 50 results, the usage, and the two scores after
+the pilot; 50 after stage A; the iPhone connected at the end. The agent's:
+about 460 small requests to Wikipedia, 100 to Wikidata, and 40 to Google
+Books' word counts, and about 3,000 web searches.
 
-**Manual verification:** on the phone: *lebron*, *mahler*, *assad*,
-*amor*, *live*, *object*, *address*, and ten searches of the owner's own.
+**Manual verification:** on the phone: *the*, *with*, *mouth*, *geralt*,
+*address*, *lebron*, *mahler*, *assad*, *amor*, *live*, *object*, *hdmi*,
+*weezer*, and ten searches of the owner's own; the Timing check.
 
 **Exit:** the boxes of §2.3.
 
@@ -2209,8 +2241,8 @@ agent's: about 100 small requests to Wikidata, for the pilot's counts.
 Per §4, over everything M30 and M31 touched and whatever it reaches, then
 the build on the owner's iPhone. Special attention: popular searches whose
 order got worse, two cards that read the same, a category or description
-the review changed wrongly, and anything of a private reference in the
-repository.
+the review changed wrongly, a description whose "(AI)" went on a page about
+something else, and anything of a private reference in the repository.
 
 - [ ] `docs/reviews/R7.md` written and presented
 - [ ] Approved fixes made with regression tests; the gate green
@@ -2464,3 +2496,4 @@ against the code.
 | 2026-12-22 | M30 done. A possessive is another word unless it is said nearly as the word, or as no plain entry of its bases would have it (REQ-MRG-11). |
 | 2026-12-22 | M30's cards changed at the owner's wish, on seeing them: D-439 to D-441, in a second commit. |
 | 2026-12-22 | M31 gains an explainer for every use of a split word (D-442, O-257), at the owner's wish. |
+| 2026-12-22 | M31's second planning pass (`/prep`), with the owner: the "th" of *this* underlined (D-443); what the AI wrote about an entry checked on the web, a confirmed one without its mark, the new explainers too (D-444); a second private reference (D-445); every missing word, about 48,800 to generate (D-446), more than the 1,152 planned and than the agent recommended; and the review's order over the rules (D-447). The most useful work comes first: the descriptions, stage A, the missing words in real use, then stages B and C, then the other missing words. |
