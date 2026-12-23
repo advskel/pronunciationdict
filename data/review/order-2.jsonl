@@ -1,0 +1,199 @@
+{"key":"theatergoers","print":"b68f40f2787c","say":{"1":"ˈθiətɚˌɡoʊɚz"}}
+{"key":"primakov","print":"54d5fc0f350f","say":{"1":"ˈpɹiməkɑf"}}
+{"key":"pasta","print":"e05ea4d9f0eb","say":{"1":"ˈpɑstə"}}
+{"key":"townsend","order":[1,5],"print":"f903e9cda0c4"}
+{"key":"winds","order":[1,2],"print":"ca6a7feaf30c","use":{"1":"moving air","2":"turns or coils"}}
+{"key":"advocate","order":[1,2],"print":"a2fc5deb36f7","use":{"1":"a supporter","2":"to speak in favor of"}}
+{"key":"maraschino","print":"fa10f397229f","say":{"1":"ˌmɛɹəˈʃinoʊ"}}
+{"key":"ungual","print":"8663cbe94b63","say":{"1":"ˈʌŋɡwəl"}}
+{"key":"agawam","order":[2,1],"print":"ebc56ba3da93"}
+{"key":"bette","order":[3,4,1],"print":"d640e969826b","say":{"1":"ˈbɛti"}}
+{"doubt":["ˈpɹoʊsidz","pɹoʊˈsidz"],"key":"proceed","order":[2,1],"print":"ef260b677ec7","say":{"1":"ˈpɹoʊsid","2":"pɹoʊˈsid"},"use":{"1":"money made from a sale","2":"to go forward"}}
+{"key":"meyer","order":[2,9,1],"print":"28c7e331fa1e"}
+{"key":"decongestants","print":"b82ab6480443","say":{"1":"dikənˈdʒɛstənts"}}
+{"key":"raven","order":[3,1,2],"print":"c2b3bdecae36","say":{"1":"ˈɹeɪvən"},"use":{"3":"a black bird","4":"to eat greedily"}}
+{"key":"overman","order":[2,3,1],"print":"b64184692f91","say":{"2":"ˈoʊvɚmən"},"use":{"2":"a supervisor","3":"to staff with too many"}}
+{"key":"houston","order":[13,1,9],"print":"33465ac3978f","say":{"12":"ˈhaʊstən","16":"ˈhaʊstən"}}
+{"key":"ravioli","print":"0543991fb92c","say":{"1":"ˌɹæviˈoʊli"}}
+{"key":"updates","order":[1,2],"print":"9a5de2536c68","say":{"2":"əpˈdeɪts"},"use":{"1":"new versions or news","2":"makes current"}}
+{"key":"cagney","order":[2,1],"print":"1bd7e63a86d8"}
+{"key":"fenestrated","print":"47302ee15e06","say":{"1":"ˈfɛnəˌstɹeɪtɪd"}}
+{"key":"quincy","order":[20,9,2],"print":"e7ea05ae90cc","say":{"2":"ˈkwɪnsi","9":"ˈkwɪnzi"}}
+{"key":"tucson","order":[3,1,2],"print":"95c5397e7708"}
+{"key":"merchandise","order":[1,2],"print":"f3f84bd519eb","say":{"1":"ˈmɝtʃənˌdaɪz","2":"ˈmɝtʃənˌdaɪz"},"use":{"1":"goods for sale","2":"to promote for sale"}}
+{"key":"graduate","order":[2,1],"print":"502c7f039ea8","say":{"1":"ˈɡɹædʒuwət","2":"ˈɡɹædʒuˌeɪt"},"use":{"1":"someone with a degree","2":"to finish school"}}
+{"key":"depoliticization","print":"16bd45c2660c","say":{"1":"dipəˌlɪtɪsaɪˈzeɪʃən"}}
+{"key":"sobkowiak","print":"aa9bb06c1651","say":{"1":"səbˈkaʊiæk"}}
+{"key":"contracts","order":[1,2],"print":"f4c319a97684","use":{"1":"legal agreements","2":"shrinks or catches"}}
+{"key":"difficultly","print":"d46379e48119","say":{"1":"ˈdɪfəˌkʌltli"}}
+{"key":"construct","order":[2,1],"print":"0bea69af1b6d","say":{"1":"ˈkɑnˌstɹʌkt"},"use":{"1":"a concept or model","2":"to build"}}
+{"key":"jacob","order":[3,1,2],"print":"4ee115c6004d","say":{"3":"ˈdʒeɪkəb"}}
+{"key":"convert","order":[2,1],"print":"1e569b2048f6","use":{"1":"someone with a new faith","2":"to change"}}
+{"key":"upgrade","order":[1,2],"print":"749bb4c18ff8","say":{"2":"ˈʌpˌɡɹeɪd"},"use":{"1":"an improvement","2":"to replace with better"}}
+{"key":"protests","order":[1,2],"print":"f0dc95f0dc9a","say":{"1":"ˈpɹoʊˌtɛsts","2":"pɹəˈtɛsts"},"use":{"1":"demonstrations","2":"objects strongly"}}
+{"key":"moreno","order":[1,3,2],"print":"e844c495597e","say":{"1":"məˈɹeɪnoʊ","3":"məˈɹeɪnoʊ"}}
+{"key":"risotto","print":"9cb18572a4f3","say":{"1":"ɹɪˈsɔtoʊ"}}
+{"key":"document","order":[1,2],"print":"1ada1369c261","say":{"1":"ˈdɑkjəmənt","2":"ˈdɑkjəˌmɛnt"},"use":{"1":"an official paper or file","2":"to record in writing"}}
+{"key":"dries","order":[2,1],"print":"d4398cbc19a7"}
+{"key":"bazile","print":"bd83e5e8f026","say":{"1":"ˈbɑzil"}}
+{"key":"alicia","order":[1,5],"print":"60f7feeed01a","say":{"1":"əˈliʃə"}}
+{"key":"schultz","order":[1],"print":"67d051886790","say":{"1":"ʃʊlts"}}
+{"key":"attribute","order":[1,2],"print":"5233f94d40a7","say":{"2":"əˈtɹɪˌbjut"},"use":{"1":"a quality","2":"to credit to a cause"}}
+{"key":"permit","order":[1,2],"print":"016f4bd3fe9f","use":{"1":"an official license","2":"to allow"}}
+{"key":"relay","order":[1,2,3],"print":"4a884a13f0aa","say":{"3":"ˈɹiˌleɪ"},"use":{"2":"a team race","3":"to pass on"}}
+{"key":"concert","order":[1,2],"print":"380fa95a6802","say":{"1":"ˈkɑnsɚt"},"use":{"1":"a musical performance","2":"to plan together"}}
+{"key":"childers","order":[1],"print":"855689883fb6"}
+{"key":"rebel","order":[1,2],"print":"a917c0cbac2d","say":{"1":"ˈɹɛbəl"},"use":{"1":"someone who resists","2":"to defy authority"}}
+{"key":"ollapodrida","print":"7e643b4ece96","say":{"1":"ˌɑlə pəˈdɹidə"}}
+{"key":"suarez","order":[1,2],"print":"26ab66751f6b"}
+{"key":"pwn","print":"5bf47331afdd","say":{"1":"poʊn"}}
+{"key":"affect","order":[2,1],"print":"67e91e3dde8b","use":{"1":"shown emotion","2":"to influence"}}
+{"key":"yeats","order":[3,1],"print":"96052538a7da"}
+{"key":"megan","order":[1,3],"print":"0044996dbc48","say":{"1":"ˈmɛɡən"}}
+{"key":"dive","order":[2,1],"print":"28718c5d529a","use":{"1":"celebrated female singers","2":"to plunge into water"}}
+{"key":"halvah","print":"654a1acd3c18","say":{"1":"hɑlˈvɑ"}}
+{"key":"aspirate","order":[2,1],"print":"4f67628003f2","use":{"1":"a puff of air in speech","2":"to inhale or suck out"}}
+{"key":"burnett","order":[1,3],"print":"3b8937c2af8b"}
+{"key":"essays","order":[1,2],"print":"7ff36c32e130","use":{"1":"short written works","2":"attempts"}}
+{"key":"tara","order":[1,2,5],"print":"58c894ba6c66","say":{"1":"ˈtɛɹə","5":"təˈɹɑ"},"use":{"5":"goodbye","6":"a plant of Peru"}}
+{"key":"upheaped","print":"b352cbd107d4","say":{"1":"ʌpˈhipt"}}
+{"key":"aguilera","order":[3,1],"print":"c84e62a363c7","say":{"1":"ˌæɡɪˈlɛɹə","3":"ˌæɡɪˈlɛɹə"}}
+{"key":"unfinished","print":"e7065170c37a","say":{"1":"ənˈfɪnɪʃt"}}
+{"key":"ban","order":[4,3,1],"print":"73842832ba0f","use":{"3":"a Romanian coin","4":"to forbid"}}
+{"key":"delgadio","print":"cd4ab2a7ddc9","say":{"1":"dɛlˈɡɑdjoʊ"}}
+{"key":"alamein","order":[2,1],"print":"f25ce70d6f60","say":{"2":"ˈæləˌmeɪn"}}
+{"key":"chavez","order":[2,5,1],"print":"d5ee6d0c83fe","say":{"1":"ˈtʃɑvɛz","2":"ˈtʃɑvɛz"}}
+{"key":"clinton","order":[1,2],"print":"8f27f4cafd86","say":{"2":"ˈklɪntən"}}
+{"key":"refuse","order":[2,1],"print":"c990c45da83c","say":{"1":"ˈɹɛˌfjus","2":"ɹɪˈfjuz"},"use":{"1":"garbage","2":"to say no"}}
+{"key":"mclaughlin","order":[1,7,6],"print":"d0a95612a469","say":{"1":"məˈklɑklɪn"}}
+{"key":"rodriguez","order":[1,3,2],"print":"71b48e3bacaa"}
+{"key":"transfer","order":[2,1],"print":"4a5bc52bef07","say":{"2":"tɹænˈsfɝ"},"use":{"1":"a move from place to place","2":"to move elsewhere"}}
+{"key":"imports","order":[1,2],"print":"ba80f9f30b00","use":{"1":"goods from abroad","2":"brings in from abroad"}}
+{"key":"tear","order":[2,1],"print":"e4c95130d6c8"}
+{"key":"forethought","order":[1,2],"print":"b9743c41810e","use":{"1":"planning ahead","2":"considered beforehand"}}
+{"key":"barbara","order":[1,3],"print":"d3ddc7b100e2","say":{"1":"ˈbɑɹbɹə"}}
+{"key":"thermonuclear","print":"cb2cd5274eeb","say":{"1":"ˌθɝmoʊˈnukliɚ"}}
+{"key":"supplement","order":[1,2],"print":"26978b5b529f","say":{"2":"ˈsʌpləˌmɛnt"},"use":{"1":"something added","2":"to add to"}}
+{"key":"put","order":[2,1],"print":"68e93928e817","use":{"1":"an odd old fellow","2":"to place"}}
+{"key":"update","order":[1,2],"print":"5bad7ed22d21","say":{"2":"əpˈdeɪt"},"use":{"1":"a newer version or news","2":"to make current"}}
+{"key":"contents","order":[1,2],"print":"5931412f8061","say":{"1":"ˈkɑntɛnts"},"use":{"1":"what is inside","2":"satisfies"}}
+{"key":"process","order":[1,2],"print":"d1d2724f83f1","say":{"1":"ˈpɹɑˌsɛs"},"use":{"1":"a series of steps","2":"to walk in a ceremony"}}
+{"key":"compound","order":[1,2],"print":"6ae813098251","use":{"1":"a thing made of parts","2":"to combine or make worse"}}
+{"key":"insert","order":[2,1],"print":"db5ee222ef77","use":{"1":"something put in","2":"to put in"}}
+{"key":"decrease","order":[2,1],"print":"fadd5fea7728","use":{"1":"a reduction","2":"to become smaller"}}
+{"key":"kearney","order":[9,1,5],"print":"2550d190fa4a","say":{"1":"ˈkɑɹni"}}
+{"key":"desert","order":[2,3],"print":"1d2d81ab26e3","use":{"3":"to abandon"}}
+{"key":"zurowski","print":"b453a50ac3c0","say":{"1":"ˌzʊˈɹoʊski"}}
+{"key":"sion","order":[2,1],"print":"cbe16d04921f"}
+{"key":"metrazol","print":"cbfa121c7d5e","say":{"1":"ˈmɛtɹəˌzoʊl"}}
+{"key":"abel","order":[1,2,4],"print":"e6de8fa320cf"}
+{"key":"spirantic","print":"e5eeff58e139","say":{"1":"spaɪˈɹæntɪk"}}
+{"key":"bazonga","print":"3b8bcb6d4622","say":{"1":"bəˈzɑŋɡə"}}
+{"key":"transfers","order":[1,2],"print":"ed8f04050122","say":{"2":"tɹænˈsfɝz"},"use":{"1":"moves from place to place","2":"moves elsewhere"}}
+{"key":"export","order":[1,2],"print":"7c87f23bd6f7","say":{"1":"ˈɛkspɔɹt","2":"ɛkˈspɔɹt"},"use":{"1":"something sold abroad","2":"to sell abroad"}}
+{"key":"oconomowoc","order":[2,1],"print":"89c7fa94e6e9"}
+{"key":"resume","order":[2,1,3],"print":"380dff2da796","say":{"2":"ɹɪˈzum","3":"ˈɹɛzəˌmeɪ"},"use":{"1":"a summary of work history","2":"to start again"}}
+{"key":"gary","order":[1,2],"print":"31d08d8cbddd"}
+{"key":"progress","order":[2,3,1],"print":"251829fbf448","say":{"2":"ˈpɹɑɡɹɛs","3":"pɹəˈɡɹɛs"},"use":{"2":"movement forward","3":"to advance"}}
+{"key":"knueppel","order":[3,1,2],"print":"d4fa081d0002"}
+{"key":"quinones","order":[1,2],"print":"30261b0c73b3","say":{"1":"kɪnˈjoʊnɛz"}}
+{"key":"nerf","order":[1,2],"print":"1776ea07c2fb"}
+{"key":"discount","order":[1,2],"print":"f78b77edf7ab"}
+{"key":"robles","order":[1,3],"print":"342847363b37","say":{"1":"ˈɹoʊbleɪs"}}
+{"key":"objects","order":[1,2],"print":"0167c92af160","say":{"1":"ˈɑbdʒɛkts"},"use":{"1":"things","2":"disagrees"}}
+{"key":"impact","order":[1,2],"print":"09de4256ac51","use":{"1":"a collision or effect","2":"to affect or strike"}}
+{"key":"aggregate","order":[1,2],"print":"37561f526c68","use":{"1":"a combined total","2":"to gather into a whole"}}
+{"key":"congress","order":[1,2,3],"print":"4d9873aa19de","say":{"1":"ˈkɑŋɡɹəs","2":"ˈkɑŋɡɹəs","3":"kənˈɡɹɛs"},"use":{"2":"a formal meeting","3":"to assemble"}}
+{"key":"elias","order":[1,3],"print":"0b62a5d6d769"}
+{"key":"delegates","order":[1,2],"print":"e26bb67de3fd","use":{"1":"representatives","2":"gives tasks to others"}}
+{"key":"jordan","order":[4,1],"print":"5e429cf19cad"}
+{"key":"woodard","order":[1,2],"print":"2d47a0f9ec7c"}
+{"key":"cara","order":[1,3,2],"print":"2a039097c1d4","say":{"1":"ˈkɛɹə"}}
+{"key":"estimate","order":[1,2],"print":"daab03327670","use":{"1":"a rough calculation","2":"to calculate roughly"}}
+{"key":"leon","order":[1,6],"print":"2fd3b33cdedd","say":{"1":"ˈliɑn"}}
+{"key":"campbell","order":[2,1],"print":"25d2ec2a887b"}
+{"key":"kalis","print":"9454add541a3"}
+{"key":"eva","order":[2,4],"print":"33f808298ada","say":{"2":"ˈivə"}}
+{"key":"lana","order":[1,3],"print":"8e356c33da24","say":{"1":"ˈlɑnə","3":"ˈlɑnə"}}
+{"fix":[{"kind":"place","m":2}],"key":"cantho","order":[1,2],"print":"b72b4a64b13e"}
+{"key":"sawatch","order":[1,2],"print":"cbc60fbcb430"}
+{"key":"judaica","order":[2,1],"print":"c626e027d84f"}
+{"key":"sophia","order":[1,4,3],"print":"863437867bc0","say":{"1":"soʊˈfiə"}}
+{"key":"proceeds","order":[1,2],"print":"8be73b2c0c0a","say":{"2":"pɹoʊˈsidz"},"use":{"1":"money made","2":"goes forward"}}
+{"key":"regina","order":[1,6],"print":"298bae5deeab","say":{"1":"ɹɪˈdʒinə"}}
+{"key":"cymande","order":[1,2],"print":"2efdcd6a5518"}
+{"key":"lunt","order":[1,2],"print":"0cd8b6a7f9de"}
+{"key":"transport","order":[1,2],"print":"15e17e53030b","use":{"1":"a way of moving things","2":"to carry elsewhere"}}
+{"key":"comly","print":"b11fce8ef740","say":{"1":"ˈkʌmli"}}
+{"key":"terrell","order":[1,4,3],"print":"d63513c72802","say":{"4":"təˈɹɛl"}}
+{"key":"evening","order":[1,2],"print":"96f9cb48f33f","use":{"1":"the time before night","2":"making level or equal"}}
+{"key":"tiramisu","print":"c93c5cfce1f4","say":{"1":"ˌtɪɹəˈmisu"}}
+{"key":"jeremy","print":"879072df7d54","say":{"1":"ˈdʒɛɹəmi"}}
+{"key":"pasty","order":[1,2],"print":"21c83b2bc957","use":{"1":"pale or sticky"}}
+{"key":"forget","order":[5,3],"print":"0417c90c651a","say":{"5":"fɚˈɡɛt"}}
+{"key":"abuse","order":[1,2],"print":"04cec10ff315","use":{"1":"cruel treatment or misuse","2":"to mistreat or misuse"}}
+{"key":"passes","order":[2,1],"print":"22240c535fdf","use":{"1":"ballet positions","2":"goes by"}}
+{"key":"sake","order":[2,1],"print":"e980e997dc26","say":{"2":"ˈsɑki"}}
+{"key":"shaffer","order":[1,7],"print":"897094754f44"}
+{"key":"protest","order":[1,2],"print":"c228704ba635","say":{"1":"ˈpɹoʊˌtɛst","2":"pɹəˈtɛst"},"use":{"1":"a demonstration","2":"to object strongly"}}
+{"key":"megalomania","print":"52913bcff703","say":{"1":"ˌmɛɡəloʊˈmeɪniə"}}
+{"key":"carmineappice","print":"686a35410d22","say":{"1":"ˈkɑɹmaɪn æˈpis"}}
+{"key":"isotoner","print":"0a374aefcaa0","say":{"1":"ˈaɪsoʊˌtoʊnɚ"}}
+{"key":"implement","order":[2,1],"print":"08f49edf984f","use":{"1":"a tool","2":"to put into practice"}}
+{"key":"levi","order":[2,1],"print":"e4a3b2bce3b0","say":{"2":"ˈlivaɪ"}}
+{"key":"consist","order":[2,1,3],"print":"225580b53472","use":{"1":"the cars of a train","2":"to be made up of"}}
+{"key":"sekowsky","order":[2,1],"print":"b015ae388334"}
+{"key":"produce","order":[2,1],"print":"d25e9594b13a","say":{"1":"ˈpɹoʊdus"},"use":{"1":"fruit and vegetables","2":"to make"}}
+{"key":"petronella","print":"5894ccfb9346","say":{"1":"ˌpɛtɹəˈnɛlə"}}
+{"key":"collect","order":[2,1],"print":"8d2895346194","say":{"1":"ˈkɑlɪkt"},"use":{"1":"a short prayer","2":"to gather"}}
+{"key":"minute","order":[2,1],"print":"27ab20ff819d","say":{"1":"maɪˈnut"},"use":{"1":"very small","2":"sixty seconds"}}
+{"doubt":["ˈkiˈɹeɪ"],"key":"kyra","order":[1,4],"print":"c6343d432ce6","say":{"1":"ˈkɪɹə","4":"ˈkɪɹə"}}
+{"key":"neuropharmacologically","print":"c56f659162e0","say":{"1":"ˌnuˈɹɑfɑɹməkəˈlɑdʒɪkəli"}}
+{"key":"plattdeutsch","print":"a8371119b8cd","say":{"1":"ˈplɑtˌdɔɪtʃ"}}
+{"key":"scituate","order":[3,4],"print":"4518e230ce59","say":{"1":"ˈsɪtʃuɪt","2":"ˈsɪtʃuɪt"}}
+{"key":"ramos","order":[1,3],"print":"7e11ea0db650","say":{"1":"ˈɹɑmoʊs"}}
+{"key":"attributes","order":[1,2],"print":"942bef84adbd","use":{"1":"qualities","2":"credits to a cause"}}
+{"key":"subjects","order":[1,2],"print":"e3f4b8961f67","say":{"1":"ˈsʌbdʒɪkts","2":"səbˈdʒɛkts"},"use":{"1":"topics","2":"forces to undergo"}}
+{"key":"excuses","order":[1,2],"print":"e74a500730d0","use":{"1":"reasons to avoid blame","2":"forgives"}}
+{"key":"castillo","order":[1,4],"print":"6f28f7cba41f","say":{"1":"kɑˈstijoʊ"}}
+{"key":"caroline","order":[1,3],"print":"b45a0a0a05f3","say":{"1":"ˈkɛɹəˌlaɪn"}}
+{"key":"tears","order":[1,2],"print":"b1be6286436d"}
+{"key":"lowe","order":[1,2],"print":"a2a0e5341993"}
+{"key":"suspects","order":[1,2],"print":"a0ca4e3c06ec","use":{"1":"people thought guilty","2":"believes guilty or likely"}}
+{"key":"object","order":[1,2],"print":"21995f1be5fb","say":{"1":"ˈɑbdʒɛkt","2":"əbˈdʒɛkt"},"use":{"1":"a thing","2":"to disagree"}}
+{"key":"louis","order":[1,3,11],"print":"8432db40334c","say":{"1":"ˈluɪs"}}
+{"key":"revere","order":[3,2,1],"print":"c3577ba7cc75","say":{"2":"ɹɪˈvɪɹ"}}
+{"key":"milford","order":[2,1],"print":"509adc99f398"}
+{"key":"contest","order":[1,2],"print":"a57802d8d316","use":{"1":"a competition","2":"to dispute"}}
+{"key":"hebert","order":[1,2],"print":"2767f007760e","say":{"1":"ˈeɪbɛɹ"}}
+{"key":"koch","order":[16,9,2],"print":"28d4a780d8cd","say":{"2":"koʊk"}}
+{"key":"pugh","order":[1,3],"print":"6d27786e4b4e"}
+{"key":"colin","order":[1,8],"print":"f9f0eee64672","say":{"1":"ˈkɑlɪn","8":"ˈkoʊlɪn"}}
+{"key":"offset","order":[2,1],"print":"ede1e77338df","say":{"2":"ˈɔfˌsɛt"},"use":{"1":"a counterbalance","2":"to make up for"}}
+{"key":"stephen","order":[1,6],"print":"9da3a2955e22","say":{"8":"ˈstɛfən"}}
+{"key":"insult","order":[1,2],"print":"9de0bd447b8d","say":{"1":"ˈɪnˌsʌlt"},"use":{"1":"a rude remark","2":"to be rude to"}}
+{"key":"hewitt","order":[1,5],"print":"7f39146b012f"}
+{"key":"regiment","order":[1,2],"print":"8c109938ccba","use":{"1":"an army unit","2":"to put in strict order"}}
+{"key":"refer","order":[2,1],"print":"f26bbb4ea0a8","use":{"1":"a front-page blurb","2":"to direct to"}}
+{"key":"import","order":[1,2],"print":"fd0a58b5b1e0","use":{"1":"goods from abroad","2":"to bring in from abroad"}}
+{"key":"chicopee","order":[2,1],"print":"125a4ffd051b"}
+{"key":"mcelderry","order":[1,2],"print":"d8c78575af08"}
+{"key":"panko","print":"1892cbbc61d7","say":{"1":"ˈpɑŋkoʊ"}}
+{"key":"schroeder","order":[1,2,7],"print":"b861fcf9cecb"}
+{"key":"avila","order":[6,1,5],"print":"30df39b2b1a9","say":{"1":"ˈɑvilə"}}
+{"key":"transcendental","print":"3155c7083edc","say":{"1":"ˌtɹænsənˈdɛntəl"}}
+{"key":"kors","order":[1,2],"print":"24033cf8b68c"}
+{"key":"rodney","order":[1,2],"print":"feaf26a90396","say":{"2":"ˈɹɑdni"}}
+{"key":"conduct","order":[1,2],"print":"12865b1b0785","say":{"1":"ˈkɑnˌdʌkt","2":"kənˈdʌkt"},"use":{"1":"behavior","2":"to lead or transmit"}}
+{"key":"montpelier","order":[5,1],"print":"cfb17130ea7f","say":{"1":"mɑntˈpiljɚ"}}
+{"key":"advocates","order":[1,2],"print":"2b7b4a918ab4","use":{"1":"supporters","2":"speaks in favor of"}}
+{"key":"taian","print":"bb32c6bcc6ab","say":{"1":"taɪˈɑn"}}
+{"key":"thibodeaux","order":[1,2],"print":"6ee2dbeb653a","say":{"1":"ˈtɪbədoʊ"}}
+{"key":"lightsaber","order":[1,2],"print":"8598670b081f"}
+{"key":"ali","order":[6,1],"print":"b5a73b94e0af","say":{"1":"ɑˈli"}}
+{"key":"bulger","order":[3,2],"print":"ee769ea571b7","say":{"4":"ˈbʌldʒɚ"}}
+{"key":"nietzsche","order":[3,2,1],"print":"29571c24dc23","say":{"1":"ˈnitʃə","2":"ˈnitʃə","3":"ˈnitʃə"}}
+{"key":"reyes","order":[2,6],"print":"ee8539f2e472"}
+{"key":"tamara","order":[1,4],"print":"f2aa48916d6f","say":{"1":"təˈmɑɹə"}}
+{"add":[{"detail":"City in Illinois, United States","ipa":"ɡəˈlinə","kind":"place"}],"key":"galena","order":[3,1],"print":"c187b653385b"}
+{"key":"conflicts","order":[1,2],"print":"20c506903e9d","say":{"1":"ˈkɑnflɪkts","2":"kənˈflɪkts"},"use":{"1":"clashes","2":"is at odds"}}

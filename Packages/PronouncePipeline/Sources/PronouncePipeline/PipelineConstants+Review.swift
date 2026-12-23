@@ -13,7 +13,7 @@ extension PipelineConstants {
     internal static let reviewHiddenLines = 10
 
     /// P-REV-10: the lines of a chunk of the list `say`, without its hidden lines.
-    internal static let reviewSayLines = 500
+    internal static let reviewSayLines = 1_000
 
     /// P-REV-10: the hidden lines of a chunk of the list `say`.
     internal static let reviewSayHiddenLines = 20

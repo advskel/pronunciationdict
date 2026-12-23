@@ -1365,3 +1365,5 @@
 {"asked":205,"canaries":5,"chunk":"fictional-names-61","close_canaries":4,"date":"2026-12-22","dropped":1,"effort":"medium","instructions":5,"kept":199,"model":"Claude Opus 5.5"}
 {"asked":205,"canaries":5,"chunk":"fictional-names-69","close_canaries":4,"date":"2026-12-22","dropped":2,"effort":"medium","instructions":5,"kept":198,"model":"Claude Opus 5.5"}
 {"asked":14,"canaries":5,"chunk":"fictional-names-79","close_canaries":5,"date":"2026-12-22","dropped":0,"effort":"medium","instructions":5,"kept":9,"model":"Claude Opus 5.5"}
+{"asked":205,"canaries":5,"chunk":"headwords-1","close_canaries":5,"date":"2026-12-23","dropped":0,"effort":"medium","instructions":5,"kept":200,"model":"Claude Opus 5.6"}
+{"asked":205,"canaries":5,"chunk":"headwords-2","close_canaries":5,"date":"2026-12-23","dropped":0,"effort":"medium","instructions":5,"kept":200,"model":"Claude Opus 5.6"}
