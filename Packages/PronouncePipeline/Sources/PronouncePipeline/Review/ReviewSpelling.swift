@@ -73,19 +73,18 @@ internal struct ReviewSpelling: Sendable {
         }
     }
 
-    /// The order an answer gives, when another meaning is first today or those it names stand in
-    /// another order (REQ-REV-10).
+    /// The order an answer gives, unless the meanings it names stand first today, in that order
+    /// (REQ-REV-10, REQ-REV-12): *frey* names Glenn Frey after the surname, so Casey Frey, whom it
+    /// does not name, may not stand between them.
     ///
     /// - Parameters:
     ///   - answer: The answer.
-    ///   - versions: What words the question.
+    ///   - versions: What puts the change in words.
     /// - Returns: The change, or none.
     private func order(by answer: SpellingAnswer, versions: ReviewVersions) -> [ProposedChange] {
         let today = cards.shown.map { group.places[$0] }
         let named = answer.order
-        guard let first = named.first,
-            today.first != first || today.filter(named.contains) != named
-        else {
+        guard Array(today.prefix(named.count)) != named else {
             return []
         }
         return [
