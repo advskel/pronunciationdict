@@ -1,5 +1,4 @@
 import PronounceKit
-import PronounceStore
 
 /// Lists the headwords the dictionary lacks: those of Wiktionary that the word frequency list or a
 /// private reference has and the last build does not answer (REQ-GEN-1, REQ-EVAL-7, D-446).

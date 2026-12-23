@@ -1,6 +1,3 @@
-import Foundation
-import PronounceKit
-
 /// Joins what Wikipedia and Wiktionary say into the numbered evidence about one description,
 /// trimmed to what helps (REQ-REV-8, REQ-REV-9).
 internal struct DescriptionEvidence {

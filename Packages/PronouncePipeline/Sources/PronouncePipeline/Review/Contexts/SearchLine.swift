@@ -1,5 +1,3 @@
-import PronounceKit
-
 /// A line of the review's list `search`: a description no evidence settled, to be looked up on the
 /// web (REQ-REV-9).
 ///
