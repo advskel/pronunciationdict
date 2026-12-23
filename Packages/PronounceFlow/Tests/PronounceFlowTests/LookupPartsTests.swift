@@ -27,26 +27,26 @@ internal struct LookupPartsTests {
         try TestEntries.entry(spelling, .word, [TestEntries.american(ipa, ["cmudict"])])
     }
 
-    /// A stand-in dictionary where capitals-only entries sort before the plain words, as `sort`
-    /// order has them: START and start, PAD and pad, HUD and maybe hud, the word and the name
-    /// Bill, and *pads*, a key under *pad* that is more popular than it (R3-2).
+    /// A stand-in dictionary where the plain words sort before capitals-only entries, as `sort`
+    /// order has them (REQ-IDX-3): start and START, pad and PAD, maybe hud and HUD, the word and
+    /// the name Bill, and *pads*, a key under *pad* that is more popular than it (R3-2).
     ///
     /// - Parameter plainHud: Whether the small-letter word *hud* is there.
     /// - Returns: The reader.
     /// - Throws: `EntryError` for a broken rule.
     private static func reader(plainHud: Bool = true) throws -> StubReader {
         let bill = try TestEntries.entry("Bill", .name, [TestEntries.american("bɪl", ["cmudict"])])
-        let huds = [try word("HUD", "hʊd")] + (plainHud ? [try word("hud", "hʌd")] : [])
+        let huds = (plainHud ? [try word("hud", "hʌd")] : []) + [try word("HUD", "hʊd")]
         return StubReader(
             [
                 "bill": [bill, try word("bill", "bɪl")],
                 "delulu": [try word("delulu", "dɪˈlulu")],
                 "hud": huds,
                 "motherinlaw": [try word("mother-in-law", "ˈmʌðəɹɪnˌlɔ")],
-                "pad": [try word("PAD", "ˌpiˌeɪˈdi"), try word("pad", "pæd")],
+                "pad": [try word("pad", "pæd"), try word("PAD", "ˌpiˌeɪˈdi")],
                 "pads": [try word("pads", "pædz")],
                 "stand": [try word("stand", "stænd")],
-                "start": [try word("START", "stɑt"), try word("start", "stɑɹt")],
+                "start": [try word("start", "stɑɹt"), try word("START", "stɑt")],
             ],
             error: nil,
             keys: keys.map { SearchKeyRow(key: $0.0, popularity: $0.1, display: $0.2) }
@@ -85,12 +85,12 @@ internal struct LookupPartsTests {
         for (query, order) in [
             ("start", ["start", "START"]), ("START", ["START", "start"]),
             // Neither is spelled so: both are, ignoring case, and keep `sort` order.
-            ("Start", ["START", "start"]),
+            ("Start", ["start", "START"]),
         ] {
             let outcome = try await lookup.throughStep5(
                 for: query, correcting: true, turnedDown: [])
             // REQ-FLOW-4: the entries stay in `sort` order; the text places their cards.
-            #expect(outcome.entries.map(\.spelling) == ["START", "start"])
+            #expect(outcome.entries.map(\.spelling) == ["start", "START"])
             let cards = CardBuilder(sources: []).cards(for: outcome.entries, typed: outcome.text)
             #expect(cards.map(\.spelling) == order)
         }
@@ -160,6 +160,7 @@ internal struct LookupPartsTests {
     internal func `D-277 a name's part is the entry spelled as typed`() async throws {
         #expect(try await Self.built("start delulu") == ["from start + delulu", "ˈstɑɹt dɪˈlulu"])
         #expect(try await Self.built("START delulu") == ["from START + delulu", "ˈstɑt dɪˈlulu"])
+        #expect(try await Self.built("Start delulu") == ["from start + delulu", "ˈstɑɹt dɪˈlulu"])
     }
 
     @Test

@@ -75,7 +75,7 @@ internal struct GapFilter {
     /// D-323). A word is not when it has anything but letters that fold to a to z or no vowel
     /// letter, or the lookup answers it (D-317, D-345). A drug word is not when step 3 builds
     /// it, and a brand, feature, food, fiction, or notable name of several words is not when the
-    /// last build has every word (D-386, D-389).
+    /// last build has every word (D-386, D-389); a headword is not in either case (D-446).
     ///
     /// - Parameters:
     ///   - line: The line.
@@ -111,8 +111,8 @@ internal struct GapFilter {
     /// Whether a spelling of a list other than the places passes that list's own rule: a word
     /// with only letters that fold to a to z and a vowel letter that the lookup does not answer
     /// (D-317, D-345), a drug word step 3 does not build, a brand, feature, food, fiction, or
-    /// notable name not made of known words (D-386, D-389), or a word of a longer fictional name
-    /// that is not (D-403).
+    /// notable name not made of known words (D-386, D-389), a word of a longer fictional name
+    /// that is not (D-403), or a headword that neither step 3 nor known words give (D-446).
     ///
     /// - Parameters:
     ///   - line: The line.
@@ -143,6 +143,14 @@ internal struct GapFilter {
         case .fictionalNames:
             // D-403: *Canned-Food* of a longer name is two words; *Two-Face* is a name.
             return line.detail.isEmpty || !isKnownWords(spelling)
+
+        case .headwords:
+            // D-446: not a phrase of words the last build has, nor a form step 3 builds; step 4's
+            // correction would take a rare word for another, as it would a drug's.
+            guard !isKnownWords(spelling) else {
+                return false
+            }
+            return try await !snapshot.inflectionAnswers(spelling)
 
         case .places, .surnames, .givenNames:
             return true

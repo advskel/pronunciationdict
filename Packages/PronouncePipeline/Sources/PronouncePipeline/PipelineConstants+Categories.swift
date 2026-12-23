@@ -64,10 +64,6 @@ extension PipelineConstants {
         override, wikipedia, sayHow, voa, misakiGold, misakiSilver, wiktionary, generated,
     ]
 
-    /// REQ-CAT-4, D-425: how many source families must give a spelling a sound for an answer's
-    /// person to have it against the person's own entry.
-    internal static let attestingFamilies = 3
-
     /// REQ-CAT-5, D-421: the words of a description that tell of a thing in the sky, whose article
     /// does not join the common noun it is named after: *Dorado* the constellation.
     internal static let skyWords: Set<String> = [

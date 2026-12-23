@@ -81,7 +81,7 @@ internal struct EntryKeyTests {
         // D-399: Koch, the only kind of its key, comes before the second kind of Peabody's.
         #expect(
             result.entries.map { "\($0.entry.spelling)|\($0.entry.context)" } == [
-                "Zulu|", "zebra|", "Peabody|", "Koch|Koch", "Peabody|Peabody, Kansas",
+                "zebra|", "Zulu|", "Peabody|", "Koch|Koch", "Peabody|Peabody, Kansas",
                 "Peabody|Peabody, Massachusetts",
             ])
         #expect(result.entries.map(\.sort) == Array(0..<6))

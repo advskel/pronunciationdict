@@ -19,13 +19,14 @@ extension Merger {
         /// The entry.
         let entry: Entry
 
+        /// Its place among those of its kind's place (REQ-IDX-3).
+        let place: EntryPlace
+
         /// The place of its kind among its spelling's, 0 for the main kind.
         let rank: Int
 
         /// Whether it says no more than that it is a place, a brand, or another thing, where others
-        /// of its kind may say which (D-427).
-        ///
-        /// A person's own entries already come first (D-425).
+        /// of its kind may say which (D-427); never a person (REQ-IDX-3).
         let isBare: Bool
 
         /// Whether it is of the main kind and first said, nearly, as the spelling's main meaning
@@ -46,10 +47,8 @@ extension Merger {
             if rank != other.rank {
                 return rank < other.rank
             }
-            if entry.kind != other.entry.kind
-                || ExactText(entry.spelling) != ExactText(other.entry.spelling)
-            {
-                return Merger.sorts(entry, other.entry)
+            if !place.hasSameSpelling(as: other.place) {
+                return place.precedes(other.place)
             }
             if sensePlace != other.sensePlace {
                 return sensePlace < other.sensePlace
@@ -61,8 +60,29 @@ extension Merger {
                 return leads
             }
             return nearness == other.nearness
-                ? Merger.sorts(entry, other.entry) : nearness.rawValue < other.nearness.rawValue
+                ? place.precedes(other.place) : nearness.rawValue < other.nearness.rawValue
         }
+    }
+
+    /// Orders entries by `EntryPlace`: the order of entries whose kinds have one place among their
+    /// spelling's (REQ-IDX-3, D-114, D-429).
+    ///
+    /// - Parameters:
+    ///   - first: One entry.
+    ///   - second: Another.
+    /// - Returns: True when `first` comes first.
+    internal static func sorts(_ first: Entry, _ second: Entry) -> Bool {
+        EntryPlace(first).precedes(EntryPlace(second))
+    }
+
+    /// Entries in the order of `EntryPlace`, each place made once.
+    ///
+    /// - Parameter drafts: The entries.
+    /// - Returns: The entries in order.
+    internal static func inOrder(_ drafts: [EntryDraft]) -> [EntryDraft] {
+        drafts.map { (draft: $0, place: EntryPlace($0)) }
+            .sorted { $0.place.precedes($1.place) }
+            .map(\.draft)
     }
 
     /// How near an entry's context is to its spelling.
@@ -141,6 +161,7 @@ extension Merger {
             let isMainSound = main.map { draft.sounds.first?.isNearlySame(as: $0) == true } ?? false
             return Placed(
                 entry: entry,
+                place: EntryPlace(draft),
                 rank: rank,
                 isBare: entry.isBare && entry.kind != .person,
                 leads: rank == 0 && isMainSound,

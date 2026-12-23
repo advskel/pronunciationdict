@@ -42,26 +42,6 @@ internal struct Merger: Sendable {
     /// What the category step knows beyond the entries (REQ-CAT-1, REQ-CAT-3).
     internal var evidence = CategoryEvidence()
 
-    /// Orders entries by kind (P-ENT-1), then spelling, then context, in code-point order: the
-    /// order of entries whose kinds have one place among their spelling's (REQ-IDX-3, D-114).
-    ///
-    /// Spellings count as the same only when their scalars are, so that the order is one order
-    /// for text that Swift's `==` would call equal (R1-47).
-    ///
-    /// - Parameters:
-    ///   - first: One entry.
-    ///   - second: Another.
-    /// - Returns: True when `first` comes first.
-    internal static func sorts(_ first: Entry, _ second: Entry) -> Bool {
-        if first.kind != second.kind {
-            return first.kind < second.kind
-        }
-        if ExactText(first.spelling) != ExactText(second.spelling) {
-            return first.spelling.precedesInCodePoints(second.spelling)
-        }
-        return first.context.precedesInCodePoints(second.context)
-    }
-
     /// The profile of a source (P-SRC).
     ///
     /// - Parameter source: The source.
@@ -134,13 +114,13 @@ internal struct Merger: Sendable {
             drafts.append(try EntryDraft(entryID: entryID, units: units, names: names))
         }
         let forms = drafts.map(\.entryID.form)
-        drafts.sort { Self.sorts($0.entry, $1.entry) }
+        drafts = Self.inOrder(drafts)
         // REQ-MRG-11, D-400: the lookup answers these from the entries that stay.
         let possessives = PossessiveFilter.leftOut(
             among: drafts.map(\.entry), keeping: Set(evidence.possessiveBrands.keys))
         drafts = drafts.indices.filter { !possessives.contains($0) }.map { drafts[$0] }
         // REQ-MRG-12, D-401.
-        let inner = InnerWords(names: names, lists: evidence.lists)
+        let inner = InnerWords(names: names, evidence: evidence)
         let innerWords = try inner.drafts(from: drafts.map(\.entry))
         let every = drafts + innerWords
         // D-398: no kind changes a figure, so the figures are known before the category step.
@@ -162,7 +142,7 @@ internal struct Merger: Sendable {
             names: names
         )
         .apply(to: &outcome.drafts)
-        var result = index(try sorted(outcome))
+        var result = index(try sorted(outcome), rare: rareKeys(in: outcome.drafts))
         result.review = review
         result.originalsLeftOut = originalsLeftOut
         result.dropped = dropped
@@ -245,46 +225,5 @@ internal struct Merger: Sendable {
             }
         }
         return placed
-    }
-
-    /// Gives sorted entries their places, keys, and search-key rows (REQ-IDX-1 to -5).
-    ///
-    /// - Parameter entries: The entries, in `sort` order.
-    /// - Returns: The merge's result.
-    private func index(_ entries: [Entry]) -> MergeResult {
-        var indexed: [IndexedEntry] = []
-        var rows: [String: SearchKeyRow] = [:]
-        for (sort, entry) in entries.enumerated() {
-            let keys = EntryKey.keys(of: entry)
-            indexed.append(IndexedEntry(entry: entry, sort: sort, keys: keys.map(\.key)))
-            let figure = Popularity.figure(of: entry, names: names, wordRanks: wordRanks)
-            for key in keys {
-                let own = key.isFromSpelling ? entry.spelling : entry.context
-                var display = rows[key.key]?.display ?? own
-                // REQ-IDX-4, D-226, D-238: the text spelled as the key, else the plainest one,
-                // else a name's over a possessive; of equals, the first in sort order.
-                let isName = key.isFromSpelling && entry.kind == .name
-                if DisplayText.isBetter(own, than: display, key: key.key, isName: isName) {
-                    display = own
-                }
-                // D-302: when the context gives the key too, it is weighed as well.
-                if key.isFromSpelling, !entry.context.isEmpty,
-                    SpellingKeys.searchKey(entry.context) == key.key,
-                    DisplayText.isBetter(entry.context, than: display, key: key.key, isName: false)
-                {
-                    display = entry.context
-                }
-                let popularity = max(rows[key.key]?.popularity ?? figure, figure)
-                // REQ-IDX-5, D-404: a key is listed unless all its entries are names that only
-                // the AI answers give, and it is not popular (D-407).
-                let isListed =
-                    rows[key.key]?.isListed == true || entry.kind != .name || !entry.isGeneratedOnly
-                    || popularity >= PipelineConstants.listedNamePopularity
-                rows[key.key] = SearchKeyRow(
-                    key: key.key, popularity: popularity, display: display, isListed: isListed)
-            }
-        }
-        let searchKeys = rows.values.sorted { $0.key.precedesInCodePoints($1.key) }
-        return MergeResult(entries: indexed, searchKeys: searchKeys)
     }
 }

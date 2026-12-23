@@ -50,8 +50,8 @@ internal struct SuggestionSearch: Sendable {
             let rows = try await reader.searchKeys(startingWith: key, limit: count + count)
             return Array(Self.distinct(rows.map(\.display)).prefix(count))
         }
-        // D-404: the list leaves out the names only the AI answers give, so they are read; with
-        // room for repeats, which the read cannot leave out.
+        // D-404: the list leaves out rare names and words only the AI answers give, so they are
+        // read; with room for repeats, which the read cannot leave out.
         let unlisted = try await reader.unlistedSearchKeys(
             startingWith: key, limit: count + count)
         var texts = PrefixKey.texts(

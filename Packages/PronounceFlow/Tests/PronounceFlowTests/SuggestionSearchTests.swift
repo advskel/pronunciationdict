@@ -153,6 +153,28 @@ internal struct SuggestionSearchTests {
     }
 
     @Test
+    internal func `REQ-IDX-5 an unlisted word is found whole and by its beginning, not by a typo`()
+        async throws
+    {
+        // D-446: a rare headword is a `word`, not a name.
+        let rows = [
+            SearchKeyRow(key: "vexillum", popularity: 1, display: "vexillum", isListed: false)
+        ]
+        let entry = try TestEntries.said("vexillum", .word, ["vɛkˈsɪləm"])
+        let reader = StubReader(["vexillum": [entry]], error: nil, keys: rows)
+        let keyList = KeyListLoader()
+        await keyList.start(reading: reader)
+        let search = SuggestionSearch(reader: reader, keyList: await keyList.finished())
+        #expect(try await search.suggestions(for: "vexi") == ["vexillum"])
+        #expect(try await search.suggestions(for: "vexilum").isEmpty)
+        let lookup = Lookup(reader: reader, keyList: keyList)
+        let whole = try await lookup.outcome(for: "vexillum", correcting: true, turnedDown: [])
+        #expect(whole.entries == [entry])
+        let typo = try await lookup.outcome(for: "vexilum", correcting: true, turnedDown: [])
+        #expect(typo.entries.isEmpty && typo.correction == nil && typo.didYouMean.isEmpty)
+    }
+
+    @Test
     internal func `REQ-SRCH-2 a full-text match of a fictional entry shows its spelling (D-423)`()
         async throws
     {

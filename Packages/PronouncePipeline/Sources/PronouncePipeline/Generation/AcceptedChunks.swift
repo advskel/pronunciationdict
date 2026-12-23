@@ -62,6 +62,24 @@ internal struct AcceptedChunks {
         return Self(chunks: loaded)
     }
 
+    /// The search keys only one list's answers give (REQ-IDX-5, D-446).
+    ///
+    /// - Parameter list: The list.
+    /// - Returns: The keys of its answers' spellings that no other list answers.
+    internal func keys(answeredOnlyBy list: GapList) -> Set<String> {
+        var own: Set<String> = []
+        var others: Set<String> = []
+        for chunk in chunks {
+            let answered = chunk.records.map { SpellingKeys.searchKey($0.spelling) }
+            if chunk.name.list == list {
+                own.formUnion(answered)
+            } else {
+                others.formUnion(answered)
+            }
+        }
+        return own.subtracting(others)
+    }
+
     /// The highest number accepted in a list.
     ///
     /// - Parameter list: The list.

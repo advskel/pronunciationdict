@@ -9,12 +9,18 @@ internal struct ListSource {
     /// The manifest.
     private let manifest: Manifest
 
+    /// The headwords, empty when no file was given (D-446).
+    private let headwords: HeadwordList
+
     /// Makes the source.
     ///
-    /// - Parameter root: The repository's folder.
+    /// - Parameters:
+    ///   - root: The repository's folder.
+    ///   - headwords: The headwords, which come from outside the repository (D-446).
     /// - Throws: `PipelineError` when the manifest cannot be read.
-    internal init(root: URL) throws(PipelineError) {
+    internal init(root: URL, headwords: HeadwordList) throws(PipelineError) {
         self.root = root
+        self.headwords = headwords
         manifest = try Manifest.read(root: root)
     }
 
@@ -70,6 +76,27 @@ internal struct ListSource {
             return try DrugList.read(file.bytes, file: file.path).words
                 .map { GapLine(spelling: $0) }
 
+        case .brands, .features, .food, .fiction, .notableNames:
+            return try wikidataLines(of: list)
+
+        case .fictionalNames:
+            // D-403: each word of each name, with its series.
+            return try FictionalNames.read(root: root, manifest: manifest).lines
+
+        case .headwords:
+            // D-446: in the file's order.
+            return headwords.lines
+        }
+    }
+
+    /// The lines of a list of Wikidata's: the brands and D-389's lists, the most Wikipedia editions
+    /// or articles first.
+    ///
+    /// - Parameter list: One of those lists.
+    /// - Returns: Its lines.
+    /// - Throws: `PipelineError` when its file is missing, unreadable, or not the manifest's.
+    private func wikidataLines(of list: GapList) throws(PipelineError) -> [GapLine] {
+        switch list {
         case .brands:
             // D-386: Wikidata's brands and businesses, the most Wikipedia editions first.
             let file = try RawFile.read(
@@ -90,15 +117,11 @@ internal struct ListSource {
                 PipelineConstants.wikidataFood,
                 droppingEndings: PipelineConstants.foodDroppedEndings)
 
-        case .fiction, .notableNames:
+        default:
             return try labelLines(
                 list == .fiction
                     ? PipelineConstants.wikidataFiction : PipelineConstants.wikidataNames,
                 droppingEndings: [])
-
-        case .fictionalNames:
-            // D-403: each word of each name, with its series.
-            return try FictionalNames.read(root: root, manifest: manifest).lines
         }
     }
 

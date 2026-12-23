@@ -123,7 +123,8 @@ extension Lookup {
     /// A word in small letters is the plain entry spelled exactly so: the *job* of "nice job" is
     /// the everyday word, not the surname. Any other word, and one without such an entry, is the
     /// first plain entry in `sort` order, which is of the spelling's main kind (REQ-IDX-3), those
-    /// spelled as typed apart from case before any other: *kline* is Kline, not *k-line*. A
+    /// spelled as typed apart from case before any other: *kline* is Kline, not *k-line*; one of
+    /// that kind spelled exactly as typed comes before it (D-277). A
     /// possessive is what it would be alone (REQ-FLOW-9): the form that step 3 builds, or the
     /// first plain entry in step 1's order, so that *levi's* is Levi's and not Levis.
     ///
@@ -149,7 +150,12 @@ extension Lookup {
         let small =
             word == word.lowercased()
             ? asTyped.first { $0.spelling == word } ?? asTyped.first { $0.spelling == bare } : nil
-        return small ?? asTyped.first ?? plain.first
+        // D-277: of the main kind's, IT typed so is the abbreviation, though *it* sorts first
+        // (REQ-IDX-3).
+        let exact = asTyped.first { entry in
+            entry.kind == asTyped.first?.kind && [word, bare].contains(entry.spelling)
+        }
+        return small ?? exact ?? asTyped.first ?? plain.first
     }
 
     /// Step 5 for several words: a name or phrase made of known words, each found exactly, as

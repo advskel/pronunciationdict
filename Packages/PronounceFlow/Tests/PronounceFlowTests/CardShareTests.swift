@@ -287,10 +287,10 @@ internal struct CardShareTests {
         }
         #expect(first(maria, "maria") == "məˈɹiə")
         #expect(first(maria, "Maria") == "məˈɹiə")
-        // Within a kind, the spelling typed still comes first (D-277).
+        // Within a kind, `sort` order has the small letters first (REQ-IDX-3).
         let start = try [
-            TestEntries.said("START", .word, ["stɑt"]),
             TestEntries.said("start", .word, ["stɑɹt"]),
+            TestEntries.said("START", .word, ["stɑt"]),
         ]
         #expect(first(start, "start") == "stɑɹt")
         #expect(first(start, "START") == "stɑt")

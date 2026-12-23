@@ -120,4 +120,16 @@ internal struct MergerOrderTests {
         #expect(entry.pronunciations.map(\.label) == [.american, .original, .original])
         #expect(entry.pronunciations.map(\.ipa) == ["ˈaɪnˌspɛnɚ", "ˈaɪnʃpɛnɐ", "ˈaɪ̯nʃpɛnɐ"])
     }
+
+    @Test
+    internal func `REQ-IDX-3 a spelling in small letters comes before one with a capital`() throws {
+        let result = try MergeFixture.merge([
+            try MergeFixture.word("wiktionary", "START", ["stɑt"]),
+            try MergeFixture.word("wiktionary", "start", ["stɑɹt"]),
+            try MergeFixture.word("wiktionary", "stark", ["stɑɹk"]),
+            try MergeFixture.word("wiktionary", "Stare", ["stɛɹ"]),
+        ])
+        // Other words keep their alphabetical places.
+        #expect(result.entries.map(\.entry.spelling) == ["Stare", "stark", "start", "START"])
+    }
 }

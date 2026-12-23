@@ -124,4 +124,36 @@ internal struct PopularityTests {
         ])
         #expect(names.searchKeys.map(\.isListed) == [true, false])
     }
+
+    @Test
+    internal func `REQ-IDX-5 a rare headword only its list's answers give is not listed (D-446)`()
+        throws
+    {
+        let answers = [
+            try MergeFixture.word("generated", "zorbine", ["ˈzɔɹbin"]),
+            try MergeFixture.word("generated", "simp", ["sɪmp"]),
+            try MergeFixture.word("generated", "vexillum", ["vɛkˈsɪləm"]),
+            try MergeFixture.word("generated", "cannellini", ["ˌkænəˈlini"]),
+            try MergeFixture.word("generated", "Naevia morbida", ["ˈniviə ˈmɔɹbɪdə"]),
+        ]
+        var merger = Merger(names: MergeFixture.names, wordRanks: ["cannellini": 90_000])
+        merger.evidence = CategoryEvidence(
+            ordinaryWords: [],
+            chunks: AcceptedChunks(chunks: [
+                (ChunkName(list: .words, number: 1), [answers[1].record]),
+                // *simp* answers another list too, so it is listed.
+                (ChunkName(list: .headwords, number: 1), answers.map(\.record)),
+            ]),
+            brands: [:]
+        )
+        // Wiktionary's *vexillum* is another source's.
+        let result = try merger.merge(
+            answers + [try MergeFixture.word("wiktionary", "vexillum", ["vɛkˈsɪləm"])])
+        // The words cut out of a rare phrase are as rare (REQ-MRG-12).
+        #expect(
+            result.searchKeys.filter { !$0.isListed }.map(\.key)
+                == ["morbida", "naevia", "naeviamorbida", "zorbine"])
+        #expect(
+            result.searchKeys.filter(\.isListed).map(\.key) == ["cannellini", "simp", "vexillum"])
+    }
 }

@@ -3,9 +3,10 @@ import PronounceStore
 
 /// Runs `gaps` (`05` §1, `08` §2): lists what the dictionary lacks, in chunk files of P-GEN-2
 /// lines with P-GEN-3 hidden canaries, under `data/work/gaps/` (REQ-GEN-1, REQ-GEN-2,
-/// REQ-GEN-6, D-313 to D-319, D-323, D-324, D-352).
+/// REQ-GEN-6, D-313 to D-319, D-323, D-324, D-352, D-446).
 ///
-/// It works offline, from the last build, `data/raw/`, and the accepted chunks (REQ-PIPE-1).
+/// It works offline, from the last build, `data/raw/`, the accepted chunks, and the file of
+/// headwords it is given (REQ-PIPE-1).
 internal struct GapsRunner {
     /// The chunks waiting in `data/work/gaps/`.
     private struct Waiting {
@@ -25,30 +26,44 @@ internal struct GapsRunner {
     /// The dictionary to read, by default the last build.
     internal var dictionary: URL?
 
+    /// The file of headwords, outside the repository; without it that list is empty (D-446).
+    internal var headwords: URL?
+
+    /// What a run prints when the lists it read have no more gaps: without the file of headwords
+    /// it cannot say that none is left there (D-446).
+    private var endLines: [String] {
+        guard headwords == nil else {
+            return ["No gaps are left in the lists of P-GEN-5."]
+        }
+        return [
+            "The list headwords was not read: its file is given with --headwords (D-446).",
+            "No gaps are left in the other lists of P-GEN-5.",
+        ]
+    }
+
     /// Picks a chunk's canaries by its seed (REQ-GEN-2, D-319).
     ///
     /// - Parameters:
     ///   - name: The chunk's name.
     ///   - lines: The chunk's lines.
-    ///   - pool: The canaries of its kinds.
-    ///   - first: Those of the kinds the list wants first, if it names any (D-423).
-    /// - Returns: P-GEN-3 canaries, P-GEN-10 of them from `first` when it has as many.
+    ///   - pools: What to pick from.
+    /// - Returns: P-GEN-3 canaries, those the list wants first among them (D-423).
     /// - Throws: `PipelineError.badChunk` when the pool cannot give P-GEN-3 canaries not asked
     ///   in the chunk.
     internal static func canaries(
-        for name: ChunkName, lines: [GapLine], pool: [Canary], first: [Canary]
+        for name: ChunkName, lines: [GapLine], from pools: CanaryPools
     ) throws(PipelineError) -> [Canary] {
-        guard !pool.isEmpty else {
+        guard !pools.all.isEmpty else {
             throw .badChunk("No entry of the kind of \(name) can be a canary (D-319).")
         }
         var seed = ChunkSeed(name: name)
         let asked = Set(lines.map(\.match))
         var picked: [Canary] = []
         var seen: Set<GapMatch> = []
-        let shuffled = pool.shuffled(using: &seed)
-        let wanted = first.filter { !asked.contains($0.line.match) }
+        let shuffled = pools.all.shuffled(using: &seed)
+        let wanted = pools.first.filter { !asked.contains($0.line.match) }
             .shuffled(using: &seed)
-            .prefix(PipelineConstants.fewestFirstCanaries)
+            .prefix(pools.firstCount)
         for canary in wanted + shuffled
         where !asked.contains(canary.line.match) && seen.insert(canary.line.match).inserted {
             picked.append(canary)
@@ -149,7 +164,8 @@ internal struct GapsRunner {
             accepted: accepted,
             pending: waiting.lines
         )
-        let lists = try ListSource(root: root)
+        let headwordList = try headwords.map(HeadwordList.init(url:)) ?? .empty
+        let lists = try ListSource(root: root, headwords: headwordList)
         var written = 0
         for list in GapList.ordered where written < count {
             var candidates = try lists.lines(of: list).makeIterator()
@@ -162,18 +178,14 @@ internal struct GapsRunner {
                     max(accepted.highestNumber(in: list), pendingNumbers[list] ?? 0) + 1
                 pendingNumbers[list] = number
                 let name = ChunkName(list: list, number: number)
-                output.append(
-                    try write(
-                        name,
-                        lines: lines,
-                        pool: list.canaryKinds.flatMap { snapshot.canaries[$0] ?? [] },
-                        first: list.firstCanaryKinds.flatMap { snapshot.canaries[$0] ?? [] }
-                    ))
+                let pools = CanaryPools(
+                    list: list, lines: lines, canaries: snapshot.canaries, headwords: headwordList)
+                output.append(try write(name, lines: lines, pools: pools))
                 written += 1
             }
         }
         if written < count {
-            output.append("No gaps are left in the lists of P-GEN-5.")
+            output += endLines
         }
         return output
     }
@@ -184,15 +196,14 @@ internal struct GapsRunner {
     /// - Parameters:
     ///   - name: The chunk's name.
     ///   - lines: The lines of its list.
-    ///   - pool: The canaries of its kinds.
-    ///   - first: Those of the kinds the list wants first, if it names any.
+    ///   - pools: What its canaries are picked from.
     /// - Returns: The line to print.
     /// - Throws: `PipelineError.badChunk` when the pool cannot give P-GEN-3 canaries, or
     ///   `PipelineError.writeFailed`.
-    private func write(
-        _ name: ChunkName, lines: [GapLine], pool: [Canary], first: [Canary]
-    ) throws(PipelineError) -> String {
-        let canaries = try Self.canaries(for: name, lines: lines, pool: pool, first: first)
+    private func write(_ name: ChunkName, lines: [GapLine], pools: CanaryPools)
+        throws(PipelineError) -> String
+    {
+        let canaries = try Self.canaries(for: name, lines: lines, from: pools)
         let mixed = Self.placing(canaries.map(\.line), among: lines, name: name)
         try PendingChunk(name: name, root: root).write(lines: mixed, canaries: canaries)
         return "\(name): \(mixed.count) lines (\(lines.count) and \(canaries.count) canaries), "
