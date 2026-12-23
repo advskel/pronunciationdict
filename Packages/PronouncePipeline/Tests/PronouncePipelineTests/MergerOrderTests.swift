@@ -120,4 +120,23 @@ internal struct MergerOrderTests {
         #expect(entry.pronunciations.map(\.label) == [.american, .original, .original])
         #expect(entry.pronunciations.map(\.ipa) == ["ˈaɪnˌspɛnɚ", "ˈaɪnʃpɛnɐ", "ˈaɪ̯nʃpɛnɐ"])
     }
+
+    @Test
+    internal func `REQ-IDX-3 a spelling in small letters comes before one with a capital`() throws {
+        let result = try MergeFixture.merge([
+            try MergeFixture.word("wiktionary", "START", ["stɑt"]),
+            try MergeFixture.word("wiktionary", "start", ["stɑɹt"]),
+            try MergeFixture.word("wiktionary", "stark", ["stɑɹk"]),
+            try MergeFixture.word("wiktionary", "Stare", ["stɛɹ"]),
+        ])
+        // Other words keep the places of their text: S comes before s.
+        #expect(result.entries.map(\.entry.spelling) == ["start", "START", "Stare", "stark"])
+        // Two spellings of one search key tie as before: "halloween" shows *Halloween*.
+        let eve = try MergeFixture.merge([
+            try MergeFixture.word("moby", "hallowe'en", ["ˌhæloʊˈin"]),
+            try MergeFixture.word("wiktionary", "Halloween", ["ˌhæləˈwin"]),
+        ])
+        #expect(eve.entries.map(\.entry.spelling) == ["Halloween", "hallowe'en"])
+        #expect(eve.searchKeys.map(\.display) == ["Halloween"])
+    }
 }

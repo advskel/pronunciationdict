@@ -18,6 +18,10 @@ internal struct CategoryEvidence: Sendable {
     /// asked about as words are (REQ-CAT-3, REQ-CAT-4).
     internal var fictionAnswers: Set<ExactText> = []
 
+    /// The search keys that only the AI answers for the list `headwords` give, which stay out of
+    /// the key list unless the word frequency list has them (REQ-IDX-5, D-446).
+    internal var headwordAnswers: Set<String> = []
+
     /// The one-word fictional names that gain a `fiction` meaning, by merge key (REQ-CAT-7).
     internal var fictionalNames: [ExactText: FictionalName] = [:]
 
@@ -40,6 +44,7 @@ internal struct CategoryEvidence: Sendable {
         ordinaryWords: Set<ExactText>, chunks: AcceptedChunks, brands: [String: BrandFact]
     ) {
         self.ordinaryWords = ordinaryWords
+        headwordAnswers = chunks.keys(answeredOnlyBy: .headwords)
         for brand in brands.values where SpellingKeys.endsInPossessive(brand.name) {
             possessiveBrands[ExactText(SpellingKeys.mergeKey(brand.name))] = brand
         }

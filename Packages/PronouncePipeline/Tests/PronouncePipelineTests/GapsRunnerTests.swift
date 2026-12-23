@@ -40,6 +40,16 @@ internal struct GapsRunnerTests {
         )
     }
 
+    /// The pools of a chunk that wants P-GEN-10 canaries of its first kinds.
+    ///
+    /// - Parameters:
+    ///   - all: The canaries.
+    ///   - first: Those wanted first.
+    /// - Returns: The pools.
+    private static func pools(_ all: [Canary], first: [Canary]) -> CanaryPools {
+        CanaryPools(all: all, first: first, firstCount: PipelineConstants.fewestFirstCanaries)
+    }
+
     /// The lines a filter takes from a list, in order.
     ///
     /// - Parameters:
@@ -224,17 +234,23 @@ internal struct GapsRunnerTests {
         #expect(places.allSatisfy { !$0.line.context.isEmpty })
         let name = ChunkName(list: .words, number: 3)
         let lines = [GapLine(spelling: "zindagi")]
-        let first = try GapsRunner.canaries(for: name, lines: lines, pool: words, first: [])
+        let first = try GapsRunner.canaries(
+            for: name, lines: lines, from: Self.pools(words, first: []))
         #expect(first.count == PipelineConstants.canariesPerChunk)
-        #expect(try GapsRunner.canaries(for: name, lines: lines, pool: words, first: []) == first)
+        #expect(
+            try GapsRunner.canaries(for: name, lines: lines, from: Self.pools(words, first: []))
+                == first)
         let other = try GapsRunner.canaries(
-            for: ChunkName(list: .words, number: 4), lines: lines, pool: words, first: [])
+            for: ChunkName(list: .words, number: 4),
+            lines: lines,
+            from: Self.pools(words, first: [])
+        )
         #expect(other != first)
         let mixed = GapsRunner.placing(first.map(\.line), among: lines, name: name)
         #expect(mixed.count == 6)
         #expect(mixed == GapsRunner.placing(first.map(\.line), among: lines, name: name))
         #expect(throws: PipelineError.self) {
-            try GapsRunner.canaries(for: name, lines: lines, pool: [], first: [])
+            try GapsRunner.canaries(for: name, lines: lines, from: Self.pools([], first: []))
         }
     }
 
@@ -251,8 +267,7 @@ internal struct GapsRunnerTests {
             let picked = try GapsRunner.canaries(
                 for: ChunkName(list: .fictionalNames, number: number),
                 lines: [fiction[0].line],
-                pool: names + fiction,
-                first: fiction
+                from: Self.pools(names + fiction, first: fiction)
             )
             #expect(picked.count == PipelineConstants.canariesPerChunk)
             #expect(Set(picked).count == picked.count)
@@ -264,8 +279,7 @@ internal struct GapsRunnerTests {
         let few = try GapsRunner.canaries(
             for: ChunkName(list: .fictionalNames, number: 1),
             lines: [],
-            pool: names + [fiction[1]],
-            first: [fiction[1]]
+            from: Self.pools(names + [fiction[1]], first: [fiction[1]])
         )
         #expect(few.contains(fiction[1]) && few.count == PipelineConstants.canariesPerChunk)
     }

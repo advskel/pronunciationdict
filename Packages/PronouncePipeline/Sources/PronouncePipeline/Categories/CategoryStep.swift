@@ -155,7 +155,9 @@ internal struct CategoryStep {
             answers.spelling(key.text) == nil
         {
             let plain = drafts.filter(\.entry.isPlain)
-            let known = drafts.map(\.entry).filter { !($0.isPlain && $0.kind == .word) }
+            let known = EntryPlace.inOrder(drafts)
+                .map(\.entry)
+                .filter { !($0.isPlain && $0.kind == .word) }
             let isOrdinary = evidence.ordinaryWords.contains(key)
             questions.append(
                 CategoryQuestion(
@@ -166,7 +168,6 @@ internal struct CategoryStep {
                     sounds: Self.sounds(of: drafts),
                     known: (isOrdinary ? [EntryKind.word.code] : [])
                         + known
-                        .sorted(by: Merger.sorts)
                         .prefix(PipelineConstants.questionEntries)
                         .map(Self.description),
                     popularity: figure

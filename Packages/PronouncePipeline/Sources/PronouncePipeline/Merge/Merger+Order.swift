@@ -19,13 +19,14 @@ extension Merger {
         /// The entry.
         let entry: Entry
 
+        /// Its place among those of its kind's place (REQ-IDX-3).
+        let place: EntryPlace
+
         /// The place of its kind among its spelling's, 0 for the main kind.
         let rank: Int
 
         /// Whether it says no more than that it is a place, a brand, or another thing, where others
-        /// of its kind may say which (D-427).
-        ///
-        /// A person's own entries already come first (D-425).
+        /// of its kind may say which (D-427); never a person (REQ-IDX-3).
         let isBare: Bool
 
         /// Whether it is of the main kind and first said, nearly, as the spelling's main meaning
@@ -46,10 +47,8 @@ extension Merger {
             if rank != other.rank {
                 return rank < other.rank
             }
-            if entry.kind != other.entry.kind
-                || ExactText(entry.spelling) != ExactText(other.entry.spelling)
-            {
-                return Merger.sorts(entry, other.entry)
+            if !place.hasSameSpelling(as: other.place) {
+                return place.precedes(other.place)
             }
             if sensePlace != other.sensePlace {
                 return sensePlace < other.sensePlace
@@ -61,7 +60,7 @@ extension Merger {
                 return leads
             }
             return nearness == other.nearness
-                ? Merger.sorts(entry, other.entry) : nearness.rawValue < other.nearness.rawValue
+                ? place.precedes(other.place) : nearness.rawValue < other.nearness.rawValue
         }
     }
 
@@ -134,13 +133,15 @@ extension Merger {
     ///   a context.
     internal func sorted(_ outcome: CategoryOutcome) throws(PipelineError) -> [Entry] {
         try Self.checkDistinct(outcome.drafts.map(\.entry))
-        let placed = outcome.drafts.map { draft in
+        let places = EntryPlace.places(of: outcome.drafts)
+        let placed = zip(outcome.drafts, places).map { draft, place in
             let entry = draft.entry
             let rank = Self.isNamedAfter(entry) ? Int.max : outcome.rank(of: draft.entryID)
             let main = outcome.mainSounds[ExactText(draft.entryID.mergeKey)]
             let isMainSound = main.map { draft.sounds.first?.isNearlySame(as: $0) == true } ?? false
             return Placed(
                 entry: entry,
+                place: place,
                 rank: rank,
                 isBare: entry.isBare && entry.kind != .person,
                 leads: rank == 0 && isMainSound,

@@ -28,9 +28,9 @@ internal struct InnerWords {
     /// The name lists.
     internal let names: NameLists
 
-    /// What the list of an AI answer says of it, by merge key: a word of a brand's name is a
-    /// brand's too (REQ-CAT-1).
-    internal let lists: [ExactText: ListCategory]
+    /// What is known beyond the entries: the list of an AI answer, since a word of a brand's name
+    /// is a brand's too (REQ-CAT-1), and the answers for the list `headwords` (D-446).
+    internal let evidence: CategoryEvidence
 
     /// The words of a spelling, split at spaces, without the punctuation at their ends.
     ///
@@ -112,7 +112,7 @@ internal struct InnerWords {
     /// - Returns: The kind, or nil.
     private func listKind(of entry: Entry) -> EntryKind? {
         entry.kind == .word && entry.isGeneratedOnly
-            ? lists[ExactText(SpellingKeys.mergeKey(entry.spelling))]?.kind : nil
+            ? evidence.lists[ExactText(SpellingKeys.mergeKey(entry.spelling))]?.kind : nil
     }
 
     /// The new entries.
@@ -222,6 +222,10 @@ internal struct InnerWords {
             mergeKey: SpellingKeys.mergeKey(main.word), kind: kind, context: context)
         var draft = try EntryDraft(entryID: entryID, units: units, names: names)
         draft.longerName = ExactText(SpellingKeys.mergeKey(main.entry.spelling))
+        draft.isInHeadwordsOnly = holders.allSatisfy { holder in
+            holder.entry.isGeneratedOnly
+                && evidence.headwordAnswers.contains(SpellingKeys.searchKey(holder.entry.spelling))
+        }
         return draft
     }
 }

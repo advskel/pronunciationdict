@@ -23,6 +23,9 @@ internal enum GapList: String, Sendable {
     /// The 2020 Census's given names.
     case givenNames = "given-names"
 
+    /// Wiktionary's headwords the dictionary lacks, from the file `compare` writes (D-446).
+    case headwords = "headwords"
+
     /// The given names and family names of Wikidata's people (D-389).
     case notableNames = "notable-names"
 
@@ -38,12 +41,13 @@ internal enum GapList: String, Sendable {
     /// The lists in P-GEN-5's order.
     internal static let ordered: [Self] = [
         .places, .surnames, .givenNames, .words, .drugs, .brands, .features, .food, .fiction,
-        .notableNames, .fictionalNames,
+        .notableNames, .fictionalNames, .headwords,
     ]
 
     /// The kind of entry each list's lines and canaries are (D-319): places and features are
     /// `place`, the Census lists and the notable names `name`, and the words, drugs, brands,
-    /// food, and fiction `word` (D-386, D-389).
+    /// food, and fiction `word` (D-386, D-389); the headwords are `word` but for those the
+    /// file calls names (D-446).
     internal var kind: EntryKind {
         switch self {
         case .places, .features:
@@ -52,7 +56,7 @@ internal enum GapList: String, Sendable {
         case .surnames, .givenNames, .notableNames:
             .name
 
-        case .words, .drugs, .brands, .food, .fiction:
+        case .words, .drugs, .brands, .food, .fiction, .headwords:
             .word
 
         case .fictionalNames:
@@ -66,10 +70,20 @@ internal enum GapList: String, Sendable {
         self == .fictionalNames ? [.fiction, .myth, .name] : [kind]
     }
 
-    /// The kinds of canary that at least P-GEN-10 of a chunk's are, when the list has others too:
-    /// in the fictional names, `fiction` and `myth` (REQ-GEN-2, D-423).
+    /// The kinds of canary picked first, `GapsRunner` saying how many, when the list has others
+    /// too: in the fictional names, `fiction` and `myth` (REQ-GEN-2, D-423), and in the
+    /// headwords `name`, as many as its share of names asks (D-446).
     internal var firstCanaryKinds: [EntryKind] {
-        self == .fictionalNames ? [.fiction, .myth] : []
+        switch self {
+        case .fictionalNames:
+            [.fiction, .myth]
+
+        case .headwords:
+            [.name]
+
+        default:
+            []
+        }
     }
 
     /// The kinds an answer to a line may have (REQ-GEN-4, D-318): for a line with a context, a

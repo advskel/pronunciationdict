@@ -10,8 +10,8 @@ public struct SearchKeyRow: Sendable, Hashable {
     /// The text a suggestion shows (REQ-IDX-4).
     public let display: String
 
-    /// Whether the key list in memory has the key: false when every entry of the key is a `name`
-    /// that only the AI answers give (REQ-IDX-5, D-404).
+    /// Whether the key list in memory has the key: false for a rare `name` that only the AI
+    /// answers give (REQ-IDX-5, D-404), and for a rare headword, of any kind (D-446).
     public let isListed: Bool
 
     /// Makes a row.

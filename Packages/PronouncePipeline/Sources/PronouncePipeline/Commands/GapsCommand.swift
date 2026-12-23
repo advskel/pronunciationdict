@@ -10,7 +10,8 @@ internal struct GapsCommand: AsyncParsableCommand {
         discussion: """
             Lists the chunks waiting for answers, then writes --count new ones. With \
             --unanswered <chunk> it prints only the lines of a waiting chunk that no answer \
-            part answers yet, after a line naming the next part (D-314).
+            part answers yet, after a line naming the next part (D-314). The list headwords \
+            comes last, and only with its file, --headwords <file> (D-446).
             """
     )
 
@@ -23,6 +24,14 @@ internal struct GapsCommand: AsyncParsableCommand {
     /// A waiting chunk whose unanswered lines to print.
     @Option(help: "A waiting chunk, such as places-1, whose unanswered lines to print.")
     internal var unanswered: String?
+
+    /// The file of headwords the dictionary lacks, outside the repository (D-446).
+    @Option(
+        help: """
+            The file of headwords to ask after the other lists: spelling, kind, and group, \
+            tab-separated, in the order to ask.
+            """)
+    internal var headwords: String?
 
     /// The repository's folder.
     @Option(help: "The repository's folder.")
@@ -53,7 +62,9 @@ internal struct GapsCommand: AsyncParsableCommand {
             }
             return
         }
-        for line in try await GapsRunner(root: folder).run(count: newChunks) {
+        var runner = GapsRunner(root: folder)
+        runner.headwords = headwords.map { URL(fileURLWithPath: $0) }
+        for line in try await runner.run(count: newChunks) {
             print(line)
         }
     }

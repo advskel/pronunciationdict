@@ -29,6 +29,10 @@ internal struct EntryDraft: Sendable {
     /// For a word cut out of a longer name, the merge key of that name (REQ-MRG-12, D-423).
     internal var longerName: ExactText?
 
+    /// For a word cut out of longer names, whether the AI answers for the list `headwords` alone
+    /// give every one of them (REQ-IDX-5, D-446).
+    internal var isInHeadwordsOnly = false
+
     /// Whether it is an article that became a plain entry (REQ-CAT-5), whose capitals are its
     /// title's.
     internal var isArticle = false

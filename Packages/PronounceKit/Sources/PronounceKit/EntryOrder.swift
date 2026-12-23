@@ -8,9 +8,9 @@ public enum EntryOrder {
     ///
     /// Of the first group, a text with a capital shows those spelled exactly so first: START shows
     /// START before start. A text in small letters says nothing of capitals, since the search
-    /// field sets none (REQ-UI-5), so the kinds keep their order, what most people mean first, and
-    /// those spelled exactly so come first in their kind: *maria* shows the name Maria before
-    /// the word maria, and *start* the word start before START (D-429).
+    /// field sets none (REQ-UI-5), so its first group keeps the order given, what most people
+    /// mean first: *maria* shows the name Maria before the word maria. The build puts *start*
+    /// before START (REQ-IDX-3, D-429, D-447).
     ///
     /// - Parameters:
     ///   - entries: The entries, in `sort` order.
@@ -21,19 +21,10 @@ public enum EntryOrder {
         let asTyped = entries.indices.filter { index in
             SpellingKeys.sameIgnoringCase(entries[index].spelling, typed)
         }
-        let isExact = { (index: Int) in entries[index].spelling == typed }
-        var first: [Int] = []
-        if typed == typed.lowercased() {
-            var kinds: [EntryKind] = []
-            for index in asTyped where !kinds.contains(entries[index].kind) {
-                kinds.append(entries[index].kind)
-            }
-            for kind in kinds {
-                let ofKind = asTyped.filter { entries[$0].kind == kind }
-                first += ofKind.filter(isExact) + ofKind.filter { !isExact($0) }
-            }
-        } else {
+        var first = asTyped
+        if typed != typed.lowercased() {
             // D-277: capitals included first, so START in capitals does not begin with start.
+            let isExact = { (index: Int) in entries[index].spelling == typed }
             first = asTyped.filter(isExact) + asTyped.filter { !isExact($0) }
         }
         let placed = Set(first)
