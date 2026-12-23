@@ -9,8 +9,17 @@ extension ReviewList {
         case .search:
             SearchLine.self
 
-        case .looks, .order, .say, .wordSenses:
+        case .wordSenses:
             SenseControl.self
+
+        case .looks:
+            LookLine.self
+
+        case .order:
+            OrderLine.self
+
+        case .say:
+            SayLine.self
         }
     }
 }

@@ -39,8 +39,8 @@ internal struct Merger: Sendable {
     /// The accepted answers about the descriptions the AI wrote (REQ-REV-9).
     internal var descriptions = DescriptionAnswers.empty
 
-    /// What the second reviewers said of the proposed changes (REQ-REV-10).
-    internal var looks = LookAnswers.empty
+    /// The accepted answers of the review's lists `order`, `say`, and `looks` (REQ-REV-12).
+    internal var reviewed = ReviewInputs.empty
 
     /// The evaluation set, whose same-spelling words are the review's hidden lines (REQ-REV-2).
     internal var evaluation: [EvaluationItem] = []
@@ -148,11 +148,7 @@ internal struct Merger: Sendable {
             names: names
         )
         .apply(to: &outcome.drafts)
-        var result = try reviewed(
-            try sorted(outcome),
-            popularity: popularity,
-            rare: rareKeys(in: outcome.drafts)
-        )
+        var result = try reviewed(outcome, popularity: popularity)
         result.review = review
         result.originalsLeftOut = originalsLeftOut
         result.dropped = dropped
@@ -167,23 +163,42 @@ internal struct Merger: Sendable {
         return result
     }
 
-    /// Applies the review's answers to the entries as they are to be written (REQ-REV-12), and
-    /// gives them their keys.
+    /// Puts the entries in order, applies the review to them, and gives what they become their keys
+    /// (REQ-IDX-3, REQ-REV-12).
+    ///
+    /// The descriptions that a source confirms or corrects are put in before the review of every
+    /// spelling, whose lines show them, and once more after it, since a fix can bring one back.
     ///
     /// - Parameters:
-    ///   - entries: The entries, in `sort` order.
+    ///   - outcome: What the category step and the senses made.
     ///   - popularity: The figures of their search keys.
-    ///   - rare: The search keys whose AI answers were made for the list `headwords` alone.
-    /// - Returns: The merge's result.
-    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
-    private func reviewed(_ entries: [Entry], popularity: [String: Int], rare: Set<String>)
+    /// - Returns: The merge's result, with what the review is still to be asked.
+    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule or two alike
+    ///   (REQ-ENT-2).
+    private func reviewed(_ outcome: CategoryOutcome, popularity: [String: Int])
         throws(PipelineError) -> MergeResult
     {
-        var entries = entries
-        let step = DescriptionStep(answers: descriptions, looks: looks, popularity: popularity)
-        let outcome = try step.apply(to: &entries)
-        var result = index(entries, rare: rare)
-        result.descriptions = outcome
+        var entries = try sorted(outcome)
+        let descriptionStep = DescriptionStep(
+            answers: descriptions, looks: reviewed.looks, popularity: popularity)
+        let described = try descriptionStep.apply(to: &entries)
+        var spellings = ReviewStep(
+            inputs: reviewed,
+            popularity: popularity,
+            facts: ReviewFacts(
+                names: names,
+                wordRanks: wordRanks,
+                placePopulations: placePopulations,
+                evaluation: evaluation
+            )
+        )
+        .apply(to: entries)
+        // What this second time leaves to ask, the first has listed.
+        _ = try descriptionStep.apply(to: &spellings.entries)
+        var result = index(spellings.entries, rare: rareKeys(in: outcome.drafts))
+        spellings.entries = []
+        result.descriptions = described
+        result.spellings = spellings
         return result
     }
 

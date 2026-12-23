@@ -82,13 +82,31 @@ REQ-CAT-6 (`05` §4.1), run the same way with these differences:
 
 ## The review
 
-With `review` as the first word (`/generate review all`), the chunks are those of REQ-REV-2 (`05`
-§4.2), run as the category pass's are, with these differences:
+With `review` and a list as the first words (`/generate review order all`; no list means `senses`),
+the chunks are those of `05` §4.2, run as the category pass's are, with these differences:
 
-- A `build` must have written `data/out/senses.jsonl` and `data/out/sense-controls.jsonl` since the
-  last accepted chunk.
-- `pp review senses --count <n>` writes the chunks, `pp review senses --unanswered <chunk>` gives a
-  waiting chunk's lines, and `pp check-review <chunk>` judges it. The subagent is
-  `dictionary-reviewer` (P-REV-1), its prompt holds `data/review/INSTRUCTIONS.md` whole, and the parts
-  go to `data/work/review/<chunk>.part-<n>.jsonl`.
-- Accepted chunks are committed together, with `data/review/log.jsonl`.
+| List | What it asks | Instructions, in `data/review/` |
+|---|---|---|
+| `senses` | which sounds of a word go with which use (REQ-REV-2) | `INSTRUCTIONS.md` |
+| `contexts`, `search` | whether a source confirms what the AI wrote (REQ-REV-9) | `INSTRUCTIONS-contexts.md`, `INSTRUCTIONS-search.md` |
+| `order` | what comes first, for a spelling with several meanings or sounds (REQ-REV-5) | `INSTRUCTIONS-order.md` |
+| `say` | how each other spelling is said, stage B before stage C (REQ-REV-7) | `INSTRUCTIONS-say.md` |
+| `looks` | each change proposed by an accepted answer, asked again (REQ-REV-10) | `INSTRUCTIONS-looks.md` |
+
+- A `build` must have written the list's lines and its hidden ones: `data/out/senses.jsonl` and
+  `data/out/sense-controls.jsonl`, or `data/out/review-<list>.jsonl` and
+  `data/out/review-<list>-controls.jsonl`. For `senses`, since the last accepted chunk; `order`,
+  `say`, and `looks` leave out by themselves what was accepted since. The changes that `order` and
+  `say` propose are lines of `looks` only after the next build, and are made at the build after
+  their second look.
+- `pp review <list> --count <n>` writes the chunks, `pp review <list> --unanswered <chunk>` gives a
+  waiting chunk's lines, and `pp check-review <chunk>` judges it. `--lines <n>` asks another number
+  of lines a chunk, and `review say --shown` ends each line with our pronunciation (both for the
+  pilot of M31).
+- The subagent is `dictionary-reviewer` (P-REV-1), or `dictionary-reviewer-low` for a chunk at low
+  effort, which is then checked with `--effort low`. Its prompt holds the list's instructions whole,
+  and the parts go to `data/work/review/<chunk>.part-<n>.jsonl`. Never tell it that lines are hidden
+  among the others, nor which version of a `looks` line is today's.
+- Accepted chunks are committed together, one commit a group, with `data/review/log.jsonl`, and for
+  `say` each chunk's `.seen` file, which names the lines it covered (REQ-REV-14).
+- An answer that names the AI's maker or its model (D-312) has that part taken out by hand.

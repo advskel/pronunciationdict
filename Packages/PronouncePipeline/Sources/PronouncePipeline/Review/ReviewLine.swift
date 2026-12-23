@@ -29,9 +29,23 @@ internal protocol ReviewLine: Codable, Hashable, Sendable {
     /// - Returns: The line.
     func line(number: Int) -> String
 
+    /// The line with or without what we have, for a list that can ask either way (REQ-REV-7).
+    ///
+    /// - Parameter ours: Whether it shows what we have.
+    /// - Returns: The line; itself in a list that asks in one way only.
+    func showing(_ ours: Bool) -> Self
+
     /// Judges an answer to the line.
     ///
     /// - Parameter answer: The answer.
     /// - Returns: The verdict.
     func verdict(on answer: Answer) -> ReviewVerdict<Kept>
+}
+
+/// What most lists do.
+extension ReviewLine {
+    /// The line itself: most lists ask in one way only.
+    ///
+    /// - Returns: The line.
+    internal func showing(_: Bool) -> Self { self }
 }

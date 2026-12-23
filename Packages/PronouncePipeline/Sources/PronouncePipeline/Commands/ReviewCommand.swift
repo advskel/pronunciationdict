@@ -32,6 +32,10 @@ internal struct ReviewCommand: ParsableCommand {
     @Option(help: "How many lines a new chunk asks; by default the list's own number.")
     internal var lines: Int?
 
+    /// Whether each new line of `say` ends with our pronunciation (REQ-REV-7, M31's pilot).
+    @Flag(help: "End each line of the list say with our pronunciation, to compare the two ways.")
+    internal var shown = false
+
     /// The repository's folder.
     @Option(help: "The repository's folder.")
     internal var root = "."
@@ -59,39 +63,15 @@ internal struct ReviewCommand: ParsableCommand {
     ///
     /// - Throws: `PipelineError` when it fails (REQ-PIPE-3).
     internal func run() throws {
+        let folder = URL(fileURLWithPath: root)
+        var output: [String] = []
         if let unanswered, let name = ReviewChunkName(unanswered) {
-            try printUnanswered(of: name, as: name.list.lineType)
+            output = try name.list.lineType.unanswered(of: name, root: folder)
         } else if let asked = ReviewList(rawValue: list) {
-            try write(asked, as: asked.lineType)
+            output = try asked.lineType.chunks(
+                of: asked, count: newChunks, lines: lines, showsOurs: shown, root: folder)
         }
-    }
-
-    /// Prints the lines of a waiting chunk that no part answers.
-    ///
-    /// - Parameters:
-    ///   - name: The chunk's name.
-    ///   - _: Its list's type of line.
-    /// - Throws: `PipelineError` when a file cannot be read.
-    private func printUnanswered<Line: ReviewLine>(of name: ReviewChunkName, as _: Line.Type)
-        throws
-    {
-        let chunk = ReviewChunk<Line>(name: name, root: URL(fileURLWithPath: root))
-        print("# next part \(chunk.files.nextPartNumber)")
-        for line in try chunk.unanswered() {
-            print(line)
-        }
-    }
-
-    /// Lists a list's waiting chunks and writes new ones.
-    ///
-    /// - Parameters:
-    ///   - list: The list.
-    ///   - _: Its type of line.
-    /// - Throws: `PipelineError` when a file is missing or cannot be written.
-    private func write<Line: ReviewLine>(_ list: ReviewList, as _: Line.Type) throws {
-        var runner = ReviewRunner<Line>(root: URL(fileURLWithPath: root), list: list)
-        runner.chunkLines = lines
-        for line in try runner.run(count: newChunks) {
+        for line in output {
             print(line)
         }
     }

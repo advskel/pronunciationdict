@@ -193,7 +193,7 @@ internal struct BuildReport {
                 + "word inside a sourced entry of several words (D-366): "
                 + "\(insideNames.differing) of \(insideNames.compared) compared.",
         ]
-        return lines + [""] + dropSection()
+        return lines + [""] + reviewSection() + dropSection()
     }
 
     /// The drop list's section: every row with the pronunciation it removed and each source

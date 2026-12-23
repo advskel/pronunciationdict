@@ -100,26 +100,60 @@ internal struct ReviewDataTests {
         }
     }
 
-    @Test(arguments: ["INSTRUCTIONS.md", "INSTRUCTIONS-contexts.md", "INSTRUCTIONS-search.md"])
+    @Test
+    internal func `REQ-REV-6 every accepted answer of order and say names what it can name`()
+        throws
+    {
+        // Reading fails for a line that is none, and for a chunk of `say` without its `.seen`.
+        let path = PipelineConstants.reviewFolder
+        _ = try LookAnswers.read(folder: Self.folder, path: path)
+        _ = try SpellingAnswers.read(folder: Self.folder, path: path)
+        for list in [ReviewList.order, .say] {
+            for name in ReviewChunkName.accepted(list, in: Self.folder) {
+                let answers: [SpellingAnswer] = try CategoryLines.read(
+                    Self.folder.appendingPathComponent("\(name).jsonl"), path: "\(name)")
+                for answer in answers {
+                    let place = "\(name): \(answer.key)"
+                    #expect(
+                        answer.fingerprint.count == PipelineConstants.fingerprintDigits, "\(place)")
+                    let kinds = answer.fixes.compactMap(\.kind) + answer.additions.map(\.kind)
+                    #expect(kinds.allSatisfy { EntryKind(code: $0) != nil }, "\(place)")
+                    // D-406: no text of the AI's is about a person.
+                    #expect(
+                        answer.fixes.allSatisfy { $0.kind != "person" || $0.detail == nil },
+                        "\(place)")
+                    for ipa in answer.additions.map(\.ipa) + [answer.ipa].compactMap(\.self) {
+                        #expect((try? AmericanIPA(ipa))?.text == ipa, "\(place)")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test(arguments: ["", "-contexts", "-search", "-order", "-say", "-looks"])
     internal func `REQ-REV-2 no example of the instructions is a word of the evaluation set`(
-        _ file: String
+        _ list: String
     ) throws {
         let text = try String(
-            contentsOf: Self.folder.appendingPathComponent(file), encoding: .utf8)
+            contentsOf: Self.folder.appendingPathComponent("INSTRUCTIONS\(list).md"),
+            encoding: .utf8)
         var examples: Set<String> = []
         for match in text.matches(of: try Regex(#"\*([^*\n]+)\*"#)) {
             examples.insert(String(match.output[1].substring ?? ""))
         }
-        // The lines given: "number | word | sounds", or with a kind and a description.
+        // The lines given: "number | spelling | what is known of it".
         for line in text.split(separator: "\n") {
             let cells = line.components(separatedBy: PipelineConstants.lineSeparator)
-            if cells.count >= 3, Int(cells[0]) != nil {
+            if cells.count > 2, Int(cells[0]) != nil {
                 examples.insert(cells[1])
             }
         }
         #expect(examples.count > 3)
         let words = try EvaluationSet.read(root: EvaluationTests.repository)
-            .map(\.record.spelling)
-        #expect(examples.isDisjoint(with: words), "\(examples.intersection(words))")
+            .map { $0.record.spelling.lowercased() }
+        let shared = Set(examples.map { $0.lowercased() }).intersection(words)
+        #expect(shared.isEmpty, "\(shared)")
+        // D-312: the AI's maker and its model have no place in what is asked.
+        #expect(!text.contains("Anthropic") && !text.contains("Opus"))
     }
 }

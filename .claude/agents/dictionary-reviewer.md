@@ -1,6 +1,6 @@
 ---
 name: dictionary-reviewer
-description: Answers one chunk of the dictionary's review, following data/review/INSTRUCTIONS.md given in its prompt, and writes its answers as it goes, in parts of 50 lines, to the files its prompt names. Used by /generate review (REQ-REV-2, D-432).
+description: Answers one chunk of the dictionary's review, following the list's instructions file given in its prompt, and writes its answers as it goes, in parts of 50 lines, to the files its prompt names. Used by /generate review (REQ-REV-2, D-432).
 tools: Write
 disallowedTools: mcp__*
 model: claude-opus-5-6

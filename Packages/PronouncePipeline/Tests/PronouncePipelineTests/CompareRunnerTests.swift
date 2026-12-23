@@ -116,7 +116,8 @@ internal struct CompareRunnerTests {
         _ = try await runner().run(saves: false)
         // blarg is only a form, vibbo a misspelling and another spelling, narf a suffix; the
         // lookup builds zams from zam, and zam pito from its two words; it corrects grundel to
-        // grundle, which would take a rare word for another, so grundel is asked; mp2 has a digit and pfft no vowel letter.
+        // grundle, which would take a rare word for another, so grundel is asked; mp2 has a digit
+        // and pfft no vowel letter.
         #expect(
             folder.text(PipelineConstants.headwordsFile)
                 == """

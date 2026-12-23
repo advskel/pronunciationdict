@@ -12,6 +12,9 @@ internal struct ReviewRunner<Line: ReviewLine> {
     /// How many lines a chunk asks, when not the list's own number (M31's pilot).
     internal var chunkLines: Int?
 
+    /// Whether each line shows what we have, where the list can ask either way (REQ-REV-7).
+    internal var showsOurs = false
+
     /// Lists the chunks waiting, then writes new ones.
     ///
     /// - Parameter count: How many new chunks to write.
@@ -23,7 +26,7 @@ internal struct ReviewRunner<Line: ReviewLine> {
         var taken: Set<Line> = []
         for name in ReviewChunkName.waiting(root: root) where name.list == list {
             let chunk = ReviewChunk<Line>(name: name, root: root)
-            taken.formUnion(try chunk.lines().filter { !$0.isHidden })
+            taken.formUnion(try chunk.lines().filter { !$0.isHidden }.map { $0.showing(true) })
             output.append(
                 "\(name) waits: \(try chunk.unanswered().count) lines unanswered, next part "
                     + "\(chunk.files.nextPartNumber)")
@@ -31,7 +34,7 @@ internal struct ReviewRunner<Line: ReviewLine> {
         guard count > 0 else {
             return output
         }
-        var left = try questions().filter { !taken.contains($0) }[...]
+        var left = try questions().filter { !taken.contains($0.showing(true)) }[...]
         let controls: [Line] =
             list.hiddenLines == 0
             ? []
@@ -45,7 +48,7 @@ internal struct ReviewRunner<Line: ReviewLine> {
             left = left.dropFirst(asked.count)
             let hidden = try hidden(for: name, besides: Set(asked.map(\.subject)), from: controls)
             var order = ChunkSeed(text: name.description)
-            let lines = (asked + hidden).shuffled(using: &order)
+            let lines = (asked + hidden).shuffled(using: &order).map { $0.showing(showsOurs) }
             try ReviewChunk<Line>(name: name, root: root).write(lines)
             output.append(
                 "\(name): \(lines.count) lines (\(asked.count) and \(hidden.count) hidden)")
@@ -56,13 +59,17 @@ internal struct ReviewRunner<Line: ReviewLine> {
         return output
     }
 
-    /// What the last build left to ask, in the order it is asked.
+    /// What the last build left to ask, in the order it is asked, without the lines that a chunk
+    /// accepted since then covers (REQ-REV-5).
     ///
     /// - Returns: The lines.
     /// - Throws: `PipelineError` when the file is missing or unreadable.
     private func questions() throws(PipelineError) -> [Line] {
-        let lines: [Line] = try CategoryLines.read(
+        let written: [Line] = try CategoryLines.read(
             root.appendingPathComponent(list.questionsPath), path: list.questionsPath)
+        let answered = try list.answeredFingerprints(
+            in: root.appendingPathComponent(PipelineConstants.reviewFolder))
+        let lines = written.filter { !answered.contains($0.fingerprint) }
         guard list.isShuffled else {
             return lines
         }

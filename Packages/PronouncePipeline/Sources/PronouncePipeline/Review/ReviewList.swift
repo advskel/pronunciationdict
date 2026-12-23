@@ -1,3 +1,5 @@
+import Foundation
+
 /// A list of the AI review (REQ-REV-1, REQ-REV-5 to -10).
 internal enum ReviewList: String, Sendable, CaseIterable {
     /// The descriptions the AI wrote, each asked whether the evidence confirms it (REQ-REV-9).
@@ -88,4 +90,24 @@ internal enum ReviewList: String, Sendable, CaseIterable {
     /// Whether an accepted chunk also saves the fingerprints of its lines, since most of its
     /// answers leave nothing else (REQ-REV-14).
     internal var savesFingerprints: Bool { self == .say }
+
+    /// The fingerprints of the lines that accepted chunks of the list cover, so that a new chunk
+    /// asks none of them again before the next build.
+    ///
+    /// - Parameter folder: The folder of accepted answers.
+    /// - Returns: The fingerprints; none for a list whose lines have none.
+    /// - Throws: `PipelineError` for a file that cannot be read.
+    internal func answeredFingerprints(in folder: URL) throws(PipelineError) -> Set<String> {
+        let path = PipelineConstants.reviewFolder
+        return switch self {
+        case .contexts, .search, .wordSenses:
+            []
+
+        case .looks:
+            try LookAnswers.read(folder: folder, path: path).identities
+
+        case .order, .say:
+            try SpellingAnswers.read(folder: folder, path: path).fingerprints
+        }
+    }
 }

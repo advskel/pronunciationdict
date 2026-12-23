@@ -80,7 +80,7 @@ extension DisplayTexts {
     ///
     /// - Parameter senses: The parts of speech of each use.
     /// - Returns: Their names, such as "noun, adjective"; empty for none.
-    internal static func senseText(of senses: [[PronunciationTag]]) -> String {
+    public static func senseText(of senses: [[PronunciationTag]]) -> String {
         var names: [String] = []
         for name in senses.flatMap({ partsOfSpeech(of: $0) }) where !names.contains(name) {
             names.append(name)

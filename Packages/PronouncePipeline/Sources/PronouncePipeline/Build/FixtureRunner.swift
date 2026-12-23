@@ -50,6 +50,9 @@ internal struct FixtureRunner {
         merger.senses = try SenseAnswers.read(
             folder: folder.appendingPathComponent(PipelineConstants.fixtureReview),
             path: "\(PipelineConstants.fixturesFolder)/\(PipelineConstants.fixtureReview)")
+        merger.reviewed = try ReviewInputs.read(
+            folder: folder.appendingPathComponent(PipelineConstants.fixtureReview),
+            path: "\(PipelineConstants.fixturesFolder)/\(PipelineConstants.fixtureReview)")
         let merged = try merger.merge(records)
         let contents = DictionaryContents(
             dataVersion: manifest.dataVersion,
