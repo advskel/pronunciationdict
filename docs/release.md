@@ -229,4 +229,5 @@ and Reduced Motion are supported (M21).
 | App Review rejects build 2 | | 2026-12-21 |
 | Categories, one card for each sound, fictional names, and faster suggestions decided for 1.0 (D-394 to D-405, M26 to M29, R6); the next build goes to the owner's iPhone first, and nothing is uploaded until the owner has tested it | owner | 2026-12-21 |
 | Review R6 of M26 to M29: 39 findings fixed; dictionary rebuilt, data version 2026-12-22.2; build 1.0 (6) installed on the owner's iPhone, nothing uploaded or pushed | agent | 2026-12-22 |
+| M30: clear cards, in the look the owner asked for on seeing them; dictionary rebuilt, data version 2026-12-22.3; build 1.0 (7) installed on the owner's iPhone, nothing uploaded or pushed | agent | 2026-12-22 |
 | Test of build 7 on the iPhone; then, at the owner's word, push, upload, release `v1.0` moved, new screenshots, reply to App Review, and submission | owner and agent | |
