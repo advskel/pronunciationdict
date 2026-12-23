@@ -38,7 +38,8 @@ internal struct DescriptionStepTests {
             judgment: judgment,
             correction: correction,
             link: judgment == .open ? nil : "https://en.wikipedia.org/wiki/Arlberg",
-            said: correction == nil ? nil : "Wikipedia, Arlberg: a massif"
+            said: correction == nil ? nil : "Wikipedia, Arlberg: a massif",
+            round: nil
         )
     }
 
@@ -125,7 +126,8 @@ internal struct DescriptionStepTests {
             judgment: .confirmed,
             correction: nil,
             link: "https://en.wikipedia.org/wiki/Arlberg",
-            said: nil
+            said: nil,
+            round: nil
         )
         let done = try Self.apply([person], kind: .person)
         #expect(done.isFromAI && done.outcome.confirmed == 0)

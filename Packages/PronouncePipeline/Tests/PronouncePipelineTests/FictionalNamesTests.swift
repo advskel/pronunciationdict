@@ -117,9 +117,12 @@ internal struct FictionalNamesTests {
         #expect(kept(line, answer("place", #""context": "Star Wars", "#)).isEmpty)
         let myth = GapLine(spelling: "Ahsoka")
         #expect(kept(myth, answer("myth", "")).first?.kind == .myth)
-        // Another list takes no such kind.
-        #expect(
-            ChunkCheck(lines: [myth], canaries: [], answers: [answer("myth", "")]).kept.isEmpty)
+        // Another list takes a god too, but nothing fictional.
+        let other = { (kind: String) in
+            ChunkCheck(lines: [myth], canaries: [], answers: [answer(kind, "")]).kept
+        }
+        #expect(other("myth").first?.kind == .myth)
+        #expect(other("fiction").isEmpty)
     }
 
     @Test

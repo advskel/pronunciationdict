@@ -1,7 +1,8 @@
 import Foundation
 
 /// Runs `fetch evidence` (`05` §1, REQ-REV-8): asks Wikipedia about every description the AI
-/// wrote that no pinned snapshot answers yet.
+/// wrote that no pinned snapshot answers yet, and more about those that `contexts` left open
+/// (D-449).
 internal struct EvidenceFetchRunner {
     /// What makes the requests.
     internal let transport: any Transport
@@ -25,14 +26,25 @@ internal struct EvidenceFetchRunner {
     ///   crawl fails.
     internal func run() async throws(PipelineError) -> [String] {
         let known = try WikipediaEvidence.read(root: root, manifest: try Manifest.read(root: root))
-        let titles = try await DescribedDictionary.read(root: root).titles(besides: known)
-        guard !titles.isEmpty else {
-            return ["Every description's title is in the pinned snapshots."]
-        }
-        report("\(titles.count) titles to ask about")
+        let dictionary = try await DescribedDictionary.read(root: root)
+        let titles = dictionary.titles(besides: known)
         let crawler = EvidenceCrawler(
             transport: transport, pause: pause, root: root, date: date, report: report)
-        let snapshot = try await crawler.crawl(titles)
+        let answers = try DescriptionAnswers.read(
+            folder: root.appendingPathComponent(PipelineConstants.reviewFolder),
+            path: PipelineConstants.reviewFolder)
+        let open = dictionary.entries.filter { entry in
+            let key = DescriptionKey(entry)
+            return entry.isFromAI && answers.isLeftOpen(key) && !answers.sawCloserEvidence(key)
+        }
+        guard !titles.isEmpty || !open.isEmpty else {
+            return ["Every description's title is in the pinned snapshots."]
+        }
+        report("\(titles.count) titles to ask about, \(open.count) descriptions left open (D-449)")
+        let snapshot =
+            open.isEmpty
+            ? try await crawler.crawl(titles)
+            : try await crawler.crawlCloser(open, titles: titles, known: known)
         return [
             "wrote \(snapshot.path), SHA-256 \(snapshot.sha256). Pin it in "
                 + "\(PipelineConstants.manifestPath) as a file of the source "

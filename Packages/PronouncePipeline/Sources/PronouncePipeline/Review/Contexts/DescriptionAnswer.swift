@@ -20,6 +20,9 @@ internal struct DescriptionAnswer: Codable, Hashable, Sendable {
         /// The page that settled it.
         case link = "link"
 
+        /// The round of evidence it saw.
+        case round = "round"
+
         /// What that page says.
         case said = "said"
 
@@ -57,6 +60,10 @@ internal struct DescriptionAnswer: Codable, Hashable, Sendable {
 
     /// What the evidence said, kept for a correction only, for the second reviewer (REQ-REV-10).
     internal let said: String?
+
+    /// The second round, for an open answer that saw its evidence, so that the description goes to
+    /// `search` next (REQ-REV-8, D-449); nil for any other.
+    internal var round: EvidenceRound?
 
     /// What the answer is about.
     internal var key: DescriptionKey {
@@ -103,7 +110,8 @@ internal struct DescriptionAnswer: Codable, Hashable, Sendable {
             judgment: judgment,
             correction: correction,
             link: judgment == .open ? nil : link,
-            said: judgment == .corrected ? said : nil
+            said: judgment == .corrected ? said : nil,
+            round: nil
         )
     }
 

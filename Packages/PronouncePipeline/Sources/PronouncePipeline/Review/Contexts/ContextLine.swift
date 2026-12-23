@@ -19,6 +19,9 @@ internal struct ContextLine: ReviewLine {
     /// The sort of a hidden line; nil for one really asked.
     internal let control: Control?
 
+    /// The round the evidence is of, when not the first (REQ-REV-8, D-449).
+    internal var round: EvidenceRound?
+
     /// What the line is about.
     internal var subject: String { question.spelling }
 
@@ -50,7 +53,7 @@ internal struct ContextLine: ReviewLine {
             evidence.indices.contains(number - 1) ? evidence[number - 1] : nil
         }
         guard
-            let kept = DescriptionAnswer.checked(
+            var kept = DescriptionAnswer.checked(
                 question,
                 judgment: answer.judgment,
                 correction: answer.correction,
@@ -60,6 +63,7 @@ internal struct ContextLine: ReviewLine {
         else {
             return .failed
         }
+        kept.round = kept.judgment == .open ? round : nil
         switch control {
         case nil:
             return .kept(kept)

@@ -326,7 +326,7 @@ files in git, and the documents.
 - [x] **M29** Fictional names — 2026-12-21, in the same commit
 - [x] **R6** Review: cards, categories, and fictional names (M26–M29) *(review)* — 2026-12-22, commit "R6: review fixes"
 - [x] **M30** Clear cards: which meaning a sound belongs to — 2026-12-22, commit "M30: clear cards"
-- [ ] **M31** The full AI review — in progress, begun 2026-12-22
+- [ ] **M31** The full AI review — built 2026-12-23; the time on the iPhone is still to be measured
 - [ ] **R7** Review: the cards and the AI review (M30, M31) *(review)*
 - [ ] **M22** Release — in progress; it waits for M30, M31, and R7 (D-435)
 - [ ] **M23** Bring your own key for AI answers (after version 1)
@@ -2171,35 +2171,41 @@ P-GEN-5. The rules change when the milestone begins.
   the owner sees 50 results, the measured usage, the score of the missing
   words, and how many wrong AI sounds the blind reviewer finds, which says
   what stage C is worth.
-- [ ] **The AI's descriptions** (D-444): `fetch` asks Wikipedia for the
+- [x] **The AI's descriptions** (D-444): `fetch` asks Wikipedia for the
   20,157 titles, 50 a request, and for the pages of several meanings they
   lead to (about 460 requests); 101 batches compare; what they leave open,
   about 3,000, gets a web search each, by an agent whose only tools are
   the search and writing its answers. The link that settled each is kept.
-- [ ] **Stage A,** the 59,931 spellings with several meanings or sounds
+  *Done December 23, 2026: 18,558 confirmed, 118 corrected, 1,479 left
+  marked, about 1,400 of them because the session's 4,000 searches were
+  used up.*
+- [x] **Stage A,** the 59,931 spellings with several meanings or sounds
   (300 batches): the order applied over the basic rules, which decide
   only what no review covers, and no longer who is famous (D-447); the
   dictionary rebuilt; the 20,000 most popular searches compared; the
-  owner sees 50.
-- [ ] **An explainer for every use** of a word split by its parts of
+  owner sees 50 (shown at the end of the whole review instead, since
+  stage C took 20 minutes).
+- [x] **An explainer for every use** of a word split by its parts of
   speech (D-442), in stage A: 1,386 of the 1,419 words lack one for some
   use. A few words, written by the reviewer from Wiktionary's definitions
   where no source gives one; the source's own stay (*bass*, "fish").
-- [ ] **The missing words in real use** (D-446): the 12,850 of the word
+- [x] **The missing words in real use** (D-446): the 12,850 of the word
   frequency list, or of both references, that Wiktionary has too (65
   batches), answered as bulk answers are. A word that only the AI answers
   give and the frequency list lacks stays out of the key list.
-- [ ] **Stage B,** the 49,877 with one meaning that are popular or that
+- [x] **Stage B,** the 49,877 with one meaning that are popular or that
   the AI described (100 batches), and **stage C,** the other 575,186
   (1,151 batches), in groups of about 96, each checked and committed, so
   that the run can stop after any group.
-- [ ] **The other missing words** (D-446), about 36,000 that one reference
+- [x] **The other missing words** (D-446), about 36,000 that one reference
   and Wiktionary have (180 batches), and the missing meanings.
-- [ ] The report: how wrong, by category, source, and popularity, how far
+- [x] The report: how wrong, by category, source, and popularity, how far
   the reviewer can be trusted, and the list of doubtful pronunciations,
   for the owner to decide on: first those that both references say
   otherwise than any sound we show, most popular first.
 - [ ] The last build, the evaluation and `compare` again, and the budgets.
+  *All done but the suggestions' time on the iPhone, which needs the
+  owner's Timing check.*
 
 **Done when:** every spelling is reviewed or listed as not; the first
 pronunciation is right for at least 365 of the evaluation set's 430 items,
@@ -2503,3 +2509,4 @@ against the code.
 | 2026-12-22 | M31 gains an explainer for every use of a split word (D-442, O-257), at the owner's wish. |
 | 2026-12-22 | M31's second planning pass (`/prep`), with the owner: the "th" of *this* underlined (D-443); what the AI wrote about an entry checked on the web, a confirmed one without its mark, the new explainers too (D-444); a second private reference (D-445); every missing word, about 48,800 to generate (D-446), more than the 1,152 planned and than the agent recommended; and the review's order over the rules (D-447). The most useful work comes first: the descriptions, stage A, the missing words in real use, then stages B and C, then the other missing words. |
 | 2026-12-22 | M31 begun and its pilot done: the underlined th, `compare`, the review's lists, 34 batches, a page of 50 results. The owner had the whole review go on (D-450), kept the famous person's rule for its gaps (D-448), and chose a second round to Wikipedia before the web searches (D-449). |
+| 2026-12-23 | M31's large run: every spelling reviewed but 17 without a vowel, 50,920 entries added, the AI's descriptions checked in two rounds and 1,795 of them searched for, and the dictionary built (data version 2026-12-23.2). `say` went from 1,000 lines a chunk to 400 (P-REV-10). |

@@ -17,6 +17,12 @@ internal struct EvidenceCrawler {
     /// The start of the file names of the batches of pages of several meanings.
     private static let meaningsPrefix = "meanings-"
 
+    /// The start of the file names of the batches of articles that pages of meanings name.
+    private static let namedPrefix = "named-"
+
+    /// The start of the file names of the batches of whole articles.
+    private static let wholePrefix = "whole-"
+
     /// What every request asks for: the text and the two properties the evidence needs.
     private static let common = [
         ("redirects", "1"), ("prop", "revisions|pageprops"), ("rvprop", "ids|timestamp|content"),
@@ -38,6 +44,31 @@ internal struct EvidenceCrawler {
     /// Where each step is reported.
     internal let report: @Sendable (String) -> Void
 
+    /// The second round's view of what Wikipedia answered, without Wiktionary, which no title
+    /// depends on.
+    ///
+    /// - Parameter pages: What Wikipedia answered.
+    /// - Returns: The view.
+    private static func closer(_ pages: WikipediaEvidence) -> CloserEvidence {
+        CloserEvidence(
+            evidence: DescriptionEvidence(
+                wikipedia: pages, wiktionary: WiktionaryDefinitions(of: [])))
+    }
+
+    /// Reads batches of answers.
+    ///
+    /// - Parameters:
+    ///   - files: The batches' files.
+    ///   - pages: What Wikipedia answered, which it adds to.
+    /// - Throws: `PipelineError.unreadableFile` for a line that is no answer.
+    private static func read(_ files: [URL], into pages: inout WikipediaEvidence)
+        throws(PipelineError)
+    {
+        for file in files {
+            try pages.read(FileManager.default.contents(atPath: file.path) ?? Data())
+        }
+    }
+
     /// Asks about titles, or goes on where the last run stopped, and writes the snapshot.
     ///
     /// - Parameter titles: The titles; those of an interrupted run are asked instead.
@@ -48,14 +79,88 @@ internal struct EvidenceCrawler {
     internal func crawl(_ titles: [String]) async throws(PipelineError)
         -> (path: String, sha256: String)
     {
+        let snapshot = try snapshot(marked: "")
+        if snapshot.list(Self.titlesFile).isEmpty {
+            try snapshot.save(titles, as: Self.titlesFile)
+        }
+        let leads = try await ask(
+            snapshot.list(Self.titlesFile), as: Self.leadsPrefix, leadOnly: true, in: snapshot)
+        var pages = WikipediaEvidence()
+        try Self.read(leads, into: &pages)
+        let meanings = try await ask(
+            pages.pagesOfMeanings, as: Self.meaningsPrefix, leadOnly: false, in: snapshot)
+        // The whole pages come last, so that a reader keeps them and not their first section.
+        return try snapshot.finish(joining: leads + meanings)
+    }
+
+    /// Asks once more about the descriptions left open, or goes on where the last run stopped, and
+    /// writes a snapshot of its own (D-449): the articles of their spellings and series whole, the
+    /// pages of several meanings beside them, and the articles that the best lines of those pages
+    /// name.
+    ///
+    /// - Parameters:
+    ///   - open: The entries whose descriptions are left open.
+    ///   - titles: The titles no snapshot answers yet, asked for with them.
+    ///   - known: What the pinned snapshots answer.
+    /// - Returns: The snapshot's path from the repository's folder, and its SHA-256.
+    /// - Throws: `PipelineError`, as `crawl(_:)` does.
+    internal func crawlCloser(
+        _ open: [DescribedEntry], titles: [String], known: WikipediaEvidence
+    ) async throws(PipelineError) -> (path: String, sha256: String) {
+        let snapshot = try snapshot(marked: PipelineConstants.closerSnapshotMark)
+        var pages = known
+        let beside = try await ask(
+            titles + Self.closer(pages).meaningsTitles(for: open),
+            as: Self.meaningsPrefix,
+            leadOnly: false,
+            in: snapshot
+        )
+        try Self.read(beside, into: &pages)
+        let named = try await ask(
+            Self.closer(pages).namedTitles(for: open),
+            as: Self.namedPrefix,
+            leadOnly: false,
+            in: snapshot
+        )
+        let whole = try await ask(
+            Self.closer(known).wholeTitles(for: open),
+            as: Self.wholePrefix,
+            leadOnly: false,
+            in: snapshot
+        )
+        return try snapshot.finish(joining: beside + named + whole)
+    }
+
+    /// The snapshot of this date, which must not exist yet.
+    ///
+    /// - Parameter mark: What follows the date in its name.
+    /// - Returns: The snapshot.
+    /// - Throws: `PipelineError.writeFailed` when it exists.
+    private func snapshot(marked mark: String) throws(PipelineError) -> CrawlSnapshot {
         let snapshot = CrawlSnapshot(
             root: root,
             source: PipelineConstants.wikipediaEvidence.rawValue,
-            name: PipelineConstants.evidenceSnapshotPrefix + date
+            name: PipelineConstants.evidenceSnapshotPrefix + date + mark
                 + PipelineConstants.wikipediaSnapshotExtension,
             report: report
         )
         try snapshot.refuseToReplace()
+        return snapshot
+    }
+
+    /// Asks about titles in batches.
+    ///
+    /// - Parameters:
+    ///   - titles: The titles.
+    ///   - prefix: The start of the batches' file names.
+    ///   - leadOnly: Whether the text before the first heading is enough: a sentence or two of it
+    ///     is what the first round shows.
+    ///   - snapshot: The snapshot they are for.
+    /// - Returns: The batches' files.
+    /// - Throws: `PipelineError` when a request fails or an answer cannot be saved.
+    private func ask(
+        _ titles: [String], as prefix: String, leadOnly: Bool, in snapshot: CrawlSnapshot
+    ) async throws(PipelineError) -> [URL] {
         let api = WikipediaAPI(
             transport: transport,
             pause: pause,
@@ -64,30 +169,12 @@ internal struct EvidenceCrawler {
             spacing: PipelineConstants.evidenceSpacing,
             report: report
         )
-        if snapshot.list(Self.titlesFile).isEmpty {
-            try snapshot.save(titles, as: Self.titlesFile)
-        }
-        let leads = try await snapshot.batches(
-            of: snapshot.list(Self.titlesFile),
-            size: PipelineConstants.evidenceTitles,
-            prefix: Self.leadsPrefix
+        let section = leadOnly ? [("rvsection", "0")] : []
+        return try await snapshot.batches(
+            of: titles, size: PipelineConstants.evidenceTitles, prefix: prefix
         ) { batch throws(PipelineError) in
-            // The lead alone (section 0): a sentence or two of it is what the evidence shows.
             try await api.lines(
-                Self.common + [("rvsection", "0"), ("titles", batch.joined(separator: "|"))])
+                Self.common + section + [("titles", batch.joined(separator: "|"))])
         }
-        var pages = WikipediaEvidence()
-        for file in leads {
-            try pages.read(FileManager.default.contents(atPath: file.path) ?? Data())
-        }
-        let meanings = try await snapshot.batches(
-            of: pages.pagesOfMeanings,
-            size: PipelineConstants.evidenceTitles,
-            prefix: Self.meaningsPrefix
-        ) { batch throws(PipelineError) in
-            try await api.lines(Self.common + [("titles", batch.joined(separator: "|"))])
-        }
-        // The whole pages come last, so that a reader keeps them and not their first section.
-        return try snapshot.finish(joining: leads + meanings)
     }
 }

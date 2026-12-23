@@ -18,6 +18,36 @@ internal struct ReviewEvidenceRunner {
             .map(\.element)
     }
 
+    /// The lines asked again with the second round of evidence, where it says more than the first
+    /// (REQ-REV-8, D-449).
+    ///
+    /// - Parameters:
+    ///   - open: The entries whose descriptions are left open.
+    ///   - answers: The accepted answers.
+    ///   - evidence: The evidence.
+    /// - Returns: The lines.
+    private static func closerLines(
+        about open: [DescribedEntry],
+        besides answers: DescriptionAnswers,
+        from evidence: DescriptionEvidence
+    ) -> [ContextLine] {
+        let closer = CloserEvidence(evidence: evidence)
+        return open.filter { !answers.sawCloserEvidence(DescriptionKey($0)) }
+            .compactMap { entry in
+                let pieces = closer.pieces(for: entry)
+                let before = evidence.pieces(for: entry, hidesShortDescription: false)
+                guard !Set(pieces).isSubset(of: before) else {
+                    return nil
+                }
+                return ContextLine(
+                    question: DescriptionQuestion(entry),
+                    evidence: pieces,
+                    control: nil,
+                    round: .closer
+                )
+            }
+    }
+
     /// Writes the evidence, the definitions, and the lines to ask.
     ///
     /// - Returns: The lines to print.
@@ -54,8 +84,11 @@ internal struct ReviewEvidenceRunner {
             folder: root.appendingPathComponent(PipelineConstants.reviewFolder),
             path: PipelineConstants.reviewFolder)
         let asked = zip(checked, lines).filter { answers.answer(for: DescriptionKey($0.0)) == nil }
-        let searched = checked.filter { answers.isToBeSearched(DescriptionKey($0)) }
-        try write(asked.map(\.1), to: ReviewList.contexts.questionsPath)
+        let open = checked.filter { answers.isLeftOpen(DescriptionKey($0)) }
+        let again = Self.closerLines(about: open, besides: answers, from: evidence)
+        let askedAgain = Set(again.map(\.question))
+        let searched = open.filter { !askedAgain.contains(DescriptionQuestion($0)) }
+        try write(asked.map(\.1) + again, to: ReviewList.contexts.questionsPath)
         try write(
             searched.map { SearchLine(question: DescriptionQuestion($0)) },
             to: ReviewList.search.questionsPath)
@@ -64,7 +97,8 @@ internal struct ReviewEvidenceRunner {
                 + PipelineConstants.evidencePath,
             "\(defined.count) of \(dictionary.splitWords.count) split words with definitions: "
                 + PipelineConstants.definitionsPath,
-            "to ask: \(asked.count) of contexts, \(searched.count) of search; hidden lines: "
+            "to ask: \(asked.count) of contexts, \(again.count) again with more evidence, "
+                + "\(searched.count) of search; hidden lines: "
                 + "\(hidden.count { $0.control == .sourced }) sourced, "
                 + "\(hidden.count { $0.control == .planted }) planted",
         ]

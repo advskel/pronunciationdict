@@ -35,6 +35,23 @@ internal struct EvidencePiece: Codable, Hashable, Sendable {
         return start[..<end] + ellipsis
     }
 
+    /// The part of a long text where the words looked for stand: from the start of the sentence
+    /// with the first of them, when the text is too long to be given whole.
+    ///
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - words: The words, by their first letters.
+    /// - Returns: The part, cut to `closerPassageLength`.
+    internal static func window(of text: String, on words: Set<String>) -> String {
+        let most = PipelineConstants.closerPassageLength
+        guard text.count > most else {
+            return cut(text, to: most)
+        }
+        let sentences = text.split(separator: ". ")
+        let first = sentences.firstIndex { !ContentWords.of(String($0)).isDisjoint(with: words) }
+        return cut(sentences[(first ?? 0)...].joined(separator: ". "), to: most)
+    }
+
     /// The address of a page of a wiki.
     ///
     /// - Parameters:

@@ -36,11 +36,11 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M21, M24 to M30, and the reviews R1 to R4 and R6 are done. M31, the full AI review, is under way (D-433 to D-435, D-442 to D-447, `PLAN.md` §6); R7 reviews it; then the rest of M22, the release. `docs/history.md` says what each milestone built and why: read the paragraph of an area before changing it.
+M0 to M21, M24 to M30, and the reviews R1 to R4 and R6 are done. M31, the full AI review, is built, but for the suggestions' time on the owner's iPhone (`PLAN.md` §6); R7 reviews it; then the rest of M22, the release. `docs/history.md` says what each milestone built and why: read the paragraph of an area before changing it.
 
 - App Review rejected build 2 (`docs/release.md`). Nothing is pushed, uploaded, or sent to App Review until the owner says so, and the owner tests each build on the iPhone first (D-377, D-405, D-435).
-- The dictionary: 723,698 entries (133,619,712 bytes of P-DEV-5's 150 MB), 742,052 search keys, 542,010 of them in the key list, data version 2026-12-23. The first sound is right for 365 of the evaluation set's 430.
-- The phone's limits (P-DEV-3, -4): suggestions p95 15.44 ms of 16 on the owner's iPhone 16 Pro Max, so a longer key list needs a measurement.
+- The dictionary: 774,618 entries (142,753,792 bytes of P-DEV-5's 150 MB), 792,534 search keys, 551,348 of them in the key list, data version 2026-12-23.2. The first card begins with a right sound for 390 of the evaluation set's 430.
+- The phone's limits (P-DEV-3, -4): suggestions p95 15.44 ms of 16 on the owner's iPhone 16 Pro Max with 542,010 keys listed; M31's 551,348 are not measured there yet.
 - The data version moves whenever `data/sources.json`, `data/overrides.jsonl`, `data/drops.tsv`, or the committed dictionary changes (D-212, D-282).
 - Two private reference dictionaries measure our pronunciations (D-434, D-445). They stay outside this repository. Never commit a line of them, name them in a public document, show them to a subagent that answers, or change an entry to match one.
 - Accepted AI answers live in `data/generated/`, `data/categories/`, and `data/review/`, each with its `INSTRUCTIONS.md` and `log.jsonl`. The app credits neither the AI's maker nor its model (D-312).

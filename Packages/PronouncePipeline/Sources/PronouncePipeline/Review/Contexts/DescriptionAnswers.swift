@@ -75,12 +75,21 @@ internal struct DescriptionAnswers: Sendable {
         return contexts[key].map { (.contexts, $0) }
     }
 
-    /// Whether a description is to be looked up on the web: the evidence left it open, and no
-    /// search was made.
+    /// Whether the evidence left a description open, and no search was made: it is to be asked
+    /// again with the second round of evidence, if it did not see that, or else looked up on the
+    /// web (REQ-REV-8, D-449).
     ///
     /// - Parameter key: What it is about.
     /// - Returns: True when it is.
-    internal func isToBeSearched(_ key: DescriptionKey) -> Bool {
+    internal func isLeftOpen(_ key: DescriptionKey) -> Bool {
         contexts[key]?.judgment == .open && searches[key] == nil
+    }
+
+    /// Whether the answer left open saw the second round of evidence.
+    ///
+    /// - Parameter key: What it is about.
+    /// - Returns: True when it did.
+    internal func sawCloserEvidence(_ key: DescriptionKey) -> Bool {
+        contexts[key]?.round == .closer
     }
 }

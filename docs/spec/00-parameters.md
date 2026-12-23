@@ -221,6 +221,6 @@ in manifest order (D-117).
 | P-REV-7 | Meanings in a line of `order`, at most (REQ-REV-5) | 20, the first in today's order |
 | P-REV-8 | Popularity from which a spelling with one meaning is in stage B (REQ-REV-7) | 75 |
 | P-REV-9 | Titles in one request to Wikipedia for evidence (REQ-REV-8) | 50 |
-| P-REV-10 | Lines and hidden lines in a chunk (REQ-REV-11) | `order` 200 and 10; `say` 1,000 and 20; `contexts` 200 and 10; `search` 40 and none; `looks` 200 and 10. Set by the pilot of December 22, 2026, in which 1,000 lines were answered as well as 250 |
+| P-REV-10 | Lines and hidden lines in a chunk (REQ-REV-11) | `order` 200 and 10; `say` 400 and 20; `contexts` 200 and 10; `search` 40 and none; `looks` 200 and 10. Set by the pilot of December 22, 2026; `say` had 1,000 at first and then 650, until a sixth and then a quarter of the chunks were rejected, nearly all for planted mistakes missed late in the chunk (December 23, 2026) |
 | P-REV-11 | A chunk of these lists is rejected when | fewer than 80% of its hidden lines are right, or more than 10% of its lines fail |
 | P-REV-12 | Longest explainer of a word's use (REQ-REV-13) | 30 characters |

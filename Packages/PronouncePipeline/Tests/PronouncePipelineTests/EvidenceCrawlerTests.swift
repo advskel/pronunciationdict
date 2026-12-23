@@ -140,6 +140,38 @@ internal struct EvidenceCrawlerTests {
     }
 
     @Test
+    internal func `REQ-REV-8 what is left open is asked once more, into a snapshot of its own`()
+        async throws
+    {
+        let root = try TemporaryRoot()
+        let entry = try #require(
+            DescribedEntry(
+                EvidenceFixture.entry("Jotunheim", .place, "Mountains in Norway"), popularity: 1))
+        var known = WikipediaEvidence()
+        try known.read(
+            Data(
+                EvidenceFixture.answer([
+                    EvidenceFixture.page("Jotunheim", "'''Jotunheim''' is a land of giants.")
+                ]).utf8))
+        let transport = ScriptedTransport([
+            .body(
+                EvidenceFixture.answer([
+                    EvidenceFixture.meanings(
+                        "Jotunheim (disambiguation)", "* [[Jotunheimen]], mountains in Norway")
+                ])),
+            .body(EvidenceFixture.answer([EvidenceFixture.page("Jotunheimen", "Mountains.")])),
+            .body(EvidenceFixture.answer([EvidenceFixture.page("Jotunheim", "Giants.")])),
+        ])
+        let made = try await Self.crawler(root, transport, RecordedPause())
+            .crawlCloser([entry], titles: ["New"], known: known)
+        #expect(made.path.hasSuffix("/wikipedia-evidence-2026-12-23-closer.jsonl.gz"))
+        #expect(
+            transport.asked.map { Self.value("titles", in: $0) }
+                == ["New|Jotunheim (disambiguation)", "Jotunheimen", "Jotunheim"])
+        #expect(transport.asked.allSatisfy { Self.value("rvsection", in: $0) == nil })
+    }
+
+    @Test
     internal func `REQ-REV-8 a title begins with a capital and has none of the API's marks`() {
         #expect(WikipediaEvidence.title(of: "eutectic") == "Eutectic")
         #expect(WikipediaEvidence.title(of: "élan") == "Élan")

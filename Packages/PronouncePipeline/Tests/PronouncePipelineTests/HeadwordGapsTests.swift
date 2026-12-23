@@ -127,4 +127,11 @@ internal struct HeadwordGapsTests {
             try HeadwordList(url: missing)
         }
     }
+
+    @Test
+    internal func `REQ-GEN-4 a headword may be a god, and a place needs its context`() {
+        #expect(GapList.headwords.answerKinds(hasContext: false) == [.word, .name, .myth])
+        #expect(GapList.fictionalNames.answerKinds(hasContext: true) == [.fiction])
+        #expect(GapList.headwords.answerKinds(hasContext: true) == [.place])
+    }
 }

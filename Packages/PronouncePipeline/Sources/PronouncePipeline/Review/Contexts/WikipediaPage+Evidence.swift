@@ -25,7 +25,10 @@ extension WikipediaPage {
 
     /// The start of the article: its first paragraph.
     internal var opening: String {
-        for line in lines {
+        // The first round has the text before the first heading alone, the second the whole.
+        for line in Self.lines(
+            of: lead.firstRange(of: "\n==").map { lead[..<$0.lowerBound] } ?? lead[...])
+        {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             // A link may begin a sentence, two brackets, but not one.
             guard let first = trimmed.first,
@@ -42,9 +45,9 @@ extension WikipediaPage {
     }
 
     /// The meanings a page of several meanings lists, in its order.
-    internal var meanings: [String] {
-        var found: [String] = []
-        for line in lines {
+    internal var meanings: [WikipediaMeaning] {
+        var found: [WikipediaMeaning] = []
+        for line in Self.lines(of: lead[...]) {
             if line.first == Self.heading,
                 line.lowercased().contains(Self.seeAlso)
             {
@@ -56,16 +59,30 @@ extension WikipediaPage {
             let text = WikipediaText.reading(
                 line.trimmingCharacters(in: CharacterSet(charactersIn: "* \t")))
             if !text.isEmpty {
-                found.append(text)
+                found.append(WikipediaMeaning(text: text, title: Self.linked(by: line)))
             }
         }
         return found
     }
 
     /// The wikitext's lines without templates and pictures.
-    private var lines: [Substring] {
-        Self.withoutPictures(WikipediaText.withoutTemplates(lead))
-            .split(separator: "\n")
+    ///
+    /// - Parameter text: The wikitext.
+    /// - Returns: The lines.
+    private static func lines(of text: Substring) -> [Substring] {
+        withoutPictures(WikipediaText.withoutTemplates(String(text))).split(separator: "\n")
+    }
+
+    /// The article an item of a list names: the first its line links to.
+    ///
+    /// - Parameter line: The line's wikitext.
+    /// - Returns: The article's title, or nil when the line links to none.
+    private static func linked(by line: Substring) -> String? {
+        line.firstMatch(of: #/\[\[([^|\]#]+)/#).flatMap { match in
+            WikipediaEvidence.title(
+                of: match.output.1.trimmingCharacters(in: .whitespaces)
+                    .replacing("_", with: " "))
+        }
     }
 
     /// Wikitext without the links that show a picture, their captions included.
@@ -97,5 +114,46 @@ extension WikipediaPage {
             rest = rest[index...]
         }
         return result + rest
+    }
+
+    /// The paragraphs and list items after the article's start that say the most about something,
+    /// each cut around the words that say it (REQ-REV-8, D-449).
+    ///
+    /// - Parameters:
+    ///   - words: The words looked for, by their first letters.
+    ///   - name: What must be named in them; nil when anything may be.
+    ///   - most: How many to give at most.
+    /// - Returns: The passages, the one that shares the most words first.
+    internal func passages(about words: Set<String>, naming name: String?, most: Int) -> [String] {
+        let start = opening
+        let named = name?.lowercased()
+        let marks = CharacterSet(charactersIn: "*:;# \t")
+        var found: [(shared: Int, text: String)] = []
+        // Line by line, since an article is long and few of its lines are wanted: a template of
+        // several lines, such as an infobox, begins each with a mark that is passed over.
+        for line in lead.split(separator: "\n") {
+            let trimmed = line.trimmingCharacters(in: marks)
+            guard let first = trimmed.first,
+                !Self.otherMarks.contains(first) || trimmed.hasPrefix("[["),
+                !Self.pictures.contains(where: trimmed.hasPrefix)
+            else {
+                continue
+            }
+            let small = trimmed.lowercased()
+            guard named.map(small.contains) != false,
+                words.contains(where: small.contains)
+            else {
+                continue
+            }
+            let text = WikipediaText.reading(WikipediaText.withoutTemplates(trimmed))
+            let shared = ContentWords.of(text).intersection(words).count
+            if shared > 0, text != start {
+                found.append((shared, EvidencePiece.window(of: text, on: words)))
+            }
+        }
+        return found.enumerated()
+            .sorted { ($1.element.shared, $0.offset) < ($0.element.shared, $1.offset) }
+            .prefix(most)
+            .map(\.element.text)
     }
 }

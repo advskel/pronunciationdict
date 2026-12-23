@@ -77,6 +77,7 @@ internal struct ReviewEvidenceTests {
         try root.write(
             Data(CategoryLines.text(of: answers).utf8), to: "data/review/contexts-1.jsonl")
         try await Self.run(root)
+        // Wikipedia has no more on Zuoz, so nothing is asked of `contexts` again.
         #expect(root.text(ReviewList.contexts.questionsPath)?.isEmpty == true)
         let searches: [SearchLine] = try CategoryLines.read(
             root.url.appendingPathComponent(ReviewList.search.questionsPath), path: "s")
@@ -89,6 +90,50 @@ internal struct ReviewEvidenceTests {
             Data(CategoryLines.text(of: [answers[0]]).utf8), to: "data/review/search-1.jsonl")
         try await Self.run(root)
         #expect(root.text(ReviewList.search.questionsPath)?.isEmpty == true)
+    }
+
+    @Test
+    internal func `REQ-REV-8 one left open is asked again with more evidence, then searched`()
+        async throws
+    {
+        let root = try Self.root()
+        // The first round shows its first paragraph alone.
+        let text = "'''Arlberg''' is a massif in Europe.\n\nIts pass is in Austria, a country."
+        let snapshot = try GzipWriter.gzip(
+            Data((EvidenceFixture.answer([EvidenceFixture.page("Arlberg", text)]) + "\n").utf8))
+        let extract = try GzipWriter.gzip(
+            EvidenceFixture.defined("Arlberg", "name", [#"{"glosses": ["A massif."]}"#])
+                + Data("\n".utf8))
+        try root.writeManifest([
+            "wikipedia_evidence": ("e.jsonl.gz", snapshot), "wiktionary": ("w.jsonl.gz", extract),
+        ])
+        try root.write(snapshot, to: "data/raw/wikipedia_evidence/e.jsonl.gz")
+        let entry = try #require(
+            DescribedEntry(
+                EvidenceFixture.entry("Arlberg", .place, "Mountain pass in Austria"), popularity: 1)
+        )
+        for (round, again, searched) in [(nil, 1, 0), (EvidenceRound.closer, 0, 1)] {
+            var open = try #require(
+                DescriptionAnswer.checked(
+                    DescriptionQuestion(entry),
+                    judgment: .open,
+                    correction: nil,
+                    link: nil,
+                    said: nil
+                ))
+            open.round = round
+            try root.write(
+                Data(CategoryLines.text(of: [open]).utf8), to: "data/review/contexts-1.jsonl")
+            try await Self.run(root)
+            let asked: [ContextLine] = try CategoryLines.read(
+                root.url.appendingPathComponent(ReviewList.contexts.questionsPath), path: "q")
+            let closer = asked.filter { $0.round == .closer }
+            #expect(closer.count == again)
+            #expect(closer.allSatisfy { $0.line(number: 1).contains("further on: Its pass is") })
+            let searches: [SearchLine] = try CategoryLines.read(
+                root.url.appendingPathComponent(ReviewList.search.questionsPath), path: "s")
+            #expect(searches.count == searched)
+        }
     }
 
     @Test

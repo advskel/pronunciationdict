@@ -82,12 +82,16 @@ internal struct ReviewDataTests {
     internal func `REQ-REV-9 every accepted answer about a description keeps the rules`(
         _ list: ReviewList
     ) throws {
-        var seen: Set<DescriptionKey> = []
+        // One left open is asked once more, with the second round of evidence (D-449).
+        var seen: [DescriptionKey: DescriptionAnswer] = [:]
         let chunks: [(name: String, answers: [DescriptionAnswer])] = try Self.chunks(of: list)
         for chunk in chunks {
             for answer in chunk.answers {
                 let place = "\(chunk.name): \(answer.spelling)"
-                #expect(seen.insert(answer.key).inserted, "\(place) is given twice")
+                let before = seen.updateValue(answer, forKey: answer.key)
+                #expect(
+                    before.map { $0.judgment == .open && $0.round == nil } != false,
+                    "\(place) is given twice")
                 // D-406: the AI writes nothing about a person.
                 #expect(EntryKind(code: answer.kind).map { $0 != .person } == true, "\(place)")
                 let isLinked = answer.link.map(DescriptionAnswer.isLink)

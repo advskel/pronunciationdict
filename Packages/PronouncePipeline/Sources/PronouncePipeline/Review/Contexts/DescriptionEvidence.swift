@@ -10,6 +10,36 @@ internal struct DescriptionEvidence {
     /// Wiktionary's definitions.
     internal let wiktionary: WiktionaryDefinitions
 
+    /// The texts that share the most words with a description.
+    ///
+    /// - Parameters:
+    ///   - texts: The texts.
+    ///   - words: The words of the description.
+    ///   - most: How many to give at most.
+    /// - Returns: Their places, the nearest first; none for a text that shares no word.
+    internal static func nearest(_ texts: [String], to words: Set<String>, most: Int) -> [Int] {
+        let shared = texts.map { ContentWords.of($0).intersection(words).count }
+        return texts.indices.filter { shared[$0] > 0 }
+            .sorted { (shared[$1], $0) < (shared[$0], $1) }
+            .prefix(most)
+            .map(\.self)
+    }
+
+    /// The first pieces that a line has room for.
+    ///
+    /// - Parameters:
+    ///   - pieces: The pieces.
+    ///   - most: The most characters.
+    /// - Returns: The first piece, and each other while the line is not full.
+    internal static func fitting(_ pieces: [EvidencePiece], within most: Int) -> [EvidencePiece] {
+        var length = 0
+        return pieces.filter { piece in
+            let isFirst = length == 0
+            length += piece.text.count
+            return isFirst || length <= most
+        }
+    }
+
     /// The pieces of evidence about an entry: the article of its spelling, or the lines of the page
     /// of its meanings; Wiktionary's definitions; and the article of its context.
     ///
@@ -44,12 +74,7 @@ internal struct DescriptionEvidence {
                     length: PipelineConstants.evidencePieceLength,
                     hidesShortDescription: hidesShortDescription))
         }
-        var length = 0
-        return pieces.filter { piece in
-            let isFirst = length == 0
-            length += piece.text.count
-            return isFirst || length <= PipelineConstants.evidenceLineLength
-        }
+        return Self.fitting(pieces, within: PipelineConstants.evidenceLineLength)
     }
 
     /// What an article says: its title, its short description, and its start.
@@ -59,7 +84,7 @@ internal struct DescriptionEvidence {
     ///   - length: The most characters of its start.
     ///   - hidesShortDescription: Whether the short description is left out.
     /// - Returns: The piece.
-    private func article(_ page: WikipediaPage, length: Int, hidesShortDescription: Bool)
+    internal func article(_ page: WikipediaPage, length: Int, hidesShortDescription: Bool)
         -> EvidencePiece
     {
         let short = page.shortDescription.flatMap(WikipediaText.description) ?? ""
@@ -81,9 +106,9 @@ internal struct DescriptionEvidence {
     /// - Returns: The pieces.
     private func meanings(of page: WikipediaPage, near words: Set<String>) -> [EvidencePiece] {
         let lines = page.meanings.map { line in
-            EvidencePiece.cut(line, to: PipelineConstants.evidencePieceLength)
+            EvidencePiece.cut(line.text, to: PipelineConstants.evidencePieceLength)
         }
-        let near = nearest(lines, to: words, most: PipelineConstants.evidenceNearMeanings)
+        let near = Self.nearest(lines, to: words, most: PipelineConstants.evidenceNearMeanings)
         let others = lines.indices.filter { !near.contains($0) }
             .prefix(PipelineConstants.evidenceOtherMeanings)
         return (near + others).map { index in
@@ -101,10 +126,10 @@ internal struct DescriptionEvidence {
     ///   - spelling: The word.
     ///   - words: The words of the description.
     /// - Returns: The pieces.
-    private func definitions(of spelling: String, near words: Set<String>) -> [EvidencePiece] {
+    internal func definitions(of spelling: String, near words: Set<String>) -> [EvidencePiece] {
         let all = wiktionary.definitions(of: spelling)
         let most = PipelineConstants.evidenceGlosses
-        let near = nearest(all.map(\.gloss), to: words, most: most)
+        let near = Self.nearest(all.map(\.gloss), to: words, most: most)
         let others = all.indices.filter { !near.contains($0) }.prefix(most - near.count)
         return (near + others).map { index in
             let part = Self.partNames[all[index].part] ?? all[index].part
@@ -114,20 +139,5 @@ internal struct DescriptionEvidence {
                     to: all[index].word, on: PipelineConstants.wiktionaryLink)
             )
         }
-    }
-
-    /// The texts that share the most words with a description.
-    ///
-    /// - Parameters:
-    ///   - texts: The texts.
-    ///   - words: The words of the description.
-    ///   - most: How many to give at most.
-    /// - Returns: Their places, the nearest first; none for a text that shares no word.
-    private func nearest(_ texts: [String], to words: Set<String>, most: Int) -> [Int] {
-        let shared = texts.map { ContentWords.of($0).intersection(words).count }
-        return texts.indices.filter { shared[$0] > 0 }
-            .sorted { (shared[$1], $0) < (shared[$0], $1) }
-            .prefix(most)
-            .map(\.self)
     }
 }

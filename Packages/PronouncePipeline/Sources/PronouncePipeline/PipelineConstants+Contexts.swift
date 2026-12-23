@@ -49,6 +49,21 @@ extension PipelineConstants {
     /// REQ-REV-9: the page's first other lines.
     internal static let evidenceOtherMeanings = 2
 
+    /// REQ-REV-8: the characters of evidence in a line of the second round, about (D-449).
+    internal static let closerLineLength = 1_800
+
+    /// REQ-REV-8: the characters of an article's start in the second round.
+    internal static let closerStartLength = 450
+
+    /// REQ-REV-8: the characters of a passage further on in an article.
+    internal static let closerPassageLength = 250
+
+    /// REQ-REV-8: the passages of one article, at most.
+    internal static let closerPassages = 2
+
+    /// REQ-REV-8: what the second round's snapshot has after its date.
+    internal static let closerSnapshotMark = "-closer"
+
     /// REQ-REV-9: the definitions of Wiktionary in a line, at most.
     internal static let evidenceGlosses = 5
 

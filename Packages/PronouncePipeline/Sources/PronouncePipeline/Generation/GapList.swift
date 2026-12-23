@@ -87,15 +87,15 @@ internal enum GapList: String, Sendable {
     }
 
     /// The kinds an answer to a line may have (REQ-GEN-4, D-318): for a line with a context, a
-    /// `place`, or in the fictional names `fiction`; for one without, a `word` or a `name`, or
-    /// there also a `myth`.
+    /// `place`, or in the fictional names `fiction`; for one without, a `word`, a `name`, or a
+    /// `myth`, since every list has a god or two.
     ///
     /// - Parameter hasContext: Whether the line has a context.
     /// - Returns: The kinds.
     internal func answerKinds(hasContext: Bool) -> Set<EntryKind> {
-        if self == .fictionalNames {
-            return hasContext ? [.fiction] : [.word, .name, .myth]
+        guard hasContext else {
+            return [.word, .name, .myth]
         }
-        return hasContext ? [.place] : [.word, .name]
+        return self == .fictionalNames ? [.fiction] : [.place]
     }
 }
