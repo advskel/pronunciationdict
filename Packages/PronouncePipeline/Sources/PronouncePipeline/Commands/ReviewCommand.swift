@@ -15,7 +15,7 @@ internal struct ReviewCommand: ParsableCommand {
     )
 
     /// The list.
-    @Argument(help: "The list: senses, which sounds of a word go with which use.")
+    @Argument(help: "The list: contexts, looks, order, say, search, or senses.")
     internal var list: String
 
     /// How many new chunks to write.
@@ -27,6 +27,10 @@ internal struct ReviewCommand: ParsableCommand {
     /// A waiting chunk whose unanswered lines to print.
     @Option(help: "A waiting chunk, such as senses-1, whose unanswered lines to print.")
     internal var unanswered: String?
+
+    /// How many lines a new chunk asks; nil for the list's own number (P-REV-2, P-REV-10).
+    @Option(help: "How many lines a new chunk asks; by default the list's own number.")
+    internal var lines: Int?
 
     /// The repository's folder.
     @Option(help: "The repository's folder.")
@@ -43,6 +47,9 @@ internal struct ReviewCommand: ParsableCommand {
         guard newChunks >= 0 else {
             throw ValidationError("--count is 0 or more.")
         }
+        guard lines.map({ $0 > 0 }) != false else {
+            throw ValidationError("--lines is 1 or more.")
+        }
         if let unanswered, ReviewChunkName(unanswered) == nil {
             throw ValidationError("\(unanswered) is not a chunk's name, such as senses-1.")
         }
@@ -52,19 +59,39 @@ internal struct ReviewCommand: ParsableCommand {
     ///
     /// - Throws: `PipelineError` when it fails (REQ-PIPE-3).
     internal func run() throws {
-        let folder = URL(fileURLWithPath: root)
         if let unanswered, let name = ReviewChunkName(unanswered) {
-            let chunk = ReviewChunk(name: name, root: folder)
-            print("# next part \(chunk.files.nextPartNumber)")
-            for line in try chunk.unanswered() {
-                print(line)
-            }
-            return
+            try printUnanswered(of: name, as: name.list.lineType)
+        } else if let asked = ReviewList(rawValue: list) {
+            try write(asked, as: asked.lineType)
         }
-        guard let asked = ReviewList(rawValue: list) else {
-            return
+    }
+
+    /// Prints the lines of a waiting chunk that no part answers.
+    ///
+    /// - Parameters:
+    ///   - name: The chunk's name.
+    ///   - _: Its list's type of line.
+    /// - Throws: `PipelineError` when a file cannot be read.
+    private func printUnanswered<Line: ReviewLine>(of name: ReviewChunkName, as _: Line.Type)
+        throws
+    {
+        let chunk = ReviewChunk<Line>(name: name, root: URL(fileURLWithPath: root))
+        print("# next part \(chunk.files.nextPartNumber)")
+        for line in try chunk.unanswered() {
+            print(line)
         }
-        for line in try ReviewRunner(root: folder, list: asked).run(count: newChunks) {
+    }
+
+    /// Lists a list's waiting chunks and writes new ones.
+    ///
+    /// - Parameters:
+    ///   - list: The list.
+    ///   - _: Its type of line.
+    /// - Throws: `PipelineError` when a file is missing or cannot be written.
+    private func write<Line: ReviewLine>(_ list: ReviewList, as _: Line.Type) throws {
+        var runner = ReviewRunner<Line>(root: URL(fileURLWithPath: root), list: list)
+        runner.chunkLines = lines
+        for line in try runner.run(count: newChunks) {
             print(line)
         }
     }

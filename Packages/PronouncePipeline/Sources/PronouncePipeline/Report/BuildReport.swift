@@ -146,6 +146,7 @@ internal struct BuildReport {
                 + "\(merged.review.split) and \(merged.review.whole); "
                 + "\(merged.review.questions.count) still to be asked (REQ-REV-1); answers' sounds "
                 + "that are gone: \(merged.review.staleSounds)",
+            merged.descriptions.reportLine,
             "- Still to be asked (REQ-CAT-3): \(merged.questions.count - topics) spellings and "
                 + "\(topics) topics, `\(PipelineConstants.uncategorizedPath)`",
         ]

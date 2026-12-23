@@ -1,0 +1,31 @@
+/// A change that one reviewer proposed, to be asked of a second one, who is shown both versions
+/// without being told which is today's (REQ-REV-10).
+///
+/// Every list that can change an entry gives its changes in this one form: the build writes those
+/// no second reviewer has seen as lines of `looks`, and asks `LookAnswers` about the others.
+internal struct ReviewProposal: Codable, Hashable, Sendable {
+    /// What names the change for good: its list, what it is about, and both versions. An accepted
+    /// look holds only while this is the same.
+    internal var identity: String {
+        [list, subject, about, today, proposed].joined(separator: "\u{1F}")
+    }
+
+    /// The list whose answer proposed it.
+    internal let list: String
+
+    /// The spelling.
+    internal let subject: String
+
+    /// What the second reviewer needs to know to choose: the question, and the meanings, sounds, or
+    /// evidence it is about, in one line without a vertical bar.
+    internal let about: String
+
+    /// Today's version, in words.
+    internal let today: String
+
+    /// The version proposed, in words.
+    internal let proposed: String
+
+    /// The popularity of the spelling: the most popular are asked first.
+    internal let popularity: Int
+}

@@ -5,7 +5,7 @@ import Testing
 
 /// Tests of the snapshots `fetch` never downloads (D-155, D-170).
 internal struct FetcherSnapshotTests {
-    @Test(arguments: ["sayhow", "voa", "wikipedia"])
+    @Test(arguments: ["sayhow", "voa", "wikipedia", "wikipedia_evidence"])
     internal func `D-170 a snapshot is never downloaded`(_ code: String) async throws {
         let root = try TemporaryRoot()
         let stub = StubTransport(answers: ["https://example.org/s": Data("page".utf8)])

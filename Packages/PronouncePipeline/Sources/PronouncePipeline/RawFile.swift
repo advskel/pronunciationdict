@@ -23,6 +23,21 @@ internal enum RawFile {
         guard let file = source.files.first else {
             throw .badManifest("\(code) lists no file to read")
         }
+        return try checked(file, of: code, root: root)
+    }
+
+    /// Finds one file of a source and checks its hash, reading it in chunks (D-139).
+    ///
+    /// - Parameters:
+    ///   - file: The file, as the manifest lists it.
+    ///   - code: The source's manifest code.
+    ///   - root: The repository's folder.
+    /// - Returns: The file's address and its path from the repository's folder.
+    /// - Throws: `PipelineError.missingInput` when the file is missing, and `.unreadableFile` when
+    ///   its SHA-256 is not the manifest's.
+    internal static func checked(_ file: ManifestFile, of code: String, root: URL)
+        throws(PipelineError) -> (url: URL, path: String)
+    {
         let path = "\(PipelineConstants.rawFolder)/\(code)/\(file.name)"
         let url = root.appendingPathComponent(path)
         guard FileManager.default.fileExists(atPath: url.path) else {

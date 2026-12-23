@@ -46,7 +46,9 @@ internal struct CheckCategoriesRunner {
             model: PipelineConstants.generatorModel,
             effort: PipelineConstants.generatorEffort,
             instructions: try InstructionsVersion.read(
-                folder: PipelineConstants.categoriesFolder, root: root),
+                file: PipelineConstants.generatorInstructions,
+                folder: PipelineConstants.categoriesFolder,
+                root: root),
             date: date,
             asked: check.asked,
             kept: check.spellings.count + check.topics.count,

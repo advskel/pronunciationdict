@@ -29,7 +29,10 @@ internal struct ReviewCommandTests {
         try root.write(
             Data("# I\n\nVersion 3, December 22, 2026.\n".utf8), to: "data/review/INSTRUCTIONS.md")
         try root.write(
-            Data(CategoryLines.text(of: [question("lead"), question("bow")]).utf8),
+            Data(
+                CategoryLines.text(
+                    of: [question("lead"), question("bow")].map(SenseControl.init(asking:))
+                ).utf8),
             to: PipelineConstants.sensesPath)
         let meanings = [
             SenseControl.Meaning(sounds: [1], parts: []),
@@ -63,15 +66,15 @@ internal struct ReviewCommandTests {
         let root = try Self.root()
         try Self.run(["review", "senses", "--count", "3"], root: root)
         let name = try #require(ReviewChunkName("senses-1"))
-        #expect(ReviewChunk.names(root: root.url) == [name])
+        #expect(ReviewChunkName.waiting(root: root.url) == [name])
         try Self.run(["review", "senses", "--unanswered", "senses-1"], root: root)
         // What waits is not asked again.
         try Self.run(["review", "senses", "--count", "1"], root: root)
-        #expect(ReviewChunk.names(root: root.url).count == 1)
+        #expect(ReviewChunkName.waiting(root: root.url).count == 1)
         #expect(throws: PipelineError.badChunk("senses-1 has no answer parts yet.")) {
             try Self.run(["check-review", "senses-1"], root: root)
         }
-        let lines = try ReviewChunk(name: name, root: root.url).lines()
+        let lines = try ReviewChunk<SenseControl>(name: name, root: root.url).lines()
         #expect(lines.count == 12)
         let split = #"[{"sounds": [2], "as": ["noun"]}, {"sounds": [1], "as": ["verb"]}]"#
         let answers = lines.enumerated().map { index, line in
@@ -95,7 +98,7 @@ internal struct ReviewCommandTests {
         #expect(saved.answer(for: "split0") == nil)
         let log = try #require(root.text("data/review/log.jsonl"))
         #expect(log.contains(#""instructions":3"#) && log.contains("Claude Opus 5.6"))
-        #expect(ReviewChunk.names(root: root.url).isEmpty)
+        #expect(ReviewChunkName.waiting(root: root.url).isEmpty)
         #expect(throws: PipelineError.badChunk("senses-1 is already accepted.")) {
             try Self.run(["check-review", "senses-1"], root: root)
         }
@@ -116,7 +119,7 @@ internal struct ReviewCommandTests {
         let root = try Self.root()
         try root.write(Data(), to: PipelineConstants.senseControlsPath)
         #expect(throws: PipelineError.self) {
-            try ReviewRunner(root: root.url, list: .wordSenses).run(count: 1)
+            try ReviewRunner<SenseControl>(root: root.url, list: .wordSenses).run(count: 1)
         }
     }
 }

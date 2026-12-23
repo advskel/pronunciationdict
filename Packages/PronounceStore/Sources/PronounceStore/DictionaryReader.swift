@@ -220,6 +220,26 @@ public final class DictionaryReader: Sendable {
         }
     }
 
+    /// The entries that say more than their spelling: those with a detail, except names, and the
+    /// words split by their senses, in `sort` order, for the pipeline's check of the descriptions
+    /// (REQ-REV-8, REQ-REV-13); the app never asks for them.
+    ///
+    /// - Returns: The entries, each whole.
+    /// - Throws: `DictionaryReadError.damaged` for a row the entry model refuses or a value of
+    ///   the wrong type, `DictionaryReadError.cancelled`, or `DictionaryReadError.database`.
+    public func describedEntries() async throws(DictionaryReadError) -> [Entry] {
+        try await read { database in
+            try EntryLoader.entries(
+                database,
+                sql: """
+                    SELECT \(EntryLoader.entryColumns) FROM entry
+                    WHERE (detail IS NOT NULL AND kind <> ?) OR sense IS NOT NULL
+                    ORDER BY sort
+                    """,
+                arguments: [EntryKind.name.code])
+        }
+    }
+
     /// Every `source` row, in rank order, for the data sources screen (REQ-READ-4).
     ///
     /// - Returns: The sources.

@@ -54,7 +54,8 @@ internal struct ManifestTests {
                 "census_first_names", "word_frequency", "us_places", "drugs_at_fda",
                 "wikidata_brands", "wikidata_brand_facts", "wikidata_us_features", "wikidata_food",
                 "wikidata_fiction", "wikidata_names", "wikidata_universes", "wikidata_pokemon",
-                "mtgjson_types", "test_surnames", "test_given_names", "test_cities",
+                "mtgjson_types", "wikipedia_evidence", "test_surnames", "test_given_names",
+                "test_cities",
             ])
         #expect(manifest.date.count == "YYYY-MM-DD".count)
         #expect(manifest.sources.allSatisfy { !$0.license.isEmpty && !$0.credit.isEmpty })

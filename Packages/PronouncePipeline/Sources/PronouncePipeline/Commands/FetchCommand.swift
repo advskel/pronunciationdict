@@ -4,7 +4,8 @@ import PronounceKit
 
 /// `fetch [source]`: downloads the sources into `data/raw/` and checks them (`05` §1).
 ///
-/// Each file is checked against the manifest's SHA-256 (REQ-SRC-1, REQ-SEC-5). Wikipedia's
+/// `fetch evidence` asks Wikipedia about the descriptions the AI wrote (REQ-REV-8). Each other file
+/// is checked against the manifest's SHA-256 (REQ-SRC-1, REQ-SEC-5). Wikipedia's
 /// snapshot is crawled only with `--crawl`, since a crawl cannot be downloaded again (D-155), and
 /// M1's archives of the two respelling sources are never downloaded (D-170). It
 /// is the only command that uses the network (REQ-PIPE-1).
@@ -25,7 +26,11 @@ internal struct FetchCommand: AsyncParsableCommand {
     }
 
     /// The source to fetch; every source when absent.
-    @Argument(help: "A source's code, as data/sources.json has it. Every source when absent.")
+    @Argument(
+        help: """
+            A source's code, as data/sources.json has it, or evidence, to ask Wikipedia about the \
+            descriptions the AI wrote (about half an hour). Every source when absent.
+            """)
     internal var source: String?
 
     /// Whether to crawl a new Wikipedia snapshot (D-155).
@@ -68,6 +73,15 @@ internal struct FetchCommand: AsyncParsableCommand {
                 "wrote \(snapshot.path), SHA-256 \(snapshot.sha256). Pin it in "
                     + "\(PipelineConstants.manifestPath) as the file of the source wikipedia, "
                     + "with its date as the version and the manifest's date (D-97, D-155).")
+            return
+        }
+        if source == PipelineConstants.evidenceArgument {
+            let runner = EvidenceFetchRunner(
+                transport: transport, pause: pause, root: folder, date: date
+            ) { print($0) }
+            for line in try await runner.run() {
+                print(line)
+            }
             return
         }
         let manifest = try Manifest.read(root: folder)

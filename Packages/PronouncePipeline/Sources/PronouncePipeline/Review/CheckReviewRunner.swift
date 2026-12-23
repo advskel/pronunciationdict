@@ -2,9 +2,12 @@ import Foundation
 
 /// Runs `check-review <chunk>` (`05` §1, §4.2): judges a chunk's answers and saves an accepted
 /// chunk with its log line, or discards a rejected chunk's answers (REQ-REV-3).
-internal struct CheckReviewRunner {
+internal struct CheckReviewRunner<Line: ReviewLine> {
     /// The repository's folder.
     internal let root: URL
+
+    /// The effort the chunk was answered at, as the log records it (P-REV-1).
+    internal var effort = PipelineConstants.reviewEffort
 
     /// Checks one chunk.
     ///
@@ -21,28 +24,27 @@ internal struct CheckReviewRunner {
         guard !FileManager.default.fileExists(atPath: saved.path) else {
             throw .badChunk("\(name) is already accepted.")
         }
-        let chunk = ReviewChunk(name: name, root: root)
+        let chunk = ReviewChunk<Line>(name: name, root: root)
         let lines = try chunk.lines()
         guard !chunk.files.parts.isEmpty else {
             throw .badChunk("\(name) has no answer parts yet.")
         }
-        let check = SenseCheck(lines: lines, answers: try chunk.answers())
+        let check = ReviewCheck(lines: lines, answers: try chunk.answers())
         let summary =
             "\(check.failures) of \(check.asked) lines failed, \(check.right) of "
             + "\(check.hidden) hidden lines right"
         guard check.isAccepted else {
             try chunk.files.removeParts()
-            throw .badChunk(
-                (["\(name) rejected (P-REV-4): \(summary). Its answer parts were deleted."]
-                    + check.wrong)
-                    .joined(separator: "\n"))
+            let verdict =
+                "\(name) rejected (P-REV-4, P-REV-11): \(summary). Its answer parts were deleted."
+            throw .badChunk(([verdict] + check.wrong).joined(separator: "\n"))
         }
         let log = CategoryLogLine(
             chunk: name.description,
             model: PipelineConstants.reviewModel,
-            effort: PipelineConstants.reviewEffort,
+            effort: effort,
             instructions: try InstructionsVersion.read(
-                folder: PipelineConstants.reviewFolder, root: root),
+                file: name.list.instructions, folder: PipelineConstants.reviewFolder, root: root),
             date: date,
             asked: check.asked,
             kept: check.kept.count,
@@ -50,6 +52,11 @@ internal struct CheckReviewRunner {
             right: check.right
         )
         try SafeFile.write(Data(CategoryLines.text(of: check.kept).utf8), to: saved)
+        if name.list.savesFingerprints {
+            let seen = folder.appendingPathComponent(
+                "\(name).\(PipelineConstants.reviewFingerprintsExtension)")
+            try SafeFile.write(Data(check.fingerprints.map { $0 + "\n" }.joined().utf8), to: seen)
+        }
         let logFile = folder.appendingPathComponent(PipelineConstants.generatedLog)
         let old = FileManager.default.contents(atPath: logFile.path) ?? Data()
         try SafeFile.write(old + Data(CategoryLines.text(of: [log]).utf8), to: logFile)
