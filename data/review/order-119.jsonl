@@ -1,0 +1,200 @@
+{"key":"ediacara","order":[1,2],"print":"fb4b20f1461a"}
+{"key":"ehudbarak","print":"c60aa65f95c0","say":{"1":"ɛˈhud bɑˈɹɑk"}}
+{"key":"edirne","print":"501620db730d","say":{"1":"ɛˈdɪɹnɛ"}}
+{"key":"ehrmann","order":[1,3,2],"print":"fc715e3ffafd"}
+{"key":"edgemont","order":[2,1],"print":"46f32d9a2a8e"}
+{"key":"eliphalet","order":[1,2],"print":"f25fa27bf9b1"}
+{"key":"etops","print":"50a0e50f12d2","say":{"1":"ˈitɑps"}}
+{"key":"echemmon","order":[1,2],"print":"d28e1016ffd5"}
+{"key":"ehudolmert","print":"255c94a58dda","say":{"1":"ɛˈhud ˈoʊlmɛɹt"}}
+{"key":"eigen","order":[1,2],"print":"fadc026515b4"}
+{"key":"ederle","order":[1,2],"print":"d03b14f167d9","say":{"1":"ˈɛdɚli"}}
+{"key":"engadine","order":[1,2],"print":"53b386dc4f08"}
+{"key":"elatus","order":[1,2],"print":"501bfc5be0a2"}
+{"key":"eckl","order":[1,2],"print":"42d227aa2116"}
+{"key":"eleuthera","print":"d8f64d973e0c","say":{"1":"ɪˈluθəɹə"}}
+{"key":"egremont","order":[1,2],"print":"4df8b87e97d5"}
+{"key":"eddyville","order":[3,2],"print":"28cc1a6fa0fa"}
+{"key":"egmond","order":[1,2],"print":"097b498401b7"}
+{"key":"eagleville","order":[2,1],"print":"3c9bf2a9a530"}
+{"key":"elkcity","order":[2,1],"print":"e40fff8cd2bc"}
+{"key":"dzungaria","print":"c269b1e6b9cd","say":{"1":"dzʊŋˈɡɛɹiə"}}
+{"key":"elim","order":[1,2],"print":"e667e4697236"}
+{"key":"eclogues","order":[1,2],"print":"b1351c065f0f","say":{"1":"ˈɛklɔɡz"}}
+{"key":"eliehobeika","order":[2,1],"print":"84525c4f7947"}
+{"key":"elkind","order":[1,2],"print":"5fd915712fc1"}
+{"key":"elbe","order":[2,1,3],"print":"129ccf96ec97","say":{"2":"ˈɛlbə"}}
+{"key":"dutoit","order":[1,2],"print":"41fd0f12fa00"}
+{"key":"elaphebolia","print":"0cd199454b29"}
+{"key":"eisenmenger","order":[1,2],"print":"10885c6748f5"}
+{"key":"enewetak","order":[2,1],"print":"136b036a1f41","say":{"1":"ɛˈniwəˌtɔk","2":"ɛˈniwəˌtɔk"}}
+{"key":"earlville","order":[1,2,3],"print":"ecb9edd1aef6"}
+{"key":"dyncorp","print":"e49d3a55f13d","say":{"1":"ˈdaɪŋˌkɔɹp"}}
+{"key":"eduardbenes","order":[2,1],"print":"63dc659771ba"}
+{"key":"dworshak","order":[1,2],"print":"04bcf4cefe57","say":{"2":"ˈdwɔɹʃæk"}}
+{"key":"enriquepenanieto","print":"d650d638098c","say":{"1":"ɛnˈɹikeɪ ˈpeɪnjɑ niˈɛtoʊ"}}
+{"key":"eastrochester","order":[1,2],"print":"ce56d23232ef"}
+{"key":"eggharbor","order":[2,1],"print":"ca99986dfcbb"}
+{"key":"ecorse","order":[2,1],"print":"e174f959654d","say":{"1":"ˈikɔɹs"}}
+{"key":"emites","print":"309f62000483"}
+{"key":"dunstable","order":[1,2],"print":"f8bdab27be51"}
+{"key":"ebeye","order":[2,1],"print":"8bb7536e14ea"}
+{"key":"efron","order":[1,5,2],"print":"cc6d69ee3caa"}
+{"key":"eastbrunswick","order":[1,2],"print":"ad72155e31b8"}
+{"key":"dushanbe","print":"0ca47ab160cf","say":{"1":"ˌduʃɑmˈbeɪ"}}
+{"key":"elkcreek","order":[2],"print":"7312a5fc5133"}
+{"key":"elster","order":[1,2],"print":"bd99146c2f3c"}
+{"key":"elisheba","order":[2,1],"print":"86fe1b697cd3"}
+{"key":"eduardshevardnadze","print":"37fbcc262326","say":{"1":"ɛˈdwɑɹd ʃɛvɑɹdˈnɑdzɛ"}}
+{"key":"elpaso","order":[2,1,3],"print":"6860b0a80eec"}
+{"doubt":["ˈduʃkoʊ ˈtɑdɪtʃ"],"key":"dusantadic","print":"8204ede96a5b","say":{"1":"ˈduʃɑn ˈtɑditʃ"}}
+{"key":"elsecar","print":"123ec2be6939","say":{"1":"ˈɛlsɪkɑɹ"}}
+{"key":"durkheim","order":[2,1],"print":"18d817aadc80"}
+{"key":"elkland","order":[2,1],"print":"e502278d161b"}
+{"key":"eltham","order":[1,3,4],"print":"25bf4648ce1c"}
+{"key":"ebcdic","print":"53850c5a1fe3","say":{"1":"ˈɛbsiˌdɪk"}}
+{"key":"eastwashington","order":[2,1],"print":"23b4b4574f0b"}
+{"fix":[{"kind":"word","m":1}],"key":"ebitda","order":[2,1],"print":"17e963dbc778","say":{"2":"ˈibɪtdɑ"}}
+{"key":"eaglesham","order":[1,2,3],"print":"45942bab86bf","say":{"2":"ˈiɡəlsəm"}}
+{"key":"ekern","order":[1,2],"print":"502c131fe660"}
+{"key":"easthanover","order":[1,2],"print":"24a122e03034"}
+{"key":"eilshemius","order":[1,2],"print":"e8ae7af2e1a1"}
+{"key":"encke","order":[2,1],"print":"6a5acaff3d45"}
+{"key":"enarete","print":"6ae22c8fde71"}
+{"key":"duxbury","order":[1,2],"print":"3d24681330ef"}
+{"key":"dzongkha","print":"70c27c05c004","say":{"1":"ˈdzɑŋkə"}}
+{"key":"elmwoodpark","order":[1,2,3],"print":"2251ab68efba"}
+{"key":"echetus","print":"22cee04f9da5"}
+{"key":"eappen","order":[1,3],"print":"0eeab67def44"}
+{"doubt":["duˈwaɪeɪn"],"key":"dwyane","print":"03f247d0c213","say":{"1":"dweɪn"}}
+{"key":"dymally","order":[1,2],"print":"5ffa00598d75"}
+{"key":"eirwen","order":[1,2],"print":"2589fbb8e1cd"}
+{"key":"dvorsky","order":[1,2],"print":"d5477e4ac6bb"}
+{"key":"edenpastora","print":"fa9b8948ff73","say":{"1":"eɪˈdɛn pɑˈstɔɹɑ"}}
+{"key":"enochian","print":"bdb71a9d19cf","say":{"1":"ɪˈnoʊkiən"}}
+{"key":"edinburg","order":[2,1],"print":"dd17459d59ff"}
+{"key":"enugu","order":[2,1],"print":"c95d20c2d713"}
+{"key":"empusa","order":[1,2],"print":"08a410fcac1e"}
+{"key":"durer","order":[2,1],"print":"cb61d77cd95c"}
+{"key":"effingham","order":[2,1,3],"print":"a8c3ffa89a97","say":{"2":"ˈɛfɪŋhæm"}}
+{"key":"elwes","order":[1,2],"print":"63d0b245bf58","say":{"2":"ˈɛlwɪs"}}
+{"key":"eastunion","print":"156bab13e5b9"}
+{"key":"ecma","order":[2,1],"print":"7c76eaf96601"}
+{"key":"dyce","order":[1,2],"print":"ece2b23e875d"}
+{"key":"efik","order":[1,2],"print":"8d65cc756514"}
+{"doubt":["ɪˈɪɹiə"],"key":"elyria","order":[2,1],"print":"a0f09ebc0d80","say":{"1":"ɪˈlɪɹiə"}}
+{"key":"elion","order":[1,2],"print":"2c0103609a0d"}
+{"key":"duryee","order":[1,2],"print":"0f35bae00c8c"}
+{"key":"easthampton","order":[3,2,1],"print":"dfe2bfad92cb"}
+{"key":"durban","order":[2,1],"print":"aeeb2dbd8483","say":{"2":"ˈdɝbən"}}
+{"key":"ebbwvale","order":[1,2],"print":"5c5d7c80f858","say":{"1":"ˌɛbu ˈveɪl"}}
+{"key":"eaglecreek","order":[2,1],"print":"1f24c878d2f1"}
+{"key":"elo","order":[3,1],"print":"9d02db9bd3a2","say":{"1":"ˈiloʊ","3":"ˈiloʊ"}}
+{"fix":[{"gone":true,"m":2}],"key":"eluveitie","order":[1],"print":"30a2db0e1c3f"}
+{"key":"edell","order":[1,2],"print":"1373f6891ed9"}
+{"key":"ecmascript","order":[2,1],"print":"bfe6f087a821","say":{"1":"ˈɛkməskɹɪpt"}}
+{"key":"dutzow","print":"129951e1e2aa"}
+{"key":"eleuths","print":"67467db9bcc6"}
+{"key":"dysdiadochokinesia","print":"f27ab8c90203","say":{"1":"ˌdɪsˌdaɪˌædəˌkoʊkaɪˈniʒə"}}
+{"key":"eighmey","order":[1,2],"print":"61fc24632fc2"}
+{"key":"ealing","order":[1,2],"print":"5f4c67853759"}
+{"key":"emesa","order":[2,1],"print":"4ab98f0005c9"}
+{"key":"edo","order":[4,2,3],"print":"eba55b1ce982","say":{"3":"ˈɛdoʊ"}}
+{"key":"encinitas","order":[2,1],"print":"f83dad0b74d5"}
+{"key":"elysium","order":[1,2,3],"print":"94b6766cc257","say":{"1":"ɪˈlɪziəm","2":"ɪˈlɪziəm"}}
+{"fix":[{"kind":"science","m":1}],"key":"eniac","order":[1,2],"print":"1666e56a2dee","say":{"2":"ˈɛniæk"}}
+{"key":"elmsprings","order":[1,2],"print":"477e74805f2b"}
+{"key":"daileireann","print":"66f3785c5242","say":{"1":"ˌdɔl ˈɛɹɔn"}}
+{"add":[{"detail":"Village and castle on the Isle of Skye, Scotland","ipa":"dʌnˈveɪɡən","kind":"place"}],"key":"dunvegan","print":"c81a48474196"}
+{"key":"elysian","order":[3,2],"print":"ae082a5d6835","say":{"3":"ɪˈlɪʒən"}}
+{"key":"eklutna","order":[2,1],"print":"43575a4edd73"}
+{"key":"eastbend","order":[2,1],"print":"3391859a49ee"}
+{"key":"ehrlichman","order":[1,2],"print":"585799fac88a"}
+{"key":"elcapitan","order":[3,2,1],"print":"afa5c6a05e38"}
+{"key":"encino","order":[2,1,3],"print":"23033bd568f6","say":{"2":"ɛnˈsinoʊ"}}
+{"key":"egeria","order":[1,2],"print":"3d0dd197dc5a"}
+{"key":"dunlaoghaire","print":"ec9c6c2ff9c8","say":{"1":"dʌn ˈlɪɹi"}}
+{"key":"elgar","order":[2,1],"print":"6e215a25276b"}
+{"key":"echion","print":"380373d1421c"}
+{"key":"elmes","order":[1,2],"print":"681ad78a46bc"}
+{"key":"eastvale","order":[1,2],"print":"873ba42033e2"}
+{"key":"enceladus","order":[2,1],"print":"bafb23b2c3ea","say":{"1":"ɛnˈsɛlədəs","2":"ɛnˈsɛlədəs"}}
+{"key":"ehrenreich","order":[1,3,2],"print":"93c8c067cce7","say":{"1":"ˈɛɹɪnɹaɪk","3":"ˈɛɹɪnɹaɪk"}}
+{"key":"duse","order":[2,1],"print":"34a3ee16c2bd"}
+{"key":"elagabalus","order":[2,1],"print":"5f9ee1ab1e26"}
+{"key":"elice","order":[2,1],"print":"3629ff1d48d9"}
+{"key":"easthaven","order":[1,2],"print":"0515008fd56c"}
+{"key":"elsinore","order":[2,1],"print":"e7ab0f3609cd","say":{"1":"ˈɛlsəˌnɔɹ","2":"ˈɛlsəˌnɔɹ"}}
+{"key":"dunstone","order":[1,2],"print":"99ec7facf68a"}
+{"key":"elkriver","order":[2,1],"print":"3dbf571add54"}
+{"key":"elche","print":"ec40506585a4","say":{"1":"ˈɛltʃeɪ"}}
+{"key":"eaglepoint","order":[3],"print":"2af0d1923dd1"}
+{"key":"eloygutierrezmenoyo","order":[2,1],"print":"de54e71852de"}
+{"key":"elpis","order":[1,2],"print":"2896c778f805"}
+{"key":"ellicott","order":[2,1],"print":"26b78202bac9","say":{"1":"ˈɛlɪkət"}}
+{"key":"eastwindsor","order":[2,1],"print":"93661235db10"}
+{"key":"dushku","order":[1,2],"print":"73afbc07e160"}
+{"key":"echenberg","order":[1,2],"print":"8f6b458f94a6"}
+{"key":"eatonville","order":[1,2],"print":"d67e401a72c0"}
+{"key":"enerhodar","print":"e6cc163d109f","say":{"1":"ˌɛnɚˈhoʊdɑɹ"}}
+{"key":"elaaiun","print":"d5a1d365747a","say":{"1":"ˌɛl aɪˈun"}}
+{"key":"dupuytren","order":[2,1],"print":"a257a98abf3c","say":{"1":"dəpˈwitɹən","2":"dəpˈwitɹən"}}
+{"key":"dynamene","order":[1,2],"print":"d96e66cffbf1"}
+{"key":"enniomorricone","print":"440df3337bed","say":{"1":"ˈɛnjoʊ mɔɹəˈkoʊni"}}
+{"key":"eirwyn","order":[1,2],"print":"f16d0bac61be"}
+{"key":"edziza","order":[1,2,3],"print":"2faa76fa085f"}
+{"key":"edmore","order":[1,2],"print":"f6cb011c46e1"}
+{"key":"efua","order":[1,2],"print":"750828fb1f84"}
+{"key":"eastprovidence","order":[2,1],"print":"5924b0e291ee"}
+{"key":"elsegundo","order":[2,1],"print":"ae3cbf30e985"}
+{"key":"ecclesiasticus","order":[2,1],"print":"adf86c37a2f3"}
+{"key":"duquesne","order":[2,1,7],"print":"1749820cac68"}
+{"key":"edgwareroad","print":"c3bcdb53a276"}
+{"key":"echemus","print":"139d8ef4ee01"}
+{"key":"eastgreenwich","order":[2,1],"print":"436f599678f0"}
+{"key":"edenvalley","order":[1,2],"print":"c06d6671e2ba"}
+{"key":"eion","print":"ad213c8d6297","say":{"1":"ˈiən"}}
+{"key":"elpenor","print":"989fc5ee73b4","say":{"1":"ɛlˈpinɔɹ"}}
+{"key":"emmental","order":[2,1],"print":"69fe20d83d87"}
+{"key":"elmcreek","order":[3],"print":"0d426cbf609b"}
+{"key":"elkhart","order":[2,1],"print":"846447b33f40","say":{"1":"ˈɛlkˌhɑɹt"}}
+{"key":"elmsall","order":[2,1],"print":"14d61e2e8f6d"}
+{"doubt":["ˈʌdɪnbəɹə"],"key":"edinburgh","order":[2,1,3],"print":"a7ae9eff4065","say":{"1":"ˈɛdənbəɹə"}}
+{"key":"eleusis","order":[3,1,4],"print":"cee0e477fcb0","say":{"2":"ɪˈlusɪs","4":"ɪˈlusɪs"}}
+{"key":"eaglelake","order":[4],"print":"f125c477e174"}
+{"key":"dusseldorf","print":"1ae107047fa1","say":{"1":"ˈdusəlˌdɔɹf"}}
+{"key":"eoka","order":[1,2],"print":"eaec60594c58"}
+{"key":"entiat","print":"3b5fb8110112","say":{"1":"ˈɛntiˌæt"}}
+{"key":"ehlo","order":[2,1],"print":"a730fd44b319"}
+{"key":"dynevor","order":[1,2],"print":"ad4be866ac1c"}
+{"key":"duplass","order":[2,1],"print":"b1b63b1ec403"}
+{"key":"eindhoven","print":"6d0fa3923751","say":{"1":"ˈaɪnthoʊvən"}}
+{"key":"eliakazan","order":[2,1],"print":"d5af4c612dae","say":{"2":"ˈiliə kəˈzæn"}}
+{"key":"ellendale","order":[3,1,2],"print":"e5e6aa399cbc"}
+{"key":"elkgrove","order":[1,2,3],"print":"bb75311636a0"}
+{"key":"duterte","order":[1,3,4],"print":"520220a00638"}
+{"key":"dunsinane","order":[1,2],"print":"98da2f270180"}
+{"key":"eldorado","order":[1,3,2],"print":"4f7ed61dc5eb"}
+{"key":"entoprocta","print":"e5c04e2043a7","say":{"1":"ɛntoʊˈpɹɑktə"}}
+{"key":"ediacaran","order":[1,2],"print":"713e80ec9d0d"}
+{"key":"elmgrove","order":[4],"print":"592e581f16b4"}
+{"key":"eday","order":[2,1],"print":"a8d7dd9894da"}
+{"key":"eliashrawi","print":"85a25495d94d","say":{"1":"ɛliˈɑs hɛˈɹɑwi"}}
+{"key":"elmriver","print":"39a68ebebead"}
+{"fix":[{"kind":"myth","m":2}],"key":"eidalfitr","order":[1,2],"print":"19917427dfca","say":{"1":"ˌid əl ˈfɪtɚ"}}
+{"key":"eige","order":[1,2],"print":"a2935bb23faf"}
+{"key":"echinodermata","order":[1,2],"print":"16863d223f1a"}
+{"doubt":["ˈʌli wiˈzʌl"],"key":"eliewiesel","order":[2,1],"print":"9cf305b89df8","say":{"2":"ˈɛli viˈzɛl"}}
+{"key":"endymion","order":[2,1,3],"print":"7ffd72fd096c"}
+{"key":"eamondevalera","order":[3,2,1],"print":"d2cb5ed99770"}
+{"key":"elcajon","order":[2,1],"print":"7f117db14e20","say":{"1":"ɛl kəˈhoʊn"}}
+{"key":"eagleharbor","order":[2,1],"print":"9343e2938d40"}
+{"fix":[{"kind":"myth","m":2}],"key":"eidaladha","order":[1,2],"print":"f31ee9a3a213","say":{"2":"ˌid əl ˈɑdə"}}
+{"key":"eftpos","print":"116e1380b970","say":{"1":"ˈɛftpɑs"}}
+{"key":"elmdale","order":[1],"print":"a9ecac421ade"}
+{"key":"emmaus","order":[1,2],"print":"b92f5a04cbbf","say":{"1":"ɛˈmeɪəs"}}
+{"key":"eetion","order":[1,2],"print":"5da851a30469"}
+{"key":"eastfork","print":"78da7fa03814"}
+{"key":"dupuytrenscontracture","print":"f7e61e4cf994","say":{"1":"dəpˈwitɹənz kənˈtɹæktʃɚ"}}
+{"key":"edgware","order":[1,2],"print":"3336282709ea"}
+{"key":"ellenboro","order":[1,2,3],"print":"40d80ca1c803"}

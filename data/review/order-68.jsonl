@@ -1,0 +1,200 @@
+{"key":"watlington","print":"a8c5b7f8e496","say":{"1":"ˈwɔtlɪŋtən"}}
+{"key":"latex","print":"f3b7b748a367","say":{"1":"ˈleɪˌtɛks"}}
+{"key":"leman","order":[1,2],"print":"41430939a24b","say":{"2":"ˈlɛmən"}}
+{"key":"forgets","print":"ea8ec171bc4b","say":{"1":"fɚˈɡɛts"}}
+{"key":"botany","print":"bf9ee2acd6f6","say":{"1":"ˈbɑtəni"}}
+{"key":"zebulun","print":"71e03facefc6","say":{"1":"ˈzɛbjələn"}}
+{"key":"lacrosse","order":[5,4,3],"print":"d87a69b0a30f","say":{"1":"ləˈkɹɔs"}}
+{"key":"jacks","order":[2,1],"print":"27fa5b3c6338"}
+{"key":"excerpts","print":"475640666c7f","say":{"1":"ˈɛksɚpts"}}
+{"key":"coop","order":[3,5,4],"print":"90a0dab0425e","use":{"4":"a shared business","5":"a cage for chickens"}}
+{"key":"multicultural","print":"ac26db94e0e9","say":{"1":"ˌmʌltiˈkʌltʃəɹəl"}}
+{"key":"directional","print":"347e4d651f8c","say":{"1":"dɪˈɹɛkʃənəl"}}
+{"key":"geez","order":[3,1,2],"print":"e955dc3a5502","say":{"1":"ɡiˈɛz","4":"ɡiz"},"use":{"3":"surprise or annoyance","4":"a man, informally"}}
+{"key":"extravagant","print":"9700ae4a236d","say":{"1":"ɪkˈstɹævəɡənt"}}
+{"key":"reputable","print":"a554c1d6384e","say":{"1":"ˈɹɛpjətəbəl"}}
+{"key":"dentistry","print":"69743988d334","say":{"1":"ˈdɛntɪstɹi"}}
+{"key":"clones","order":[2,1],"print":"1428e16fd8ec"}
+{"key":"bengals","order":[1,2],"print":"e8bf37d36259"}
+{"key":"od","order":[1,3,2],"print":"eb8c2885a53f","say":{"3":"ɑd"}}
+{"key":"inquire","print":"0571e8e5a060","say":{"1":"ɪnˈkwaɪɚ"}}
+{"key":"espresso","print":"accf24ca7aa4","say":{"1":"ɛˈspɹɛsoʊ"}}
+{"key":"panorama","print":"2951ee818255","say":{"1":"ˌpænəˈɹæmə"}}
+{"key":"ether","order":[4,1,2],"print":"0b90eac50071"}
+{"key":"amateurs","print":"ea0f3047d212","say":{"1":"ˈæməˌtʃɝz"}}
+{"fix":[{"gone":true,"m":2}],"key":"retina","order":[3,1],"print":"34c3d965e9cd","say":{"3":"ˈɹɛtənə"}}
+{"key":"ornaments","print":"67dce2dbbd6a","say":{"1":"ˈɔɹnəmənts"}}
+{"key":"wass","print":"6f70d0ba1cb2","say":{"1":"wɑs"}}
+{"key":"jogging","print":"544dbd04962c","say":{"1":"ˈdʒɑɡɪŋ"}}
+{"key":"rowing","order":[1,2],"print":"1e3c75d593a9","use":{"1":"moving a boat with oars","2":"arguing loudly"}}
+{"add":[{"detail":"given name","ipa":"ɑˈmɪɹ","kind":"name"}],"key":"amir","print":"7d7c04699bda","say":{"1":"əˈmɪɹ"}}
+{"key":"leftovers","print":"6ef1819d9a8c","say":{"1":"ˈlɛfˌtoʊvɚz"}}
+{"fix":[{"detail":"Web browser from Mozilla","kind":"brand","m":1}],"key":"firefox","print":"f6ab5872cefb","say":{"1":"ˈfaɪɚfɑks"}}
+{"key":"caterpillar","print":"ac3a22e31107","say":{"1":"ˈkætəˌpɪlɚ"}}
+{"key":"chronological","print":"0a739deceb44","say":{"1":"ˌkɹɑnəˈlɑdʒɪkəl"}}
+{"doubt":["ˈɹaɪnˌfɔɹɪst"],"key":"rainforest","order":[1,2],"print":"be9e7ce2b030","say":{"1":"ˈɹeɪnˌfɔɹəst","2":"ˈɹeɪnˌfɔɹəst"}}
+{"key":"hobbit","order":[1,2],"print":"61836d49acd0"}
+{"key":"lovin","order":[2,1],"print":"a851fa02c46a"}
+{"key":"cucumber","print":"7141cc61c097","say":{"1":"ˈkjuˌkʌmbɚ"}}
+{"add":[{"detail":"surname","ipa":"ˈlɛvɪn","kind":"name"}],"key":"levin","order":[14,6,8],"print":"9f4d40466e97","say":{"20":"ˈlɛvɪn"}}
+{"key":"belles","order":[2,1],"print":"6535dac0ef2a"}
+{"key":"hysteria","print":"3452b05a880b","say":{"1":"hɪˈstɛɹiə"}}
+{"key":"erupted","print":"5723c3eedd71","say":{"1":"ɪˈɹʌptɪd"}}
+{"key":"madras","order":[3,1,2],"print":"703c40496ee2","say":{"3":"ˈmædɹəs"}}
+{"add":[{"detail":"surname","ipa":"ˈbʊlək","kind":"name"}],"key":"bullock","order":[3],"print":"c1424609ebb8"}
+{"key":"dally","order":[2,1],"print":"5b88d184aa46"}
+{"key":"hinted","print":"8d6f62d02bd9","say":{"1":"ˈhɪntɪd"}}
+{"key":"bureaucratic","print":"c86506306f85","say":{"1":"ˌbjʊɹəˈkɹætɪk"}}
+{"key":"prevailed","print":"ae78e2681e5d","say":{"1":"pɹɪˈveɪld"}}
+{"key":"heterosexual","print":"96ade7f38e1b","say":{"1":"ˌhɛtəɹoʊˈsɛkʃuəl"}}
+{"key":"evasion","print":"8b759acadf3d","say":{"1":"ɪˈveɪʒən"}}
+{"key":"ulm","order":[2,1,3],"print":"7dcc9219a686","say":{"1":"ʌlm","2":"ʊlm"}}
+{"key":"authoritative","print":"7d10eebf0387","say":{"1":"əˈθɔɹɪˌteɪtɪv"}}
+{"key":"moines","print":"d0fb363b6534","say":{"1":"mɔɪn"}}
+{"key":"directorate","print":"aa0e25894443","say":{"1":"dəˈɹɛktəɹət"}}
+{"key":"populous","print":"ab60d7798b6b","say":{"1":"ˈpɑpjələs"}}
+{"key":"cassette","print":"4b429f9647c0","say":{"1":"kəˈsɛt"}}
+{"key":"graceful","print":"fdbaa62663fa","say":{"1":"ˈɡɹeɪsfəl"}}
+{"key":"herma","order":[1,2],"print":"468e0cbed672"}
+{"key":"centenary","print":"be0d1b4208f2","say":{"1":"sɛnˈtɛnəɹi"}}
+{"key":"biomass","print":"e26ff923f0ec","say":{"1":"ˈbaɪoʊˌmæs"}}
+{"key":"hovering","print":"b6fbefa807de","say":{"1":"ˈhʌvəɹɪŋ"}}
+{"key":"villeneuve","print":"070d4a592572","say":{"1":"ˈvɪlnuv"}}
+{"key":"incremental","print":"c61aa156742e","say":{"1":"ˌɪnkɹəˈmɛntəl"}}
+{"key":"etiquette","print":"d96cfd66fb60","say":{"1":"ˈɛtɪˌkɛt"}}
+{"key":"reliant","print":"1317887d063d","say":{"1":"ɹɪˈlaɪənt"}}
+{"key":"doctorate","order":[1,2],"print":"2776c3585db2","use":{"1":"the highest degree","2":"to make someone a doctor"}}
+{"key":"pulaski","order":[1],"print":"3f4763880291","say":{"1":"pəˈlæski","4":"pəˈlæskaɪ","6":"pəˈlæski"}}
+{"key":"divergent","print":"50501a5d098b","say":{"1":"daɪˈvɝdʒənt"}}
+{"key":"presided","print":"af768a4f66e9","say":{"1":"pɹɪˈzaɪdɪd"}}
+{"key":"revolver","print":"28802a8a631f","say":{"1":"ɹɪˈvɑlvɚ"}}
+{"key":"inhibition","print":"b1d8de2c7dcb","say":{"1":"ˌɪnəˈbɪʃən"}}
+{"key":"encore","print":"207678f4e247","say":{"1":"ˈɑnˌkɔɹ"}}
+{"key":"familiarity","print":"fa1578159ee1","say":{"1":"fəˌmɪliˈɛɹəti"}}
+{"key":"baillie","order":[1,3],"print":"7a4f441f5b38"}
+{"key":"kremlin","order":[1,2],"print":"02668eff0ea6"}
+{"fix":[{"detail":"Former Colombian airline","kind":"brand","m":1}],"key":"aces","order":[2,1],"print":"9d70a2bc6fe5"}
+{"key":"indices","print":"569daea473e1","say":{"1":"ˈɪndɪˌsiz"}}
+{"key":"bender","order":[2,1],"print":"91d0aa069f46"}
+{"key":"enormously","print":"afc5f4a352db","say":{"1":"ɪˈnɔɹməsli"}}
+{"key":"wigan","order":[3],"print":"7d4d6f4990a8"}
+{"key":"bouquet","print":"2495438122fa","say":{"1":"buˈkeɪ"}}
+{"key":"misty","order":[2,1],"print":"9e91b4529b11"}
+{"key":"aloha","order":[3,2,1],"print":"b7c676b049fb","say":{"1":"əˈloʊhɑ","2":"əˈloʊə","3":"əˈloʊhɑ"}}
+{"key":"revolving","print":"ad95745454a3","say":{"1":"ɹɪˈvɑlvɪŋ"}}
+{"key":"insure","print":"9f58b822eb72","say":{"1":"ɪnˈʃʊɹ"}}
+{"key":"dictated","print":"9ee629549f16","say":{"1":"ˈdɪkˌteɪtɪd"}}
+{"key":"valenta","print":"abf2db735662","say":{"1":"vəˈlɛntə"}}
+{"key":"collegiate","print":"654af187792d","say":{"1":"kəˈlidʒɪt"}}
+{"key":"vanderhorst","order":[1,2],"print":"da0430fc429f"}
+{"key":"matchup","print":"2ba91102b34c","say":{"1":"ˈmæˌtʃʌp"}}
+{"key":"meridian","order":[2,1],"print":"7947b9091b06"}
+{"key":"electrode","order":[2,1],"print":"001f73b25142"}
+{"key":"whitehill","order":[1,2],"print":"a22bd5dc00a7"}
+{"key":"prob","print":"d395e97cdc3a","say":{"1":"pɹɑb"}}
+{"key":"ordination","print":"ba87e148a865","say":{"1":"ˌɔɹdəˈneɪʃən"}}
+{"key":"rhetorical","print":"28d192ddac66","say":{"1":"ɹɪˈtɔɹɪkəl"}}
+{"key":"housewife","print":"a77de3db1ae9","say":{"1":"ˈhaʊˌswaɪf"}}
+{"key":"mosques","print":"d8e7bef22018","say":{"1":"mɑsks"}}
+{"key":"guerrilla","print":"4f38f5a35cf2","say":{"1":"ɡəˈɹɪlə"}}
+{"key":"modem","print":"2dd18b6e6bb0","say":{"1":"ˈmoʊdəm"}}
+{"doubt":["ˈmɔɹfəloʊɡi"],"key":"morphology","print":"e1be7b5e8233","say":{"1":"mɔɹˈfɑlədʒi"}}
+{"key":"insightful","print":"993f2d0ae559","say":{"1":"ɪnˈsaɪtfəl"}}
+{"key":"obnoxious","print":"62860f58ba24","say":{"1":"əbˈnɑkʃəs"}}
+{"key":"royale","order":[2,1],"print":"e9cc09b4873c","say":{"2":"ɹɔɪˈæl"}}
+{"key":"newcomer","print":"14be51e54382","say":{"1":"ˈnuˌkʌmɚ"}}
+{"key":"diagnose","print":"3bb22e0fca85","say":{"1":"ˈdaɪəɡˌnoʊs"}}
+{"key":"renovations","print":"037ef298a8aa","say":{"1":"ˌɹɛnəˈveɪʃənz"}}
+{"key":"rabi","order":[1,2,3],"print":"baa69d54f6b5"}
+{"key":"evade","print":"0143cc831695","say":{"1":"ɪˈveɪd"}}
+{"key":"obligatory","print":"447ef3e3e602","say":{"1":"əˈblɪɡəˌtɔɹi"}}
+{"key":"embarrass","print":"452522f199c6","say":{"1":"ɪmˈbɛɹəs"}}
+{"key":"oooh","print":"27783585da09","say":{"1":"u"}}
+{"key":"adaptations","print":"6cd157bc8575","say":{"1":"ˌædæpˈteɪʃənz"}}
+{"key":"repercussions","print":"eae197253579","say":{"1":"ˌɹipɚˈkʌʃənz"}}
+{"key":"meh","print":"1ac14426900a","say":{"1":"mɛ"}}
+{"key":"pullman","order":[3,2,1],"print":"3b8d7456e822"}
+{"key":"awfully","print":"41ffe044631a","say":{"1":"ˈɔfli"}}
+{"key":"kraft","order":[1,3,2],"print":"24584d5db894"}
+{"key":"epiphany","order":[3,1,2],"print":"4c50abda9ddd","say":{"2":"ɪˈpɪfəni","3":"ɪˈpɪfəni"}}
+{"key":"exhibiting","print":"08fbe6388c84","say":{"1":"ɪɡˈzɪbɪtɪŋ"}}
+{"key":"percentages","print":"57dc40bfba4d","say":{"1":"pɚˈsɛntɪdʒɪz"}}
+{"key":"agile","print":"865f251ad7b3","say":{"1":"ˈædʒəl"}}
+{"key":"bouma","order":[1,2],"print":"ca6b5e5ba948"}
+{"key":"rupees","print":"6cbbf065113a","say":{"1":"ɹuˈpiz"}}
+{"doubt":["meɪsˈjɝz"],"key":"monsieur","print":"077fd25607bb","say":{"1":"məsˈjɝ"}}
+{"key":"barrage","print":"e743b4d086ea","say":{"1":"bəˈɹɑʒ"}}
+{"key":"hamon","order":[1,2],"print":"fa3288059a4d"}
+{"key":"adversity","print":"7391f689bc2a","say":{"1":"ædˈvɝsɪti"}}
+{"key":"vanauken","order":[1,2],"print":"9adccd36e86f"}
+{"key":"midi","print":"f7f1ab6c3aba","say":{"1":"ˈmɪdi"}}
+{"key":"irrespective","print":"4da93df9878f","say":{"1":"ɪɹɪˈspɛktɪv"}}
+{"key":"melancholy","print":"6d365fa513b5","say":{"1":"ˈmɛlənˌkɑli"}}
+{"key":"foliage","print":"f088a0784043","say":{"1":"ˈfoʊliɪdʒ"}}
+{"key":"jiao","print":"15e0fa07a7cb","say":{"1":"dʒaʊ","2":"dʒaʊ"}}
+{"key":"hinder","order":[2,1],"print":"0c85b8724b82","use":{"1":"at the rear","2":"to get in the way"}}
+{"key":"abrupt","print":"a9014b5128d8","say":{"1":"əˈbɹʌpt"}}
+{"add":[{"ipa":"ˈdɹeɪkoʊ","kind":"fiction","series":"Harry Potter"}],"key":"draco","order":[1,3,2],"print":"186303d1f88b","say":{"1":"ˈdɹeɪkoʊ","4":"ˈdɹeɪkoʊ"}}
+{"key":"imprint","order":[1,2],"print":"4aba6d549a1b","use":{"1":"a mark left by pressing","2":"to leave a lasting print"}}
+{"key":"reprint","order":[2,1],"print":"3034e4f41d73","use":{"1":"a new printing of a book","2":"to publish again"}}
+{"key":"blouse","print":"629e76876893","say":{"1":"blaʊs"}}
+{"key":"vergil","order":[2,3,1],"print":"2fc353f4c55e"}
+{"key":"overflow","order":[2,1],"print":"8feb890177b2","use":{"1":"what spills over","2":"to spill over the brim"}}
+{"key":"contrasts","order":[1,2],"print":"5c878205ded4","say":{"1":"ˈkɑntɹæsts","2":"kənˈtɹæsts"},"use":{"1":"differences","2":"sets in opposition"}}
+{"key":"debuts","print":"3e1947f8fbf0","say":{"1":"deɪˈbjuz"}}
+{"key":"precaution","print":"3d439a368475","say":{"1":"pɹɪˈkɔʃən"}}
+{"key":"encompasses","print":"5240ce245543","say":{"1":"ɪŋˈkʌmpəsɪz"}}
+{"key":"elemental","print":"a162502cf4e0","say":{"1":"ˌɛləˈmɛntəl"}}
+{"key":"meteorological","print":"bd8ef882485c","say":{"1":"ˌmitiəɹəˈlɑdʒɪkəl"}}
+{"key":"obituary","print":"933fd1c137a0","say":{"1":"əˈbɪtʃəˌwɛɹi"}}
+{"key":"riff","order":[2,1],"print":"960513d39134"}
+{"key":"conglomerate","order":[2,4,1],"print":"602341090a4f","say":{"2":"kənˈɡlɑməɹət","4":"kənˈɡlɑməɹət"},"use":{"2":"a mass of varied parts","3":"to combine together"}}
+{"key":"embark","print":"82cfcc069cef","say":{"1":"ɪmˈbɑɹk"}}
+{"key":"brilliance","print":"d25382ec4c47","say":{"1":"ˈbɹɪljəns"}}
+{"key":"ditto","order":[2,1],"print":"d530762b56be"}
+{"key":"demos","order":[4,1],"print":"2488bf5a2314","say":{"4":"ˈdɛmoʊz"}}
+{"key":"feng","order":[1,2],"print":"ad6d5bbb0d85"}
+{"add":[{"detail":"Greek island in the Aegean Sea","ipa":"kɑs","kind":"place"}],"key":"kos","order":[2,1,4],"print":"4b36dc5b9a38","say":{"5":"koʊs"}}
+{"key":"enquiry","print":"fdaa0d4e4e2d","say":{"1":"ɪŋˈkwaɪɹi"}}
+{"key":"papal","order":[2,1],"print":"4d409f9c9d78"}
+{"key":"engages","print":"926dc0652288","say":{"1":"ɪŋˈɡeɪdʒɪz"}}
+{"key":"arithmetic","order":[2,1],"print":"caae7b7ed06a","use":{"1":"rising by equal steps","2":"the mathematics of numbers"}}
+{"key":"err","print":"f923c6c8f237","say":{"1":"ɛɹ"}}
+{"key":"emulate","order":[2,1],"print":"af76634a3485","say":{"2":"ˈɛmjəˌleɪt"},"use":{"1":"ambitious","2":"to copy or imitate"}}
+{"key":"vancleve","print":"3b39cd6429f6","say":{"1":"ˌvænˈkliv"}}
+{"key":"incorporation","print":"75bf710cfde8","say":{"1":"ɪnˌkɔɹpəˈɹeɪʃən"}}
+{"key":"battered","print":"97432c408654","say":{"1":"ˈbætɚd"}}
+{"key":"recharge","order":[2,1],"print":"6637e831bf1a","use":{"1":"water that refills an aquifer","2":"to fill a battery again"}}
+{"key":"futile","print":"a3c8a37b3e58","say":{"1":"ˈfjutəl"}}
+{"add":[{"detail":"Roman god of the sea","ipa":"ˈnɛptun","kind":"myth"}],"key":"neptune","order":[2,3,1],"print":"09dc4c40b2ca","say":{"1":"ˈnɛpˌtun","3":"ˈnɛpˌtun"}}
+{"key":"encoding","print":"0dc38dfb1245","say":{"1":"ɪnˈkoʊdɪŋ"}}
+{"key":"overseeing","print":"6acc006a89e5","say":{"1":"ˌoʊvɚˈsiɪŋ"}}
+{"key":"psyche","order":[6,2,7],"print":"24d107eaf6d5","use":{"6":"the human mind or soul","7":"to trick or excite someone"}}
+{"key":"dazzling","print":"5761736e3004","say":{"1":"ˈdæzlɪŋ"}}
+{"key":"baroness","print":"c0a6f79dfb57","say":{"1":"ˈbɛɹənɪs"}}
+{"key":"hun","order":[2,1],"print":"d52ddb4f10ea"}
+{"key":"weymouth","order":[1,5,4],"print":"8fb25592e43e"}
+{"key":"authorize","print":"4924736d3a22","say":{"1":"ˈɔθəˌɹaɪz"}}
+{"key":"pervasive","print":"c9d0feff2e99","say":{"1":"pɚˈveɪsɪv"}}
+{"key":"bitcoins","print":"ddb72d562855","say":{"1":"ˈbɪtˈkɔɪnz"}}
+{"key":"anesthesia","order":[2,1],"print":"de28edebef72","say":{"1":"ˌænəsˈθiʒə","2":"ˌænəsˈθiʒə"}}
+{"key":"reluctance","print":"5cf7be6a7310","say":{"1":"ɹɪˈlʌktəns"}}
+{"key":"resent","order":[1,2],"print":"56cad3b8d5e7","say":{"1":"ɹɪˈzɛnt"},"use":{"1":"to feel bitter about"}}
+{"key":"rampage","print":"2a0e4576cbd6","say":{"1":"ˈɹæmˌpeɪdʒ"}}
+{"key":"elevate","order":[2,1],"print":"97fded843850","use":{"1":"lifted high","2":"to raise"}}
+{"key":"immortality","print":"aab14854563d","say":{"1":"ˌɪmˌmɔɹˈtæləti"}}
+{"key":"prescribe","print":"8a6be794efca","say":{"1":"pɹiˈskɹaɪb"}}
+{"key":"mindfulness","print":"49cf07baf312","say":{"1":"ˈmaɪndfəlnəs"}}
+{"key":"openness","print":"eb6341415cda","say":{"1":"ˈoʊpənnəs"}}
+{"key":"principally","print":"4a42fef8738a","say":{"1":"ˈpɹɪnsɪpli"}}
+{"key":"reliably","print":"bba6836443ff","say":{"1":"ɹɪˈlaɪəbli"}}
+{"key":"vanleeuwen","order":[1,2],"print":"fbe07ead3d81"}
+{"key":"ibn","order":[2,1],"print":"426032b8c909"}
+{"key":"accession","print":"0cb713fba0f0","say":{"1":"ækˈsɛʃən"}}
+{"key":"abyss","print":"2b9c66757025","say":{"1":"əˈbɪs"}}
+{"key":"fs","print":"e4997ef6f597"}
+{"key":"freshmen","print":"968af2d43a65","say":{"1":"ˈfɹɛʃmɪn"}}
+{"key":"clinically","print":"4ef781a68bc3","say":{"1":"ˈklɪnɪkli"}}
+{"key":"endowed","print":"1c34679ea61c","say":{"1":"ɪnˈdaʊd"}}
+{"key":"vanbrunt","order":[1,2],"print":"7b0b92ffd58c"}
+{"key":"fortnight","print":"8266e20c4627","say":{"1":"ˈfɔɹtˌnaɪt"}}

@@ -1,0 +1,200 @@
+{"key":"xingu","order":[2,1],"print":"28efda1fa589"}
+{"key":"wybunbury","print":"126f71c5c370","say":{"1":"ˈwɪnbəɹi"}}
+{"key":"zadar","print":"a3c09a768636","say":{"1":"ˈzɑdɑɹ"}}
+{"key":"wurttemberg","print":"fedf0022a7db","say":{"1":"ˈwɝtəmˌbɝɡ"}}
+{"key":"yamazaki","order":[1,2],"print":"9728bae338f4"}
+{"key":"woughton","order":[2,1],"print":"f673cd064d6d"}
+{"key":"xitsonga","order":[1,2],"print":"6b6a8544b481"}
+{"key":"yowerimuseveni","print":"ad632d6e07f5","say":{"1":"joʊˈwɛɹi muˈsɛvəni"}}
+{"key":"yakutsk","print":"5c0dc405fefe","say":{"1":"jəˈkutsk"}}
+{"key":"yamato","order":[3,2,1],"print":"480ed0f923e2"}
+{"key":"woodlandpark","order":[1,2],"print":"dcecdcf08f84"}
+{"key":"yountville","print":"8f673e4dd5d4","say":{"1":"ˈjaʊntvɪl"}}
+{"key":"yellowcreek","print":"176ce01bae55"}
+{"key":"yasserarafat","order":[2,1],"print":"4c59dbe89c1a"}
+{"key":"zaentz","order":[2,1],"print":"3453c0fc110a"}
+{"key":"yvessaintlaurent","order":[1,2],"print":"b85ff6d7a998"}
+{"key":"yankovic","order":[1,2,3],"print":"ac9136ad2b8e"}
+{"key":"zhirinovsky","order":[1,2],"print":"63e9bc9adf34"}
+{"key":"zahihawass","print":"a76d71ba4200","say":{"1":"ˈzɑhi hɑˈwɑs"}}
+{"key":"worthville","print":"c874beffe018"}
+{"add":[{"detail":"Neighborhood of Los Angeles, California","ipa":"ˈwʊdlənd ˈhɪlz","kind":"place"}],"key":"woodlandhills","order":[2,1],"print":"70bab10d3ef9"}
+{"key":"wyandotte","order":[1,2,3],"print":"ae50222fc317","say":{"3":"ˈwaɪənˌdɑt"}}
+{"key":"yitzhakrabin","order":[2,1],"print":"8aaecd3f2024","say":{"2":"jɪtˈsɑk ɹɑˈbin"}}
+{"key":"xijinping","print":"f8b2b6f80214","say":{"1":"ˈʃi dʒɪnˈpɪŋ"}}
+{"fix":[{"kind":"place","m":4}],"key":"yucatan","order":[3,1,4],"print":"7cc21f46f108","say":{"1":"jukəˈtæn","2":"jukəˈtæn","3":"jukəˈtæn","4":"jukəˈtæn"}}
+{"key":"zeuxis","order":[4,1,3],"print":"f5758e212eae","say":{"1":"ˈzuksɪs"}}
+{"key":"xanadu","order":[3,4,1],"print":"99acd188323e","say":{"4":"ˈzænəˌdu"}}
+{"key":"zelienople","order":[2,1],"print":"b1cb5e5e3951"}
+{"key":"wyndham","order":[1,2,3],"print":"a580bb495428"}
+{"key":"zainabhawabangura","order":[1,2],"print":"77f6d46ece57"}
+{"key":"zelazny","order":[1,2],"print":"0e268b0831b9"}
+{"key":"yavapai","order":[1,2],"print":"6152d97db2fe"}
+{"key":"youngsville","order":[1,2,3],"print":"9a05776ce10c"}
+{"key":"xiamen","order":[2,1],"print":"eb046a267eb1","say":{"1":"ʃjɑˈmɛn","2":"ʃjɑˈmɛn"}}
+{"key":"zaccagnini","order":[1,2],"print":"7b33eb89ca31"}
+{"key":"zhuwao","print":"abf1b7e54b8b"}
+{"key":"worcestershiresauce","print":"6f28edfe3f1f","say":{"1":"ˈwʊstɚʃɪɹ ˈsɔs"}}
+{"key":"yishun","order":[1,2],"print":"2e4381f2d58b"}
+{"key":"yzerman","order":[2,1],"print":"e7b1f989cc39"}
+{"key":"zeisler","print":"aedaae164edf","say":{"1":"ˈzaɪslɚ"}}
+{"key":"wragge","order":[2],"print":"f8839555a2de"}
+{"key":"xaviercugat","print":"4fc1f81ff1c9","say":{"1":"ˈzeɪvjɪɹ ˈkuɡɑt"}}
+{"key":"ypsilanti","order":[3,2],"print":"60e8865d4e44"}
+{"key":"zenica","print":"2d9ca40d2c13","say":{"1":"ˈzɛnɪtsə"}}
+{"key":"wrightstown","order":[1],"print":"0ca2312c1fb3"}
+{"key":"wurtzel","order":[1,2],"print":"e17d2e628932"}
+{"key":"xc","print":"44160f3c2741"}
+{"key":"youk","order":[1,2],"print":"0071a6e4f70f"}
+{"key":"yeadon","print":"b584ee3c68f2"}
+{"key":"zimbalest","order":[2,3,1],"print":"c7e3335f131c"}
+{"key":"yankelovich","order":[1,2],"print":"411e20c88eb5"}
+{"key":"woodend","order":[2,1],"print":"207cdf7cb7f1"}
+{"key":"zimbabwean","print":"ec4ee67d3d14","say":{"1":"zɪmˈbɑbwiən"}}
+{"key":"wuhan","print":"60b5080ea261","say":{"1":"ˈwuˈhɑn"}}
+{"key":"zeuxo","order":[1,2],"print":"d25c29bac684"}
+{"key":"wycliffe","order":[1,4,2],"print":"3d1b73870c87"}
+{"key":"ziering","print":"358d5ae6962e"}
+{"key":"zhivago","order":[2,3,1],"print":"10cad008d407"}
+{"key":"woonsocket","order":[2,1],"print":"f2388d81869f","say":{"1":"wʊnˈsɑkɪt"}}
+{"key":"zapruder","order":[2,1],"print":"04143d6cacf7"}
+{"key":"wouk","order":[1,3,4],"print":"9f8a530245dd","say":{"1":"woʊk","2":"woʊk"}}
+{"key":"zervos","print":"267a1a94c510","say":{"1":"ˈzɝvoʊs"}}
+{"key":"wynyard","order":[1],"print":"c69ca42c1779"}
+{"key":"zabars","print":"1b14943bddb8","say":{"1":"ˈzeɪbɑɹz"}}
+{"key":"zacherle","order":[2,1],"print":"5f459846da9e"}
+{"key":"yseult","order":[1,2,3],"print":"25beb9aed079"}
+{"key":"zenodotus","print":"500ca47de6c9"}
+{"key":"yergin","order":[1,2],"print":"89734edca1b7"}
+{"key":"xenophon","order":[2,1],"print":"7af84ebaa816","say":{"1":"ˈzɛnəfən"}}
+{"key":"xanthippe","order":[1,2],"print":"6d2b6e7fd29a","say":{"1":"zænˈθɪpi"}}
+{"key":"woodlawnpark","print":"d07821c9f850"}
+{"key":"wotton","order":[1,2,5],"print":"b39279bbc19c","say":{"1":"ˈwʊtən"}}
+{"key":"wyngaarden","order":[1,2],"print":"aea03c6ff2d3"}
+{"key":"zeitunionyango","print":"fdc30d0746ff","say":{"1":"zeɪˈtʌni ɑnˈjɑŋɡoʊ"}}
+{"key":"yamichealcindor","print":"bd3595abf014","say":{"1":"jæˈmiʃ ælˈsɪndɚ"}}
+{"key":"yonhap","print":"01338e44fb03","say":{"1":"ˈjʌnhɑp"}}
+{"key":"yeun","order":[1,2],"print":"d3a8ef5c9726"}
+{"key":"zika","order":[3,2,1],"print":"84510b241010","say":{"3":"ˈzikə"}}
+{"key":"youghal","print":"bd235db5ef4f","say":{"1":"jɔl"}}
+{"key":"yogyakarta","order":[1,2],"print":"52d0934c54d9","say":{"1":"ˌjoʊɡjəˈkɑɹtə"}}
+{"key":"zener","order":[1,2],"print":"23bfdd64724a"}
+{"key":"yerxa","order":[1,2],"print":"3c11d592225e"}
+{"key":"yoe","order":[1,2],"print":"7c51b91e60a7"}
+{"key":"wrangel","order":[1,2],"print":"512e44c51fba"}
+{"key":"zerayacob","order":[1,2],"print":"ba14bd47684a"}
+{"key":"yauch","order":[1,2],"print":"fd1738dfdb97","say":{"1":"jaʊk"}}
+{"key":"zhejiang","print":"8df1af125e1f","say":{"1":"ˌdʒʌdʒiˈɑŋ"}}
+{"key":"xenarthra","print":"16bd43763275","say":{"1":"zɛˈnɑɹθɹə"}}
+{"key":"wrightcity","order":[1,2],"print":"50bfe1e46469"}
+{"key":"youngamerica","order":[2,1],"print":"dd78f6c1a10f"}
+{"key":"wyle","order":[1,2],"print":"50f13884206b"}
+{"key":"zapotec","order":[1,2],"print":"49533af81dc8"}
+{"key":"zemeckis","order":[1,2],"print":"7101a7d5e5ac"}
+{"key":"xeon","order":[1,2],"print":"99019d1e9fa6"}
+{"add":[{"detail":"Euphemism for a slur for a Jewish person","ipa":"ˈwaɪˌwɝd","kind":"word"}],"doubt":["jɪd","jid"],"key":"yword","print":"324fb75b3fdf"}
+{"fix":[{"kind":"person","m":2}],"key":"zagat","order":[1,2,3],"print":"8ab140692a74","say":{"1":"zəˈɡæt"}}
+{"key":"wrotham","order":[1,2,3],"print":"959ca2a8887c"}
+{"key":"zildjian","order":[1,2,3],"print":"5ecd5e0c2f97","say":{"2":"ˈzɪldʒən"}}
+{"key":"woodridge","order":[2,3,1],"print":"b5954ab026c0"}
+{"key":"yochelson","order":[1,2],"print":"dc824cb8eec8","say":{"1":"ˈjoʊkɛlsən"}}
+{"key":"yaroslavl","print":"c82dc6b1f53a","say":{"1":"ˌjɑɹəˈslɑvəl"}}
+{"key":"zeiss","order":[1,2],"print":"92749de6b9bf"}
+{"key":"wortley","order":[1,2],"print":"a6af6ea89fea"}
+{"key":"yasna","order":[2,1],"print":"205e2f3b5b35"}
+{"key":"yiannopoulos","order":[1,2],"print":"20fb94be5c1e"}
+{"key":"wriothesley","order":[2,6,9],"print":"f0140e1f3cd7","say":{"10":"ˈɹaɪzli","2":"ˈɹaɪzli","4":"ˈɹaɪzli","5":"ˈɹaɪzli","6":"ˈɹaɪzli","8":"ˈɹaɪzli","9":"ˈɹaɪzli"}}
+{"key":"wyschnegradsky","order":[1,2],"print":"3988d9c1ccc6"}
+{"key":"zinni","order":[1,2],"print":"ee277a687984"}
+{"key":"zeljkoivanek","order":[2,1],"print":"2bed5caaf2e9"}
+{"key":"zanghi","print":"aa80f4ad9aa0","say":{"1":"ˈzɑŋɡi"}}
+{"key":"yatala","print":"91861a57ec2f"}
+{"key":"yegorgaidar","print":"f4e57c24adc4","say":{"1":"jɛˈɡɔɹ ɡaɪˈdɑɹ"}}
+{"key":"yoakam","order":[1,2],"print":"75565930fba9"}
+{"key":"yatesville","print":"de6a51b7985a"}
+{"key":"yevgenyprimakov","print":"f67111f05e34","say":{"1":"jɛvˈɡɛni ˈpɹɪməkɔf"}}
+{"key":"yamoussoukro","print":"23c121b0b421","say":{"1":"ˌjɑməˈsukɹoʊ"}}
+{"key":"wyomissing","order":[2,1],"print":"41123b8e8ed7"}
+{"key":"zeleny","order":[1,2],"print":"dcc5f041d5ff"}
+{"key":"zwj","order":[2,1],"print":"eba87036ba82","say":{"1":"ˌziˌdʌbəljuˈdʒeɪ","2":"ˌziˌdʌbəljuˈdʒeɪ"}}
+{"key":"yevgenykiselyov","print":"f4a9b846dc16","say":{"1":"jɛvˈɡɛnji kisɛlˈjɔf"}}
+{"key":"zamboanga","print":"d48402b44178","say":{"1":"ˌzæmboʊˈæŋɡə"}}
+{"key":"yitzhakshamir","print":"724b2f5425b5","say":{"1":"jɪtˈsɑk ʃɑˈmɪɹ"}}
+{"key":"wurzelbacher","order":[2,1],"print":"aafcc04eba37"}
+{"key":"wrentham","order":[2,1],"print":"e913f99ad89e"}
+{"key":"yuengling","order":[1,2,3],"print":"78022a83ce7e"}
+{"key":"ziegfeld","order":[2,1],"print":"0b65a55de434"}
+{"key":"zawinul","print":"994ff1e5a74f","say":{"1":"ˈzɑvɪnəl"}}
+{"key":"woolrich","order":[1,3,5],"print":"5b1db16c2740"}
+{"key":"yukaghir","order":[1,2],"print":"9b8deb77307d"}
+{"fix":[{"kind":"language","m":2}],"key":"xianbei","order":[2,1],"print":"941f0d2fbdb5"}
+{"key":"xul","order":[1,2],"print":"4910945fd6c4"}
+{"key":"yokuts","order":[1,2],"print":"7aca4c702f85"}
+{"fix":[{"kind":"myth","m":2}],"key":"yomkippur","order":[1,2],"print":"223ebd49e898","say":{"1":"ˌjoʊm kɪˈpʊɹ"}}
+{"key":"zakynthos","print":"98900001894e","say":{"1":"ˈzɑkɪnθɔs"}}
+{"key":"zernike","order":[1,2],"print":"258741f1c12d"}
+{"key":"zelle","order":[1,2],"print":"1897f6ef59c5"}
+{"key":"zbigniewbrzezinski","order":[2,1],"print":"b476dfeea498","say":{"2":"ˈzbɪɡniɛf bɹəˈʒɪnski"}}
+{"key":"zandi","order":[1,2],"print":"28fb504733b2","say":{"1":"ˈzændi"}}
+{"key":"yurigagarin","print":"1af3cd7f9646","say":{"1":"ˈjʊɹi ɡɑˈɡɑɹɪn"}}
+{"key":"yakut","order":[1,2],"print":"96869a0224af","say":{"1":"jəˈkut"}}
+{"key":"yonke","order":[1,2],"print":"df7460d6ef27"}
+{"key":"younkers","order":[1,2],"print":"675c4947c084"}
+{"key":"zavijava","order":[2,1],"print":"8de707293e14"}
+{"key":"zimbabwerhodesia","print":"4181b9fc6e36","say":{"1":"zɪmˈbɑbweɪ ɹoʊˈdiʒə"}}
+{"key":"zanuck","order":[1,3,5],"print":"8aaba438ffa1"}
+{"key":"yaquina","order":[2,3,4],"print":"93db17359775"}
+{"fix":[{"kind":"organization","m":1}],"key":"zm","order":[2,1],"print":"0cc2b7a92c81"}
+{"key":"zeeland","order":[1,2],"print":"d772b4166885"}
+{"key":"xenophanes","print":"3eb11680b9d3","say":{"1":"zəˈnɑfəniz"}}
+{"key":"woulfe","order":[1,2],"print":"d0fadd62153f","say":{"1":"wʊlf"}}
+{"key":"yastrzemski","order":[1,3,4],"print":"eacc3e8abad5"}
+{"key":"wurzburg","order":[2,1],"print":"5da1caa0d072"}
+{"key":"wundt","order":[2,1],"print":"85315f0eac7d","say":{"2":"vʊnt"}}
+{"key":"zahedan","print":"509694390967","say":{"1":"ˌzɑhiˈdɑn"}}
+{"key":"yaounde","order":[2,1],"print":"3e8abfbb9b1a"}
+{"key":"wylye","print":"b05953fff7ec"}
+{"key":"yeutter","order":[1,3,2],"print":"74dbe8396f24","say":{"1":"ˈjaɪtɚ"}}
+{"key":"wynnewood","print":"331292b03d02"}
+{"key":"wysox","order":[2,1],"print":"6a318130e168"}
+{"key":"wrightsville","print":"83f392957f02"}
+{"key":"yid","print":"7410a26d6f7b","say":{"1":"jɪd"}}
+{"key":"woodsboro","print":"bf01afe2abec"}
+{"key":"yekaterinburg","print":"b0147def1b64","say":{"1":"jəˈkætɹənˌbɝɡ"}}
+{"key":"yamnaya","order":[1,2],"print":"d4bed1e6230e"}
+{"key":"zeeman","order":[1,2],"print":"09fc634159e4","say":{"1":"ˈzimən"}}
+{"key":"wycombe","order":[4,3,2],"print":"7fcf6bfb5ff8"}
+{"key":"zethus","order":[1,2,3],"print":"7cd4999b2593"}
+{"key":"zendaya","order":[2,1],"print":"9f74a0509bd1"}
+{"key":"zabar","print":"a3b04578affd"}
+{"key":"zenger","print":"506b40f671d9","say":{"1":"ˈzɛŋɚ"}}
+{"key":"wyden","order":[1,2],"print":"4c24f1ee4372","say":{"1":"ˈwaɪdən"}}
+{"key":"wymondham","order":[1,2],"print":"64b1d1f6d029"}
+{"key":"xanthus","order":[2,1,3],"print":"38db8ba34e1b"}
+{"key":"yalta","print":"4e4a33e65f5e","say":{"1":"ˈjɔltə"}}
+{"key":"ybor","order":[1,2],"print":"38a05a6e4b84"}
+{"key":"zaporizhzhia","print":"a4777133db6a","say":{"1":"ˌzɑpəˈɹiʒiə"}}
+{"key":"yonge","order":[1,3,2],"print":"8894b5f7c28f"}
+{"key":"zante","order":[1,2],"print":"3557eb6a1fcc","say":{"1":"ˈzænti","2":"ˈzænti"}}
+{"key":"wyclefjean","order":[1,2],"print":"f3c96a560b85","say":{"1":"ˈwaɪklɛf ˈʒɑn"}}
+{"key":"xaytem","print":"3deb45646a5f","say":{"1":"ˈhaɪtəm"}}
+{"key":"zanesville","order":[3,2,1],"print":"e5c8c407e583"}
+{"key":"yardeni","order":[1,2],"print":"04b3c37019b5"}
+{"key":"zaitsev","order":[1,2],"print":"a7efb9ecacb9","say":{"1":"ˈzaɪtsɛf"}}
+{"add":[{"ipa":"ˈimɪɹ","kind":"fiction","series":"Attack on Titan"}],"key":"ymir","order":[1,2],"print":"2204eb8361aa","say":{"2":"ˈimɪɹ"}}
+{"key":"xavierbecerra","print":"132998c39479","say":{"1":"ˌhɑviˈɛɹ bəˈsɛɹə"}}
+{"key":"yakovlev","order":[2,1],"print":"fbfe642ef46f","say":{"1":"ˈjɑkəvlɛv","2":"ˈjɑkəvlɛv"}}
+{"key":"yokich","order":[2,1],"print":"7bde61b31e42"}
+{"key":"zappone","order":[1,2],"print":"23c37e0027fb"}
+{"key":"zezel","order":[2,1],"print":"970043f5a244"}
+{"key":"zadeh","order":[1,3,2],"print":"a821f9c00074"}
+{"key":"yangzi","order":[2,1],"print":"07a8fb7a3e6c","say":{"2":"ˈjæŋtsi"}}
+{"key":"zelikow","order":[2,1],"print":"049ff81e02ae"}
+{"key":"yangtze","print":"0c1e24aeab7a","say":{"1":"ˈjæŋtsi"}}
+{"key":"yachats","order":[2,1],"print":"e911755387e1"}
+{"key":"wynberg","order":[2,3,1],"print":"884a62c53c68"}
+{"key":"yupik","order":[1,4,3],"print":"53acffc0e230"}
+{"key":"woodway","order":[1,2],"print":"e79a1b8fe30f"}
+{"key":"zelig","order":[2,1],"print":"a8c64763b1ae","say":{"1":"ˈzɛlɪɡ"}}
+{"key":"zhengzhou","print":"d19c1f5b14d6","say":{"1":"ˌdʒʌŋˈdʒoʊ"}}
+{"key":"zelos","order":[1,2,3],"print":"410bb23372e7"}

@@ -1,0 +1,200 @@
+{"key":"brickhouse","order":[2,1],"print":"7761be51b3f0"}
+{"key":"cumulative","print":"8dfcdd95a68f","say":{"1":"ˈkjumjələtɪv"}}
+{"key":"umm","print":"fcfbea88a89b","say":{"1":"ʌm"}}
+{"fix":[{"gone":true,"m":2}],"key":"spree","order":[3,1],"print":"ef9dd73cc53a","say":{"1":"ʃpɹeɪ"}}
+{"key":"circulating","print":"9b91729cacf4","say":{"1":"ˈsɝkjəˌleɪtɪŋ"}}
+{"key":"chassis","print":"656657747698","say":{"1":"ˈʃæsi"}}
+{"key":"invaluable","print":"9dbd4f6044c1","say":{"1":"ɪnˈvæljuəbəl"}}
+{"key":"oo","order":[2],"print":"92de126ec2a3","use":{"2":"a sound of surprise","3":"a Hawaiian bird"}}
+{"key":"bran","order":[2,1],"print":"21d598fa5328"}
+{"key":"colourful","print":"079ad65b870a","say":{"1":"ˈkʌlɚfəl"}}
+{"key":"fragment","order":[1,2],"print":"579cedc4fc64","say":{"2":"ˈfɹæɡˌmɛnt"},"use":{"1":"a part broken off","2":"to break into pieces"}}
+{"key":"intuitive","print":"1446a01ba52b","say":{"1":"ɪnˈtuətɪv"}}
+{"key":"incorporates","print":"323df15b2f7b","say":{"1":"ˌɪnˈkɔɹpəˌɹeɪts"}}
+{"key":"flippin","order":[2,1],"print":"8b6122b1c8bb"}
+{"key":"poisonous","print":"96b99a79d84a","say":{"1":"ˈpɔɪzənəs"}}
+{"key":"entitlement","print":"49190dfd4e2e","say":{"1":"ɪnˈtaɪtəlmənt"}}
+{"key":"connectivity","print":"4d872d0ed3a8","say":{"1":"ˌkɑnɛkˈtɪvɪti"}}
+{"key":"oasis","order":[2,1],"print":"7d464942b84c"}
+{"key":"om","print":"0704363a3e7c","say":{"1":"oʊm"}}
+{"key":"repairing","print":"f356d2fb7610","say":{"1":"ɹɪˈpɛɹɪŋ"}}
+{"key":"odyssey","order":[3,2,1],"print":"91f7f8ab1413"}
+{"key":"reversal","print":"b673a4135063","say":{"1":"ɹɪˈvɝsəl"}}
+{"key":"irrational","print":"fc143abca44a","say":{"1":"ɪˈɹæʃənəl"}}
+{"key":"curator","print":"7dac414d76ce","say":{"1":"ˈkjʊˌɹeɪtɚ"}}
+{"key":"overcoming","print":"221c46ee0ed0","say":{"1":"ˌoʊvɚˈkʌmɪŋ"}}
+{"key":"incorrectly","print":"2970de5b7ced","say":{"1":"ˌɪnkəˈɹɛktli"}}
+{"key":"spells","order":[2,1],"print":"8f4a242465fb"}
+{"key":"hog","print":"03beb12af3f0","say":{"1":"hɔɡ"}}
+{"key":"secrecy","print":"025a6a7c97cc","say":{"1":"ˈsikɹəsi"}}
+{"key":"encryption","print":"a8cdd19d251f","say":{"1":"ɪnˈkɹɪpʃən"}}
+{"key":"managerial","print":"ca3275c6b8a2","say":{"1":"ˌmænəˈdʒɪɹiəl"}}
+{"key":"goodspeed","print":"cceaeaf4e914"}
+{"key":"greening","order":[2,1],"print":"36e39771f52e"}
+{"key":"dua","order":[3,1],"print":"5110dee909a7"}
+{"key":"pounders","order":[2,1],"print":"71de20e34ed1"}
+{"key":"slang","print":"9f42c2f8b387","say":{"1":"slæŋ"}}
+{"doubt":["ˈdiliŋs"],"key":"dealings","print":"1c81d093dc1b","say":{"1":"ˈdilɪŋz"}}
+{"key":"kite","order":[2,1],"print":"b0048fdaae73","use":{"1":"an ancient Egyptian weight","2":"a toy flown on a string"}}
+{"key":"intricate","order":[1,2],"print":"c72650430fdd","use":{"1":"full of fine detail","2":"to entangle"}}
+{"key":"onboard","print":"04853ff8af4c","say":{"2":"ɑnˈbɔɹd"}}
+{"key":"comprehension","print":"ab837105446e","say":{"1":"ˌkɑmpɹɪˈhɛnʃən"}}
+{"key":"rhino","order":[2,1],"print":"f25b48567e32"}
+{"key":"labeling","print":"fadb8f76b2c8","say":{"1":"ˈleɪblɪŋ"}}
+{"key":"gila","order":[4,3,2],"print":"7c566a341f5a","say":{"1":"ˈhilə","5":"ˈhilə"}}
+{"key":"thaler","order":[1,2,3],"print":"24383e005c30","say":{"1":"ˈθeɪlɚ","3":"ˈtɑlɚ"}}
+{"key":"disgusted","print":"11a8b700ba1e","say":{"1":"dɪsˈɡʌstɪd"}}
+{"key":"stacks","order":[2,1],"print":"1c2cc58111eb"}
+{"key":"belongings","print":"a313eef27b9f","say":{"1":"bɪˈlɔŋɪŋz"}}
+{"doubt":["məˈdʒɛstə"],"key":"majestic","print":"f797279693b3","say":{"1":"məˈdʒɛstɪk"}}
+{"key":"spirituality","print":"72260ebd28db","say":{"1":"ˌspɪɹətʃəˈwæləti"}}
+{"key":"luxurious","print":"b350698ae733","say":{"1":"lʌɡˈʒʊɹiəs"}}
+{"key":"enthusiasts","print":"faa02e5d9bac","say":{"1":"ɪnˈθuziˌæsts"}}
+{"key":"nominate","order":[2,1],"print":"5e93e4f205b1","use":{"1":"mentioned by name","2":"to propose as a candidate"}}
+{"key":"detrimental","print":"dfc358c504f3","say":{"1":"ˌdɛtɹəˈmɛntəl"}}
+{"key":"separates","order":[2,1],"print":"9c667fdaeb51","use":{"1":"clothing sold singly","2":"divides into parts"}}
+{"key":"calmly","print":"ddeeffabbd1b","say":{"1":"ˈkɑmli"}}
+{"key":"pretended","print":"000ebf2a7117","say":{"1":"pɹɪˈtɛndɪd"}}
+{"key":"unnamed","print":"1bd67cc6baf1","say":{"1":"ˌʌnˈneɪmd"}}
+{"key":"oyster","order":[2,1],"print":"7c17d8374d54"}
+{"key":"repeats","print":"4e3be240682b","say":{"1":"ɹɪˈpits"}}
+{"key":"endeavor","print":"e97d222d91d8","say":{"1":"ɪnˈdɛvɚ"}}
+{"key":"boogie","print":"6fdc29d30843","say":{"1":"ˈbʊɡi"}}
+{"key":"bowel","print":"2c5a902700ed","say":{"1":"ˈbaʊəl"}}
+{"key":"retaliation","print":"8e608ad8a21a","say":{"1":"ɹɪˌtæliˈeɪʃən"}}
+{"key":"vee","order":[2,1],"print":"97a2794b96c7"}
+{"key":"multimedia","print":"fe1b74340bce","say":{"1":"ˌmʌltiˈmidiə"}}
+{"key":"ensuing","print":"2001c37ce1da","say":{"1":"ɪnˈsuɪŋ"}}
+{"key":"nausea","print":"c930a63e4d72","say":{"1":"ˈnɔziə"}}
+{"doubt":["ɡɹæfz"],"key":"graphs","print":"79cafafd25b5","say":{"1":"ɡɹæfs"}}
+{"key":"amend","order":[2,1],"print":"75c69e1deea3"}
+{"key":"sahib","order":[2,1],"print":"fcd6175a22ec","say":{"2":"ˈsɑɪb"}}
+{"key":"rooftop","print":"1d620588cb40","say":{"1":"ˈɹufˌtɑp"}}
+{"key":"goofy","order":[2,1],"print":"29381fd0bfcd"}
+{"key":"educator","print":"48fded6c39ee","say":{"1":"ˈɛdʒəˌkeɪtɚ"}}
+{"key":"doctoral","print":"582fef4e788b","say":{"1":"ˈdɑktəɹəl"}}
+{"key":"smuggling","print":"6eb1045c809c","say":{"1":"ˈsmʌɡlɪŋ"}}
+{"key":"intercept","order":[2,1],"print":"02877f2e694c","say":{"2":"ˌɪntɚˈsɛpt"},"use":{"1":"where a curve meets an axis","2":"to stop something on its way"}}
+{"key":"reboot","order":[2,1],"print":"f24013865d28","use":{"1":"a fresh start","2":"to start up again"}}
+{"key":"barre","order":[8,3,4],"print":"dfef91886599","say":{"8":"bɑɹ"}}
+{"key":"cashmere","order":[2,1],"print":"83081a9bda3d","say":{"2":"ˈkæʒmɪɹ"}}
+{"key":"comrade","print":"df4c79b4bcae","say":{"1":"ˈkɑmˌɹæd"}}
+{"key":"tamas","order":[1],"print":"8e0e9ca56038","say":{"3":"ˈtʌməs"}}
+{"key":"catcher","print":"44bd3b52cd42","say":{"1":"ˈkætʃɚ"}}
+{"key":"homecoming","order":[2,1],"print":"f71f0da5e817"}
+{"key":"entrepreneurship","print":"c0b3bd4c170b","say":{"1":"ˌɑntɹəpɹəˈnɝʃɪp"}}
+{"key":"tame","order":[2,1],"print":"5e071d7bc5fa"}
+{"key":"deity","print":"fa3605f14667","say":{"1":"ˈdiəti"}}
+{"key":"inexpensive","print":"b7e5c79da028","say":{"1":"ˌɪnɪkˈspɛnsɪv"}}
+{"key":"dat","order":[2,1],"print":"b141f2d0011a"}
+{"key":"meteor","print":"f110214f1bdb","say":{"1":"ˈmitiɚ"}}
+{"key":"overdose","order":[1,2],"print":"87247f08c209","say":{"1":"ˈoʊvɚˌdoʊs"},"use":{"1":"too much of a drug","2":"to take too much of a drug"}}
+{"key":"consoles","order":[1,2],"print":"0b1fc2c61b04","use":{"1":"cabinets or game machines","2":"comforts someone"}}
+{"key":"mami","order":[2,1],"print":"66c81a98876c"}
+{"key":"concentrating","print":"8be93213b804","say":{"1":"ˈkɑnsənˌtɹeɪtɪŋ"}}
+{"key":"aquarium","print":"5aa3c81bd3b6","say":{"1":"əˈkwɛɹiəm"}}
+{"key":"overlapping","print":"61ce5bc21da6","say":{"1":"ˌoʊvɚˈlæpɪŋ"}}
+{"key":"unauthorized","print":"7179749c4ddb","say":{"1":"ˌʌˈnɔθəˌɹaɪzd"}}
+{"doubt":["ˈɹitʃɪz"],"key":"riches","print":"0a6bb1c50aae","say":{"1":"ˈɹɪtʃɪz"}}
+{"key":"radically","print":"54741581f465","say":{"1":"ˈɹædɪkli"}}
+{"key":"multinational","print":"195a7d90f1d9","say":{"1":"ˌmʌltiˈnæʃənəl"}}
+{"key":"carte","order":[2,1],"print":"53954aaccc0b"}
+{"key":"oneself","print":"7ad7c34c31c8","say":{"1":"ˌwʌnˈsɛlf"}}
+{"doubt":["kɹiz"],"key":"crises","print":"3ff229f53595","say":{"1":"ˈkɹaɪsiz"}}
+{"key":"schloss","order":[2,1],"print":"471bcf056d18"}
+{"key":"resides","print":"fe2fdd5388de","say":{"1":"ɹɪˈzaɪdz"}}
+{"key":"ulster","order":[1,2],"print":"f8cbe24fa140","say":{"2":"ˈʌlstɚ"}}
+{"key":"enforcing","print":"f3e0845398f9","say":{"1":"ɪnˈfɔɹsɪŋ"}}
+{"key":"portrayal","print":"f17ba44f3e60","say":{"1":"pɔɹˈtɹeɪəl"}}
+{"key":"porcelain","print":"467b1fb59346","say":{"1":"ˈpɔɹsələn"}}
+{"key":"giveaway","order":[1,2],"print":"78a64637e359"}
+{"key":"undo","print":"199c623e0bf4","say":{"1":"ˌʌnˈdu"}}
+{"key":"latitude","print":"39ef6a33a7ed","say":{"1":"ˈlætəˌtud"}}
+{"key":"antibodies","print":"cbc89e5294ca","say":{"1":"ˈæntiˌbɑdiz"}}
+{"key":"disguised","print":"d146052db404","say":{"1":"dɪsˈɡaɪzd"}}
+{"key":"faux","order":[3,1,2],"print":"7c90fd71956a","say":{"3":"foʊ"}}
+{"key":"satisfactory","print":"23c110678614","say":{"1":"ˌsætɪˈsfæktəɹi"}}
+{"key":"downfall","order":[1,2],"print":"b0fd8434bd15","use":{"1":"a sudden ruin","2":"to decline"}}
+{"key":"softer","print":"5c3bd7d2527b","say":{"1":"ˈsɔftɚ"}}
+{"key":"misuse","order":[1,2],"print":"3429df881d39","use":{"1":"wrong or improper use","2":"to treat or handle wrongly"}}
+{"key":"amidst","print":"8213ba7f9203","say":{"1":"əˈmɪdst"}}
+{"key":"restrictive","print":"f1c54856b580","say":{"1":"ɹɪˈstɹɪktɪv"}}
+{"key":"culinary","print":"91d4ef5f0866","say":{"1":"ˈkʌləˌnɛɹi"}}
+{"key":"cheong","order":[1,2],"print":"593f7c807736"}
+{"key":"sentiments","print":"710a2fa7a749","say":{"1":"ˈsɛntəmənts"}}
+{"key":"traveler","print":"54e7910b6b5e","say":{"1":"ˈtɹævəlɚ"}}
+{"key":"sandstone","print":"2ba053fd8962","say":{"1":"ˈsændˌstoʊn"}}
+{"key":"shameful","print":"74a9df3aaece","say":{"1":"ˈʃeɪmfəl"}}
+{"key":"psychiatry","print":"b3fca515087f","say":{"1":"sɪˈkaɪətɹi"}}
+{"key":"expire","print":"888593eae5bf","say":{"1":"ɪkˈspaɪɚ"}}
+{"key":"concussion","print":"55dab65d1413","say":{"1":"kənˈkʌʃən"}}
+{"key":"fulfil","print":"c03c1d6b1334","say":{"1":"fʊlˈfɪl"}}
+{"key":"aspiring","print":"827ea0e2d2bc","say":{"1":"əˈspaɪɹɪŋ"}}
+{"key":"runaway","order":[1,2],"print":"5e9ad93a73db"}
+{"key":"turbulence","print":"af3b1d1baeb2","say":{"1":"ˈtɝbjələns"}}
+{"key":"ensured","print":"3f992aae969f","say":{"1":"ɪnˈʃʊɹd"}}
+{"key":"intuition","print":"b2eccf2d748d","say":{"1":"ˌɪntuˈɪʃən"}}
+{"key":"nationalists","print":"9044bfb8835e","say":{"1":"ˈnæʃənəlɪsts"}}
+{"key":"gangster","print":"196af8a91228","say":{"1":"ˈɡæŋstɚ"}}
+{"key":"phi","print":"f4ff8744dcc7","say":{"1":"faɪ"}}
+{"key":"metropolis","order":[2,1],"print":"e697d506f6cc"}
+{"key":"plaintiff","print":"6d386d1b6bed","say":{"1":"ˈpleɪntəf"}}
+{"doubt":["ˈpʊɹ ˈmɑn"],"key":"poorman","order":[2,1],"print":"2b4324e54869"}
+{"key":"sweeny","order":[1,2],"print":"20142e4dce61"}
+{"key":"articulate","order":[1,2],"print":"acf2e309e3f7","use":{"1":"speaking clearly and well","2":"to put into words"}}
+{"key":"eps","print":"41093f39edd1","say":{"1":"ˌi ˌpi ˈɛs"}}
+{"key":"crescent","order":[2,1],"print":"7277c50961b3","say":{"2":"ˈkɹɛsənt"}}
+{"key":"routing","print":"e79228b09518","say":{"1":"ˈɹaʊtɪŋ"}}
+{"key":"convict","order":[2,1],"print":"edf65815849d","use":{"1":"a person guilty of a crime","2":"to find guilty"}}
+{"key":"meads","print":"5cdd8ed2b26f"}
+{"doubt":["ˌpæθəˈmɔɹfɪzəm"],"key":"pathology","print":"0ab1d3228788","say":{"1":"pəˈθɑlədʒi"}}
+{"key":"rag","print":"9d83436eea0b","say":{"1":"ɹæɡ"}}
+{"key":"likens","order":[2,1],"print":"bdaf7417af1f"}
+{"key":"asteroid","print":"c1bd0f00d08e","say":{"1":"ˈæstəˌɹɔɪd"}}
+{"key":"din","order":[2,1],"print":"6ed1979f3cd8"}
+{"key":"pals","order":[3,2,1],"print":"16430a43778d"}
+{"key":"supervisors","print":"6865ea71c7c0","say":{"1":"ˈsupɚˌvaɪzɚz"}}
+{"key":"complementary","print":"4423c6c7d2ce","say":{"1":"ˌkɑmpləˈmɛntəɹi"}}
+{"key":"kea","order":[3],"print":"58657fd23764","say":{"3":"ˈkiə"}}
+{"key":"fueled","print":"8d046f52d082","say":{"1":"ˈfjuəld"}}
+{"key":"crater","order":[4],"print":"e1dd6cb37006"}
+{"key":"ouch","order":[2,1],"print":"d4376ec3271a"}
+{"add":[{"detail":"surname","ipa":"kæŋ","kind":"name"},{"ipa":"kæŋ","kind":"fiction","series":"Marvel Comics"}],"key":"kang","order":[2,1],"print":"871f85857f49","say":{"2":"kɑŋ"}}
+{"key":"uneven","print":"7d053b099f3a","say":{"1":"ˌʌˈnivən"}}
+{"key":"replying","print":"0e662bb9647e","say":{"1":"ɹɪˈplaɪɪŋ"}}
+{"key":"neurological","print":"989f046e2946","say":{"1":"ˌnʊɹəˈlɑdʒɪkəl"}}
+{"key":"leasing","order":[2,1],"print":"b65d30da3eff","use":{"1":"an old word for lying","2":"renting something out"}}
+{"key":"compassionate","order":[1,2],"print":"c8fa2177eba5","use":{"1":"showing care for others","2":"to feel pity for"}}
+{"key":"pursuant","print":"23432bf15b4a","say":{"1":"pɚˈsuənt"}}
+{"key":"essentials","print":"f0d519316121","say":{"1":"ɪˈsɛnʃəlz"}}
+{"key":"clears","order":[2,1],"print":"b5b37d1cab20"}
+{"key":"mija","order":[2,1],"print":"b120bfc24dae","say":{"1":"ˈmihɑ","2":"ˈmihɑ"}}
+{"key":"replicate","order":[2,1],"print":"93f614bff361","use":{"1":"an exact copy","2":"to copy or repeat"}}
+{"key":"upsetting","print":"1e2fb4b18b74","say":{"1":"əpˈsɛtɪŋ"}}
+{"doubt":["ˈdʌmˌbæs"],"key":"dumbass","print":"5e9679adaa0a","say":{"1":"ˈdʌˌmæs","2":"ˈdʌˌmæs"}}
+{"key":"titanium","print":"fbfb915362c6","say":{"1":"taɪˈteɪniəm"}}
+{"key":"procession","print":"d7f0a39f00b1","say":{"1":"pɹəˈsɛʃən"}}
+{"key":"babylon","order":[2,3,1],"print":"625ec9ca7769","say":{"1":"ˈbæbəˌlɑn"}}
+{"key":"prevail","print":"1de71f137213","say":{"1":"pɹɪˈveɪl"}}
+{"key":"harassed","print":"b08d35022255","say":{"1":"həˈɹæst"}}
+{"key":"brits","order":[2,1],"print":"5e10ff7e5ff8"}
+{"key":"covert","order":[1,2],"print":"ff71dfa755f5","say":{"1":"ˈkoʊvɚt","2":"ˈkʌvɚt"},"use":{"1":"secret or concealed","2":"a hiding place"}}
+{"key":"schizophrenia","print":"5878126d5b87","say":{"1":"ˌskɪtsəˈfɹiniə"}}
+{"key":"psalm","print":"9d8990d8f2e4","say":{"1":"sɑm"}}
+{"key":"sedan","order":[2,1],"print":"2d8bd4308e0e"}
+{"key":"sparkling","print":"b1a5ebc9df7f","say":{"1":"ˈspɑɹklɪŋ"}}
+{"key":"mango","print":"8f91749259c4","say":{"1":"ˈmæŋɡoʊ"}}
+{"key":"longevity","print":"46de08f11a0d","say":{"1":"lɑnˈdʒɛvɪti"}}
+{"key":"concluding","print":"c29c7c7f7302","say":{"1":"kənˈkludɪŋ"}}
+{"key":"regulating","print":"5eae5cd6eebd","say":{"1":"ˈɹɛɡjəˌleɪtɪŋ"}}
+{"key":"emergencies","print":"03b33ba6f2ff","say":{"1":"ɪˈmɝdʒənsiz"}}
+{"key":"chemotherapy","print":"a83927cfb7bb","say":{"1":"ˌkimoʊˈθɛɹəpi"}}
+{"key":"descriptive","print":"0202e39dd082","say":{"1":"dɪˈskɹɪptɪv"}}
+{"key":"bureaucracy","print":"918c77e18c81","say":{"1":"bjʊˈɹɑkɹəsi"}}
+{"add":[{"detail":"surname","ipa":"ˈspɹɪŋɚ","kind":"name"}],"key":"springer","print":"d16e428f392d","say":{"1":"ˈspɹɪŋɚ"}}
+{"key":"cologne","order":[4,2,1],"print":"0240020f6647"}
+{"key":"policemen","print":"828b0ffd5550","say":{"1":"pəˈlismɛn"}}
+{"key":"concession","order":[2,1],"print":"ba07c10c7bf4","say":{"1":"kənˈsɛʃən"}}
+{"key":"prevailing","print":"dacf2c74f4c3","say":{"1":"pɹɪˈveɪlɪŋ"}}
+{"key":"fiery","print":"a92406075d0d","say":{"1":"ˈfaɪɹi"}}
+{"key":"buffet","order":[1,2],"print":"67a389cafdfd","say":{"1":"bəˈfeɪ"}}
