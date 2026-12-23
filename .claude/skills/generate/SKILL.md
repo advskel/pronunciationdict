@@ -108,7 +108,8 @@ the chunks are those of `05` §4.2, run as the category pass's are, with these d
   pilot of M31).
 - `contexts` and `search` need `pp review-evidence` after the last build: it writes their lines and
   the definitions that `order` gives with a split word (REQ-REV-8), so run it before the `build` that
-  comes before `order`. `search` takes the lines `contexts` left `open`, and its subagent is
+  comes before `order`. Run it again before a last `search`, which otherwise lists what is answered
+  already. `search` takes the lines `contexts` left `open`, and its subagent is
   `dictionary-searcher`, which searches the web.
 - The subagent of the other lists is `dictionary-reviewer` (P-REV-1), or `dictionary-reviewer-low` for a chunk at low
   effort, which is then checked with `--effort low`. Its prompt holds the list's instructions whole,

@@ -326,7 +326,7 @@ files in git, and the documents.
 - [x] **M29** Fictional names — 2026-12-21, in the same commit
 - [x] **R6** Review: cards, categories, and fictional names (M26–M29) *(review)* — 2026-12-22, commit "R6: review fixes"
 - [x] **M30** Clear cards: which meaning a sound belongs to — 2026-12-22, commit "M30: clear cards"
-- [ ] **M31** The full AI review — built 2026-12-23; about 790 descriptions are still to be searched, and the time on the iPhone to be measured
+- [x] **M31** The full AI review — 2026-12-23, commit "M31: the last descriptions searched, times on the iPhone"
 - [ ] **R7** Review: the cards and the AI review (M30, M31) *(review)*
 - [ ] **M22** Release — in progress; it waits for M30, M31, and R7 (D-435)
 - [ ] **M23** Bring your own key for AI answers (after version 1)
@@ -2203,9 +2203,9 @@ P-GEN-5. The rules change when the milestone begins.
   the reviewer can be trusted, and the list of doubtful pronunciations,
   for the owner to decide on: first those that both references say
   otherwise than any sound we show, most popular first.
-- [ ] The last build, the evaluation and `compare` again, and the budgets.
-  *All done but the suggestions' time on the iPhone, which needs the
-  owner's Timing check.*
+- [x] The last build, the evaluation and `compare` again, and the budgets.
+  *On the owner's iPhone, December 23, 2026: suggestions p95 12.49, 12.88,
+  and 13.25 ms of 16 in three rounds, with 551,348 keys listed.*
 - [x] **The doubtful pronunciations** (D-454, REQ-REV-15), at the owner's
   word after the large run ("install phone and finish searches and fix
   doubtful or wrong"): asked of a second reviewer in a new list,
@@ -2214,12 +2214,10 @@ P-GEN-5. The rules change when the milestone begins.
   of 1,020 hidden lines right; 5,885 replaced, 1,298 left out, 13,117
   found right. Where the second reference has the word, 271 changes are
   for the better and 24 for the worse.*
-- [ ] **The rest of the descriptions** (D-453): those not searched yet,
+- [x] **The rest of the descriptions** (D-453): those not searched yet,
   and the 1,700 that the review itself had written, against Wikipedia and
-  then by a web search. *On December 23, 2026: 2,246 more settled, 934
-  still marked, of which about 790 wait for a search, since a session's
-  searches come back at about 100 an hour. Their chunks wait in
-  `data/work/review/`.*
+  then by a web search. *Done December 23, 2026: every one asked;
+  21,461 confirmed in all, 141 corrected, and 254 keep their "(AI)".*
 
 **Done when:** every spelling is reviewed or listed as not; the first
 pronunciation is right for at least 365 of the evaluation set's 430 items,
@@ -2525,3 +2523,4 @@ against the code.
 | 2026-12-22 | M31 begun and its pilot done: the underlined th, `compare`, the review's lists, 34 batches, a page of 50 results. The owner had the whole review go on (D-450), kept the famous person's rule for its gaps (D-448), and chose a second round to Wikipedia before the web searches (D-449). |
 | 2026-12-23 | M31's large run: every spelling reviewed but 17 without a vowel, 50,920 entries added, the AI's descriptions checked in two rounds and 1,795 of them searched for, and the dictionary built (data version 2026-12-23.2). `say` went from 1,000 lines a chunk to 400 (P-REV-10). |
 | 2026-12-23 | After M31's large run, the owner's answers (D-453, D-454): build 8 on the iPhone, the doubtful pronunciations put right when two reviewers agree (a new list, `sounds`), and the rest of the descriptions checked, about 790 of which wait for more web searches. Two faults of M31 found on the way and fixed: a correction of a description that the review itself had written was never put to the second reviewer, and its descriptions were not counted in the report. The dictionary is data version 2026-12-23.3, in build 9. |
+| 2026-12-23 | M31 done: the last descriptions searched for in 24 chunks (254 of all keep their "(AI)"), five corrected with a second reviewer's agreement, and the suggestions measured on the owner's iPhone, p95 12.5 to 13.3 ms of 16. The dictionary is data version 2026-12-23.4, in build 10. R7 is next. |

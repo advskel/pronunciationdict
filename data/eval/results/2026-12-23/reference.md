@@ -1,6 +1,6 @@
 # The private references, 2026-12-23
 
-Our American pronunciations against two published dictionaries that the owner holds and that are not in this project (`08` §3, REQ-EVAL-7, D-434, D-445). They only measure: no entry is changed to match them. Dictionary: data version 2026-12-23.3. A sound is the same by REQ-MRG-2, one off by P-EVAL-3, two off or stressed elsewhere, or far (REQ-REV-14). ə and ʌ, and -ʃənəl and -ʃnəl, read alike.
+Our American pronunciations against two published dictionaries that the owner holds and that are not in this project (`08` §3, REQ-EVAL-7, D-434, D-445). They only measure: no entry is changed to match them. Dictionary: data version 2026-12-23.4. A sound is the same by REQ-MRG-2, one off by P-EVAL-3, two off or stressed elsewhere, or far (REQ-REV-14). ə and ʌ, and -ʃənəl and -ʃnəl, read alike.
 
 ## The first reference
 
