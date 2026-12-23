@@ -1,6 +1,6 @@
 # Instructions for checking descriptions against evidence
 
-Version 1, December 22, 2026. This file is the whole brief (REQ-REV-9, D-444). It is given to each
+Version 2, December 23, 2026. This file is the whole brief (REQ-REV-9, D-444). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it compares each description with the evidence its line gives, then
 writes its answers to the files its prompt names.
@@ -19,8 +19,8 @@ piece of evidence is about the same thing.
 `number | spelling | kind, with its context after a dot | description | evidence`, each piece of
 evidence in a cell of its own that begins with its number. A line without evidence ends after the
 description. "Wikipedia, Arlberg (Massif in Austria): …" is an article, with its title, its own short
-description, and its start; "Wikipedia, Triss may be: …" is one line of a page that lists what a name
-can mean. A text that ends in … was cut.
+description, and its start; "Wikipedia, Arlberg, further on: …" is a passage from later in one; and
+"Wikipedia, Triss may be: …" is one line of a page that lists what a name can mean. A text that ends in … was cut.
 
 ```
 1 | Arlberg | place | Mountain pass in western Austria | 1 Wikipedia, Arlberg (Massif in Austria): The Arlberg is a massif between Vorarlberg and Tyrol in Austria, crossed by a pass of the same name.

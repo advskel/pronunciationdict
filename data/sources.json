@@ -376,6 +376,11 @@
           "name": "wikipedia-evidence-2026-12-23.jsonl.gz",
           "url": "https://en.wikipedia.org/w/api.php",
           "sha256": "9fcf418d843adafcebf6801c467a9d36d57a27781c75c07bc6ed02e2674847c3"
+        },
+        {
+          "name": "wikipedia-evidence-2026-12-23-closer.jsonl.gz",
+          "url": "https://en.wikipedia.org/w/api.php",
+          "sha256": "2ea90c7258d974874d1b2bc085f716a87815efef2b4d26034c6426fe10bf9cf8"
         }
       ]
     },
