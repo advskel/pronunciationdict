@@ -178,6 +178,7 @@ internal struct Merger: Sendable {
         throws(PipelineError) -> MergeResult
     {
         var entries = try sorted(outcome)
+        let origin = origin(of: outcome.drafts, before: entries)
         let descriptionStep = DescriptionStep(
             answers: descriptions, looks: reviewed.looks, popularity: popularity)
         let described = try descriptionStep.apply(to: &entries)
@@ -192,11 +193,10 @@ internal struct Merger: Sendable {
             )
         )
         .apply(to: entries)
-        // What this second time leaves to ask, the first has listed.
-        _ = try descriptionStep.apply(to: &spellings.entries)
-        var result = index(spellings.entries, rare: rareKeys(in: outcome.drafts))
+        let later = try descriptionStep.apply(to: &spellings.entries)
+        var result = index(spellings.entries, origin: origin)
         spellings.entries = []
-        result.descriptions = described
+        result.descriptions = described.followed(by: later)
         result.spellings = spellings
         return result
     }

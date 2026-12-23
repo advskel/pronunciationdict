@@ -134,7 +134,24 @@ internal struct ReviewDataTests {
         }
     }
 
-    @Test(arguments: ["", "-contexts", "-search", "-order", "-say", "-looks"])
+    @Test
+    internal func `REQ-REV-15 every accepted answer about a sound names valid ones`() throws {
+        var seen: Set<String> = []
+        let chunks: [(name: String, answers: [SoundAnswer])] = try Self.chunks(of: .sounds)
+        for chunk in chunks {
+            for answer in chunk.answers {
+                let place = "\(chunk.name): \(answer.spelling)"
+                #expect(seen.insert(answer.identity).inserted, "\(place) is given twice")
+                #expect(answer.identity.count == PipelineConstants.lookDigits, "\(place)")
+                #expect(answer.own == nil || answer.right.isEmpty, "\(place)")
+                if let own = answer.own {
+                    #expect((try? AmericanIPA(own))?.text == own, "\(place)")
+                }
+            }
+        }
+    }
+
+    @Test(arguments: ["", "-contexts", "-search", "-order", "-say", "-looks", "-sounds"])
     internal func `REQ-REV-2 no example of the instructions is a word of the evaluation set`(
         _ list: String
     ) throws {

@@ -23,15 +23,16 @@ internal struct DescribedEntry: Hashable, Sendable {
     /// The popularity of the spelling.
     internal let popularity: Int
 
-    /// Takes what the check needs of an entry; nil for one without a description, and for a word, a
-    /// name, or a person, whose description the AI never writes (D-406).
+    /// Takes what the check needs of an entry; nil for one without a description, for a person,
+    /// whom the AI never describes (D-406), and for a word or a name that a source describes: of
+    /// these only what the review wrote is checked (REQ-REV-12).
     ///
     /// - Parameters:
     ///   - entry: The entry.
     ///   - popularity: The popularity of its spelling.
     internal init?(_ entry: Entry, popularity: Int) {
-        guard let text = entry.detail, entry.kind != .word, entry.kind != .name,
-            entry.kind != .person
+        guard let text = entry.detail, entry.kind != .person,
+            entry.isDetailFromAI || (entry.kind != .word && entry.kind != .name)
         else {
             return nil
         }

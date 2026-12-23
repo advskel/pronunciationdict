@@ -50,14 +50,14 @@ internal struct DictionarySenseTests {
     }
 
     @Test
-    internal func `REQ-REV-8 the entries with a detail or a sense are read, but no name`()
+    internal func `REQ-REV-8 entries with a detail or a sense are read, but no sourced name`()
         async throws
     {
         let words = try await DictionaryReader(url: Self.affect()).describedEntries()
         #expect(words.map(\.sense) == [[.verb], [.noun]])
         let described = { (kind: EntryKind, detail: String?) throws in
             try Entry(
-                spelling: "Peabody",
+                spelling: detail == "given name" ? "Peabo" : "Peabody",
                 kind: kind,
                 pronunciations: [
                     Pronunciation(
@@ -69,12 +69,12 @@ internal struct DictionarySenseTests {
                     )
                 ],
                 detail: detail,
-                isDetailFromAI: kind == .place
+                isDetailFromAI: kind == .place || detail == "given name"
             )
         }
         let entries = try [
             described(.place, "City in Massachusetts"), described(.name, "surname"),
-            described(.brand, nil),
+            described(.brand, nil), described(.name, "given name"),
         ]
         let contents = DictionaryContents(
             dataVersion: SampleDictionary.dataVersion,
@@ -86,7 +86,9 @@ internal struct DictionarySenseTests {
         )
         let url = try SampleDictionary.newURL()
         try DictionaryWriter.write(contents, to: url)
-        #expect(try await DictionaryReader(url: url).describedEntries() == [entries[0]])
+        // What the review wrote of a name is checked (REQ-REV-12).
+        #expect(
+            try await DictionaryReader(url: url).describedEntries() == [entries[0], entries[3]])
     }
 
     @Test

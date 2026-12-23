@@ -1,5 +1,5 @@
-/// The lines of `order`, `say`, and `looks` whose answer is certain, which `build` writes to be
-/// hidden among those asked (REQ-REV-11).
+/// The lines of `order`, `say`, `looks`, and `sounds` whose answer is certain, which `build` writes
+/// to be hidden among those asked (REQ-REV-11).
 internal struct ReviewControls: Sendable, Hashable {
     /// The lines of `order`.
     internal var orderLines: [OrderLine] = []
@@ -9,4 +9,7 @@ internal struct ReviewControls: Sendable, Hashable {
 
     /// The lines of `looks`.
     internal var lookLines: [LookLine] = []
+
+    /// The lines of `sounds`.
+    internal var soundLines: [SoundLine] = []
 }

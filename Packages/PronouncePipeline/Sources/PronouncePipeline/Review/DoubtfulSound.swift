@@ -3,7 +3,7 @@
 internal struct DoubtfulSound: Sendable, Hashable {
     /// The names of the columns.
     internal static let header =
-        ["popularity", "spelling", "kind", "context", "ours", "sources", "reviewer"]
+        ["popularity", "spelling", "kind", "context", "ours", "sources", "reviewer", "second"]
         .joined(separator: "\t")
 
     /// The popularity of the spelling.
@@ -27,11 +27,14 @@ internal struct DoubtfulSound: Sendable, Hashable {
     /// The reviewer's pronunciation; empty when the reviewer only doubts ours.
     internal let reviewers: String
 
+    /// What became of it (REQ-REV-15).
+    internal let fate: SoundFate
+
     /// The line of the file.
     internal var line: String {
         [
             String(popularity), spelling, kind, context, ours, sources.joined(separator: ", "),
-            reviewers.isEmpty ? "doubted" : reviewers,
+            reviewers.isEmpty ? "doubted" : reviewers, fate.rawValue,
         ]
         .joined(separator: "\t")
     }

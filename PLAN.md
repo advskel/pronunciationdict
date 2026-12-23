@@ -326,7 +326,7 @@ files in git, and the documents.
 - [x] **M29** Fictional names — 2026-12-21, in the same commit
 - [x] **R6** Review: cards, categories, and fictional names (M26–M29) *(review)* — 2026-12-22, commit "R6: review fixes"
 - [x] **M30** Clear cards: which meaning a sound belongs to — 2026-12-22, commit "M30: clear cards"
-- [ ] **M31** The full AI review — built 2026-12-23; the time on the iPhone is still to be measured
+- [ ] **M31** The full AI review — built 2026-12-23; about 790 descriptions are still to be searched, and the time on the iPhone to be measured
 - [ ] **R7** Review: the cards and the AI review (M30, M31) *(review)*
 - [ ] **M22** Release — in progress; it waits for M30, M31, and R7 (D-435)
 - [ ] **M23** Bring your own key for AI answers (after version 1)
@@ -2136,7 +2136,7 @@ P-GEN-5. The rules change when the milestone begins.
 | A description that the AI wrote (20,157), and the new explainers | on the web (D-444): confirmed, its "(AI)" goes; wrong, corrected from the source, when two reviewers agree; nothing found, it keeps the mark |
 | A well-known meaning that is missing | added with an AI sound, marked as one, when two reviewers agree |
 | A use of a word that is said its own way, without an explainer (*address*, noun and verb) | a few words written for it (D-442), from Wiktionary's definitions |
-| A pronunciation | never changed: measured, and the doubtful ones listed |
+| A pronunciation | measured; a doubtful one is left out or replaced when two reviewers agree (D-454; at first only listed) |
 
 - [x] The rules above rewritten, and `CLAUDE.md` shortened: its milestone
   history moves to `docs/history.md`, since it goes into every batch.
@@ -2178,7 +2178,7 @@ P-GEN-5. The rules change when the milestone begins.
   the search and writing its answers. The link that settled each is kept.
   *Done December 23, 2026: 18,558 confirmed, 118 corrected, 1,479 left
   marked, about 1,400 of them because the session's 4,000 searches were
-  used up.*
+  used up; the box below goes on with them.*
 - [x] **Stage A,** the 59,931 spellings with several meanings or sounds
   (300 batches): the order applied over the basic rules, which decide
   only what no review covers, and no longer who is famous (D-447); the
@@ -2206,6 +2206,20 @@ P-GEN-5. The rules change when the milestone begins.
 - [ ] The last build, the evaluation and `compare` again, and the budgets.
   *All done but the suggestions' time on the iPhone, which needs the
   owner's Timing check.*
+- [x] **The doubtful pronunciations** (D-454, REQ-REV-15), at the owner's
+  word after the large run ("install phone and finish searches and fix
+  doubtful or wrong"): asked of a second reviewer in a new list,
+  `sounds`, after a pilot on 1,400 of them scored on the private
+  references. *Done December 23, 2026: 20,338 asked in 102 batches, 1,015
+  of 1,020 hidden lines right; 5,885 replaced, 1,298 left out, 13,117
+  found right. Where the second reference has the word, 271 changes are
+  for the better and 24 for the worse.*
+- [ ] **The rest of the descriptions** (D-453): those not searched yet,
+  and the 1,700 that the review itself had written, against Wikipedia and
+  then by a web search. *On December 23, 2026: 2,246 more settled, 934
+  still marked, of which about 790 wait for a search, since a session's
+  searches come back at about 100 an hour. Their chunks wait in
+  `data/work/review/`.*
 
 **Done when:** every spelling is reviewed or listed as not; the first
 pronunciation is right for at least 365 of the evaluation set's 430 items,
@@ -2442,7 +2456,7 @@ against the code.
 | REQ-SAVE-1 to -3 | M16 (-1 to -3), M17 (-2) |
 | REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
 | REQ-CAT-1 to -8 | M28; M29 (-7); R6 (D-415, D-421, D-423, D-425) |
-| REQ-REV | M30 (the noun and verb check), M31 (the order, the measure) |
+| REQ-REV | M30 (the noun and verb check), M31 (the order, the measure, the doubtful pronunciations) |
 | REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names) |
 | REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6), M29 (-1, -5) |
 | REQ-LIC-1 to -6 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package; R2 (-6, D-205) |
@@ -2510,3 +2524,4 @@ against the code.
 | 2026-12-22 | M31's second planning pass (`/prep`), with the owner: the "th" of *this* underlined (D-443); what the AI wrote about an entry checked on the web, a confirmed one without its mark, the new explainers too (D-444); a second private reference (D-445); every missing word, about 48,800 to generate (D-446), more than the 1,152 planned and than the agent recommended; and the review's order over the rules (D-447). The most useful work comes first: the descriptions, stage A, the missing words in real use, then stages B and C, then the other missing words. |
 | 2026-12-22 | M31 begun and its pilot done: the underlined th, `compare`, the review's lists, 34 batches, a page of 50 results. The owner had the whole review go on (D-450), kept the famous person's rule for its gaps (D-448), and chose a second round to Wikipedia before the web searches (D-449). |
 | 2026-12-23 | M31's large run: every spelling reviewed but 17 without a vowel, 50,920 entries added, the AI's descriptions checked in two rounds and 1,795 of them searched for, and the dictionary built (data version 2026-12-23.2). `say` went from 1,000 lines a chunk to 400 (P-REV-10). |
+| 2026-12-23 | After M31's large run, the owner's answers (D-453, D-454): build 8 on the iPhone, the doubtful pronunciations put right when two reviewers agree (a new list, `sounds`), and the rest of the descriptions checked, about 790 of which wait for more web searches. Two faults of M31 found on the way and fixed: a correction of a description that the review itself had written was never put to the second reviewer, and its descriptions were not counted in the report. The dictionary is data version 2026-12-23.3, in build 9. |

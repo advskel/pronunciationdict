@@ -191,6 +191,20 @@ internal enum SpellingReviewFixture {
         return kept
     }
 
+    /// The accepted answer about some entries, made with the numbers and letters of its line.
+    ///
+    /// - Parameters:
+    ///   - entries: The entries.
+    ///   - json: What gives the answer, without its number, from the line.
+    /// - Returns: The answer.
+    /// - Throws: An error for an answer that fails.
+    internal static func accepted(
+        to entries: [Entry], _ json: (OrderQuestion) throws -> String
+    ) throws -> SpellingAnswer {
+        let question = spelling(entries).question
+        return try #require(try kept(try json(question), for: question))
+    }
+
     /// Applies accepted answers of `order` and `say` to entries, no second reviewer being asked.
     ///
     /// - Parameters:
@@ -216,19 +230,63 @@ internal enum SpellingReviewFixture {
         return apply(entries, answers: answers, looks: LookAnswers(agreed: looks))
     }
 
+    /// Applies accepted answers, a second reviewer having been asked of the doubtful sounds.
+    ///
+    /// - Parameters:
+    ///   - entries: Every entry, in `sort` order.
+    ///   - answers: The answers.
+    ///   - sounds: The pronunciations the second reviewer finds right in each question, and the
+    ///     reviewer's own where none is.
+    ///   - third: What a third reviewer says of a pronunciation that the second writes.
+    /// - Returns: The outcome.
+    internal static func apply(
+        _ entries: [Entry],
+        answers: [SpellingAnswer],
+        hearing sounds: (SoundQuestion) -> (right: [String], own: String?),
+        third: LookVerdict
+    ) -> ReviewOutcome {
+        let asked = apply(entries, answers: answers).soundLines.map(\.question)
+        let given = asked.map { question in
+            let heard = sounds(question)
+            return SoundAnswer(
+                identity: question.identity,
+                spelling: question.spelling,
+                right: heard.right,
+                own: heard.own
+            )
+        }
+        let known = SoundAnswers(given)
+        let outcome = apply(entries, answers: answers, looks: .empty, sounds: known)
+        guard third != .notAsked else {
+            return outcome
+        }
+        let agreed = outcome.proposals.map { ($0.identity, third == .agreed) }
+        let looks = Dictionary(agreed) { first, _ in first }
+        return apply(
+            entries, answers: answers, looks: LookAnswers(agreed: looks), sounds: known)
+    }
+
     /// Applies the review to entries.
     ///
     /// - Parameters:
     ///   - entries: Every entry, in `sort` order.
     ///   - answers: The accepted answers of `order` and `say`.
-    ///   - looks: What the second reviewers said.
+    ///   - looks: What the second reviewers said of the changes.
+    ///   - sounds: What they said of the doubtful pronunciations.
     /// - Returns: The outcome.
-    private static func apply(_ entries: [Entry], answers: [SpellingAnswer], looks: LookAnswers)
-        -> ReviewOutcome
-    {
+    private static func apply(
+        _ entries: [Entry],
+        answers: [SpellingAnswer],
+        looks: LookAnswers,
+        sounds: SoundAnswers = .empty
+    ) -> ReviewOutcome {
         ReviewStep(
             inputs: ReviewInputs(
-                answers: SpellingAnswers(answers, seen: []), looks: looks, definitions: .empty),
+                answers: SpellingAnswers(answers, seen: []),
+                looks: looks,
+                definitions: .empty,
+                sounds: sounds
+            ),
             popularity: [:],
             facts: ReviewFacts(
                 names: MergeFixture.names, wordRanks: [:], placePopulations: [:], evaluation: [])

@@ -26,8 +26,10 @@ eleven sources:
 - Wiktionary, with the original pronunciations of loanwords;
 - AmEPD, CMUdict, and Moby Pronunciator II;
 - a hand-checked override list;
-- AI answers for the words, names, and places the others lack, made in
-  bulk, checked against hidden known words, and marked "May be wrong".
+- AI answers for the words, names, and places the others lack, and in
+  place of a few thousand pronunciations that two AI reviews agreed are
+  wrong in a source, made in bulk, checked against hidden known words,
+  and marked "May be wrong".
 
 It also reads lists that carry no pronunciations: the 2020 Census's last
 and first names, wordfreq's word frequencies, the Census Bureau's city

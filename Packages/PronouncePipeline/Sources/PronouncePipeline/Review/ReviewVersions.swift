@@ -88,6 +88,28 @@ internal struct ReviewVersions {
         )
     }
 
+    /// Asks about a pronunciation that the second reviewer of a doubtful one writes (REQ-REV-15).
+    ///
+    /// The question leaves the spelling's sounds out: only ours stands among them, which would tell
+    /// which version is today's.
+    ///
+    /// - Parameters:
+    ///   - meaning: The meaning.
+    ///   - today: Ours.
+    ///   - proposed: The reviewer's.
+    /// - Returns: The question.
+    internal func pronunciation(_ meaning: ReviewMeaning, today: String, proposed: String)
+        -> ReviewProposal
+    {
+        let number = question.number(of: meaning.place)
+        return proposal(
+            about: "how do most Americans say meaning \(number)? "
+                + "\(number) \(meaning.text(isMarked: true))",
+            today: "\(number) is said /\(today)/",
+            proposed: "\(number) is said /\(proposed)/"
+        )
+    }
+
     /// Asks about a fix.
     ///
     /// - Parameters:

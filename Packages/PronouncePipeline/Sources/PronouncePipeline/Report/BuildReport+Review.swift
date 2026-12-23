@@ -11,20 +11,21 @@ extension BuildReport {
     /// How many hundredths make a whole.
     private static let percent = 100.0
 
-    /// The section of the review's lists `order`, `say`, and `looks`.
+    /// The section of the review's lists `order`, `say`, `looks`, and `sounds`.
     ///
     /// - Returns: The section's lines.
     internal func reviewSection() -> [String] {
         let review = merged.spellings
         let counts = review.counts
         var lines = [
-            "### The review of every spelling (REQ-REV-5 to REQ-REV-14)", "",
+            "### The review of every spelling (REQ-REV-5 to REQ-REV-15)", "",
             "- Spellings covered by an accepted answer: \(counts.covered); "
                 + "covered before their entries changed: \(counts.stale)",
             "- Still to be asked: \(review.orderLines.count) with several meanings or sounds, "
                 + "\(review.sayLines.count) others, of which "
                 + "\(review.sayLines.count(where: \.isAskedFirst)) first; "
-                + "\(review.proposals.count) changes to a second reviewer",
+                + "\(review.proposals.count) changes to a second reviewer, "
+                + "\(review.soundLines.count) doubtful pronunciations",
         ]
         lines += counts.made.sorted { $0.key < $1.key }.map { name, count in
             "- Changes made, \(name): \(count)"
@@ -36,6 +37,16 @@ extension BuildReport {
             "",
         ]
         return lines + measureTable(review.measure)
+    }
+
+    /// How many doubtful pronunciations each fate has (REQ-REV-15).
+    ///
+    /// - Parameter measure: The measure.
+    /// - Returns: The counts in words.
+    private func fates(of measure: SoundMeasure) -> String {
+        let counts = Dictionary(grouping: measure.doubtful, by: \.fate).mapValues(\.count)
+        return SoundFate.allCases.map { "\(counts[$0] ?? 0) \($0.rawValue)" }
+            .joined(separator: ", ")
     }
 
     /// The table of how far the reviewers' pronunciations are from ours.
@@ -50,7 +61,8 @@ extension BuildReport {
         var lines = [
             "How far a reviewer's own pronunciation is from our first one (REQ-REV-14); "
                 + "`\(PipelineConstants.doubtfulPath)` lists the "
-                + "\(measure.doubtful.count) doubtful.",
+                + "\(measure.doubtful.count) doubtful, with what became of each (REQ-REV-15): "
+                + fates(of: measure) + ".",
             "",
             "| Group | Spellings | " + names.joined(separator: " | ") + " |",
             "|---|---|" + names.map { _ in "---|" }.joined(),

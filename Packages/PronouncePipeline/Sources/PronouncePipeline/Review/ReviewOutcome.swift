@@ -1,6 +1,6 @@
 import PronounceKit
 
-/// What the review's last step made, and what is still to be asked (REQ-REV-5 to -14).
+/// What the review's last step made, and what is still to be asked (REQ-REV-5 to -15).
 internal struct ReviewOutcome: Sendable, Hashable {
     /// The entries, in `sort` order; the merge takes them out once they are indexed.
     internal var entries: [Entry] = []
@@ -15,6 +15,10 @@ internal struct ReviewOutcome: Sendable, Hashable {
     /// The other spellings that no accepted answer covers, stage B first, each stage the most
     /// popular first (REQ-REV-7).
     internal var sayLines: [SayLine] = []
+
+    /// The doubtful pronunciations that no second reviewer was asked about yet, the most popular
+    /// first (REQ-REV-15).
+    internal var soundLines: [SoundLine] = []
 
     /// The changes no second reviewer was asked about yet.
     internal var proposals: [ReviewProposal] = []

@@ -1,7 +1,7 @@
 import Foundation
 
-/// What the review's last step reads (REQ-REV-12): the accepted answers of `order`, `say`, and
-/// `looks`, and the definitions the lines give.
+/// What the review's last step reads (REQ-REV-12): the accepted answers of `order`, `say`, `looks`,
+/// and `sounds`, and the definitions the lines give.
 internal struct ReviewInputs: Sendable {
     /// Nothing: no spelling is reviewed.
     internal static let empty = Self(answers: .empty, looks: .empty, definitions: .empty)
@@ -15,6 +15,9 @@ internal struct ReviewInputs: Sendable {
     /// Wiktionary's definitions of the split words.
     internal var definitions: WordDefinitions
 
+    /// What the second reviewers said of the doubtful pronunciations (REQ-REV-15).
+    internal var sounds = SoundAnswers.empty
+
     /// Reads the accepted answers of a folder.
     ///
     /// - Parameters:
@@ -26,7 +29,8 @@ internal struct ReviewInputs: Sendable {
         Self(
             answers: try SpellingAnswers.read(folder: folder, path: path),
             looks: try LookAnswers.read(folder: folder, path: path),
-            definitions: .empty
+            definitions: .empty,
+            sounds: try SoundAnswers.read(folder: folder, path: path)
         )
     }
 }

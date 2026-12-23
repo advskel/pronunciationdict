@@ -35,12 +35,15 @@ internal struct CrawlSnapshot {
     /// The snapshot's file.
     private var target: URL { folder.appendingPathComponent(name) }
 
+    /// Whether the snapshot is written already.
+    internal var exists: Bool { FileManager.default.fileExists(atPath: target.path) }
+
     /// Refuses to go on when the snapshot exists already: a pinned snapshot is never replaced
     /// (D-155, R2-36).
     ///
     /// - Throws: `PipelineError.writeFailed` when the file exists.
     internal func refuseToReplace() throws(PipelineError) {
-        if FileManager.default.fileExists(atPath: target.path) {
+        if exists {
             throw .writeFailed(
                 path: target.path,
                 reason: "a snapshot of this date exists; a crawl never replaces one (D-155)")

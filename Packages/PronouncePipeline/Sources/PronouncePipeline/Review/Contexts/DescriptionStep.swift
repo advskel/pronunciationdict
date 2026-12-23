@@ -83,7 +83,7 @@ internal struct DescriptionStep {
                 }
             }
         }
-        outcome.stale = left.count
+        outcome.staleKeys = left
         outcome.proposals.sort { first, second in
             first.popularity == second.popularity
                 ? first.identity.precedesInCodePoints(second.identity)

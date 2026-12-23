@@ -8,7 +8,7 @@ Connect. The spec's rules are in `docs/spec/`; the decisions cited are in
 
 | | |
 |---|---|
-| App version | 1.0 (build 8), the test build of M31 for the owner's iPhone, December 23, 2026; not uploaded. Uploaded so far: builds 1 and 2; App Review rejected build 2. Builds 3 to 6 were test builds on the iPhone only |
+| App version | 1.0 (build 9), the test build of M31 for the owner's iPhone, December 23, 2026; not uploaded. Uploaded so far: builds 1 and 2; App Review rejected build 2. Builds 3 to 8 were test builds on the iPhone only |
 | Bundle identifier | `io.github.advskel.pronunciationdict` (P-VER-10) |
 | Name on the home screen | Say Me (P-VER-13, D-327) |
 | Name in the App Store | Say Me: Pronunciation Guide (P-VER-13, D-382) |
@@ -28,7 +28,7 @@ Debug-only Timing check in a Debug build compiled with the Release build's optim
 |---|---|---|---|
 | P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 15.44 ms over 6,286 queries (p99 17.14, worst 19.77) at data version 2026-12-22, on the dictionary built just before D-427, whose key list has five keys more: met; two words 15.73, long names the dictionary lacks 15.63 (16.84 from letter 8). It was 20.46 ms at 2026-12-20.6 (D-392), before the key list lost the rare AI-only names (D-404) | iPhone 16 Pro Max, Timing check |
 | P-DEV-4 exact lookup to results | 100 ms on an A12; 32 ms on the 16 Pro Max | at 2026-12-22: lookup alone 0.24 ms (p95 of 128); submit to first card, the median of three tries for each of ten searches: 25.1 to 44.7 ms (*Massachusetts* 25.1, *Smith* 26.1, *Pikachu* 26.2, *photosynthesis* 27.9, *Colorado* 33.9, *bass* 36.3, *Lima* 36.7, *Koch* 43.5, *gnocchi* 44.0, *Worcester* 44.7): four of the ten meet the stand-in, and all but *Worcester* are faster than the version before M26 measured the same way (30.4 to 53.6 ms; `docs/reviews/R6.md`). At 2026-12-20.2: 28.0 to 37.4 ms on other searches (D-380) | iPhone 16 Pro Max, the Debug line |
-| P-DEV-5 dictionary file | 150 MB | 142,753,792 bytes: 774,618 entries, 792,534 search keys (data version 2026-12-23.2) | Mac |
+| P-DEV-5 dictionary file | 150 MB | 142,598,144 bytes: 774,618 entries, 792,534 search keys (data version 2026-12-23.3) | Mac |
 | P-DEV-6 key list in memory | 30 MB | 18,333,536 bytes (18.3 MB) for 542,012 keys at data version 2026-12-22.2, counted on the Mac; loaded in 405 ms at 2026-12-22 on the iPhone, with five keys more | iPhone 16 Pro Max, Timing check |
 
 ## Apple's standard license (D-356)
@@ -117,7 +117,7 @@ Store Connect with a new screen recording attached. It names neither Anthropic n
 > - The dictionary is a file in the app bundle.
 > - The guesser is a small open-source model bundled in the app (swift-bart-g2p); it downloads nothing.
 > - Speech uses Apple's AVSpeechSynthesizer.
-> The dictionary was built before release from open sources. For names and words those sources lack, about 280,000 of the 720,000 entries, the developer had a cloud AI model write the pronunciations during development. They ship as fixed data, marked "AI answer, may be wrong". The model also sorted entries into kinds and wrote short descriptions of some, marked "(AI)", none of a person. No AI service is called while the app runs. No user data is shared with anyone (privacy label: Data Not Collected).
+> The dictionary was built before release from open sources. For names and words those sources lack, and for a few thousand that they get wrong, about 335,000 of the 775,000 entries, the developer had a cloud AI model write the pronunciations during development. They ship as fixed data, marked "AI answer, may be wrong". The model also sorted entries into kinds and wrote short descriptions of some, marked "(AI)", none of a person. No AI service is called while the app runs. No user data is shared with anyone (privacy label: Data Not Collected).
 >
 > 5. Regions: the app works the same wherever it is offered. It is not offered in China mainland, which needs an ICP filing, nor in the EU, because the developer has not made the Digital Services Act trader declaration.
 >
@@ -230,5 +230,6 @@ and Reduced Motion are supported (M21).
 | Categories, one card for each sound, fictional names, and faster suggestions decided for 1.0 (D-394 to D-405, M26 to M29, R6); the next build goes to the owner's iPhone first, and nothing is uploaded until the owner has tested it | owner | 2026-12-21 |
 | Review R6 of M26 to M29: 39 findings fixed; dictionary rebuilt, data version 2026-12-22.2; build 1.0 (6) installed on the owner's iPhone, nothing uploaded or pushed | agent | 2026-12-22 |
 | M30: clear cards, in the look the owner asked for on seeing them; dictionary rebuilt, data version 2026-12-22.3; build 1.0 (7) installed on the owner's iPhone, nothing uploaded or pushed | agent | 2026-12-22 |
-| M31: the full AI review; dictionary rebuilt, data version 2026-12-23.2, 142,753,792 bytes; build 1.0 (8), nothing uploaded or pushed | agent | 2026-12-23 |
-| Test of build 8 on the iPhone; then, at the owner's word, push, upload, release `v1.0` moved, new screenshots, reply to App Review, and submission | owner and agent | |
+| M31: the full AI review; dictionary rebuilt, data version 2026-12-23.2, 142,753,792 bytes; build 1.0 (8) installed on the owner's iPhone, nothing uploaded or pushed | agent | 2026-12-23 |
+| M31, at the owner's word: doubtful pronunciations put right, more descriptions checked; dictionary rebuilt, data version 2026-12-23.3; build 1.0 (9), nothing uploaded or pushed | agent | 2026-12-23 |
+| Test of build 9 on the iPhone; then, at the owner's word, push, upload, release `v1.0` moved, new screenshots, reply to App Review, and submission | owner and agent | |

@@ -1,6 +1,7 @@
 import PronounceKit
 
-/// The values of the review's lists `order`, `say`, and `looks` (`05` §4.2, D-433, D-447).
+/// The values of the review's lists `order`, `say`, `looks`, and `sounds` (`05` §4.2, D-433, D-447,
+/// D-454).
 extension PipelineConstants {
     /// P-REV-7: the most meanings a line of `order` lists, the first ones in today's order.
     internal static let reviewMeanings = 20
@@ -54,6 +55,13 @@ extension PipelineConstants {
         .medicine: [.place, .language], .title: [.medicine], .person: [.medicine, .place],
         .brand: [.place], .word: [.language],
     ]
+
+    /// REQ-REV-11: how many words after a word, in the alphabet, may lend it a sound to plant.
+    internal static let plantedWithin = 20
+
+    /// REQ-REV-15: the lists whose authors checked each pronunciation by hand, so that one is not
+    /// asked about only because a reviewer's own is far from it.
+    internal static let handChecked: Set<SourceCode> = [misakiGold]
 
     /// REQ-REV-14: the pronunciations a reviewer doubts or is far from, for the owner.
     internal static let doubtfulPath = "data/out/doubtful.tsv"

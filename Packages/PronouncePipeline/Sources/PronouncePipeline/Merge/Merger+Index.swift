@@ -3,34 +3,42 @@ import PronounceStore
 
 /// The places, keys, and search-key rows of the merged entries (`05` §5).
 extension Merger {
-    /// The search keys whose AI answers were made for the list `headwords` alone: the answers'
-    /// own, and those of the words cut out of them (REQ-IDX-5, REQ-MRG-12, D-446).
+    /// What gave the entries, as far as the key list asks (REQ-IDX-5).
     ///
-    /// - Parameter drafts: The entries.
+    /// The words cut out of an answer for the list `headwords` are as rare as it (REQ-MRG-12).
+    ///
+    /// - Parameters:
+    ///   - drafts: The entries as the merge made them.
+    ///   - entries: The entries before the review of every spelling.
     /// - Returns: The keys.
-    internal func rareKeys(in drafts: [EntryDraft]) -> Set<String> {
+    internal func origin(of drafts: [EntryDraft], before entries: [Entry]) -> KeyOrigin {
         let inner = drafts.filter(\.isInHeadwordsOnly)
             .map { SpellingKeys.searchKey($0.entry.spelling) }
-        return evidence.headwordAnswers.union(inner)
+        let given = entries.filter { !$0.isGeneratedOnly }
+        return KeyOrigin(
+            rare: evidence.headwordAnswers.union(inner),
+            sourced: Set(given.flatMap { EntryKey.keys(of: $0).map(\.key) })
+        )
     }
 
     /// Whether an entry puts a key of its own into the key list in memory (REQ-IDX-5, D-404).
     ///
-    /// One that a source other than the AI answers gives always does. Of the others, a `name` does
-    /// from P-SRCH-11's popularity (D-407), and one whose answer was made for the list
+    /// One that a source other than the AI answers gives always does, also when the review put
+    /// another pronunciation in the place of the source's (REQ-REV-15). Of the others, a `name`
+    /// does from P-SRCH-11's popularity (D-407), and one whose answer was made for the list
     /// `headwords`, of whatever kind, only when the word frequency list has the key (D-446).
     ///
     /// - Parameters:
     ///   - entry: The entry.
     ///   - key: The search key.
     ///   - popularity: The key's popularity.
-    ///   - rare: The search keys whose AI answers were made for the list `headwords` alone.
+    ///   - origin: What gave the entries.
     /// - Returns: True when it does.
-    private func lists(_ entry: Entry, key: String, popularity: Int, rare: Set<String>) -> Bool {
-        guard entry.isGeneratedOnly else {
+    private func lists(_ entry: Entry, key: String, popularity: Int, origin: KeyOrigin) -> Bool {
+        guard entry.isGeneratedOnly, !origin.sourced.contains(key) else {
             return true
         }
-        if wordRanks[key] == nil, rare.contains(SpellingKeys.searchKey(entry.spelling)) {
+        if wordRanks[key] == nil, origin.rare.contains(SpellingKeys.searchKey(entry.spelling)) {
             return false
         }
         return entry.kind != .name || popularity >= PipelineConstants.listedNamePopularity
@@ -40,9 +48,9 @@ extension Merger {
     ///
     /// - Parameters:
     ///   - entries: The entries, in `sort` order.
-    ///   - rare: The search keys whose AI answers were made for the list `headwords` alone.
+    ///   - origin: What gave the entries.
     /// - Returns: The merge's result.
-    internal func index(_ entries: [Entry], rare: Set<String>) -> MergeResult {
+    internal func index(_ entries: [Entry], origin: KeyOrigin) -> MergeResult {
         var indexed: [IndexedEntry] = []
         var rows: [String: SearchKeyRow] = [:]
         for (sort, entry) in entries.enumerated() {
@@ -68,7 +76,7 @@ extension Merger {
                 let popularity = max(rows[key.key]?.popularity ?? figure, figure)
                 let isListed =
                     rows[key.key]?.isListed == true
-                    || lists(entry, key: key.key, popularity: popularity, rare: rare)
+                    || lists(entry, key: key.key, popularity: popularity, origin: origin)
                 rows[key.key] = SearchKeyRow(
                     key: key.key, popularity: popularity, display: display, isListed: isListed)
             }

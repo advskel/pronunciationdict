@@ -14,6 +14,12 @@ internal enum ReviewChange: Hashable, Sendable {
     /// The meanings that come first, in order.
     case order([Int])
 
+    /// A wrong pronunciation of a meaning, which is left out (REQ-REV-15).
+    case removal(place: Int, ipa: String)
+
+    /// A wrong pronunciation of a meaning, and the right one in its place (REQ-REV-15).
+    case replacement(place: Int, ipa: String, other: String)
+
     /// The sound that comes first in a meaning, by its IPA.
     case sound(place: Int, ipa: String)
 
@@ -31,6 +37,12 @@ internal enum ReviewChange: Hashable, Sendable {
 
         case .order:
             "orders"
+
+        case .removal:
+            "wrong pronunciations left out"
+
+        case .replacement:
+            "wrong pronunciations replaced"
 
         case .sound:
             "first sounds"

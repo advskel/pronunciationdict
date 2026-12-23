@@ -1,7 +1,7 @@
 import PronounceKit
 
-/// Finds the spellings whose answer is certain, and makes the hidden lines of `order`, `say`, and
-/// `looks` from them (REQ-REV-11).
+/// Finds the spellings whose answer is certain, and makes the hidden lines of `order`, `say`,
+/// `looks`, and `sounds` from them (REQ-REV-11).
 internal struct ReviewControlCandidates {
     /// The words of a description that says which part of the United States a place is in, though
     /// it names no state.
@@ -31,6 +31,12 @@ internal struct ReviewControlCandidates {
     /// The hidden lines of `looks` found, by their sort.
     private var lookLines: [HiddenSort: [LookLine]] = [:]
 
+    /// The hidden lines of `sounds` found, by their sort.
+    private var soundLines: [HiddenSort: [SoundLine]] = [:]
+
+    /// What makes the hidden lines of `sounds`.
+    private let soundControls: SoundControls
+
     /// Begins with no line.
     ///
     /// - Parameters:
@@ -55,6 +61,7 @@ internal struct ReviewControlCandidates {
             }
         }
         foreignDetails = details.sorted { $0.precedesInCodePoints($1) }
+        soundControls = SoundControls(entries: entries)
     }
 
     /// Chooses lines by a seed.
@@ -98,14 +105,6 @@ internal struct ReviewControlCandidates {
         spelling.question.popularity >= PipelineConstants.reviewPopularFrom
     }
 
-    /// Whether source families enough give a sound.
-    ///
-    /// - Parameter pronunciation: The sound.
-    /// - Returns: True when they settle it.
-    private static func isSettled(_ pronunciation: Pronunciation) -> Bool {
-        SoundMeasure.families(of: pronunciation) >= PipelineConstants.settlingFamilies
-    }
-
     /// The lines, at most `hiddenPool` of a sort, chosen by a seed.
     ///
     /// - Returns: The lines, each list's in code-point order of their spellings.
@@ -113,7 +112,8 @@ internal struct ReviewControlCandidates {
         ReviewControls(
             orderLines: Self.picked(orderLines),
             sayLines: Self.picked(sayLines),
-            lookLines: Self.picked(lookLines)
+            lookLines: Self.picked(lookLines),
+            soundLines: Self.picked(soundLines)
         )
     }
 
@@ -123,6 +123,9 @@ internal struct ReviewControlCandidates {
     internal mutating func consider(_ spelling: ReviewSpelling) {
         plant(in: spelling)
         settle(spelling)
+        if Self.isKnown(spelling), let line = soundControls.line(for: spelling) {
+            soundLines[line.sort ?? .planted, default: []].append(line)
+        }
         guard spelling.list == .order else {
             return
         }
@@ -193,7 +196,7 @@ internal struct ReviewControlCandidates {
         }
         let entry = spelling.group.entries[spelling.cards.shown[0]]
         return entry.kind == .word && entry.isPlain && !SpellingForm.hasCapital(entry.spelling)
-            && Self.isKnown(spelling) && Self.isSettled(first)
+            && Self.isKnown(spelling) && first.isSettled
     }
 
     /// Adds a planted mistake to its list and to `looks`.
@@ -229,7 +232,7 @@ internal struct ReviewControlCandidates {
     /// - Parameter spelling: The spelling.
     private mutating func settle(_ spelling: ReviewSpelling) {
         guard spelling.cards.shown.count == 1, let first = spelling.firstSound,
-            let text = spelling.cards.sounds.first, Self.isKnown(spelling), Self.isSettled(first)
+            let text = spelling.cards.sounds.first, Self.isKnown(spelling), first.isSettled
         else {
             return
         }

@@ -31,6 +31,10 @@ internal struct HiddenAnswer: Codable, Hashable, Sendable {
         case .order:
             answer.order.first == first
 
+        case .planted, .variants:
+            // `SoundLine` judges these itself.
+            false
+
         case .settled:
             answer.fixes.isEmpty && !answer.doubts.contains(settled) && isClose(answer.ipa)
 

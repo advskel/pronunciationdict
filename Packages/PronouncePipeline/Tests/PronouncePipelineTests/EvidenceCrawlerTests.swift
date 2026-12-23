@@ -172,6 +172,24 @@ internal struct EvidenceCrawlerTests {
     }
 
     @Test
+    internal func `REQ-REV-8 a later snapshot of a day has a number, and replaces none`()
+        async throws
+    {
+        let root = try TemporaryRoot()
+        let folder = "data/raw/wikipedia_evidence/wikipedia-evidence-2026-12-23"
+        for made in ["\(folder).jsonl.gz", "\(folder)-2.jsonl.gz", "\(folder)-3.jsonl.gz"] {
+            let transport = ScriptedTransport([
+                .body(EvidenceFixture.answer([EvidenceFixture.missing(made)]))
+            ])
+            let crawler = Self.crawler(root, transport, RecordedPause())
+            #expect(try await crawler.crawl(["A"]).path == made)
+        }
+        let first = try Data(contentsOf: root.url.appendingPathComponent("\(folder).jsonl.gz"))
+        let last = try Data(contentsOf: root.url.appendingPathComponent("\(folder)-3.jsonl.gz"))
+        #expect(first != last)
+    }
+
+    @Test
     internal func `REQ-REV-8 a title begins with a capital and has none of the API's marks`() {
         #expect(WikipediaEvidence.title(of: "eutectic") == "Eutectic")
         #expect(WikipediaEvidence.title(of: "élan") == "Élan")

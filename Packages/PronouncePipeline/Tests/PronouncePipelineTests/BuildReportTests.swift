@@ -78,6 +78,9 @@ internal struct BuildReportTests {
             var answer = SpellingAnswer(key: word, fingerprint: spelling.group.fingerprint)
             answer.ipa = reviewers
             merged.spellings.measure.add(spelling, answer: answer)
+            for doubt in spelling.doubts(by: answer) {
+                merged.spellings.measure.list(doubt, fate: .changed)
+            }
         }
         let report = BuildReport(
             dataVersion: "1",
@@ -93,7 +96,8 @@ internal struct BuildReportTests {
         #expect(report.contains("- Changes made, orders: 2\n"))
         #expect(report.contains("turned down: 1;"))
         #expect(report.contains("| all | 3 | 66.7% | 0.0% | 0.0% | 33.3% |"))
-        #expect(report.contains("lists the 1 doubtful"))
+        #expect(report.contains("lists the 1 doubtful, with what became of each"))
+        #expect(report.contains("1 changed, 0 not asked, 0 right, 0 unsettled, 0 waiting."))
     }
 
     @Test

@@ -28,9 +28,7 @@ internal struct ReviewStepTests {
     private static func answer(
         to entries: [Entry], _ json: (OrderQuestion) throws -> String
     ) throws -> SpellingAnswer {
-        let question = SpellingReviewFixture.spelling(entries).question
-        return try #require(
-            try SpellingReviewFixture.kept(try json(question), for: question))
+        try SpellingReviewFixture.accepted(to: entries, json)
     }
 
     /// An answer that puts the person first and gives the name the person's other sound first.
@@ -241,28 +239,5 @@ internal struct ReviewStepTests {
             Self.lines(outcome.entries) == [
                 "word | a thing: ˈɑbdʒɛkt", "word | to disagree: əbˈdʒɛkt",
             ])
-    }
-
-    @Test
-    internal func `REQ-REV-12 the merge applies the review last and indexes what it made`() throws {
-        let records = [
-            try MergeFixture.name("cmudict", "koch", ["kɑtʃ"]),
-            try MergeFixture.specific("wikipedia", "Koch", .person, ["koʊk"], context: "Bill Koch"),
-        ]
-        let before = try MergeFixture.merge(records)
-        #expect(before.spellings.orderLines.count == 1 && before.spellings.entries.isEmpty)
-        let entries = before.entries.map(\.entry)
-        let last = try #require(entries.last)
-        let answer = try Self.answer(to: entries) { question in
-            #""order": [\#(try SpellingReviewFixture.number(of: last.kind, in: question))]"#
-        }
-        var merger = Merger(names: MergeFixture.names, wordRanks: [:])
-        merger.reviewed.answers = SpellingAnswers([answer], seen: [])
-        let asked = try merger.merge(records)
-        merger.reviewed.looks = LookAnswers(
-            agreed: Dictionary(asked.spellings.proposals.map { ($0.identity, true) }) { $1 })
-        let after = try merger.merge(records)
-        #expect(after.entries.map(\.entry) == [last] + entries.dropLast())
-        #expect(after.entries.map(\.sort) == Array(after.entries.indices))
     }
 }

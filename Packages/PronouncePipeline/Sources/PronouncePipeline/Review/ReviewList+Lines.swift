@@ -20,6 +20,9 @@ extension ReviewList {
 
         case .say:
             SayLine.self
+
+        case .sounds:
+            SoundLine.self
         }
     }
 }

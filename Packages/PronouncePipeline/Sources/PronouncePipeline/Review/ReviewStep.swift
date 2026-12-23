@@ -58,6 +58,12 @@ internal struct ReviewStep {
                 ? precedes(one.question, other.question) : one.isAskedFirst
         }
         outcome.proposals = ReviewProposal.inOrder(outcome.proposals)
+        outcome.soundLines.sort { one, other in
+            let names = [one, other].map { "\($0.subject)\t\($0.fingerprint)" }
+            return one.question.popularity == other.question.popularity
+                ? names[0].precedesInCodePoints(names[1])
+                : one.question.popularity > other.question.popularity
+        }
     }
 
     /// Applies the review.
@@ -118,8 +124,71 @@ internal struct ReviewStep {
         )
     }
 
+    /// What the second reviewer said of a proposed change, which is listed to be asked about when
+    /// nobody was asked yet (REQ-REV-10).
+    ///
+    /// - Parameters:
+    ///   - proposed: The change.
+    ///   - outcome: What to count and list in.
+    /// - Returns: The verdict.
+    private func look(at proposed: ProposedChange, outcome: inout ReviewOutcome) -> LookVerdict {
+        let verdict = inputs.looks.verdict(on: proposed.proposal)
+        switch verdict {
+        case .agreed:
+            break
+
+        case .notAsked:
+            outcome.counts.waiting += 1
+            outcome.proposals.append(proposed.proposal)
+
+        case .refused:
+            outcome.counts.refused += 1
+        }
+        return verdict
+    }
+
+    /// What becomes of a doubtful pronunciation (REQ-REV-15): it is changed when two reviewers
+    /// agree that it is wrong and on what is right, and is listed to be asked about when no second
+    /// one was.
+    ///
+    /// - Parameters:
+    ///   - doubt: The pronunciation.
+    ///   - spelling: The spelling.
+    ///   - outcome: What to count and list in.
+    /// - Returns: What became of it, and the change to make, if any.
+    private func settle(
+        _ doubt: SoundDoubt, of spelling: ReviewSpelling, outcome: inout ReviewOutcome
+    ) -> (fate: SoundFate, change: ReviewChange?) {
+        guard doubt.isAsked else {
+            return (.notAsked, nil)
+        }
+        guard let answer = inputs.sounds.answer(to: doubt.question) else {
+            outcome.soundLines.append(SoundLine(question: doubt.question))
+            return (.waiting, nil)
+        }
+        if let change = doubt.change(by: answer) {
+            return (.changed, change)
+        }
+        guard answer.right.isEmpty else {
+            return (answer.right.contains(doubt.question.doubted) ? .right : .unsettled, nil)
+        }
+        guard let proposed = answer.own.flatMap({ spelling.proposal(for: doubt, own: $0) }) else {
+            return (.unsettled, nil)
+        }
+        return switch look(at: proposed, outcome: &outcome) {
+        case .agreed:
+            (.changed, proposed.change)
+
+        case .notAsked:
+            (.waiting, nil)
+
+        case .refused:
+            (.unsettled, nil)
+        }
+    }
+
     /// Makes the changes of a spelling that the second reviewer agrees with, and lists those to
-    /// ask about (REQ-REV-10).
+    /// ask about (REQ-REV-10, REQ-REV-15).
     ///
     /// - Parameters:
     ///   - spelling: The spelling.
@@ -130,18 +199,14 @@ internal struct ReviewStep {
         _ spelling: ReviewSpelling, by answer: SpellingAnswer, outcome: inout ReviewOutcome
     ) -> [Entry] {
         var agreed: [ReviewChange] = []
-        for proposed in spelling.changes(by: answer) {
-            switch inputs.looks.verdict(on: proposed.proposal) {
-            case .agreed:
-                agreed.append(proposed.change)
-
-            case .notAsked:
-                outcome.counts.waiting += 1
-                outcome.proposals.append(proposed.proposal)
-
-            case .refused:
-                outcome.counts.refused += 1
-            }
+        for proposed in spelling.changes(by: answer)
+        where look(at: proposed, outcome: &outcome) == .agreed {
+            agreed.append(proposed.change)
+        }
+        for doubt in spelling.doubts(by: answer) {
+            let settled = settle(doubt, of: spelling, outcome: &outcome)
+            outcome.measure.list(doubt, fate: settled.fate)
+            agreed += settled.change.map { [$0] } ?? []
         }
         var application = ReviewApplication(spelling)
         application.make(agreed)

@@ -90,6 +90,15 @@ internal struct ReviewApplication {
             placed = named + placed.filter { !places.contains($0.place) }
             return !named.isEmpty
 
+        case .removal(let place, let ipa):
+            return revise(at: place) { entry in try entry.without(ipa) }
+
+        case .replacement(let place, let ipa, let other):
+            let others = entries
+            return revise(at: place) { entry in
+                try entry.replacing(ipa, by: other, from: others)
+            }
+
         case .sound(let place, let ipa):
             let others = entries
             return revise(at: place) { entry in try entry.leading(with: ipa, from: others) }
@@ -123,17 +132,8 @@ internal struct ReviewApplication {
     /// - Parameter addition: The meaning.
     /// - Returns: False when it would break a rule.
     private mutating func add(_ addition: ReviewAddition) -> Bool {
-        let source = PipelineConstants.generated
         guard let kind = EntryKind(code: addition.kind),
-            let profile = PipelineConstants.sourceProfiles[source],
-            let sound = try? Pronunciation(
-                ipa: addition.ipa,
-                language: .americanEnglish,
-                label: .aiAnswer,
-                sources: [source],
-                confidence: profile.confidence,
-                reviewed: false
-            ),
+            let sound = try? Pronunciation.reviewers(addition.ipa),
             let entry = try? Entry(
                 spelling: spelling(of: kind),
                 kind: kind,

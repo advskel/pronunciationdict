@@ -212,7 +212,7 @@ in manifest order (D-117).
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-REV-1 | Model of the review (REQ-REV-2) | Claude Opus 5.6, as Claude Code subagents on the owner's subscription: at medium effort for `senses` and `search`, at low effort for `contexts`, `order`, `say`, and `looks`, which the pilot of December 22, 2026 found as good (D-450) |
+| P-REV-1 | Model of the review (REQ-REV-2) | Claude Opus 5.6, as Claude Code subagents on the owner's subscription: at medium effort for `senses`, `search`, and `sounds`, at low effort for `contexts`, `order`, `say`, and `looks`, which the pilot of December 22, 2026 found as good (D-450); for `sounds` that of December 23 found medium better than low, and as good as high (D-454) |
 | P-REV-2 | Lines in a review chunk, without its hidden lines | 200 |
 | P-REV-3 | Hidden lines in a review chunk | 10 |
 | P-REV-4 | A review chunk is rejected when | fewer than 8 hidden lines are right, or more than 10% of its lines fail |
@@ -221,6 +221,6 @@ in manifest order (D-117).
 | P-REV-7 | Meanings in a line of `order`, at most (REQ-REV-5) | 20, the first in today's order |
 | P-REV-8 | Popularity from which a spelling with one meaning is in stage B (REQ-REV-7) | 75 |
 | P-REV-9 | Titles in one request to Wikipedia for evidence (REQ-REV-8) | 50 |
-| P-REV-10 | Lines and hidden lines in a chunk (REQ-REV-11) | `order` 200 and 10; `say` 400 and 20; `contexts` 200 and 10; `search` 40 and none; `looks` 200 and 10. Set by the pilot of December 22, 2026; `say` had 1,000 at first and then 650, until a sixth and then a quarter of the chunks were rejected, nearly all for planted mistakes missed late in the chunk (December 23, 2026) |
+| P-REV-10 | Lines and hidden lines in a chunk (REQ-REV-11) | `order` 200 and 10; `say` 400 and 20; `contexts` 200 and 10; `search` 40 and none; `looks` 200 and 10; `sounds` 200 and 10. Set by the pilot of December 22, 2026; `say` had 1,000 at first and then 650, until a sixth and then a quarter of the chunks were rejected, nearly all for planted mistakes missed late in the chunk (December 23, 2026) |
 | P-REV-11 | A chunk of these lists is rejected when | fewer than 80% of its hidden lines are right, or more than 10% of its lines fail |
 | P-REV-12 | Longest explainer of a word's use (REQ-REV-13) | 30 characters |

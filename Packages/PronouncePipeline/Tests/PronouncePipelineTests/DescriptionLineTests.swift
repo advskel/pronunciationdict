@@ -72,6 +72,23 @@ internal struct DescriptionLineTests {
     }
 
     @Test
+    internal func `REQ-REV-12 what the review wrote is checked, of a word or a name too`() throws {
+        for kind in [EntryKind.word, .name, .place] {
+            let written = try EvidenceFixture.entry("Papi", kind, "Daddy, in Spanish")
+            #expect(DescribedEntry(written, popularity: 1)?.isFromAI == true, "\(kind)")
+        }
+        let person = try EvidenceFixture.entry("Papi", .person, "Daddy")
+        #expect(DescribedEntry(person, popularity: 1) == nil)
+        // What a source says of a word or a name is not asked about, and hides in no chunk.
+        #expect(
+            DescribedEntry(try EvidenceFixture.article("Papi", .word, "Term"), popularity: 1)
+                == nil)
+        #expect(
+            DescribedEntry(try EvidenceFixture.article("Papi", .place, "Town"), popularity: 1)?
+                .isFromAI == false)
+    }
+
+    @Test
     internal func `REQ-REV-9 an accepted answer keeps the exact description and the link`() throws {
         let yes = try #require(try Self.kept(#"{"n": 1, "is": "yes", "by": 2}"#))
         #expect(yes.link == "https://en.wiktionary.org/wiki/Arlberg" && yes.said == nil)

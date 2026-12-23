@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "revision": 2,
+  "revision": 3,
   "sources": [
     {
       "code": "override",
@@ -382,6 +382,21 @@
           "name": "wikipedia-evidence-2026-12-23-closer.jsonl.gz",
           "url": "https://en.wikipedia.org/w/api.php",
           "sha256": "2ea90c7258d974874d1b2bc085f716a87815efef2b4d26034c6426fe10bf9cf8"
+        },
+        {
+          "name": "wikipedia-evidence-2026-12-23-closer-2.jsonl.gz",
+          "url": "https://en.wikipedia.org/w/api.php",
+          "sha256": "f24e250a9301e2392b8c9b4c1538f6386d460fa1641050f4386a45a386a18ac4"
+        },
+        {
+          "name": "wikipedia-evidence-2026-12-23-closer-3.jsonl.gz",
+          "url": "https://en.wikipedia.org/w/api.php",
+          "sha256": "9f1a96a98f36803333ac0743d2d1914d757d4ebc2a43f1f9157416a86ca097c6"
+        },
+        {
+          "name": "wikipedia-evidence-2026-12-23-closer-4.jsonl.gz",
+          "url": "https://en.wikipedia.org/w/api.php",
+          "sha256": "54f95dcc2524def5e37365aad680f3a556755c7d316c5751cb0cadf010adf7e3"
         }
       ]
     },

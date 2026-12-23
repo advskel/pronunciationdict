@@ -2,8 +2,6 @@ import PronounceKit
 
 /// How far the pronunciations that reviewers gave blind are from ours, by kind, by source, and by
 /// popularity, and which of ours are doubtful (REQ-REV-14).
-///
-/// No pronunciation is changed by it.
 internal struct SoundMeasure: Sendable, Hashable {
     /// Which sources give our pronunciation.
     private enum SourceClass: String {
@@ -42,9 +40,6 @@ internal struct SoundMeasure: Sendable, Hashable {
     ///   - answer: Its accepted answer; nil for a line of `say` that said nothing new, so that the
     ///     reviewer's pronunciation is ours.
     internal mutating func add(_ spelling: ReviewSpelling, answer: SpellingAnswer?) {
-        for ipa in answer?.doubts ?? [] {
-            doubt(ipa, of: spelling, reviewers: "")
-        }
         guard spelling.list == .say, let first = spelling.firstSound, let ours = first.americanIPA,
             let kind = spelling.question.meanings.first?.kind
         else {
@@ -71,33 +66,25 @@ internal struct SoundMeasure: Sendable, Hashable {
         for group in ["all", "kind \(kind)", source.rawValue, popularity] {
             groups[group, default: [:]][distance, default: 0] += 1
         }
-        if distance == .far, let theirs {
-            doubt(first.ipa, of: spelling, reviewers: theirs.text)
-        }
     }
 
-    /// Lists a doubtful pronunciation with the first meaning that has it.
+    /// Lists a doubtful pronunciation.
     ///
     /// - Parameters:
-    ///   - ipa: Our pronunciation.
-    ///   - spelling: The spelling.
-    ///   - reviewers: The reviewer's, if one was given.
-    private mutating func doubt(_ ipa: String, of spelling: ReviewSpelling, reviewers: String) {
-        for entry in spelling.cards.shown.map({ spelling.group.entries[$0] }) {
-            if let own = entry.pronunciations.first(where: { $0.ipa == ipa }) {
-                doubtful.append(
-                    DoubtfulSound(
-                        popularity: spelling.question.popularity,
-                        spelling: entry.spelling,
-                        kind: entry.kind.code,
-                        context: entry.context,
-                        ours: ipa,
-                        sources: own.sources.map(\.rawValue),
-                        reviewers: reviewers
-                    ))
-                return
-            }
-        }
+    ///   - doubt: The pronunciation, in one meaning.
+    ///   - fate: What became of it.
+    internal mutating func list(_ doubt: SoundDoubt, fate: SoundFate) {
+        doubtful.append(
+            DoubtfulSound(
+                popularity: doubt.question.popularity,
+                spelling: doubt.entry.spelling,
+                kind: doubt.entry.kind.code,
+                context: doubt.entry.context,
+                ours: doubt.question.doubted,
+                sources: doubt.sources.map(\.rawValue),
+                reviewers: doubt.question.proposed ?? "",
+                fate: fate
+            ))
     }
 
     /// The doubtful pronunciations as the text of a file, the most popular first.

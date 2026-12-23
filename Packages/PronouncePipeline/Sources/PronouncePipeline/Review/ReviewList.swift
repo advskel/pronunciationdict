@@ -1,6 +1,6 @@
 import Foundation
 
-/// A list of the AI review (REQ-REV-1, REQ-REV-5 to -10).
+/// A list of the AI review (REQ-REV-1, REQ-REV-5 to -10, REQ-REV-15).
 internal enum ReviewList: String, Sendable, CaseIterable {
     /// The descriptions the AI wrote, each asked whether the evidence confirms it (REQ-REV-9).
     case contexts = "contexts"
@@ -17,6 +17,9 @@ internal enum ReviewList: String, Sendable, CaseIterable {
     /// The descriptions no evidence settled, each looked up on the web (REQ-REV-9).
     case search = "search"
 
+    /// The doubtful pronunciations, each asked of a second reviewer beside the others (REQ-REV-15).
+    case sounds = "sounds"
+
     /// Words, each asked which of its sounds go with which use.
     case wordSenses = "senses"
 
@@ -26,7 +29,7 @@ internal enum ReviewList: String, Sendable, CaseIterable {
         case .wordSenses:
             PipelineConstants.sensesPath
 
-        case .contexts, .looks, .order, .say, .search:
+        case .contexts, .looks, .order, .say, .search, .sounds:
             "\(PipelineConstants.reviewQuestionsPrefix)\(rawValue)."
                 + PipelineConstants.recordsExtension
         }
@@ -38,7 +41,7 @@ internal enum ReviewList: String, Sendable, CaseIterable {
         case .wordSenses:
             PipelineConstants.senseControlsPath
 
-        case .contexts, .looks, .order, .say, .search:
+        case .contexts, .looks, .order, .say, .search, .sounds:
             "\(PipelineConstants.reviewQuestionsPrefix)\(rawValue)-controls."
                 + PipelineConstants.recordsExtension
         }
@@ -50,7 +53,7 @@ internal enum ReviewList: String, Sendable, CaseIterable {
         case .wordSenses:
             PipelineConstants.generatorInstructions
 
-        case .contexts, .looks, .order, .say, .search:
+        case .contexts, .looks, .order, .say, .search, .sounds:
             "INSTRUCTIONS-\(rawValue).md"
         }
     }
@@ -58,7 +61,7 @@ internal enum ReviewList: String, Sendable, CaseIterable {
     /// How many lines a chunk asks, without its hidden ones (P-REV-2, P-REV-10).
     internal var chunkLines: Int {
         switch self {
-        case .contexts, .looks, .order, .wordSenses:
+        case .contexts, .looks, .order, .sounds, .wordSenses:
             PipelineConstants.reviewChunkLines
 
         case .say:
@@ -72,7 +75,7 @@ internal enum ReviewList: String, Sendable, CaseIterable {
     /// How many hidden lines a chunk holds (P-REV-3, P-REV-10).
     internal var hiddenLines: Int {
         switch self {
-        case .contexts, .looks, .order, .wordSenses:
+        case .contexts, .looks, .order, .sounds, .wordSenses:
             PipelineConstants.reviewHiddenLines
 
         case .say:
@@ -108,6 +111,9 @@ internal enum ReviewList: String, Sendable, CaseIterable {
 
         case .order, .say:
             try SpellingAnswers.read(folder: folder, path: path).fingerprints
+
+        case .sounds:
+            try SoundAnswers.read(folder: folder, path: path).identities
         }
     }
 }

@@ -220,9 +220,9 @@ public final class DictionaryReader: Sendable {
         }
     }
 
-    /// The entries that say more than their spelling: those with a detail, except names, and the
-    /// words split by their senses, in `sort` order, for the pipeline's check of the descriptions
-    /// (REQ-REV-8, REQ-REV-13); the app never asks for them.
+    /// The entries that say more than their spelling: those with a detail, but no name that a
+    /// source describes, and the words split by their senses, in `sort` order, for the pipeline's
+    /// check of the descriptions (REQ-REV-8, REQ-REV-13); the app never asks for them.
     ///
     /// - Returns: The entries, each whole.
     /// - Throws: `DictionaryReadError.damaged` for a row the entry model refuses or a value of
@@ -233,7 +233,7 @@ public final class DictionaryReader: Sendable {
                 database,
                 sql: """
                     SELECT \(EntryLoader.entryColumns) FROM entry
-                    WHERE (detail IS NOT NULL AND kind <> ?) OR sense IS NOT NULL
+                    WHERE (detail IS NOT NULL AND (kind <> ? OR detail_ai)) OR sense IS NOT NULL
                     ORDER BY sort
                     """,
                 arguments: [EntryKind.name.code])

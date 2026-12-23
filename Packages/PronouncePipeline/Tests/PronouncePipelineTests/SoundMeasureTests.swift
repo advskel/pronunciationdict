@@ -35,7 +35,6 @@ internal struct SoundMeasureTests {
         #expect(measure.groups["all"] == [distance: 1])
         #expect(measure.groups["kind word"] == [distance: 1])
         #expect(measure.groups["popularity 75 or more"] == [distance: 1])
-        #expect(measure.doubtful.count == (distance == .far ? 1 : 0))
     }
 
     @Test(arguments: [
@@ -57,11 +56,15 @@ internal struct SoundMeasureTests {
             var answer = SpellingAnswer(key: spelled, fingerprint: spelling.group.fingerprint)
             answer.doubts = ["koʊk"]
             measure.add(spelling, answer: answer)
+            for doubt in spelling.doubts(by: answer) {
+                measure.list(doubt, fate: popularity == 5 ? .waiting : .right)
+            }
         }
         #expect(
             measure.doubtfulText().split(separator: "\n") == [
-                "popularity\tspelling\tkind\tcontext\tours\tsources\treviewer",
-                "90\tkoch\tword\t\tkoʊk\tmoby\tdoubted", "5\trare\tword\t\tkoʊk\tmoby\tdoubted",
+                "popularity\tspelling\tkind\tcontext\tours\tsources\treviewer\tsecond",
+                "90\tkoch\tword\t\tkoʊk\tmoby\tdoubted\tright",
+                "5\trare\tword\t\tkoʊk\tmoby\tdoubted\twaiting",
             ])
         // A line of `order` measures no distance.
         #expect(measure.groups.isEmpty)

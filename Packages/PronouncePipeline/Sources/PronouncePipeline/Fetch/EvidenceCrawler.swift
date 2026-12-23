@@ -74,12 +74,11 @@ internal struct EvidenceCrawler {
     /// - Parameter titles: The titles; those of an interrupted run are asked instead.
     /// - Returns: The snapshot's path from the repository's folder, and its SHA-256.
     /// - Throws: `PipelineError` when a request fails, the server refuses twice, an answer is not
-    ///   the API's, or a file cannot be written; `.writeFailed` when a snapshot of the same date
-    ///   exists.
+    ///   the API's, or a file cannot be written.
     internal func crawl(_ titles: [String]) async throws(PipelineError)
         -> (path: String, sha256: String)
     {
-        let snapshot = try snapshot(marked: "")
+        let snapshot = snapshot(marked: "")
         if snapshot.list(Self.titlesFile).isEmpty {
             try snapshot.save(titles, as: Self.titlesFile)
         }
@@ -107,7 +106,7 @@ internal struct EvidenceCrawler {
     internal func crawlCloser(
         _ open: [DescribedEntry], titles: [String], known: WikipediaEvidence
     ) async throws(PipelineError) -> (path: String, sha256: String) {
-        let snapshot = try snapshot(marked: PipelineConstants.closerSnapshotMark)
+        let snapshot = snapshot(marked: PipelineConstants.closerSnapshotMark)
         var pages = known
         let beside = try await ask(
             titles + Self.closer(pages).meaningsTitles(for: open),
@@ -131,21 +130,27 @@ internal struct EvidenceCrawler {
         return try snapshot.finish(joining: beside + named + whole)
     }
 
-    /// The snapshot of this date, which must not exist yet.
+    /// The next snapshot of this date: one is never replaced (D-155), so a later one of the same
+    /// day and round has a number.
     ///
     /// - Parameter mark: What follows the date in its name.
-    /// - Returns: The snapshot.
-    /// - Throws: `PipelineError.writeFailed` when it exists.
-    private func snapshot(marked mark: String) throws(PipelineError) -> CrawlSnapshot {
-        let snapshot = CrawlSnapshot(
-            root: root,
-            source: PipelineConstants.wikipediaEvidence.rawValue,
-            name: PipelineConstants.evidenceSnapshotPrefix + date + mark
-                + PipelineConstants.wikipediaSnapshotExtension,
-            report: report
-        )
-        try snapshot.refuseToReplace()
-        return snapshot
+    /// - Returns: The first that does not exist yet, which an interrupted run goes on with.
+    private func snapshot(marked mark: String) -> CrawlSnapshot {
+        var number = 1
+        while true {
+            let numbered = number == 1 ? mark : "\(mark)-\(number)"
+            let snapshot = CrawlSnapshot(
+                root: root,
+                source: PipelineConstants.wikipediaEvidence.rawValue,
+                name: PipelineConstants.evidenceSnapshotPrefix + date + numbered
+                    + PipelineConstants.wikipediaSnapshotExtension,
+                report: report
+            )
+            if !snapshot.exists {
+                return snapshot
+            }
+            number += 1
+        }
     }
 
     /// Asks about titles in batches.

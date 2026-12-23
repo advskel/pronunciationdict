@@ -3,7 +3,7 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of the hidden lines of `order`, `say`, and `looks` (REQ-REV-11).
+/// Tests of the hidden lines of `order`, `say`, `looks`, and `sounds` (REQ-REV-11).
 internal struct ReviewControlTests {
     /// What makes answers certain in these tests.
     ///
@@ -119,6 +119,35 @@ internal struct ReviewControlTests {
         // Not one that few know, nor one that a single source gives.
         let rare = try Self.controls([[try Self.wenatchee()]], popularity: 5)
         #expect(!rare.sayLines.contains { $0.hiddenGroup == "settled" })
+    }
+
+    @Test
+    internal func `REQ-REV-11 a settled word stands beside the sound of one near it`() throws {
+        let settled = ["misaki_gold", "cmudict", "moby"]
+        let words = try [
+            ("lantern", "ˈlæntɚn"), ("lanterns", "ˈlæntɚnz"), ("laptop", "ˈlæpˌtɑp"),
+        ]
+        .map { try SpellingReviewFixture.entry($0.0, .word, [($0.1, settled)]) }
+        let either = try SpellingReviewFixture.entry(
+            "either", .word, [("ˈiðɚ", settled), ("ˈaɪðɚ", settled)])
+        // One source alone settles nothing, and a name lends no sound.
+        let route = try SpellingReviewFixture.entry(
+            "route", .word, [("ɹut", settled), ("ɹaʊt", ["moby"])])
+        let lansing = try SpellingReviewFixture.entry("Lansing", .name, [("ˈlænsɪŋ", settled)])
+        let known = [either, route, lansing] + words
+        var candidates = ReviewControlCandidates(facts: try Self.facts(), entries: known)
+        for entry in known {
+            candidates.consider(SpellingReviewFixture.spelling([entry]))
+        }
+        candidates.consider(
+            SpellingReviewFixture.spelling([words[0]], popularity: 5, definitions: .empty))
+        let lines = candidates.picked().soundLines
+        #expect(lines.map(\.subject) == ["lantern", "lanterns", "laptop", "either"])
+        #expect(lines.map(\.hiddenGroup) == ["planted", "planted", "planted", "variants"])
+        // *lanterns* is too near *lantern*, so the next word far enough lends its sound.
+        #expect(lines.first?.question.sounds == ["ˈlæntɚn", "ˈlæpˌtɑp"])
+        #expect(lines.first?.expected == ["ˈlæntɚn"])
+        #expect(lines.last?.expected == ["ˈiðɚ", "ˈaɪðɚ"])
     }
 
     @Test

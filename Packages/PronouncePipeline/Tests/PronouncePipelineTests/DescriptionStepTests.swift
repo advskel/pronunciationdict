@@ -80,7 +80,7 @@ internal struct DescriptionStepTests {
     internal func `REQ-REV-12 a description that changed since is not confirmed`() throws {
         let done = try Self.apply([Self.answer(.confirmed, about: "Pass in austria")])
         #expect(done.isFromAI)
-        #expect(done.outcome == DescriptionOutcome(unasked: 1, stale: 1))
+        #expect(done.outcome.unasked == 1 && done.outcome.stale == 1)
     }
 
     @Test
@@ -139,7 +139,7 @@ internal struct DescriptionStepTests {
         merger.descriptions = DescriptionAnswers(
             contexts: [Self.answer(.confirmed, about: "Not there")], searches: [])
         let merged = try merger.merge([try MergeFixture.word("misaki_gold", "cat", ["kæt"])])
-        #expect(merged.descriptions == DescriptionOutcome(stale: 1))
+        #expect(merged.descriptions.stale == 1 && merged.descriptions.unasked == 0)
         #expect(merged.descriptions.reportLine.contains("a description that is gone: 1"))
     }
 }
