@@ -70,7 +70,8 @@ Write one JSON object for each line:
 - `say`: for a meaning with two sounds or more, the letter of the sound that most Americans use for
   it. Any letter of the line will do: when a meaning has a sound that belongs to another meaning,
   give the letter of the right one, though the meaning has only one sound. Judge a person by how the
-  person says it, and a place by how the people there do. Leave out a meaning you do not know.
+  person says it, and a place by how the people there do. Of a little word such as *to* or *for*,
+  choose the full form, said alone, not the weak one. Leave out a meaning you do not know.
 - `fix`: only for a mistake. `m` is the meaning's number, with one or more of:
   - `kind`: the code of the right category, when the line's is plainly wrong;
   - `detail`: a right description, when the line's is about something else or untrue; at most 60

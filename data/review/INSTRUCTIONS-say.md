@@ -59,7 +59,8 @@ Write one JSON object for each line:
 - `n`: the line's number. Every line has an answer.
 - `ipa`: one pronunciation, the most common one in America, of the spelling as the meaning means
   it: a person's name as the person says it, a town as the people there say it, a fictional name as
-  its author or its film says it, a brand as its company says it. Of a name you have never heard, the
+  its author or its film says it, a brand as its company says it. Of a little word such as *to* or
+  *for*, the full form, said alone. Of a name you have never heard, the
   way an American would most likely read it.
 - `fix`: only for a mistake, one object with one or more of:
   - `kind`: the code of the right category, when the line's is plainly wrong;

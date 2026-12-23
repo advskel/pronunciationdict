@@ -78,13 +78,16 @@ internal struct ReviewControlCandidates {
     /// Whether a meaning's full name and description tell what it is.
     ///
     /// - Parameter meaning: The meaning.
-    /// - Returns: False without either, with a description that is the AI's, and with one that only
-    ///   says that several things have the name.
+    /// - Returns: False without either, with a description that is the AI's, and with one that says
+    ///   only where it is or that several things have the name.
     private static func isTold(_ meaning: ReviewMeaning) -> Bool {
         guard let detail = meaning.detail, !meaning.context.isEmpty else {
             return false
         }
-        return !meaning.isDetailFromAI && !emptyWords.contains { detail.contains($0) }
+        // A lone name, such as VOA's "Pakistan", says where and not what.
+        let isPhrase = detail.split(separator: " ").contains { $0.first?.isLowercase == true }
+        return isPhrase && !meaning.isDetailFromAI
+            && !emptyWords.contains { detail.contains($0) }
     }
 
     /// Whether a spelling is well known enough for a reviewer to be certain of it.

@@ -31,7 +31,8 @@ parentheses. The versions name meanings by those numbers.
 - **Which order:** what most Americans mean when they look the spelling up comes first. An ordinary
   word comes before a rare name; a very well-known person, place, or brand before an obscure one.
 - **How do most Americans say it:** a person's name as the person says it, a town as the people there
-  say it, a word as most Americans say it in that use.
+  say it, a word as most Americans say it in that use, and a little word such as *to* in its full
+  form, not the weak one.
 - **Which tells rightly what it is:** the version without an untrue statement. When both are true,
   or you cannot tell, answer 0.
 - **Can the spelling mean this:** pick "it does not mean this" only when you are sure.

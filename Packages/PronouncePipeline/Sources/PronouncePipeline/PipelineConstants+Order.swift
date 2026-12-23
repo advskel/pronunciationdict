@@ -50,9 +50,9 @@ extension PipelineConstants {
 
     /// REQ-REV-11: the kinds that a well-known entry of each kind is surely not.
     internal static let plantedKinds: [EntryKind: [EntryKind]] = [
-        .place: [.medicine, .language], .organization: [.medicine, .language],
-        .language: [.medicine], .medicine: [.place, .language], .title: [.medicine, .language],
-        .person: [.medicine, .place], .brand: [.language], .word: [.language],
+        .place: [.medicine, .language], .organization: [.medicine], .language: [.medicine],
+        .medicine: [.place, .language], .title: [.medicine], .person: [.medicine, .place],
+        .brand: [.place], .word: [.language],
     ]
 
     /// REQ-REV-13: the definitions of the split words, which `review-evidence` writes.
