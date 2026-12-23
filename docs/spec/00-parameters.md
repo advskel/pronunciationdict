@@ -212,7 +212,7 @@ in manifest order (D-117).
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-REV-1 | Model of the review (REQ-REV-2) | Claude Opus 5.6 at medium effort, as Claude Code subagents on the owner's subscription |
+| P-REV-1 | Model of the review (REQ-REV-2) | Claude Opus 5.6, as Claude Code subagents on the owner's subscription: at medium effort for `senses` and `search`, at low effort for `contexts`, `order`, `say`, and `looks`, which the pilot of December 22, 2026 found as good (D-450) |
 | P-REV-2 | Lines in a review chunk, without its hidden lines | 200 |
 | P-REV-3 | Hidden lines in a review chunk | 10 |
 | P-REV-4 | A review chunk is rejected when | fewer than 8 hidden lines are right, or more than 10% of its lines fail |
