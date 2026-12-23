@@ -268,7 +268,7 @@ extension DisplayTexts {
     /// - Parameters:
     ///   - spelling: The card's spelling.
     ///   - said: Its first pronunciation, as `saidPart(of:)` writes it.
-    /// - Returns: The text, such as "live: /laɪv/, LYV".
+    /// - Returns: The text, such as "live: /laɪv/, LĪV".
     internal static func copiedText(_ spelling: String, said: String) -> LocalizedStringResource {
         LocalizedStringResource(
             "\(spelling): \(said)", comment: "D-252: the copied line of a card without a context")

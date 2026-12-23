@@ -18,9 +18,10 @@ internal struct RespellingText: View {
         }
     }
 
-    /// The letters, which VoiceOver reads without the line (REQ-A11Y-1).
+    /// The letters, which VoiceOver is given without the line and with ī in letters that the voice
+    /// reads right (REQ-A11Y-1, D-451).
     internal var body: some View {
         Text(letters)
-            .accessibilityLabel(Text(verbatim: respelling.text))
+            .accessibilityLabel(Text(verbatim: respelling.spoken))
     }
 }

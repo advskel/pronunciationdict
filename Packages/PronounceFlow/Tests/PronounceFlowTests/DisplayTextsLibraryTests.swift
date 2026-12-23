@@ -76,7 +76,7 @@ internal struct DisplayTextsLibraryTests {
             DisplayTexts.copiedLine(of: place)
                 == "Peabody (Peabody, Massachusetts): /ˈpibədi/, PEE-buh-dee")
         let live = try Self.copyCard("live", ipa: "laɪv")
-        #expect(DisplayTexts.copiedLine(of: live) == "live: /laɪv/, LYV")
+        #expect(DisplayTexts.copiedLine(of: live) == "live: /laɪv/, LĪV")
         let guess = try Self.copyCard(
             "delulu", ipa: "dəˈlulu", flags: [.mayBeWrong])
         #expect(

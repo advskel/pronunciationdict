@@ -63,7 +63,7 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | Pronunciation | One way of saying an entry, stored as IPA with a label, sources, and a confidence. |
 | American English IPA | The symbol set and writing rules of `03` §2. |
 | Original-language pronunciation | How a loanword or foreign name is said in its own language. IPA only. |
-| Respelling | The plain-letter form, such as PEE-buh-dee. Made from the IPA when shown, never stored. |
+| Respelling | The plain-letter form, such as PEE-buh-dee, with ī for the vowel of *my* (D-451). Made from the IPA when shown, never stored. |
 | Label | What a pronunciation is: common, also heard, local, a person's own, original, derived, an AI answer, or a guess. |
 | Source | Where a pronunciation came from. Sources are ranked. |
 | Source family | Sources that are not independent, such as CMUdict and AmEPD. |
@@ -159,3 +159,4 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | 2026-12-22 | D-443 to D-447 added in M31's second planning pass, with the owner: the "th" of *this* written th with a line under it (D-443, a change to D-6); what the AI wrote about an entry checked on the web, a confirmed one without its "(AI)" (D-444, a change to D-406 and D-433); a second private reference dictionary (D-445); every missing word that Wiktionary and the frequency list or a private reference have (D-446); and the review's order over the rules, which only fill its gaps (D-447). They answer O-253 and O-257 to O-260. Their rules are written when M31 begins, so until then the spec describes the app as built. |
 | 2026-12-22 | M31 begun: the rules of D-443 to D-447 written. `02`: the pipeline uses `PronounceFlow`. `03`: table 5.2, REQ-RSP-5. `05`: the review's lists `contexts`, `search`, `order`, `say`, and `looks` (REQ-REV-5 to -14), REQ-MRG-3, REQ-CAT-4, REQ-IDX-3, -5. `06`: REQ-UI-10, -11, -14, -17, -19, -27. `07`: REQ-FLOW-4. `08`: the list `headwords` (REQ-GEN-1), the private references (REQ-EVAL-7). `09`: §2. `00`: P-GEN-5, P-REV-7 to -12. `CLAUDE.md`'s history moved to `docs/history.md`. |
 | 2026-12-22 | D-448 to D-450 added at M31's stop after the pilot, with the owner: a famous person's own sound stays a rule for the review's gaps (REQ-CAT-4), a second round of evidence from Wikipedia before the web searches (REQ-REV-8), and the whole review runs. The pilot set P-REV-1 and P-REV-10, and REQ-REV-6, -7, -10, and -13 say what it taught. |
+| 2026-12-22 | D-451 added, at the owner's wish: the vowel of *my* is written ī in a respelling, no longer "y" or "eye" (REQ-RSP-4, table 5.1, the test vectors, REQ-UI-14, REQ-A11Y-1), a change to D-6 and D-16. |

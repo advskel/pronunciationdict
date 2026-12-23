@@ -10,23 +10,13 @@ internal enum RespellingTables {
         "ɪ": "i", "ɛ": "e", "ʌ": "u", "æ": "a", "ə": "uh", "ʊ": "uu",
     ]
 
-    /// Vowels and r-colored nuclei written the same way in every syllable (table 5.1).
+    /// Vowels and r-colored nuclei written the same way in every syllable (table 5.1), aɪ with the
+    /// long i of printed dictionaries (REQ-RSP-4, D-451).
     internal static let fixedVowels: [String: String] = [
-        "i": "ee", "eɪ": "ay", "ɑ": "ah", "ɔ": "aw", "oʊ": "oh", "u": "oo", "aʊ": "ow", "ɔɪ": "oy",
-        "ɝ": "ur", "ɚ": "er", "ɑɹ": "ar", "ɔɹ": "or", "ɛɹ": "air", "ɪɹ": "eer", "ʊɹ": "oor",
+        "i": "ee", "eɪ": "ay", "ɑ": "ah", "ɔ": "aw", "oʊ": "oh", "u": "oo", "aɪ": "ī", "aʊ": "ow",
+        "ɔɪ": "oy", "ɝ": "ur", "ɚ": "er", "ɑɹ": "ar", "ɔɹ": "or", "ɛɹ": "air", "ɪɹ": "eer",
+        "ʊɹ": "oor",
     ]
-
-    /// The diphthong written "eye" or "y" (REQ-RSP-4).
-    internal static let eyeVowel = "aɪ"
-
-    /// aɪ with no opening consonant, or after opening consonants ending in j (REQ-RSP-4).
-    internal static let eyeAlone = "eye"
-
-    /// aɪ after any other opening consonant (REQ-RSP-4).
-    internal static let eyeAfterConsonant = "y"
-
-    /// The consonant after which aɪ is still "eye" (REQ-RSP-4).
-    internal static let yod = "j"
 
     /// Consonants not written as themselves (table 5.2).
     internal static let consonants: [String: String] = [

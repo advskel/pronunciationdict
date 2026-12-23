@@ -51,4 +51,16 @@ internal struct RespellingTests {
         #expect(mother.runs.map(\.letters) == ["th", "uh MU", "TH", "-er"])
         #expect(mother.runs.map(\.isUnderlined) == [true, false, true, false])
     }
+
+    @Test
+    internal func `REQ-A11Y-1 the voice is given a long i in letters it reads right`() throws {
+        let rows = [
+            ("waɪnd", "WIGHND"), ("baɪk", "BIGHK"), ("ˈliˌvaɪ", "LEE-vigh"), ("ˈaɪtəm", "EYE-tuhm"),
+            ("aɪˈdiə", "eye-DEE-uh"), ("ˈæˌlaɪ", "AL-eye"), ("ˈhaɪ ˈaɪ", "HIGH EYE"),
+            ("wɪnd", "WIND"), ("ðə", "THUH"),
+        ]
+        for (ipa, spoken) in rows {
+            #expect(RespellingConverter.respell(try AmericanIPA(ipa)).spoken == spoken, "\(ipa)")
+        }
+    }
 }

@@ -136,17 +136,13 @@ public enum RespellingConverter {
     /// - Returns: The nucleus's letters.
     private static func vowel(of syllable: Syllable) -> String {
         let nucleus = syllable.nucleus.joined()
-        if nucleus == RespellingTables.eyeVowel {
-            let eye = syllable.onset.last.map { $0 == RespellingTables.yod } ?? true
-            return eye ? RespellingTables.eyeAlone : RespellingTables.eyeAfterConsonant
-        }
         if let fixed = RespellingTables.fixedVowels[nucleus] {
             return fixed
         }
         let table =
             syllable.coda.isEmpty ? RespellingTables.openVowels : RespellingTables.closedVowels
         guard let letters = table[nucleus] else {
-            // A respelling holds plain letters only (D-6): better to stop than to show a symbol.
+            // A respelling holds letters only (D-6, D-451): better to stop than to show a symbol.
             preconditionFailure("Table 5.1 has every nucleus of a valid pronunciation")
         }
         return letters

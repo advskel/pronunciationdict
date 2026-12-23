@@ -67,7 +67,7 @@ internal struct DisplayTextsCatalogTests {
             (DisplayTexts.licenseText("CC BY-SA 4.0"), "License: CC BY-SA 4.0"),
             (DisplayTexts.appVersionText("1.0", build: "7"), "App version 1.0 (7)"),
             (DisplayTexts.dictionaryVersionText("2026-12-16.2"), "Dictionary version 2026-12-16.2"),
-            (DisplayTexts.copiedText("live", said: "/laɪv/, LYV"), "live: /laɪv/, LYV"),
+            (DisplayTexts.copiedText("live", said: "/laɪv/, LĪV"), "live: /laɪv/, LĪV"),
             (
                 DisplayTexts.copiedText("Peabody", context: "a place", said: "/ˈpibədi/"),
                 "Peabody (a place): /ˈpibədi/"

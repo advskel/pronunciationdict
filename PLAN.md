@@ -2142,7 +2142,8 @@ P-GEN-5. The rules change when the milestone begins.
   history moves to `docs/history.md`, since it goes into every batch.
 - [x] **The "th" of *this*** written th with a line under it (D-443), on
   cards and in Favorites; in copied text the letters alone. Done first,
-  with a picture for the owner.
+  with a picture for the owner. After the pilot also the vowel of *my*,
+  written ī in place of y and eye (D-451).
 - [x] `compare`: how near our pronunciations are to the two private
   reference dictionaries that the owner holds, outside the repository
   (D-434, D-445): the first sound, the best sound, the noun and verb

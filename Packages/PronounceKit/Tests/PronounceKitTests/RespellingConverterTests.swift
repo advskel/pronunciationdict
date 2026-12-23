@@ -21,15 +21,15 @@ internal struct RespellingConverterTests {
         RespellingVector(word: "electric", ipa: "ɪˈlɛktɹɪk", respelling: "ih-LEK-trik"),
         RespellingVector(word: "Billerica", ipa: "bɪlˈɹɪkə", respelling: "bil-RIK-uh"),
         RespellingVector(word: "Koch", ipa: "kɑtʃ", respelling: "KAHCH"),
-        RespellingVector(word: "price", ipa: "pɹaɪs", respelling: "PRYSS"),
-        RespellingVector(word: "ice", ipa: "aɪs", respelling: "EYESS"),
-        RespellingVector(word: "tiny", ipa: "ˈtaɪni", respelling: "TY-nee"),
-        RespellingVector(word: "idea", ipa: "aɪˈdiə", respelling: "eye-DEE-uh"),
+        RespellingVector(word: "price", ipa: "pɹaɪs", respelling: "PRĪSS"),
+        RespellingVector(word: "ice", ipa: "aɪs", respelling: "ĪSS"),
+        RespellingVector(word: "tiny", ipa: "ˈtaɪni", respelling: "TĪ-nee"),
+        RespellingVector(word: "idea", ipa: "aɪˈdiə", respelling: "ī-DEE-uh"),
         RespellingVector(word: "Paris", ipa: "ˈpɛɹɪs", respelling: "PAIR-iss"),
         RespellingVector(word: "story", ipa: "ˈstɔɹi", respelling: "STOR-ee"),
-        RespellingVector(word: "arrive", ipa: "əˈɹaɪv", respelling: "uh-RYV"),
+        RespellingVector(word: "arrive", ipa: "əˈɹaɪv", respelling: "uh-RĪV"),
         RespellingVector(word: "hurry", ipa: "ˈhɝi", respelling: "HUR-ee"),
-        RespellingVector(word: "fire", ipa: "ˈfaɪɚ", respelling: "FY-er"),
+        RespellingVector(word: "fire", ipa: "ˈfaɪɚ", respelling: "FĪ-er"),
         RespellingVector(word: "button", ipa: "ˈbʌtən", respelling: "BUT-uhn"),
         RespellingVector(word: "think", ipa: "θɪŋk", respelling: "THINK"),
         RespellingVector(word: "finger", ipa: "ˈfɪŋɡɚ", respelling: "FING-ger"),
@@ -65,7 +65,7 @@ internal struct RespellingConverterTests {
         // Secondary stress looks unstressed (D-17).
         #expect(try Self.respell("ˈpiˌbɑdi") == "PEE-bah-dee")
         // Every primary stress the source gave is in capitals.
-        #expect(try Self.respell("ˈɡʊdˈbaɪ") == "GUUD-BY")
+        #expect(try Self.respell("ˈɡʊdˈbaɪ") == "GUUD-BĪ")
         // The only syllable of a one-word pronunciation is in capitals (D-18).
         #expect(try Self.respell("ˈkɑtʃ") == "KAHCH")
         // An unstressed one-syllable word of several words is not.
@@ -89,11 +89,17 @@ internal struct RespellingConverterTests {
     }
 
     @Test
-    internal func `REQ-RSP-4 eye alone or after j, y after a consonant`() throws {
-        #expect(try Self.respell("aɪ") == "EYE")
-        #expect(try Self.respell("ˈjaɪks") == "YEYEKS")
-        #expect(try Self.respell("ˈbaɪ") == "BY")
-        #expect(try Self.respell("ˈspaɪ") == "SPY")
+    internal func `REQ-RSP-4 the vowel of my is the long i of printed dictionaries`() throws {
+        // D-451: WĪND, to turn, is not WIND, the moving air.
+        #expect(try Self.respell("waɪnd") == "WĪND")
+        #expect(try Self.respell("wɪnd") == "WIND")
+        #expect(try Self.respell("aɪ") == "Ī")
+        #expect(try Self.respell("ˈaɪtəm") == "Ī-tuhm")
+        #expect(try Self.respell("ˈliˌvaɪ") == "LEE-vī")
+        #expect(try Self.respell("ˈjaɪks") == "YĪKS")
+        #expect(try Self.respell("ˈspaɪ") == "SPĪ")
+        // One character, so that copied text has one letter for the sound.
+        #expect(try Self.respell("maɪ").unicodeScalars.map(\.value) == [0x4D, 0x12A])
     }
 
     @Test
@@ -138,7 +144,7 @@ internal struct RespellingConverterTests {
         #expect(try Self.respell("ˌtɛnəˈsi") == "ten-uh-SEE")
         // An unstressed or long vowel takes nothing.
         #expect(try Self.respell("bəˈnænə") == "buh-NAN-uh")
-        #expect(try Self.respell("ˈtaɪni") == "TY-nee")
+        #expect(try Self.respell("ˈtaɪni") == "TĪ-nee")
     }
 
     @Test
@@ -193,7 +199,7 @@ internal struct RespellingConverterTests {
             ("ˈklɔˌɹin", "ˈklɔɹin", "KLOR-een"), ("ˈɛˌɹeɪt", "ˈɛɹeɪt", "AIR-ayt"),
             ("ˈɪˌɹeɪk", "ˈɪɹeɪk", "EER-ayk"), ("ˈnʊˌɹɑn", "ˈnʊɹɑn", "NOOR-ahn"),
             ("ˈbɔˌɹæks", "ˈbɔɹæks", "BOR-aks"), ("ˈzɑˌɹizəm", "ˈzɑɹizəm", "ZAR-ee-zuhm"),
-            ("ˈfɔˌɹeɪ", "ˈfɔɹeɪ", "FOR-ay"), ("ˈklɔˌɹaɪd", "ˈklɔɹaɪd", "KLOR-eyed"),
+            ("ˈfɔˌɹeɪ", "ˈfɔɹeɪ", "FOR-ay"), ("ˈklɔˌɹaɪd", "ˈklɔɹaɪd", "KLOR-īd"),
         ]
         for (marked, unmarked, respelling) in rows {
             #expect(try Self.respell(marked) == respelling, "\(marked)")
@@ -211,7 +217,7 @@ internal struct RespellingConverterTests {
         #expect(try Self.respell("ˌflʊˈɹɛsənt") == "fluu-RESS-uhnt")
         #expect(try Self.respell("ˌdɛˈɹeɪl") == "deh-RAYL")
         // Other vowels never took the ɹ, and do not now.
-        #expect(try Self.respell("ˈaɪˌɹeɪt") == "EYE-rayt")
+        #expect(try Self.respell("ˈaɪˌɹeɪt") == "Ī-rayt")
         #expect(try Self.respell("ˈmæˌɹi", form: .keepingVowelsBeforeR) == "MA-ree")
     }
 
@@ -220,7 +226,7 @@ internal struct RespellingConverterTests {
         // D-134 applies only after a stressed vowel: these keep the respelling they had.
         #expect(try Self.respell("ˌæntɪˌɹɛvəˈluʃən") == "an-tih-rev-uh-LOO-shuhn")
         #expect(try Self.respell("ˈkoʊdɪˌɹɛktɪŋ") == "KOH-dih-rek-ting")
-        #expect(try Self.respell("fəˈmɪlɪˌɹaɪzɪŋ") == "fuh-MIL-ih-ry-zing")
+        #expect(try Self.respell("fəˈmɪlɪˌɹaɪzɪŋ") == "fuh-MIL-ih-rī-zing")
         #expect(try Self.respell("ˈænjʊˌɹɪzəm") == "AN-yuu-riz-uhm")
         #expect(try Self.respell("ˈfɹifɔˌɹɔl") == "FREE-faw-rawl")
         #expect(try Self.respell("ˈæʃɑˌɹɑ") == "ASH-ah-rah")
@@ -245,11 +251,11 @@ internal struct RespellingConverterTests {
     }
 
     @Test
-    internal func `REQ-RSP-4 eye after any opening consonants that end in j (R1-61)`() throws {
-        #expect(try Self.respell("kjaɪ") == "KYEYE")
-        #expect(try Self.respell("ˈfjaɪɚ") == "FYEYE-er")
-        #expect(try Self.respell("skaɪ") == "SKY")
-        #expect(try Self.respell("ˈæˌlaɪ") == "AL-eye")
+    internal func `REQ-RSP-4 the long i is the same after every opening (R1-61)`() throws {
+        #expect(try Self.respell("kjaɪ") == "KYĪ")
+        #expect(try Self.respell("ˈfjaɪɚ") == "FYĪ-er")
+        #expect(try Self.respell("skaɪ") == "SKĪ")
+        #expect(try Self.respell("ˈæˌlaɪ") == "AL-ī")
     }
 
     @Test
@@ -280,14 +286,15 @@ internal struct RespellingConverterTests {
     }
 
     @Test
-    internal func `REQ-RSP-6 a respelling is plain letters, from a valid pronunciation (R1-61)`()
+    internal func `REQ-RSP-6 a respelling is letters, from a valid pronunciation (R1-61)`()
         throws
     {
         // Only a valid American pronunciation exists as a value to respell.
         #expect(throws: IPAError.self) { try AmericanIPA("ˈʃpɛːtsl̩") }
         #expect(throws: IPAError.self) { try AmericanIPA("PEE-buh-dee") }
-        // And what comes out holds letters, hyphens, and spaces only (D-6), in either form.
-        let plain = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz- ")
+        // And what comes out holds plain letters and ī, hyphens, and spaces only (D-6, D-451), in
+        // either form.
+        let plain = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZĪabcdefghijklmnopqrstuvwxyzī- ")
         for row in Self.table {
             #expect(try Self.respell(row.ipa).allSatisfy(plain.contains), "\(row.word)")
         }
