@@ -1615,3 +1615,8 @@
 {"asked":205,"canaries":5,"chunk":"headwords-101","close_canaries":5,"date":"2026-12-23","dropped":0,"effort":"medium","instructions":5,"kept":200,"model":"Claude Opus 5.6"}
 {"asked":205,"canaries":5,"chunk":"headwords-102","close_canaries":5,"date":"2026-12-23","dropped":0,"effort":"medium","instructions":5,"kept":200,"model":"Claude Opus 5.6"}
 {"asked":205,"canaries":5,"chunk":"headwords-103","close_canaries":5,"date":"2026-12-23","dropped":0,"effort":"medium","instructions":5,"kept":200,"model":"Claude Opus 5.6"}
+{"asked":205,"canaries":5,"chunk":"headwords-71","close_canaries":5,"date":"2026-12-23","dropped":0,"effort":"medium","instructions":5,"kept":200,"model":"Claude Opus 5.6"}
+{"asked":9,"canaries":5,"chunk":"headwords-247","close_canaries":5,"date":"2026-12-23","dropped":0,"effort":"medium","instructions":5,"kept":4,"model":"Claude Opus 5.6"}
+{"asked":13,"canaries":5,"chunk":"fiction-14","close_canaries":5,"date":"2026-12-23","dropped":0,"effort":"medium","instructions":5,"kept":8,"model":"Claude Opus 5.6"}
+{"asked":205,"canaries":5,"chunk":"headwords-248","close_canaries":4,"date":"2026-12-23","dropped":0,"effort":"medium","instructions":5,"kept":200,"model":"Claude Opus 5.6"}
+{"asked":205,"canaries":5,"chunk":"headwords-249","close_canaries":5,"date":"2026-12-23","dropped":0,"effort":"medium","instructions":5,"kept":200,"model":"Claude Opus 5.6"}
