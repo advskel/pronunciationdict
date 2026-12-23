@@ -141,7 +141,7 @@ in manifest order (D-117).
 | P-GEN-2 | Words per chunk | 200 |
 | P-GEN-3 | Canary words per chunk | 5 |
 | P-GEN-4 | A chunk is rejected when | fewer than 4 canaries are close matches (P-EVAL-3), whatever the number of canaries, or it does not hold exactly P-GEN-3 canaries (R4-41), or more than 10% of its lines fail validation: the lines asked, canaries included, each failing when its answer is missing, invalid, or doubled, and each answer to no line asked one more failure (D-318) |
-| P-GEN-5 | Word lists, in order | US place names (`places`, D-315), surnames (`surnames`), given names (`given-names`), then frequent words the dictionary lacks (`words`, D-317), then the words of approved drugs (`drugs`) and brands (`brands`, D-386), then US natural features and counties (`features`), food and drink (`food`), fiction and myth (`fiction`), and notable people's names (`notable-names`, D-389), then the words of fictional names with their series (`fictional-names`, D-403) |
+| P-GEN-5 | Word lists, in order | US place names (`places`, D-315), surnames (`surnames`), given names (`given-names`), then frequent words the dictionary lacks (`words`, D-317), then the words of approved drugs (`drugs`) and brands (`brands`, D-386), then US natural features and counties (`features`), food and drink (`food`), fiction and myth (`fiction`), and notable people's names (`notable-names`, D-389), then the words of fictional names with their series (`fictional-names`, D-403), then the headwords the dictionary lacks (`headwords`, D-446) |
 | P-GEN-6 | Lines in each part a generator subagent writes | 50 (D-314) |
 | P-GEN-7 | Frequent words considered for generation | the 100,000 most frequent of wordfreq's English list (D-313, D-317, D-345) |
 | P-GEN-8 | Rejections of one chunk in a row before `/generate` stops | 3 (D-322) |
@@ -218,3 +218,9 @@ in manifest order (D-117).
 | P-REV-4 | A review chunk is rejected when | fewer than 8 hidden lines are right, or more than 10% of its lines fail |
 | P-REV-5 | Popularity from which a word with two parts of speech or etymologies in Wiktionary is asked about (REQ-REV-1) | 75 |
 | P-REV-6 | Parts of speech in a sense, at most (REQ-ENT-1) | 3 |
+| P-REV-7 | Meanings in a line of `order`, at most (REQ-REV-5) | 20, the first in today's order |
+| P-REV-8 | Popularity from which a spelling with one meaning is in stage B (REQ-REV-7) | 75 |
+| P-REV-9 | Titles in one request to Wikipedia for evidence (REQ-REV-8) | 50 |
+| P-REV-10 | Lines and hidden lines in a chunk (REQ-REV-11) | `order` 200 and 10; `say` 500 and 20; `contexts` 200 and 10; `search` 40 and none; `looks` 200 and 10. The pilot of M31 sets them again |
+| P-REV-11 | A chunk of these lists is rejected when | fewer than 80% of its hidden lines are right, or more than 10% of its lines fail |
+| P-REV-12 | Longest explainer of a word's use (REQ-REV-13) | 30 characters |

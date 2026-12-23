@@ -283,7 +283,7 @@ its table first.
 | REQ-RSP-2 | A syllable with primary stress is in capitals, and so is the only syllable of a one-word pronunciation (D-18). Every other syllable is in lower case, including one with secondary stress (D-17). |
 | REQ-RSP-3 | Vowels are written per table 5.1. "Closed" means the syllable has a closing consonant. |
 | REQ-RSP-4 | aɪ is "eye" when the syllable has no opening consonant, or its opening consonants end in j. Otherwise it is "y". |
-| REQ-RSP-5 | Consonants are written per table 5.2. An s is "ss" when it is the syllable's only closing consonant. ŋ is "n" when k or ɡ follows it in the same syllable. A stressed æ or ʌ directly followed by an ɹ that starts an unstressed syllable takes that ɹ as its closing consonant, written "rr": *marry* ˈmæɹi is MARR-ee, *hurry* ˈhʌɹi is HURR-ee (D-81). Only a pronunciation of REQ-IPA-10 can meet this case. |
+| REQ-RSP-5 | Consonants are written per table 5.2. The th of *this*, ð, has the letters of the th of *thin* and a line under them, the one mark a respelling has besides its letters (D-443): the converter gives the letters and says which of them are underlined, and the app draws the line; text alone, such as a copied line, has the letters without it. An s is "ss" when it is the syllable's only closing consonant. ŋ is "n" when k or ɡ follows it in the same syllable. A stressed æ or ʌ directly followed by an ɹ that starts an unstressed syllable takes that ɹ as its closing consonant, written "rr": *marry* ˈmæɹi is MARR-ee, *hurry* ˈhʌɹi is HURR-ee (D-81). Only a pronunciation of REQ-IPA-10 can meet this case. |
 | REQ-RSP-6 | A respelling is made only for an American English pronunciation, and only by this converter. It is never stored and never taken from a source or a model. |
 
 **Table 5.1. Vowels**
@@ -299,7 +299,7 @@ its table first.
 
 **Table 5.2. Consonants**
 
-p b t d k f v z h m n l w are themselves. ɡ is g, θ is th, ð is dh,
+p b t d k f v z h m n l w are themselves. ɡ is g, θ is th, ð is th with a line under it (D-443),
 ʃ is sh, ʒ is zh, tʃ is ch, dʒ is j, ŋ is ng, ɹ is r, j is y, s is s.
 
 ## 6. Original-language IPA (REQ-IPA-9)

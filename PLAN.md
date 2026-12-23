@@ -326,7 +326,7 @@ files in git, and the documents.
 - [x] **M29** Fictional names — 2026-12-21, in the same commit
 - [x] **R6** Review: cards, categories, and fictional names (M26–M29) *(review)* — 2026-12-22, commit "R6: review fixes"
 - [x] **M30** Clear cards: which meaning a sound belongs to — 2026-12-22, commit "M30: clear cards"
-- [ ] **M31** The full AI review — planned 2026-12-22, not started
+- [ ] **M31** The full AI review — in progress, begun 2026-12-22
 - [ ] **R7** Review: the cards and the AI review (M30, M31) *(review)*
 - [ ] **M22** Release — in progress; it waits for M30, M31, and R7 (D-435)
 - [ ] **M23** Bring your own key for AI answers (after version 1)
@@ -2138,7 +2138,7 @@ P-GEN-5. The rules change when the milestone begins.
 | A use of a word that is said its own way, without an explainer (*address*, noun and verb) | a few words written for it (D-442), from Wiktionary's definitions |
 | A pronunciation | never changed: measured, and the doubtful ones listed |
 
-- [ ] The rules above rewritten, and `CLAUDE.md` shortened: its milestone
+- [x] The rules above rewritten, and `CLAUDE.md` shortened: its milestone
   history moves to `docs/history.md`, since it goes into every batch.
 - [ ] **The "th" of *this*** written th with a line under it (D-443), on
   cards and in Favorites; in copied text the letters alone. Done first,
