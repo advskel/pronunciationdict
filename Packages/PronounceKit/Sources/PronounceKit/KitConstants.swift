@@ -215,6 +215,10 @@ internal enum KitConstants {
     /// close, after the comparison of REQ-MRG-2 (D-290).
     internal static let closeEdits = 1
 
+    /// REQ-REV-14: the most phonemes inserted, deleted, or substituted in a pronunciation that is
+    /// two off and not far.
+    internal static let twoOffEdits = 2
+
     /// P-REV-6: the most parts of speech a sense has (REQ-ENT-1).
     internal static let longestSense = 3
 

@@ -108,4 +108,15 @@ internal struct PronunciationScoreTests {
             #expect(!score.isClose || score.hasRightStress)
         }
     }
+
+    @Test
+    internal func `REQ-REV-14 the distance is the nearest accepted sound's class`() throws {
+        #expect(try Self.score("ˈæfəksəz", "ˈæfɪksɪz").distance == .same)
+        #expect(try Self.score("ˈpibɑdi", "ˈpibədi").distance == .oneOff)
+        #expect(try Self.score("ˈpɛbɑdi", "ˈpibədi").distance == .twoOff)
+        #expect(try Self.score("ˈmɑntəɹeɪ", "ˌmɑntəˈɹeɪ").distance == .twoOff)
+        #expect(try Self.score("ˈkætəlɔɡ", "ˈpibədi").distance == .far)
+        #expect(try Self.score("ˈpibɑdi", "ˈkætəlɔɡ", "ˈpibədi").distance == .oneOff)
+        #expect(SoundDistance.nearestFirst == SoundDistance.nearestFirst.sorted())
+    }
 }

@@ -34,6 +34,9 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
     /// No build has written a report yet.
     case noReport
 
+    /// The private references cannot be used as REQ-EVAL-7 says: why.
+    case referenceRefused(String)
+
     /// The server asked to wait (HTTP 429 or 503): the address, and the seconds its
     /// `Retry-After` asked for, if it gave them (D-155).
     case serverBusy(url: String, retryAfter: Int?)
@@ -89,7 +92,7 @@ internal enum PipelineError: Error, Equatable, CustomStringConvertible {
         case .noImporter(let code):
             "\(code) has no importer yet."
 
-        case .badChunk(let reason):
+        case .badChunk(let reason), .referenceRefused(let reason):
             reason
 
         case .unknownSource(let code, let known):
