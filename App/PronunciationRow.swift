@@ -55,7 +55,7 @@ internal struct PronunciationRow: View {
                     .foregroundStyle(.secondary)
             }
             if let respelling = pronunciation.respelling {
-                Text(verbatim: respelling)
+                RespellingText(respelling: respelling)
                     .font(.cardRespelling)
                     .alignmentGuide(.respellingLine) { $0[VerticalAlignment.center] }
             }

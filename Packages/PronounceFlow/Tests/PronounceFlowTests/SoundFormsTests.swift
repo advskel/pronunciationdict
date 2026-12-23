@@ -75,7 +75,7 @@ internal struct SoundFormsTests {
         #expect(
             card.pronunciations.map(\.sourceNames)
                 == [["Wikipedia", "Misaki (gold)", "AmEPD", "CMUdict"]])
-        #expect(card.pronunciations.first?.respelling == "ROH-ziz")
+        #expect(card.pronunciations.first?.respelling?.text == "ROH-ziz")
     }
 
     @Test

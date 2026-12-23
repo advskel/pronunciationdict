@@ -39,7 +39,7 @@ internal struct CardBuilderTests {
         let common = try #require(place.pronunciations.first)
         #expect(common.label == .common)
         #expect(common.ipa == "ˈpibədi")
-        #expect(common.respelling == "PEE-buh-dee")
+        #expect(common.respelling?.text == "PEE-buh-dee")
         #expect(common.languageName == nil)
         #expect(common.sourceNames == ["Wikipedia"])
         #expect(common.flags.isEmpty)
@@ -110,13 +110,22 @@ internal struct CardBuilderTests {
     }
 
     @Test
+    internal func `D-443 a card says which letters have a line under them`() async throws {
+        let either = try #require(try await Self.fixtureCards("either").first)
+        let respelling = try #require(either.pronunciations.first?.respelling)
+        #expect(respelling.text == "EE-ther")
+        #expect(respelling.runs.map(\.letters) == ["EE-", "th", "er"])
+        #expect(respelling.runs.map(\.isUnderlined) == [false, true, false])
+    }
+
+    @Test
     internal func `REQ-UI-12 an AI answer may be wrong, and keeps its source`() async throws {
         let rizz = try #require(try await Self.fixtureCards("rizz").first)
         let answer = try #require(rizz.pronunciations.first)
         #expect(answer.label == .aiAnswer)
         #expect(answer.flags == [.mayBeWrong])
         #expect(answer.sourceNames == ["AI answers"])
-        #expect(answer.respelling == "RIZ")
+        #expect(answer.respelling?.text == "RIZ")
     }
 
     @Test
@@ -126,7 +135,7 @@ internal struct CardBuilderTests {
         #expect(local.flags == [.checked])
         #expect(local.sourceNames == ["Override list", "Wikipedia"])
         #expect(local.wikipediaArticles.map(\.title) == ["Worcester, Massachusetts"])
-        #expect(local.respelling == "WUUSS-ter")
+        #expect(local.respelling?.text == "WUUSS-ter")
     }
 
     @Test
@@ -198,7 +207,7 @@ internal struct CardBuilderTests {
         let shown = try #require(card.pronunciations.first)
         #expect(shown.label == label)
         #expect(shown.flags.isEmpty)
-        #expect(shown.respelling == "ROHZ")
+        #expect(shown.respelling?.text == "ROHZ")
     }
 
     @Test

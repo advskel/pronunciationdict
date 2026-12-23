@@ -45,19 +45,19 @@ internal struct RespellingConverterTests {
     /// - Parameters:
     ///   - text: The pronunciation.
     ///   - form: The form it is valid in.
-    /// - Returns: Its respelling.
+    /// - Returns: Its respelling's letters.
     /// - Throws: `IPAError` when it is not valid.
     private static func respell(_ text: String, form: IPAForm = .generalAmerican) throws
         -> String
     {
-        RespellingConverter.respell(try AmericanIPA(text, form: form))
+        RespellingConverter.respell(try AmericanIPA(text, form: form)).text
     }
 
     @Test(arguments: table)
     internal func `REQ-RSP-1 the respelling table of 03 section 7`(_ row: RespellingVector) throws {
         let ipa = try AmericanIPA(row.ipa)
         #expect(ipa.text == row.ipa)
-        #expect(RespellingConverter.respell(ipa) == row.respelling)
+        #expect(RespellingConverter.respell(ipa).text == row.respelling)
     }
 
     @Test
@@ -69,7 +69,7 @@ internal struct RespellingConverterTests {
         // The only syllable of a one-word pronunciation is in capitals (D-18).
         #expect(try Self.respell("ˈkɑtʃ") == "KAHCH")
         // An unstressed one-syllable word of several words is not.
-        #expect(try Self.respell("ðə ˈkɑtʃ") == "dhuh KAHCH")
+        #expect(try Self.respell("ðə ˈkɑtʃ") == "thuh KAHCH")
     }
 
     @Test
@@ -99,13 +99,13 @@ internal struct RespellingConverterTests {
     @Test
     internal func `REQ-RSP-5 the consonants of table 5.2`() throws {
         #expect(try Self.respell("ɡɪθ") == "GITH")
-        #expect(try Self.respell("ˈðɛʃ") == "DHESH")
+        #expect(try Self.respell("ˈðɛʃ") == "THESH")
         #expect(try Self.respell("ˈʒɪtʃ") == "ZHICH")
         #expect(try Self.respell("ˈdʒɪŋ") == "JING")
         #expect(try Self.respell("ˈjɛɹ") == "YAIR")
         let letters = [
             "p": "P", "b": "B", "t": "T", "d": "D", "k": "K", "ɡ": "G", "f": "F", "v": "V",
-            "θ": "TH", "ð": "DH", "s": "S", "z": "Z", "ʃ": "SH", "ʒ": "ZH", "h": "H", "tʃ": "CH",
+            "θ": "TH", "ð": "TH", "s": "S", "z": "Z", "ʃ": "SH", "ʒ": "ZH", "h": "H", "tʃ": "CH",
             "dʒ": "J", "m": "M", "n": "N", "ŋ": "NG", "l": "L", "ɹ": "R", "j": "Y", "w": "W",
         ]
         #expect(letters.count == IPASymbols.consonants.count)
@@ -167,7 +167,7 @@ internal struct RespellingConverterTests {
     internal func `D-77 rule 4 moves no stress mark`() throws {
         let metro = try AmericanIPA("ˈmɛˌtɹoʊ")
         #expect(metro.text == "ˈmɛˌtɹoʊ")
-        #expect(RespellingConverter.respell(metro) == "MET-roh")
+        #expect(RespellingConverter.respell(metro).text == "MET-roh")
     }
 
     @Test

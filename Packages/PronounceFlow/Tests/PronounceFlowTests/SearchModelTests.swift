@@ -70,7 +70,7 @@ internal struct SearchModelTests {
         }
         let place = try #require(cards.first { $0.kinds == [.place] })
         #expect(place.pronunciations.first?.ipa == "ˈpibədi")
-        #expect(place.pronunciations.first?.respelling == "PEE-buh-dee")
+        #expect(place.pronunciations.first?.respelling?.text == "PEE-buh-dee")
     }
 
     @Test

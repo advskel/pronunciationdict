@@ -41,7 +41,7 @@ internal struct OtherSoundRow: View {
     /// The respelling, the IPA, and whose the sound is.
     @ViewBuilder private var texts: some View {
         if let respelling = pronunciation.respelling {
-            Text(verbatim: respelling)
+            RespellingText(respelling: respelling)
                 .font(.body)
         }
         // D-168: an original-language IPA stands without slashes. D-331: how it is read.

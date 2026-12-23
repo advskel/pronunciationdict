@@ -124,7 +124,7 @@ internal struct GeneratorInstructionsTests {
             #expect(!itemKeys.contains(SpellingKeys.searchKey(spelling)), "\(spelling)")
         }
         let accepted = items.flatMap(\.accepted)
-        let respellings = Set(accepted.map(RespellingConverter.respell))
+        let respellings = Set(accepted.map { RespellingConverter.respell($0).text })
         // Version 2's "PEE-buh-dee" answered the item Peabody (R4-6).
         #expect(respellings.contains("PEE-buh-dee"))
         for respelling in givenRespellings {

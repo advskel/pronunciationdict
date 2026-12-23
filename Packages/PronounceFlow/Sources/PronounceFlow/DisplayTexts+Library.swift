@@ -237,7 +237,7 @@ extension DisplayTexts {
     }
 
     /// The part of the copied line that says the pronunciation: its IPA between slashes, then
-    /// its respelling when it has one (D-252).
+    /// the letters of its respelling when it has one, with no line under any (D-252, D-443).
     ///
     /// - Parameter pronunciation: The pronunciation.
     /// - Returns: The part, such as `/ˈpibədi/, PEE-buh-dee`.
@@ -245,6 +245,6 @@ extension DisplayTexts {
         guard let respelling = pronunciation.respelling else {
             return ipa(of: pronunciation)
         }
-        return String(localized: commaJoin(ipa(of: pronunciation), respelling))
+        return String(localized: commaJoin(ipa(of: pronunciation), respelling.text))
     }
 }

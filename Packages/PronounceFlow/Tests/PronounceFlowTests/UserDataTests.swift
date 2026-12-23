@@ -82,12 +82,26 @@ internal struct UserDataTests {
         #expect(relaunched.userData.favorites.count == 1)
         #expect(favorite.key.spelling == "Peabody")
         #expect(favorite.card?.context == "Peabody, Massachusetts")
-        #expect(favorite.card?.pronunciations.first?.respelling == "PEE-buh-dee")
+        #expect(favorite.card?.pronunciations.first?.respelling?.text == "PEE-buh-dee")
         #expect(relaunched.userData.recentSearches.map(\.query) == ["Peabody"])
         #expect(relaunched.showsRecentSearches)
         #expect(!relaunched.showsHint)
         await relaunched.submit(favorite: favorite)
         #expect(Self.cards(relaunched).contains { $0.spelling == "Peabody" })
+    }
+
+    @Test
+    internal func `D-443 a favorite has the line under the th of either`() async throws {
+        let url = Self.newFile()
+        defer { Self.remove(url) }
+        let model = await Self.started(with: await Self.data(at: url))
+        model.query = "either"
+        await model.submit()
+        await model.userData.toggleFavorite(try #require(Self.cards(model).first))
+        let favorite = try #require(model.userData.favorites.first)
+        let respelling = try #require(favorite.card?.pronunciations.first?.respelling)
+        #expect(respelling.text == "EE-ther")
+        #expect(respelling.runs.filter(\.isUnderlined).map(\.letters) == ["th"])
     }
 
     @Test

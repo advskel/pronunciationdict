@@ -19,18 +19,17 @@ internal struct DisplayTextsLibraryTests {
     ///
     /// - Parameters:
     ///   - spelling: The spelling.
-    ///   - ipa: The IPA.
-    ///   - respelling: The respelling.
+    ///   - ipa: The IPA, which gives the respelling.
     ///   - context: The context.
     ///   - flags: The marks.
     /// - Returns: The card.
+    /// - Throws: `IPAError` when the IPA is not valid.
     private static func copyCard(
         _ spelling: String,
         ipa: String,
-        respelling: String?,
         context: String = "",
         flags: [PronunciationFlag] = []
-    ) -> EntryCard {
+    ) throws -> EntryCard {
         let kind: EntryKind = context.isEmpty ? .word : .place
         let meaning = CardMeaning(kind: kind, context: context)
         return EntryCard(
@@ -41,7 +40,7 @@ internal struct DisplayTextsLibraryTests {
                 CardPronunciation(
                     label: .common,
                     ipa: ipa,
-                    respelling: respelling,
+                    respelling: RespellingConverter.respell(try AmericanIPA(ipa)),
                     americanIPA: nil,
                     language: .americanEnglish,
                     note: nil,
@@ -53,7 +52,7 @@ internal struct DisplayTextsLibraryTests {
                 CardPronunciation(
                     label: .also,
                     ipa: "lɪv",
-                    respelling: "LIV",
+                    respelling: RespellingConverter.respell(try AmericanIPA("lɪv")),
                     americanIPA: nil,
                     language: .americanEnglish,
                     note: nil,
@@ -68,21 +67,23 @@ internal struct DisplayTextsLibraryTests {
 
     @Test
     internal func `D-252 the copied line is the first pronunciation, with any context`() throws {
-        let place = Self.copyCard(
+        let place = try Self.copyCard(
             "Peabody",
             ipa: "ˈpibədi",
-            respelling: "PEE-buh-dee",
             context: "Peabody, Massachusetts"
         )
         #expect(
             DisplayTexts.copiedLine(of: place)
                 == "Peabody (Peabody, Massachusetts): /ˈpibədi/, PEE-buh-dee")
-        let live = Self.copyCard("live", ipa: "laɪv", respelling: "LYV")
+        let live = try Self.copyCard("live", ipa: "laɪv")
         #expect(DisplayTexts.copiedLine(of: live) == "live: /laɪv/, LYV")
-        let guess = Self.copyCard(
-            "delulu", ipa: "dəˈlulu", respelling: "duh-LOO-loo", flags: [.mayBeWrong])
+        let guess = try Self.copyCard(
+            "delulu", ipa: "dəˈlulu", flags: [.mayBeWrong])
         #expect(
             DisplayTexts.copiedLine(of: guess) == "delulu: /dəˈlulu/, duh-LOO-loo (may be wrong)")
+        // D-443: the copied line has the letters of the th of *this*, without the line under them.
+        let the = try Self.copyCard("the", ipa: "ðə")
+        #expect(DisplayTexts.copiedLine(of: the) == "the: /ðə/, THUH")
         #expect(DisplayTexts.copiedLine(of: Self.emptyCard) == "Rose")
         #expect(try DisplayTextsTests.filled("%@: %@", "live", "x") == "live: x")
         #expect(try DisplayTextsTests.filled("%@ (%@): %@", "a", "b", "c") == "a (b): c")

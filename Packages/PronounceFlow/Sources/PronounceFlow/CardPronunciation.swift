@@ -8,8 +8,9 @@ public struct CardPronunciation: Sendable, Hashable {
     /// The IPA, without slashes (REQ-ENT-4).
     public let ipa: String
 
-    /// The respelling, made here and never stored (REQ-ENT-8); nil for another language.
-    public let respelling: String?
+    /// The respelling, made here and never stored (REQ-ENT-8), with the letters that have a line
+    /// under them (REQ-UI-11, D-443); nil for another language.
+    public let respelling: Respelling?
 
     /// The pronunciation in its American form, which the Listen button speaks through its
     /// speech form (REQ-UI-22, REQ-SPK-3); nil for another language, which is never spoken
@@ -69,7 +70,7 @@ public struct CardPronunciation: Sendable, Hashable {
     public init(
         label: PronunciationLabel,
         ipa: String,
-        respelling: String?,
+        respelling: Respelling?,
         americanIPA: AmericanIPA?,
         language: LanguageTag,
         note: String?,

@@ -30,9 +30,13 @@ internal enum RespellingTables {
 
     /// Consonants not written as themselves (table 5.2).
     internal static let consonants: [String: String] = [
-        "ɡ": "g", "θ": "th", "ð": "dh", "ʃ": "sh", "ʒ": "zh", "tʃ": "ch", "dʒ": "j", "ŋ": "ng",
+        "ɡ": "g", "θ": "th", "ð": "th", "ʃ": "sh", "ʒ": "zh", "tʃ": "ch", "dʒ": "j", "ŋ": "ng",
         "ɹ": "r", "j": "y",
     ]
+
+    /// The consonant whose letters have a line under them, which tells the th of *this* from the
+    /// th of *thin* (REQ-RSP-5, D-443).
+    internal static let underlined = "ð"
 
     /// The s written "ss" when it alone closes a syllable (REQ-RSP-5).
     internal static let sibilant = "s"
