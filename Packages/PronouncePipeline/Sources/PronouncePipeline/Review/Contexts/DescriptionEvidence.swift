@@ -91,7 +91,7 @@ internal struct DescriptionEvidence {
             .prefix(PipelineConstants.evidenceOtherMeanings)
         return (near + others).map { index in
             EvidencePiece(
-                text: "Wikipedia, one of the meanings of \(page.title): \(lines[index])",
+                text: "Wikipedia, \(page.title) may be: \(lines[index])",
                 link: EvidencePiece.link(to: page.title, on: PipelineConstants.wikipediaLink)
             )
         }

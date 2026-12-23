@@ -84,10 +84,10 @@ internal struct DescriptionEvidenceTests {
             [EvidenceFixture.meanings("Albus", Self.albus)])
         #expect(
             pieces.map(\.text) == [
-                "Wikipedia, one of the meanings of Albus: Albus Dumbledore, headmaster in the "
+                "Wikipedia, Albus may be: Albus Dumbledore, headmaster in the "
                     + "Harry Potter novels",
-                "Wikipedia, one of the meanings of Albus: Albus Smith (born 1980), a rower",
-                "Wikipedia, one of the meanings of Albus: Mark Albus, a judge",
+                "Wikipedia, Albus may be: Albus Smith (born 1980), a rower",
+                "Wikipedia, Albus may be: Mark Albus, a judge",
             ])
         // The lines under "See also" name other things.
         let coin = try Self.pieces(
@@ -116,13 +116,21 @@ internal struct DescriptionEvidenceTests {
                         #"{"glosses": ["Form of X."], "form_of": [{"word": "X"}]}"#,
                     ]
                 ),
+                // Another part of speech of that word is no form of this one.
+                EvidenceFixture.defined("Arês", "noun", [#"{"glosses": ["A battle."]}"#]),
+                EvidenceFixture.defined(
+                    "Ares", "name", [#"{"glosses": ["Synonym of Mars (god)."]}"#]),
+                EvidenceFixture.defined("Mars", "name", [#"{"glosses": ["God of war."]}"#]),
                 Data(#"{"word": "Ares", "lang": "German", "lang_code": "de"}"#.utf8),
             ])
         #expect(
             pieces == [
                 EvidencePiece(
                     text: "Wiktionary, proper noun: form of Arês: The Greek god of war.",
-                    link: "https://en.wiktionary.org/wiki/Ar%C3%AAs")
+                    link: "https://en.wiktionary.org/wiki/Ar%C3%AAs"),
+                EvidencePiece(
+                    text: "Wiktionary, proper noun: form of Mars: God of war.",
+                    link: "https://en.wiktionary.org/wiki/Mars"),
             ])
     }
 
@@ -165,7 +173,8 @@ internal struct DescriptionEvidenceTests {
         #expect(
             text == #"{"definitions":[{"gloss":"A low sound.","part":"noun"},"#
                 + #"{"gloss":"A fish.","part":"noun"},{"gloss":"Low.","part":"adjective"},"#
-                + #"{"gloss":"A singer.","part":"noun"}],"spelling":"bass"}"# + "\n")
+                + #"{"gloss":"A singer.","part":"noun"},{"gloss":"A guitar.","part":"noun"},"#
+                + #"{"gloss":"Old.","part":"noun"}],"spelling":"bass"}"# + "\n")
     }
 
     @Test

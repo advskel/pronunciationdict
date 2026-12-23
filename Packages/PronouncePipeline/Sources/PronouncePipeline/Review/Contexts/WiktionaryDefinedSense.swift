@@ -1,3 +1,5 @@
+import Foundation
+
 /// One sense of a line of the kaikki.org extract, of which the definition is read, and the word it
 /// is a form of (REQ-REV-8).
 internal struct WiktionaryDefinedSense: Decodable, Sendable {
@@ -22,6 +24,12 @@ internal struct WiktionaryDefinedSense: Decodable, Sendable {
         case tags = "tags"
     }
 
+    /// How a sense begins that only names another word for the same thing.
+    private static let synonym = "Synonym of "
+
+    /// The characters that may follow that word.
+    private static let synonymEnds: Set<Character> = [".", ",", ";", ":", "("]
+
     /// The tags of a sense no longer used, which comes after the others.
     private static let oldTags: Set<String> = ["archaic", "obsolete"]
 
@@ -45,8 +53,19 @@ internal struct WiktionaryDefinedSense: Decodable, Sendable {
         let targets =
             (try container.decodeIfPresent([Target].self, forKey: .altOf) ?? [])
             + (try container.decodeIfPresent([Target].self, forKey: .formOf) ?? [])
-        base = targets.compactMap(\.word).first
+        base = targets.compactMap(\.word).first ?? Self.synonym(in: gloss)
         let tags = try container.decodeIfPresent([String].self, forKey: .tags) ?? []
         isOld = !Self.oldTags.isDisjoint(with: tags)
+    }
+    /// The word a sense gives as another name of the same thing, as in "Synonym of Marcionism.".
+    ///
+    /// - Parameter gloss: The definition.
+    /// - Returns: The word, or nil for a definition of another form.
+    private static func synonym(in gloss: String) -> String? {
+        guard gloss.hasPrefix(synonym) else {
+            return nil
+        }
+        let word = gloss.dropFirst(synonym.count).prefix { !synonymEnds.contains($0) }
+        return word.isEmpty ? nil : word.trimmingCharacters(in: .whitespaces)
     }
 }

@@ -37,7 +37,7 @@ extension PipelineConstants {
     internal static let evidenceLineLength = 600
 
     /// REQ-REV-9: the characters of an article's start in a line.
-    internal static let evidenceArticleLength = 260
+    internal static let evidenceArticleLength = 200
 
     /// REQ-REV-9: the characters of any other piece of evidence.
     internal static let evidencePieceLength = 120
@@ -52,11 +52,15 @@ extension PipelineConstants {
     /// REQ-REV-9: the definitions of Wiktionary in a line, at most.
     internal static let evidenceGlosses = 5
 
-    /// REQ-REV-13: the definitions given for each part of speech of a word, at most.
-    internal static let definitionsOfPart = 3
+    /// REQ-REV-13: the definitions given for each part of speech of a split word, at most: enough
+    /// for *address*, whose sixth as a noun is where someone lives.
+    internal static let definitionsOfPart = 6
+
+    /// REQ-REV-8: the definitions followed from a word that is only a form of another, at most.
+    internal static let definitionsFollowed = 3
 
     /// REQ-REV-13: the characters of a definition.
-    internal static let definitionLength = 120
+    internal static let definitionLength = 100
 
     /// REQ-REV-8: the fewest letters of a word by which a description and evidence are compared.
     internal static let shortestContentWord = 4

@@ -40,8 +40,8 @@ internal struct WiktionaryDefinitions {
     /// The entries of those words, in the file's order.
     private var sections: [String: [Section]] = [:]
 
-    /// The first definitions of every other word.
-    private var others: [String: [String]] = [:]
+    /// The first definitions of every other word, by its part of speech.
+    private var others: [String: [String: [String]]] = [:]
 
     /// Reads JSON.
     private let decoder = JSONDecoder()
@@ -90,10 +90,10 @@ internal struct WiktionaryDefinitions {
             sections[word, default: []].append(Section(part: entry.part, senses: senses))
         } else {
             let own = senses.filter { $0.base == nil }.map(\.gloss)
-            let known = others[word] ?? []
-            let left = PipelineConstants.definitionsOfPart - known.count
+            let known = others[word]?[entry.part] ?? []
+            let left = PipelineConstants.definitionsFollowed - known.count
             if left > 0, !own.isEmpty {
-                others[word] = known + own.prefix(left)
+                others[word, default: [:]][entry.part] = known + own.prefix(left)
             }
         }
     }
@@ -111,7 +111,7 @@ internal struct WiktionaryDefinitions {
             for section in own where section.senses.count > place {
                 let sense = section.senses[place]
                 // REQ-REV-8: "alternative form of" is followed once.
-                let meant = sense.base.map(firstGlosses) ?? []
+                let meant = sense.base.map { glosses(of: $0, as: section.part) } ?? []
                 if let base = sense.base, !meant.isEmpty {
                     found += meant.map { gloss in
                         Definition(
@@ -127,15 +127,19 @@ internal struct WiktionaryDefinitions {
         return found.filter { seen.insert($0).inserted }
     }
 
-    /// The first definitions of a word that are its own.
+    /// The first definitions of a word as one part of speech that are its own.
     ///
-    /// - Parameter word: The word.
-    /// - Returns: The definitions.
-    private func firstGlosses(of word: String) -> [String] {
+    /// - Parameters:
+    ///   - word: The word.
+    ///   - part: The part of speech.
+    /// - Returns: The definitions; none when the word is not used so.
+    private func glosses(of word: String, as part: String) -> [String] {
         guard let own = sections[word] else {
-            return others[word] ?? []
+            return others[word]?[part] ?? []
         }
-        let glosses = own.flatMap(\.senses).filter { $0.base == nil }.map(\.gloss)
-        return Array(glosses.prefix(PipelineConstants.definitionsOfPart))
+        let senses = own.filter { $0.part == part }
+            .flatMap(\.senses)
+            .filter { $0.base == nil }
+        return senses.prefix(PipelineConstants.definitionsFollowed).map(\.gloss)
     }
 }

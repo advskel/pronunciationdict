@@ -89,7 +89,8 @@ internal enum WikipediaText {
         let marked = unlinked(line).replacing(#/'{2,5}/#, with: "")
         let text = html(marked) ?? ""
         return text.replacing(#/\s*\([\s,;:]*\)/#, with: "")
-            .replacing(#/\(\s*[,;:]\s*/#, with: "(")
+            .replacing(#/\(\s*[,;:][\s,;:]*/#, with: "(")
+            .replacing(#/[\s,;:]+\)/#, with: ")")
             .replacing(#/\s+([,.;:)])/#) { $0.output.1 }
     }
 

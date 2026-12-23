@@ -18,13 +18,15 @@ piece of evidence is about the same thing.
 
 `number | spelling | kind, with its context after a dot | description | evidence`, each piece of
 evidence in a cell of its own that begins with its number. A line without evidence ends after the
-description.
+description. "Wikipedia, Arlberg (Massif in Austria): …" is an article, with its title, its own short
+description, and its start; "Wikipedia, Triss may be: …" is one line of a page that lists what a name
+can mean. A text that ends in … was cut.
 
 ```
 1 | Arlberg | place | Mountain pass in western Austria | 1 Wikipedia, Arlberg (Massif in Austria): The Arlberg is a massif between Vorarlberg and Tyrol in Austria, crossed by a pass of the same name.
 2 | Ichinomiya | place | City in Aichi Prefecture, Japan | 1 Wikipedia, Ichinomiya: Ichinomiya is a Japanese historical term for the highest-ranked Shinto shrine of a province.
 3 | Tisiphone | myth | Greek goddess of the hunt | 1 Wikipedia, Tisiphone (Greek mythological figure): Tisiphone was one of the three Erinyes, or Furies, who punished murder. | 2 Wiktionary, proper noun: One of the Furies.
-4 | Triss | fiction · The Witcher | Sorceress in the Witcher stories | 1 Wikipedia, one of the meanings of Triss: Triss Merigold, a sorceress in The Witcher | 2 Wikipedia, one of the meanings of Triss: Triss (group), a Welsh pop trio
+4 | Triss | fiction · The Witcher | Sorceress in the Witcher stories | 1 Wikipedia, Triss may be: Triss Merigold, a sorceress in The Witcher | 2 Wikipedia, Triss may be: Triss (group), a Welsh pop trio
 5 | Snackwell | brand | Low-fat cookie brand
 6 | Halpert | brand | Maker of luggage | 1 Wikipedia, Halpert: Halpert is a surname. Notable people with the surname include:
 ```
