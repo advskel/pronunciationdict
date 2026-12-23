@@ -1,6 +1,6 @@
 # Instructions for the review of spellings with several meanings or sounds
 
-Version 2, December 22, 2026. This file is the whole brief (REQ-REV-6, D-433). It is given to each
+Version 3, December 22, 2026. This file is the whole brief (REQ-REV-6, D-433). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it answers from what it knows, then writes its answers to the files its
 prompt names.
@@ -62,11 +62,17 @@ Write one JSON object for each line:
 - `order`: the numbers of one to three meanings, **the one most Americans mean first when they look
   the spelling up**. Name as many as you are sure of; the others follow as they are. Leave it out
   when the line has one meaning, or when you cannot tell at all.
-  - An ordinary word comes before a rare name, and before a place or a thing that few know.
-  - A very well-known person, place, or brand comes before an obscure one, and before a word that
-    few use.
-  - Of people or places with one name, the best known first. A surname that many people have comes
-    before one little-known person who has it.
+  - An ordinary word comes before a name, and before a place or a thing that few know. A word that
+    few use comes after what people do look for.
+  - **What is general comes before its examples.** A plain name (`Name · surname`) comes before the
+    people and the characters who have it, and they follow, the best known first: the name *Frey*,
+    then Glenn Frey, then James Frey. That a person is famous is no reason to change this: *Ali* and
+    *Chavez* are names first, though many think of Muhammad Ali and Cesar Chavez.
+  - You may make an exception, rarely: put a person or a character first when the spelling means
+    hardly anything else to Americans, as *Shakira* does; or when that person says the name in
+    another way than people with the name do, and it is the way people look for.
+  - A place or a brand is no example of a name. One that most Americans mean comes before the name;
+    any other comes after it. Of several places, the best known first.
 - `say`: for a meaning with two sounds or more, the letter of the sound that most Americans use for
   it. Any letter of the line will do: when a meaning has a sound that belongs to another meaning,
   give the letter of the right one, though the meaning has only one sound. Judge a person by how the

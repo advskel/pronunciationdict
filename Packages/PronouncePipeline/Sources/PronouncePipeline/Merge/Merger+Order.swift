@@ -125,7 +125,8 @@ extension Merger {
     /// the US places among them by population (REQ-IDX-3, D-362, D-399, D-420).
     ///
     /// What is named after the spelling comes after all others: *Nice* is a city before it is the
-    /// Nice biscuit (`isNamedAfter(_:)`).
+    /// Nice biscuit (`isNamedAfter(_:)`). And on each card the plain word or name comes before the
+    /// people and the characters who have it (`GeneralFirst`, D-452).
     ///
     /// - Parameter outcome: The entries with the order of each spelling's kinds.
     /// - Returns: The entries.
@@ -153,6 +154,8 @@ extension Merger {
         var entries = placed.map(\.entry)
         Self.orderPlacesByPopulation(
             &entries, leading: placed.map(\.leads), populations: placePopulations)
+        // D-452: last, among the entries that share a card.
+        GeneralFirst.apply(to: &entries)
         return entries
     }
 }

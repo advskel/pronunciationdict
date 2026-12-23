@@ -1,6 +1,6 @@
 # Instructions for the second look at a proposed change
 
-Version 2, December 22, 2026. This file is the whole brief (REQ-REV-10, D-433). It is given to each
+Version 3, December 22, 2026. This file is the whole brief (REQ-REV-10, D-433). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it answers from what it knows, then writes its answers to the files its
 prompt names.
@@ -29,7 +29,11 @@ parentheses. The versions name meanings by those numbers.
 ## How to pick
 
 - **Which order:** what most Americans mean when they look the spelling up comes first. An ordinary
-  word comes before a rare name; a very well-known person, place, or brand before an obscure one.
+  word comes before a rare name; a very well-known place or brand before an obscure one. What is
+  general comes before its examples: a plain name before the people and the characters who have it,
+  even famous ones, and of those the best known first. A person or a character comes first only when
+  the spelling means hardly anything else, as *Shakira* does, or when that person's way to say it is
+  the one people look for.
 - **How do most Americans say it:** a person's name as the person says it, a town as the people there
   say it, a word as most Americans say it in that use, and a little word such as *to* in its full
   form, not the weak one.
