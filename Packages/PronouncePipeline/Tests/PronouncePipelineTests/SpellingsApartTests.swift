@@ -185,7 +185,7 @@ internal struct SpellingsApartTests {
             try MergeFixture.word("moby", "sake", ["seɪk"]),
         ])
         #expect(
-            Self.words(result) == ["cafe: kæˈfeɪ kəˈfeɪ", "öre: ˈɝə ˈɔɹə", "saké: seɪk sake"])
+            Self.words(result) == ["cafe: kæˈfeɪ kəˈfeɪ", "saké: seɪk sake", "öre: ˈɝə ˈɔɹə"])
         #expect(result.accentsApart == 0)
     }
 

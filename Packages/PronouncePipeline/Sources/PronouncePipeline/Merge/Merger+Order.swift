@@ -64,27 +64,6 @@ extension Merger {
         }
     }
 
-    /// Orders entries by `EntryPlace`: the order of entries whose kinds have one place among their
-    /// spelling's (REQ-IDX-3, D-114, D-429).
-    ///
-    /// - Parameters:
-    ///   - first: One entry.
-    ///   - second: Another.
-    /// - Returns: True when `first` comes first.
-    internal static func sorts(_ first: Entry, _ second: Entry) -> Bool {
-        EntryPlace(first).precedes(EntryPlace(second))
-    }
-
-    /// Entries in the order of `EntryPlace`, each place made once.
-    ///
-    /// - Parameter drafts: The entries.
-    /// - Returns: The entries in order.
-    internal static func inOrder(_ drafts: [EntryDraft]) -> [EntryDraft] {
-        drafts.map { (draft: $0, place: EntryPlace($0)) }
-            .sorted { $0.place.precedes($1.place) }
-            .map(\.draft)
-    }
-
     /// How near an entry's context is to its spelling.
     ///
     /// - Parameter entry: The entry.
@@ -154,14 +133,15 @@ extension Merger {
     ///   a context.
     internal func sorted(_ outcome: CategoryOutcome) throws(PipelineError) -> [Entry] {
         try Self.checkDistinct(outcome.drafts.map(\.entry))
-        let placed = outcome.drafts.map { draft in
+        let places = EntryPlace.places(of: outcome.drafts)
+        let placed = zip(outcome.drafts, places).map { draft, place in
             let entry = draft.entry
             let rank = Self.isNamedAfter(entry) ? Int.max : outcome.rank(of: draft.entryID)
             let main = outcome.mainSounds[ExactText(draft.entryID.mergeKey)]
             let isMainSound = main.map { draft.sounds.first?.isNearlySame(as: $0) == true } ?? false
             return Placed(
                 entry: entry,
-                place: EntryPlace(draft),
+                place: place,
                 rank: rank,
                 isBare: entry.isBare && entry.kind != .person,
                 leads: rank == 0 && isMainSound,

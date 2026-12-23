@@ -114,7 +114,7 @@ internal struct Merger: Sendable {
             drafts.append(try EntryDraft(entryID: entryID, units: units, names: names))
         }
         let forms = drafts.map(\.entryID.form)
-        drafts = Self.inOrder(drafts)
+        drafts = EntryPlace.inOrder(drafts)
         // REQ-MRG-11, D-400: the lookup answers these from the entries that stay.
         let possessives = PossessiveFilter.leftOut(
             among: drafts.map(\.entry), keeping: Set(evidence.possessiveBrands.keys))
