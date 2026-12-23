@@ -6,7 +6,7 @@
 internal struct ReviewProposal: Codable, Hashable, Sendable {
     /// What names the change for good: its list, what it is about, and both versions. An accepted
     /// look holds only while this is the same.
-    internal var id: String {
+    internal var identity: String {
         [list, subject, about, today, proposed].joined(separator: "\u{1F}")
     }
 
