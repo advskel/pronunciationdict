@@ -1,5 +1,3 @@
-import PronounceKit
-
 /// A line of the review's list `looks`, asked or hidden (REQ-REV-10, REQ-REV-11): a change that one
 /// reviewer proposed, as two versions of which the line does not say which is today's.
 internal struct LookLine: ReviewLine {

@@ -1,5 +1,4 @@
 import Foundation
-import PronounceKit
 import Testing
 
 @testable import PronouncePipeline

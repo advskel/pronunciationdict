@@ -1,5 +1,3 @@
-import PronounceKit
-
 /// A line of the review's list `order`, asked or hidden (REQ-REV-5, REQ-REV-6, REQ-REV-11).
 internal struct OrderLine: ReviewLine {
     /// What it asks, which says nothing of the answer.

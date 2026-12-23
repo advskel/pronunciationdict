@@ -1,5 +1,3 @@
-import PronounceKit
-
 /// The two versions that a second reviewer chooses between, and what the choice is about, in words
 /// (REQ-REV-10).
 ///
