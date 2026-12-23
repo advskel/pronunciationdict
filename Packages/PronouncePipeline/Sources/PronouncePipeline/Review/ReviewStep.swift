@@ -57,12 +57,7 @@ internal struct ReviewStep {
             one.isAskedFirst == other.isAskedFirst
                 ? precedes(one.question, other.question) : one.isAskedFirst
         }
-        outcome.proposals.sort { one, other in
-            one.popularity == other.popularity
-                ? [one.subject, one.identity].joined(separator: "\t")
-                    .precedesInCodePoints([other.subject, other.identity].joined(separator: "\t"))
-                : one.popularity > other.popularity
-        }
+        outcome.proposals = ReviewProposal.inOrder(outcome.proposals)
     }
 
     /// Applies the review.

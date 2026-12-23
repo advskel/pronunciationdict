@@ -95,7 +95,8 @@ internal struct BuildRunner {
             () throws(PipelineError) in
             try write(report)
             try writeQuestions(of: merged)
-            try ReviewFiles(root: root).write(merged.spellings)
+            try ReviewFiles(root: root)
+                .write(merged.spellings, proposals: merged.spellings.proposals)
         }
         return [
             "\(PipelineConstants.dictionaryPath): \(merged.entries.count) entries, "

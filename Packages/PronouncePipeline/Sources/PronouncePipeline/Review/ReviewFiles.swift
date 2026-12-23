@@ -12,15 +12,19 @@ internal struct ReviewFiles {
 
     /// Writes the files.
     ///
-    /// - Parameter outcome: What the step made.
+    /// - Parameters:
+    ///   - outcome: What the step made.
+    ///   - proposals: The changes to ask a second reviewer about, those of every list.
     /// - Throws: `PipelineError.writeFailed`.
-    internal func write(_ outcome: ReviewOutcome) throws(PipelineError) {
+    internal func write(_ outcome: ReviewOutcome, proposals: [ReviewProposal])
+        throws(PipelineError)
+    {
+        let asked = ReviewProposal.inOrder(proposals).map { LookLine(proposal: $0) }
         try write(outcome.orderLines, to: ReviewList.order.questionsPath)
         try write(outcome.controls.orderLines, to: ReviewList.order.controlsPath)
         try write(outcome.sayLines, to: ReviewList.say.questionsPath)
         try write(outcome.controls.sayLines, to: ReviewList.say.controlsPath)
-        try write(
-            outcome.proposals.map { LookLine(proposal: $0) }, to: ReviewList.looks.questionsPath)
+        try write(asked, to: ReviewList.looks.questionsPath)
         try write(outcome.controls.lookLines, to: ReviewList.looks.controlsPath)
         try SafeFile.write(
             Data(outcome.measure.doubtfulText().utf8),

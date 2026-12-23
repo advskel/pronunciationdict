@@ -65,6 +65,38 @@ internal struct BuildReportTests {
     }
 
     @Test
+    internal func `REQ-REV-14 the report says what the review did and how far the sounds are`()
+        throws
+    {
+        var merged = try MergeFixture.merge([])
+        merged.spellings.counts.covered = 3
+        merged.spellings.counts.made = ["orders": 2]
+        merged.spellings.counts.refused = 1
+        for (word, reviewers) in [("one", "wʌn"), ("two", "ˈhɛdˌlaɪt"), ("six", "wʌn")] {
+            let entry = try SpellingReviewFixture.entry(word, .word, [("wʌn", ["cmudict"])])
+            let spelling = SpellingReviewFixture.spelling([entry])
+            var answer = SpellingAnswer(key: word, fingerprint: spelling.group.fingerprint)
+            answer.ipa = reviewers
+            merged.spellings.measure.add(spelling, answer: answer)
+        }
+        let report = BuildReport(
+            dataVersion: "1",
+            sources: [],
+            nameLists: [],
+            merged: merged,
+            disagreements: Disagreements(entries: []),
+            coverage: CoverageTable(records: [], entries: []),
+            lists: []
+        )
+        .markdown
+        #expect(report.contains("accepted answer: 3;"))
+        #expect(report.contains("- Changes made, orders: 2\n"))
+        #expect(report.contains("turned down: 1;"))
+        #expect(report.contains("| all | 3 | 66.7% | 0.0% | 0.0% | 33.3% |"))
+        #expect(report.contains("lists the 1 doubtful"))
+    }
+
+    @Test
     internal func `REQ-IMP-2 the report counts each name list's rejected rows (R1-51)`() throws {
         let report = try Self.report(
             [],
