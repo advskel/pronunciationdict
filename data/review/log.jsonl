@@ -1933,3 +1933,14 @@
 {"asked":170,"chunk":"say-1413","date":"2026-12-23","effort":"low","hidden":20,"instructions":2,"kept":15,"model":"Claude Opus 5.6","right":20}
 {"asked":170,"chunk":"say-1414","date":"2026-12-23","effort":"low","hidden":20,"instructions":2,"kept":14,"model":"Claude Opus 5.6","right":20}
 {"asked":25,"chunk":"say-1415","date":"2026-12-23","effort":"low","hidden":20,"instructions":2,"kept":1,"model":"Claude Opus 5.6","right":20}
+{"asked":210,"chunk":"looks-171","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"looks-172","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"looks-173","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"looks-174","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"looks-175","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"looks-177","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":91,"chunk":"looks-181","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":81,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"looks-176","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"looks-178","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"looks-179","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"looks-180","date":"2026-12-23","effort":"low","hidden":10,"instructions":3,"kept":200,"model":"Claude Opus 5.6","right":10}
