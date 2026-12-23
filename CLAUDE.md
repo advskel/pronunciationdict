@@ -85,12 +85,17 @@ swift run  --package-path Packages/PronouncePipeline pronounce-pipeline evaluate
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline evaluate --source <code>   # scores one dictionary source from data/work/<code>.jsonl (D-296)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline evaluate --records <file> --name generator   # scores the generator's record lines (D-295)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --count <n>   # lists waiting chunks, then writes n new ones under data/work/gaps/ (0 lists only)
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --headwords <file> --count <n>   # with the missing headwords that compare wrote, the last list (D-446)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --unanswered <chunk>   # a waiting chunk's lines no part answers yet, after a cut-off (D-314)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-generated <chunk>   # judges a chunk's parts (P-GEN-4); accepted: data/generated/<chunk>.jsonl and log.jsonl
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline categories --count <n>   # after a build: chunks of what it left to sort into kinds, under data/work/categories/ (REQ-CAT-6); --unanswered <chunk> for a waiting one
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-categories <chunk>   # judges a chunk's kinds (P-CAT-4); accepted: data/categories/<chunk>.jsonl and log.jsonl
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline review senses --count <n>   # after a build: chunks of words whose sounds to sort by part of speech, under data/work/review/ (REQ-REV-2)
-swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-review <chunk>   # judges a review chunk (P-REV-4); accepted: data/review/<chunk>.jsonl and log.jsonl
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline review <list> --count <n>   # the review's other lists: contexts, search, order, say, looks (REQ-REV-5 to -10); --lines <n>, --unanswered <chunk>
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-review <chunk>   # judges a review chunk (P-REV-4, P-REV-11); accepted: data/review/<chunk>.jsonl and log.jsonl
+swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline fetch evidence   # asks Wikipedia about the AI's descriptions no snapshot answers yet, one request at a time (REQ-REV-8)
+swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline review-evidence   # after a build: what Wikipedia and Wiktionary say of those descriptions, and the split words' definitions; about 4 minutes
+swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline compare --reference <folder> [--save]   # our pronunciations against the owner's private references, totals only (REQ-EVAL-7); about 3 minutes
 
 # PronounceFallback (the model engines; tests use stand-ins, never the real model)
 swift test --package-path Packages/PronounceFallback

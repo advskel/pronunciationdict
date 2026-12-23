@@ -52,7 +52,8 @@ is `swift run -c release --package-path Packages/PronouncePipeline pronounce-pip
         (3) rejections of one chunk in a row, stop and report the three verdicts.
    5. Note the minutes the batch took. When every chunk of the batch is committed or waiting,
       and more chunks are due (always, for `all`), go back to step 2 for the next batch. When
-      `gaps` prints `No gaps are left in the lists of P-GEN-5.`, the run is finished once the
+      `gaps` prints that no gaps are left (`No gaps are left in the lists of P-GEN-5.`; without
+      `--headwords` it says `in the other lists`, since it cannot know), the run is finished once the
       batch under way is done: start no new chunk, whatever the count.
 4. Never rebuild the dictionary here: accepted chunks reach the app at a rebuild that the owner
    asks for, or the release's (REQ-GEN-10, D-321).
@@ -103,7 +104,11 @@ the chunks are those of `05` §4.2, run as the category pass's are, with these d
   waiting chunk's lines, and `pp check-review <chunk>` judges it. `--lines <n>` asks another number
   of lines a chunk, and `review say --shown` ends each line with our pronunciation (both for the
   pilot of M31).
-- The subagent is `dictionary-reviewer` (P-REV-1), or `dictionary-reviewer-low` for a chunk at low
+- `contexts` and `search` need `pp review-evidence` after the last build: it writes their lines and
+  the definitions that `order` gives with a split word (REQ-REV-8), so run it before the `build` that
+  comes before `order`. `search` takes the lines `contexts` left `open`, and its subagent is
+  `dictionary-searcher`, which searches the web.
+- The subagent of the other lists is `dictionary-reviewer` (P-REV-1), or `dictionary-reviewer-low` for a chunk at low
   effort, which is then checked with `--effort low`. Its prompt holds the list's instructions whole,
   and the parts go to `data/work/review/<chunk>.part-<n>.jsonl`. Never tell it that lines are hidden
   among the others, nor which version of a `looks` line is today's.
