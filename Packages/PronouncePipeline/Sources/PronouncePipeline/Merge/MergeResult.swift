@@ -44,4 +44,7 @@ internal struct MergeResult: Sendable, Hashable {
 
     /// What the review's step did, and what it is still to be asked (REQ-REV-1, REQ-OUT-2).
     internal var review = SenseOutcome()
+
+    /// What the review's last step did, and what is still to be asked (REQ-REV-5 to -14).
+    internal var spellings = ReviewOutcome()
 }

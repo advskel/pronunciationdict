@@ -36,14 +36,18 @@ internal struct Merger: Sendable {
     /// The accepted answers of the review's list `senses` (REQ-REV-3).
     internal var senses = SenseAnswers.empty
 
+    /// The accepted answers of the review's lists `order`, `say`, and `looks` (REQ-REV-12).
+    internal var reviewed = ReviewInputs.empty
+
     /// The evaluation set, whose same-spelling words are the review's hidden lines (REQ-REV-2).
     internal var evaluation: [EvaluationItem] = []
 
     /// What the category step knows beyond the entries (REQ-CAT-1, REQ-CAT-3).
     internal var evidence = CategoryEvidence()
 
-    /// Orders entries by kind (P-ENT-1), then spelling, then context, in code-point order: the
-    /// order of entries whose kinds have one place among their spelling's (REQ-IDX-3, D-114).
+    /// Orders entries by kind (P-ENT-1), then spelling, one in small letters before one with a
+    /// capital, then context, in code-point order: the order of entries whose kinds have one
+    /// place among their spelling's (REQ-IDX-3, D-114, D-429).
     ///
     /// Spellings count as the same only when their scalars are, so that the order is one order
     /// for text that Swift's `==` would call equal (R1-47).
@@ -57,7 +61,10 @@ internal struct Merger: Sendable {
             return first.kind < second.kind
         }
         if ExactText(first.spelling) != ExactText(second.spelling) {
-            return first.spelling.precedesInCodePoints(second.spelling)
+            // REQ-IDX-3, D-429: a word in small letters before one with a capital.
+            let capitals = [first, second].map { SpellingForm.hasCapital($0.spelling) }
+            return capitals[0] == capitals[1]
+                ? first.spelling.precedesInCodePoints(second.spelling) : capitals[1]
         }
         return first.context.precedesInCodePoints(second.context)
     }
@@ -162,7 +169,7 @@ internal struct Merger: Sendable {
             names: names
         )
         .apply(to: &outcome.drafts)
-        var result = index(try sorted(outcome))
+        var result = try reviewed(outcome, popularity: popularity)
         result.review = review
         result.originalsLeftOut = originalsLeftOut
         result.dropped = dropped
@@ -174,6 +181,36 @@ internal struct Merger: Sendable {
         result.questions = outcome.questions
         result.controls = controls
         result.categoryCounts = outcome.counts
+        return result
+    }
+
+    /// Puts the entries in order, applies the review of every spelling to them, and indexes what
+    /// they become (REQ-IDX-3, REQ-REV-12).
+    ///
+    /// - Parameters:
+    ///   - outcome: What the category step and the senses made.
+    ///   - popularity: The figures of their search keys.
+    /// - Returns: The merge's result, with what the review is still to be asked.
+    /// - Throws: `PipelineError.mergeFailed` for two entries alike (REQ-ENT-2).
+    private func reviewed(_ outcome: CategoryOutcome, popularity: [String: Int])
+        throws(PipelineError) -> MergeResult
+    {
+        let step = ReviewStep(
+            inputs: reviewed,
+            popularity: popularity,
+            facts: ReviewFacts(
+                names: names,
+                wordRanks: wordRanks,
+                placePopulations: placePopulations,
+                evaluation: evaluation
+            )
+        )
+        // The descriptions that a source confirms or corrects (REQ-REV-9) are put in before this
+        // step, whose lines show them, and once more after it, since a fix can bring one back.
+        var spellings = step.apply(to: try sorted(outcome))
+        var result = index(spellings.entries)
+        spellings.entries = []
+        result.spellings = spellings
         return result
     }
 

@@ -4,10 +4,13 @@
 /// Every list that can change an entry gives its changes in this one form: the build writes those
 /// no second reviewer has seen as lines of `looks`, and asks `LookAnswers` about the others.
 internal struct ReviewProposal: Codable, Hashable, Sendable {
-    /// What names the change for good: its list, what it is about, and both versions. An accepted
-    /// look holds only while this is the same.
+    /// What names the change for good: a hash of its list, what it is about, and both versions.
+    ///
+    /// An accepted look holds only while this is the same.
     internal var identity: String {
-        [list, subject, about, today, proposed].joined(separator: "\u{1F}")
+        ChunkSeed.digits(
+            of: [list, subject, basis ?? about, today, proposed].joined(separator: "\u{1F}"),
+            count: PipelineConstants.lookDigits)
     }
 
     /// The list whose answer proposed it.
@@ -28,4 +31,8 @@ internal struct ReviewProposal: Codable, Hashable, Sendable {
 
     /// The popularity of the spelling: the most popular are asked first.
     internal let popularity: Int
+
+    /// What stands for `about` in the identity, where `about` tells more than the change depends
+    /// on, such as the descriptions of other meanings; nil when it is `about` itself.
+    internal var basis: String?
 }

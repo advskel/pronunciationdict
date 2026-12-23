@@ -10,7 +10,7 @@ internal struct ReviewDataTests {
     private static let folder = EvaluationTests.repository.appendingPathComponent(
         PipelineConstants.reviewFolder)
 
-    /// The accepted chunks, with their answers.
+    /// The accepted chunks of the list `senses`, with their answers.
     ///
     /// - Returns: The chunks.
     /// - Throws: An error if a file cannot be read.
@@ -18,7 +18,7 @@ internal struct ReviewDataTests {
         let files = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
         return try files.compactMap { file in
             let stem = String(file.prefix { $0 != "." })
-            guard file.hasSuffix(".jsonl"), ReviewChunkName(stem) != nil else {
+            guard file.hasSuffix(".jsonl"), ReviewChunkName(stem)?.list == .wordSenses else {
                 return nil
             }
             return (
@@ -54,8 +54,16 @@ internal struct ReviewDataTests {
     internal func `REQ-REV-3 every chunk is in the log once, with as many answers`() throws {
         let log: [CategoryLogLine] = try CategoryLines.read(
             Self.folder.appendingPathComponent(PipelineConstants.generatedLog), path: "log")
+        let files = try FileManager.default.contentsOfDirectory(atPath: Self.folder.path)
+        let chunks = files.filter { file in
+            file.hasSuffix(".jsonl") && ReviewChunkName(String(file.prefix { $0 != "." })) != nil
+        }
         let counts = try Dictionary(
-            uniqueKeysWithValues: Self.chunks().map { ($0.name, $0.answers.count) })
+            uniqueKeysWithValues: chunks.map { file in
+                let text = try String(
+                    contentsOf: Self.folder.appendingPathComponent(file), encoding: .utf8)
+                return (String(file.prefix { $0 != "." }), text.split(separator: "\n").count)
+            })
         #expect(log.count == counts.count)
         for line in log {
             #expect(counts[line.chunk] == line.kept, "\(line.chunk)")
@@ -66,25 +74,59 @@ internal struct ReviewDataTests {
     }
 
     @Test
-    internal func `REQ-REV-2 no example of the instructions is a word of the evaluation set`()
+    internal func `REQ-REV-6 every accepted answer of order and say names what it can name`()
         throws
     {
+        // Reading fails for a line that is none, and for a chunk of `say` without its `.seen`.
+        let path = PipelineConstants.reviewFolder
+        _ = try LookAnswers.read(folder: Self.folder, path: path)
+        _ = try SpellingAnswers.read(folder: Self.folder, path: path)
+        for list in [ReviewList.order, .say] {
+            for name in ReviewChunkName.accepted(list, in: Self.folder) {
+                let answers: [SpellingAnswer] = try CategoryLines.read(
+                    Self.folder.appendingPathComponent("\(name).jsonl"), path: "\(name)")
+                for answer in answers {
+                    let place = "\(name): \(answer.key)"
+                    #expect(
+                        answer.fingerprint.count == PipelineConstants.fingerprintDigits, "\(place)")
+                    let kinds = answer.fixes.compactMap(\.kind) + answer.additions.map(\.kind)
+                    #expect(kinds.allSatisfy { EntryKind(code: $0) != nil }, "\(place)")
+                    // D-406: no text of the AI's is about a person.
+                    #expect(
+                        answer.fixes.allSatisfy { $0.kind != "person" || $0.detail == nil },
+                        "\(place)")
+                    for ipa in answer.additions.map(\.ipa) + [answer.ipa].compactMap(\.self) {
+                        #expect((try? AmericanIPA(ipa))?.text == ipa, "\(place)")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test(arguments: ["", "-order", "-say", "-looks"])
+    internal func `REQ-REV-2 no example of the instructions is a word of the evaluation set`(
+        _ list: String
+    ) throws {
         let text = try String(
-            contentsOf: Self.folder.appendingPathComponent("INSTRUCTIONS.md"), encoding: .utf8)
+            contentsOf: Self.folder.appendingPathComponent("INSTRUCTIONS\(list).md"),
+            encoding: .utf8)
         var examples: Set<String> = []
         for match in text.matches(of: try Regex(#"\*([^*\n]+)\*"#)) {
             examples.insert(String(match.output[1].substring ?? ""))
         }
-        // The lines given: "number | word | sounds".
+        // The lines given: "number | spelling | what is known of it".
         for line in text.split(separator: "\n") {
             let cells = line.components(separatedBy: PipelineConstants.lineSeparator)
-            if cells.count == 3, Int(cells[0]) != nil {
+            if cells.count > 2, Int(cells[0]) != nil {
                 examples.insert(cells[1])
             }
         }
-        #expect(examples.count > 10)
+        #expect(examples.count > 5)
         let words = try EvaluationSet.read(root: EvaluationTests.repository)
-            .map(\.record.spelling)
-        #expect(examples.isDisjoint(with: words), "\(examples.intersection(words))")
+            .map { $0.record.spelling.lowercased() }
+        let shared = Set(examples.map { $0.lowercased() }).intersection(words)
+        #expect(shared.isEmpty, "\(shared)")
+        // D-312: the AI's maker and its model have no place in what is asked.
+        #expect(!text.contains("Anthropic") && !text.contains("Opus"))
     }
 }

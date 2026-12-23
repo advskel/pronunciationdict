@@ -149,7 +149,12 @@ extension Lookup {
         let small =
             word == word.lowercased()
             ? asTyped.first { $0.spelling == word } ?? asTyped.first { $0.spelling == bare } : nil
-        return small ?? asTyped.first ?? plain.first
+        // D-277: of the main kind, the one spelled exactly so: the *US* of "US Open" is not *us*,
+        // which `sort` order puts first (REQ-IDX-3).
+        let exactly = asTyped.first { entry in
+            entry.kind == asTyped.first?.kind && [word, bare].contains(entry.spelling)
+        }
+        return small ?? exactly ?? asTyped.first ?? plain.first
     }
 
     /// Step 5 for several words: a name or phrase made of known words, each found exactly, as

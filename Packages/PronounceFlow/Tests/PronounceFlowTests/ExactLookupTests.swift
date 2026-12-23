@@ -86,22 +86,22 @@ internal struct ExactLookupTests {
         async throws
     {
         // D-189: the merge keeps SOB and sob apart, two `word` entries of one key. The reader
-        // gives `sort` order, which puts capitals first.
+        // gives `sort` order, which puts small letters first (REQ-IDX-3, D-429).
         let initialism = try TestEntries.entry(
             "SOB", .word, [TestEntries.american("ˌɛsoʊˈbi", ["wikipedia"])])
         let word = try TestEntries.entry(
             "sob", .word, [TestEntries.american("sɑb", ["misaki_gold"])])
-        let lookup = ExactLookup(reader: StubReader(["sob": [initialism, word]], error: nil))
+        let lookup = ExactLookup(reader: StubReader(["sob": [word, initialism]], error: nil))
         // D-127, D-277: both are spelled as typed, ignoring case; the one spelled exactly as
         // typed comes first, else they keep `sort` order. They share no sound, so neither is on
         // the other's card (REQ-UI-9).
         for (query, order) in [
-            ("sob", [word, initialism]), ("SOB", [initialism, word]), ("Sob", [initialism, word]),
+            ("sob", [word, initialism]), ("SOB", [initialism, word]), ("Sob", [word, initialism]),
         ] {
             let entries = try await lookup.entries(for: query)
             #expect(entries == order)
             let cards = CardBuilder(sources: TestEntries.sources)
-                .cards(for: [initialism, word], typed: query)
+                .cards(for: [word, initialism], typed: query)
             #expect(cards.map(\.spelling) == order.map(\.spelling))
             #expect(cards.map(\.kinds) == [[.word], [.word]])
             #expect(
@@ -120,13 +120,13 @@ internal struct ExactLookupTests {
             "start", .word, [TestEntries.american("stɑɹt", ["cmudict"])])
         let other = try TestEntries.entry(
             "St. Art", .name, [TestEntries.american("ˈseɪnt ˈɑɹt", ["cmudict"])])
-        // The reader gives `sort` order: capitals first.
+        // The reader gives `sort` order: small letters first (REQ-IDX-3).
         let lookup = ExactLookup(
-            reader: StubReader(["start": [other, capitals, plain]], error: nil))
+            reader: StubReader(["start": [other, plain, capitals]], error: nil))
         #expect(try await lookup.entries(for: "start") == [plain, capitals, other])
         #expect(try await lookup.entries(for: "START") == [capitals, plain, other])
-        #expect(try await lookup.entries(for: "st. art") == [other, capitals, plain])
-        #expect(try await lookup.entries(for: "St. Art") == [other, capitals, plain])
+        #expect(try await lookup.entries(for: "st. art") == [other, plain, capitals])
+        #expect(try await lookup.entries(for: "St. Art") == [other, plain, capitals])
     }
 
     @Test

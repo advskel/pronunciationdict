@@ -49,6 +49,9 @@ public struct PronunciationScore: Sendable, Hashable {
     /// Whether the answer is close: at most P-EVAL-3's edits, with the stress right (D-290).
     public let isClose: Bool
 
+    /// How far the answer is from the nearest accepted pronunciation (REQ-REV-14, REQ-EVAL-7).
+    public let distance: SoundDistance
+
     /// Scores an answer.
     ///
     /// Each score holds when it holds against some accepted pronunciation; close and its stress
@@ -65,17 +68,23 @@ public struct PronunciationScore: Sendable, Hashable {
         var exact = false
         var stress = false
         var close = false
+        var nearest = SoundDistance.far
         for item in accepted {
             let itemSounds = Sounds(item)
-            let distance = Self.distance(answerSounds.phonemes, itemSounds.phonemes)
-            let stressed = Self.stressMatches(answerSounds, itemSounds, distance: distance)
-            exact = exact || general(answer).isSameSound(as: general(item))
+            let edits = Self.distance(answerSounds.phonemes, itemSounds.phonemes)
+            let stressed = Self.stressMatches(answerSounds, itemSounds, distance: edits)
+            let isSame = general(answer).isSameSound(as: general(item))
+            let isNear = stressed && edits <= KitConstants.closeEdits
+            exact = exact || isSame
             stress = stress || stressed
-            close = close || (stressed && distance <= KitConstants.closeEdits)
+            close = close || isNear
+            nearest = min(
+                nearest, SoundDistance(isSame: isSame, isClose: isNear, edits: edits))
         }
         isExact = exact
         hasRightStress = stress || exact
         isClose = close || exact
+        distance = nearest
     }
 
     /// The fewest insertions, deletions, and substitutions that turn one list into another.

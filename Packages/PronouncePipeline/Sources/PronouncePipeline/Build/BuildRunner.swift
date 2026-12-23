@@ -95,6 +95,7 @@ internal struct BuildRunner {
             () throws(PipelineError) in
             try write(report)
             try writeQuestions(of: merged)
+            try ReviewFiles(root: root).write(merged.spellings)
         }
         return [
             "\(PipelineConstants.dictionaryPath): \(merged.entries.count) entries, "
@@ -130,6 +131,13 @@ internal struct BuildRunner {
         merger.senses = try SenseAnswers.read(
             folder: root.appendingPathComponent(PipelineConstants.reviewFolder),
             path: PipelineConstants.reviewFolder)
+        // REQ-REV-12: the review of every spelling.
+        merger.reviewed = try ReviewInputs.read(
+            folder: root.appendingPathComponent(PipelineConstants.reviewFolder),
+            path: PipelineConstants.reviewFolder)
+        merger.reviewed.definitions = try WordDefinitions.read(
+            root.appendingPathComponent(PipelineConstants.definitionsPath),
+            path: PipelineConstants.definitionsPath)
         let evaluationSet = root.appendingPathComponent(PipelineConstants.evaluationSetPath)
         if FileManager.default.fileExists(atPath: evaluationSet.path) {
             merger.evaluation = try EvaluationSet.read(root: root)

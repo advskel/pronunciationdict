@@ -8,9 +8,9 @@ public enum EntryOrder {
     ///
     /// Of the first group, a text with a capital shows those spelled exactly so first: START shows
     /// START before start. A text in small letters says nothing of capitals, since the search
-    /// field sets none (REQ-UI-5), so the kinds keep their order, what most people mean first, and
-    /// those spelled exactly so come first in their kind: *maria* shows the name Maria before
-    /// the word maria, and *start* the word start before START (D-429).
+    /// field sets none (REQ-UI-5), so the order given holds, what most people mean first: *maria*
+    /// shows the name Maria before the word maria, and *start* the word start before START, which
+    /// the build puts first (REQ-IDX-3, D-429, D-447).
     ///
     /// - Parameters:
     ///   - entries: The entries, in `sort` order.
@@ -22,20 +22,11 @@ public enum EntryOrder {
             SpellingKeys.sameIgnoringCase(entries[index].spelling, typed)
         }
         let isExact = { (index: Int) in entries[index].spelling == typed }
-        var first: [Int] = []
-        if typed == typed.lowercased() {
-            var kinds: [EntryKind] = []
-            for index in asTyped where !kinds.contains(entries[index].kind) {
-                kinds.append(entries[index].kind)
-            }
-            for kind in kinds {
-                let ofKind = asTyped.filter { entries[$0].kind == kind }
-                first += ofKind.filter(isExact) + ofKind.filter { !isExact($0) }
-            }
-        } else {
-            // D-277: capitals included first, so START in capitals does not begin with start.
-            first = asTyped.filter(isExact) + asTyped.filter { !isExact($0) }
-        }
+        // D-277: capitals included first, so START in capitals does not begin with start. Small
+        // letters say nothing of capitals, so the `sort` order holds.
+        let first =
+            typed == typed.lowercased()
+            ? asTyped : asTyped.filter(isExact) + asTyped.filter { !isExact($0) }
         let placed = Set(first)
         return first + entries.indices.filter { !placed.contains($0) }
     }

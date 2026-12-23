@@ -26,6 +26,12 @@ internal struct ChunkSeed: RandomNumberGenerator {
     /// SplitMix64's last shift.
     private static let lastShift: UInt64 = 31
 
+    /// The base the digits of a hash are written in.
+    private static let hexadecimal = 16
+
+    /// The hexadecimal digits of a 64-bit hash.
+    private static let hashDigits = 16
+
     /// The generator's state.
     private var state: UInt64
 
@@ -40,11 +46,32 @@ internal struct ChunkSeed: RandomNumberGenerator {
     ///
     /// - Parameter text: The text.
     internal init(text: String) {
-        var hash = Self.offsetBasis
+        state = Self.hash(of: text)
+    }
+
+    /// A text's 64-bit FNV-1a hash, the same in every build, which also names what the review
+    /// asked (REQ-REV-5, REQ-REV-10).
+    ///
+    /// - Parameter text: The text.
+    /// - Returns: The hash.
+    internal static func hash(of text: String) -> UInt64 {
+        var hash = offsetBasis
         for byte in text.utf8 {
-            hash = (hash ^ UInt64(byte)) &* Self.prime
+            hash = (hash ^ UInt64(byte)) &* prime
         }
-        state = hash
+        return hash
+    }
+
+    /// The first hexadecimal digits of a text's hash.
+    ///
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - digits: How many, at most 16.
+    /// - Returns: The digits.
+    internal static func digits(of text: String, count digits: Int) -> String {
+        let written = String(hash(of: text), radix: hexadecimal)
+        let padding = String(repeating: "0", count: hashDigits - written.count)
+        return String((padding + written).prefix(digits))
     }
 
     /// The next number.

@@ -30,6 +30,8 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
         // The model engines, so the evaluation runs the engines and checks that ship (`02` §1,
         // REQ-FB-10, D-136); swift-bart-g2p comes with it, on the line D-258 fixes.
         .package(path: "../PronounceFallback"),
+        // The cards the app shows, which the review's lines are made from (`02` §1, REQ-REV-5).
+        .package(path: "../PronounceFlow"),
         // The command line (D-26), on its 1.8 line with 1.8.2 locked in Package.resolved (P-VER-9,
         // D-95).
         .package(url: "https://github.com/apple/swift-argument-parser.git", "1.8.2"..<"1.9.0"),
@@ -44,6 +46,7 @@ internal let package = Package(  // swiftlint:disable:this prefixed_toplevel_con
                 .product(name: "PronounceKit", package: "PronounceKit"),
                 .product(name: "PronounceStore", package: "PronounceStore"),
                 .product(name: "PronounceFallback", package: "PronounceFallback"),
+                .product(name: "PronounceFlow", package: "PronounceFlow"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "SwiftSoup", package: "SwiftSoup"),
             ],

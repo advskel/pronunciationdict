@@ -29,7 +29,7 @@ internal struct SpellingsApartTests {
             try MergeFixture.word("wiktionary", "sob", ["sɑb"]),
         ]
         let result = try MergeFixture.merge(records)
-        #expect(Self.words(result) == ["SOB: ˌɛsoʊˈbi", "sob: sɑb"])
+        #expect(Self.words(result) == ["sob: sɑb", "SOB: ˌɛsoʊˈbi"])
         #expect(result.capitalsApart == 1 && result.accentsApart == 0)
         let sob = try #require(MergeFixture.entry(result, "sob", .word))
         #expect(sob.pronunciations[0].sources.map(\.rawValue) == ["misaki_gold", "wiktionary"])
@@ -52,7 +52,7 @@ internal struct SpellingsApartTests {
             try MergeFixture.word("wiktionary", "CITES", ["ˈsaɪtiz"]),
             try MergeFixture.word("moby", "CITES", ["ˈsaɪtiz", "ˈsitɛs"]),
         ])
-        #expect(Self.words(result) == ["CITES: ˈsaɪtiz ˈsitɛs", "cites: saɪts"])
+        #expect(Self.words(result) == ["cites: saɪts", "CITES: ˈsaɪtiz ˈsitɛs"])
         let treaty = try #require(MergeFixture.entry(result, "CITES", .word))
         #expect(treaty.pronunciations[0].sources.map(\.rawValue) == ["wiktionary", "moby"])
         #expect(result.capitalsApart == 1)
@@ -70,7 +70,7 @@ internal struct SpellingsApartTests {
         ]
         let result = try MergeFixture.merge(records)
         // The one neither entry has joins the small-letter word.
-        #expect(Self.words(result) == ["SOB: ˌɛsoʊˈbi", "sob: sɑb sɔb"])
+        #expect(Self.words(result) == ["sob: sɑb sɔb", "SOB: ˌɛsoʊˈbi"])
         let initialism = try #require(MergeFixture.entry(result, "SOB", .word))
         #expect(initialism.pronunciations[0].sources.map(\.rawValue) == ["wiktionary", "cmudict"])
         // Nothing is set apart by a source without capitals alone: us keeps both sounds.
@@ -102,7 +102,7 @@ internal struct SpellingsApartTests {
             try MergeFixture.word("wiktionary", "i", ["i"]),
             try MergeFixture.word("wiktionary", "I", ["aɪ"]),
         ])
-        #expect(Self.words(mobile) == ["I: aɪ i", "mobile: moʊˈbil ˈmoʊbəl"])
+        #expect(Self.words(mobile) == ["mobile: moʊˈbil ˈmoʊbəl", "I: aɪ i"])
     }
 
     @Test

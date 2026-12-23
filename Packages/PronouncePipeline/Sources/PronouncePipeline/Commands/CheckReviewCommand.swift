@@ -42,19 +42,10 @@ internal struct CheckReviewCommand: ParsableCommand {
         guard let name = ReviewChunkName(chunk) else {
             return
         }
-        try check(name, as: name.list.lineType)
-    }
-
-    /// Checks a chunk and prints the verdict.
-    ///
-    /// - Parameters:
-    ///   - name: The chunk's name.
-    ///   - _: Its list's type of line.
-    /// - Throws: `PipelineError` when the chunk is rejected or a file fails.
-    private func check<Line: ReviewLine>(_ name: ReviewChunkName, as _: Line.Type) throws {
-        var runner = CheckReviewRunner<Line>(root: URL(fileURLWithPath: root))
-        runner.effort = effort
-        for line in try runner.run(name, date: date ?? EvaluateCommand.today) {
+        let day = date ?? EvaluateCommand.today
+        let lines = try name.list.lineType.checked(
+            name, effort: effort, date: day, root: URL(fileURLWithPath: root))
+        for line in lines {
             print(line)
         }
     }
