@@ -52,8 +52,10 @@ internal struct OrderQuestion: Codable, Hashable, Sendable {
         let listed = cards.shown.prefix(PipelineConstants.reviewMeanings)
         let soundPlaces = Set(listed.flatMap { cards.soundsOf[$0] }).sorted()
             .shuffled(using: &seed)
-        let spellings = listed.map { group.entries[$0].spelling }
-        let headline = Self.headline(of: spellings, key: group.key)
+        let before = Self.first(of: group.entries.map(\.spelling))
+        let headline =
+            round == .earlier
+            ? before : Self.headline(of: listed.map { group.entries[$0].spelling }, key: group.key)
         let named = NameCapitals.capitalized(headline)
         meanings = listed.shuffled(using: &seed).map { index in
             let entry = group.entries[index]
@@ -72,7 +74,7 @@ internal struct OrderQuestion: Codable, Hashable, Sendable {
         spelling = headline
         // REQ-REV-5: an answer about *re-sign* says nothing of *resign*, nor does it once the cards
         // no longer show the *re-sign* that headed its line (D-464).
-        let heading = headline == Self.first(of: group.entries.map(\.spelling)) ? [] : [headline]
+        let heading = headline == before ? [] : [headline]
         let use = round == .again && group.hasUntoldUse ? [Self.untold] : []
         let basis = [group.fingerprint] + heading + use
         fingerprint =

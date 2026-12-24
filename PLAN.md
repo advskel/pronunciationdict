@@ -327,8 +327,8 @@ files in git, and the documents.
 - [x] **R6** Review: cards, categories, and fictional names (M26–M29) *(review)* — 2026-12-22, commit "R6: review fixes"
 - [x] **M30** Clear cards: which meaning a sound belongs to — 2026-12-22, commit "M30: clear cards"
 - [x] **M31** The full AI review — 2026-12-23, commit "M31: the last descriptions searched, times on the iPhone"
-- [ ] **R7** Review: the cards and the AI review (M30, M31) *(review)*
-- [ ] **M22** Release — in progress; it waits for M30, M31, and R7 (D-435)
+- [x] **R7** Review: the cards and the AI review (M30, M31) *(review)* — 2026-12-23, commit "R7: review fixes"
+- [ ] **M22** Release — in progress; next is the owner's test of build 11 on the iPhone (D-435)
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -2267,8 +2267,8 @@ order got worse, two cards that read the same, a category or description
 the review changed wrongly, a description whose "(AI)" went on a page about
 something else, and anything of a private reference in the repository.
 
-- [ ] `docs/reviews/R7.md` written and presented
-- [ ] Approved fixes made with regression tests; the gate green
+- [x] `docs/reviews/R7.md` written and presented
+- [x] Approved fixes made with regression tests; the gate green
 
 ### M22 — Release
 
@@ -2524,3 +2524,4 @@ against the code.
 | 2026-12-23 | M31's large run: every spelling reviewed but 17 without a vowel, 50,920 entries added, the AI's descriptions checked in two rounds and 1,795 of them searched for, and the dictionary built (data version 2026-12-23.2). `say` went from 1,000 lines a chunk to 400 (P-REV-10). |
 | 2026-12-23 | After M31's large run, the owner's answers (D-453, D-454): build 8 on the iPhone, the doubtful pronunciations put right when two reviewers agree (a new list, `sounds`), and the rest of the descriptions checked, about 790 of which wait for more web searches. Two faults of M31 found on the way and fixed: a correction of a description that the review itself had written was never put to the second reviewer, and its descriptions were not counted in the report. The dictionary is data version 2026-12-23.3, in build 9. |
 | 2026-12-23 | M31 done: the last descriptions searched for in 24 chunks (254 of all keep their "(AI)"), five corrected with a second reviewer's agreement, and the suggestions measured on the owner's iPhone, p95 12.5 to 13.3 ms of 16. The dictionary is data version 2026-12-23.4, in build 10. R7 is next. |
+| 2026-12-23 | R7 done: 47 findings (5 high, 17 medium, 25 low), 46 of them fixed with regression tests, decided with the owner as D-455 to D-465: the plain word heads a line of the review, two things of one kind stand side by side, the letters of an initialism stand apart, the first card without accents, one card for one person, 4,663 initialisms that were missing, and 20,174 pronunciations checked by a second reviewer. R7-47, about 1,060 phrases that one old word list says wrong, waits for the owner (O-275), and so do two rows for the drop list (O-276). The run took 308 chunks where the owner had been told of about 195: answers under another heading, the new initialisms' kinds and descriptions, and small last rounds. The dictionary is data version 2026-12-23.6, in build 11. Next is the owner's test of it, then the rest of M22. |

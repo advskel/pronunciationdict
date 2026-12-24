@@ -370,7 +370,7 @@ internal enum SpellingReviewFixture {
     ///   - sounds: What they said of the doubtful pronunciations.
     ///   - ordinary: The words that Wiktionary has in small letters.
     /// - Returns: The outcome.
-    private static func apply(
+    internal static func apply(
         _ entries: [Entry],
         answers: [SpellingAnswer],
         looks: LookAnswers,

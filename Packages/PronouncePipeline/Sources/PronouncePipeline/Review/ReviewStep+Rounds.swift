@@ -117,6 +117,8 @@ extension ReviewStep {
     ///
     /// A line of `order` shows our sounds, and a reviewer who sees a plausible one seldom doubts
     /// it; so a line of `say` asks about the meaning alone, and only how its answer says it counts.
+    /// Where two reviewers replace the sound, the second is asked about each other meaning that has
+    /// the same guess: the town *Fajardo* kept what the surname had lost, on a card of its own.
     ///
     /// - Parameters:
     ///   - entries: The spelling's entries.
@@ -140,14 +142,44 @@ extension ReviewStep {
         guard let answer = inputs.answers.answer(to: alone.question) else {
             return entries
         }
-        let place = whole.group.places[index]
-        let doubts = settled(alone.heard(by: answer), of: alone, outcome: &outcome)
-            .map { $0.moved(to: place) }
+        var doubts = settled(index, of: whole, by: answer, outcome: &outcome)
+        if case .replacement(_, let ours, let right)? = doubts.first?.change {
+            var heard = answer
+            heard.ipa = right
+            for other in whole.cards.shown.dropFirst() {
+                let first = entries[other].firstSound
+                if first?.isGuessed == true, first?.isSound(ours) == true {
+                    doubts += settled(other, of: whole, by: heard, outcome: &outcome)
+                }
+            }
+        }
         return make([], settling: doubts, in: whole, outcome: &outcome).entries
     }
 
+    /// What becomes of the first sound of one meaning, by how a reviewer says it who was not shown
+    /// ours (REQ-REV-15).
+    ///
+    /// - Parameters:
+    ///   - index: The meaning's entry, by its place among the spelling's entries.
+    ///   - spelling: The spelling.
+    ///   - answer: The reviewer's answer.
+    ///   - outcome: What to count and list in.
+    /// - Returns: The sound with what became of it; none where the reviewer says the same.
+    private func settled(
+        _ index: Int,
+        of spelling: ReviewSpelling,
+        by answer: SpellingAnswer,
+        outcome: inout ReviewOutcome
+    ) -> [SettledDoubt] {
+        let group = spelling.group
+        let alone = self.spelling(key: group.key, entries: [group.entries[index]], round: .heard)
+        return settled(alone.heard(by: answer), of: alone, outcome: &outcome)
+            .map { $0.moved(to: group.places[index]) }
+    }
+
     /// Makes the changes of a spelling that the second reviewer agrees with, and lists those to
-    /// ask about (REQ-REV-10, REQ-REV-15).
+    /// ask about (REQ-REV-10, REQ-REV-15): those of its answer, and those of an earlier one that
+    /// this one says nothing of.
     ///
     /// - Parameters:
     ///   - spelling: The spelling.
@@ -157,17 +189,85 @@ extension ReviewStep {
     private func change(
         _ spelling: ReviewSpelling, by answer: SpellingAnswer, outcome: inout ReviewOutcome
     ) -> ReviewApplication {
-        var agreed: [ReviewChange] = []
-        for proposed in spelling.changes(by: answer)
-        where look(at: proposed, outcome: &outcome) == .agreed {
-            agreed.append(proposed.change)
+        let before = asked(before: spelling)
+        let earlier = before.flatMap { inputs.answers.answer(to: $0.question) }
+        var doubts = replaced(in: before, by: earlier, given: outcome)
+        let heard = Set(doubts.map(\.doubt.place))
+        let isOpen = { (doubt: SoundDoubt) in !heard.contains(doubt.place) }
+        var answer = answer
+        answer.sounds = answer.sounds.filter { place, _ in Int(place).map(heard.contains) != true }
+        var changes = agreed(on: spelling, by: answer, outcome: &outcome)
+        let own = spelling.doubts(by: answer).filter(isOpen)
+        doubts += settled(own, of: spelling, outcome: &outcome)
+        if let before, let rest = earlier?.rest(after: answer) {
+            changes += agreed(on: before, by: rest, outcome: &outcome)
+            let others = before.doubts(by: rest).filter(isOpen)
+            doubts += settled(others, of: before, outcome: &outcome)
         }
-        let doubts = settled(spelling.doubts(by: answer), of: spelling, outcome: &outcome)
-        var application = make(agreed, settling: doubts, in: spelling, outcome: &outcome)
+        var application = make(changes, settling: doubts, in: spelling, outcome: &outcome)
         if application.hasAddition, spelling.order(by: answer).isEmpty {
             application.putGeneralFirst()
         }
         return application
+    }
+
+    /// The sounds that two reviewers replaced in the meaning whose spelling headed the earlier
+    /// line; of how that meaning is said the later line, which another spelling heads, tells less
+    /// (REQ-REV-5): *old man* is not said as the surname *Oldman* is.
+    ///
+    /// Nothing is asked about the earlier line any more: what nobody settled then, the later one
+    /// says.
+    ///
+    /// - Parameters:
+    ///   - before: The spelling as it was asked about before, if it was.
+    ///   - earlier: The answer.
+    ///   - outcome: What the review has counted and listed so far, which stays as it is.
+    /// - Returns: The sounds with what became of them.
+    private func replaced(
+        in before: ReviewSpelling?, by earlier: SpellingAnswer?, given outcome: ReviewOutcome
+    ) -> [SettledDoubt] {
+        guard let before, let earlier else {
+            return []
+        }
+        let headed = Set(before.question.meanings.filter(\.spelling.isEmpty).map(\.place))
+        let own = before.doubts(by: earlier).filter { headed.contains($0.place) }
+        var unused = outcome
+        return settled(own, of: before, outcome: &unused).filter { doubt in
+            if case .replacement = doubt.change { true } else { false }
+        }
+    }
+
+    /// The spelling as its line was headed before, by *re-sign* and not by *resign* (REQ-REV-5,
+    /// D-457): what an answer says of the first meaning there does not hold here, but what it says
+    /// of how each meaning is said does.
+    ///
+    /// - Parameter spelling: The spelling.
+    /// - Returns: The same entries with the earlier question, or nil when it is today's.
+    private func asked(before spelling: ReviewSpelling) -> ReviewSpelling? {
+        let group = spelling.group
+        guard spelling.round == .first, spelling.question.fingerprint != group.fingerprint else {
+            return nil
+        }
+        return self.spelling(key: group.key, entries: group.entries, round: .earlier)
+    }
+
+    /// The changes that an answer proposes and a second reviewer agrees with; those that no second
+    /// one has seen are listed (REQ-REV-10).
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling as the answer saw it.
+    ///   - answer: The answer.
+    ///   - outcome: What to count and list in.
+    /// - Returns: The changes, but for those of a doubtful pronunciation.
+    private func agreed(
+        on spelling: ReviewSpelling, by answer: SpellingAnswer, outcome: inout ReviewOutcome
+    ) -> [ReviewChange] {
+        var changes: [ReviewChange] = []
+        for proposed in spelling.changes(by: answer)
+        where look(at: proposed, outcome: &outcome) == .agreed {
+            changes.append(proposed.change)
+        }
+        return changes
     }
 
     /// Makes changes, counts them, and lists what became of the doubtful pronunciations.

@@ -50,6 +50,31 @@ internal struct HeardAloneTests {
                 key: SpellingKeys.searchKey(line.subject), fingerprint: line.fingerprint)
     }
 
+    /// The surname *Mies*, a guess of CMUdict's.
+    ///
+    /// - Returns: The entry.
+    /// - Throws: `EntryError`.
+    private static func surname() throws -> Entry {
+        try SpellingReviewFixture.entry(
+            "Mies", .name, [("maɪz", ["cmudict"])], context: "", detail: "surname")
+    }
+
+    /// Another entry of the surname's spelling.
+    ///
+    /// - Parameters:
+    ///   - context: What it is.
+    ///   - kind: Its kind.
+    ///   - ipa: Its sound.
+    ///   - sources: The sources of the sound.
+    /// - Returns: The entry.
+    /// - Throws: `EntryError`.
+    private static func mies(
+        _ context: String, _ kind: EntryKind, _ ipa: String, _ sources: [String]
+    ) throws -> Entry {
+        try SpellingReviewFixture.entry(
+            "Mies", kind, [(ipa, sources)], context: context, detail: nil)
+    }
+
     @Test
     internal func `REQ-REV-7 a guessed first sound is asked about by itself, unseen`() throws {
         let entries = try Self.kosar()
@@ -79,6 +104,93 @@ internal struct HeardAloneTests {
         let same = SpellingReviewFixture.apply(
             entries, answers: [silent, try Self.said(line, "ˈkoʊzɚ")])
         #expect(same.entries == entries && same.soundLines.isEmpty && same.sayLines.isEmpty)
+    }
+
+    @Test
+    internal func `REQ-REV-7 another meaning with the same guess is asked about too`() throws {
+        let entries = [
+            try Self.surname(),
+            try Self.mies("Ludwig Mies van der Rohe", .person, "maɪz", ["cmudict"]),
+            try Self.mies("Mies, Switzerland", .place, "maɪz", ["cmudict", "wikipedia"]),
+            try Self.mies("Mies (furniture)", .brand, "ˈmiəs", ["cmudict"]),
+        ]
+        let silent = try Self.silent(on: entries)
+        let line = try #require(
+            SpellingReviewFixture.apply(entries, answers: [silent]).sayLines.first)
+        let answers = [silent, try Self.said(line, "mis")]
+        // Nothing is asked about the others before the first meaning's sound is settled.
+        let first = SpellingReviewFixture.apply(entries, answers: answers)
+        #expect(first.soundLines.map(\.question.about) == ["Name · surname"])
+        // Then the person is: another source has the place's sound, and the brand's is another.
+        var asked: [String] = []
+        let changed = SpellingReviewFixture.apply(
+            entries,
+            answers: answers,
+            hearing: { question in
+                asked.append(question.about)
+                return ([question.proposed ?? ""], nil)
+            },
+            third: .notAsked
+        )
+        #expect(asked == ["Name · surname", "Person · Ludwig Mies van der Rohe"])
+        #expect(SpellingReviewFixture.sounds(changed) == [["mis"], ["mis"], ["maɪz"], ["ˈmiəs"]])
+        #expect(changed.measure.doubtful.map(\.fate) == [.changed, .changed])
+        // The second reviewer finds ours right for the person, which keeps it.
+        let kept = SpellingReviewFixture.apply(
+            entries,
+            answers: answers,
+            hearing: { question in
+                (question.about.hasPrefix("Person") ? [question.doubted] : ["mis"], nil)
+            },
+            third: .notAsked
+        )
+        #expect(SpellingReviewFixture.sounds(kept).prefix(2) == [["mis"], ["maɪz"]])
+        // Where ours is right for the first meaning, nobody is asked about the others.
+        let same = SpellingReviewFixture.apply(
+            entries, answers: answers, hearing: { ([$0.doubted], nil) }, third: .notAsked)
+        #expect(same.entries == entries && same.measure.doubtful.map(\.fate) == [.right])
+    }
+
+    @Test
+    internal func `REQ-REV-7 another source keeps the sound, however far the new one is`() throws {
+        let entries = [
+            try Self.surname(),
+            try Self.mies("Mies, Switzerland", .place, "maɪz", ["cmudict", "wikipedia"]),
+        ]
+        let silent = try Self.silent(on: entries)
+        let line = try #require(
+            SpellingReviewFixture.apply(entries, answers: [silent]).sayLines.first)
+        let outcome = SpellingReviewFixture.apply(
+            entries,
+            answers: [silent, try Self.said(line, "ˌoʊvɚˈmoʊdə")],
+            hearing: { ([$0.proposed ?? ""], nil) },
+            third: .notAsked
+        )
+        #expect(SpellingReviewFixture.sounds(outcome) == [["ˌoʊvɚˈmoʊdə"], ["maɪz"]])
+    }
+
+    @Test
+    internal func `REQ-REV-7 what the second reviewer wrote is what the others are asked`() throws {
+        let entries = [
+            try Self.surname(),
+            try Self.mies("Ludwig Mies van der Rohe", .person, "maɪz", ["cmudict"]),
+        ]
+        let silent = try Self.silent(on: entries)
+        let line = try #require(
+            SpellingReviewFixture.apply(entries, answers: [silent]).sayLines.first)
+        // The first reviewer says it wrong too; the second writes the right one, a third agrees.
+        var proposed: [String?] = []
+        let outcome = SpellingReviewFixture.apply(
+            entries,
+            answers: [silent, try Self.said(line, "ˈmiɛs")],
+            hearing: { question in
+                proposed.append(question.proposed)
+                return question.about.hasPrefix("Person") ? (["mis"], nil) : ([], "mis")
+            },
+            third: .agreed
+        )
+        #expect(proposed == ["ˈmiɛs", "mis"])
+        #expect(SpellingReviewFixture.sounds(outcome) == [["mis"], ["mis"]])
     }
 
     @Test

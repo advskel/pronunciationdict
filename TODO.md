@@ -56,12 +56,14 @@ repository, and the budgets (M22).
   CMUdict, Misaki, Moby, and AmEPD mark no syllables and would outvote it in the stored text
   (REQ-MRG-2) unless that vote changed; no source marks *Pittsfield*'s split, which would need
   the spelling's parts.
-- Vowelless queries (D-345, D-366 (r)): `gaps` leaves out every frequent word with no vowel
-  letter, so 322 initialisms such as *mlb*, *vpn*, and *npc* have no answer in the rebuilt
-  dictionary. Reading such a query letter by letter in the lookup would answer them (R4, S-27).
-- The generator's instructions, a later version (D-366 (t), (u)): say how to answer abbreviations and
-  initialisms (3,272 of the 7,469 AI word answers are letter names), Roman numerals (25 of 74 read
-  as numbers), and misspellings (answered as the intended word, so misspelled Census names such as
-  *Wiliam* and *Jospeh* became entries that stop the correction to the real name) (R4, S-31, S-32).
+- Vowelless queries (D-345, D-461): about 50 of the 100,000 most frequent words have no vowel
+  letter and still no answer, such as *jpg*, *phds*, and *llcs* (322 before R7; sounds such as *shh*
+  are left out on purpose). Numbers in digits are patchy: *3* and *100* are there, *7*, *10*, and
+  *50* are not, and *5* gives "5′". Reading such a query out in the lookup would answer them (R4,
+  S-27; R7-12).
+- The generator's instructions, a later version (D-366 (t), (u)): say how to answer Roman numerals
+  (25 of 74 read as numbers) and misspellings (answered as the intended word, so misspelled Census
+  names such as *Wiliam* and *Jospeh* became entries that stop the correction to the real name) (R4,
+  S-31, S-32).
 - One place name, one stress (D-366 (w)): 427 AI place names are written with other stress marks
   or sounds in different states, 34 of them with other sounds (R4, S-34).

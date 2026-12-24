@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "revision": 5,
+  "revision": 6,
   "sources": [
     {
       "code": "override",
@@ -369,7 +369,7 @@
       "code": "wikipedia_evidence",
       "name": "Wikipedia, as evidence for descriptions",
       "url": "https://en.wikipedia.org/",
-      "version": "the articles of the spellings the AI described, through the API, asked 2026-12-23",
+      "version": "the articles of the spellings the AI described, through the API, asked 2026-12-23 and 2026-12-24",
       "license": "CC-BY-SA-4.0",
       "credit": "Wikipedia (en.wikipedia.org), by its contributors, under CC BY-SA 4.0; read to confirm descriptions that the AI wrote, and to correct some of them by its articles",
       "files": [
@@ -397,6 +397,11 @@
           "name": "wikipedia-evidence-2026-12-23-closer-4.jsonl.gz",
           "url": "https://en.wikipedia.org/w/api.php",
           "sha256": "54f95dcc2524def5e37365aad680f3a556755c7d316c5751cb0cadf010adf7e3"
+        },
+        {
+          "name": "wikipedia-evidence-2026-12-24.jsonl.gz",
+          "url": "https://en.wikipedia.org/w/api.php",
+          "sha256": "4858cd4205ebdf571ff42dbaa5de9528977e18e2b8dcbb96405f4f429379c624"
         }
       ]
     },

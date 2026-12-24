@@ -94,6 +94,35 @@ internal struct SpellingAnswer: Codable, Hashable, Sendable {
         ipa = try fields.decodeIfPresent(String.self, forKey: .ipa)
     }
 
+    /// What the answer says of its entries that a later one, whose line had another heading, says
+    /// nothing of (REQ-REV-5, D-457): how a meaning is said, what is wrong, and what is missing.
+    ///
+    /// The later one alone says what comes first, which it was asked for, and how a spelling of
+    /// one meaning is said, which each such answer gives.
+    ///
+    /// - Parameter later: The later answer about the same entries.
+    /// - Returns: The rest of this one.
+    internal func rest(after later: Self) -> Self {
+        let gone = Set(later.fixes.filter(\.isGone).map { String($0.meaning) })
+        let isOpen = { (place: String) in !gone.contains(place) }
+        var rest = Self(key: key, fingerprint: fingerprint)
+        rest.sounds = sounds.filter { place, sound in
+            isOpen(place) && later.sounds[place] == nil && !later.doubts.contains(sound)
+        }
+        rest.fixes = fixes.filter { fix in
+            !later.fixes.contains { $0.meaning == fix.meaning }
+                && !(fix.isGone && later.order.contains(fix.meaning))
+        }
+        rest.additions = additions.filter { addition in
+            !later.additions.contains { $0.kind == addition.kind }
+        }
+        rest.doubts = doubts.filter { sound in
+            !later.doubts.contains(sound) && !later.sounds.values.contains(sound)
+        }
+        rest.uses = uses.filter { place, _ in isOpen(place) && later.uses[place] == nil }
+        return rest
+    }
+
     /// Writes an answer, without the fields that say nothing.
     ///
     /// - Parameter encoder: The encoder.
