@@ -1,0 +1,76 @@
+{"fix":[{"detail":"Country in northern Europe","kind":"place","m":1}],"key":"finland","print":"44966f2f5ed0"}
+{"ipa":"pli","key":"plea","print":"552f6d2f787b"}
+{"ipa":"ˈɑləs","key":"alas","print":"f9865579b608"}
+{"ipa":"seɪvz","key":"saves","print":"3a610ac125c5"}
+{"add":[{"detail":"Payment card company","ipa":"ˈvizə","kind":"brand"}],"key":"visa","print":"bbe632c7cf79"}
+{"ipa":"ˈwɔɹmɪŋ","key":"warming","print":"8fc91bd84d26"}
+{"ipa":"iˈɹieɪ","key":"irie","print":"b691d2596d22"}
+{"ipa":"ˈdipoʊ","key":"depot","print":"e367b2a9d0eb"}
+{"ipa":"ˈɹaɪvəlz","key":"rivals","print":"767b5395924c"}
+{"ipa":"nɪts","key":"nyc","print":"411952a535cc"}
+{"ipa":"pɹoʊb","key":"probe","print":"e3d931759839"}
+{"ipa":"ˈmɝdʒɚ","key":"merger","print":"f75c1fffd918"}
+{"ipa":"əˈmɛɹitə","key":"emerita","print":"70b05e676f34"}
+{"ipa":"dʒɛts","key":"jets","print":"07520c23957a"}
+{"ipa":"ɹeɪdʒ","key":"rage","print":"a9db739a30b4"}
+{"ipa":"teɪlz","key":"tales","print":"d7b8d8da610d"}
+{"ipa":"əˈnɑn","key":"anon","print":"82bffaa8a593"}
+{"ipa":"kup","key":"coup","print":"afa3654a374f"}
+{"ipa":"toʊz","key":"toes","print":"444134adf727"}
+{"ipa":"seɪl","key":"sail","print":"c202e16e8947"}
+{"ipa":"pɹeɪ","key":"prey","print":"dac473312f64"}
+{"ipa":"ˈkɑnʃəns","key":"conscience","print":"490c19c23ed7"}
+{"ipa":"flɔɹz","key":"floors","print":"6840bbf6ccc4"}
+{"ipa":"maɪld","key":"mild","print":"400f8b339435"}
+{"ipa":"ɡɑv","key":"gov","print":"a9609f145267"}
+{"ipa":"ˈwaɪtənɚ","key":"whitener","print":"456e318d3aa8"}
+{"ipa":"kɑl","key":"col","print":"88db904236b6"}
+{"ipa":"ɝdʒ","key":"urge","print":"6c2dd4474281"}
+{"ipa":"hɝz","key":"hers","print":"5325f0ecff7b"}
+{"ipa":"fɪˈnɑleɪ","key":"finale","print":"a361c55a9d61"}
+{"ipa":"flaɪz","key":"flies","print":"b7756a092130"}
+{"ipa":"bæks","key":"backs","print":"c49121f53e92"}
+{"ipa":"ˈbælət","key":"ballot","print":"ceaaa43fda83"}
+{"ipa":"ˈɛntɚz","key":"enters","print":"093c5432b1da"}
+{"ipa":"dʒʌŋk","key":"junk","print":"dd477e9909e1"}
+{"ipa":"ˈmænʃən","key":"mansion","print":"755180ef9ad9"}
+{"ipa":"tɪts","key":"tits","print":"dee9af599784"}
+{"ipa":"peɪl","key":"pale","print":"b15390350f96"}
+{"ipa":"ˈʊntoʊ","key":"unto","print":"ec2632072afb"}
+{"ipa":"ælˈbinoʊ","key":"albino","print":"fb664b1d7881"}
+{"ipa":"ˈmɛɡə","key":"mega","print":"3efb6c36b1d6"}
+{"ipa":"ˈflaʊɚ","key":"flour","print":"69046cb9b713"}
+{"ipa":"ˈpoʊlɚ","key":"polar","print":"a3b65c0727ea"}
+{"ipa":"ɹoʊˈmɛn","key":"romaine","print":"a4812c95d6cb"}
+{"ipa":"ʃim","key":"shim","print":"2ffad3da9203"}
+{"ipa":"ɹæts","key":"rats","print":"f21b086b1424"}
+{"ipa":"ˈbeɪsən","key":"basin","print":"eb65d9cafe63"}
+{"ipa":"ˈʌvən","key":"oven","print":"eb25eea255a8"}
+{"ipa":"ʃoʊˈleɪ","key":"chole","print":"1c354b3f66e9"}
+{"ipa":"ɹʌb","key":"rub","print":"3a7ddead4189"}
+{"ipa":"ˈdævən","key":"daven","print":"cc396a6063ef"}
+{"ipa":"fit","key":"feat","print":"8595782994d9"}
+{"ipa":"ˈfeɪtəl","key":"fatal","print":"d65c980ff251"}
+{"ipa":"ˈkɑnvɝt","key":"convert","print":"859a6781ccd0"}
+{"ipa":"pɔɹ","key":"pour","print":"e2e07713778b"}
+{"ipa":"maɪs","key":"mice","print":"259f1fd4a655"}
+{"ipa":"ˈtaɪɚ","key":"tire","print":"3dde94a8e255"}
+{"fix":[{"detail":"City in India","kind":"place","m":1}],"key":"mumbai","print":"9871baa25493"}
+{"ipa":"stɝ","key":"stir","print":"105a58b9c151"}
+{"ipa":"hʌɡ","key":"hug","print":"e6539e059c4c"}
+{"fix":[{"detail":"for, in German","kind":"word","m":1}],"key":"fur","print":"e6c6b4133ca4"}
+{"ipa":"əˈmid","key":"amid","print":"ab8360fc1232"}
+{"ipa":"ɡɹɪp","key":"grip","print":"6c4d313c343e"}
+{"ipa":"ˈɔdɪt","key":"audit","print":"f93c05835505"}
+{"ipa":"kæb","key":"cab","print":"200c5274f4d6"}
+{"add":[{"detail":"City in France","ipa":"tʊɹ","kind":"place"}],"ipa":"tʊɹz","key":"tours","print":"a8971e22d5d5"}
+{"add":[{"detail":"Ride-hailing company","ipa":"ˈubɚ","kind":"brand"}],"key":"uber","print":"8beefad8d7c3"}
+{"ipa":"ˈluzɚ","key":"loser","print":"f3260924dfba"}
+{"ipa":"vælv","key":"valve","print":"c8d97c4967bb"}
+{"ipa":"foʊld","key":"fold","print":"af6020d7bcc0"}
+{"ipa":"meɪts","key":"mates","print":"4f1672591ff6"}
+{"ipa":"dʒɝk","key":"jerk","print":"1d9dc23250ea"}
+{"ipa":"dwoʊ","key":"duo","print":"3afccf2d888f"}
+{"ipa":"pi","key":"pee","print":"490e8388a540"}
+{"ipa":"ˈmɑdəst","key":"modest","print":"eab9fd24a3c3"}
+{"ipa":"blɑnd","key":"blonde","print":"98b1698d5fa0"}
