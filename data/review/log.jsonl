@@ -4361,3 +4361,8 @@
 {"asked":130,"chunk":"sounds-622","date":"2026-12-24","effort":"medium","hidden":10,"instructions":2,"kept":120,"model":"Claude Opus 5.6","right":10}
 {"asked":33,"chunk":"looks-275","date":"2026-12-24","effort":"low","hidden":10,"instructions":4,"kept":23,"model":"Claude Opus 5.6","right":10}
 {"asked":11,"chunk":"order-522","date":"2026-12-24","effort":"low","hidden":10,"instructions":4,"kept":1,"model":"Claude Opus 5.6","right":10}
+{"asked":23,"chunk":"say-2779","date":"2026-12-24","effort":"low","hidden":20,"instructions":4,"kept":1,"model":"Claude Opus 5.6","right":20}
+{"asked":23,"chunk":"say-2781","date":"2026-12-24","effort":"low","hidden":20,"instructions":4,"kept":3,"model":"Claude Opus 5.6","right":20}
+{"asked":23,"chunk":"say-2782","date":"2026-12-24","effort":"low","hidden":20,"instructions":4,"kept":1,"model":"Claude Opus 5.6","right":20}
+{"asked":23,"chunk":"say-2784","date":"2026-12-24","effort":"low","hidden":20,"instructions":4,"kept":0,"model":"Claude Opus 5.6","right":20}
+{"asked":23,"chunk":"say-2785","date":"2026-12-24","effort":"low","hidden":20,"instructions":4,"kept":2,"model":"Claude Opus 5.6","right":20}
