@@ -2313,3 +2313,6 @@
 {"asked":210,"chunk":"contexts-175","date":"2026-12-24","effort":"low","hidden":10,"instructions":2,"kept":200,"model":"Claude Opus 5.6","right":10}
 {"asked":210,"chunk":"contexts-176","date":"2026-12-24","effort":"low","hidden":10,"instructions":2,"kept":200,"model":"Claude Opus 5.6","right":10}
 {"asked":205,"chunk":"contexts-177","date":"2026-12-24","effort":"low","hidden":10,"instructions":2,"kept":195,"model":"Claude Opus 5.6","right":9}
+{"asked":210,"chunk":"contexts-178","date":"2026-12-24","effort":"low","hidden":10,"instructions":2,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"contexts-179","date":"2026-12-24","effort":"low","hidden":10,"instructions":2,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":118,"chunk":"contexts-180","date":"2026-12-24","effort":"low","hidden":10,"instructions":2,"kept":108,"model":"Claude Opus 5.6","right":10}
