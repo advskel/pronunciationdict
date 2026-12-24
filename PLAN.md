@@ -10,15 +10,16 @@ is right.
 - **One milestone at a time, in the order of §5,** each in its own
   session. A milestone is done when the gate passes (§3) and it is
   committed. The next one does not start before that.
-- **Two kinds of milestone.** A build milestone (`M0` to `M31`) adds one
-  increment and its tests. A review milestone (`R1` to `R7`) adds no
+- **Two kinds of milestone.** A build milestone (`M0` to `M32`) adds one
+  increment and its tests. A review milestone (`R1` to `R8`) adds no
   feature: it reviews the whole codebase (§4).
 - **The order** (D-46). The core logic, the dictionary file, and a first
   dictionary from the four simple sources come first, then a first app
   on that dictionary. The remaining sources follow, so that search and
   the models are built and timed against the full dictionary. Then come
   the evaluation, bulk AI answers, and the release. After the release,
-  M23 adds answers from a service the user holds a key for (D-71).
+  M23 adds answers from a service the user holds a key for (D-71). M32
+  and its review R8 go on while M22 waits for Apple and the owner (D-478).
 - **Milestone IDs are the "Needed by" values** in `OPEN_QUESTIONS.md`.
 - **Progress is tracked with checkboxes.** §5 has one box for each
   milestone: add "— in progress" when it starts; tick it and add
@@ -233,7 +234,7 @@ the full dictionary in M12, M13, and M22 (REQ-DEV-9).
 - **A regression test for every bug fixed,** named for the bug and the
   requirement it broke.
 
-## 4. Review milestones (`R1` to `R7`)
+## 4. Review milestones (`R1` to `R8`)
 
 A review adds no feature. It covers the **whole** codebase, not the
 last diff: every package, the app, the `Makefile` and scripts, the data
@@ -330,6 +331,8 @@ files in git, and the documents.
 - [x] **M31** The full AI review — 2026-12-23, commit "M31: the last descriptions searched, times on the iPhone"
 - [x] **R7** Review: the cards and the AI review (M30, M31) *(review)* — 2026-12-23, commit "R7: review fixes"
 - [ ] **M22** Release — in progress; build 12 is uploaded and the dictionary is in release `v1.0` (2026-12-23); next are the TestFlight check of build 12, new screenshots and a screen recording, the reply to App Review, and the submission, which wait for the owner (`docs/release.md`)
+- [ ] **M32** Names from around the world
+- [ ] **R8** Review: names from around the world (M32) *(review)*
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -2274,8 +2277,8 @@ something else, and anything of a private reference in the repository.
 ### M22 — Release
 
 **Goal:** version 1 in the App Store, and the dictionary public. It waits
-for M30, M31, and R7 (D-435); its screenshots and its notes for App
-Review are then made again.
+for M30, M31, and R7 (D-435), not for M32 (D-478); its screenshots and
+its notes for App Review are then made again.
 
 **Spec:** `09` §1 to §4 (REQ-LIC-2, -3, -4; REQ-PRIV-1, -4; REQ-SEC-1);
 REQ-DEV-9; REQ-DB-8; REQ-SRC-2; REQ-GEN-10; REQ-PROD-10, -12; REQ-UI-24,
@@ -2348,6 +2351,174 @@ dictionary pulled; the release's dictionary downloaded.
 - [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
 - [ ] Committed on `main`, and pushed at the owner's word
 - [ ] Report given (§2.3)
+
+### M32 — Names from around the world
+
+**Goal:** whoever types *Cixin*, *Strapáč*, or *Wojciechowska* sees the
+nearest an American can come to it, and under it how the name's own
+language writes and says it. A name that the app already has shows its
+native form too, where Wiktionary or Wikidata has one.
+
+**Spec:** `00` P-DEV-5, P-GEN-2 to -5, P-REV-10; `03` §6 (REQ-IPA-9);
+`04` §1 to §3 (REQ-ENT-3, -7, REQ-REC-1 to -3, REQ-DB-1, -2, -8); `05`
+§2, §3, §4, §4.2, §6 (REQ-SRC-3, the Wiktionary importer, REQ-MRG-7,
+REQ-REV-5, -7, -10, -15, REQ-OUT-1); `06` §3, §5, §7 (REQ-UI-11, -12,
+-19, REQ-A11Y-1); `08` §2, §3 (REQ-GEN-1, -2, -4, -5, REQ-EVAL-1); `09`
+§2; D-470 to D-478. The rules change when the milestone begins; until
+then the spec describes the app as it is.
+
+What the line under a name says, and an example of each:
+
+| What is known | The line |
+|---|---|
+| A spelling and a sound | "Japanese (original) 高橋 ta̠ka̠ha̠ɕi", *Takahashi* |
+| Several spellings | "Chinese (original) 魏, 韦 (韋), 伟 (偉)", *Wei*, each followed by its own sound where that is known, since they differ in tone |
+| A sound; the spelling is the card's | "Polish (original) kɔˈval.t͡ʂɘk", *Kowalczyk*, as today |
+| A spelling, and no sound that is sure | "Ukrainian (original) Лісогор", *Lisohor* |
+| Neither | "Slovak name", *Strapáč* |
+
+The names (D-470), each counted once:
+
+| Names | Where they come from |
+|---|---|
+| 305,393 | Wikidata's items for names that someone bears; the app has nothing under that spelling |
+| 71,716 | the names of people from countries for which Wikidata seldom records a family name (Indonesia, India, Nigeria, Thailand, Greece); two or more bearers each |
+| 30,845 | Wiktionary only, in Latin letters |
+| 30,421 | the titles of English Wikipedia's articles about people with articles in 10 or more Wikipedias |
+| 26,224 | Wikidata's items for names; the app has the spelling only as something else (*Dieter*, *He*, *Jakub*) |
+| 15,698 | given names, mostly Chinese, of people for whom Wikidata records only a family name; two or more bearers each |
+| **480,297** | |
+
+- [ ] The rules of D-470 to D-478 written, and the size limit gone from
+  the spec, the build, and its tests (D-471).
+- [ ] **The native form** (D-472 to D-474): a language, with a spelling,
+  its traditional form, and a sound, each of which may be missing. It is
+  stored (the record format, the entry, schema version 4), merged, and
+  shown: one line for each language, a sound after the spelling it
+  belongs to, and a spelling only where it differs from the card's in
+  more than capitals. Japanese and Chinese characters are drawn as each
+  writes them, Arabic and Hebrew keep their place in the line, and
+  VoiceOver reads the spelling in its own language. A picture for the
+  owner first: *Takahashi*, *Wei*, *Lisohor*, *Strapáč*, *Goncalves*,
+  *Hakim*, *sushi*.
+- [ ] **The names the app has** (D-475), without the AI: Wiktionary's
+  sections of other languages read for names, and native spellings with
+  their bearers from a pinned answer of Wikidata. The AI then checks
+  Wikidata's spellings, and two reviewers strike one out, since it has
+  slips: *Rizwan* has راجہ, which is Raja.
+- [ ] **The list** `world-names` (D-470): `gaps` takes it from pinned
+  answers of Wikidata and from Wiktionary's extract. Well-known people's
+  names come first, then the most borne, then Wiktionary's; one line for
+  each search key, in the spelling most of its bearers have. Left out are
+  initials and names built from words the app has.
+- [ ] **The generator's instructions,** version 7, in the wording that
+  planning tested: the nearest an American can come after hearing the
+  name, with rules for the sounds and groups of consonants that English
+  lacks; then the native form, its sound only when sure of it; none for
+  an English name. `check-generated` checks the native form too: a
+  language the system can name, that language's script, a Latin spelling
+  with the line's own search key, and a sound that `03` §6 accepts.
+- [ ] **The pilot:** the 283 test names, in git with what each guide
+  says, scored (D-477); chunks of 200 and of 400 lines compared in score,
+  failures, and usage; and about 1,000 foreign names that two families
+  give, asked twice, for the canaries. Its score starts the run or stops
+  it.
+- [ ] **The run:** 2,402 chunks of 200 lines, or half as many of 400,
+  committed in groups, so that it can stop after any group and go on
+  after the weekly limit.
+- [ ] **The second look** (D-476): `say` for every new name (1,201
+  chunks), asked for the nearest American form and not for what most
+  Americans say, which gave *Goncalves* its gohn-KAHL-vehs; `sounds` for
+  the names where the two are two or more sounds apart or stressed
+  elsewhere (about 340); and `order` for the 26,224 spellings that gain a
+  name beside what they are today (132).
+- [ ] **The older names that gain a native sound:** the 16,176 whose
+  American form only the AI gave are asked again in the new wording (81
+  chunks), and a second reviewer decides where the new one is far from
+  ours, since beside the native sound a wrong one shows.
+- [ ] **The build:** the whole dictionary and the 20,000 most popular
+  searches compared with today's, each change explained; the evaluation
+  and `compare` again; the budgets; 100 new cards read, drawn at random.
+- [ ] Data Sources says in a sentence how these names were made
+  (REQ-UI-19); `README.md`, `licenses/DATA.md`, `docs/history.md`, and
+  `CLAUDE.md` follow.
+
+**Done when:** every name of the list has an accepted answer or stands in
+the report as failed; the first pronunciation is right for at least 379
+of the evaluation set's 430 items, and for at least 397 when unstressed
+vowels may differ a little, as today; no entry, sound, or first place of
+today's dictionary is lost without a reason in the report; and
+suggestions stay within P-DEV-3 on the phone (on the Mac, p95 12.36 ms
+with 487,000 more names in a trial, 12.32 ms today).
+
+**Tests:** a native form with every part, without its sound, without its
+spelling, and with its language alone, through the record, the store, and
+the card; a spelling that differs from the card's only in capitals; three
+spellings of four, and one that fewer than a tenth of the bearers have; a
+sound that stays with its spelling; a traditional form, and one that is
+the same; a Japanese name left as Japan writes it; the AI's native form
+beside a source's; a name with four languages; the rule of D-475 on
+*Nguyen*, *Martin*, and *Robert*, whose "Germanic" is not German; a wrong
+script, a language the system cannot name, and a Latin spelling of
+another name, each refused; a name whose spelling is only a word today,
+and one that has a `name` entry; an initial; a built name; an accepted
+review answer that a native form leaves in force; a line with Arabic; the
+VoiceOver text; copied text unchanged; a build of any size.
+
+**Decisions:** settled in planning on December 24, 2026: D-470 to D-478
+(O-277 to O-287). None is open.
+The agent's own choices, which the owner can overturn before the start:
+Wikidata (CC0), until now a source of lists and descriptions, also gives
+native spellings, and Wikipedia's titles also give names; one card for
+spellings that differ only in accents (*Böck* and *Bock*), under the one
+most bearers have; what Wiktionary and Wikidata say of a native form
+before what the AI says, whose own counts only where they name no other
+language; at most three languages on a card, the one with the most
+bearers first; three checks beyond D-476's, about 360 batches that the
+questions did not count: Wikidata's spellings, the order of the 26,224
+spellings, and the older names asked again; new names found when typed
+whole or by their beginning, not through a typo, as rare AI-only names
+are today (REQ-IDX-5); canaries that the generator got right twice in the
+pilot, since with three in four right more than a third of the good
+chunks would be rejected (REQ-GEN-2); chunks committed in groups, an
+exception to D-322; and a fix that version 1.0 needs meanwhile built from
+the tag `v1.0`.
+
+**Setup:** the owner's: the subscription's usage, about 4,300 batches,
+where December 23, 2026, the busiest day so far, had 2,340; the
+picture of the native line looked at; the iPhone at the end; and, before a
+release with this dictionary, the new raw inputs copied to iCloud Drive
+(D-370). The agent's: about ten questions to QLever, a public service
+that answers from Wikidata's data, about 700 MB in all.
+
+**Manual verification:** on the phone: *Cixin*, *Droupadi*, *Strapáč* and
+*strapac*, *Wojciechowska*, *Takahashi*, *Wei*, *Lisohor*, *Hakim*,
+*Nguyen*, *Dieter*, *he*, *Martin*, *Goncalves*, *sushi*, and ten names of
+the owner's own; VoiceOver on *Takahashi*; the largest text size on
+*Wei*; the Timing check.
+
+**Not in this milestone:** typing a name in another script, and the names
+that have no Latin spelling on Wikidata or Wiktionary; a card for each
+accented spelling of one key; native forms written by the AI for the other
+255,000 names of the app (D-475); hearing the native sound (D-334).
+
+**Exit:** the boxes of §2.3.
+
+### R8 — Review: names from around the world (M32)
+
+Per §4, over everything M32 touched and whatever it reaches, then build 13
+on the owner's iPhone. Special attention: a native form in the wrong
+language or script, or on an English name; a sound beside a spelling it
+does not belong to; an American form that does not fit the native one;
+everyday words that now stand beside a name (*he*, *dieter*); lines too
+long for a small iPhone or the largest text; and the licenses and pinned
+downloads of the new data.
+
+- [ ] `docs/reviews/R8.md` written and presented
+- [ ] Approved fixes made with regression tests; the gate green
+- [ ] After the owner's test, each at the owner's word: the push, build 13
+  on TestFlight, and version 1.0's first update, with the numbers of its
+  listing and the dictionary attached to a release (REQ-LIC-3)
 
 ### M23 — Bring your own key for AI answers (after version 1)
 
@@ -2430,23 +2601,23 @@ against the code.
 | Spec | Milestones |
 |---|---|
 | `00` parameters | each in the milestone that first uses it; the provisional ones settled in M19 |
-| REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15, M21, and M25 (-9), M8 and M22 (-10), M15 and M22 (-12) |
+| REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15, M21, and M25 (-9), M8 and M22 (-10), M15 and M22 (-12), M32 (-4) |
 | REQ-ARCH-1 to -7 | M0 (-1, -3, -5), M2 (-1, -6), M4 (-6, as does each new package), M8 (-4, -5), M17 (-7); -2 in every milestone and review |
-| REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9) |
-| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243); M31 (REQ-RSP-5, D-443, D-451); R7 (REQ-IPA-11, D-459) |
+| REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9), M32 (-9, no size limit, D-471) |
+| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243); M31 (REQ-RSP-5, D-443, D-451); R7 (REQ-IPA-11, D-459); M32 (REQ-IPA-9, D-472) |
 | REQ-SPK-1 to -3 | M25 |
 | REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
-| REQ-ENT-1 to -9, REQ-REC-1 to -3 | M3; M26 (REQ-ENT-1, -2, -9); M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164); M30 (REQ-ENT-1, -2, -5); R7 (REQ-ENT-2, D-458) |
-| REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8), M30 (-1, -2, schema version 3) |
+| REQ-ENT-1 to -9, REQ-REC-1 to -3 | M3; M26 (REQ-ENT-1, -2, -9); M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164); M30 (REQ-ENT-1, -2, -5); R7 (REQ-ENT-2, D-458); M32 (REQ-ENT-3, -7, REQ-REC-1 to -3, the native form) |
+| REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8), M30 (-1, -2, schema version 3), M32 (-1, -2, schema version 4; -8, D-471) |
 | REQ-READ-1 to -6 | M4 (-1 to -5), M13 (-6, D-235) |
 | REQ-USR-1 to -7 | M15 (-1 to -7), M16 (-3), M30 (-2, -5), R7 (-2, D-463) |
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
-| REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2) |
+| REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2), M32 (-1, -3, native spellings from Wikidata) |
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
-| REQ-MRG-1 to -12, REQ-IDX-1 to -5 | M6; M26 (REQ-MRG-11, -12; REQ-IDX-1 to -3), M27 (REQ-IDX-5); M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363); M31 (REQ-MRG-3, REQ-IDX-3, -5); R7 (REQ-MRG-6 to -8, REQ-IDX-4, D-457, D-459) |
-| REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2) |
-| REQ-UI-1 to -32 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31), M22 (-24, -32), M30 (-9 to -15, -17 to -19, -27), M31 (-10, -11, -14, -17, -19, -27), R7 (-9, -11, -14, D-463, D-464) |
-| REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole; M25 (-1, -2, -4, the Listen button) |
+| REQ-MRG-1 to -12, REQ-IDX-1 to -5 | M6; M26 (REQ-MRG-11, -12; REQ-IDX-1 to -3), M27 (REQ-IDX-5); M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363); M31 (REQ-MRG-3, REQ-IDX-3, -5); R7 (REQ-MRG-6 to -8, REQ-IDX-4, D-457, D-459); M32 (REQ-MRG-7) |
+| REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2), M32 (-1, D-471) |
+| REQ-UI-1 to -32 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31), M22 (-24, -32), M30 (-9 to -15, -17 to -19, -27), M31 (-10, -11, -14, -17, -19, -27), R7 (-9, -11, -14, D-463, D-464), M32 (-11, -12, -19, D-472 to D-474) |
+| REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole; M25 (-1, -2, -4, the Listen button); M32 (-1, a native spelling) |
 | REQ-UITEST-1 to -6 (`06` §8, flow tests 1 to 6) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5), M25 (6) |
 | REQ-FLOW-1 to -10 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7), M26 (-9), R6 (-10), R7 (-4, D-460) |
 | REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4) |
@@ -2455,9 +2626,9 @@ against the code.
 | REQ-SAVE-1 to -3 | M16 (-1 to -3), M17 (-2) |
 | REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
 | REQ-CAT-1 to -8 | M28; M29 (-7); R6 (D-415, D-421, D-423, D-425) |
-| REQ-REV-1 to -15 | M30 (-1 to -4, the noun and verb check), M31 (-5 to -15: the order, the descriptions, the second look, the doubtful pronunciations), R7 (-3 to -5, -7, -8, -10, -12, -13, -15, D-455 to D-458, D-465) |
-| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names), M31 (-1, -4, the missing words), R7 (-1, the missing initialisms, D-461) |
-| REQ-EVAL-1 to -7 | M18 (-1, -3, -4), M19 (-2, -5, -6), M29 (-1, -5), M31 (-7), R7 (-7, D-462) |
+| REQ-REV-1 to -15 | M30 (-1 to -4, the noun and verb check), M31 (-5 to -15: the order, the descriptions, the second look, the doubtful pronunciations), R7 (-3 to -5, -7, -8, -10, -12, -13, -15, D-455 to D-458, D-465), M32 (-5, -7, -10, -15, the new names, D-476) |
+| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names), M31 (-1, -4, the missing words), R7 (-1, the missing initialisms, D-461), M32 (-1, -2, -4, -5, the names from around the world) |
+| REQ-EVAL-1 to -7 | M18 (-1, -3, -4), M19 (-2, -5, -6), M29 (-1, -5), M31 (-7), R7 (-7, D-462), M32 (-1, the test of D-477) |
 | REQ-LIC-1 to -6 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package; R2 (-6, D-205) |
 | REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M25 (-2, speech), M22 (-1, -4) |
 | REQ-SEC-1 to -5 | M0 (-2), M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
@@ -2527,3 +2698,4 @@ against the code.
 | 2026-12-23 | M31 done: the last descriptions searched for in 24 chunks (254 of all keep their "(AI)"), five corrected with a second reviewer's agreement, and the suggestions measured on the owner's iPhone, p95 12.5 to 13.3 ms of 16. The dictionary is data version 2026-12-23.4, in build 10. R7 is next. |
 | 2026-12-23 | R7 done: 47 findings (5 high, 17 medium, 25 low), 46 of them fixed with regression tests, decided with the owner as D-455 to D-465: the plain word heads a line of the review, two things of one kind stand side by side, the letters of an initialism stand apart, the first card without accents, one card for one person, 4,663 initialisms that were missing, and 20,174 pronunciations checked by a second reviewer. R7-47, about 1,060 phrases that one old word list says wrong, waits for the owner (O-275), and so do two rows for the drop list (O-276). The run took 308 chunks where the owner had been told of about 195: answers under another heading, the new initialisms' kinds and descriptions, and small last rounds. The dictionary is data version 2026-12-23.6, in build 11. Next is the owner's test of it, then the rest of M22. |
 | 2026-12-23 | After R7, the owner's answers to O-275 and O-276 (D-466, D-467): R7-47, the last finding, is fixed. A second reviewer was asked about 1,539 phrases that Moby says otherwise than their words are said alone, and 886 changed; *shoebox* and *dumbass* lost a wrong sound. Data version 2026-12-23.7, build 12 on the iPhone. |
+| 2026-12-24 | M32, names from around the world, and its review R8 planned with the owner while build 12 waits for TestFlight's review: 480,297 names, each with the nearest an American can come to it and its native form under it in place of a warning (D-470 to D-477). It is not started: it begins at the owner's word. Version 1.0 does not wait for it (D-478). |

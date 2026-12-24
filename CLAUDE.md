@@ -12,7 +12,7 @@ These documents steer the work:
 - `OPEN_QUESTIONS.md` lists what is still undecided or unverified. Do not settle those on your own. When one is answered, record the answer in the spec and delete the entry.
 - `TODO.md` lists tasks that are not build steps. Delete a task when it is done.
 - `docs/design-notes.md` is the archived plan the spec was written from: the source survey, measurements, and reasoning. It is background only. Where it differs from the spec, the spec is right.
-- `PLAN.md` is the milestone plan: the order of the work (M0 to M31, R1 to R7), the full protocol, the gate, and one entry per milestone. It orders the work and overrides nothing in the spec.
+- `PLAN.md` is the milestone plan: the order of the work (M0 to M32, R1 to R8), the full protocol, the gate, and one entry per milestone. It orders the work and overrides nothing in the spec.
 
 ## How we work: spec-driven development
 
@@ -36,7 +36,7 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M21, M24 to M31, and the reviews R1 to R4, R6, and R7 are done. Next is the rest of M22, the release, of which the push, the upload of build 12, and the dictionary in release `v1.0` are done (December 23, 2026); new screenshots, the reply to App Review, and the submission wait for the owner. `docs/history.md` says what each milestone built and why: read the paragraph of an area before changing it.
+M0 to M21, M24 to M31, and the reviews R1 to R4, R6, and R7 are done. Next is the rest of M22, the release, of which the push, the upload of build 12, and the dictionary in release `v1.0` are done (December 23, 2026); new screenshots, the reply to App Review, and the submission wait for the owner. M32, names from around the world with their native forms, is planned as the first update after version 1.0 (D-470 to D-478) and begins at the owner's word. `docs/history.md` says what each milestone built and why: read the paragraph of an area before changing it.
 
 - App Review rejected build 2 (`docs/release.md`). Nothing is pushed, uploaded, or sent to App Review until the owner says so, and the owner tests each build on the iPhone first (D-377, D-405, D-435).
 - The dictionary: 779,833 entries (143,425,536 bytes of P-DEV-5's 150 MB), 797,197 search keys, 555,996 of them in the key list, data version 2026-12-23.7. The first card begins with a right sound for 379 of the evaluation set's 430, and for 397 when unstressed vowels may differ a little.
