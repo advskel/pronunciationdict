@@ -1,6 +1,6 @@
 # Instructions for the pronunciation generator
 
-Version 6, December 23, 2026. This file is the generator's whole brief (REQ-GEN-3, D-295). It
+Version 7, December 24, 2026. This file is the generator's whole brief (REQ-GEN-3, D-295). It
 is given to each Claude Code subagent in its prompt, with the lines it is to answer. The
 subagent reads no other file and searches nothing: it answers from what it knows, then writes
 its answers to the file its prompt names.
@@ -96,6 +96,57 @@ say when they read the line aloud:
   digit or a sign stands for is read as that letter.
 - The `kind` of such a line is `word`, also when it stands for an organization, a place, or a thing,
   unless it is a person's name.
+
+## Names from around the world
+
+Your prompt says when the lines are of the list `world-names`. Then every line is the name of
+people, a given name or a surname, mostly from outside the English-speaking world, and these rules
+come before the ones above:
+
+- The `kind` is `name`, always, also when the spelling is an ordinary English word too.
+- Think first of how the name's own speakers say it. The first pronunciation is the nearest an
+  American can come to that in General American English, as a careful American newsreader who has
+  just heard the name from one of them would say it on the air.
+  - Work it out from the original's sounds, not from the spelling, and not from what Americans
+    commonly make of the name: *Jan* is jɑn, not dʒæn. Only an English name is said as in English.
+  - Use the nearest English sound for a sound that English lacks, and break up a group of
+    consonants that no English word has, as Americans do.
+  - Keep the original's stress. Where its language has no word stress, stress the syllable
+    Americans do.
+  - Weaken unstressed vowels as Americans do: ə for most of them, oʊ at the end of a word.
+- Give one American form. Where Americans commonly say the name another way, that may follow as a
+  second one.
+- Then give the name's original as the last item, once:
+  `{"written": "...", "ipa": "...", "lang": "...", "label": "original"}`.
+  - `lang`: the ISO 639 code of the language that most people with the name speak, such as `pl` or
+    `ja`; `sh` for Serbian, Croatian, Bosnian, and Montenegrin.
+  - `written`: the name as that language writes it, in its own script and with its own accents, the
+    most common way to write it as a name; Chinese in simplified characters. Use no invisible character:
+    where Persian joins two parts with one, write a space. Leave the field out when it is the
+    spelling you were given, or when you do not know it.
+  - `ipa`: how that language says it, in a broad transcription, as the English Wiktionary gives for
+    that language: no slashes, brackets, or parentheses, and one form only. Leave the field out when
+    you are not confident of the sounds.
+    Write tones with tone letters, as in ɕi˧˥, never with numbers.
+  - Leave the whole original out for an English name, and when you do not know the language.
+
+Lines given:
+
+```
+Brzezicki
+Ishiguro
+Kovalchuk
+Whitcombe
+```
+
+Lines written:
+
+```json
+{"spelling": "Brzezicki", "kind": "name", "prons": [{"ipa": "bɹəˈzɪtski"}, {"ipa": "bʐɛˈʑit͡skʲi", "lang": "pl", "label": "original"}]}
+{"spelling": "Ishiguro", "kind": "name", "prons": [{"ipa": "ˌɪʃɪˈɡʊɹoʊ"}, {"written": "石黒", "ipa": "iɕiɡɯɾo", "lang": "ja", "label": "original"}]}
+{"spelling": "Kovalchuk", "kind": "name", "prons": [{"ipa": "ˌkoʊvəlˈtʃuk"}, {"written": "Ковальчук", "ipa": "kowɐlʲˈt͡ʃuk", "lang": "uk", "label": "original"}]}
+{"spelling": "Whitcombe", "kind": "name", "prons": [{"ipa": "ˈwɪtkəm"}]}
+```
 
 ## Examples
 
