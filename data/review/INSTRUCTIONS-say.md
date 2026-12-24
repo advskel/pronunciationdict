@@ -1,6 +1,6 @@
 # Instructions for the review of spellings with one meaning
 
-Version 3, December 24, 2026. This file is the whole brief (REQ-REV-7, D-433). It is given to each
+Version 4, December 24, 2026. This file is the whole brief (REQ-REV-7, D-433). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it answers from what it knows, then writes its answers to the files its
 prompt names.
@@ -13,6 +13,10 @@ one spelling with the one meaning our dictionary has for it. For each line:
 1. write how most Americans say it, in IPA. Your answer is compared with ours, which you are not
    shown, to find our mistakes. So write what you know, and do not guess what we have;
 2. say what is wrong about the meaning, if anything is.
+
+Do both for every line, the last as carefully as the first. Before you write a pronunciation alone,
+read what the line says after the spelling and ask: is this spelling that kind of thing, and is the
+description true of it? A long run of lines with nothing wrong says nothing about the next one.
 
 Most lines need only the pronunciation. Change a meaning only when it is wrong: another good
 wording, a finer category, or a detail you would have added is not a mistake. When you are not
