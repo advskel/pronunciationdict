@@ -1,0 +1,138 @@
+{"key":"waxcloth","order":[2,1],"print":"5d89f22d1d76"}
+{"key":"woodborer","order":[2,1],"print":"dd30e0d8e0d2","say":{"1":"ˈwʊdˌbɔɹɚ"}}
+{"key":"strongarmer","order":[1,2],"print":"49edbfb59042"}
+{"doubt":["spɛˈɹib"],"key":"sparerib","order":[2,1],"print":"bbdeaa731de4","say":{"2":"ˈspɛɹɪb"}}
+{"key":"whoopdedoo","order":[1,2],"print":"3502bc06997b"}
+{"key":"tidetable","order":[2,1],"print":"32b007d9c65d","say":{"1":"ˈtaɪdˌteɪbəl"}}
+{"key":"surfcasting","order":[2,1],"print":"59ef33533ef0","say":{"1":"ˈsɝfˌkæstɪŋ"}}
+{"key":"softspoken","print":"d718611e515f","say":{"2":"ˈsɔftˈspoʊkən"}}
+{"key":"straightface","order":[1,2],"print":"add65ec0cfd8"}
+{"key":"thickskulled","order":[1,2],"print":"84a342692aa1","say":{"1":"ˌθɪkˈskʌld"}}
+{"doubt":["ˌʌŋɛˈtætəbəl"],"key":"ungetatable","order":[1,2],"print":"535ce05a6d3d","say":{"1":"ˌʌnˌɡɛˈtætəbəl"}}
+{"key":"shieldfern","order":[2,1],"print":"8aae05d9dd11"}
+{"key":"underread","order":[1,2],"print":"5dca7eb37b9b","use":{"1":"to read too little"}}
+{"key":"semimatte","order":[1,2],"print":"a6629fdaa731"}
+{"key":"selfheal","order":[1,2],"print":"80107306041e"}
+{"doubt":["ˈslusɪˌɡeɪt"],"key":"sluicegate","order":[1,2],"print":"4f3a77212a33","say":{"2":"ˈslus ˈɡeɪt"}}
+{"doubt":["ˈtɹuθtəlɪŋ"],"key":"truthtelling","order":[1,2],"print":"31a4305973d0","say":{"2":"ˌtɹuθ ˈtɛlɪŋ"}}
+{"key":"swallowwort","order":[2,1],"print":"b483831da068"}
+{"key":"soupfin","order":[2,1],"print":"5ece319170db"}
+{"doubt":["ˈtɛstən"],"key":"testmatch","order":[1,2],"print":"64c9ffc615dc","say":{"2":"ˈtɛst ˈmætʃ"}}
+{"key":"woodnymph","order":[1,2],"print":"981c1dbff262"}
+{"key":"stoneroller","order":[2,1],"print":"967aa4a48dc9","say":{"1":"ˈstoʊnˌɹoʊlɚ"}}
+{"key":"twinjet","order":[2,1],"print":"316cdd66605a","say":{"1":"ˈtwɪnˌdʒɛt"}}
+{"key":"stayover","order":[2,1],"print":"3b2a0fe28444"}
+{"key":"tophamper","order":[2,1],"print":"7ca53f53849a","say":{"1":"ˈtɑpˌhæmpɚ"}}
+{"key":"wellnigh","order":[1,2],"print":"e2eda6421ca2","say":{"2":"ˌwɛlˈnaɪ"}}
+{"key":"stirabout","order":[2,1],"print":"83c921fa2e2b"}
+{"key":"xinan","print":"c5e648234a9a"}
+{"doubt":["ˈʃʊɡəˌbæɡ"],"key":"sugarbag","print":"416da6009e37","say":{"2":"ˈʃʊɡɚbæɡ"}}
+{"key":"struthiomimus","order":[2,1],"print":"cc8d8e824bcc"}
+{"key":"strandline","print":"f052dcd4c21d","say":{"2":"ˈstɹændˌlaɪn"}}
+{"key":"semiopaque","order":[1,2],"print":"d9efe2ba7d37"}
+{"key":"squirreltail","order":[2,1],"print":"a00969082c2c","say":{"2":"ˈskwɝəl ˌteɪl"}}
+{"key":"semiplume","order":[2,1],"print":"e5dfebe7e1e2","say":{"2":"ˈsɛmiˌplum"}}
+{"key":"semiabstraction","order":[2,1],"print":"29d1c00be2ed"}
+{"key":"semimat","order":[2,1],"print":"b0324e8a9340"}
+{"key":"thoroughpaced","order":[1,2],"print":"822d15e1303e","say":{"1":"ˈθɝəˌpeɪst","2":"ˈθɝəˌpeɪst"}}
+{"key":"shortheaded","order":[1,2],"print":"ad1ec6bda3b3","say":{"2":"ˌʃɔɹt ˈhɛdɪd"}}
+{"key":"snackwells","order":[1,2],"print":"9efd5fa52843"}
+{"key":"surffish","order":[1,2],"print":"bf58b5d0af3f"}
+{"key":"timebinding","order":[1,2],"print":"cd8681d4b4f1"}
+{"key":"wingover","order":[2,1],"print":"369017b76769","say":{"1":"ˈwɪŋˌoʊvɚ"}}
+{"key":"semidouble","order":[1,2],"print":"b5ff3c2afab0"}
+{"key":"titanothere","order":[2,1],"print":"fe7a96f09a98"}
+{"key":"shortfetched","print":"462804e70c52","say":{"2":"ʃɔɹtˈfɛtʃt"}}
+{"key":"viceregency","order":[1,2],"print":"94bad8a8080c","say":{"2":"vaɪsˈɹidʒənsi"}}
+{"key":"slowworm","order":[2,1],"print":"211a0a9fae0a"}
+{"key":"servocontrol","order":[2,3],"print":"cb124f26d913","use":{"2":"a powered control device","3":"to steer by servomechanism"}}
+{"key":"tommyrot","order":[2,1],"print":"41d7be3aafc1"}
+{"key":"stronghanded","order":[1,2],"print":"98c882f7af22","say":{"2":"ˌstɹɔŋ ˈhændɪd"}}
+{"doubt":["ˈwaɪ ˈklɛpt"],"key":"yclept","order":[2,1],"print":"c0b625540e80","say":{"1":"ɪˈklɛpt","2":"ɪˈklɛpt"}}
+{"key":"semifinished","print":"ca58cdc178e9","say":{"2":"ˌsɛmiˈfɪnɪʃt"}}
+{"key":"semicivilized","order":[1,2],"print":"57eaffdda7f2","say":{"2":"ˌsɛmiˈsɪvəˌlaɪzd"}}
+{"key":"swordmaker","order":[2,1],"print":"445c7a1c514b","say":{"1":"ˈsɔɹdˌmeɪkɚ"}}
+{"key":"steamfitting","order":[2,1],"print":"052450fcecd6","say":{"1":"ˈstimfɪtɪŋ"}}
+{"key":"treehopper","order":[2,1],"print":"af7369ba925b","say":{"1":"ˈtɹiˌhɑpɚ"}}
+{"key":"woodrush","print":"8e26667b9abd","say":{"2":"ˈwʊˌdɹʌʃ"}}
+{"key":"whipstick","order":[2,1],"print":"01f5b7b6b9e5"}
+{"key":"snakebitten","order":[2,1],"print":"0116e9899e7e","say":{"1":"ˈsneɪkˌbɪtən"}}
+{"key":"semibold","order":[2,1],"print":"2225b080af32"}
+{"key":"standaway","order":[2,1],"print":"c0c8a6fc7d74"}
+{"doubt":["ˈsɛlfpɹəpəlɪŋ"],"key":"selfpropelling","order":[1,2],"print":"147d6f9757f4","say":{"2":"ˌsɛlfpɹəˈpɛlɪŋ"}}
+{"key":"subbranch","order":[2,1],"print":"5d8800af9e78","say":{"1":"ˈsʌbˌbɹæntʃ","2":"ˈsʌbˌbɹæntʃ"}}
+{"key":"unselfconsciousness","order":[2,1],"print":"c15388b17354","say":{"2":"ˌʌnˌsɛlfˈkɑnʃəsnəs"}}
+{"key":"semibarbarian","order":[2,1],"print":"8b97ce67a609","say":{"2":"ˌsɛmibɑɹˈbɛɹiən"}}
+{"key":"stonemint","order":[2,1],"print":"c8efb084a3b5"}
+{"doubt":["ˌtɛɹ ˈɡæsɪŋ"],"key":"teargassing","order":[1,2],"print":"1554e56c1f8d","say":{"1":"ˈtɪɹɡæsɪŋ"}}
+{"key":"willowwort","order":[2,1],"print":"4c98a7471c8f","say":{"2":"ˈwɪloʊ ˌwɝt"}}
+{"key":"turkeycock","order":[2,1],"print":"7fcc4d2b084f"}
+{"key":"semichorus","order":[2,1],"print":"ddd498efffd6","say":{"2":"ˌsɛmiˈkɔɹəs"}}
+{"key":"turnsick","order":[2,1],"print":"011252a6a1c3"}
+{"key":"underpart","order":[2,1],"print":"7fb18bb94b1f","say":{"1":"ˈʌndɚˌpɑɹt"}}
+{"key":"woodfern","order":[2,1],"print":"8c86bb47a263"}
+{"doubt":["ˈsɝvɪŋ ˌmɑn"],"key":"servingman","order":[2,1],"print":"e6565e5897d5","say":{"1":"ˈsɝvɪŋmən"}}
+{"key":"woolgrowing","order":[2,1],"print":"3029b573d095"}
+{"key":"woodhen","order":[2,1],"print":"79b26626ffdd","say":{"2":"ˈwʊdhɛn"}}
+{"key":"stocklist","order":[2,1],"print":"7cd5eee04bbf","say":{"1":"ˈstɑklɪst"}}
+{"key":"wingbow","order":[2,1],"print":"7eff14f92655","say":{"1":"ˈwɪŋboʊ"}}
+{"key":"slipskin","order":[2,1],"print":"dc7a8e22aa87"}
+{"key":"stopoff","order":[1,2],"print":"6dab0ff6a84b","say":{"2":"ˈstɑpɔf"}}
+{"key":"sternwheeler","order":[2,1],"print":"a90a82022e6c","say":{"1":"ˈstɝnˌwilɚ"}}
+{"key":"willowherb","order":[1,2],"print":"0b2742fc441a","say":{"2":"ˈwɪloʊ ˌɝb"}}
+{"key":"turnbridge","print":"c9893544cdc7"}
+{"key":"shelfful","order":[2,1],"print":"c5914b5a0377","say":{"2":"ˈʃɛlfˌfʊl"}}
+{"key":"teethridge","order":[2,1],"print":"36e3f20d2870"}
+{"key":"tightfitting","order":[1,2],"print":"711f6d97a42e","say":{"2":"ˌtaɪt ˈfɪtɪŋ"}}
+{"key":"tonguefish","order":[2,1],"print":"7881291bbdd7"}
+{"key":"threadmaker","order":[1,2],"print":"98f0464c742c","say":{"1":"ˈθɹɛdmeɪkɚ"}}
+{"key":"spyship","order":[1,2],"print":"bb53572c2a3a"}
+{"key":"tankship","order":[2,1],"print":"6ecdbb2f1ce4"}
+{"key":"selfeffacing","order":[1,2],"print":"f62259b3c5fd","say":{"1":"ˌsɛlfəˈfeɪsɪŋ","2":"ˌsɛlfəˈfeɪsɪŋ"}}
+{"key":"sidestepper","order":[2,1],"print":"ade35f34afb9","say":{"1":"ˈsaɪdˌstɛpɚ"}}
+{"key":"wellwater","order":[1,2],"print":"2d3527a67c40"}
+{"key":"snipebill","order":[2,1],"print":"b0b6c76f4e3b"}
+{"key":"slipover","order":[2,1],"print":"9298fe810fb7"}
+{"key":"sidewind","order":[1,2],"print":"04ed2d963b4d"}
+{"key":"zaxes","order":[1,2],"print":"a0f137e32133"}
+{"key":"triphammer","order":[2,1],"print":"d9e1c5deae25","say":{"1":"ˈtɹɪpˌhæmɚ"}}
+{"doubt":["ˈstɹɛtʃpənts"],"key":"stretchpants","order":[1,2],"print":"d958dbd5ee67","say":{"2":"ˈstɹɛtʃ ˈpænts"}}
+{"key":"stickshift","order":[1,2],"print":"7fca944fe9b1","say":{"1":"ˈstɪkˌʃɪft"}}
+{"key":"trawlnet","order":[1,2],"print":"7b2527537717","say":{"2":"ˈtɹɔl ˈnɛt"}}
+{"doubt":["ˈwɔɹtəˌbɹæʃ"],"key":"waterbrash","order":[2,1],"print":"6a2f18fe8f0f","say":{"2":"ˈwɔtɚ ˌbɹæʃ"}}
+{"key":"trustbuster","order":[2,1],"print":"60f97a097f26","say":{"1":"ˈtɹʌstˌbʌstɚ"}}
+{"key":"semidocumentary","order":[2,1],"print":"a20d84dcb83e"}
+{"key":"wrentit","order":[2,1],"print":"80b956648d52","say":{"1":"ˈɹɛnˌtɪt"}}
+{"key":"threemonth","order":[1,2],"print":"0d66254756b6","say":{"2":"ˈθɹi ˈmʌnθ"}}
+{"key":"stoolball","print":"bcb0423de623","say":{"2":"ˈstulbɔl"}}
+{"key":"shieldbug","order":[1,2],"print":"554e0f7ca65b","say":{"2":"ˈʃild ˈbʌɡ"}}
+{"key":"woodturner","order":[2,1],"print":"b4a16311c408","say":{"1":"ˈwʊdˌtɝnɚ"}}
+{"key":"strippit","print":"619fc81bdb59"}
+{"key":"swellheaded","order":[1,2],"print":"dbd503857fda","say":{"2":"ˌswɛl ˈhɛdɪd"}}
+{"key":"thickskin","order":[1,2],"print":"07c6b3737a52"}
+{"key":"tenpounder","order":[2,1],"print":"b6858a736e2d","say":{"1":"ˈtɛnˌpaʊndɚ"}}
+{"key":"slidefilm","order":[1,2],"print":"7b5539c7a0b5"}
+{"key":"springlock","order":[1,2],"print":"d19be1c375df","say":{"2":"ˈspɹɪŋˌlɑk"}}
+{"key":"sheepdip","order":[1,2],"print":"7d5a81e19b41"}
+{"key":"underfire","print":"f3ad3c28330a","say":{"2":"ˌʌndɚˈfaɪɚ"}}
+{"key":"smokejumper","order":[2,1],"print":"173f1d580ece","say":{"1":"ˈsmoʊkˌdʒʌmpɚ"}}
+{"key":"snakeblenny","order":[2,1],"print":"fcfee7d57401","say":{"1":"ˈsneɪkˌblɛni"}}
+{"doubt":["ˌsɛmiˈɹidʒɪd"],"key":"semirigid","order":[2,1],"print":"75ccd93268cc","say":{"1":"ˌsɛmiˈɹɪdʒɪd","2":"ˌsɛmiˈɹɪdʒɪd"}}
+{"key":"slugabed","order":[2,1],"print":"1b218ccec749"}
+{"key":"sublieutenant","order":[2,1],"print":"bd08b1ca0a2d","say":{"1":"ˌsʌˌbluˈtɛnənt"}}
+{"key":"straitlacing","order":[1,2],"print":"1534dff919d0"}
+{"key":"semibasement","order":[2,1],"print":"c13609137e69","say":{"2":"ˌsɛmiˈbeɪsmənt"}}
+{"key":"shipbreaker","order":[2,1],"print":"e6e916d53044","say":{"1":"ˈʃɪpˌbɹeɪkɚ"}}
+{"key":"standoffishness","order":[2,1],"print":"0cba921babe0"}
+{"doubt":["ˈwɛldoʊɪŋ"],"key":"welldoing","order":[2,1],"print":"efc42b39572e","say":{"2":"ˈwɛlˈduɪŋ"}}
+{"key":"slowgoing","order":[1,2],"print":"c498a6df96c0"}
+{"key":"semihuman","order":[2,1],"print":"6ef0e641d062","say":{"2":"ˌsɛmiˈhjumən"}}
+{"key":"watchback","order":[3],"print":"2c98a18b954a","use":{"1":"a timepiece's rear cover","2":"to view a recording"}}
+{"key":"tiderip","order":[2,1],"print":"58ab8bcbc795"}
+{"doubt":["ˈwɛlˈdʊɹ"],"key":"welldoer","order":[1,2],"print":"e13fe55d6b82","say":{"1":"ˈwɛlˈduɚ"}}
+{"key":"sweptback","order":[1,2],"print":"5f8bc3220afb"}
+{"key":"secondrater","order":[1,2],"print":"f4b90c40fbb4","say":{"2":"ˌsɛkənˈdɹeɪtɚ"}}
+{"key":"velate","order":[1,2],"print":"fda9724084c4","use":{"2":"to cover as if with a veil"}}
+{"key":"semismile","order":[2,1],"print":"19b0f9b1d005","say":{"2":"ˈsɛmiˌsmaɪl"}}
+{"key":"shelflist","order":[1,2],"print":"6105151c9bde"}
+{"key":"volckers","order":[2,1],"print":"16be73072af0","say":{"1":"ˈvoʊlkɚz"}}

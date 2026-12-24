@@ -1,0 +1,200 @@
+{"key":"bonecutter","order":[2,1],"print":"5c7bb1d37a6d"}
+{"key":"deadlift","order":[2,1],"print":"8fbbe38760b0"}
+{"key":"repaint","order":[2,1],"print":"d8e1f0409056","use":{"1":"a new coat of paint"}}
+{"key":"banknote","order":[2,1],"print":"9816c8081329","say":{"2":"ˈbænkˌnoʊt"}}
+{"key":"midair","order":[2,1],"print":"1f659cb97203","say":{"2":"ˌmɪˈdɛɹ"}}
+{"key":"dustbin","order":[2,1],"print":"29c573f558e7"}
+{"key":"redline","order":[2,1],"print":"22fa1c83f94f"}
+{"key":"frontrunner","order":[2,1],"print":"68295bcae8ba"}
+{"key":"teared","order":[2,1],"print":"35bde2bf1a71","use":{"1":"ripped","2":"filled with tears, of eyes"}}
+{"key":"bylaw","order":[2,1],"print":"68bc1e36a653"}
+{"key":"rambow","order":[1,2],"print":"566f56369a2f"}
+{"key":"pariss","order":[1,2],"print":"185b230d86f1"}
+{"key":"postmortem","print":"6b83100f95d2","say":{"2":"ˌpoʊstˈmɔɹtəm"}}
+{"key":"backlit","order":[2,1],"print":"1d262e4b6684"}
+{"key":"taiz","order":[4,3,2],"print":"db4b248c1d2d"}
+{"key":"layover","order":[2,1],"print":"7b3d7dc75fcc"}
+{"key":"counterclockwise","order":[2,1],"print":"559f364240f4","say":{"2":"ˌkaʊntɚˈklɑˌkwaɪz"}}
+{"key":"vizcaya","order":[2,1],"print":"a4ec8208c76b"}
+{"key":"midlife","order":[2,1],"print":"91ada5094080","say":{"2":"mɪdˈlaɪf"}}
+{"key":"durango","order":[3,1,4],"print":"057e5d6efaa9","say":{"2":"dəˈɹæŋˌɡoʊ","4":"dəˈɹæŋˌɡoʊ"}}
+{"key":"singin","order":[2,1],"print":"38f2719b2a25"}
+{"key":"passerby","order":[2,1],"print":"84faaec0d794","say":{"2":"ˌpæsɚˈbaɪ"}}
+{"key":"drawstring","order":[2,1],"print":"310fc5bdc910"}
+{"key":"beckers","order":[2,1],"print":"b55f369af606"}
+{"key":"iras","order":[3,1,2],"print":"49f5bdd294fb","say":{"2":"ˈaɪˌɹæs","3":"ˈaɪˈɑˈɹeɪz"}}
+{"doubt":["ˈʃubɑks"],"key":"shoebox","print":"026c5578333d","say":{"2":"ˈʃoʊbɑks"}}
+{"key":"stopover","order":[2,1],"print":"ca3db6858b52"}
+{"key":"teenaged","order":[2,1],"print":"c3c348f12963"}
+{"key":"intercity","print":"901311a8aff9","say":{"2":"ˈɪntɚˌsɪti"}}
+{"key":"springborn","order":[1,2],"print":"952985a64343"}
+{"key":"cutaway","order":[2,1],"print":"228816c6fc2f"}
+{"key":"tada","order":[2,3,1],"print":"61ccbfa5cdbb","say":{"3":"təˈdɑ"}}
+{"key":"seafront","print":"916d5da57331","say":{"2":"ˈsiˌfɹʌnt"}}
+{"key":"shariah","order":[2,1],"print":"cf0981da6cef"}
+{"key":"articulates","order":[2,1],"print":"658fe5efb9e0","use":{"1":"animals with jointed shells"}}
+{"doubt":["ˈbækˌstit"],"key":"backstreet","print":"46e0d0ac1e32","say":{"2":"ˈbækˌstɹit"}}
+{"key":"hoopla","order":[2,1],"print":"8c0acc25b46d"}
+{"key":"offload","print":"f106af753b13","say":{"2":"ˌɔˈfloʊd"}}
+{"key":"wraparound","order":[2,1],"print":"cfe42e5c8460"}
+{"doubt":["ˈoʊld ˈmɑn"],"key":"oldman","order":[2,1],"print":"ba8fafe17671"}
+{"key":"recaps","order":[2,1],"print":"76db856ac7c2"}
+{"key":"orangutan","order":[2,1],"print":"6f1742b7fd70","say":{"2":"əˈɹæŋəˌtæn"}}
+{"key":"newsflash","print":"e9cddcbc101a","say":{"2":"ˈnuzˌflæʃ"}}
+{"key":"reenactment","order":[2,1],"print":"b966e64371de","say":{"2":"ɹiɛˈnæktmənt"}}
+{"key":"aftershave","print":"80be36b790c3","say":{"2":"ˈæftɚˌʃeɪv"}}
+{"key":"leapfrog","order":[2,1],"print":"d08dc429ee32","say":{"2":"ˈlipˌfɹɔɡ"}}
+{"key":"countrywide","order":[2,1],"print":"ff8f9df9d25a","say":{"2":"ˌkʌntɹiˈwaɪd"}}
+{"key":"longton","order":[1,2],"print":"744766afea1a"}
+{"key":"walleye","order":[2,1],"print":"3b7dd100ef99"}
+{"key":"allday","order":[2,1],"print":"6a64e16a3fa1"}
+{"key":"nary","order":[2,1],"print":"af6c10db95a4"}
+{"key":"arie","order":[1,2],"print":"ba0e7ead73ef"}
+{"key":"zorro","order":[1,2],"print":"d1357ff38a75","say":{"2":"ˈzɔɹoʊ"}}
+{"key":"ith","order":[2,3,1],"print":"51cfc04a2621","use":{"2":"in position i of a sequence","3":"a shorthand letter"}}
+{"key":"rearguard","print":"bdb974e07c7a","say":{"2":"ˈɹɪɹˌɡɑɹd"}}
+{"key":"fars","order":[1,2,3],"print":"48eb13ec0719"}
+{"key":"counterintelligence","order":[2,1],"print":"8d7eab91ac5b"}
+{"key":"shockwave","order":[3,1],"print":"668393642b96"}
+{"key":"breakwater","order":[2,1],"print":"53ae2f736d00"}
+{"key":"straightaway","order":[2,3],"print":"22eb11e9157f","use":{"2":"immediately","3":"straight part of a racetrack"}}
+{"key":"ghostwriter","order":[2,1],"print":"ea47279035c3"}
+{"key":"argonne","order":[2,1],"print":"696a3f7bda38","say":{"2":"ˈɑɹˌɡɑn"}}
+{"key":"pseudoscience","order":[2,1],"print":"d7c7c3d02bb4","say":{"1":"ˈsudoʊˌsaɪəns"}}
+{"doubt":["ˈstʌnt ˈmɑn"],"key":"stuntman","order":[2,1],"print":"45e7ebbb0b54"}
+{"key":"tabasco","order":[1,2],"print":"6ffbe1a92a0d"}
+{"key":"enroute","order":[1,2],"print":"ae6520c15096","say":{"2":"ɛnˈɹut"}}
+{"key":"painkiller","order":[2,1],"print":"ad102107da7f","say":{"2":"ˈpeɪnˌkɪlɚ"}}
+{"key":"spillover","order":[2,1],"print":"0481608a34e1"}
+{"key":"verdis","order":[1,2],"print":"c542e59230f2"}
+{"doubt":["ˌpɑsɚzˈbaɪ"],"key":"passersby","order":[2,1],"print":"6e730a63d1eb","say":{"1":"ˌpæsɚzˈbaɪ","2":"ˌpæsɚzˈbaɪ"}}
+{"key":"saltmarsh","order":[2,1],"print":"e7cfb4ab1fbf"}
+{"key":"sundance","order":[2],"print":"e3cb5e9d580c"}
+{"key":"julies","order":[3,2,1],"print":"2186e176aacb","say":{"3":"ˈdʒuliz"}}
+{"key":"wristwatch","print":"f8590813064a","say":{"2":"ˈɹɪsˌtwɑtʃ"}}
+{"key":"hideaway","order":[2,1],"print":"7b8190b4c55b"}
+{"key":"freelove","order":[2,1],"print":"109de0cc2d11"}
+{"key":"sark","order":[2,1,3],"print":"3a54bc065dea"}
+{"key":"dotcom","print":"5ed54b90f853","say":{"2":"ˈdɑtˌkɑm"}}
+{"key":"bonnets","order":[2,1],"print":"ce49827cd41d"}
+{"key":"semiautomatic","order":[2,1],"print":"892a8efcdd7e","say":{"2":"ˌsɛmiˌɔtəˈmætɪk"}}
+{"key":"wildflower","order":[2,1],"print":"ca2429b19217"}
+{"key":"pella","order":[1,3,2],"print":"db50d6f67e27"}
+{"key":"freeform","order":[2,1],"print":"5e50c08a1a84"}
+{"key":"florists","order":[2,1],"print":"1299060bd85e"}
+{"key":"pov","order":[3,2,1],"print":"84dcbc671dbd","say":{"2":"ˌpiˌoʊˈvi"}}
+{"key":"coldwater","order":[2,3,1],"print":"0a7ac390b1ee"}
+{"key":"kelloggs","order":[1,2],"print":"56ee5c260432"}
+{"key":"unionized","order":[3,2],"print":"1af7ad173344","say":{"2":"ʌˈnaɪənaɪzd"},"use":{"2":"not turned into ions","3":"in a labor union"}}
+{"doubt":["ˈkuk ˈaʊt"],"key":"cookout","order":[2,1],"print":"f0daf5312335"}
+{"key":"stranglehold","print":"ebfdf59c869f","say":{"2":"ˈstɹæŋɡəlˌhoʊld"}}
+{"key":"creampie","order":[2,1],"print":"b4c2d0a165ef"}
+{"key":"stans","order":[2,3,1],"print":"dfc26716f596","say":{"2":"stænz"}}
+{"key":"grandpas","order":[3,2,1],"print":"b32acb65375d"}
+{"key":"whitebread","order":[2,1],"print":"1d0787cc1fb3"}
+{"key":"antiaircraft","print":"6f072902a27a","say":{"2":"ˌæntiˈɛɹˌkɹæft"}}
+{"doubt":["ˈæŋkɚ ˌmɑn"],"key":"anchorman","order":[2,1],"print":"3df527f8a352","say":{"2":"ˈæŋkɚˌmæn"}}
+{"key":"transpose","order":[2,1],"print":"13b38c0eb671","say":{"1":"ˈtɹænspoʊz"},"use":{"1":"a matrix with rows swapped"}}
+{"key":"recollect","order":[2,3],"print":"b2da8bc30f50","say":{"2":"ˌɹɛkəˈlɛkt"},"use":{"3":"to gather together again"}}
+{"key":"sumba","order":[2,1],"print":"cfd79c36cc5d","say":{"1":"ˈsumbə"}}
+{"key":"bridgestone","order":[1,2],"print":"d9db065452ba"}
+{"key":"lockup","order":[2,1],"print":"4cab7fee8af8","say":{"1":"ˌlɑk ˈʌp"}}
+{"doubt":["ˈwɔkθɹaʊ"],"key":"walkthrough","print":"26361b82fcdd","say":{"2":"ˈwɔkθɹu"}}
+{"key":"retrace","order":[3,2],"print":"08163c24e1bc","say":{"3":"ɹiˈtɹeɪs"},"use":{"2":"a beam's return to its start","3":"to go back over"}}
+{"key":"throwaway","order":[2,1],"print":"c2f68584ccdb"}
+{"key":"teagarden","order":[1,2],"print":"159b7f54f7da"}
+{"key":"reas","order":[2,1],"print":"ab38a9daf61e"}
+{"key":"washout","order":[2,1],"print":"554e8fa3995d","say":{"2":"ˈwɑˌʃaʊt"}}
+{"key":"daviss","order":[1,2],"print":"96dfc92eb310"}
+{"key":"dipinto","order":[1,2],"print":"eded13b487d6"}
+{"key":"multimillion","print":"e54c901b602f","say":{"2":"ˌmʌltiˈmɪljən"}}
+{"key":"woohoo","print":"696c24a3f1a7","say":{"2":"wuˈhu"}}
+{"key":"prus","order":[2,1],"print":"3f4ab41b2e21"}
+{"key":"airlock","print":"c72587a6cc54","say":{"2":"ˈɛɹˌlɑk"}}
+{"key":"siron","order":[2,1],"print":"efed7fab78e8"}
+{"key":"ems","order":[1,4,3],"print":"9f44debcbf29","say":{"2":"ɛmz","3":"ɛmz","4":"ɛmz"}}
+{"key":"pasos","order":[2,1],"print":"e11fbbcff58a"}
+{"key":"lassie","order":[1,3,2],"print":"0a9396895bc4"}
+{"doubt":["ˈdʊmboʊ"],"key":"dumbo","order":[1,2],"print":"9a25cd262d53","say":{"2":"ˈdʌmboʊ"}}
+{"key":"plock","order":[2,1],"print":"377ebfb8a0b0","say":{"1":"plɑk"}}
+{"doubt":["ˈpaʊəˌplɑnt"],"key":"powerplant","order":[2,1],"print":"6d90ee893d91","say":{"2":"ˈpaʊɚ ˌplænt"}}
+{"key":"noncommercial","order":[2,1],"print":"0f0130ee52b1","say":{"2":"ˌnɑnkəˈmɝʃl"}}
+{"key":"annam","order":[2,1],"print":"23468414b28c","say":{"1":"əˈnæm"}}
+{"key":"platos","order":[2,1],"print":"a164e97679f7"}
+{"key":"nein","order":[2,1],"print":"169fab8908b0","say":{"2":"naɪn"}}
+{"key":"joyride","print":"b717e5c455bd","say":{"2":"ˈdʒɔɪˌɹaɪd"}}
+{"key":"carrefour","order":[1,2],"print":"579839f58776","say":{"2":"ˈkɛɹəˌfʊɹ"}}
+{"key":"backcountry","order":[2,1],"print":"dd134ac00016"}
+{"key":"afterall","order":[1,2],"print":"bea2c2ca40eb"}
+{"key":"thomass","order":[1,2],"print":"b747181ed683","say":{"1":"ˈtɑməs"}}
+{"key":"coleslaw","print":"eb852569d240","say":{"2":"ˈkoʊlˌslɔ"}}
+{"key":"antiwar","print":"955b063e458f","say":{"2":"ˌæntiˈwɔɹ"}}
+{"key":"swearingin","order":[2,1],"print":"efeb27c25237"}
+{"key":"envied","order":[2,1],"print":"c88a4f17d64c","use":{"1":"wished for by others"}}
+{"key":"milans","order":[2,1],"print":"89311d9237bc"}
+{"key":"printout","print":"6a1c24d04473","say":{"2":"ˈpɹɪnˌtaʊt"}}
+{"doubt":["ˌsʊɹˈfaɪɛɹ"],"key":"surefire","order":[2,1],"print":"d22fd0defd99","say":{"1":"ˌʃʊɹˈfaɪɚ","2":"ˌʃʊɹˈfaɪɚ"}}
+{"key":"forbess","order":[2,1],"print":"b369168cbc88"}
+{"key":"hotshot","order":[2,1],"print":"1ba0d2d39e71","say":{"1":"ˈhɑtˌʃɑt","2":"ˈhɑtˌʃɑt"}}
+{"key":"popoff","order":[2,1],"print":"ca6f2bf62421"}
+{"key":"longhorn","order":[3,1],"print":"e3e21a8c93f7","say":{"3":"ˈlɔŋˌhɔɹn"}}
+{"key":"undersecretary","print":"a5ae89be1e1e","say":{"2":"ˌʌndɚˈsɛkɹɪˌtɛɹi"}}
+{"key":"placeholder","order":[2,1],"print":"3f771c1bb14c"}
+{"key":"repose","order":[2,1],"print":"d4b1a5997f96","say":{"2":"ɹiˈpoʊz"}}
+{"doubt":["ˈstɹiptiz"],"key":"striptease","print":"720a8148322c","say":{"2":"ˈstɹɪpˌtiz"}}
+{"key":"makepeace","order":[1,2],"print":"d4b6ffc55504","say":{"1":"ˈmeɪk ˈpis"}}
+{"key":"benedick","order":[1,3],"print":"0bef2be33725"}
+{"key":"stowaway","order":[2,1],"print":"69d9213d0c2a"}
+{"key":"changeover","order":[2,1],"print":"b2c648f038f1"}
+{"key":"ellesse","order":[1,2],"print":"3e8a45e04217","say":{"2":"ɛˈlɛs"}}
+{"key":"turnoff","order":[2,1],"print":"62295b6ff7e0","say":{"2":"ˈtɝˌnɔf"}}
+{"key":"bandleader","order":[2,1],"print":"ec2441a831b1"}
+{"key":"crossfield","order":[1,2],"print":"0dd022c9feef"}
+{"key":"brainwash","order":[2,1],"print":"5939910e3dd0","say":{"2":"ˈbɹeɪnˌwɑʃ"}}
+{"key":"lowery","order":[1,2],"print":"8f1a8ddfae41","say":{"2":"ˈlaʊəɹi"}}
+{"key":"pullover","order":[2,1],"print":"72e05c71dc1d"}
+{"key":"capitulate","order":[2,1],"print":"0330b365cc65","say":{"1":"kəˈpɪtʃələt","2":"kəˈpɪtʃəˌleɪt"},"use":{"1":"having a head-shaped cluster"}}
+{"key":"coverup","order":[1,2],"print":"9a77b741c99b","say":{"1":"ˈkʌvəˌɹʌp"}}
+{"key":"lovemaking","order":[2,1],"print":"6bb1db5524cd","say":{"2":"ˈlʌvmeɪkɪŋ"}}
+{"key":"birdsong","print":"d8a6c79edfcc","say":{"2":"ˈbɝdˌsɔŋ"}}
+{"key":"aton","order":[2,1],"print":"6aee552757be"}
+{"key":"toogood","order":[1,2],"print":"00fef619a814"}
+{"key":"tiebreaker","order":[2,1],"print":"a463729a644b"}
+{"key":"counterculture","print":"1abd4d606686","say":{"2":"ˈkaʊntɚˌkʌltʃɚ"}}
+{"key":"prejudicial","order":[2,1],"print":"32a4e49fbe75","say":{"2":"ˌpɹɛdʒəˈdɪʃəl"}}
+{"key":"rightwing","order":[2,1],"print":"ba72318633ea"}
+{"key":"evermore","order":[2,1],"print":"4d5dccde2046","say":{"2":"ˌɛvɚˈmɔɹ"}}
+{"key":"airmail","print":"e1188f7e8fef","say":{"2":"ˈɛɹˌmeɪl"}}
+{"key":"ches","order":[1,2],"print":"64ac1e236774"}
+{"key":"commonsense","order":[2,1],"print":"0a9846945124"}
+{"key":"futurama","order":[1,2],"print":"8d98e028a8c0"}
+{"key":"karens","order":[2,1],"print":"7d8b6e9f7393"}
+{"key":"markoff","order":[1,2],"print":"44dfb9aec967"}
+{"key":"pon","print":"83090158ffde","say":{"2":"pɑn"}}
+{"add":[{"detail":"American music gear retailer","ipa":"ˈswiˌtwɔtɚ","kind":"brand"}],"key":"sweetwater","order":[1,2,3],"print":"8d9a0230b335","say":{"1":"ˈswiˌtwɔtɚ","2":"ˈswiˌtwɔtɚ"}}
+{"key":"kneebone","order":[2,1],"print":"06ea42517794"}
+{"key":"ballgame","order":[2,1],"print":"f6601b32f437"}
+{"doubt":["ˈkɑstɪd"],"key":"casted","order":[2,1],"print":"8aa608ecf5aa","say":{"2":"ˈkæstɪd"},"use":{"1":"held in hard plaster"}}
+{"key":"varna","order":[2,3,1],"print":"7b4aab36e6d2","say":{"3":"ˈvɑɹnə"}}
+{"doubt":["ˈɡɑd ˈmɑn"],"key":"godman","order":[2,3,4],"print":"46b00649894c"}
+{"key":"motocross","order":[2,1],"print":"8a253bfc1837","say":{"2":"ˈmoʊtoʊˌkɹɔs"}}
+{"key":"oversize","order":[2,1],"print":"ece5b45e8a49"}
+{"key":"getup","order":[2,1],"print":"251eacbf995e","say":{"2":"ˈɡɛˌtʌp"}}
+{"doubt":["ˌsuɚpəˈzɪʃən"],"key":"superposition","order":[2,1],"print":"1c8c11b19044","say":{"2":"ˌsupɚpəˈzɪʃən"}}
+{"key":"lankas","order":[2,1],"print":"e4778ef43023"}
+{"key":"repress","order":[2,1],"print":"70193d2b4d4b","say":{"2":"ɹəˈpɹɛs"}}
+{"key":"flamethrower","order":[2,1],"print":"41d3246d803e"}
+{"key":"turnkey","print":"b5f139b858ac","say":{"2":"ˈtɝnˌki"}}
+{"key":"greenbelt","order":[1,2],"print":"79a4be8b4952"}
+{"key":"nongovernmental","print":"c29bba0d1eac","say":{"2":"ˌnɑnˌɡʌvɚnˈmɛntəl"}}
+{"key":"tarnow","order":[2,1],"print":"5cf5d6d27cb2","say":{"1":"ˈtɑɹnoʊ"}}
+{"key":"rukh","print":"64f1e3186047","say":{"1":"ɹuk"}}
+{"key":"seagate","order":[1,2],"print":"0f92df6657d1"}
+{"key":"wetsuit","print":"dfafc28b4d4b","say":{"2":"ˈwɛtˌsut"}}
+{"key":"escalade","order":[1,2],"print":"033e758c0696","say":{"2":"ˈɛskəˌleɪd"}}
+{"key":"sundry","order":[2,1],"print":"85ca410379c0"}
+{"doubt":["ˈfʊtˌlʊs"],"key":"footloose","print":"1872f762bda8","say":{"2":"ˈfʊtˌlus"}}
+{"doubt":["ˈswɛtˌsɑp"],"key":"sweatshop","order":[2,1],"print":"fc5f46953259","say":{"2":"ˈswɛtˌʃɑp"}}
+{"key":"junkyard","print":"c5c9ff660e1c","say":{"2":"ˈdʒʌŋkˌjɑɹd"}}
+{"key":"tinfoil","print":"fa9a2dae0ec6","say":{"2":"ˈtɪnˌfɔɪl"}}
+{"key":"readout","order":[3,2,1],"print":"ffa3fd4cb0f5"}

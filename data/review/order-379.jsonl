@@ -1,0 +1,200 @@
+{"key":"firebush","order":[2,1],"print":"25642eefd225","say":{"1":"ˈfaɪɚˌbʊʃ"}}
+{"doubt":["dɪˌɹɛktɪkˌsæmɪˈneɪʃən"],"key":"directexamination","order":[1,2],"print":"4aa50ca1462c","say":{"2":"dɪˈɹɛkt ɪɡˌzæməˈneɪʃən"}}
+{"key":"deepgoing","order":[1,2],"print":"a51946e7a51b"}
+{"key":"furbearer","order":[2,1],"print":"9588b220df22","say":{"1":"ˈfɝˌbɛɹɚ"}}
+{"key":"fullage","order":[1,2],"print":"d5017d940ecd"}
+{"key":"bypath","print":"328a30cdee37","say":{"2":"ˈbaɪˌpæθ"}}
+{"key":"blowiron","order":[2,1],"print":"3b47cfa245eb","say":{"1":"ˈbloʊˌaɪɚn"}}
+{"key":"enbloc","order":[1,2],"print":"165e32417312"}
+{"key":"bobbysocks","order":[1,2],"print":"93728ef112d7","say":{"1":"ˈbɑbiˌsɑks"}}
+{"doubt":["ˌkɑkɹiˈeɪtɚ"],"key":"cocreator","order":[1,2],"print":"5bf2f5f20c5e","say":{"2":"ˌkoʊkɹiˈeɪtɚ"}}
+{"key":"highflier","order":[2,1],"print":"01fb8517ddfa","say":{"1":"ˈhaɪˌflaɪɚ","2":"ˈhaɪˌflaɪɚ"}}
+{"doubt":["ˈbaʊ ˈdɹɪl"],"key":"bowdrill","order":[1,2],"print":"89eb1cdaa194","say":{"1":"ˈboʊˌdɹɪl"}}
+{"key":"dogwatch","order":[2,1],"print":"88fce37ff572","say":{"2":"ˈdɔˌɡwɑtʃ"}}
+{"key":"currycomb","order":[2,1],"print":"fd599f9f5f1d","say":{"1":"ˈkɝiˌkoʊm"}}
+{"doubt":["ˈɡoʊldbiˌeɪtɪŋ"],"key":"goldbeating","order":[2,1],"print":"d024182626b0","say":{"1":"ˈɡoʊldˌbitɪŋ","2":"ˈɡoʊldˌbitɪŋ"}}
+{"key":"firebreather","order":[1,2],"print":"a8124275406b","say":{"1":"ˈfaɪɚˌbɹiðɚ"}}
+{"key":"fuchou","order":[2,1],"print":"941b56a707b5"}
+{"key":"crossfiring","order":[2,1],"print":"eca801bf9f2c","say":{"1":"ˈkɹɔsfaɪəɹɪŋ"}}
+{"key":"indiarubber","order":[1,2],"print":"81e4daf23fa7"}
+{"doubt":["ˈbloʊbi"],"key":"blowby","order":[1,2],"print":"e92ebf2d011d","say":{"2":"ˈbloʊ ˈbaɪ"}}
+{"key":"carlot","print":"2a929920d71d","say":{"2":"ˈkɑɹlɑt"}}
+{"key":"bosseyed","order":[1,2],"print":"f755dc111650","say":{"2":"ˈbɑs ˈaɪd"}}
+{"key":"jobwork","order":[1,2],"print":"755731f52b62"}
+{"key":"forebow","order":[2,1],"print":"d7343389732a"}
+{"key":"knarr","print":"848b6d1f019a","say":{"1":"nɑɹ"}}
+{"key":"candlewicking","order":[2,1],"print":"6f46317dc50f","say":{"1":"ˈkændəlˌwɪkɪŋ"}}
+{"key":"closefitting","order":[1,2],"print":"cd9ddc4feb35"}
+{"key":"doover","order":[1,2],"print":"622d099b88e5","say":{"1":"ˈduˌoʊvɚ"}}
+{"key":"goosegrass","print":"4352f1ad84f2","say":{"2":"ˈɡusˌɡɹæs"}}
+{"key":"dumbstricken","order":[2,1],"print":"b7bb962f1bb6","say":{"1":"ˈdʌmˌstɹɪkən"}}
+{"key":"illdisposedness","order":[1,2],"print":"37a045e87ad1"}
+{"key":"dognap","order":[2,1],"print":"485632320743","say":{"2":"ˈdɔɡˌnæp"}}
+{"key":"jiggermast","print":"cf8aaa734e41","say":{"2":"ˈdʒɪɡɚˌmæst"}}
+{"doubt":["ˈdɛˌtæt"],"key":"detat","order":[1,2],"print":"6f83a721169b","say":{"1":"ˌdeɪˈtɑ","2":"ˌdeɪˈtɑ"}}
+{"doubt":["ˈbɹɪkɹɪd"],"key":"brickred","order":[1,2],"print":"28c738095d11","say":{"2":"ˈbɹɪk ˈɹɛd"}}
+{"key":"bumbailiff","order":[2,1],"print":"7d440244e1b6"}
+{"doubt":["ˈkæθɑɹˌpɪn"],"key":"catharpin","order":[1,2],"print":"dbe64836d97b","say":{"2":"ˈkætˌhɑɹpɪn"}}
+{"key":"countercheck","order":[2,3],"print":"13c87a32ef29","say":{"2":"ˈkaʊntɚˌtʃɛk"},"use":{"2":"a restriction or limit","3":"to verify a second time"}}
+{"key":"bridgemaker","order":[1,2],"print":"72995751dadb","say":{"1":"ˈbɹɪdʒmeɪkɚ"}}
+{"doubt":["ˈhɛɡɹip"],"key":"hairgrip","order":[1,2],"print":"eeae2e339fa9","say":{"2":"ˈhɛɹ ˈɡɹɪp"}}
+{"key":"featherbrain","order":[2,1],"print":"de4ff4339484","say":{"1":"ˈfɛðɚˌbɹeɪn"}}
+{"key":"firepot","order":[2,1],"print":"dc0d2b08f298","say":{"1":"ˈfaɪɚpɑt"}}
+{"doubt":["ˌdɛ ˈɛɹeɪt"],"key":"deaerate","order":[2,1],"print":"32fe1945ed3c","say":{"1":"ˌdiˈɛɹeɪt"}}
+{"key":"counterapse","order":[2,1],"print":"b39eb459bc6e"}
+{"doubt":["ˈfæˌseɪvɪŋ"],"key":"facesaving","order":[1,2],"print":"c9c707d68be5","say":{"1":"ˈfeɪsseɪvɪŋ"}}
+{"key":"dogrose","order":[1,2],"print":"984fbdd737d1"}
+{"key":"kiyi","order":[2,1],"print":"8d7d48235c1f"}
+{"key":"chainstitch","order":[1,2],"print":"e09a88d87c8a","say":{"1":"ˈtʃeɪnˌstɪtʃ"}}
+{"key":"contrabassoon","order":[2,1],"print":"d769e715f9f0","say":{"1":"ˌkɑntɹəbəˈsun","2":"ˌkɑntɹəbəˈsun"}}
+{"key":"boottop","print":"a7cd5142c5d5","say":{"2":"ˈbuttɑp"}}
+{"key":"bushhammer","order":[2,1],"print":"1057928940df","say":{"1":"ˈbʊʃˌhæmɚ"}}
+{"key":"diamondbacked","order":[1,2],"print":"c73bd3631b91"}
+{"key":"conenose","order":[2,1],"print":"4547e046a01a","say":{"1":"ˈkoʊˌnoʊz"}}
+{"key":"highholder","order":[2,1],"print":"bc5d792492c1","say":{"1":"ˈhaɪˌhoʊldɚ"}}
+{"doubt":["ˈhænd ˈsu","ˈhændsju"],"key":"handsew","order":[1,2],"print":"27368fb784c1","say":{"1":"ˈhændˈsoʊ","2":"ˈhændˈsoʊ"}}
+{"key":"freetrader","order":[1,2],"print":"d081f792e7cd"}
+{"doubt":["ˈfɔɹsɪˌpʊt"],"key":"forceput","order":[1,2],"print":"fee6d1c9a122","say":{"2":"ˈfɔɹs ˈpʊt"}}
+{"key":"fenphen","order":[1,2],"print":"e1670970d2f8"}
+{"key":"fussbudget","order":[2,1],"print":"c2700e199377","say":{"1":"ˈfʌsˌbʌdʒɪt"}}
+{"key":"frogmarch","order":[2,1],"print":"d874afa75c2c","say":{"2":"ˈfɹɔɡˌmɑɹtʃ"}}
+{"key":"cutin","order":[2,1],"print":"c30a0f3e7dc9","say":{"1":"ˈkʌˌtɪn"}}
+{"doubt":["ˈbɹɔdɡɪdʒ"],"key":"broadgage","order":[1,2],"print":"dd05038ec5c0","say":{"2":"ˈbɹɔd ˈɡeɪdʒ"}}
+{"key":"cosignatory","order":[2,1],"print":"4bb40fc40697","say":{"1":"koʊˈsɪɡnəˌtɔɹi"}}
+{"doubt":["ˈbɔɹdɪnɡˌpæs"],"key":"boardingpass","print":"f053c453b42c","say":{"2":"ˈbɔɹdɪŋˌpæs"}}
+{"doubt":["ˈiˌɹitʃ"],"key":"earreach","order":[1,2],"print":"540f8a7cc326","say":{"2":"ˈɪɹ ˈɹitʃ"}}
+{"key":"cockloft","order":[2,1],"print":"0aae41fc4448"}
+{"key":"fireship","order":[2,1],"print":"9cece03bf1ec","say":{"1":"ˈfaɪɚˌʃɪp"}}
+{"key":"eyetalian","order":[1,2],"print":"f28834c8fd0c"}
+{"key":"gillless","order":[1,2],"print":"e9dd0221557e","say":{"2":"ˈɡɪl ˈlɛs"}}
+{"key":"handglass","order":[1,2],"print":"80d41ce747bf","say":{"2":"ˈhænd ˈɡlæs"}}
+{"key":"fruitgrowing","order":[1,2],"print":"926001b2fe48","say":{"1":"ˈfɹutɡɹoʊɪŋ"}}
+{"key":"kniferest","order":[1,2],"print":"4c2e8ed727b2","say":{"2":"ˈnaɪf ˈɹɛst"}}
+{"key":"crossbanding","order":[2,1],"print":"89338dd7abd6","say":{"1":"ˈkɹɔsbændɪŋ"}}
+{"key":"crownland","order":[1,2],"print":"4222f2267a21","say":{"2":"ˈkɹaʊn ˈlænd"}}
+{"key":"electronvolt","order":[1,2],"print":"1db7c0dc5c72","say":{"2":"ɪˈlɛktɹɑn ˌvoʊlt"}}
+{"key":"demimondaine","order":[2,1],"print":"d5892b4bba17"}
+{"key":"cliffhanging","order":[2,1],"print":"dfdb9d4b072a","say":{"1":"ˈklɪfˌhæŋɪŋ"}}
+{"key":"glovemaker","order":[2,1],"print":"9ef6efcd83c0","say":{"1":"ˈɡlʌvˌmeɪkɚ"}}
+{"key":"casehardening","order":[1,2],"print":"3dff7cf375e4","say":{"1":"ˈkeɪshɑɹdənɪŋ"}}
+{"doubt":["ˌfin ˈdɹɔ.ɪŋ"],"key":"finedrawing","order":[1,2],"print":"b4ddaccc1d16","say":{"1":"ˈfaɪndɹɔ.ɪŋ"}}
+{"doubt":["ˌdʒiəˈvɑni"],"key":"giovannida","order":[1,2],"print":"a687ea386baf","say":{"2":"dʒɔˈvɑni ˌdɑ"}}
+{"key":"footlicking","order":[1,2],"print":"a5bc95b64fd2","say":{"1":"ˈfʊtlɪkɪŋ"}}
+{"key":"coalbin","order":[1,2],"print":"cc5469e5711b","say":{"1":"ˈkoʊlbɪn"}}
+{"key":"doup","order":[2,1],"print":"b8d566443139"}
+{"key":"catbrier","order":[2,1],"print":"5b7bbc118f49","say":{"1":"ˈkætˌbɹaɪɚ"}}
+{"doubt":["ˈkɑnt ˈdɔɡ"],"key":"cantdog","order":[1,2],"print":"64e0eab68546","say":{"1":"ˈkæntdɑɡ"}}
+{"doubt":["ˈɡoʊdʒətɪŋ"],"key":"gogetting","order":[1,2],"print":"77a55025e6c3","say":{"2":"ˈɡoʊˌɡɛtɪŋ"}}
+{"doubt":["ˈfɪdəl ˌbaʊ"],"key":"fiddlebow","order":[2,1],"print":"7e0a49f206ca","say":{"1":"ˈfɪdəlˌboʊ"}}
+{"key":"coalpit","order":[1,2],"print":"d416c98d6658","say":{"1":"ˈkoʊlpɪt"}}
+{"key":"flexwing","order":[1,2],"print":"baac32e7ccff"}
+{"doubt":["ˈɛkstɹə ˌfin"],"key":"extrafine","order":[1,2],"print":"e136b6045315","say":{"1":"ˈɛkstɹəˌfaɪn"}}
+{"key":"flameholder","order":[2,1],"print":"9e00b0e31cad","say":{"1":"ˈfleɪmˌhoʊldɚ"}}
+{"key":"headpin","order":[2,1],"print":"800ad64da716","say":{"1":"ˈhɛdpɪn"}}
+{"doubt":["ˈkɪŋ ˈɹaʊ"],"key":"kingrow","order":[1,2],"print":"81281a3ea813","say":{"1":"ˈkɪŋɡɹoʊ"}}
+{"key":"fruitbearing","order":[1,2],"print":"476532b710f9","say":{"1":"ˈfɹutbɛɹɪŋ"}}
+{"key":"deepfreezing","order":[1,2],"print":"9dafe5ace72f"}
+{"key":"dryasdust","print":"822f1a5160b3","say":{"2":"ˈdɹaɪəzˌdʌst"}}
+{"key":"electropneumatic","order":[2,1],"print":"d864625ffd63"}
+{"key":"dogstail","order":[2,1],"print":"6143fcf02bb0"}
+{"key":"crosstrees","order":[2,1],"print":"f3edb3bec0b8","say":{"1":"ˈkɹɔstɹiz"}}
+{"key":"dogear","order":[1,2],"print":"34dbd9473599","say":{"1":"ˈdɔˌɡɪɹ","2":"ˈdɔˌɡɪɹ"}}
+{"doubt":["ˈɡleɪdaɪ"],"key":"gladeye","order":[1,2],"print":"923759a1366e","say":{"2":"ˈɡlæd ˈaɪ"}}
+{"doubt":["ˈbʌtɝnˌkweɪl"],"key":"buttonquail","order":[1,2],"print":"de9375ef1938","say":{"2":"ˈbʌtən ˌkweɪl"}}
+{"key":"clubmoss","order":[1,2],"print":"cd3eb224cb8d"}
+{"key":"chipproof","order":[1,2],"print":"2ea817871821","say":{"2":"ˈtʃɪp ˈpɹuf"}}
+{"key":"fuching","order":[1,2],"print":"1844b0710184"}
+{"key":"cringeometer","order":[2,1],"print":"1dd19fe347bf","say":{"2":"kɹɪnˈdʒɑmɪtɚ"}}
+{"doubt":["ˈkɹɪbɪtɪŋ"],"key":"cribbiting","order":[1,2],"print":"ae3aa49b1592","say":{"1":"ˈkɹɪbˌbaɪtɪŋ","2":"ˈkɹɪbˌbaɪtɪŋ"}}
+{"key":"hsinchiang","order":[1,2],"print":"4aba0be04d67","say":{"1":"ˈʃɪnˈtʃɑŋ","2":"ˈʃɪnˈtʃɑŋ"}}
+{"key":"flagofficer","order":[1,2],"print":"218c4f790113"}
+{"key":"highhandedness","order":[1,2],"print":"2acc4d36fd47"}
+{"key":"cowpony","order":[2,1],"print":"bb12ebae86c8","say":{"1":"ˈkaʊˌpoʊni"}}
+{"key":"contrasuggestible","order":[1,2],"print":"f8aa5ed57ec6"}
+{"key":"kaffeeklatsch","order":[2,1],"print":"dac2477f9985"}
+{"doubt":["ˈɛvɚdʒəɹɪŋ"],"key":"everduring","order":[1,2],"print":"851bb967698d","say":{"2":"ˈɛvɚ ˈdʊɹɪŋ"}}
+{"doubt":["ˈdɪʃməp"],"key":"dishmop","order":[1,2],"print":"079d0855be20","say":{"2":"ˈdɪʃ ˈmɑp"}}
+{"key":"footscraper","order":[1,2],"print":"505f901db7c6","say":{"1":"ˈfʊtˌskɹeɪpɚ"}}
+{"key":"firethorn","order":[2,1],"print":"2680bec716ac","say":{"1":"ˈfaɪɚθɔɹn"}}
+{"key":"bushtit","order":[2,1],"print":"6ace3107bde9","say":{"1":"ˈbʊʃtɪt"}}
+{"key":"coreligionist","order":[2,1],"print":"ff658e149e41"}
+{"key":"knottier","order":[2,1],"print":"1f0e2f82fa1d"}
+{"key":"candystripe","order":[1,2],"print":"5296a52d6176"}
+{"key":"headfast","order":[2,1],"print":"0e813ed1f42b","say":{"2":"ˈhɛd ˈfæst"}}
+{"key":"bumpersticker","order":[1,2],"print":"e90248296f58","say":{"1":"ˈbʌmpɚstɪkɚ"}}
+{"doubt":["ˈɡɹɑveɪ ˈɹɑbɚ"],"key":"graverobber","order":[1,2],"print":"b6dd049ad4bb","say":{"1":"ˈɡɹeɪvˌɹɑbɚ"}}
+{"key":"guardship","order":[1,2],"print":"7f117b3e07e9","say":{"1":"ˈɡɑɹdʃɪp"}}
+{"key":"chuckfarthing","order":[1,2],"print":"7df6c9ff7d26","say":{"2":"ˈtʃʌkˌfɑɹðɪŋ"}}
+{"key":"cottonpicking","print":"da908806a2f0","say":{"2":"ˈkɑtənˌpɪkɪŋ"}}
+{"key":"counterattraction","order":[2,1],"print":"40200d26a54e","say":{"1":"ˌkaʊntəɹəˈtɹækʃən"}}
+{"key":"goldbrick","order":[2,1],"print":"ccdacecd7ac5","say":{"1":"ˈɡoʊldˌbɹɪk"}}
+{"doubt":["ˈfɪdəlˌdɛdi"],"key":"fiddlededee","order":[1,2],"print":"a9a9323a377a","say":{"1":"ˌfɪdəldiˈdi","2":"ˌfɪdəldiˈdi"}}
+{"key":"chalkpit","order":[1,2],"print":"75043db2d6e0"}
+{"key":"ceratosaur","order":[2,1],"print":"d57324b44822"}
+{"key":"homekeeping","order":[1,2],"print":"fc1a80637d34"}
+{"key":"gunpower","order":[1,2],"print":"7e26827fcecc","say":{"1":"ˈɡʌnˌpaʊɚ"}}
+{"key":"cotehardie","order":[1,2],"print":"eff81f841a3f"}
+{"key":"cablelaid","print":"e3a791d886a1","say":{"2":"ˈkeɪbəlˌleɪd"}}
+{"doubt":["ˈfɔlsɪˌfeɪs"],"key":"falseface","order":[1,2],"print":"71b5ec7e0f00","say":{"2":"ˈfɔls ˈfeɪs"}}
+{"key":"dechristianize","print":"ebfbf6028138","say":{"2":"diˈkɹɪstʃəˌnaɪz"}}
+{"key":"closemouthed","order":[1,2],"print":"d5c470562b80","say":{"1":"kloʊˈsmaʊðd"}}
+{"key":"collieshangie","order":[1,2],"print":"19911ca2d8f5"}
+{"key":"frameup","order":[1,2],"print":"fa3dbdc01c9f","say":{"1":"ˈfɹeɪmʌp"}}
+{"key":"copydesk","print":"e6f35c935adc","say":{"2":"ˈkɑpiˌdɛsk"}}
+{"key":"housetrain","order":[1,2],"print":"73c287a5806e"}
+{"key":"breakwind","order":[1,2],"print":"3de18efec1e9"}
+{"key":"dillybag","order":[1,2],"print":"2cddfc185e86"}
+{"key":"bluepencil","order":[1,2],"print":"92b912932797","say":{"2":"ˌbluˈpɛnsəl"}}
+{"key":"firmoss","order":[2,1],"print":"ae0c96d50710"}
+{"key":"crankdisk","order":[1,2],"print":"a76f95cf368a"}
+{"key":"gingernut","print":"1752eabde186","say":{"2":"ˈdʒɪndʒɚˌnʌt"}}
+{"key":"crowncapping","order":[1,2],"print":"b7134abf8153"}
+{"key":"bluegum","print":"13ccb6b04bf3","say":{"2":"ˈbluɡʌm"}}
+{"key":"cityward","order":[2,1],"print":"732f7e3b9e34"}
+{"key":"blueblooded","order":[1,2],"print":"3e02b7eacbdd","say":{"2":"ˌblu ˈblʌdɪd"}}
+{"key":"clewgarnet","order":[2,1],"print":"39ae408098c1"}
+{"key":"foretooth","print":"cda778816182","say":{"2":"ˈfɔɹˌtuθ"}}
+{"key":"eyebath","order":[1,2],"print":"f7f37b766bbd","say":{"2":"ˈaɪ ˈbæθ"}}
+{"key":"cacanny","order":[1,2],"print":"3292c24b8cfa"}
+{"key":"bluelaw","order":[1,2],"print":"1c44b9c65851","say":{"2":"ˈblu ˈlɔ"}}
+{"doubt":["ˈknaɪvɪŋ","kəˈnaɪvɪŋ"],"key":"kniving","print":"0461ad44ed4a","say":{"1":"ˈnaɪvɪŋ"}}
+{"key":"brownnose","order":[1,2],"print":"99ea4c6d20a3"}
+{"key":"cooncan","order":[2,1],"print":"e8521eae58cc"}
+{"doubt":["ˈdʌvˌɡlaɪk"],"key":"dovelike","order":[2,1],"print":"e85b95756a6c","say":{"1":"ˈdʌvˌlaɪk"}}
+{"key":"bushpig","order":[1,2],"print":"a04e69ff7586","say":{"1":"ˈbʊʃpɪɡ"}}
+{"doubt":["kəˈtɑŋdʒɪn"],"key":"cottongin","order":[1,2],"print":"a95a0acd2cd0","say":{"2":"ˈkɑtən ˌɡɪn"}}
+{"doubt":["ˈboʊndɹi"],"key":"bonedry","order":[1,2],"print":"10abc7542ce0","say":{"2":"ˌboʊnˈdɹaɪ"}}
+{"doubt":["ˈɡiəkeɪs"],"key":"gearcase","order":[1,2],"print":"51753897878d","say":{"2":"ˈɡɪɹ ˈkeɪs"}}
+{"doubt":["ˈdʒɪndʒɚspɪs"],"key":"gingerspice","order":[1,2],"print":"f12b71ce6cdc","say":{"2":"ˈdʒɪndʒɚ ˌspaɪs"}}
+{"key":"bloomfell","print":"c8b6bd829600"}
+{"doubt":["ˈdʒæktɚ"],"key":"jacktar","order":[1,2],"print":"1696dbaab1bc","say":{"2":"ˈdʒækˈtɑɹ"}}
+{"key":"faintheartedness","order":[1,2],"print":"10f7a19db30b"}
+{"key":"fargoing","order":[1,2],"print":"a35effe0fdef"}
+{"key":"brandiron","order":[2,1],"print":"fac3f220c2e5","say":{"1":"ˈbɹændaɪɚn"}}
+{"key":"bywalking","order":[2,1],"print":"cc0b5691ab37"}
+{"key":"howdydoody","order":[1,2],"print":"bb095580a44b"}
+{"key":"horsemint","order":[2,1],"print":"362d872e6aa0","say":{"1":"ˈhɔɹsmɪnt"}}
+{"key":"clapstick","order":[2,1],"print":"76144efd8c90","say":{"1":"ˈklæpstɪk"}}
+{"key":"firewarden","order":[1,2],"print":"7989c1214bab","say":{"1":"ˈfaɪɚˌwɔɹdən"}}
+{"key":"hammerbeam","print":"5ca5170138a7","say":{"2":"ˈhæmɚˌbim"}}
+{"key":"crossruff","order":[2,1],"print":"716b2e74a74e","say":{"1":"ˈkɹɔsˌɹʌf"}}
+{"doubt":["ˈfaɪɚbd"],"key":"firebed","order":[1,2],"print":"6bc3e1827d1e","say":{"2":"faɪɚ ˈbɛd"}}
+{"key":"cornsilk","order":[1,2],"print":"4331e244a9f6"}
+{"key":"catercorner","order":[1,2],"print":"45273d8aa155","say":{"1":"ˌkætiˈkɔɹnɚ","2":"ˌkætiˈkɔɹnɚ"}}
+{"key":"bluecurls","order":[2,1],"print":"a58e5245d060"}
+{"key":"gooseskin","order":[1,2],"print":"761029cd6878"}
+{"key":"fretsaw","print":"52a02716c10c","say":{"2":"ˈfɹɛtˌsɔ"}}
+{"doubt":["ˈhiˌhaʊ"],"key":"heehaw","order":[1,2],"print":"786f642ef185","say":{"1":"ˈhiˌhɔ","2":"ˈhiˌhɔ"}}
+{"key":"crapshooter","order":[2,1],"print":"0c7d3cfbc573","say":{"1":"ˈkɹæpˌʃutɚ"}}
+{"key":"dustcover","order":[1,2],"print":"4e7882ab49f9","say":{"1":"ˈdʌstˌkʌvɚ"}}
+{"key":"goalminder","order":[2,1],"print":"b8dab84e1b25","say":{"1":"ˈɡoʊlˌmaɪndɚ"}}
+{"key":"bushbaby","order":[1,2],"print":"ec8f26431c4f","say":{"1":"ˈbʊʃˌbeɪbi"}}
+{"key":"iceskate","print":"25aa212e480b","say":{"2":"ˈaɪsˌskeɪt"}}
+{"key":"fireblight","order":[1,2],"print":"373afe7a2fe7","say":{"1":"ˈfaɪɚˌblaɪt"}}
+{"doubt":["ˈkɹeɪbeɪtɪŋ"],"key":"crabeating","order":[1,2],"print":"f9f255a842b6","say":{"2":"ˌkɹæb ˈitɪŋ"}}
+{"key":"highliving","order":[1,2],"print":"a49ab00f5f76"}
+{"key":"hagridden","order":[2,1],"print":"bad7998c764c","say":{"1":"ˈhæˌɡɹɪdən"}}
+{"doubt":["ˈfeɪs ˈbaʊ"],"key":"facebow","order":[2,1],"print":"89a93af57a88","say":{"1":"ˈfeɪsboʊ"}}
+{"key":"crossbanded","order":[1,2],"print":"c6469a293124"}
+{"key":"bluetit","order":[1,2],"print":"56bc2d5f8caa","say":{"1":"ˈblutɪt"}}
+{"key":"boxholder","order":[2,1],"print":"a4e03af7a296","say":{"1":"ˈbɑksˌhoʊldɚ"}}

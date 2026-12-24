@@ -1,0 +1,200 @@
+{"key":"patron","order":[3,1,2],"print":"d165456d0f1c"}
+{"key":"bypass","print":"5e2f1d6da205","say":{"2":"ˈbaɪˌpæs"}}
+{"key":"electra","order":[1,4,3],"print":"a28dc4114f18"}
+{"key":"belem","order":[2,1],"print":"2b186bf64f7e","say":{"1":"bəˈlɛm"}}
+{"key":"emailed","order":[2,1],"print":"17238bb54aa2","say":{"1":"iˈmeɪld"}}
+{"key":"goodenough","order":[3,1,2],"print":"be44dea538c3","say":{"1":"ˈɡʊdɪnʌf"}}
+{"key":"mir","order":[3,1,2],"print":"eea1a17f24c0"}
+{"key":"workout","order":[2,1],"print":"4e924d5e3e2d"}
+{"doubt":["ˈpʌɪpəˌwɝk"],"key":"paperwork","print":"949177787701","say":{"2":"ˈpeɪpɚˌwɝk"}}
+{"key":"remarked","order":[2,1],"print":"b7620f7d13d5","say":{"2":"ɹɪˈmɑɹkt"}}
+{"key":"mani","order":[2,3,1],"print":"a68442d72151","say":{"1":"ˈmɑni","2":"ˈmɑni"}}
+{"key":"schneider","order":[1,3,2],"print":"fb4f01e80d20"}
+{"key":"fairweather","order":[3,1,2],"print":"a9ec9986ea7f"}
+{"key":"soundtrack","print":"bc5e91e8cefb","say":{"2":"ˈsaʊndˌtɹæk"}}
+{"key":"xian","order":[4,2,1],"print":"369b8f3aa34a","say":{"1":"ˈʃiˈɑn","2":"ˈʃiˈɑn","4":"ˈʃiˈɑn"}}
+{"key":"dartagnan","order":[1,2],"print":"7ca2a65fc632","say":{"2":"dɚˈtæŋjən"}}
+{"key":"zoom","order":[3,1,2],"print":"52be67e76d4a"}
+{"key":"startup","order":[2,1],"print":"7fa69fbf2d57"}
+{"key":"abs","order":[1,2],"print":"96dfe9d3ab54","use":{"2":"absolute value function"}}
+{"key":"goodfellow","order":[1,3,2],"print":"7d8db819f945"}
+{"key":"pero","order":[3,2,1],"print":"ec003afc7da3","say":{"2":"ˈpɝoʊ"}}
+{"key":"springer","order":[1,2],"print":"7af846dc4ea5","say":{"2":"ˈspɹɪŋɚ"}}
+{"key":"noone","order":[3,1,2],"print":"2f5a76e41028","say":{"3":"ˈnoʊ ˌwʌn"}}
+{"key":"kris","order":[1,2],"print":"c05281d6976f","say":{"2":"kɹɪs"}}
+{"key":"berkshire","order":[2,4,5],"print":"0402441f9a1e","say":{"3":"ˈbɝkʃɚ","4":"ˈbɝkʃɚ"}}
+{"key":"fairfield","order":[2,1,3],"print":"6c88d825f371"}
+{"key":"getaway","order":[2,1],"print":"8682593af474"}
+{"key":"towles","order":[2,1],"print":"fa7979ebdfe7"}
+{"key":"tarrant","order":[2,1,3],"print":"33a932945409","say":{"1":"ˈtɛɹənt","2":"ˈtɛɹənt"}}
+{"key":"pentagon","order":[1,2],"print":"31f9820cd069","say":{"2":"ˈpɛntəˌɡɑn"}}
+{"key":"tournaments","order":[2,1],"print":"a74eb4cc42c5","say":{"1":"ˈtɝnəmənts"}}
+{"key":"ajax","order":[2,1,4],"print":"b509aa8bd12a","say":{"3":"ˈeɪˌdʒæks"}}
+{"doubt":["ˌmɑn ˈpaʊɚ"],"key":"manpower","order":[2,1],"print":"5952fce95e7c"}
+{"key":"enola","order":[3,2,1],"print":"175192aa6cb3"}
+{"key":"breastfeeding","order":[2,1],"print":"3b66c061eb93"}
+{"key":"upfront","order":[2,1],"print":"b1eed5b22902","say":{"2":"ˌʌpˈfɹʌnt"}}
+{"key":"filmmaker","order":[2,1],"print":"54f41bcb6c35","say":{"2":"ˈfɪlmˌmeɪkɚ"}}
+{"key":"goodspeed","order":[1,2],"print":"b3dd16ab5999"}
+{"key":"onboard","print":"f3863e2f2e06","say":{"2":"ɑnˈbɔɹd"}}
+{"key":"remix","order":[2,3],"print":"593d6140e1c9","use":{"2":"a new version of a song","3":"to rearrange a song"}}
+{"key":"russias","order":[1,2],"print":"1d3f9a0a8c3d","say":{"2":"ˈɹʌʃəz"}}
+{"key":"rutland","order":[2,3,1],"print":"934210323e81"}
+{"key":"remark","order":[2,1],"print":"29cb9c72aa63","say":{"2":"ɹɪˈmɑɹk"}}
+{"key":"aa","order":[1,3,2],"print":"b3a40f367c38"}
+{"key":"til","order":[3,2],"print":"1819d7daa1f0","use":{"2":"sesame plant","3":"up to a time"}}
+{"key":"medford","order":[2,1,3],"print":"01436bf547e0"}
+{"key":"kat","order":[1,2],"print":"c937bc4c7e86","say":{"2":"kɑt"}}
+{"key":"melrose","order":[2,1,3],"print":"80d02450ea2b"}
+{"key":"rideout","order":[1,3],"print":"472821122fde"}
+{"key":"adhd","order":[1,2],"print":"107541d7008d","say":{"1":"ˌeɪ di ˌeɪtʃ ˈdi"}}
+{"key":"bowman","order":[1,4,3],"print":"5cf53334083d"}
+{"key":"avatar","order":[2,1],"print":"e8c7810441eb","say":{"2":"ˈævəˌtɑɹ"}}
+{"key":"lis","order":[2,1],"print":"d895d063af75"}
+{"key":"shia","order":[1,4,3],"print":"5a1a486534d5"}
+{"key":"cicero","order":[2,4,1],"print":"785afd2faeee","say":{"1":"ˈsɪsəɹoʊ"}}
+{"key":"relay","order":[2,3,1],"print":"837b00841230","use":{"2":"a race run by a team","3":"to pass on information"}}
+{"key":"marvell","order":[2,3,1],"print":"8a836b88fe17","say":{"2":"ˈmɑɹvəl","3":"ˈmɑɹvəl"}}
+{"key":"hires","order":[4,3,1],"print":"e360a27aea0c"}
+{"key":"prudhomme","order":[1,3,2],"print":"2b978c92b4cd","say":{"1":"pɹuˈdoʊm","2":"pɹuˈdoʊm","3":"pɹuˈdoʊm"}}
+{"key":"youngs","order":[2,1],"print":"47ba741b4a72"}
+{"key":"freshwater","order":[2,1],"print":"b97e50995b08"}
+{"doubt":["ˌlhjʊˈɹʊ","ˌlhjuˈɹʊ"],"key":"lheureux","order":[1,3,2],"print":"67a30694d72e","say":{"1":"ləˈɹu","2":"ləˈɹu"}}
+{"key":"recreation","order":[3,2],"print":"e2b81a6fef14","use":{"2":"creating again"}}
+{"key":"runaway","order":[2,1],"print":"746cc5ae7f8a"}
+{"key":"sharia","order":[1,4,2],"print":"726db1fe23bb","say":{"1":"ʃəˈɹiə","2":"ʃəˈɹiə","4":"ʃəˈɹiə"}}
+{"key":"wildman","order":[1,3,2],"print":"b15f4c556317","say":{"2":"ˈwaɪld ˈmɑn"}}
+{"key":"prose","order":[2,1],"print":"07cea86a26a9","say":{"1":"ˌpɹoʊ ˈseɪ"}}
+{"add":[{"detail":"Crowdfunding website","ipa":"ˈkɪkˌstɑɹtɚ","kind":"brand"}],"key":"kickstarter","order":[2,1],"print":"4c4100145bc4","say":{"2":"ˈkɪkstɑɹtɚ"}}
+{"key":"midfield","order":[2,1],"print":"8d1d02335ead","say":{"2":"ˈmɪdfild"}}
+{"key":"alamo","order":[2,3,1],"print":"d44d9b477d4f"}
+{"key":"resign","order":[3,2],"print":"0dbf3880ca36","say":{"3":"ɹɪˈzaɪn"},"use":{"2":"to sign again"}}
+{"key":"livermore","order":[2,1,3],"print":"2ebff16d8bf1","say":{"1":"ˈlɪvɚˌmɔɹ"}}
+{"key":"getty","order":[2,1,4],"print":"fb8923b03ab9"}
+{"key":"redwine","order":[1,2],"print":"9b2227c0ad38"}
+{"key":"turnover","order":[2,1],"print":"05ebb814fe77"}
+{"key":"hurricanes","order":[3,1,2],"print":"f0c5d347dd46"}
+{"key":"dunkin","order":[1,2,3],"print":"191dbc4b8ed2"}
+{"key":"cosenza","order":[2,1],"print":"e1181a875e08","say":{"1":"ˌkoʊˈsɛnzə"}}
+{"key":"refuses","order":[2,1],"print":"43def682db7e"}
+{"key":"kang","order":[2,1,4],"print":"340c8601e56e","say":{"4":"kæŋ"}}
+{"key":"westby","order":[1,2],"print":"7f6d9d9b85bf"}
+{"key":"discord","order":[2,1,3],"print":"c36c2495cc4f"}
+{"key":"homemade","print":"ca5a7bb80e4e","say":{"2":"ˌhoʊmˈmeɪd"}}
+{"key":"bankhead","order":[1,2],"print":"73a55186b5b6"}
+{"key":"groundwater","order":[2,1],"print":"a84bc7cd1dd0","say":{"2":"ˈɡɹaʊnˌdwɔtɚ"}}
+{"key":"quran","order":[2,1,4],"print":"fd541dbc6bda","say":{"1":"kəˈɹɑn","2":"kəˈɹɑn","3":"kəˈɹɑn"}}
+{"key":"whore","order":[2,1],"print":"e1bdc38add25"}
+{"key":"hangover","order":[2,1],"print":"2006d3cdfebd","say":{"2":"ˈhæŋˌoʊvɚ"}}
+{"key":"roxas","order":[2,3,1],"print":"73e4006d6cc6"}
+{"key":"derry","order":[3,2,1],"print":"490f3f9b186f"}
+{"key":"dine","order":[4,1,2],"print":"64f1b67b36b6"}
+{"key":"rams","order":[3,2,1],"print":"cf4d9eda4df5"}
+{"key":"hubble","order":[2,1,3],"print":"6888b85328dc"}
+{"key":"underage","order":[2,3],"print":"ac098c95991f","use":{"2":"below the legal age","3":"a shortfall in funds"}}
+{"key":"fallin","order":[1,2,4],"print":"8b4623117d79"}
+{"key":"auburn","order":[3,2,1],"print":"23eef0fb4ffb","say":{"1":"ˈɔbɚn","3":"ˈɔbɚn"}}
+{"key":"das","order":[4,1],"print":"ec323604adf2","say":{"4":"dɑz"}}
+{"key":"dua","order":[1,3],"print":"563d924758c3"}
+{"key":"walkup","order":[2,1],"print":"2730887e3ac2"}
+{"key":"darlington","order":[2,3,1],"print":"4b8f94fee3d0"}
+{"key":"wimbledon","order":[1,3,2],"print":"5600d6045951"}
+{"key":"ny","order":[2,1,3],"print":"404fed669909"}
+{"key":"oo","order":[2,3],"print":"6eccc807e21f","use":{"2":"a cry of surprise","3":"an extinct Hawaiian bird"}}
+{"key":"reformation","order":[2,1],"print":"e47c3002371f","say":{"2":"ˌɹɛfɚˈmeɪʃən"}}
+{"key":"firestone","order":[1,2,3],"print":"bc41d22312d2"}
+{"doubt":["ˈmæˌkoʊvɚ"],"key":"makeover","print":"f79a0b17e9b2","say":{"2":"ˈmeɪkoʊvɚ"}}
+{"key":"loreal","order":[1,2,4],"print":"8d736c27fa21"}
+{"key":"que","order":[2,1],"print":"1f832e135f13","say":{"2":"keɪ"}}
+{"key":"nikos","order":[2,1],"print":"362d4abb0aa1"}
+{"key":"channa","order":[3,1,2],"print":"5f8e85c56d74"}
+{"key":"subway","order":[3,1],"print":"43ed71ae2c02"}
+{"key":"canton","order":[3,2,1],"print":"a35c5addce59","say":{"1":"ˈkæntən","5":"ˈkæntən"}}
+{"key":"hummer","order":[1,3,2],"print":"1ee7836c59fc"}
+{"key":"excel","order":[3,1,2],"print":"2b0a1e7a7249","say":{"2":"ɪkˈsɛl","3":"ɪkˈsɛl"}}
+{"key":"cana","order":[2,1,3],"print":"2757d5f9ecd5","say":{"1":"ˈkeɪnə"}}
+{"key":"cooperative","order":[2,1],"print":"1eb09596301e","say":{"1":"ˌkoʊˈɑpɹətɪv","2":"ˌkoʊˈɑpɹətɪv"}}
+{"key":"nightclub","print":"f92480d92ebf","say":{"2":"ˈnaɪtˌklʌb"}}
+{"key":"yell","order":[2,1],"print":"f7b8667080d6","say":{"1":"jil"}}
+{"doubt":["ˈpɛɹoʊl"],"key":"payroll","print":"6b3831bce637","say":{"2":"ˈpeɪˌɹoʊl"}}
+{"key":"madewell","order":[1,2],"print":"f56d54ab93a6","say":{"2":"ˈmeɪdwɛl"}}
+{"key":"mater","order":[1,3],"print":"af9caca9fdf3","say":{"1":"ˈmeɪtɚ","3":"ˈmeɪtɚ"}}
+{"key":"goodnight","print":"7d53d3f501e5","say":{"2":"ˌɡʊdˈnaɪt"}}
+{"key":"offline","order":[2,1],"print":"720e23416a28","say":{"1":"ˌɔˈflaɪn","2":"ˌɔˈflaɪn"}}
+{"key":"repetition","order":[2,3],"print":"6b335be24bfe","use":{"2":"doing or saying again","3":"to petition again"}}
+{"key":"shant","order":[2,1],"print":"1ce1f0799ce8","say":{"1":"ʃænt"}}
+{"key":"ea","order":[1,4,3],"print":"009eed896fd6"}
+{"key":"underway","order":[2,1],"print":"0070532887a8","say":{"1":"ˌʌndɚˈweɪ","2":"ˌʌndɚˈweɪ"}}
+{"key":"crossover","order":[2,1],"print":"fcc99e6f0cae"}
+{"key":"weir","order":[12,1,4],"print":"6b2a2a38311c"}
+{"key":"neer","order":[2,1],"print":"6cd679912149"}
+{"key":"ute","order":[1,9,2],"print":"6c82854ab91f"}
+{"key":"nonprofit","order":[2,1],"print":"07f32e37927a","say":{"1":"nɑnˈpɹɑfət"}}
+{"key":"shire","order":[5,1,2],"print":"d6c390588d79","say":{"2":"ˈʃaɪɚ"}}
+{"key":"refund","order":[2,3,1],"print":"c5d2cb5cbaa7","say":{"2":"ˈɹiˌfʌnd","3":"ɹɪˈfʌnd"},"use":{"2":"money given back","3":"to give money back"}}
+{"key":"aristides","order":[3,2,1],"print":"0691a983f9ba"}
+{"key":"ima","order":[3,1,2],"print":"a74e77c83267"}
+{"key":"lasalle","order":[2,5,3],"print":"14cf94d054b3"}
+{"key":"readings","order":[2,1],"print":"ffa349995e84","say":{"1":"ˈɹidɪŋz"}}
+{"key":"ls","order":[1,3],"print":"0565a0ee7a8d","say":{"3":"ɛlz"}}
+{"key":"runoff","print":"167a12dbb8d5","say":{"2":"ˈɹʌˌnɔf"}}
+{"key":"ana","order":[1,2],"print":"030cc62da9c4"}
+{"key":"fore","order":[4,1,2],"print":"b72da5af022e"}
+{"key":"acadia","order":[2,3,1],"print":"f9ab9cc1d808"}
+{"key":"bent","order":[2,1],"print":"8b9a55b735ce"}
+{"key":"regain","order":[2,1],"print":"f94cecffcdd3","say":{"2":"ɹɪˈɡeɪn"},"use":{"1":"the act of getting back"}}
+{"key":"smithers","order":[1,2,3],"print":"83c07e7a55e1"}
+{"key":"maltese","order":[1,3,2],"print":"878dba8f38ee","say":{"1":"mɔlˈtiz","2":"mɔlˈtiz"}}
+{"key":"antonius","order":[2,1],"print":"f506da7bfdf7"}
+{"doubt":["fɹi"],"key":"freelance","print":"39d4331f577d","say":{"2":"ˈfɹiˌlæns"}}
+{"key":"pullin","order":[1,2],"print":"2ddcad25c542","say":{"2":"ˈpʊl ˈɪn"}}
+{"key":"stockstill","order":[2,1],"print":"046ccd2f1092"}
+{"key":"checklist","order":[2,1],"print":"3291aa3ce269"}
+{"key":"es","order":[3,1,2],"print":"56d2199556b7"}
+{"key":"yoho","order":[3,1,4],"print":"75195a0a55d9"}
+{"key":"mcdonalds","order":[1,2],"print":"bbb69254c61b"}
+{"key":"hereford","order":[4,2,3],"print":"026092b2b077","say":{"1":"ˈhɝfɚd","2":"ˈhɛɹəfɚd"}}
+{"key":"takeover","order":[2,1],"print":"72ad23bc4840"}
+{"key":"oldfield","order":[1,2],"print":"62a6df714790"}
+{"key":"kato","order":[1,2,3],"print":"e9b3ecdb0b3b","say":{"2":"kɑˈtoʊ"}}
+{"key":"arlington","order":[2,3,1],"print":"a4a47e21e1df"}
+{"key":"youngman","order":[1,2],"print":"fff55cba4887"}
+{"key":"oracle","order":[3,1,2],"print":"7f680a5037cb","say":{"2":"ˈɔɹəkəl","3":"ˈɔɹəkəl"}}
+{"key":"anchorage","order":[1,2],"print":"66f1ec7e9d4d","say":{"2":"ˈæŋkəɹɪdʒ"}}
+{"key":"onstage","print":"c95d4f7f6d8b","say":{"2":"ˌɑnˈsteɪdʒ"}}
+{"key":"hanlin","order":[2,1],"print":"50c7a3bda69e"}
+{"key":"hansa","order":[2,1,3],"print":"51454de4be6a"}
+{"key":"ip","order":[3,1,2],"print":"7d7f656eefee","say":{"1":"ɪp"}}
+{"key":"jupiter","order":[3,1,2],"print":"61b2bc196d77"}
+{"key":"mindset","print":"28424408d7dd","say":{"2":"ˈmaɪndˌsɛt"}}
+{"key":"giveaway","order":[2,1],"print":"8a55d8682625"}
+{"key":"wellbeing","print":"8ddaa8d39a3e","say":{"2":"ˌwɛlˈbiɪŋ"}}
+{"doubt":["ˈbɹɛθˌteɪkiŋ"],"key":"breathtaking","order":[2,1],"print":"6a9bebfb24f6","say":{"2":"ˈbɹɛθˌteɪkɪŋ"}}
+{"key":"songwriter","order":[2,1],"print":"f290a0e589e3"}
+{"key":"withdrawn","order":[2,1],"print":"35c4b52e9d3b","say":{"2":"wɪθˈdɹɔn"}}
+{"key":"logos","order":[3,2,1],"print":"beeeb747aa01","say":{"1":"ˈloʊɡɑs","2":"ˈloʊɡɑs"}}
+{"key":"tryon","order":[1,2,3],"print":"405d7f276501"}
+{"key":"canadas","order":[2,3,1],"print":"f4ec4e922f17","say":{"3":"ˈkænədəz"}}
+{"key":"dea","order":[2,1,3],"print":"f8f3e164096c"}
+{"key":"saintlouis","order":[2,1],"print":"04c2905b3ca1","say":{"1":"ˌseɪnt ˈluəs"}}
+{"key":"undercover","print":"9381257b7d15","say":{"2":"ˌʌndɚˈkʌvɚ"}}
+{"doubt":["ˈnɑkoʊt"],"key":"knockout","print":"b16de66ef57b","say":{"2":"ˈnɑˌkaʊt"}}
+{"key":"rumi","order":[3,2,1],"print":"1ae5dc90db32"}
+{"key":"homecoming","order":[2,1],"print":"198f3506ad00"}
+{"key":"fiat","order":[1,2],"print":"047c630e2895","say":{"2":"ˈfiɑt"}}
+{"key":"meta","order":[5,1,2],"print":"da1852c8988d","say":{"5":"ˈmɛtə"}}
+{"key":"farewell","order":[3,1],"print":"93c17b45f81b"}
+{"key":"poorman","order":[1,2],"print":"7d4478a4eea9"}
+{"key":"chrome","order":[3,1,2],"print":"b3a77f912101","say":{"2":"kɹoʊm"}}
+{"key":"ala","order":[2,3,1],"print":"a774918511f6","say":{"1":"ˈɑlɑ","3":"ˈeɪlə"}}
+{"key":"shoemake","order":[1,2],"print":"3028c36148bd"}
+{"key":"southampton","order":[1,2,3],"print":"67b49aa7fa27","say":{"1":"saʊˈθæmptən"}}
+{"key":"salud","order":[2,1],"print":"75d793c6bd0e","say":{"1":"sɑˈlud","2":"sɑˈlud"}}
+{"key":"infrared","order":[2,1],"print":"4132b7e36bc0","say":{"1":"ˌɪnfɹəˈɹɛd"}}
+{"key":"hertz","order":[1,4,2],"print":"7da763fa7970","say":{"2":"hɝts","4":"hɝts"}}
+{"key":"recreate","order":[2,3],"print":"38f5f7732555","say":{"3":"ˈɹɛkɹieɪt"},"use":{"2":"to make again","3":"to refresh or enjoy oneself"}}
+{"key":"po","order":[1,3,4],"print":"0269af28315d"}
+{"key":"bidwell","order":[1,2],"print":"ee2d7bec88c5"}
+{"key":"ts","order":[3,1],"print":"40a8dca5ccd9"}
+{"key":"dumbass","order":[2,1],"print":"b77cfa8aa39a","say":{"2":"ˈdʌmˌbæs"}}
+{"key":"morningstar","order":[1,2],"print":"2ebee84b9f18"}
