@@ -171,8 +171,9 @@ older one says so in its first line.
    covered, and it ends with the attribution trailer. A milestone that
    rebuilt the dictionary commits it too (D-122). A chunk of AI answers
    is committed once `check-generated` accepts it and the tests of
-   `data/generated/` pass, without the full gate (D-322). **Never push**
-   until the owner confirms. If the gate cannot be made green, do not
+   `data/generated/` pass, without the full gate (D-322), and chunks of the
+   category pass and the review once the tests of their files pass (D-469).
+   **Never push** until the owner confirms. If the gate cannot be made green, do not
    commit: report what fails.
 5. **Report** to the owner, with the notification of §2.0, in this
    order:

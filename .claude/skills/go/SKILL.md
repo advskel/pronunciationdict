@@ -1,7 +1,7 @@
 ---
 name: go
-description: Build a planned milestone or run a planned review (PLAN.md §2.2, §2.3, §4), then report and notify. Use when the user types /go, or when the prep skill begins the work.
-argument-hint: "[M<n> or R<n>; default: the item planned in this session]"
+description: Build a planned milestone (PLAN.md §2.2, §2.3), then report and notify. Use when the user types /go, or when the prep skill begins a build milestone (M<n>). A review (R<n>) goes to go-review instead (D-104).
+argument-hint: "[M<n>; default: the milestone planned in this session]"
 model: claude-opus-5-6
 effort: medium
 ---

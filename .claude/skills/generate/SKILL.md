@@ -1,7 +1,7 @@
 ---
 name: generate
-description: Run chunks of bulk AI answers end to end (D-322, D-343) - gaps, one pronunciation-generator subagent per chunk with up to P-GEN-9 at once, check-generated, and a commit for each accepted chunk; or the chunks of the category pass (REQ-CAT-6). Use when the user types /generate.
-argument-hint: "[categories] [count of chunks, or all; default 1]"
+description: Run chunks of bulk AI answers end to end (D-322, D-343) - gaps, one pronunciation-generator subagent per chunk with up to P-GEN-9 at once, check-generated, and a commit for each accepted chunk; or the chunks of the category pass (REQ-CAT-6) or of a list of the review (REQ-REV). Use when the user types /generate.
+argument-hint: "[categories, or review [list]] [count of chunks, or all; default 1]"
 model: claude-opus-5-6
 effort: medium
 ---
@@ -12,9 +12,11 @@ one, depending on the version of Claude Code (PLAN.md §2.0). -->
 Run **$ARGUMENTS** chunks of AI answers (blank means 1), up to P-GEN-9 (100) at once, as D-322,
 D-343, D-344, and REQ-GEN-1 to -6 say. This skill also takes `all`, its own shorthand for no
 count: keep going until `gaps` has no gaps left, the weekly limit cuts the run off, or P-GEN-8
-stops it (step 3), whichever comes first. Anything else that is not a whole number from 1 is
-refused in one line, before the power gate. Commands run from the repository's root; `pp` below
-is `swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline`.
+stops it (step 3), whichever comes first. `categories`, or `review` with or without a list, before
+the count picks another kind of chunk (the last two sections). Any other argument that is not a
+whole number from 1 is refused in one line, before the power gate. Commands run from the
+repository's root; `pp` below is
+`swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline`.
 
 1. Run `.claude/scripts/power-gate.sh` first (D-42). If it exits non-zero, send a
    `PushNotification` such as `/generate not started: battery 20%, not charging`, say so in one
@@ -22,10 +24,10 @@ is `swift run -c release --package-path Packages/PronouncePipeline pronounce-pip
 2. Run `pp gaps --count 0`. Every chunk it lists as waiting is resumed before any new one: a
    cut-off interrupted it (D-314). Then fill the batch to P-GEN-9 chunks (or to the count, if
    smaller) with `pp gaps --count <n>`; REQ-GEN-6 keeps each spelling in one chunk only.
-3. Run the chunks of the batch together (D-343), each through these steps on its own. A
-   workflow runs at most 12 agents at a time, so spread the batch's subagents over several
-   workflows of up to 12 chunks each (D-344; load the `workflow-authoring` skill before writing
-   one), started together:
+3. Run the chunks of the batch together (D-343), each through these steps on its own, all in one
+   workflow (D-468; load the `workflow-authoring` skill before writing it). The `env` of
+   `.claude/settings.json` lets one workflow run the whole batch at once. Only when the lines do
+   not fit one script (512 KB), use several workflows, started together:
    1. Run `pp gaps --unanswered <chunk>`. Its first line is `# next part <n>`; the rest are the
       lines no part answers yet. With no line left, go to step 3.4.
    2. Give them to one `pronunciation-generator` subagent (P-GEN-1), in the background. Its
@@ -63,7 +65,8 @@ is `swift run -c release --package-path Packages/PronouncePipeline pronounce-pip
    such as `/generate: 3 chunks accepted, committed`: each chunk with its verdict, its time,
    and its commit; why the run stopped (the count reached, no gaps left, the weekly limit, or
    P-GEN-8); any chunk waiting; and how many chunks of the run are left (`pp gaps`
-   counts them only as it writes them, so give the lists' totals from D-313).
+   counts them only as it writes them: D-313 has the totals of `places`, `surnames`,
+   `given-names`, and `words`; for a later list of P-GEN-5, say that the rest is not counted).
 
 ## The category pass
 
@@ -76,8 +79,10 @@ REQ-CAT-6 (`05` §4.1), run the same way with these differences:
   waiting chunk's lines, and `pp check-categories <chunk>` judges it. The prompt holds
   `data/categories/INSTRUCTIONS.md` whole, and the parts go to
   `data/work/categories/<chunk>.part-<n>.jsonl`.
-- Accepted chunks are committed together, with `data/categories/log.jsonl`. A series that the
-  answers write in two ways gets one name in `data/categories/series.tsv`.
+- Accepted chunks are committed together, with `data/categories/log.jsonl`, once the tests pass with
+  `--filter CategoryData` in place of `GeneratedData`; no `make check` is needed (D-469, which the
+  commit's body names with REQ-CAT-6). A series that the answers write in two ways gets one name in
+  `data/categories/series.tsv`.
 - An answer that names the AI's maker or its model (D-312) has that meaning taken out by hand.
 - The questions that remain are asked after the next build, which lists them again.
 
@@ -117,5 +122,6 @@ the chunks are those of `05` §4.2, run as the category pass's are, with these d
   `data/work/review/<chunk>.part-<n>.jsonl`. Never tell it that lines are hidden among the others, nor
   which version of a `looks` line, or which sound of a `sounds` line, is today's.
 - Accepted chunks are committed together, one commit a group, with `data/review/log.jsonl`, and for
-  `say` each chunk's `.seen` file, which names the lines it covered (REQ-REV-14).
+  `say` each chunk's `.seen` file, which names the lines it covered (REQ-REV-14). The tests to pass
+  first are those of `--filter ReviewData` (D-469, which the body names with REQ-REV-3).
 - An answer that names the AI's maker or its model (D-312) has that part taken out by hand.
