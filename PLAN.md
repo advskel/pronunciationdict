@@ -173,8 +173,8 @@ older one says so in its first line.
    is committed once `check-generated` accepts it and the tests of
    `data/generated/` pass, without the full gate (D-322), and chunks of the
    category pass and the review once the tests of their files pass (D-469).
-   **Never push** until the owner confirms. If the gate cannot be made green, do not
-   commit: report what fails.
+   **Never push** until the owner confirms. If the gate cannot be made
+   green, do not commit: report what fails.
 5. **Report** to the owner, with the notification of §2.0, in this
    order:
    1. **Done:** what was built, the requirement IDs covered, and the
@@ -329,7 +329,7 @@ files in git, and the documents.
 - [x] **M30** Clear cards: which meaning a sound belongs to — 2026-12-22, commit "M30: clear cards"
 - [x] **M31** The full AI review — 2026-12-23, commit "M31: the last descriptions searched, times on the iPhone"
 - [x] **R7** Review: the cards and the AI review (M30, M31) *(review)* — 2026-12-23, commit "R7: review fixes"
-- [ ] **M22** Release — in progress; next is the owner's test of build 11 on the iPhone (D-435)
+- [ ] **M22** Release — in progress; build 12 is uploaded and the dictionary is in release `v1.0` (2026-12-23); next are the TestFlight check of build 12, new screenshots and a screen recording, the reply to App Review, and the submission, which wait for the owner (`docs/release.md`)
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -2287,7 +2287,7 @@ D-356, D-368 to D-377.
 - [x] The privacy policy written, published with the repository as
   `PRIVACY.md` at its root, the address About links to, naming the
   repository's issues as the contact (REQ-PRIV-4, D-250, D-374).
-- [ ] The dictionary file attached to the GitHub release `v1.0`, where
+- [x] The dictionary file attached to the GitHub release `v1.0`, where
   Data sources links (`releases/latest`), so that downloads do not
   count against Git LFS's monthly limit (REQ-LIC-3, D-250, D-377).
 - [ ] Every chunk of version 1's run accepted (D-313, REQ-GEN-10), and
@@ -2311,7 +2311,7 @@ D-356, D-368 to D-377.
   account name, the old bundle identifier, and the `Claude-Session`
   lines removed, the old branches deleted, and the commit IDs the
   documents cite updated (D-355, D-372, D-373, D-381).
-- [ ] The repository created, pushed, and made public, with the
+- [x] The repository created, pushed, and made public, with the
   dictionary through Git LFS, before the submission (REQ-LIC-2, -3,
   D-377).
 - [ ] The App Store: the screenshots (D-376), the listing with the age
