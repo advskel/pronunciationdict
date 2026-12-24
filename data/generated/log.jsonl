@@ -4091,3 +4091,5 @@
 {"asked":205,"canaries":5,"chunk":"world-names-2460","close_canaries":5,"date":"2026-12-24","dropped":0,"effort":"medium","instructions":7,"kept":200,"model":"Claude Opus 5.6"}
 {"asked":205,"canaries":5,"chunk":"world-names-2461","close_canaries":5,"date":"2026-12-24","dropped":0,"effort":"medium","instructions":7,"kept":200,"model":"Claude Opus 5.6"}
 {"asked":71,"canaries":5,"chunk":"world-names-2462","close_canaries":5,"date":"2026-12-24","dropped":0,"effort":"medium","instructions":7,"kept":66,"model":"Claude Opus 5.6"}
+{"asked":205,"canaries":5,"chunk":"world-names-2423","close_canaries":5,"date":"2026-12-24","dropped":0,"effort":"medium","instructions":7,"kept":200,"model":"Claude Opus 5.6"}
+{"asked":205,"canaries":5,"chunk":"world-names-2447","close_canaries":5,"date":"2026-12-24","dropped":0,"effort":"medium","instructions":7,"kept":200,"model":"Claude Opus 5.6"}
