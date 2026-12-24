@@ -2337,3 +2337,7 @@
 {"asked":40,"chunk":"search-155","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
 {"asked":40,"chunk":"search-156","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
 {"asked":7,"chunk":"search-157","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":7,"model":"Claude Opus 5.6","right":0}
+{"asked":18,"chunk":"order-392","date":"2026-12-24","effort":"low","hidden":10,"instructions":4,"kept":8,"model":"Claude Opus 5.6","right":10}
+{"asked":20,"chunk":"looks-199","date":"2026-12-24","effort":"low","hidden":10,"instructions":4,"kept":10,"model":"Claude Opus 5.6","right":10}
+{"asked":11,"chunk":"sounds-205","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":1,"model":"Claude Opus 5.6","right":10}
+{"asked":17,"chunk":"contexts-181","date":"2026-12-24","effort":"low","hidden":10,"instructions":2,"kept":7,"model":"Claude Opus 5.6","right":10}
