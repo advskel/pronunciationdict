@@ -12,14 +12,30 @@ internal struct ReviewSpelling: Sendable {
     /// What a line tells.
     internal let question: OrderQuestion
 
+    /// Which question about it is asked.
+    internal let round: ReviewRound
+
     /// The list that asks about it.
-    internal var list: ReviewList { cards.isOrdered ? .order : .say }
+    internal var list: ReviewList { cards.isOrdered && round != .heard ? .order : .say }
 
     /// The spelling's first sound today: that of its first meaning.
     internal var firstSound: Pronunciation? {
-        cards.shown.first.flatMap { index in
-            group.entries[index].pronunciations.first(where: \.language.isAmericanEnglish)
-        }
+        cards.shown.first.flatMap { group.entries[$0].firstSound }
+    }
+
+    /// The places of the entries that no card shows, since another entry says the same.
+    internal var hidden: [Int] {
+        group.entries.indices.filter { !cards.shown.contains($0) }.map { group.places[$0] }
+    }
+
+    /// The order that an answer gives the meanings a card shows: one it names that no card shows
+    /// any more, since another says the same, has no place among them (D-464).
+    ///
+    /// - Parameter answer: The answer.
+    /// - Returns: Their places, the first meaning first.
+    internal func order(by answer: SpellingAnswer) -> [Int] {
+        let shown = cards.shown.map { group.places[$0] }
+        return answer.order.filter(shown.contains)
     }
 
     /// The changes an accepted answer asks for, each with its question (REQ-REV-10).
@@ -28,12 +44,16 @@ internal struct ReviewSpelling: Sendable {
     /// - Returns: The changes; none for what is so already.
     internal func changes(by answer: SpellingAnswer) -> [ProposedChange] {
         let versions = ReviewVersions(question: question, list: list)
+        // Two meanings that are each said to be none are two questions (REQ-REV-10).
+        let isOneOfSeveral = answer.fixes.count(where: \.isGone) > 1
         var changes: [ProposedChange] = []
         for fix in answer.fixes {
             if let meaning = question.meaning(at: fix.meaning) {
                 changes.append(
                     ProposedChange(
-                        change: .fix(fix), proposal: versions.fix(fix, of: meaning)))
+                        change: .fix(fix),
+                        proposal: versions.fix(fix, of: meaning, isOneOfSeveral: isOneOfSeveral)
+                    ))
             }
         }
         changes += sounds(by: answer, versions: versions)
@@ -51,8 +71,8 @@ internal struct ReviewSpelling: Sendable {
         return changes + order(by: answer, versions: versions)
     }
 
-    /// The sounds an answer puts first (REQ-REV-12), but for a meaning whose first sound the
-    /// override list gives, which stays.
+    /// The sounds an answer puts first (REQ-REV-12), behind those that the override list gives,
+    /// which stay where they are.
     ///
     /// - Parameters:
     ///   - answer: The answer.
@@ -61,10 +81,15 @@ internal struct ReviewSpelling: Sendable {
     private func sounds(by answer: SpellingAnswer, versions: ReviewVersions) -> [ProposedChange] {
         question.meanings.compactMap { meaning in
             guard let chosen = answer.sounds[String(meaning.place)],
-                let index = group.places.firstIndex(of: meaning.place),
-                let today = cards.soundsOf[index].first.map({ cards.sounds[$0] }), today != chosen,
-                group.entries[index].pronunciations.first?.sources.contains(.override) == false
+                let index = group.places.firstIndex(of: meaning.place)
             else {
+                return nil
+            }
+            let checked = group.entries[index].pronunciations
+                .filter { $0.sources.contains(.override) }
+            let isChecked = { (sound: String) in checked.contains { $0.isSound(sound) } }
+            let today = cards.soundsOf[index].map { cards.sounds[$0] }.first { !isChecked($0) }
+            guard let today, today != chosen, !isChecked(chosen) else {
                 return nil
             }
             return ProposedChange(
@@ -83,7 +108,7 @@ internal struct ReviewSpelling: Sendable {
     /// - Returns: The change, or none.
     private func order(by answer: SpellingAnswer, versions: ReviewVersions) -> [ProposedChange] {
         let today = cards.shown.map { group.places[$0] }
-        let named = answer.order
+        let named = order(by: answer)
         guard Array(today.prefix(named.count)) != named else {
             return []
         }

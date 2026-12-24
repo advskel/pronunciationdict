@@ -22,7 +22,8 @@ internal struct ReviewCards: Sendable {
     /// The entries that stand on a card, as places in the group's entries, in the cards' order.
     internal let shown: [Int]
 
-    /// The text of each distinct American sound they have, in the cards' order.
+    /// The text of each distinct American sound they have, in the cards' order, by
+    /// `SameSoundKey.cardKeys(of:)`.
     internal let sounds: [String]
 
     /// For each entry of the group, its sounds in its own order, as places in `sounds`; none for
@@ -49,7 +50,7 @@ internal struct ReviewCards: Sendable {
             texts = cards.flatMap(\.pronunciations).compactMap(\.americanIPA)
         }
         let forms = shownPlaces.flatMap { entries[$0].pronunciations.compactMap(\.americanIPA) }
-        // REQ-UI-9: the sounds are told apart as the cards tell them.
+        // A line lists two sounds that a card shows as one, since their IPA differs (D-464).
         let keys = SameSoundKey.cardKeys(of: forms)
         var numbers: [SameSoundKey: Int] = [:]
         var found: [String] = []

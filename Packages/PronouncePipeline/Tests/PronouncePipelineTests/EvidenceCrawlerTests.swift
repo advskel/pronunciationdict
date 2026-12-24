@@ -58,6 +58,14 @@ internal struct EvidenceCrawlerTests {
         let made = try await Self.crawler(root, transport, pause).crawl(titles)
         #expect(
             made.path == "data/raw/wikipedia_evidence/wikipedia-evidence-2026-12-23.jsonl.gz")
+        // The whole page is read, though the snapshot has its first section too: it comes last.
+        var saved = WikipediaEvidence()
+        let stream = GzipLineStream(
+            url: root.url.appendingPathComponent(made.path), path: made.path)
+        try stream.forEachLine { line throws(PipelineError) in
+            try saved.read(line)
+        }
+        #expect(saved.page("Albus")?.meanings.map(\.text) == ["Albus (coin), a coin"])
         let asked = transport.asked
         #expect(asked.count == 3)
         #expect(Self.value("titles", in: asked[0])?.split(separator: "|").count == 50)
@@ -169,6 +177,65 @@ internal struct EvidenceCrawlerTests {
             transport.asked.map { Self.value("titles", in: $0) }
                 == ["New|Jotunheim (disambiguation)", "Jotunheimen", "Jotunheim"])
         #expect(transport.asked.allSatisfy { Self.value("rvsection", in: $0) == nil })
+    }
+
+    @Test
+    internal func `REQ-REV-8 a run that goes on asks again when its titles have changed`()
+        async throws
+    {
+        let root = try TemporaryRoot()
+        let entries = try ["Alpha", "Beta"].map { spelling in
+            try #require(
+                DescribedEntry(
+                    EvidenceFixture.entry(spelling, .place, "Mountains"), popularity: 1))
+        }
+        var known = WikipediaEvidence()
+        try known.read(
+            Data(
+                EvidenceFixture.answer([
+                    EvidenceFixture.page("Alpha", "A letter."),
+                    EvidenceFixture.page("Beta", "A letter."),
+                ]).utf8))
+        let first = ScriptedTransport([
+            .body(EvidenceFixture.answer([EvidenceFixture.missing("Alpha (disambiguation)")])),
+            .failure(.downloadFailed(url: "u", reason: "cut off")),
+        ])
+        await #expect(throws: PipelineError.self) {
+            _ = try await Self.crawler(root, first, RecordedPause())
+                .crawlCloser([entries[0]], titles: [], known: known)
+        }
+        // An accepted chunk settled Alpha since then, and Beta is open now.
+        let second = ScriptedTransport([
+            .body(EvidenceFixture.answer([EvidenceFixture.missing("Beta (disambiguation)")])),
+            .body(EvidenceFixture.answer([EvidenceFixture.page("Beta", "A letter.")])),
+        ])
+        _ = try await Self.crawler(root, second, RecordedPause())
+            .crawlCloser([entries[1]], titles: [], known: known)
+        #expect(
+            second.asked.map { Self.value("titles", in: $0) } == ["Beta (disambiguation)", "Beta"])
+    }
+
+    @Test
+    internal func `REQ-REV-8 an answer in parts keeps the page's text and properties`() throws {
+        let text = ##""revisions": [{"revid": 1, "slots": {"main": {"content": "* A coin"}}}]"##
+        let mark = ##""pageprops": {"disambiguation": ""}"##
+        for (one, other) in [(mark, text), (text, mark)] {
+            var evidence = WikipediaEvidence()
+            let first =
+                ##"{"continue": {"rvcontinue": "1|2"}, "query": {"pages": [{"title": "Albus", "##
+                + one + "}]}}\n"
+            let second = ##"{"query": {"pages": [{"title": "Albus", "## + other + "}]}}\n"
+            // Each line is read on its own, as from a snapshot.
+            try evidence.read(Data(first.utf8))
+            try evidence.read(Data(second.utf8))
+            let page = try #require(evidence.page("Albus"))
+            #expect(page.isDisambiguation)
+            #expect(page.meanings.map(\.text) == ["A coin"])
+            // Asked for again later, it is what the later batch says.
+            try evidence.read(
+                Data(EvidenceFixture.answer([EvidenceFixture.page("Albus", "A wizard.")]).utf8))
+            #expect(evidence.page("Albus")?.isDisambiguation == false)
+        }
     }
 
     @Test

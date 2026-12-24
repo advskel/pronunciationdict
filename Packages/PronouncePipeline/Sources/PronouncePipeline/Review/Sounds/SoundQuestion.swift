@@ -17,11 +17,11 @@ internal struct SoundQuestion: Codable, Hashable, Sendable {
     /// person, place, or thing is said.
     internal let guided: [String]
 
-    /// Ours, which the first reviewer doubts or is far from.
+    /// Ours, which the first reviewer doubts or says otherwise.
     internal let doubted: String
 
-    /// The first reviewer's own, where it is far from ours; nil where the reviewer only doubts
-    /// ours.
+    /// The first reviewer's own, given without having seen ours; nil where the reviewer only
+    /// doubts ours.
     internal let proposed: String?
 
     /// The popularity of the spelling: the most popular are asked first.

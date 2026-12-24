@@ -123,6 +123,35 @@ internal enum KitConstants {
     /// follows (D-198), and are read as ɪɹ, ʊɹ, ɛɹ before an r that none follows (D-216).
     internal static let centeringVowelPairs: Set<String> = ["ɪə", "ʊə", "ɛə"]
 
+    /// P-CONV-3: the names of the letters, the digits, and the ampersand of an initialism, by the
+    /// small letter, each with its variants, the fullest first (REQ-IPA-11, D-459).
+    internal static let letterNames: [Character: [[String]]] = [
+        "a": [["eɪ"]], "b": [["b", "i"]], "c": [["s", "i"]], "d": [["d", "i"]], "e": [["i"]],
+        "f": [["ɛ", "f"]], "g": [["dʒ", "i"]], "h": [["eɪ", "tʃ"]], "i": [["aɪ"]],
+        "j": [["dʒ", "eɪ"]], "k": [["k", "eɪ"]], "l": [["ɛ", "l"]], "m": [["ɛ", "m"]],
+        "n": [["ɛ", "n"]], "o": [["oʊ"]], "p": [["p", "i"]], "q": [["k", "j", "u"]],
+        "r": [["ɑ", "ɹ"]], "s": [["ɛ", "s"]], "t": [["t", "i"]], "u": [["j", "u"]],
+        "v": [["v", "i"]],
+        "w": [
+            ["d", "ʌ", "b", "ə", "l", "j", "u"], ["d", "ʌ", "b", "ə", "l", "j", "ə"],
+            ["d", "ʌ", "b", "ə", "j", "u"], ["d", "ʌ", "b", "ə", "j", "ə"],
+            ["d", "ʌ", "b", "l", "j", "u"], ["d", "ʌ", "b", "j", "u"], ["d", "ʌ", "b", "j", "ʊ"],
+            ["d", "ʌ", "b", "j", "ə"],
+        ],
+        "x": [["ɛ", "k", "s"]], "y": [["w", "aɪ"]], "z": [["z", "i"]],
+        "0": [["z", "ɪ", "ɹ", "oʊ"], ["oʊ"]], "1": [["w", "ʌ", "n"]], "2": [["t", "u"]],
+        "3": [["θ", "ɹ", "i"]], "4": [["f", "ɔ", "ɹ"]], "5": [["f", "aɪ", "v"]],
+        "6": [["s", "ɪ", "k", "s"]], "7": [["s", "ɛ", "v", "ə", "n"]], "8": [["eɪ", "t"]],
+        "9": [["n", "aɪ", "n"]],
+        "&": [["ə", "n", "d"], ["æ", "n", "d"], ["ə", "n"], ["æ", "n"]],
+    ]
+
+    /// REQ-IPA-11: the letter that ends the plural of an initialism, *TVs*, and is no name.
+    internal static let pluralLetter: Character = "s"
+
+    /// REQ-IPA-11: the sounds of that letter.
+    internal static let pluralSounds: Set<[String]> = [["s"], ["z"]]
+
     /// P-SRCH-3: the shortest query, in letters and digits of its search key, that may take one
     /// edit (D-236).
     internal static let oneEditLength = 3

@@ -7,10 +7,15 @@ internal struct OrderQuestion: Codable, Hashable, Sendable {
     /// The letters that name the sounds.
     private static let letters = Array("abcdefghijklmnopqrstuvwxyz")
 
-    /// The spelling: of several, the one with the fewest capitals.
+    /// What makes the question about a word whose uses are not all told apart another one, when it
+    /// is asked once more (REQ-REV-13).
+    private static let untold = "uses"
+
+    /// The spelling: of several, the one with the fewest capitals, or the search key.
     internal let spelling: String
 
-    /// The fingerprint of its entries.
+    /// What names the question for good: the fingerprint of the spelling's entries, or a hash of
+    /// it and of what else the question depends on (REQ-REV-5).
     internal let fingerprint: String
 
     /// The popularity of its search key (P-SRCH-7).
@@ -35,14 +40,20 @@ internal struct OrderQuestion: Codable, Hashable, Sendable {
     ///   - cards: What the app shows of them.
     ///   - popularity: The popularity of its key.
     ///   - definitions: The definitions of the split words.
+    ///   - round: Which question about the spelling this is.
     internal init(
-        about group: ReviewGroup, cards: ReviewCards, popularity: Int, definitions: WordDefinitions
+        about group: ReviewGroup,
+        cards: ReviewCards,
+        popularity: Int,
+        definitions: WordDefinitions,
+        round: ReviewRound
     ) {
         var seed = ChunkSeed(text: group.key)
         let listed = cards.shown.prefix(PipelineConstants.reviewMeanings)
         let soundPlaces = Set(listed.flatMap { cards.soundsOf[$0] }).sorted()
             .shuffled(using: &seed)
-        let headline = Self.headline(of: listed.map { group.entries[$0].spelling })
+        let spellings = listed.map { group.entries[$0].spelling }
+        let headline = Self.headline(of: spellings, key: group.key)
         let named = NameCapitals.capitalized(headline)
         meanings = listed.shuffled(using: &seed).map { index in
             let entry = group.entries[index]
@@ -59,7 +70,16 @@ internal struct OrderQuestion: Codable, Hashable, Sendable {
             )
         }
         spelling = headline
-        fingerprint = group.fingerprint
+        // REQ-REV-5: an answer about *re-sign* says nothing of *resign*, nor does it once the cards
+        // no longer show the *re-sign* that headed its line (D-464).
+        let heading = headline == Self.first(of: group.entries.map(\.spelling)) ? [] : [headline]
+        let use = round == .again && group.hasUntoldUse ? [Self.untold] : []
+        let basis = [group.fingerprint] + heading + use
+        fingerprint =
+            basis.count > 1
+            ? ChunkSeed.digits(
+                of: basis.joined(separator: " "), count: PipelineConstants.fingerprintDigits)
+            : group.fingerprint
         self.popularity = popularity
         sounds = soundPlaces.map { cards.sounds[$0] }
         more = cards.shown.count - listed.count
@@ -67,12 +87,30 @@ internal struct OrderQuestion: Codable, Hashable, Sendable {
         self.definitions = split.map { definitions.text(for: $0.spelling) } ?? ""
     }
 
-    /// The one spelling a line gives: the one with the fewest capitals, then the first in
-    /// code-point order, whichever is first today.
+    /// The one spelling a line gives: the first of them, or the search key itself where that one
+    /// has a hyphen, an apostrophe, a period, or a space and another is the plain word.
+    ///
+    /// People type the plain word: a line headed "re-sign" would ask what signing again is, and
+    /// not what *resign* is (REQ-REV-5, D-457).
+    ///
+    /// - Parameters:
+    ///   - spellings: The meanings' spellings, at least one.
+    ///   - key: Their search key.
+    /// - Returns: The spelling.
+    private static func headline(of spellings: [String], key: String) -> String {
+        let isPlain = { (spelling: String) in
+            SpellingKeys.withoutAccents(spelling).lowercased() == key
+        }
+        let first = first(of: spellings)
+        return !isPlain(first) && spellings.contains(where: isPlain) ? key : first
+    }
+
+    /// The first of some spellings: the one with the fewest capitals, then the first in code-point
+    /// order, whichever is first today.
     ///
     /// - Parameter spellings: The meanings' spellings, at least one.
     /// - Returns: The spelling.
-    private static func headline(of spellings: [String]) -> String {
+    private static func first(of spellings: [String]) -> String {
         spellings.min { first, second in
             let capitals = [first, second].map { $0.filter(\.isUppercase).count }
             return capitals[0] == capitals[1]

@@ -33,6 +33,10 @@ extension PipelineConstants {
     /// REQ-REV-11: the most hidden lines of one sort that `build` writes for a list.
     internal static let hiddenPool = 300
 
+    /// P-REV-13: the fewest letters of a spelling that the first letters of a description's words
+    /// make an acronym (REQ-REV-12).
+    internal static let shortestAcronym = 3
+
     /// REQ-REV-11: the fewest source families, the AI answers left out, that settle a sound.
     internal static let settlingFamilies = 3
 
@@ -62,6 +66,10 @@ extension PipelineConstants {
     /// REQ-REV-15: the lists whose authors checked each pronunciation by hand, so that one is not
     /// asked about only because a reviewer's own is far from it.
     internal static let handChecked: Set<SourceCode> = [misakiGold]
+
+    /// REQ-REV-7, REQ-REV-15: the family whose pronunciation of a name is as likely wrong as right,
+    /// so that one that no other source gives is asked about whatever a reviewer's own is.
+    internal static let guessingFamily = cmuFamily
 
     /// REQ-REV-14: the pronunciations a reviewer doubts or is far from, for the owner.
     internal static let doubtfulPath = "data/out/doubtful.tsv"

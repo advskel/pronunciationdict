@@ -1,6 +1,6 @@
 # Instructions for the pronunciation generator
 
-Version 5, December 21, 2026. This file is the generator's whole brief (REQ-GEN-3, D-295). It
+Version 6, December 23, 2026. This file is the generator's whole brief (REQ-GEN-3, D-295). It
 is given to each Claude Code subagent in its prompt, with the lines it is to answer. The
 subagent reads no other file and searches nothing: it answers from what it knows, then writes
 its answers to the file its prompt names.
@@ -80,6 +80,23 @@ How to write it:
   ˈaɪs ˌkɹim. In a phrase of several words, mark each stressed word, a one-syllable one too:
   *Red Sox* ˌɹɛd ˈsɑks.
 
+## Short forms
+
+Some lines are initialisms, acronyms, abbreviations, or have digits or signs. Write what people
+say when they read the line aloud:
+
+- **Letters said one by one:** each letter's name is a word of its own, with a space between them
+  and the main stress on the last: `FBI` ˌɛf ˌbi ˈaɪ. An s that makes a plural stays with the last
+  letter: `TVs` ˌti ˈviz.
+- **Letters said as a word:** that word, `NATO` ˈneɪˌtoʊ. When people say it both ways, give both, the
+  more common first.
+- **A short way to write a word:** the whole word, if that is what people say, `Blvd.` ˈbʊləˌvɑɹd; the
+  letters, if they say those.
+- **Digits and signs:** as people say them there, `H2O` ˌeɪtʃ ˌtu ˈoʊ, `2nd` ˈsɛkənd. A letter that a
+  digit or a sign stands for is read as that letter.
+- The `kind` of such a line is `word`, also when it stands for an organization, a place, or a thing,
+  unless it is a person's name.
+
 ## Examples
 
 Lines given:
@@ -93,6 +110,10 @@ Hyundai | Hyundai
 simp
 cannoli
 Targaryen | A Song of Ice and Fire | Daenerys Targaryen
+FBI
+NATO
+Blvd.
+H2O
 ```
 
 Lines written:
@@ -106,4 +127,8 @@ Lines written:
 {"spelling": "simp", "kind": "word", "prons": [{"ipa": "sɪmp"}]}
 {"spelling": "cannoli", "kind": "word", "prons": [{"ipa": "kəˈnoʊli"}, {"ipa": "kanˈnɔli", "lang": "it", "label": "original"}]}
 {"spelling": "Targaryen", "kind": "fiction", "context": "A Song of Ice and Fire", "prons": [{"ipa": "tɑɹˈɡɛɹiən"}]}
+{"spelling": "FBI", "kind": "word", "prons": [{"ipa": "ˌɛf ˌbi ˈaɪ"}]}
+{"spelling": "NATO", "kind": "word", "prons": [{"ipa": "ˈneɪˌtoʊ"}]}
+{"spelling": "Blvd.", "kind": "word", "prons": [{"ipa": "ˈbʊləˌvɑɹd"}]}
+{"spelling": "H2O", "kind": "word", "prons": [{"ipa": "ˌeɪtʃ ˌtu ˈoʊ"}]}
 ```

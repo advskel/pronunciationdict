@@ -248,8 +248,10 @@ internal struct MergedPronunciation: Sendable {
         let sorted =
             byRank.filter(isLeading) + own + byRank.filter { $0.isBehind && !isLeading($0) }
         let american = sorted.filter(\.isAmerican)
+        // REQ-MRG-7: an article's American sounds stand before the originals too.
+        let originals = sorted.filter { !$0.isAmerican }
         guard !american.isEmpty, american.allSatisfy(\.isOnlyGenerated) else {
-            return sorted
+            return american + originals
         }
         // D-360: the record's order; two at one place, which two records could give, keep
         // REQ-MRG-3's order.
@@ -257,7 +259,7 @@ internal struct MergedPronunciation: Sendable {
             first.recordPosition != second.recordPosition
                 ? first.recordPosition < second.recordPosition : precedes(first, second)
         }
-        return inRecordOrder + sorted.filter { !$0.isAmerican }
+        return inRecordOrder + originals
     }
 
     /// Pronunciations with those only the guides give after the last one that two or more other

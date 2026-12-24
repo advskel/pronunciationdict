@@ -109,7 +109,7 @@
 {"context":"","description":"City in South Korea, now spelled Daejeon","is":"open","kind":"place","round":"second","spelling":"Taejon"}
 {"context":"","description":"American truck rental and transportation company","is":"yes","kind":"brand","link":"https://en.wikipedia.org/wiki/Penske_Corporation","spelling":"Penske"}
 {"context":"","description":"Island with a famous shrine in Japan","is":"open","kind":"place","round":"second","spelling":"Itsukushima"}
-{"context":"","description":"City in Iowa","is":"yes","kind":"place","link":"https://en.wikipedia.org/wiki/Pella","spelling":"Pella"}
+{"context":"","description":"City in Iowa","is":"yes","kind":"place","link":"https://en.wikipedia.org/wiki/Pella_(disambiguation)","spelling":"Pella"}
 {"context":"","description":"Port city in Galicia, Spain","is":"yes","kind":"place","link":"https://en.wikipedia.org/wiki/Vigo","spelling":"Vigo"}
 {"context":"","description":"Company that grows aquatic plants with robots","is":"open","kind":"brand","round":"second","spelling":"fyto"}
 {"context":"","description":"Art museum in Los Angeles","is":"yes","kind":"organization","link":"https://en.wikipedia.org/wiki/Getty","spelling":"Getty"}

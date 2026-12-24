@@ -46,7 +46,20 @@ extension PipelineConstants {
     /// Wiktionary's parts of speech that are no word to look up, besides the affixes of D-142.
     internal static let headwordlessParts: Set<String> = ["character", "symbol"]
 
-    /// Wiktionary's tags of a sense that gives only a form, another spelling, an abbreviation, or
-    /// a misspelling of another word (REQ-GEN-1).
+    /// Wiktionary's tags of a sense that gives only a form, another spelling, or a misspelling of
+    /// another word (REQ-GEN-1), unless it is a shortening (D-461).
     internal static let formOnlyTags: Set<String> = ["form-of", "alt-of", "misspelling"]
+
+    /// Wiktionary's tags of a sense that says what an initialism or abbreviation stands for,
+    /// which is a meaning (*MLB*, *yrs*, D-461).
+    internal static let shorteningTags: Set<String> = ["initialism", "acronym", "abbreviation"]
+
+    /// The tags of a sense that is no such shortening, though Wiktionary tags most of them
+    /// `abbreviation` too (D-461).
+    internal static let otherShorteningTags: Set<String> = [
+        "clipping", "contraction", "ellipsis", "form-of", "misspelling",
+    ]
+
+    /// Wiktionary's part of speech of an interjection.
+    internal static let interjectionPart = "intj"
 }

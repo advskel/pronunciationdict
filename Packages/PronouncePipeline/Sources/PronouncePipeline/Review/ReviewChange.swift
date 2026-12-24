@@ -48,4 +48,21 @@ internal enum ReviewChange: Hashable, Sendable {
             "first sounds"
         }
     }
+
+    /// The change of a pronunciation in another meaning.
+    ///
+    /// - Parameter place: The meaning's place.
+    /// - Returns: The change; itself for one of anything else.
+    internal func moved(to place: Int) -> Self {
+        switch self {
+        case .removal(_, let ipa):
+            .removal(place: place, ipa: ipa)
+
+        case .replacement(_, let ipa, let other):
+            .replacement(place: place, ipa: ipa, other: other)
+
+        default:
+            self
+        }
+    }
 }

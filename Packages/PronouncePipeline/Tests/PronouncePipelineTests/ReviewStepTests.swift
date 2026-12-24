@@ -175,17 +175,19 @@ internal struct ReviewStepTests {
 
     @Test
     internal func `REQ-ENT-2 a change that would make two entries alike is not made`() throws {
+        // A name's description tells no two apart, so *Mora* cannot be a second name.
         let entries = [
-            try SpellingReviewFixture.entry("Mora", .name, [("ˈmɔɹə", ["cmudict"])]),
-            try SpellingReviewFixture.entry("Mora", .brand, [("ˈmɔɹə", ["generated"])]),
+            try SpellingReviewFixture.entry(
+                "Mora", .name, [("ˈmɔɹə", ["cmudict"])], context: "", detail: "surname"),
+            try SpellingReviewFixture.entry(
+                "Mora", .person, [("ˈmɑɹə", ["wikipedia"])], context: "José Mora", detail: nil),
         ]
-        let answer = try Self.answer(to: entries) { question in
-            let brand = try SpellingReviewFixture.number(of: .brand, in: question)
-            return #""order": [1], "fix": {"m": \#(brand), "kind": "name"}"#
+        let answer = try Self.answer(to: entries) { _ in
+            #""add": [{"kind": "name", "detail": "given name", "ipa": "ˈmɑɹə"}]"#
         }
         let outcome = SpellingReviewFixture.apply(entries, answers: [answer], agreeing: true)
-        #expect(outcome.entries.map(\.kind).sorted() == [.name, .brand].sorted())
-        #expect(outcome.counts.impossible == 1)
+        #expect(outcome.entries == entries)
+        #expect(outcome.counts.impossible == 1 && outcome.counts.made.isEmpty)
     }
 
     @Test
@@ -207,15 +209,29 @@ internal struct ReviewStepTests {
     internal func `REQ-REV-12 the override list's sound stays first`() throws {
         let entry = try SpellingReviewFixture.entry(
             "the", .word, [("ðə", ["override"]), ("ði", ["cmudict"])])
-        let answer = try Self.answer(to: [entry]) { question in
-            #""say": {"1": "\#(try SpellingReviewFixture.letter(of: "ði", in: question))"}"#
+        let answer = { (ipa: String, entry: Entry) in
+            try Self.answer(to: [entry]) { question in
+                #""say": {"1": "\#(try SpellingReviewFixture.letter(of: ipa, in: question))"}"#
+            }
         }
-        let outcome = SpellingReviewFixture.apply([entry], answers: [answer], agreeing: true)
+        let outcome = SpellingReviewFixture.apply(
+            [entry], answers: [try answer("ði", entry)], agreeing: true)
         #expect(outcome.entries == [entry] && outcome.counts.made.isEmpty)
+        // Of the sounds behind it, the reviewers' comes first (*lead*, lid in the override list).
+        let lead = try SpellingReviewFixture.entry(
+            "lead", .word, [("lid", ["override"]), ("lɛd", ["cmudict"]), ("laɪd", ["moby"])])
+        let changed = SpellingReviewFixture.apply(
+            [lead], answers: [try answer("laɪd", lead)], agreeing: true)
+        #expect(SpellingReviewFixture.sounds(changed) == [["lid", "laɪd", "lɛd"]])
+        // The checked sound itself, or the one behind it, asks for no change.
+        for ipa in ["lid", "lɛd"] {
+            let same = SpellingReviewFixture.apply([lead], answers: [try answer(ipa, lead)])
+            #expect(same.entries == [lead] && same.proposals.isEmpty)
+        }
     }
 
     @Test
-    internal func `REQ-REV-13 an agreed explainer has no mark`() throws {
+    internal func `REQ-REV-13 an agreed explainer has no mark and no quotation marks`() throws {
         let object = [
             try SpellingReviewFixture.use(
                 "object",
@@ -230,9 +246,8 @@ internal struct ReviewStepTests {
         ]
         let answer = try Self.answer(to: object) { question in
             let noun = try #require(question.meanings.firstIndex { $0.sense == ["noun"] }) + 1
-            return """
-                "order": [\(noun)], "use": {"\(noun)": "a thing", "\(3 - noun)": "to disagree"}
-                """
+            let uses = #"{"\#(noun)": "a thing", "\#(3 - noun)": "\"to disagree\""}"#
+            return #""order": [\#(noun)], "use": \#(uses)"#
         }
         let outcome = SpellingReviewFixture.apply(object, answers: [answer], agreeing: true)
         #expect(

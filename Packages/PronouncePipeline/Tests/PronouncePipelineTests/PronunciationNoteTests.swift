@@ -91,4 +91,41 @@ internal struct PronunciationNoteTests {
         #expect(notes("record") == ["verb", "noun"])
         #expect(notes("ballet") == [nil, nil, nil])
     }
+
+    @Test
+    internal func `REQ-MRG-6 a change of the review leaves no part of speech that tells nothing`()
+        throws
+    {
+        #expect(PronunciationNote.settled(["noun, verb"]) == [nil])
+        #expect(PronunciationNote.settled(["noun, verb: hid"]) == ["hid"])
+        #expect(
+            PronunciationNote.settled(["verb", "verb: when stressed"]) == [nil, "when stressed"])
+        // What tells the sounds apart stays, and so does a text of a source with a comma or colon.
+        #expect(PronunciationNote.settled(["noun", "verb"]) == ["noun", "verb"])
+        #expect(PronunciationNote.settled([nil, "noun"]) == [nil, "noun"])
+        #expect(
+            PronunciationNote.settled(["said of coins, of metal"]) == ["said of coins, of metal"])
+        #expect(
+            PronunciationNote.settled(["in one sense: hid", nil]) == ["in one sense: hid", nil])
+        #expect(PronunciationNote.settled([]).isEmpty)
+        // *Overburden* loses a sound that two reviewers find wrong; the one left has no note.
+        let word = try Entry(
+            spelling: "overburden",
+            kind: .word,
+            pronunciations: try ["ˌoʊvɚˈbɝdən": "noun, verb", "ˌoʊˈvɚbɝdən": "verb"]
+                .sorted { $0.value < $1.value }
+                .map { said in
+                    try Pronunciation(
+                        ipa: said.key,
+                        language: .americanEnglish,
+                        label: .also,
+                        sources: [SourceCode(rawValue: "moby")],
+                        confidence: 1,
+                        note: said.value)
+                }
+        )
+        let left = try word.without("ˌoʊˈvɚbɝdən")
+        #expect(left.pronunciations.map(\.note) == [nil])
+        #expect(left.pronunciations.map(\.label) == [.common])
+    }
 }

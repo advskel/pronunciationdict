@@ -29,7 +29,7 @@ internal struct SpellingsApartTests {
             try MergeFixture.word("wiktionary", "sob", ["sɑb"]),
         ]
         let result = try MergeFixture.merge(records)
-        #expect(Self.words(result) == ["sob: sɑb", "SOB: ˌɛsoʊˈbi"])
+        #expect(Self.words(result) == ["sob: sɑb", "SOB: ˌɛs oʊ ˈbi"])
         #expect(result.capitalsApart == 1 && result.accentsApart == 0)
         let sob = try #require(MergeFixture.entry(result, "sob", .word))
         #expect(sob.pronunciations[0].sources.map(\.rawValue) == ["misaki_gold", "wiktionary"])
@@ -41,7 +41,7 @@ internal struct SpellingsApartTests {
             try MergeFixture.word("wiktionary", "sob", ["sɑb"]),
             try MergeFixture.word("wiktionary", "SOB", ["sɑb", "ˌɛsoʊˈbi"]),
         ])
-        #expect(Self.words(joined) == ["sob: sɑb ˌɛsoʊˈbi"])
+        #expect(Self.words(joined) == ["sob: sɑb ˌɛs oʊ ˈbi"])
         #expect(joined.capitalsApart == 0)
     }
 
@@ -70,7 +70,7 @@ internal struct SpellingsApartTests {
         ]
         let result = try MergeFixture.merge(records)
         // The one neither entry has joins the small-letter word.
-        #expect(Self.words(result) == ["sob: sɑb sɔb", "SOB: ˌɛsoʊˈbi"])
+        #expect(Self.words(result) == ["sob: sɑb sɔb", "SOB: ˌɛs oʊ ˈbi"])
         let initialism = try #require(MergeFixture.entry(result, "SOB", .word))
         #expect(initialism.pronunciations[0].sources.map(\.rawValue) == ["wiktionary", "cmudict"])
         // Nothing is set apart by a source without capitals alone: us keeps both sounds.
@@ -78,7 +78,7 @@ internal struct SpellingsApartTests {
             try MergeFixture.word("misaki_gold", "us", ["ʌs"]),
             try MergeFixture.word("cmudict", "us", ["ʌs", "ˌjuˈɛs"]),
         ])
-        #expect(Self.words(pronoun) == ["us: ʌs ˌjuˈɛs"])
+        #expect(Self.words(pronoun) == ["us: ʌs ˌju ˈɛs"])
     }
 
     @Test
@@ -92,7 +92,7 @@ internal struct SpellingsApartTests {
             try MergeFixture.word("wiktionary", "awol", ["ˈeɪˌwɔl"]),
             try MergeFixture.word("wiktionary", "AWOL", ["ˌeɪˌdʌbəljuˌoʊˈɛl"]),
         ])
-        #expect(Self.words(awol) == ["AWOL: ˈeɪˌwɔl ˌeɪˌdʌbəljuˌoʊˈɛl"])
+        #expect(Self.words(awol) == ["AWOL: ˈeɪˌwɔl ˌeɪ ˌdʌbəlju ˌoʊ ˈɛl"])
         #expect(awol.capitalsApart == 0)
         // A capitalized spelling is not in capitals only (Mobile and mobile), and neither is
         // one letter (I).
@@ -115,7 +115,7 @@ internal struct SpellingsApartTests {
             try MergeFixture.borrowed("wiktionary", "rsvp", .word, [], original: ("fr", "ɛʁ.ɛs")),
             try MergeFixture.word("wiktionary", "RSVP", ["ˌɑˌɹɛsˌviˈpi"]),
         ])
-        #expect(Self.words(rsvp) == ["RSVP: ˌɑˌɹɛsˌviˈpi ɛʁ.ɛs"])
+        #expect(Self.words(rsvp) == ["RSVP: ˌɑɹ ˌɛs ˌvi ˈpi ɛʁ.ɛs"])
         // The capitals have only an original: they join, and it stays with the word (D-150).
         let nasa = try MergeFixture.merge([
             try MergeFixture.word("wiktionary", "nasa", ["ˈnæsə"]),
@@ -234,17 +234,41 @@ internal struct SpellingsApartTests {
         let word = try entry("peabody", .word, "")
         let kansas = try entry("Peabody", .place, "Peabody, Kansas")
         let other = try entry("Peabody", .place, "Peabody, Massachusetts")
-        #expect(throws: Never.self) { try Merger.checkDistinct([word, kansas, other]) }
-        #expect(throws: Never.self) { try Merger.checkDistinct([]) }
+        #expect(throws: Never.self) {
+            try Merger.checkDistinct([word, kansas, other], isReviewed: false)
+        }
+        #expect(throws: Never.self) { try Merger.checkDistinct([], isReviewed: false) }
         // D-207: the merge fails rather than write two entries that are one to a reader.
         #expect {
-            try Merger.checkDistinct([word, kansas, kansas, other])
+            try Merger.checkDistinct([word, kansas, kansas, other], isReviewed: false)
         } throws: { error in
             guard case PipelineError.mergeFailed("Peabody", let reason) = error else {
                 return false
             }
             return reason.contains("two place entries") && reason.contains("Peabody, Kansas")
         }
-        #expect(throws: PipelineError.self) { try Merger.checkDistinct([word, word]) }
+        #expect(throws: PipelineError.self) {
+            try Merger.checkDistinct([word, word], isReviewed: false)
+        }
+    }
+
+    @Test
+    internal func `D-458 only the review makes two things of a kind that their words tell apart`()
+        throws
+    {
+        let gear = try SpellingReviewFixture.entry(
+            "pinion", .word, [("ˈpɪnjən", ["cmudict"])], context: "", detail: "Small gear")
+        let wing = try SpellingReviewFixture.entry(
+            "pinion", .word, [("ˈpɪnjən", ["cmudict"])], context: "", detail: "Wing of a bird")
+        #expect(throws: Never.self) {
+            try Merger.checkDistinct([gear, wing], isReviewed: true)
+        }
+        #expect(throws: PipelineError.self) {
+            try Merger.checkDistinct([gear, gear], isReviewed: true)
+        }
+        // The merge itself makes one entry of a kind (D-207).
+        #expect(throws: PipelineError.self) {
+            try Merger.checkDistinct([gear, wing], isReviewed: false)
+        }
     }
 }

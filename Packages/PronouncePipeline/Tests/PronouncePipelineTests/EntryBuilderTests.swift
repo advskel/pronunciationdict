@@ -157,4 +157,36 @@ internal struct EntryBuilderTests {
         let word = try MergeFixture.merge([try MergeFixture.word("wiktionary", "eBay", ["ˈiˌbeɪ"])])
         #expect(word.entries.map(\.entry.spelling) == ["eBay"])
     }
+
+    @Test
+    internal func `REQ-MRG-8 a name loses an accent that people do not write (D-455)`() throws {
+        var names = NameLists(surnames: [], givenNames: [])
+        names.commonSpellings = CommonSpellings(words: ["Chang", "jose", "jesus", "pate", "José"])
+        let result = try Merger(names: names, wordRanks: [:]).merge([
+            try MergeFixture.name("wikipedia", "Cháng", ["tʃæŋ"]),
+            // Written both ways, and by nobody without the accent.
+            try MergeFixture.name("wikipedia", "José", ["hoʊˈzeɪ"]),
+            try MergeFixture.name("wikipedia", "Siân", ["ʃɑn"]),
+            // The accent sets it apart from the plain name (REQ-MRG-1).
+            try MergeFixture.name("wikipedia", "Jesus", ["ˈdʒizəs"]),
+            try MergeFixture.name("wikipedia", "Jesús", ["heɪˈsus"]),
+            // A word keeps its source's spelling.
+            try MergeFixture.word("wiktionary", "pâté", ["pæˈteɪ"]),
+        ])
+        #expect(
+            Set(result.entries.map(\.entry.spelling))
+                == ["Chang", "José", "Siân", "Jesus", "Jesús", "pâté"])
+    }
+
+    @Test
+    internal func `P-MRG-3 a plain spelling counts among the 50,000 most frequent words`() {
+        let words = (0..<49_999).map { "word\($0)" }
+        #expect(CommonSpellings(words: words + ["chang"]).plainForm(of: "Cháng") == "Chang")
+        #expect(CommonSpellings(words: words + ["x", "chang"]).plainForm(of: "Cháng") == nil)
+        // The accented form counts wherever it stands.
+        let both = CommonSpellings(words: ["chang"] + words + ["x", "cháng"])
+        #expect(both.plainForm(of: "Cháng") == nil)
+        #expect(CommonSpellings.empty.plainForm(of: "Cháng") == nil)
+        #expect(CommonSpellings(words: ["chang"]).plainForm(of: "Chang") == nil)
+    }
 }

@@ -31,7 +31,7 @@ internal struct CompareRunnerTests {
             line("vibbo", "noun", ["alt-of"]),
             line("zams", "noun", []), line("grundel", "noun", []),
             line("MP2", "noun", []), line("pfft", "intj", []), line("zorp", "verb", ["alt-of"]),
-            line("zam pito", "noun", []),
+            line("zam pito", "noun", []), line("MLB", "name", ["alt-of", "initialism"]),
         ]
         .joined(separator: "\n") + "\n"
             + #"{"senses": [{}], "pos": "noun", "word": "narf", "lang": "Dutch", "#
@@ -66,7 +66,9 @@ internal struct CompareRunnerTests {
             ],
             to: root.url.appendingPathComponent(PipelineConstants.dictionaryPath)
         )
-        let buckets = [["zam"], ["zorp", "quix"], ["blarg", "vibbo", "grundel", "mp2", "pfft"]]
+        let buckets = [
+            ["zam"], ["zorp", "quix"], ["blarg", "vibbo", "grundel", "mp2", "pfft", "mlb"],
+        ]
         let words = TestFiles.gzip(TestFiles.wordfreq(buckets), name: nil)
         let extract = TestFiles.gzip(Data(Self.wiktionary.utf8), name: nil)
         try root.write(words, to: "data/raw/word_frequency/words.gz")
@@ -114,10 +116,10 @@ internal struct CompareRunnerTests {
     @Test
     internal func `D-446 the missing headwords are listed in REQ-GEN-1's order`() async throws {
         _ = try await runner().run(saves: false)
+        // An initialism and a spelling with a digit are headwords (D-461).
         // blarg is only a form, vibbo a misspelling and another spelling, narf a suffix; the
         // lookup builds zams from zam, and zam pito from its two words; it corrects grundel to
-        // grundle, which would take a rare word for another, so grundel is asked; mp2 has a digit
-        // and pfft no vowel letter.
+        // grundle, which would take a rare word for another, so grundel is asked; pfft is a sound.
         #expect(
             folder.text(PipelineConstants.headwordsFile)
                 == """
@@ -125,6 +127,8 @@ internal struct CompareRunnerTests {
                 zorp\tword\tfrequency
                 Quix\tname\tfrequency
                 grundel\tword\tfrequency
+                MP2\tword\tfrequency
+                MLB\tname\tfrequency
                 vabble\tword\tboth
                 Zorble\tname\tfirst
 
@@ -142,7 +146,7 @@ internal struct CompareRunnerTests {
         #expect(report.contains("5 headwords: 1 compared, 4 without an entry of ours"))
         #expect(report.contains("| All | 1 | 0.0% | 100.0% | 0.0% | 0.0% |"))
         #expect(report.contains("| Both differ from every sound we show | 1 | 1 |"))
-        #expect(report.contains("| All | 5 | 1 | 1 | 2 |"))
+        #expect(report.contains("| All | 7 | 1 | 1 | 1 |"))
         for word in ["zam", "vabble", "zorp", "zum"] {
             #expect(!printed.contains(word))
         }

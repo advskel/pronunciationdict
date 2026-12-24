@@ -21,7 +21,13 @@ internal struct WiktionaryHeadword: Decodable, Sendable {
 
     /// Whether some sense says more than what form or misspelling of another word this is, and
     /// the entry is no affix, letter, or symbol.
+    ///
+    /// What an initialism or abbreviation stands for is such a sense (D-461).
     internal let isHeadword: Bool
+
+    /// Whether the entry is an interjection and no sense of it is an initialism or abbreviation:
+    /// *shh*, but not *BRB* (D-345, D-461).
+    internal let isInterjection: Bool
 
     /// Decodes the fields read.
     ///
@@ -33,21 +39,36 @@ internal struct WiktionaryHeadword: Decodable, Sendable {
         let part = try container.decodeIfPresent(String.self, forKey: Self.partKey) ?? ""
         isProperNoun = part == WiktionaryTags.properNoun
         var hasMeaning = false
+        var isShortened = false
         if container.contains(Self.sensesKey) {
             var senses = try container.nestedUnkeyedContainer(forKey: Self.sensesKey)
             while !senses.isAtEnd {
                 let sense = try senses.nestedContainer(keyedBy: WiktionaryKey.self)
                 let tags = try sense.decodeIfPresent([String].self, forKey: .tags) ?? []
+                let isShortening = Self.isShortening(tags)
+                isShortened = isShortened || isShortening
                 hasMeaning =
-                    hasMeaning || PipelineConstants.formOnlyTags.isDisjoint(with: tags)
+                    hasMeaning || isShortening
+                    || PipelineConstants.formOnlyTags.isDisjoint(with: tags)
             }
         }
         isHeadword =
             hasMeaning && !WiktionaryTags.affixes.contains(part)
             && !PipelineConstants.headwordlessParts.contains(part)
+        isInterjection = part == PipelineConstants.interjectionPart && !isShortened
     }
 
-    /// The entries of the extract that are headwords, for some search keys.
+    /// Whether a sense says what an initialism, an acronym, or an abbreviation stands for (D-461).
+    ///
+    /// - Parameter tags: The sense's tags.
+    /// - Returns: True for *MLB* or *yrs*, false for a clipping, an ellipsis, a contraction, a
+    ///   misspelling, or a mere form.
+    private static func isShortening(_ tags: [String]) -> Bool {
+        !PipelineConstants.shorteningTags.isDisjoint(with: tags)
+            && PipelineConstants.otherShorteningTags.isDisjoint(with: tags)
+    }
+
+    /// The entries of the extract that are headwords or interjections, for some search keys.
     ///
     /// - Parameters:
     ///   - stream: The extract.
@@ -66,7 +87,8 @@ internal struct WiktionaryHeadword: Decodable, Sendable {
             // A word read without decoding may hold JSON's escapes; such a line is decoded.
             let key = SpellingKeys.searchKey(word)
             guard keys.contains(key) || word.contains("\\"),
-                let entry = try? decoder.decode(Self.self, from: line), entry.isHeadword
+                let entry = try? decoder.decode(Self.self, from: line),
+                entry.isHeadword || entry.isInterjection
             else {
                 return
             }

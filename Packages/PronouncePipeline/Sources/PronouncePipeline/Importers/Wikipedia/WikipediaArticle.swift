@@ -212,6 +212,8 @@ internal struct WikipediaArticle {
             isName || subject != nil
             ? nil : page.shortDescription.flatMap(WikipediaText.description)
         let detail = described?.isEmpty == false ? described : nil
+        // D-455: one that speaks of the page says nothing of the thing.
+        let told = detail.flatMap { WikipediaText.isAboutPage($0) ? nil : $0 }
         let make = { (detail: String?) throws(RecordError) -> Record in
             try Record(
                 spelling: spelling,
@@ -223,7 +225,10 @@ internal struct WikipediaArticle {
             )
         }
         do {
-            records.append(try make(detail))
+            records.append(try make(told))
+            if told == nil, let detail {
+                reject(page.title, .detailDropped, text: detail)
+            }
         } catch {
             // D-222: a short description that fails the text check is left out and counted.
             guard let detail, let record = try? make(nil) else {

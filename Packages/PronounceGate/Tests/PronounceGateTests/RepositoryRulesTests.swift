@@ -53,8 +53,9 @@ internal struct RepositoryRulesTests {
         // REQ-UI-10, REQ-UI-11, D-396, D-406: what a card names.
         "%@; %@", "%@ more", "Show less", "%@ (local)", "%@ (own pronunciation)", "%@ (AI)",
         "%@, written by AI",
-        "AI sorted part of the entries into their categories, and told which sounds of some "
-            + "words go with which part of speech. The descriptions it wrote are marked \"(AI)\".",
+        "AI sorted part of the entries into their categories, told which sounds of some words go "
+            + "with which part of speech, and chose what comes first where a spelling has several "
+            + "meanings. A description it wrote is marked \"(AI)\" unless a source confirmed it.",
         // D-430, D-431: clear cards.
         "noun", "verb", "adjective", "adverb", "past tense", "past participle", "present tense",
         "determiner", "pronoun", "preposition", "interjection", "conjunction", "numeral",

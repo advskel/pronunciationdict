@@ -150,7 +150,7 @@ internal struct GapFilter {
             guard !snapshot.isKnownWords(spelling) else {
                 return false
             }
-            return try await !snapshot.inflectionAnswers(spelling)
+            return try await !snapshot.buildsHeadword(spelling)
 
         case .places, .surnames, .givenNames:
             return true

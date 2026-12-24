@@ -1,4 +1,5 @@
 import Foundation
+import PronounceKit
 
 /// The accepted answers of the review's lists `order` and `say`, from `data/review/` (REQ-REV-5 to
 /// REQ-REV-7).
@@ -59,19 +60,30 @@ internal struct SpellingAnswers: Sendable {
         return Self(answers, seen: seen)
     }
 
-    /// The answer about a spelling's entries as they are.
+    /// Whether an accepted chunk covered a question.
     ///
-    /// - Parameter group: The entries.
-    /// - Returns: The answer, or nil when there is none or they have changed since (REQ-REV-5).
-    internal func answer(for group: ReviewGroup) -> SpellingAnswer? {
-        byFingerprint[group.fingerprint].flatMap { $0.key == group.key ? $0 : nil }
+    /// - Parameter question: The question.
+    /// - Returns: True when it did, whatever the answer was.
+    internal func covers(_ question: OrderQuestion) -> Bool {
+        fingerprints.contains(question.fingerprint)
     }
 
-    /// Whether a spelling's answers are all about entries it no longer has (REQ-REV-12).
+    /// The answer to a question about a spelling's entries as they are.
     ///
-    /// - Parameter group: The entries.
+    /// - Parameter question: The question.
+    /// - Returns: The answer, or nil when there is none or they have changed since (REQ-REV-5).
+    internal func answer(to question: OrderQuestion) -> SpellingAnswer? {
+        byFingerprint[question.fingerprint].flatMap { answer in
+            answer.key == SpellingKeys.searchKey(question.spelling) ? answer : nil
+        }
+    }
+
+    /// Whether a spelling's answers are all to other questions than today's: its entries have
+    /// changed since, or its line had another heading (REQ-REV-12).
+    ///
+    /// - Parameter question: The question.
     /// - Returns: True when they are.
-    internal func isStale(for group: ReviewGroup) -> Bool {
-        keys.contains(group.key) && !fingerprints.contains(group.fingerprint)
+    internal func isStale(for question: OrderQuestion) -> Bool {
+        keys.contains(SpellingKeys.searchKey(question.spelling)) && !covers(question)
     }
 }

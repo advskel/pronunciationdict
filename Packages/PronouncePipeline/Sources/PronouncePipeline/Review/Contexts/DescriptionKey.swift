@@ -2,8 +2,12 @@ import PronounceKit
 
 /// What an answer about a description is about: the entry and its exact description, so that an
 /// answer never counts for a description that has changed (REQ-REV-9, REQ-REV-12).
+///
+/// The spelling's capitals do not count: the answer about the web browser *firefox* is about the
+/// same browser once the review has written it *Firefox* (D-455).
 internal struct DescriptionKey: Hashable, Sendable {
-    /// The spelling, the kind's code, the context, and the description, as exact text.
+    /// The spelling in small letters, the kind's code, the context, and the description, as exact
+    /// text.
     private let texts: [ExactText]
 
     /// Makes the key of an entry's description.
@@ -14,7 +18,7 @@ internal struct DescriptionKey: Hashable, Sendable {
     ///   - context: The context.
     ///   - description: The description.
     internal init(spelling: String, kind: String, context: String, description: String) {
-        texts = [spelling, kind, context, description].map(ExactText.init)
+        texts = [spelling.lowercased(), kind, context, description].map(ExactText.init)
     }
 
     /// Makes the key of a described entry.

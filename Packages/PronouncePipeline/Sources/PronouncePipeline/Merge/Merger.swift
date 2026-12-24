@@ -96,6 +96,24 @@ internal struct Merger: Sendable {
         }
     }
 
+    /// The entries with the letters of their initialisms apart (REQ-IPA-11).
+    ///
+    /// - Parameter entries: The entries.
+    /// - Returns: The entries, in the same order.
+    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
+    private static func withLettersApart(_ entries: [Entry]) throws(PipelineError) -> [Entry] {
+        var written: [Entry] = []
+        written.reserveCapacity(entries.count)
+        for entry in entries {
+            do {
+                written.append(try entry.withLettersApart())
+            } catch {
+                throw .mergeFailed(spelling: entry.spelling, reason: "\(error)")
+            }
+        }
+        return written
+    }
+
     /// Merges records.
     ///
     /// - Parameter records: Every source's records, in any order.
@@ -190,11 +208,14 @@ internal struct Merger: Sendable {
                 wordRanks: wordRanks,
                 placePopulations: placePopulations,
                 evaluation: evaluation
-            )
+            ),
+            ordinaryWords: evidence.ordinaryWords
         )
         .apply(to: entries)
         let later = try descriptionStep.apply(to: &spellings.entries)
-        var result = index(spellings.entries, origin: origin)
+        // REQ-IPA-11: last, since the review's answers name a sound as their lines showed it.
+        let written = try Self.withLettersApart(spellings.entries)
+        var result = index(written, origin: origin, leading: spellings.leading)
         spellings.entries = []
         result.descriptions = described.followed(by: later)
         result.spellings = spellings

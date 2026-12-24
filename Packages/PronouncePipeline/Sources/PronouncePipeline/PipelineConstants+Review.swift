@@ -3,8 +3,14 @@ extension PipelineConstants {
     /// P-REV-1: the model that answers the review, as the log records it (REQ-REV-3).
     internal static let reviewModel = "Claude Opus 5.6"
 
-    /// P-REV-1: the model's effort, as the log records it.
+    /// P-REV-1: the model's effort for `senses`, `search`, and `sounds`, as the log records it.
     internal static let reviewEffort = "medium"
+
+    /// P-REV-1: the model's effort for the lists of `reviewLowEffortLists`.
+    internal static let reviewLowEffort = "low"
+
+    /// P-REV-1: the lists answered at low effort, which the pilot found as good (D-450).
+    internal static let reviewLowEffortLists: Set<ReviewList> = [.contexts, .looks, .order, .say]
 
     /// P-REV-2: the lines of a review chunk, without its hidden lines.
     internal static let reviewChunkLines = 200
@@ -53,4 +59,12 @@ extension PipelineConstants {
 
     /// REQ-REV-14: the extension of the file that names the lines an accepted chunk covered.
     internal static let reviewFingerprintsExtension = "seen"
+
+    /// The effort that P-REV-1 gives a list.
+    ///
+    /// - Parameter list: The list.
+    /// - Returns: The effort, as the log records it.
+    internal static func reviewEffort(for list: ReviewList) -> String {
+        reviewLowEffortLists.contains(list) ? reviewLowEffort : reviewEffort
+    }
 }

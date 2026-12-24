@@ -1,4 +1,4 @@
-/// A pronunciation of ours that a reviewer doubts or is far from, one line of
+/// A pronunciation of ours that a reviewer doubts or says otherwise, one line of
 /// `data/out/doubtful.tsv` (REQ-REV-14).
 internal struct DoubtfulSound: Sendable, Hashable {
     /// The names of the columns.

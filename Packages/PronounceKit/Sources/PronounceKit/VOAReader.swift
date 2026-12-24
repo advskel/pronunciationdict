@@ -27,25 +27,41 @@ public enum VOAReader {
     /// er, err, ir, and ur: ɝ in a stressed syllable and ɚ otherwise (D-173).
     private static let rColored = KeySound.byStress(stressed: "ɝ", unstressed: "ɚ")
 
+    /// The vowels spelled without an h, `03` §3.6's and those D-173 adds, in small letters.
+    private static let vowelsWithoutH: [String: KeySound] = [
+        "ay": .fixed(["eɪ"]), "ee": .fixed(["i"]), "eye": .fixed(["aɪ"]),
+        "yoo": .fixed(["j", "u"]), "aa": .fixed(["æ"]), "oo": .fixed(["u"]),
+        "oy": .fixed(["ɔɪ"]), "ow": .fixed(["aʊ"]), "aw": .fixed(["ɔ"]),
+        // VOA's own key page (D-173).
+        "eee": .fixed(["i"]),
+        // D-173.
+        "air": .fixed(["ɛ", "ɹ"]), "er": rColored, "err": rColored, "ir": rColored,
+        "ur": rColored, "or": .fixed(["ɔ", "ɹ"]), "ar": .fixed(["ɑ", "ɹ"]),
+    ]
+
+    /// Those vowels with an h after them, which is silent: *OOH-tahr* is ˈutɑɹ (D-455).
+    ///
+    /// A second h after *ah*, *eh*, or the like is a sound, as in *FAHHD*.
+    private static let vowelsWithSilentH = Dictionary(
+        uniqueKeysWithValues: vowelsWithoutH.map { ($0.key + "h", $0.value) })
+
     /// The spellings, in small letters: `03` §3.6's, VOA's own key page's, and the rest D-173 to
     /// D-175 add.
     private static let spellings: [String: KeySound] = [
         "ah": .fixed(["ɑ"]), "eh": .fixed(["ɛ"]), "ih": .fixed(["ɪ"]), "uh": uhSound,
-        "ay": .fixed(["eɪ"]), "ee": .fixed(["i"]), "eye": .fixed(["aɪ"]), "oh": .fixed(["oʊ"]),
-        "yoo": .fixed(["j", "u"]), "aa": .fixed(["æ"]), "oo": .fixed(["u"]),
-        "oy": .fixed(["ɔɪ"]), "ow": .fixed(["aʊ"]), "aw": .fixed(["ɔ"]), "ss": .fixed(["s"]),
-        "zh": .fixed(["ʒ"]), "sh": .fixed(["ʃ"]), "ch": .fixed(["tʃ"]), "j": .fixed(["dʒ"]),
-        "th": .fixed(["θ"]), "ng": .fixed(["ŋ"]), "g": .fixed(["ɡ"]), "r": .fixed(["ɹ"]),
-        "y": .fixed(["j"]),
+        "oh": .fixed(["oʊ"]), "ss": .fixed(["s"]), "zh": .fixed(["ʒ"]), "sh": .fixed(["ʃ"]),
+        "ch": .fixed(["tʃ"]), "j": .fixed(["dʒ"]), "th": .fixed(["θ"]), "ng": .fixed(["ŋ"]),
+        "g": .fixed(["ɡ"]), "r": .fixed(["ɹ"]), "y": .fixed(["j"]),
         // VOA's own key page (D-173).
-        "eee": .fixed(["i"]), "aah": .fixed(["æ"]), "sss": .fixed(["s"]), "c": .fixed(["k"]),
+        "sss": .fixed(["s"]), "c": .fixed(["k"]),
         // D-173.
-        "gh": .fixed(["ɡ"]), "kh": .fixed(["k"]), "ck": .fixed(["k"]), "air": .fixed(["ɛ", "ɹ"]),
-        "er": rColored, "err": rColored, "ir": rColored, "ur": rColored,
-        "or": .fixed(["ɔ", "ɹ"]), "ar": .fixed(["ɑ", "ɹ"]),
+        "gh": .fixed(["ɡ"]), "kh": .fixed(["k"]), "ck": .fixed(["k"]),
         // D-174: tch; D-175: hw.
         "tch": .fixed(["tʃ"]), "hw": .fixed(["w"]),
-    ].merging(RespellingConsonants.plain) { table, _ in table }
+    ]
+    .merging(vowelsWithoutH) { table, _ in table }
+    .merging(vowelsWithSilentH) { table, _ in table }
+    .merging(RespellingConsonants.plain) { table, _ in table }
 
     /// Reads a respelling, such as `fehr-HAHT ah-BAHSS`.
     ///

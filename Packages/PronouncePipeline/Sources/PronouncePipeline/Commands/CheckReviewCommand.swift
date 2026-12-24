@@ -18,20 +18,28 @@ internal struct CheckReviewCommand: ParsableCommand {
     @Option(help: "The repository's folder.")
     internal var root = "."
 
-    /// The effort of the subagent that answered it, which the log records (P-REV-1).
-    @Option(help: "The effort the chunk was answered at, for the log.")
-    internal var effort = PipelineConstants.reviewEffort
+    /// The effort of the subagent that answered it, which the log records: the one P-REV-1 gives
+    /// the list, by default, and no other is taken.
+    @Option(help: "The effort the chunk was answered at; only the list's own is taken.")
+    internal var effort: String?
 
     /// The UTC date the log records, by default today.
     @Option(help: "The date the log records, YYYY-MM-DD; by default today in UTC.")
     internal var date: String?
 
-    /// Checks the chunk's name.
+    /// Checks the chunk's name and the effort (P-REV-1).
     ///
-    /// - Throws: A validation error for a name that is no chunk's.
+    /// - Throws: A validation error for a name that is no chunk's, or an effort that is not its
+    ///   list's.
     internal func validate() throws {
-        guard ReviewChunkName(chunk) != nil else {
+        guard let name = ReviewChunkName(chunk) else {
             throw ValidationError("\(chunk) is not a chunk's name, such as senses-1.")
+        }
+        let own = PipelineConstants.reviewEffort(for: name.list)
+        guard effort == nil || effort == own else {
+            throw ValidationError(
+                "\(name.list.rawValue) is answered at \(own) effort (P-REV-1); answer the chunk "
+                    + "again at that effort.")
         }
     }
 
@@ -44,7 +52,11 @@ internal struct CheckReviewCommand: ParsableCommand {
         }
         let day = date ?? EvaluateCommand.today
         let lines = try name.list.lineType.checked(
-            name, effort: effort, date: day, root: URL(fileURLWithPath: root))
+            name,
+            effort: PipelineConstants.reviewEffort(for: name.list),
+            date: day,
+            root: URL(fileURLWithPath: root)
+        )
         for line in lines {
             print(line)
         }

@@ -133,10 +133,29 @@ internal struct DoubtfulSoundTests {
     }
 
     @Test
-    internal func `REQ-REV-15 only a sound that is far is called into doubt`() throws {
-        let entry = try SpellingReviewFixture.entry("lettuce", .word, [("ˈlɛtəs", ["cmudict"])])
-        let near = SpellingReviewFixture.apply([entry], answers: [Self.said("ˈlɛtəz", of: entry)])
-        #expect(near.soundLines.isEmpty && near.measure.doubtful.isEmpty)
+    internal func `REQ-REV-15 a near sound is in doubt only where CMUdict alone gives ours`()
+        throws
+    {
+        // Kosar is said ˈkoʊsɑɹ; CMUdict's guess is one sound off, as many of its names are.
+        let given = [
+            (["cmudict"], true), (["amepd", "cmudict"], true), (["moby"], false),
+            (["cmudict", "wiktionary"], false), (["generated", "cmudict"], false),
+        ]
+        for (sources, isAsked) in given {
+            let entry = try SpellingReviewFixture.entry("Kosar", .name, [("ˈkoʊzɑɹ", sources)])
+            let near = SpellingReviewFixture.apply(
+                [entry], answers: [Self.said("ˈkoʊsɑɹ", of: entry)])
+            #expect(near.soundLines.map(\.question.proposed) == (isAsked ? ["ˈkoʊsɑɹ"] : []))
+            #expect(near.measure.doubtful.count == near.soundLines.count)
+            // Two sounds off, or the stress, is no nearer to a doubt.
+            let twoOff = SpellingReviewFixture.apply(
+                [entry], answers: [Self.said("koʊˈsɑɹ", of: entry)])
+            #expect(twoOff.soundLines.isEmpty != isAsked)
+            // Another way to write the same sound is no difference (REQ-MRG-2).
+            let same = SpellingReviewFixture.apply(
+                [entry], answers: [Self.said("ˈkoʊˌzɑɹ", of: entry)])
+            #expect(same.soundLines.isEmpty && same.measure.doubtful.isEmpty)
+        }
     }
 
     @Test

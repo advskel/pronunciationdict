@@ -24,11 +24,23 @@ extension WordForms {
         entry.kind == .name || entry.kind == .fiction
     }
 
+    /// The parts of speech of a sense that take an ending (REQ-WF-3, D-455): a past tense is a
+    /// form already, and so is the adjective made of one, but a noun beside them is none.
+    ///
+    /// - Parameter sense: The sense.
+    /// - Returns: The parts.
+    private static func partsWithEndings(of sense: [PronunciationTag]) -> Set<PronunciationTag> {
+        let forms: Set<PronunciationTag> = [.past, .pastParticiple]
+        return forms.isDisjoint(with: sense)
+            ? Set(sense) : Set(sense).subtracting(forms.union([.verb, .adjective]))
+    }
+
     /// The base an ending is added to: the entry itself, or, for a word split by its senses, one
     /// with the pronunciations of those whose sense fits the ending (REQ-WF-3, D-430).
     ///
     /// *record's* comes from the noun, *recorded* from the verb, and *records* from both, each of
-    /// whose pronunciations then has its sense for its note.
+    /// whose pronunciations then has its sense for its note; *prereading* comes from *preread*
+    /// ˌpɹiˈɹid, not from its past tense.
     ///
     /// - Parameters:
     ///   - entry: The base's first entry.
@@ -52,7 +64,10 @@ extension WordForms {
                 SpellingKeys.isPossessive(SpellingKeys.withoutIgnoredEnd(spelling))
                     ? [.noun, .pronoun] : []
             }
-        let fit = senses.filter { wanted.isEmpty || !wanted.isDisjoint(with: $0.sense) }
+        let fit = senses.filter { entry in
+            let own = partsWithEndings(of: entry.sense)
+            return wanted.isEmpty ? !own.isEmpty : !wanted.isDisjoint(with: own)
+        }
         let chosen = fit.isEmpty ? senses : fit
         let sounds = chosen.map { sense in
             sense.pronunciations.filter(\.language.isAmericanEnglish).map { pronunciation in

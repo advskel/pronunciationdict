@@ -102,4 +102,27 @@ internal struct SameSoundKeyTests {
         let others = try ["ˈlimə", "ˈlaɪmə"].map { try AmericanIPA($0) }
         #expect(Set(SameSoundKey.cardKeys(of: others).values).count == others.count)
     }
+
+    @Test
+    internal func `D-464 a card also reads as one the sounds that are respelled alike`() throws {
+        for (first, second, isOne) in [
+            // THUH and THUH, muh-RAN and muh-RAN, and ɝ read as ɚ.
+            ("ðə", "ðʌ", true), ("məˈɹæn", "mʌˈɹæn", true), ("bɝˈlɪn", "bɚˈlɪn", true),
+            // The stress, the letters, and the line under a voiced th tell sounds apart.
+            ("ˈmʌɹən", "mʌˈɹæn", false), ("məˈɹæn", "məˈɹɑn", false), ("ðaɪ", "θaɪ", false),
+        ] {
+            let forms = [try AmericanIPA(first), try AmericanIPA(second)]
+            let keys = SameSoundKey.readingKeys(of: forms)
+            #expect((keys[forms[0]] == keys[forms[1]]) == isOne, "\(first) \(second)")
+        }
+        // The review tells the first two pairs apart, as its accepted answers do.
+        let the = try ["ðə", "ðʌ"].map { try AmericanIPA($0) }
+        let review = SameSoundKey.cardKeys(of: the)
+        #expect(review[the[0]] != review[the[1]])
+        // One form links two others: it reads as the first, and the merge has it as the last.
+        let chain = try ["dʌˈnidɪn", "dəˈnidɪn", "dəˈnidən"].map { try AmericanIPA($0) }
+        #expect(Set(SameSoundKey.readingKeys(of: chain).values).count == 1)
+        let ends = [chain[0], chain[2]]
+        #expect(Set(SameSoundKey.readingKeys(of: ends).values).count == ends.count)
+    }
 }

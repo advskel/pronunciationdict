@@ -47,26 +47,41 @@ internal struct SpellingRules {
             && !text.unicodeScalars.contains { refused.contains($0.properties.generalCategory) }
     }
 
+    /// An explainer without the quotation marks around it, which a reviewer wrote to quote the
+    /// definition (REQ-REV-13).
+    ///
+    /// - Parameter text: The explainer.
+    /// - Returns: The text; the same when the marks are part of it.
+    internal static func unquoted(_ text: String) -> String {
+        let marks: Set<Character> = ["\"", "\u{201C}", "\u{201D}"]
+        guard let first = text.first, let last = text.last, marks.contains(first),
+            marks.contains(last), text.dropFirst().dropLast().allSatisfy({ !marks.contains($0) })
+        else {
+            return text
+        }
+        let inner = String(text.dropFirst().dropLast())
+        return inner.isEmpty ? text : inner
+    }
+
     /// The American IPA an answer gives, read as every model's answer is (REQ-ANS-2, `03` §3.1).
     ///
     /// - Parameters:
     ///   - text: The IPA.
-    ///   - ours: Our pronunciation, to which the nearest of the text's readings is taken.
+    ///   - ours: Our pronunciations, to which the nearest of the text's readings is taken; none for
+    ///     the first reading.
     /// - Returns: The pronunciation.
     /// - Throws: `ReviewAnswerError` for IPA that cannot be read.
-    internal static func american(_ text: String, near ours: AmericanIPA?)
+    internal static func american(_ text: String, near ours: [AmericanIPA])
         throws(ReviewAnswerError) -> AmericanIPA
     {
         guard let readings = try? GeneralIPAReader.readings(of: text), let first = readings.first
         else {
             throw ReviewAnswerError(reason: "IPA that is not valid: \(text)")
         }
-        guard let ours else {
-            return first
-        }
+        // The first of those as near, so none of ours leaves the first.
         return readings.min { one, other in
-            PronunciationScore(answer: one, accepted: [ours]).distance
-                < PronunciationScore(answer: other, accepted: [ours]).distance
+            PronunciationScore(answer: one, accepted: ours).distance
+                < PronunciationScore(answer: other, accepted: ours).distance
         } ?? first
     }
 
@@ -194,7 +209,7 @@ internal struct SpellingRules {
             kind: addition.kind,
             detail: addition.detail,
             series: addition.series,
-            ipa: try Self.american(addition.ipa, near: nil).text
+            ipa: try Self.american(addition.ipa, near: []).text
         )
     }
 

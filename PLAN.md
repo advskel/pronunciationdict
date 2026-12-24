@@ -2015,7 +2015,7 @@ description says about a real person.
 - [x] `docs/reviews/R6.md` written and presented
 - [x] Approved fixes made with regression tests; the gate green
 - [x] The phone's Timing check on the final dictionary (P-DEV-3, M27): p95 15.44 ms
-- [ ] The Release build installed on the owner's iPhone, with exact
+- [x] The Release build installed on the owner's iPhone, with exact
   steps to test; nothing uploaded or pushed (D-405)
 
 ### M30 — Clear cards: which meaning a sound belongs to
@@ -2402,7 +2402,7 @@ key and see the lookup fall back to the on-phone guesses.
 **Exit:**
 
 - [ ] Decisions asked and recorded (§2.1)
-- [x] `make check` green, output shown (§3)
+- [ ] `make check` green, output shown (§3)
 - [ ] `PLAN.md`, `CLAUDE.md`, and `OPEN_QUESTIONS.md` updated
 - [ ] Committed on `main`, and pushed at the owner's word
 - [ ] Report given (§2.3)
@@ -2432,35 +2432,35 @@ against the code.
 | REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15, M21, and M25 (-9), M8 and M22 (-10), M15 and M22 (-12) |
 | REQ-ARCH-1 to -7 | M0 (-1, -3, -5), M2 (-1, -6), M4 (-6, as does each new package), M8 (-4, -5), M17 (-7); -2 in every milestone and review |
 | REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9) |
-| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243) |
+| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243); M31 (REQ-RSP-5, D-443, D-451); R7 (REQ-IPA-11, D-459) |
 | REQ-SPK-1 to -3 | M25 |
 | REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
-| REQ-ENT-1 to -9, REQ-REC-1 to -3 | M3; M26 (REQ-ENT-1, -2, -9); M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164) |
-| REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8) |
+| REQ-ENT-1 to -9, REQ-REC-1 to -3 | M3; M26 (REQ-ENT-1, -2, -9); M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164); M30 (REQ-ENT-1, -2, -5); R7 (REQ-ENT-2, D-458) |
+| REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8), M30 (-1, -2, schema version 3) |
 | REQ-READ-1 to -6 | M4 (-1 to -5), M13 (-6, D-235) |
-| REQ-USR-1 to -7 | M15 (-1 to -7), M16 (-3) |
+| REQ-USR-1 to -7 | M15 (-1 to -7), M16 (-3), M30 (-2, -5), R7 (-2, D-463) |
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
 | REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2) |
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
-| REQ-MRG-1 to -12, REQ-IDX-1 to -5 | M6; M26 (REQ-MRG-11, -12; REQ-IDX-1 to -3), M27 (REQ-IDX-5); M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363) |
+| REQ-MRG-1 to -12, REQ-IDX-1 to -5 | M6; M26 (REQ-MRG-11, -12; REQ-IDX-1 to -3), M27 (REQ-IDX-5); M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363); M31 (REQ-MRG-3, REQ-IDX-3, -5); R7 (REQ-MRG-6 to -8, REQ-IDX-4, D-457, D-459) |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2) |
-| REQ-UI-1 to -32 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31), M22 (-24, -32) |
+| REQ-UI-1 to -32 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31), M22 (-24, -32), M30 (-9 to -15, -17 to -19, -27), M31 (-10, -11, -14, -17, -19, -27), R7 (-9, -11, -14, D-463, D-464) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole; M25 (-1, -2, -4, the Listen button) |
 | REQ-UITEST-1 to -6 (`06` §8, flow tests 1 to 6) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5), M25 (6) |
-| REQ-FLOW-1 to -10 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7), M26 (-9), R6 (-10) |
+| REQ-FLOW-1 to -10 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7), M26 (-9), R6 (-10), R7 (-4, D-460) |
 | REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4) |
-| REQ-WF-1 to -6 | M14 |
+| REQ-WF-1 to -6 | M14; M30 (-1, -3); R7 (-3) |
 | REQ-FB-1 to -11 | M16 (-1, -2, -5, -7, -9), M17 (-3, -5, -6, -8, -10, -11), M19 (-10); -4 was removed by D-49 |
 | REQ-SAVE-1 to -3 | M16 (-1 to -3), M17 (-2) |
 | REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
 | REQ-CAT-1 to -8 | M28; M29 (-7); R6 (D-415, D-421, D-423, D-425) |
-| REQ-REV | M30 (the noun and verb check), M31 (the order, the measure, the doubtful pronunciations) |
-| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names) |
-| REQ-EVAL-1 to -6 | M18 (-1, -3, -4), M19 (-2, -5, -6), M29 (-1, -5) |
+| REQ-REV-1 to -15 | M30 (-1 to -4, the noun and verb check), M31 (-5 to -15: the order, the descriptions, the second look, the doubtful pronunciations), R7 (-3 to -5, -7, -8, -10, -12, -13, -15, D-455 to D-458, D-465) |
+| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names), M31 (-1, -4, the missing words), R7 (-1, the missing initialisms, D-461) |
+| REQ-EVAL-1 to -7 | M18 (-1, -3, -4), M19 (-2, -5, -6), M29 (-1, -5), M31 (-7), R7 (-7, D-462) |
 | REQ-LIC-1 to -6 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package; R2 (-6, D-205) |
 | REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M25 (-2, speech), M22 (-1, -4) |
 | REQ-SEC-1 to -5 | M0 (-2), M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
-| `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated`; M28 `categories`, `check-categories` |
+| `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated`; M28 `categories`, `check-categories`; M30 `review`, `check-review`; M31 `compare`, `review-evidence`, and `fetch evidence` |
 | `05` §3 sources | M5 `amepd`, `cmudict`, `misaki_gold`, `misaki_silver`; M7 and M12 `override`; M9 `wiktionary`; M10 `wikipedia`; M11 `sayhow`, `voa`, `moby`; M20 `generated` |
 | `07` §1 lookup steps | M8 step 1; M14 steps 2 to 5; M16 steps 6 and 7; M17 Apple's on-phone model in step 7 |
 

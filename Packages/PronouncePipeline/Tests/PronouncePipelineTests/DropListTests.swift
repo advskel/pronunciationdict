@@ -159,11 +159,16 @@ internal struct DropListTests {
             ])
         // D-414: R6's 101 more sounds that Wikipedia gives another word of a title (*Jones* was
         // there already), then the AI's sounds of nine fictional names.
-        let last = list.rows.dropFirst(40)
+        let last = list.rows.dropFirst(40).prefix(110)
         #expect(last.count == 110)
         #expect(last.prefix(101).allSatisfy { $0.source == PipelineConstants.wikipedia })
         #expect(last.suffix(9).allSatisfy { $0.source == PipelineConstants.generated })
         #expect(last.contains { $0.spelling == "George" && $0.ipa == "ɡuʒ" })
+        // D-455: three spellings that are no word and no name.
+        #expect(
+            list.rows.dropFirst(150).map { "\($0.spelling) \($0.source)" } == [
+                "St. Resorts wikipedia", "Igot Gouzenko moby", "list of Yadavs generated",
+            ])
         let american = list.rows.allSatisfy(\.language.isAmericanEnglish)
         #expect(american)
         // D-188: a link to a file names the line.

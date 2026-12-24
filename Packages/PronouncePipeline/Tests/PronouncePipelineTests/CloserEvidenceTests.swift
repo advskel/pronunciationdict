@@ -92,10 +92,15 @@ internal struct CloserEvidenceTests {
         #expect(closer.wholeTitles(for: [entry]) == ["Jotunheim"])
         let beside = EvidenceFixture.meanings(
             "Jotunheim (disambiguation)", "* [[Jotunheimen]], mountains in Norway")
+        // The line links to the page it was read on, not to the article beside it (REQ-REV-9).
         #expect(
-            try Self.closer([article, beside]).pieces(for: entry).map(\.text) == [
-                "Wikipedia, Jotunheim may be: Jotunheimen, mountains in Norway",
-                "Wikipedia, Jotunheim: Jotunheim is a land of giants.",
+            try Self.closer([article, beside]).pieces(for: entry) == [
+                EvidencePiece(
+                    text: "Wikipedia, Jotunheim may be: Jotunheimen, mountains in Norway",
+                    link: "https://en.wikipedia.org/wiki/Jotunheim_(disambiguation)"),
+                EvidencePiece(
+                    text: "Wikipedia, Jotunheim: Jotunheim is a land of giants.",
+                    link: "https://en.wikipedia.org/wiki/Jotunheim"),
             ])
     }
 

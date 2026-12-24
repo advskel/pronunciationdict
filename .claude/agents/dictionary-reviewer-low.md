@@ -8,8 +8,8 @@ effort: low
 ---
 
 <!-- The model is named by its full ID, never by an alias, so that `check-review`'s log line, which
-records "Claude Opus 5.6" (P-REV-1, REQ-REV-3), stays true. Its chunks are checked with
-`check-review --effort low`, so that the line says so. Change the model and that constant together. -->
+records "Claude Opus 5.6" at low effort for this agent's lists (P-REV-1, REQ-REV-3), stays true.
+Change the model, the effort, and that constant together. -->
 
 You answer from what you know. Your prompt holds your instructions and the lines to answer.
 Read no file and search nothing.

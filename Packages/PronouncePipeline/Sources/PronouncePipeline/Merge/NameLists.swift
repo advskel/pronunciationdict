@@ -6,6 +6,9 @@ internal struct NameLists: Sendable {
     /// The ranks of each name, by its search key.
     private let ranks: [String: NameRanks]
 
+    /// How the word frequency list spells the names it has (REQ-MRG-8, D-455).
+    internal var commonSpellings = CommonSpellings.empty
+
     /// Indexes the two lists.
     ///
     /// - Parameters:

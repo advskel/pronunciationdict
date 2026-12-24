@@ -49,8 +49,11 @@ extension Merger {
     /// - Parameters:
     ///   - entries: The entries, in `sort` order.
     ///   - origin: What gave the entries.
+    ///   - leading: The spelling of the meaning that the review puts first, by search key.
     /// - Returns: The merge's result.
-    internal func index(_ entries: [Entry], origin: KeyOrigin) -> MergeResult {
+    internal func index(_ entries: [Entry], origin: KeyOrigin, leading: [String: String])
+        -> MergeResult
+    {
         var indexed: [IndexedEntry] = []
         var rows: [String: SearchKeyRow] = [:]
         for (sort, entry) in entries.enumerated() {
@@ -59,17 +62,19 @@ extension Merger {
             let figure = Popularity.figure(of: entry, names: names, wordRanks: wordRanks)
             for key in keys {
                 let own = key.isFromSpelling ? entry.spelling : entry.context
+                // REQ-IDX-4: the text in the form of the meaning that the review puts first
+                // (D-457), else the one spelled as the key, else the plainest one, else a name's
+                // over a possessive; of equals, the first in sort order (D-226, D-238).
+                let choice = DisplayText(key: key.key, leading: leading[key.key])
                 var display = rows[key.key]?.display ?? own
-                // REQ-IDX-4, D-226, D-238: the text spelled as the key, else the plainest one,
-                // else a name's over a possessive; of equals, the first in sort order.
                 let isName = key.isFromSpelling && entry.kind == .name
-                if DisplayText.isBetter(own, than: display, key: key.key, isName: isName) {
+                if choice.isBetter(own, than: display, isName: isName) {
                     display = own
                 }
                 // D-302: when the context gives the key too, it is weighed as well.
                 if key.isFromSpelling, !entry.context.isEmpty,
                     SpellingKeys.searchKey(entry.context) == key.key,
-                    DisplayText.isBetter(entry.context, than: display, key: key.key, isName: false)
+                    choice.isBetter(entry.context, than: display, isName: false)
                 {
                     display = entry.context
                 }

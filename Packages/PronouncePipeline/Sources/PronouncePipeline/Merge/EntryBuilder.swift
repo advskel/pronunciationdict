@@ -33,7 +33,8 @@ internal enum EntryBuilder {
         // but the one the category step keeps of it (D-415).
         let own = units.filter { !$0.isBehind }
         let telling = own.isEmpty ? units : own
-        let spelling = given.spelling ?? spelling(of: entryID, units: telling, merged: merged)
+        let chosen = given.spelling ?? spelling(of: entryID, units: telling, merged: merged)
+        let spelling = entryID.kind == .name ? written(chosen, of: entryID, names: names) : chosen
         let sourced =
             detail(of: telling)
             ?? (entryID.kind == .name ? names.ranks(of: spelling)?.detail : nil)
@@ -138,6 +139,21 @@ internal enum EntryBuilder {
         let fewest = capitalized.map { capitalCount($0.spelling) }.min() ?? 0
         return chosenSpelling(
             among: capitalized.filter { capitalCount($0.spelling) == fewest }, first: first)
+    }
+
+    /// A `name` as it is written (REQ-MRG-8): with a capital at its start, whatever gives it
+    /// (D-224), and without an accent that the word frequency list never gives it (D-455), unless
+    /// the accent sets it apart from the plain name (REQ-MRG-1).
+    ///
+    /// - Parameters:
+    ///   - name: The spelling chosen.
+    ///   - entryID: What makes it one entry.
+    ///   - names: The name lists, with the common spellings.
+    /// - Returns: The spelling.
+    private static func written(_ name: String, of entryID: EntryID, names: NameLists) -> String {
+        let capitalized = capitalizingFirstLetter(name)
+        let plain = names.commonSpellings.plainForm(of: capitalized)
+        return entryID.form.accents.isEmpty ? plain ?? capitalized : capitalized
     }
 
     /// Whether the `word` entry these pronunciations make is spelled without a capital letter

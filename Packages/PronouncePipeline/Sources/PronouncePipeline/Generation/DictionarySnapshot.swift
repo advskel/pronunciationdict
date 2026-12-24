@@ -178,6 +178,21 @@ internal struct DictionarySnapshot {
         return built != nil
     }
 
+    /// Whether step 3 of the lookup builds a headword from another word (D-446).
+    ///
+    /// One in capitals only is no form of a word: *COPD* is not the past tense of *cop*, nor
+    /// *AAAS* the plural of *AAA* (D-461).
+    ///
+    /// - Parameter spelling: The headword, as Wiktionary writes it.
+    /// - Returns: True when step 3 answers it, and rightly.
+    /// - Throws: `PipelineError` when the dictionary cannot be read.
+    internal func buildsHeadword(_ spelling: String) async throws(PipelineError) -> Bool {
+        guard !SpellingForm.isCapitalsOnly(spelling) else {
+            return false
+        }
+        return try await inflectionAnswers(spelling)
+    }
+
     /// Whether a name or phrase of two or more words has only words the last build has, split at
     /// spaces and hyphens, so that the lookup builds it from them (D-386, D-446).
     ///

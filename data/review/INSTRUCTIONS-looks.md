@@ -1,6 +1,6 @@
 # Instructions for the second look at a proposed change
 
-Version 3, December 22, 2026. This file is the whole brief (REQ-REV-10, D-433). It is given to each
+Version 4, December 23, 2026. This file is the whole brief (REQ-REV-10, D-433). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it answers from what it knows, then writes its answers to the files its
 prompt names.
@@ -24,16 +24,18 @@ judge each by itself. Neither being first, nor being longer, nor being more exac
 ```
 
 In a question, each sound has a letter and each meaning a number, with the letters of its sounds in
-parentheses. The versions name meanings by those numbers.
+parentheses. The versions name meanings by those numbers. The spelling stands as people type it, so a
+meaning may have an accent, an apostrophe, a hyphen, a period, or a space that it lacks: then the
+meaning gives its own spelling after its category, as `Word · can't` does for *cant*.
 
 ## How to pick
 
-- **Which order:** what most Americans mean when they look the spelling up comes first. An ordinary
-  word comes before a rare name; a very well-known place or brand before an obscure one. What is
-  general comes before its examples: a plain name before the people and the characters who have it,
-  even famous ones, and of those the best known first. A person or a character comes first only when
-  the spelling means hardly anything else, as *Shakira* does, or when that person's way to say it is
-  the one people look for.
+- **Which order:** what most Americans mean when they type the line's own letters comes first:
+  *resign* is to quit, not to *re-sign*. An ordinary word comes before a rare name; a very well-known
+  place or brand before an obscure one. What is general comes before its examples: a plain name
+  before the people and the characters who have it, even famous ones, and of those the best known
+  first. A person or a character comes first only when the spelling means hardly anything else, as
+  *Shakira* does, or when that person's way to say it is the one people look for.
 - **How do most Americans say it:** a person's name as the person says it, a town as the people there
   say it, a word as most Americans say it in that use, and a little word such as *to* in its full
   form, not the weak one.

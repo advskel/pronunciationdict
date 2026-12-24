@@ -1,6 +1,6 @@
 # Instructions for the review of spellings with several meanings or sounds
 
-Version 3, December 22, 2026. This file is the whole brief (REQ-REV-6, D-433). It is given to each
+Version 4, December 23, 2026. This file is the whole brief (REQ-REV-6, D-433). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it answers from what it knows, then writes its answers to the files its
 prompt names.
@@ -30,8 +30,13 @@ change you propose, and a wrong one costs more than a missed one.
 2 | object | sounds: a /əbˈdʒɛkt/, b /ˈɑbdʒɛkt/ | 1 Word · verb (a) | 2 Word · noun (b) | defined as noun: a thing that can be seen or touched; the aim of an action. verb: to disagree with something
 3 | mercury | sounds: a /ˈmɝkjɚi/ | 1 Medicine · Mercury (planet) · First planet from the Sun (a) | 2 Word · Chemical element with the symbol Hg (a) | 3 Myth / Religion · Roman god of commerce (AI) (a)
 4 | amor | sounds: a /ˈeɪmɔɹ/, b /ɑˈmɔɹ/ | 1 Name · surname (a, b)
+5 | cant | sounds: a /ˈkænt/ | 1 Word · can't (a) | 2 Word · insincere talk (AI) (a)
 ```
 
+- The spelling stands as people type it: often in small letters, and without the accent, apostrophe,
+  hyphen, period, or space that a meaning may have. Such a meaning gives its own spelling after its
+  category, as *can't* does above. Judge what people look for who type the line's own letters:
+  nearly everyone who types *resign* means to quit, not to *re-sign*.
 - After `sounds:` stands each American sound with its letter.
 - Each meaning has its number, its category, then what tells it from the others: its part of speech,
   the full name of the person, place, or thing, the series a fictional name comes from, or a
@@ -56,6 +61,7 @@ Write one JSON object for each line:
 {"n": 2, "order": [2, 1], "use": {"1": "to disagree", "2": "a thing"}}
 {"n": 3, "order": [2, 1, 3], "fix": [{"m": 1, "kind": "science"}]}
 {"n": 4, "say": {"1": "a"}, "add": [{"kind": "word", "detail": "love, in Spanish", "ipa": "ɑˈmɔɹ"}]}
+{"n": 5, "order": [1, 2]}
 ```
 
 - `n`: the line's number. Every line has an answer.
@@ -92,7 +98,8 @@ Write one JSON object for each line:
 - `use`: for a word listed more than once, each time with its part of speech. For **each** such
   meaning that has no description, a few words, at most 30 characters, that tell this use from
   the others, taken from the definitions: "where someone lives", "to speak to". No parentheses, not
-  the word itself, no two alike, and not only the part of speech. A "past tense" needs none.
+  the word itself, no two alike, and not only the part of speech. A "past tense" needs none, unless
+  two of the word's uses are past tenses: *skied* of skiing, and *skied* of hitting a ball high.
 
 ## The IPA you write
 

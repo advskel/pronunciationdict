@@ -21,8 +21,11 @@ internal struct ReviewVersions {
     ///   - about: What the change is about.
     ///   - today: Today's version.
     ///   - proposed: The version proposed.
+    ///   - place: The meaning's place, where neither version tells which one it is.
     /// - Returns: The question.
-    private func proposal(about: String, today: String, proposed: String) -> ReviewProposal {
+    private func proposal(about: String, today: String, proposed: String, place: Int? = nil)
+        -> ReviewProposal
+    {
         ReviewProposal(
             list: list.rawValue,
             subject: question.spelling,
@@ -31,7 +34,7 @@ internal struct ReviewVersions {
             proposed: proposed,
             popularity: question.popularity,
             // What the change depends on: not the descriptions of the meanings.
-            basis: question.fingerprint
+            basis: question.fingerprint + (place.map { " \($0)" } ?? "")
         )
     }
 
@@ -115,13 +118,17 @@ internal struct ReviewVersions {
     /// - Parameters:
     ///   - fix: The fix.
     ///   - meaning: The meaning as it is.
+    ///   - isOneOfSeveral: Whether the answer leaves out more than one meaning.
     /// - Returns: The question.
-    internal func fix(_ fix: ReviewFix, of meaning: ReviewMeaning) -> ReviewProposal {
+    internal func fix(_ fix: ReviewFix, of meaning: ReviewMeaning, isOneOfSeveral: Bool)
+        -> ReviewProposal
+    {
         guard !fix.isGone else {
             return proposal(
                 about: "can the spelling mean this? \(named(meaning))",
                 today: "it can mean this",
-                proposed: "it does not mean this"
+                proposed: "it does not mean this",
+                place: isOneOfSeveral ? meaning.place : nil
             )
         }
         return proposal(

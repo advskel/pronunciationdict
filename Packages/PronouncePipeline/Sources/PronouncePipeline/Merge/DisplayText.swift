@@ -1,39 +1,15 @@
 import PronounceKit
 
 /// Chooses the text a search key shows among its entries' texts (REQ-IDX-4, D-226).
-internal enum DisplayText {
+internal struct DisplayText: Sendable {
     /// What a merge key writes for a hyphen that is all of a spelling (REQ-KEY-4, D-146).
     private static let keptHyphen = "-"
 
-    /// Whether one text is a better display text for a key than another: the one spelled
-    /// exactly as the key, else the one with fewer capitals not beginning a later word,
-    /// apostrophes, hyphens, and periods (D-363), else a `name` entry's text over a possessive
-    /// or a clipped word (D-238).
-    ///
-    /// Texts that still tie keep the order they came in, which is `sort` order, so "in" shows
-    /// *in* and not *i'n*, and "up" *up* and not *UP*; "james" shows *James*, not *james'*.
-    ///
-    /// - Parameters:
-    ///   - candidate: A text.
-    ///   - current: The text chosen so far.
-    ///   - key: The search key.
-    ///   - isName: Whether `candidate` is the spelling of a `name` entry.
-    /// - Returns: True when `candidate` is to replace `current`.
-    internal static func isBetter(
-        _ candidate: String, than current: String, key: String, isName: Bool
-    ) -> Bool {
-        let isKey = (ExactText(candidate) == ExactText(key), ExactText(current) == ExactText(key))
-        if isKey.0 != isKey.1 {
-            return isKey.0
-        }
-        let counts = (marks(in: candidate), marks(in: current))
-        if counts.0 != counts.1 {
-            return counts.0 < counts.1
-        }
-        // D-238: of texts as plain, a name's comes before a possessive or a clipped word.
-        return isName && !isKey.1 && ShortenedSpelling.isPossessiveOrClipped(current)
-            && !ShortenedSpelling.isPossessiveOrClipped(candidate)
-    }
+    /// The search key.
+    internal let key: String
+
+    /// The spelling of the meaning that the review puts first, if it says so (D-457).
+    internal var leading: String?
 
     /// How many capitals, apostrophes, hyphens, and periods a text has (D-226, D-363).
     ///
@@ -60,5 +36,47 @@ internal enum DisplayText {
             beginsLaterWord = character.isWhitespace
         }
         return count
+    }
+
+    /// Whether one text is a better display text than another: the one that is, but for its
+    /// capitals, the spelling of the meaning that the review puts first; else the one spelled
+    /// exactly as the key; else that very spelling, with its capitals; else the one with fewer
+    /// capitals not beginning a later word, apostrophes, hyphens, and periods (D-363); else a
+    /// `name` entry's text over a possessive or a clipped word (D-238).
+    ///
+    /// Texts that still tie keep the order they came in, which is `sort` order, so "in" shows
+    /// *in* and not *i'n*, and "up" *up* and not *UP*; "james" shows *James*, not *james'*. The
+    /// review puts the name *Newman* first, so "newman" shows it and not *new man*, and the agency
+    /// first of "dea", which shows *DEA* and not *Dea*.
+    ///
+    /// - Parameters:
+    ///   - candidate: A text.
+    ///   - current: The text chosen so far.
+    ///   - isName: Whether `candidate` is the spelling of a `name` entry.
+    /// - Returns: True when `candidate` is to replace `current`.
+    internal func isBetter(_ candidate: String, than current: String, isName: Bool) -> Bool {
+        if let leading {
+            let leads = [candidate, current].map { SpellingKeys.sameIgnoringCase($0, leading) }
+            if leads[0] != leads[1] {
+                return leads[0]
+            }
+        }
+        let isKey = (ExactText(candidate) == ExactText(key), ExactText(current) == ExactText(key))
+        if isKey.0 != isKey.1 {
+            return isKey.0
+        }
+        if let leading {
+            let isLeading = [candidate, current].map { ExactText($0) == ExactText(leading) }
+            if isLeading[0] != isLeading[1] {
+                return isLeading[0]
+            }
+        }
+        let counts = (Self.marks(in: candidate), Self.marks(in: current))
+        if counts.0 != counts.1 {
+            return counts.0 < counts.1
+        }
+        // D-238: of texts as plain, a name's comes before a possessive or a clipped word.
+        return isName && !isKey.1 && ShortenedSpelling.isPossessiveOrClipped(current)
+            && !ShortenedSpelling.isPossessiveOrClipped(candidate)
     }
 }

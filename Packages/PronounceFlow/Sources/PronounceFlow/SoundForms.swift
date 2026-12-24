@@ -1,7 +1,8 @@
 import PronounceKit
 
 /// One pronunciation of a card before it is shown: the same sound as each of the card's entries
-/// gives it, or the same original-language pronunciation (REQ-UI-11, D-396).
+/// gives it, two that read the same being one, or the same original-language pronunciation
+/// (REQ-UI-11, D-396, D-464).
 internal struct SoundForms {
     /// The pronunciations, in the order of their entries, at least one.
     internal let forms: [Pronunciation]
@@ -20,7 +21,7 @@ internal struct SoundForms {
     /// - Returns: The sounds.
     internal static func sounds(of entries: [Entry]) -> [Self] {
         let all = entries.flatMap(\.pronunciations)
-        let keys = SameSoundKey.cardKeys(of: all.compactMap(\.americanIPA))
+        let keys = SameSoundKey.readingKeys(of: all.compactMap(\.americanIPA))
         let american = grouped(all.filter(\.language.isAmericanEnglish)) { pronunciation in
             pronunciation.americanIPA.flatMap { keys[$0] }
         }

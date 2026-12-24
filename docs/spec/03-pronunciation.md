@@ -31,6 +31,7 @@ whether two sources mean the same spelling.
 | REQ-IPA-7 | The sequences of table 2.1 are always written in their canonical form. A stress mark between two symbols blocks a row, judged where the mark stands after normalizing: a row is blocked exactly when its ɹ directly precedes a stressed vowel (D-76). |
 | REQ-IPA-8 | `normalize` turns any string of these symbols into this form (stress marks moved to syllable starts, table 2.1 and rules 4 and 5 applied) or fails. A string is valid exactly when normalizing it changes nothing. It fails on a stress mark with no vowel after it in its word, on two stress marks before one vowel, and on an empty string; it trims and collapses extra spaces and drops a dot that rule 4 does not call for, a lone dot included (D-79, D-152). A one-word pronunciation without a stress mark whose vowels are aɪ, aʊ, or ɔɪ and then ɚ, written so or made so by table 2.1, takes its primary stress on the first: *fire* /faɪɹ/ is ˈfaɪɚ, *hour* /aʊɚ/ is ˈaʊɚ (D-152). |
 | REQ-IPA-10 | A pronunciation labeled `local` or `self`, and every pronunciation the override list gives, keeps the vowel its source gives before ɹ: the rows of table 2.1 that merge sounds do not apply to it, and it is normalized and checked without them (D-75). *marry* ˈmæɹi and *hurry* ˈhʌɹi stay as given. A pronunciation the lookup builds from such a pronunciation keeps the vowel too, and a composed one keeps it when any of its parts does (`07` §3, D-243): *Harry's* from a local ˈhæɹi is ˈhæɹiz. Every other rule applies. |
+| REQ-IPA-11 | **The letters of an initialism stand apart** (D-459). Where a spelling, or a word of it, is said by the names of its letters (P-CONV-3), each name is a word of its own: *DNA* ˌdi ˌɛn ˈeɪ, *MIT* ˌɛm ˌaɪ ˈti, *SD card* ˌɛs ˈdi ˌkɑɹd. Otherwise REQ-SYL-3 would cut a name in two, and *DNA* would be dee-eh-NAY. The word's letters, digits, and & are read in order, its marks passed over (*a.m.*); the small s of a plural is no name (*TVs* ˌti ˈviz). A word written without a second capital or a period is read so only when its last name has the primary stress, as an initialism's has: *ok* oʊ ˈkeɪ, but not the bird *emu* or the moon *Io*. Each name keeps its stress, and of several primary ones only the last stays primary. The build writes the letters apart as its last step, so an importer and an answer of the review keep the form their source has; REQ-MRG-2 counts the two forms as one sound. |
 
 **Table 2.1. Canonical sequences**
 
@@ -240,7 +241,9 @@ its table first.
   "uh" is ʌ in a stressed syllable and ə otherwise. From VOA's own key:
   a syllable that is only *a* is eɪ, eee i, aah æ, sss s, and c k. Also
   gh ɡ, kh k, ck k, and air ɛɹ; er, err, ir, and ur are ɝ in a stressed
-  syllable and ɚ otherwise; or is ɔɹ and ar ɑɹ. A vowel letter a, e, i,
+  syllable and ɚ otherwise; or is ɔɹ and ar ɑɹ. An h after a vowel that
+  this key spells without one is silent (*OOH-tahr* is ˈutɑɹ, D-455); a
+  second h after ah, eh, ih, oh, or uh is a sound. A vowel letter a, e, i,
   o, or u before a consonant letter other than h, r, w, or y in its
   syllable is æ, ɛ, ɪ, ɑ, or, as "uh" is, ʌ or ə; o that ends a syllable
   is oʊ. Other consonant letters are themselves, with g ɡ, r ɹ, and y j

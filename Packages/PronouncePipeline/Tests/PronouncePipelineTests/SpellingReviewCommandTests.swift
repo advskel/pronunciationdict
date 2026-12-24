@@ -64,7 +64,7 @@ internal struct SpellingReviewCommandTests {
         }
         try root.write(
             Data(answers.joined(separator: "\n").utf8), to: "data/work/review/say-1.part-1.jsonl")
-        try Self.run(["check-review", "say-1", "--effort", "low"], root: root)
+        try Self.run(["check-review", "say-1"], root: root)
         let folder = root.url.appendingPathComponent("data/review")
         let saved = try SpellingAnswers.read(folder: folder, path: "data/review")
         #expect(saved.fingerprints.count == 2)
@@ -81,6 +81,43 @@ internal struct SpellingReviewCommandTests {
         // Nor what waits, whichever way it is asked.
         try Self.run(["review", "say", "--count", "1"], root: root)
         #expect(ReviewChunkName.waiting(root: root.url) == [second])
+    }
+
+    @Test
+    internal func `REQ-REV-11 a spelling the chunk asks about is not hidden in it too`() throws {
+        let root = try Self.root()
+        // Only 20 lines can be hidden, as many as a chunk needs, and one is of an asked spelling.
+        let controls = try (["alpha"] + (1..<20).map { "hidden\($0)" })
+            .map { try Self.line($0, isHidden: true) }
+        try root.write(
+            Data(CategoryLines.text(of: controls).utf8), to: ReviewList.say.controlsPath)
+        #expect(throws: PipelineError.self) {
+            try Self.run(["review", "say", "--count", "1", "--lines", "1"], root: root)
+        }
+        let more = controls + [try Self.line("hidden20", isHidden: true)]
+        try root.write(Data(CategoryLines.text(of: more).utf8), to: ReviewList.say.controlsPath)
+        try Self.run(["review", "say", "--count", "1", "--lines", "1"], root: root)
+        let name = try #require(ReviewChunkName("say-1"))
+        let lines = try ReviewChunk<SayLine>(name: name, root: root.url).lines()
+        #expect(lines.filter { $0.subject == "alpha" }.map(\.isHidden) == [false])
+    }
+
+    @Test(arguments: ReviewList.allCases)
+    internal func `P-REV-1 a chunk is logged at its list's effort and no other`(
+        _ list: ReviewList
+    ) throws {
+        let isMedium = [ReviewList.wordSenses, .search, .sounds].contains(list)
+        #expect(PipelineConstants.reviewEffort(for: list) == (isMedium ? "medium" : "low"))
+        let name = "\(list.rawValue)-1"
+        for effort in ["low", "medium", "max"] {
+            let arguments = [name, "--effort", effort]
+            if effort == PipelineConstants.reviewEffort(for: list) {
+                #expect(try CheckReviewCommand.parse(arguments).effort == effort)
+            } else {
+                #expect(throws: (any Error).self) { try CheckReviewCommand.parse(arguments) }
+            }
+        }
+        #expect(try CheckReviewCommand.parse([name]).effort == nil)
     }
 
     @Test

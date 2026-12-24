@@ -152,7 +152,8 @@ internal struct LookupTests {
             for: "reads", correcting: true, turnedDown: [])
         #expect(outcome.correction == nil)
         #expect(outcome.entries.first?.detail == "from read")
-        #expect(outcome.entries.first?.pronunciations.map(\.ipa) == ["ɹidz", "ɹɛdz"])
+        // D-455: the past tense, ɹɛd, takes no ending.
+        #expect(outcome.entries.first?.pronunciations.map(\.ipa) == ["ɹidz"])
     }
 
     @Test

@@ -7,6 +7,14 @@ extension Pronunciation {
         SoundMeasure.families(of: self) >= PipelineConstants.settlingFamilies
     }
 
+    /// Whether no source but CMUdict and what was made from it gives the pronunciation, whose
+    /// names are as often wrong as right (REQ-REV-7, REQ-REV-15, D-456).
+    internal var isGuessed: Bool {
+        sources.allSatisfy { source in
+            PipelineConstants.sourceProfiles[source]?.family == PipelineConstants.guessingFamily
+        }
+    }
+
     /// A reviewer's own pronunciation, with the AI's source, label, and confidence (REQ-GEN-7).
     ///
     /// - Parameter ipa: The American IPA.
@@ -24,16 +32,16 @@ extension Pronunciation {
         )
     }
 
-    /// Whether a card shows this pronunciation as a sound that a review names.
+    /// Whether this pronunciation is a sound that an answer names.
     ///
     /// - Parameter ipa: The sound's American IPA.
-    /// - Returns: True when it does; false for a pronunciation in another language.
+    /// - Returns: True when it is; false for a pronunciation in another language.
     internal func isSound(_ ipa: String) -> Bool {
         guard let own = americanIPA else {
             return false
         }
         return own.text == ipa
-            || (try? AmericanIPA(ipa, form: .keepingVowelsBeforeR))?.isCardSound(as: own) == true
+            || (try? AmericanIPA(ipa, form: .keepingVowelsBeforeR))?.isListed(as: own) == true
     }
 
     /// The pronunciation with another label and note.
@@ -53,6 +61,34 @@ extension Pronunciation {
             note: note,
             reviewed: reviewed,
             references: references
+        )
+    }
+
+    /// The pronunciation with what another one of the same sound has: its sources and their
+    /// references, and the confidence of both (REQ-MRG-2, REQ-MRG-5).
+    ///
+    /// - Parameter other: The other.
+    /// - Returns: The pronunciation, with its own text and note.
+    /// - Throws: `EntryError` when it would break a rule of `04` §1.
+    internal func joined(with other: Self) throws(EntryError) -> Self {
+        let rank = { (source: SourceCode) in
+            PipelineConstants.sourceProfiles[source]?.rank ?? .max
+        }
+        let every = Set(sources + other.sources).sorted { rank($0) < rank($1) }
+        let families = Set(every.map { PipelineConstants.families[$0] ?? $0.rawValue })
+        let isAgreed = families.count >= PipelineConstants.agreeingFamilies
+        // P-ENT-2: only what no source but the AI gives is its answer.
+        let isAnswerNoMore = label == .aiAnswer && other.label != .aiAnswer
+        return try Self(
+            ipa: ipa,
+            language: language,
+            label: isAnswerNoMore ? .also : label,
+            sources: every,
+            confidence: max(
+                confidence, other.confidence, isAgreed ? PipelineConstants.agreementConfidence : 0),
+            note: note,
+            reviewed: reviewed || other.reviewed,
+            references: Array(Set(references + other.references))
         )
     }
 
@@ -80,13 +116,13 @@ extension Pronunciation {
     }
 }
 
-/// A sound as the cards tell sounds apart.
+/// A sound as the review tells sounds apart.
 extension AmericanIPA {
-    /// Whether a card shows this pronunciation and another as one sound (REQ-UI-9).
+    /// Whether a line of the review lists this pronunciation and another as one sound (REQ-REV-2).
     ///
     /// - Parameter other: The other.
     /// - Returns: True when it does.
-    internal func isCardSound(as other: Self) -> Bool {
+    internal func isListed(as other: Self) -> Bool {
         let keys = SameSoundKey.cardKeys(of: [self, other])
         return keys[self] == keys[other]
     }

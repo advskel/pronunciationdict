@@ -43,7 +43,7 @@ internal struct MissingHeadwords {
     ///
     /// - Parameters:
     ///   - candidates: The spellings that may be missing, by key.
-    ///   - headwords: Wiktionary's headwords with those keys.
+    ///   - headwords: Wiktionary's headwords and interjections with those keys.
     ///   - snapshot: The last build, as `gaps` reads it.
     /// - Returns: The list.
     /// - Throws: `PipelineError` when the dictionary cannot be read.
@@ -80,17 +80,15 @@ internal struct MissingHeadwords {
         of line: MissingHeadword,
         snapshot: DictionarySnapshot
     ) async throws(PipelineError) -> HeadwordFate {
-        let spelling = line.spelling
-        if line.group == .frequency,
-            !GapFilter.hasVowelLetter(spelling) || spelling.contains(where: \.isNumber)
-        {
+        guard !line.isSound else {
             return .notRead
         }
+        let spelling = line.spelling
         // D-386, D-446: as `gaps` leaves out, a phrase of known words and a form of a known word,
         // which the lookup builds.
         if snapshot.isKnownWords(spelling) {
             return .knownWords
         }
-        return try await snapshot.inflectionAnswers(spelling) ? .builtForm : .asked
+        return try await snapshot.buildsHeadword(spelling) ? .builtForm : .asked
     }
 }

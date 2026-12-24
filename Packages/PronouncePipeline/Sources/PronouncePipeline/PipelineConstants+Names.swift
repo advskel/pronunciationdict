@@ -48,6 +48,10 @@ extension PipelineConstants {
         "the",
     ]
 
+    /// P-MRG-3: how many of the most frequent words say that a name is written without an accent
+    /// (REQ-MRG-8, D-455).
+    internal static let commonSpellingsConsidered = 50_000
+
     /// `05` §3 (R2-35): templates whose names do not start or end with "infobox" but which are
     /// infoboxes.
     internal static let boxInfoboxes: Set<String> = [

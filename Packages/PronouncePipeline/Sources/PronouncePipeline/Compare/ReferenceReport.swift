@@ -187,7 +187,7 @@ internal enum ReferenceReport {
         return """
             ## Headwords of Wiktionary that we lack (REQ-GEN-1, D-446)
 
-            | | To ask | Phrases of known words | Forms the lookup builds | A digit or no vowel \
+            | | To ask | Phrases of known words | Forms the lookup builds | Sounds without a vowel \
             letter |
             |---|---|---|---|---|
             \(lines.joined(separator: "\n"))

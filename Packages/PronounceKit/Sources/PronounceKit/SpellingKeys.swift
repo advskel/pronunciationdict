@@ -121,6 +121,15 @@ public enum SpellingKeys {
         mergeKey(spelling.filter { $0 != KitConstants.okina })
     }
 
+    /// A spelling as someone types it who types no accents, its capitals kept: *Gdańsk* is
+    /// Gdansk, *Łódź* is Lodz, and *Hawaiʻi* is Hawaii (REQ-FLOW-4, D-460).
+    ///
+    /// - Parameter spelling: The spelling.
+    /// - Returns: The spelling after steps 1 to 3 of REQ-KEY-1, without the ʻokina.
+    public static func withoutAccents(_ spelling: String) -> String {
+        unmarked(spelling.filter { $0 != KitConstants.okina })
+    }
+
     /// A text without the characters at its end that a search key ignores, such as a period or a
     /// question mark, so that they do not hide its ending (REQ-KEY-1, R3-12, R6-32).
     ///
@@ -259,20 +268,30 @@ public enum SpellingKeys {
     /// Steps 1 to 4 of REQ-KEY-1: NFKD, the letters of P-KEY-1 in either case, no combining
     /// marks, and lower case.
     ///
-    /// A letter of P-KEY-1 is replaced before its marks are removed, so *ǿ* folds as *ø* does.
-    ///
     /// - Parameter spelling: The text to fold.
     /// - Returns: The folded text's scalars.
     private static func firstSteps(_ spelling: String) -> String.UnicodeScalarView {
+        unmarked(spelling).lowercased().unicodeScalars
+    }
+
+    /// Steps 1 to 3 of REQ-KEY-1, which keep a text's capitals.
+    ///
+    /// A letter of P-KEY-1 is replaced before its marks are removed, so *ǿ* folds as *ø* does.
+    ///
+    /// - Parameter spelling: The text to fold.
+    /// - Returns: The text without combining marks or letters of P-KEY-1.
+    private static func unmarked(_ spelling: String) -> String {
         var folded = String.UnicodeScalarView()
         for scalar in spelling.decomposedStringWithCompatibilityMapping.unicodeScalars {
-            if let letters = KitConstants.foldedLetters[Character(smallLetter(scalar))] {
-                folded.append(contentsOf: letters.unicodeScalars)
+            let small = smallLetter(scalar)
+            if let letters = KitConstants.foldedLetters[Character(small)] {
+                let cased = small == scalar ? letters : letters.capitalized
+                folded.append(contentsOf: cased.unicodeScalars)
             } else if !isCombiningMark(scalar) {
                 folded.append(scalar)
             }
         }
-        return String(folded).lowercased().unicodeScalars
+        return String(folded)
     }
 
     /// Whether steps 5 and 6 of REQ-KEY-1 keep a scalar: not an apostrophe or a period of

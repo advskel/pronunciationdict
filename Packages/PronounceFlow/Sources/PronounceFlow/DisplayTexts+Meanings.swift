@@ -99,6 +99,8 @@ extension DisplayTexts {
     /// What names a meaning beside a sound of "Also said" (REQ-UI-11): a split word's parts of
     /// speech, else its title, else its kind.
     ///
+    /// A label the card's own sound lost is about that sound, so it does not stand here (D-422).
+    ///
     /// - Parameters:
     ///   - meaning: The meaning.
     ///   - label: The label `local` or `self` it gives the sound, if any.
@@ -108,16 +110,39 @@ extension DisplayTexts {
     {
         let name =
             meaning.sense.isEmpty
-            ? title(of: meaning) ?? kindName(of: meaning.kind) : senseText(of: [meaning.sense])
+            ? unlabeledTitle(of: meaning, .shown) ?? kindName(of: meaning.kind)
+            : senseText(of: [meaning.sense])
+        return labeled(name, label)
+    }
+
+    /// What names a meaning after its kind: its context, or its detail in the context's place,
+    /// marked when the AI wrote it.
+    ///
+    /// - Parameters:
+    ///   - meaning: The meaning.
+    ///   - reading: Whether the text is shown or spoken.
+    /// - Returns: The text; nil for a meaning that is only its kind.
+    private static func unlabeledTitle(of meaning: CardMeaning, _ reading: Reading) -> String? {
+        let isFromAI = meaning.showsDetailAsTitle && meaning.isDetailFromAI
+        return meaning.title.map { isFromAI ? markedAsAI($0, reading) : $0 }
+    }
+
+    /// A meaning's name with the label `local` or `self` it gives a sound (REQ-UI-11).
+    ///
+    /// - Parameters:
+    ///   - name: The name.
+    ///   - label: The label, if any.
+    /// - Returns: The text, such as "Lancaster, Ohio (local)"; the name for any other label.
+    private static func labeled(_ name: String, _ label: PronunciationLabel?) -> String {
         switch label {
         case .local:
-            return String(localized: localText(name))
+            String(localized: localText(name))
 
         case .own:
-            return String(localized: ownPronunciationText(name))
+            String(localized: ownPronunciationText(name))
 
         default:
-            return name
+            name
         }
     }
 
@@ -130,21 +155,7 @@ extension DisplayTexts {
     /// - Returns: The text, such as "Worcester, Massachusetts (local)"; nil for a meaning that
     ///   is only its kind.
     public static func title(of meaning: CardMeaning, _ reading: Reading = .shown) -> String? {
-        guard let title = meaning.title else {
-            return nil
-        }
-        let isFromAI = meaning.showsDetailAsTitle && meaning.isDetailFromAI
-        let marked = isFromAI ? markedAsAI(title, reading) : title
-        switch meaning.lostLabel {
-        case .local:
-            return String(localized: localText(marked))
-
-        case .own:
-            return String(localized: ownPronunciationText(marked))
-
-        default:
-            return marked
-        }
+        unlabeledTitle(of: meaning, reading).map { labeled($0, meaning.lostLabel) }
     }
 
     /// The detail of a meaning whose context names it (REQ-UI-10).

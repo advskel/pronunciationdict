@@ -75,13 +75,13 @@ is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 | `App/` | SwiftUI app (target `PronunciationDict`), iOS 18 and later |
 | `Packages/PronounceKit/` | Core logic, as a pure-Swift package with no dependencies |
 | `Packages/PronounceStore/` | The dictionary file (its schema, writer, and read-only reader) and the phone's own data (`user.sqlite`: recent searches, favorites, saved guesses), on GRDB |
-| `Packages/PronouncePipeline/` | Swift command-line tool that builds the dictionary: `fetch`, `import`, `build`, `fixture`, and `report`; `evaluate` scores sources and models; `gaps` and `check-generated` make and check the bulk AI answers, and `categories` and `check-categories` the AI's sorting of entries into kinds |
+| `Packages/PronouncePipeline/` | Swift command-line tool that builds the dictionary: `fetch`, `import`, `build`, `fixture`, and `report`; `evaluate` scores sources and models; `gaps` and `check-generated` make and check the bulk AI answers, and `categories` and `check-categories` the AI's sorting of entries into kinds, and `review`, `check-review`, and `review-evidence` its review of what comes first; `compare` measures the dictionary against private references, totals only |
 | `Packages/PronounceFlow/` | The logic behind the app's screens: the lookup, the screen's state, and the result cards (D-124) |
 | `Packages/PronounceFallback/` | The model engines that guess a word the dictionary lacks: the small on-phone model (swift-bart-g2p), and Apple's on-phone model, which is off in every build (D-303) |
 | `Packages/PronounceGate/` | The gate's own tool: the doc-comment, coverage, and version checks |
 | `Makefile` | `make check`, the gate; `make help` lists the rest |
 | `licenses/` | Third-party license texts, and `DATA.md`: the license of each data file in git |
-| `data/` | The source manifest (`sources.json`), the override list, the drop list, the bulk AI answers (`generated/`), the AI's kinds (`categories/`), the lists of fictional names and series, the evaluation set and its results (`eval/`), the fixture records and the fixture dictionary (`fixtures/`); downloads, importer output, and build output are not in git |
+| `data/` | The source manifest (`sources.json`), the override list, the drop list, the bulk AI answers (`generated/`), the AI's kinds (`categories/`), the AI's review (`review/`), the lists of fictional names and series, the evaluation set and its results (`eval/`), the fixture records and the fixture dictionary (`fixtures/`); downloads, importer output, and build output are not in git |
 
 ## Tools
 

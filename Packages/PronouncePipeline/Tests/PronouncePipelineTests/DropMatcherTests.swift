@@ -207,7 +207,7 @@ internal struct DropMatcherTests {
             MergeFixture.entry(result, spelling, .word)?.pronunciations.map(\.ipa)
         }
         #expect(ipa("sob") == ["sɑb"])
-        #expect(ipa("SOB") == ["ˌɛsoʊˈbi"])
+        #expect(ipa("SOB") == ["ˌɛs oʊ ˈbi"])
         #expect(ipa("expose") == ["ɪkˈspoʊz"])
         #expect(ipa("exposé") == ["ˌɛkspoʊˈzeɪ"])
         // The row's spelling names the entry: the small-letter word has no ˈsɔbi.

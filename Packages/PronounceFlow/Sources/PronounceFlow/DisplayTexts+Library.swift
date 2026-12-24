@@ -118,13 +118,14 @@ extension DisplayTexts {
             comment: "D-257: the dictionary's license on Data Sources")
     }
 
-    /// D-406: what Data Sources says of the AI's part in the entries (REQ-UI-19); it names no
-    /// company and no model (D-312).
+    /// D-406: what Data Sources says of the AI's part in the entries (REQ-UI-19, D-444, D-447);
+    /// it names no company and no model (D-312).
     public static var categoriesByAI: LocalizedStringResource {
         LocalizedStringResource(
             """
-            AI sorted part of the entries into their categories, and told which sounds of some \
-            words go with which part of speech. The descriptions it wrote are marked "(AI)".
+            AI sorted part of the entries into their categories, told which sounds of some words \
+            go with which part of speech, and chose what comes first where a spelling has several \
+            meanings. A description it wrote is marked "(AI)" unless a source confirmed it.
             """,
             comment: "D-406: the AI's part in the entries, on Data Sources")
     }

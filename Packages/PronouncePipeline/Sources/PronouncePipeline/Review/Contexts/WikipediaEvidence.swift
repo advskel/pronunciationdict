@@ -15,6 +15,9 @@ internal struct WikipediaEvidence {
     /// The pages by title; a page asked for twice is the one read last.
     private var pages: [String: WikipediaPage] = [:]
 
+    /// The pages of a batch whose answers go on, by title; empty between batches.
+    private var parts: [String: WikipediaPage] = [:]
+
     /// Where each title leads that is no page's own.
     private var moves: [String: String] = [:]
 
@@ -63,20 +66,27 @@ internal struct WikipediaEvidence {
     /// - Throws: `PipelineError.unreadableFile` for a line that is no answer.
     internal mutating func read(_ lines: Data) throws(PipelineError) {
         for line in lines.split(separator: UInt8(ascii: "\n")) {
-            guard let answer = try? JSONDecoder().decode(WikipediaResponse.self, from: line),
-                let query = answer.query
-            else {
+            guard let answer = try? JSONDecoder().decode(WikipediaAnswer.self, from: line) else {
                 throw .unreadableFile(
                     file: PipelineConstants.wikipediaEvidence.rawValue,
                     reason: "a line is no answer of Wikipedia's API")
             }
-            for move in query.moves {
+            for move in answer.query.moves {
                 moves[move.from] = move.target
             }
-            // A batch that goes on names its pages in every answer, some without their text.
-            for page in query.pages
-            where !page.revisions.isEmpty || pages[page.title]?.revisions.isEmpty != false {
-                pages[page.title] = page
+            // A batch that goes on names its pages in every answer, some without their text, and
+            // some without their properties.
+            for part in answer.query.pages {
+                let page = parts[part.title]?.joined(with: part) ?? part
+                if answer.isContinued || parts[part.title] != nil {
+                    parts[part.title] = page
+                }
+                if !page.revisions.isEmpty || pages[page.title]?.revisions.isEmpty != false {
+                    pages[page.title] = page
+                }
+            }
+            if !answer.isContinued {
+                parts = [:]
             }
         }
     }

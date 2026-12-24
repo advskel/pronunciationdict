@@ -63,10 +63,11 @@ internal struct BuildRunner {
             PipelineConstants.censusLastNames.rawValue, manifest: manifest)
         let givenNames = try importer.nameList(
             PipelineConstants.censusFirstNames.rawValue, manifest: manifest)
-        let names = NameLists(surnames: surnames.names, givenNames: givenNames.names)
+        var names = NameLists(surnames: surnames.names, givenNames: givenNames.names)
         let wordFile = try RawFile.read(
             PipelineConstants.wordFrequency.rawValue, root: root, manifest: manifest)
         let words = try WordFrequencyList.read(wordFile.bytes, file: wordFile.path)
+        names.commonSpellings = CommonSpellings(words: words.words)
         let lists = try TestLists.read(words: words, root: root, manifest: manifest)
         let merged = try merger(
             names: names, wordRanks: words.ranks, imported: imported, manifest: manifest

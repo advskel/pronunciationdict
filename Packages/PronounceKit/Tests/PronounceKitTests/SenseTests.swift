@@ -132,4 +132,28 @@ internal struct SenseTests {
         let whole = [try Self.word("walk", [], ["wɔk"])]
         #expect(Self.built("walked", from: "walk", whole)?.pronunciations.map(\.ipa) == ["wɔkt"])
     }
+
+    @Test
+    internal func `D-455 no ending is added to a past tense (R7-33)`() throws {
+        let entries = [
+            try Self.word("preread", [.verb], ["ˌpɹiˈɹid"]),
+            try Self.word("preread", [.verb, .past], ["ˌpɹiˈɹɛd"]),
+        ]
+        let reading = try #require(Self.built("prereading", from: "preread", entries))
+        #expect(reading.pronunciations.map(\.ipa) == ["ˌpɹiˈɹidɪŋ"])
+        #expect(reading.pronunciations.map(\.note) == [nil])
+        #expect(
+            Self.built("prereads", from: "preread", entries)?.pronunciations.map(\.ipa)
+                == ["ˌpɹiˈɹidz"])
+        // Nor to the adjective made of one; a noun beside a past tense takes its own.
+        let others = [
+            try Self.word("saw", [.verb], ["sɔ"]),
+            try Self.word("saw", [.noun, .verb, .past], ["sɑ"]),
+            try Self.word("saw", [.verb, .pastParticiple, .adjective], ["soʊ"]),
+        ]
+        #expect(
+            Self.built("saws", from: "saw", others)?.pronunciations.map(\.ipa) == ["sɔz", "sɑz"])
+        #expect(Self.built("sawing", from: "saw", others)?.pronunciations.map(\.ipa) == ["ˈsɔ.ɪŋ"])
+        #expect(Self.built("saw's", from: "saw", others)?.pronunciations.map(\.ipa) == ["sɑz"])
+    }
 }

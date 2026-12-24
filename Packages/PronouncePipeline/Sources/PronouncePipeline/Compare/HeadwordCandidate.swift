@@ -25,10 +25,12 @@ internal struct HeadwordCandidate: Sendable {
 
     /// Picks Wiktionary's spelling: one that led here, else Wiktionary's first.
     ///
-    /// - Parameter headwords: Wiktionary's headwords with its key, in the file's order.
+    /// - Parameter entries: Wiktionary's headwords and interjections with its key, in the file's
+    ///   order.
     /// - Returns: The line, a `name` when Wiktionary has the spelling only as a proper noun, or
     ///   nil without a headword.
-    internal func line(from headwords: [WiktionaryHeadword]) -> MissingHeadword? {
+    internal func line(from entries: [WiktionaryHeadword]) -> MissingHeadword? {
+        let headwords = entries.filter(\.isHeadword)
         let written = spellings.lazy.compactMap { spelling in
             headwords.first { $0.spelling == spelling }
         }
@@ -36,6 +38,11 @@ internal struct HeadwordCandidate: Sendable {
             return nil
         }
         let isName = headwords.allSatisfy { $0.spelling != spelling || $0.isProperNoun }
-        return MissingHeadword(spelling: spelling, isName: isName, group: group, rank: rank)
+        // D-345, D-461: a spelling without a vowel letter is a sound when it is an interjection.
+        let isSound =
+            !GapFilter.hasVowelLetter(spelling)
+            && entries.contains { $0.spelling == spelling && $0.isInterjection }
+        return MissingHeadword(
+            spelling: spelling, isName: isName, isSound: isSound, group: group, rank: rank)
     }
 }

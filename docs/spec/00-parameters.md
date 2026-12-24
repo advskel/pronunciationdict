@@ -175,6 +175,7 @@ in manifest order (D-117).
 |---|---|---|
 | P-CONV-1 | Most distinct readings one General IPA string, or one variant of a Wikipedia template, gives through its optional parts (`03` §3.1, §3.4, D-85, D-153, D-161) | 4 |
 | P-CONV-2 | Vowel pairs that mark a transcription of another accent (`03` §3.1, D-141, D-198) | əʊ ʌɪ ɔʊ ɛɪ ɑɪ ɑʊ ʌʊ anywhere; ɛə anywhere except before an r that no vowel follows; ɪə and ʊə before an r that a vowel follows |
+| P-CONV-3 | Names of the letters of an initialism, each a word of its own (REQ-IPA-11, D-459) | a eɪ, b bi, c si, d di, e i, f ɛf, g dʒi, h eɪtʃ, i aɪ, j dʒeɪ, k keɪ, l ɛl, m ɛm, n ɛn, o oʊ, p pi, q kju, r ɑɹ, s ɛs, t ti, u ju, v vi, w ˈdʌbəlju or a shorter form of it (ˈdʌbəljə, ˈdʌbəju, ˈdʌbəjə, ˈdʌblju, ˈdʌbju, ˈdʌbjʊ, ˈdʌbjə), x ɛks, y waɪ, z zi; 0 ˈzɪɹoʊ or oʊ, 1 wʌn, 2 tu, 3 θɹi, 4 fɔɹ, 5 faɪv, 6 sɪks, 7 ˈsɛvən, 8 eɪt, 9 naɪn; & ənd, ænd, ən, or æn |
 
 ## 13. Names (P-NAME)
 
@@ -198,6 +199,7 @@ in manifest order (D-117).
 |---|---|---|
 | P-MRG-1 | Contractions, which are never left out as possessives (REQ-MRG-11, REQ-FLOW-10, D-400) | he's, here's, how's, it's, let's, she's, that's, there's, this's, what's, when's, where's, who's, why's |
 | P-MRG-2 | Shortest word cut out of a longer name (REQ-MRG-12, D-401) | 3 letters |
+| P-MRG-3 | Most frequent words of the word frequency list that say how a name is written, with or without its accent (REQ-MRG-8, D-455) | 50,000 |
 | P-CAT-1 | Popular spellings the AI pass is asked about whatever their kind (REQ-CAT-3) | the 20,000 most popular search keys, and those of the P-GEN-7 most frequent words that the dictionary has only as a `name`, such as *Germany* and *areas*, which are surnames in the Census lists |
 | P-CAT-2 | Lines in a category chunk, without its hidden lines | 200 |
 | P-CAT-3 | Hidden lines of known kind in a category chunk | 10; in a chunk of spellings at most 5 are ordinary words, the rest names (REQ-CAT-6) |
@@ -224,3 +226,4 @@ in manifest order (D-117).
 | P-REV-10 | Lines and hidden lines in a chunk (REQ-REV-11) | `order` 200 and 10; `say` 400 and 20; `contexts` 200 and 10; `search` 40 and none; `looks` 200 and 10; `sounds` 200 and 10. Set by the pilot of December 22, 2026; `say` had 1,000 at first and then 650, until a sixth and then a quarter of the chunks were rejected, nearly all for planted mistakes missed late in the chunk (December 23, 2026) |
 | P-REV-11 | A chunk of these lists is rejected when | fewer than 80% of its hidden lines are right, or more than 10% of its lines fail |
 | P-REV-12 | Longest explainer of a word's use (REQ-REV-13) | 30 characters |
+| P-REV-13 | Shortest spelling that the first letters of a description's words make an acronym (REQ-REV-12, D-455) | 3 letters |

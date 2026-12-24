@@ -19,13 +19,13 @@ public struct CardSound: Sendable, Hashable {
         guard let first = entries.first, let own = all.first else {
             return nil
         }
-        let keys = SameSoundKey.cardKeys(of: all)
+        let keys = SameSoundKey.readingKeys(of: all)
         spelling = SpellingKeys.mergeKey(first.spelling)
         forms = all.filter { keys[$0] == keys[own] }
     }
 
     /// Whether two cards stand for the same spelling and sound: some form of one counts as the
-    /// same as some form of the other, directly or through the forms of both (D-215).
+    /// same as some form of the other, directly or through the forms of both (D-215, D-464).
     ///
     /// - Parameter other: The other card's sound.
     /// - Returns: True when a star on one is a star on the other.
@@ -34,7 +34,7 @@ public struct CardSound: Sendable, Hashable {
         else {
             return false
         }
-        let keys = SameSoundKey.cardKeys(of: forms + other.forms)
+        let keys = SameSoundKey.readingKeys(of: forms + other.forms)
         return keys[mine] == keys[theirs]
     }
 }

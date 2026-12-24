@@ -8,7 +8,8 @@ import PronounceKit
 /// a time, a few seconds apart. A server that refuses twice is left alone; the batches it did
 /// answer stay in the work folder, and the next run goes on from there.
 internal struct EvidenceCrawler {
-    /// The name of the list of titles in the work folder.
+    /// The name of the list of titles in the work folder; that of a step's own list has the
+    /// step's prefix before it.
     private static let titlesFile = "titles.txt"
 
     /// The start of the file names of the batches of articles.
@@ -67,6 +68,29 @@ internal struct EvidenceCrawler {
         for file in files {
             try pages.read(FileManager.default.contents(atPath: file.path) ?? Data())
         }
+    }
+
+    /// Removes a step's files from the work folder.
+    ///
+    /// - Parameters:
+    ///   - prefix: The start of their names.
+    ///   - folder: The work folder.
+    /// - Returns: Whether there were any.
+    /// - Throws: `PipelineError.writeFailed` when one cannot be removed.
+    private static func removeBatches(named prefix: String, in folder: URL) throws(PipelineError)
+        -> Bool
+    {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        let batches = files.filter { $0.hasPrefix(prefix) }
+        for file in batches {
+            let url = folder.appendingPathComponent(file)
+            do {
+                try FileManager.default.removeItem(at: url)
+            } catch {
+                throw .writeFailed(path: url.path, reason: "\(error)")
+            }
+        }
+        return !batches.isEmpty
     }
 
     /// Asks about titles, or goes on where the last run stopped, and writes the snapshot.
@@ -153,7 +177,11 @@ internal struct EvidenceCrawler {
         }
     }
 
-    /// Asks about titles in batches.
+    /// Asks about titles in batches, going on with those an interrupted run saved.
+    ///
+    /// The batches are named by number, so one saved for other titles would stand in for these:
+    /// a chunk accepted or a dictionary built since changes what a step asks. Such batches are
+    /// asked again (REQ-REV-8, D-455).
     ///
     /// - Parameters:
     ///   - titles: The titles.
@@ -162,7 +190,7 @@ internal struct EvidenceCrawler {
     ///     is what the first round shows.
     ///   - snapshot: The snapshot they are for.
     /// - Returns: The batches' files.
-    /// - Throws: `PipelineError` when a request fails or an answer cannot be saved.
+    /// - Throws: `PipelineError` when a request fails, or an answer or the titles cannot be saved.
     private func ask(
         _ titles: [String], as prefix: String, leadOnly: Bool, in snapshot: CrawlSnapshot
     ) async throws(PipelineError) -> [URL] {
@@ -174,6 +202,13 @@ internal struct EvidenceCrawler {
             spacing: PipelineConstants.evidenceSpacing,
             report: report
         )
+        let list = prefix + Self.titlesFile
+        if snapshot.list(list) != titles {
+            if try Self.removeBatches(named: prefix, in: snapshot.work) {
+                report("the interrupted run asked about other titles; its batches are asked again")
+            }
+            try snapshot.save(titles, as: list)
+        }
         let section = leadOnly ? [("rvsection", "0")] : []
         return try await snapshot.batches(
             of: titles, size: PipelineConstants.evidenceTitles, prefix: prefix

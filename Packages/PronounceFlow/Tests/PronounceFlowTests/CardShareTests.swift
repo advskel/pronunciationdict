@@ -109,9 +109,10 @@ internal struct CardShareTests {
         let both = TestEntries.cards([word, city], typed: "lead")
         #expect(Self.sounds(both) == [["lɛd"], ["lid"]])
         #expect(both.map(\.lines) == [["Word"], ["Word", "Place · Lead, South Dakota"]])
-        // With the city typed, its card comes first and names all that the metal's does.
+        // With the city typed, its card comes first and names all that the metal's does; its own
+        // sound is that of the word, which it names first (D-463).
         let joined = TestEntries.cards([word, city], typed: "Lead")
-        #expect(Self.sounds(joined) == [["lid", "lɛd"]])
+        #expect(Self.sounds(joined) == [["lɛd", "lid"]])
         // REQ-UI-11: each is the first sound of what it names, but only the card's own is common.
         #expect(joined.first?.pronunciations.map(\.label) == [.common, .also])
     }
@@ -264,11 +265,10 @@ internal struct CardShareTests {
         let cards = TestEntries.cards(croissant, typed: "croissant")
         #expect(cards.map(\.lines) == [["Word", "Name · surname"]])
         #expect(Self.sounds(cards) == [["kɹəˈsɑnt", "kwɑˈsɑnt"]])
-        // A person said so has a card, and a bare person keeps the sound that is their own.
+        // A person who is named has a card.
         let geronimo = try [
-            TestEntries.said("Geronimo", .person, ["dʒəˈɹɑnɪmoʊ"]),
-            TestEntries.said("Geronimo", .person, ["hɛˈɹɑnɪmoʊ"], "Sarah Geronimo"),
             TestEntries.said("geronimo", .word, ["dʒəˈɹɑnɪmoʊ"]),
+            TestEntries.said("Geronimo", .person, ["hɛˈɹɑnɪmoʊ"], "Sarah Geronimo"),
         ]
         #expect(
             Self.sounds(TestEntries.cards(geronimo, typed: "geronimo")) == [

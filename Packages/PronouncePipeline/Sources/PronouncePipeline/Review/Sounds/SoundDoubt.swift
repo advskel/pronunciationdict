@@ -1,6 +1,6 @@
 import PronounceKit
 
-/// A pronunciation of ours, in one meaning, that the first reviewer doubts or is far from
+/// A pronunciation of ours, in one meaning, that the first reviewer doubts, or says otherwise
 /// (REQ-REV-14), with what the second reviewer is asked about it (REQ-REV-15).
 internal struct SoundDoubt: Sendable {
     /// The meaning's place in its group's own order.
@@ -12,15 +12,19 @@ internal struct SoundDoubt: Sendable {
     /// The sources of the pronunciation.
     internal let sources: [SourceCode]
 
-    /// Whether the meaning has another American pronunciation, so that this one can go.
-    internal let hasOthers: Bool
+    /// The meaning's American sounds, its first one first, as the cards tell them apart; this one
+    /// can go when there is another.
+    internal let sounds: [String]
 
     /// The question.
     internal let question: SoundQuestion
 
+    /// The place of the pronunciation among the meaning's.
+    internal var order: Int { sounds.firstIndex(of: question.doubted) ?? 0 }
+
     /// Whether the second reviewer is asked: not about what the override list gives, nor, when the
-    /// first reviewer is only far from it, about what `PipelineConstants.handChecked` gives, where
-    /// the pilot found as many changes for the worse as for the better.
+    /// first reviewer only says it otherwise, about what `PipelineConstants.handChecked` gives,
+    /// where the pilot found as many changes for the worse as for the better.
     internal var isAsked: Bool {
         !sources.contains(.override)
             && (question.proposed == nil
@@ -40,7 +44,7 @@ internal struct SoundDoubt: Sendable {
             return answer.right.contains(proposed)
                 ? .replacement(place: place, ipa: ours, other: proposed) : nil
         }
-        if hasOthers {
+        if sounds.count > 1 {
             return .removal(place: place, ipa: ours)
         }
         // The meaning's only pronunciation gives way to one that another meaning has.

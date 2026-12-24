@@ -32,11 +32,11 @@ public struct SameSoundKey: Sendable, Hashable {
         self.init(ipa, joinsRColoredVowels: false)
     }
 
-    /// Makes the key of a pronunciation taken alone, as the merge or as a card reads it.
+    /// Makes the key of a pronunciation taken alone, with ɝ apart from ɚ or read as it.
     ///
     /// - Parameters:
     ///   - ipa: The pronunciation.
-    ///   - joinsRColoredVowels: Whether ɝ is read as ɚ, as a card reads it (REQ-UI-9).
+    ///   - joinsRColoredVowels: Whether ɝ is read as ɚ (REQ-UI-9).
     private init(_ ipa: AmericanIPA, joinsRColoredVowels: Bool) {
         let syllables = Array(ipa.words.joined())
         phonemes = syllables.flatMap { syllable in
@@ -65,36 +65,59 @@ public struct SameSoundKey: Sendable, Hashable {
     /// - Parameter forms: The pronunciations.
     /// - Returns: The key of each pronunciation.
     public static func keys(of forms: some Sequence<AmericanIPA>) -> [AmericanIPA: Self] {
-        keys(of: forms, joinsRColoredVowels: false)
+        keys(of: forms, joinsRColoredVowels: false, joinsRespellings: false)
     }
 
-    /// The keys that put pronunciations on the cards of a result (REQ-UI-9, D-396): those of
-    /// `keys(of:)`, with ɝ read as ɚ, which sources write for one another in a syllable without
-    /// stress (*Berlin* bɝˈlɪn and bɚˈlɪn) and which are respelled alike.
+    /// The keys by which the dictionary's review tells the sounds of a spelling apart (REQ-REV-2),
+    /// and by which a card picks the text of a sound (REQ-UI-11): those of `keys(of:)`, with ɝ
+    /// read as ɚ, which sources write for one another in a syllable without stress (*Berlin*
+    /// bɝˈlɪn and bɚˈlɪn) and which are respelled alike.
+    ///
+    /// The review's accepted answers name the sounds these keys make. The cards tell sounds apart
+    /// by `readingKeys(of:)`.
     ///
     /// - Parameter forms: The pronunciations of the entries that share a spelling.
     /// - Returns: The key of each pronunciation.
     public static func cardKeys(of forms: some Sequence<AmericanIPA>) -> [AmericanIPA: Self] {
-        keys(of: forms, joinsRColoredVowels: true)
+        keys(of: forms, joinsRColoredVowels: true, joinsRespellings: false)
     }
 
-    /// The keys of a set of pronunciations, as the merge or as a card reads them.
+    /// The keys that put pronunciations on the cards of a result, and by which a star follows a
+    /// sound (REQ-UI-9, REQ-USR-2, D-464): those of `cardKeys(of:)`, with two forms that are
+    /// respelled alike linked too.
+    ///
+    /// *the* ðə and ðʌ are both THUH, and *Moran* məˈɹæn and mʌˈɹæn both muh-RAN. The letters, the
+    /// capitals, and the line under a voiced th all count, so *thy* ðaɪ and *thigh* θaɪ stay apart.
+    ///
+    /// - Parameter forms: The pronunciations of the entries that share a spelling.
+    /// - Returns: The key of each pronunciation.
+    public static func readingKeys(of forms: some Sequence<AmericanIPA>) -> [AmericanIPA: Self] {
+        keys(of: forms, joinsRColoredVowels: true, joinsRespellings: true)
+    }
+
+    /// The keys of a set of pronunciations: as the merge, as the review, or as a card reads them.
     ///
     /// - Parameters:
     ///   - forms: The pronunciations.
     ///   - joinsRColoredVowels: Whether ɝ is read as ɚ.
+    ///   - joinsRespellings: Whether two forms that are respelled alike are linked.
     /// - Returns: The key of each pronunciation.
     private static func keys(
-        of forms: some Sequence<AmericanIPA>, joinsRColoredVowels: Bool
+        of forms: some Sequence<AmericanIPA>, joinsRColoredVowels: Bool, joinsRespellings: Bool
     ) -> [AmericanIPA: Self] {
         let distinct = Array(Set(forms)).sorted { lhs, rhs in
             lhs.text.unicodeScalars.lexicographicallyPrecedes(rhs.text.unicodeScalars)
         }
         let keys = distinct.map { Self($0, joinsRColoredVowels: joinsRColoredVowels) }
+        let respellings = joinsRespellings ? distinct.map(RespellingConverter.respell) : []
+        let isLinked = { (first: Int, second: Int) in
+            keys[first].isSame(as: keys[second])
+                || (joinsRespellings && respellings[first] == respellings[second])
+        }
         // Each form's class, as the index of the class's first form (`distinct` is sorted).
         var classes = Array(distinct.indices)
         for index in distinct.indices {
-            for other in 0..<index where keys[other].isSame(as: keys[index]) {
+            for other in 0..<index where isLinked(other, index) {
                 let (low, high) = ordered(
                     root(of: other, in: classes), root(of: index, in: classes))
                 classes[high] = low

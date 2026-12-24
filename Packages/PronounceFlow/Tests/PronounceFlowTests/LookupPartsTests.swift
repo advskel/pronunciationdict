@@ -157,6 +157,22 @@ internal struct LookupPartsTests {
     }
 
     @Test
+    internal func `REQ-WF-3 a possessive also comes from the pronoun of a split word`() async throws
+    {
+        let one = try [([PronunciationTag.numeral], "wɑn"), ([.pronoun], "wʌn")].map { sense, ipa in
+            try Entry(
+                spelling: "one",
+                kind: .word,
+                pronunciations: [TestEntries.american(ipa, ["cmudict"])],
+                sense: sense
+            )
+        }
+        let lookup = await Self.lookup(on: StubReader(["one": one], error: nil))
+        let outcome = try await lookup.outcome(for: "one's", correcting: true, turnedDown: [])
+        #expect(outcome.entries.first?.pronunciations.map(\.ipa) == ["wʌnz"])
+    }
+
+    @Test
     internal func `D-277 a name's part is the entry spelled as typed`() async throws {
         #expect(try await Self.built("start delulu") == ["from start + delulu", "ˈstɑɹt dɪˈlulu"])
         #expect(try await Self.built("START delulu") == ["from START + delulu", "ˈstɑt dɪˈlulu"])

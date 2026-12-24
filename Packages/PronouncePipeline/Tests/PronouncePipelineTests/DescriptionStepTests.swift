@@ -24,14 +24,16 @@ internal struct DescriptionStepTests {
     ///   - judgment: What it says.
     ///   - description: The description it is about.
     ///   - correction: The right description, if any.
+    ///   - spelling: The spelling it is about.
     /// - Returns: The answer.
     private static func answer(
         _ judgment: DescriptionJudgment,
         about description: String = "Pass in Austria",
-        to correction: String? = nil
+        to correction: String? = nil,
+        spelled spelling: String = "Arlberg"
     ) -> DescriptionAnswer {
         DescriptionAnswer(
-            spelling: "Arlberg",
+            spelling: spelling,
             kind: "place",
             context: "",
             description: description,
@@ -81,6 +83,16 @@ internal struct DescriptionStepTests {
         let done = try Self.apply([Self.answer(.confirmed, about: "Pass in austria")])
         #expect(done.isFromAI)
         #expect(done.outcome.unasked == 1 && done.outcome.stale == 1)
+    }
+
+    @Test
+    internal func `D-455 a confirmed description outlasts a change of the spelling's capitals`()
+        throws
+    {
+        let done = try Self.apply([Self.answer(.confirmed, spelled: "arlberg")])
+        #expect(!done.isFromAI && done.outcome == DescriptionOutcome(confirmed: 1))
+        let other = try Self.apply([Self.answer(.confirmed, spelled: "Ahrlberg")])
+        #expect(other.isFromAI && other.outcome.unasked == 1 && other.outcome.stale == 1)
     }
 
     @Test

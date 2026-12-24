@@ -115,6 +115,21 @@ internal struct PossessiveFilterTests {
     }
 
     @Test
+    internal func `REQ-MRG-11 a base that only the AI gives does not tell that one is wrong`()
+        throws
+    {
+        // The lookup passes such a base over (D-353), so *zorp's* is as unknown as without it.
+        let records = [
+            try MergeFixture.word("cmudict", "zorps", ["ˈzɑɹəps"]),
+            try MergeFixture.word("cmudict", "zorp's", ["zoʊps"]),
+        ]
+        let generated = try MergeFixture.word("generated", "zorp", ["zæp"])
+        #expect(try MergeFixture.merge(records + [generated]).possessivesLeftOut == 0)
+        let sourced = try MergeFixture.word("moby", "zorp", ["zæp"])
+        #expect(try MergeFixture.merge(records + [sourced]).possessivesLeftOut == 1)
+    }
+
+    @Test
     internal func `D-400 contractions, names with a capital, and other sounds stay`() throws {
         let result = try MergeFixture.merge([
             // P-MRG-1: *it's* is "it is", though *its* sounds the same.

@@ -10,7 +10,6 @@ internal enum HeadwordFate: Sendable {
     /// It is a phrase whose every word the dictionary has.
     case knownWords
 
-    /// It is in the word frequency list only, and is no word to read: it has a digit or no vowel
-    /// letter, as `gaps` leaves out of the frequent words (D-317, D-345).
+    /// It is a sound without a vowel letter, such as *shh*, and no word to read (D-345, D-461).
     case notRead
 }

@@ -138,7 +138,13 @@ internal enum SpellingReviewFixture {
             group: group,
             cards: cards,
             question: OrderQuestion(
-                about: group, cards: cards, popularity: popularity, definitions: definitions)
+                about: group,
+                cards: cards,
+                popularity: popularity,
+                definitions: definitions,
+                round: .first
+            ),
+            round: .first
         )
     }
 
@@ -205,6 +211,28 @@ internal enum SpellingReviewFixture {
         return try #require(try kept(try json(question), for: question))
     }
 
+    /// The pronunciations of each entry, in `sort` order.
+    ///
+    /// - Parameter outcome: The outcome of the review.
+    /// - Returns: Their IPA.
+    internal static func sounds(_ outcome: ReviewOutcome) -> [[String]] {
+        outcome.entries.map { $0.pronunciations.map(\.ipa) }
+    }
+
+    /// The accepted answer that doubts some sounds of some entries.
+    ///
+    /// - Parameters:
+    ///   - sounds: The sounds.
+    ///   - entries: The entries.
+    /// - Returns: The answer.
+    /// - Throws: An error for an answer that fails.
+    internal static func doubt(_ sounds: [String], of entries: [Entry]) throws -> SpellingAnswer {
+        try accepted(to: entries) { question in
+            let letters = try sounds.map { "\"\(try letter(of: $0, in: question))\"" }
+            return #""doubt": [\#(letters.joined(separator: ", "))]"#
+        }
+    }
+
     /// Applies accepted answers of `order` and `say` to entries, no second reviewer being asked.
     ///
     /// - Parameters:
@@ -212,7 +240,7 @@ internal enum SpellingReviewFixture {
     ///   - answers: The answers.
     /// - Returns: The outcome.
     internal static func apply(_ entries: [Entry], answers: [SpellingAnswer]) -> ReviewOutcome {
-        apply(entries, answers: answers, looks: .empty)
+        apply(entries, answers: answers, looks: .empty, sounds: .empty, ordinary: [])
     }
 
     /// Applies accepted answers, every proposed change having been asked of a second reviewer.
@@ -225,12 +253,44 @@ internal enum SpellingReviewFixture {
     internal static func apply(_ entries: [Entry], answers: [SpellingAnswer], agreeing agrees: Bool)
         -> ReviewOutcome
     {
-        let proposals = apply(entries, answers: answers).proposals
-        let looks = Dictionary(proposals.map { ($0.identity, agrees) }) { first, _ in first }
-        return apply(entries, answers: answers, looks: LookAnswers(agreed: looks))
+        apply(entries, answers: answers, ordinary: []) { _ in agrees ? .agreed : .refused }
     }
 
-    /// Applies accepted answers, a second reviewer having been asked of the doubtful sounds.
+    /// Applies accepted answers, a second reviewer having been asked of the proposed changes, also
+    /// of those that a later round proposes.
+    ///
+    /// - Parameters:
+    ///   - entries: Every entry, in `sort` order.
+    ///   - answers: The answers.
+    ///   - ordinary: The words that Wiktionary has in small letters.
+    ///   - judge: What the second reviewer says of a change.
+    /// - Returns: The outcome.
+    internal static func apply(
+        _ entries: [Entry],
+        answers: [SpellingAnswer],
+        ordinary: [String],
+        judging judge: (ReviewProposal) -> LookVerdict
+    ) -> ReviewOutcome {
+        var judged: [String: Bool] = [:]
+        while true {
+            let outcome = apply(
+                entries,
+                answers: answers,
+                looks: LookAnswers(agreed: judged),
+                sounds: .empty,
+                ordinary: ordinary)
+            let asked = outcome.proposals.filter { judge($0) != .notAsked }
+            guard !asked.isEmpty else {
+                return outcome
+            }
+            for proposal in asked {
+                judged[proposal.identity] = judge(proposal) == .agreed
+            }
+        }
+    }
+
+    /// Applies accepted answers, a second reviewer having been asked of the doubtful sounds, also
+    /// of those that a later round doubts.
     ///
     /// - Parameters:
     ///   - entries: Every entry, in `sort` order.
@@ -245,25 +305,60 @@ internal enum SpellingReviewFixture {
         hearing sounds: (SoundQuestion) -> (right: [String], own: String?),
         third: LookVerdict
     ) -> ReviewOutcome {
-        let asked = apply(entries, answers: answers).soundLines.map(\.question)
-        let given = asked.map { question in
-            let heard = sounds(question)
-            return SoundAnswer(
-                identity: question.identity,
-                spelling: question.spelling,
-                right: heard.right,
-                own: heard.own
-            )
+        var known: [SoundAnswer] = []
+        var judged: [String: Bool] = [:]
+        while true {
+            let outcome = apply(
+                entries,
+                answers: answers,
+                looks: LookAnswers(agreed: judged),
+                sounds: SoundAnswers(known),
+                ordinary: [])
+            let proposed = third == .notAsked ? [] : outcome.proposals
+            guard !outcome.soundLines.isEmpty || !proposed.isEmpty else {
+                return outcome
+            }
+            known += outcome.soundLines.map { line in
+                let heard = sounds(line.question)
+                return SoundAnswer(
+                    identity: line.question.identity,
+                    spelling: line.question.spelling,
+                    right: heard.right,
+                    own: heard.own
+                )
+            }
+            for proposal in proposed {
+                judged[proposal.identity] = third == .agreed
+            }
         }
-        let known = SoundAnswers(given)
-        let outcome = apply(entries, answers: answers, looks: .empty, sounds: known)
-        guard third != .notAsked else {
-            return outcome
+    }
+
+    /// Applies accepted answers, some doubtful sounds having been asked about, and every proposed
+    /// change agreed with.
+    ///
+    /// - Parameters:
+    ///   - entries: Every entry, in `sort` order.
+    ///   - answers: The answers.
+    ///   - sounds: What the second reviewers said of the doubtful sounds.
+    /// - Returns: The outcome.
+    internal static func apply(
+        _ entries: [Entry], answers: [SpellingAnswer], sounds: SoundAnswers
+    ) -> ReviewOutcome {
+        var judged: [String: Bool] = [:]
+        while true {
+            let outcome = apply(
+                entries,
+                answers: answers,
+                looks: LookAnswers(agreed: judged),
+                sounds: sounds,
+                ordinary: [])
+            guard !outcome.proposals.isEmpty else {
+                return outcome
+            }
+            for proposal in outcome.proposals {
+                judged[proposal.identity] = true
+            }
         }
-        let agreed = outcome.proposals.map { ($0.identity, third == .agreed) }
-        let looks = Dictionary(agreed) { first, _ in first }
-        return apply(
-            entries, answers: answers, looks: LookAnswers(agreed: looks), sounds: known)
     }
 
     /// Applies the review to entries.
@@ -273,12 +368,14 @@ internal enum SpellingReviewFixture {
     ///   - answers: The accepted answers of `order` and `say`.
     ///   - looks: What the second reviewers said of the changes.
     ///   - sounds: What they said of the doubtful pronunciations.
+    ///   - ordinary: The words that Wiktionary has in small letters.
     /// - Returns: The outcome.
     private static func apply(
         _ entries: [Entry],
         answers: [SpellingAnswer],
         looks: LookAnswers,
-        sounds: SoundAnswers = .empty
+        sounds: SoundAnswers,
+        ordinary: [String]
     ) -> ReviewOutcome {
         ReviewStep(
             inputs: ReviewInputs(
@@ -289,7 +386,8 @@ internal enum SpellingReviewFixture {
             ),
             popularity: [:],
             facts: ReviewFacts(
-                names: MergeFixture.names, wordRanks: [:], placePopulations: [:], evaluation: [])
+                names: MergeFixture.names, wordRanks: [:], placePopulations: [:], evaluation: []),
+            ordinaryWords: Set(ordinary.map { ExactText(SpellingKeys.mergeKey($0)) })
         )
         .apply(to: entries)
     }

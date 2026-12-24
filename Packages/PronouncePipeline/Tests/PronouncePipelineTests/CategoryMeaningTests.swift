@@ -22,7 +22,8 @@ internal struct CategoryMeaningTests {
                 "SNP: science", "SNP: organization, Scottish National Party (AI)",
             ])
         #expect(
-            result.entries.map { $0.entry.pronunciations.map(\.ipa) } == [["snɪp"], ["ˌɛˌsɛnˈpi"]])
+            result.entries.map { $0.entry.pronunciations.map(\.ipa) }
+                == [["snɪp"], ["ˌɛs ˌɛn ˈpi"]])
     }
 
     @Test

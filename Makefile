@@ -175,9 +175,10 @@ endef
 FAULT_SOURCES := Packages/PronouncePipeline/Sources/PronouncePipeline
 FAULT_TESTS := Packages/PronouncePipeline/Tests/PronouncePipelineTests
 FAULT_KIT := Packages/PronounceKit/Sources/PronounceKit
-# Enough untested lines to pull a whole package's coverage under the floor (REQ-DEV-6): the floor
-# is measured over the package, which has thousands of lines.
-FAULT_UNTESTED_LINES := 1000
+# Enough untested lines to pull a whole package's coverage under the floor (REQ-DEV-6), which is
+# measured over the package. The largest, PronouncePipeline, has 19,119 lines, 95.9% of them tested,
+# so 1,300 lines would do (December 23, 2026); 3,000 do up to 33,000 lines, 98% of them tested.
+FAULT_UNTESTED_LINES := 3000
 FAULT_UNUSED := '/// A fault.' 'internal enum Fault {' '    /// Does nothing.' \
 	'    internal static func run() {' '        let unused = 1' '    }' '}'
 # A test that fails, a test that warns, and an import nothing uses. The first is expanded late,
@@ -215,6 +216,19 @@ check-faults-inputs: $(GATE_TOOL) ## Plant a fault in each pinned input and see 
 		printf '%b\n' $(FAULT_DROP_ROW) >> data/drops.tsv)
 	$(call fault,a review answer with a symbol no pronunciation has,test-PronouncePipeline,'REQ-REV-3 every accepted answer.*(failed|recorded an issue)', \
 		sed -i '' 's/ˈæfɛkt/ˈæfɛkq/' data/review/senses-*.jsonl)
+	@# One fault in each later list of the review (REQ-REV-3, R7-40).
+	$(call fault,a link of contexts that is no secure address,test-PronouncePipeline,'REQ-REV-9 every accepted.*[.]contexts .*isLinked', \
+		sed -i '' 's|"link":"https://|"link":"http://|' data/review/contexts-1.jsonl)
+	$(call fault,a corrected description of search with a bar,test-PronouncePipeline,'REQ-REV-9 every accepted.*[.]search .*isCorrection', \
+		sed -i '' 's/"to":"/&|/' data/review/search-*.jsonl)
+	$(call fault,an explainer of order too long for a card,test-PronouncePipeline,'REQ-REV-6 every accepted.*[.]order .*keepsRules', \
+		sed -i '' 's/"use":{"[0-9]*":"/&a text too long to stand on any card /' data/review/order-1.jsonl)
+	$(call fault,an answer of say given twice,test-PronouncePipeline,'REQ-REV-6 every accepted.*[.]say .*inserted', \
+		sed -i '' '1p' data/review/say-2.jsonl)
+	$(call fault,a look that names no change,test-PronouncePipeline,'REQ-REV-10 every accepted look.*isHash', \
+		sed -i '' 's/"id":"/&x/' data/review/looks-1.jsonl)
+	$(call fault,a sound of sounds that is no pronunciation,test-PronouncePipeline,'REQ-REV-15 every accepted.*isStored', \
+		sed -i '' 's/"right":\["/&q/' data/review/sounds-1.jsonl)
 	$(call fault,a missing resolved-versions file,test-PronounceStore,'a resolved file is required', \
 		rm Packages/PronounceStore/Package.resolved)
 	@echo "check-faults-inputs: every planted fault was caught"

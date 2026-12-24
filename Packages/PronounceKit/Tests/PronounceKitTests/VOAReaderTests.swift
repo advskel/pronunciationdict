@@ -75,6 +75,20 @@ internal struct VOAReaderTests {
     }
 
     @Test
+    internal func `D-455 an h after a vowel spelled without one is silent (R7-25)`() throws {
+        #expect(try Self.read("OOH-tahr prah-DEHSH") == "ˈutɑɹ pɹɑˈdɛʃ")
+        #expect(try Self.read("RAH-berht") == "ˈɹɑbɚt")
+        #expect(try Self.read("OWHD-sohn") == "ˈaʊdsoʊn")
+        #expect(try Self.read("blawh-DAA") == "blɔˈdæ")
+        #expect(try Self.read("arh-deh-BIH") == "ɑɹdɛˈbɪ")
+        // VOA's own key page has aah; a second h after a vowel that has one is a sound; and an h
+        // that begins a syllable is one too.
+        #expect(try Self.read("BAAH-ter") == "ˈbætɚ")
+        #expect(try Self.read("FAHHD") == "fɑhd")
+        #expect(try Self.read("TAW-heed") == "ˈtɔhid")
+    }
+
+    @Test
     internal func `REQ-CONV-6 a whole name reads word by word`() throws {
         #expect(try Self.read("fehr-HAHT ah-BAHSS") == "fɛɹˈhɑt ɑˈbɑs")
     }

@@ -34,18 +34,17 @@ public struct CardBuilder: Sendable {
     }
 
     /// The entries without those that say no more than a kind another entry describes one of,
-    /// when the rest give the same pronunciations (REQ-UI-9, D-428).
+    /// when the rest give the same pronunciations (REQ-UI-9, D-428, D-465).
     ///
     /// The dictionaries' *Valdez*, vælˈdɛz, is a surname and "a place", but the place the result
-    /// describes is Valdez, Alaska, vælˈdiz.
+    /// describes is Valdez, Alaska, vælˈdiz. The rest must have every source of a pronunciation
+    /// too, so that no card loses one (REQ-UI-12).
     ///
     /// - Parameter entries: The entries.
     /// - Returns: The entries that say something.
     private static func telling(_ entries: [Entry]) -> [Entry] {
         entries.filter { entry in
-            // A bare person has a sound that is the person's own (D-425), and is not listed anyway
-            // beside a name (REQ-UI-10).
-            guard entry.isBare, entry.kind != .person else {
+            guard entry.isBare else {
                 return true
             }
             let others = entries.filter { other in
@@ -65,9 +64,11 @@ public struct CardBuilder: Sendable {
         }
     }
 
-    /// What names the meanings a sound that is not the card's own belongs to (REQ-UI-11): those
-    /// that give it its label `local` or `self`, with the label (D-422), or, when the card's first
-    /// meaning is not said so, those that are.
+    /// What names the meanings a sound that is not the card's own belongs to (REQ-UI-11).
+    ///
+    /// They are those that give it its label `local` or `self`, with the label (D-422), or, when
+    /// the card's first meaning is not said so, those that are. A meaning that says nothing but its
+    /// kind is named only when no other is.
     ///
     /// - Parameters:
     ///   - sound: The sound.
@@ -79,8 +80,7 @@ public struct CardBuilder: Sendable {
     {
         let givers = zip(entries, meanings).filter { sound.isLocalOrOwn(by: $0.0) }
         if !givers.isEmpty {
-            return distinct(
-                givers.map { DisplayTexts.name(of: $0.1, labeled: sound.label) })
+            return names(of: givers.map(\.1), labeled: sound.label)
         }
         let speakers = zip(entries, meanings).filter { entry, _ in
             entry.pronunciations.contains(where: sound.forms.contains)
@@ -89,8 +89,24 @@ public struct CardBuilder: Sendable {
             return []
         }
         return Array(
-            distinct(speakers.map { DisplayTexts.name(of: $0.1, labeled: nil) })
-                .prefix(FlowConstants.meaningsShown))
+            names(of: speakers.map(\.1), labeled: nil).prefix(FlowConstants.meaningsShown))
+    }
+
+    /// The names of some meanings beside a sound, each once, without those that are only a kind
+    /// when others are more: *Salina* səˈlinə is the "surname and given name", and "Place" beside
+    /// it would say nothing (REQ-UI-11).
+    ///
+    /// - Parameters:
+    ///   - meanings: The meanings.
+    ///   - label: The label `local` or `self` they give the sound, if any.
+    /// - Returns: The names.
+    private static func names(of meanings: [CardMeaning], labeled label: PronunciationLabel?)
+        -> [String]
+    {
+        let telling = meanings.filter { !$0.isOnlyKind || !$0.sense.isEmpty }
+        return distinct(
+            (telling.isEmpty ? meanings : telling)
+                .map { DisplayTexts.name(of: $0, labeled: label) })
     }
 
     /// The part in parentheses of an entry's context when the rest is its spelling, as Wikipedia
@@ -157,10 +173,13 @@ public struct CardBuilder: Sendable {
 
     /// The card of a favorite's copy (REQ-USR-2).
     ///
+    /// The copy is one card already, so all of its entries are on it, whatever a result would do
+    /// with them.
+    ///
     /// - Parameter entries: The copy's entries, as `EntryCard.entries` gave them.
     /// - Returns: The card, the same one the copy was made of; nil for no entry.
     internal func card(ofCopy entries: [Entry]) -> EntryCard? {
-        cards(for: entries, typed: entries.first?.spelling ?? "").first
+        card(position: 0, entries: entries)
     }
 
     /// The card of some entries that share a sound (REQ-UI-10, REQ-UI-11).
@@ -212,8 +231,9 @@ public struct CardBuilder: Sendable {
         )
     }
 
-    /// One pronunciation of a card, joined from the forms its entries give: the text most of
-    /// their sources give, all their sources and references, and each note once (REQ-UI-11).
+    /// One pronunciation of a card, joined from the forms its entries give: the text most of the
+    /// first one's sources give, all their sources and references, and each note once
+    /// (REQ-UI-11).
     ///
     /// - Parameters:
     ///   - sound: The forms and the label.
@@ -273,10 +293,17 @@ public struct CardBuilder: Sendable {
     /// of texts that as many give, the one from the highest-ranked source, then the first in
     /// code-point order (REQ-UI-11).
     ///
+    /// Only the texts that are one sound with the first form count, and not one that only reads the
+    /// same (D-464): *the* shows its first entry's ðə, however many sources give ðʌ.
+    ///
     /// - Parameter forms: The sound's forms, at least one.
     /// - Returns: The first form with that text.
     private func mostGiven(of forms: [Pronunciation]) -> Pronunciation {
-        let texts = Dictionary(grouping: forms, by: \.ipa).map { text, forms in
+        let keys = SameSoundKey.cardKeys(of: forms.compactMap(\.americanIPA))
+        let key = { (form: Pronunciation) in form.americanIPA.flatMap { keys[$0] } }
+        let first = key(forms[0])
+        let same = forms.filter { key($0) == first }
+        let texts = Dictionary(grouping: same, by: \.ipa).map { text, forms in
             let sources = Set(forms.flatMap(\.sources))
             let rank = sources.map { ranks[$0] ?? Int.max }.min() ?? Int.max
             return (text: text, order: (-sources.count, rank))

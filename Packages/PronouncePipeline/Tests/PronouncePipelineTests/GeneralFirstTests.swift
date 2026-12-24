@@ -105,4 +105,43 @@ internal struct GeneralFirstTests {
             ])
         #expect(koch == ["name", "word", "person Ed Koch", "person Robert Koch"])
     }
+
+    @Test
+    internal func `D-464 two first sounds that are respelled alike share a card`() throws {
+        // Both are muh-RAN.
+        let moran = try Self.order(
+            "Moran", [Meaning(.person, "Jason Moran", "məˈɹæn"), Meaning(.name, "", "mʌˈɹæn")])
+        #expect(moran == ["name", "person Jason Moran"])
+    }
+
+    @Test
+    internal func `D-452 a word with a context is no plain one`() throws {
+        let april = try Self.order(
+            "April",
+            [Meaning(.person, "April Ryan", "ˈeɪpɹəl"), Meaning(.word, "Easter", "ˈeɪpɹəl")])
+        #expect(april == ["person April Ryan", "word Easter"])
+    }
+
+    @Test
+    internal func `D-452 an entry without an American sound shares no card`() throws {
+        // Each has only its original-language pronunciation, so no card shows either.
+        let german = try #require(LanguageTag("de"))
+        var entries = try [(EntryKind.person, "Robert Koch"), (.name, "")].map { kind, context in
+            try Entry(
+                spelling: "Koch",
+                kind: kind,
+                pronunciations: [
+                    try Pronunciation(
+                        ipa: "kɔx",
+                        language: german,
+                        label: .original,
+                        sources: [SourceCode(rawValue: "wikipedia")],
+                        confidence: 1)
+                ],
+                context: context
+            )
+        }
+        GeneralFirst.apply(to: &entries)
+        #expect(entries.map(\.kind) == [.person, .name])
+    }
 }

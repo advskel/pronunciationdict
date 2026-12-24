@@ -174,6 +174,48 @@ internal struct SenseStepTests {
     }
 
     @Test
+    internal func `REQ-REV-4 a group with an original-language sound alone is none`() throws {
+        let resume = try MergeFixture.borrowed(
+            "wiktionary", "resume", .word, ["ɹɪˈzum", "ˈɹizum"], original: ("fr", "ʁe.zy.me"))
+        let noun = SenseGroup(
+            sounds: [SenseSound(ipa: "ʁe.zy.me", lang: "fr")], parts: ["noun"], hint: nil)
+        let result = try Self.merge(
+            [resume], "resume", [Self.group(["verb"], ["ɹɪˈzum", "ˈɹizum"]), noun])
+        #expect(Self.lines(result) == ["word: ɹɪˈzum, ˈɹizum, ʁe.zy.me"])
+        #expect(result.review.whole == 1 && result.review.split == 0)
+    }
+
+    @Test
+    internal func `REQ-REV-4 the word's description goes to the noun alone`() throws {
+        // The first sound is the verb's and the noun's; a description is of a thing.
+        let bass = try MergeFixture.tagged(
+            "wiktionary", "bass", [("bæs", [.noun, .verb]), ("beɪs", [.noun])])
+        var merger = Merger(names: MergeFixture.names, wordRanks: [:])
+        merger.senses = SenseAnswers([
+            SenseAnswer(
+                spelling: "bass",
+                groups: [
+                    Self.group(["verb"], ["bæs"]), Self.group(["noun"], ["bæs"]),
+                    Self.group(["noun"], ["beɪs"]),
+                ])
+        ])
+        merger.categories = CategoryAnswers(
+            spellings: [
+                SpellingCategories(
+                    key: "bass",
+                    spelling: "bass",
+                    meanings: [CategoryFixture.meaning(.word, "bæs", detail: "Fish of the sea")])
+            ],
+            topics: [],
+            series: [:]
+        )
+        #expect(
+            Self.lines(try merger.merge([bass])) == [
+                "word | verb: bæs", "word | noun | Fish of the sea: bæs", "word | noun: beɪs",
+            ])
+    }
+
+    @Test
     internal func `D-438 the override list's order and notes come first`() throws {
         let the = [
             try MergeFixture.tagged(

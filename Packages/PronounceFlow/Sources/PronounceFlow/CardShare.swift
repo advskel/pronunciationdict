@@ -24,9 +24,9 @@ internal struct CardShare {
     /// sound; they place the card (REQ-UI-9).
     internal private(set) var owners: [Int] = []
 
-    /// The pronunciations the card shows of each of its entries, the card's own sound first, by
-    /// the entry's place among the result's.
-    private var shown: [Int: [Pronunciation]] = [:]
+    /// The places of the pronunciations the card shows of each of its entries, in the entry's own
+    /// order, by the entry's place among the result's.
+    private var shown: [Int: [Int]] = [:]
 
     /// Makes an empty share.
     ///
@@ -61,8 +61,9 @@ internal struct CardShare {
     private static func shares(ofGroup group: [Int], cardKey: String, in entries: [Entry])
         -> [Self]
     {
-        // D-215: two forms are the same sound as the forms of the whole group link them.
-        let keys = SameSoundKey.cardKeys(
+        // D-215, D-464: two forms are the same sound as the forms of the whole group link them, and
+        // so are two that read the same.
+        let keys = SameSoundKey.readingKeys(
             of: group.flatMap { entries[$0].pronunciations.compactMap(\.americanIPA) })
         let homes = group.map { index in
             let first = entries[index].pronunciations.lazy.compactMap(\.americanIPA).first
@@ -71,13 +72,13 @@ internal struct CardShare {
         let carded = Set(homes)
         var shares: [Sound: Self] = [:]
         for (index, home) in zip(group, homes) {
-            let entry = entries[index]
-            let parts = Dictionary(grouping: entry.pronunciations) { pronunciation in
-                let own = pronunciation.americanIPA.flatMap { keys[$0] }.map(Sound.first)
+            let pronunciations = entries[index].pronunciations
+            let parts = Dictionary(grouping: pronunciations.indices) { place in
+                let own = pronunciations[place].americanIPA.flatMap { keys[$0] }.map(Sound.first)
                 return own.flatMap { carded.contains($0) ? $0 : nil } ?? home
             }
-            for (sound, pronunciations) in parts {
-                shares[sound, default: Self(cardKey: cardKey)].shown[index] = pronunciations
+            for (sound, places) in parts {
+                shares[sound, default: Self(cardKey: cardKey)].shown[index] = places
             }
             shares[home]?.owners.append(index)
         }
@@ -88,7 +89,9 @@ internal struct CardShare {
     /// what they name, join that card's (REQ-UI-9, D-412, D-428).
     ///
     /// *Washington* is said two ways, and the state, the president, and the surname are each said
-    /// both, so two cards would list the same things.
+    /// both, so two cards would list the same things. The card keeps the earlier one's place, and
+    /// its own sound is that of what it names first (D-463): *Even*, typed with a capital, shows
+    /// the word's EE-vuhn, and the name's uh-VEN after it.
     ///
     /// - Parameters:
     ///   - shares: The shares, in the order of their cards.
@@ -96,12 +99,18 @@ internal struct CardShare {
     /// - Returns: The shares that keep a card, in the same order.
     internal static func joined(_ shares: [Self], of entries: [Entry]) -> [Self] {
         var kept: [Self] = []
-        for share in shares where !kept.contains(where: { share.isTwin(of: $0, in: entries) }) {
+        for share in shares {
+            let isTwin = kept.contains { earlier in
+                share.isTwin(of: earlier, among: kept, in: entries)
+            }
+            guard !isTwin else {
+                continue
+            }
             let place = kept.firstIndex { share.repeats($0, in: entries) }
             if let place {
-                // The earlier card's own sound stays first in every entry, so that a favorite's
-                // copy makes the same card again (REQ-USR-2).
-                kept[place].shown.merge(share.shown) { $0 + $1 }
+                // D-463: each entry has its pronunciations in its own order, so the first one's
+                // first is the card's own sound.
+                kept[place].shown.merge(share.shown) { ($0 + $1).sorted() }
             } else {
                 kept.append(share)
             }
@@ -109,20 +118,20 @@ internal struct CardShare {
         return kept
     }
 
-    /// An entry with other pronunciations: some of its own, or all in another order.
+    /// An entry with only some of its pronunciations.
     ///
     /// - Parameters:
     ///   - entry: The entry.
-    ///   - pronunciations: Those to show, at least one, in their order.
+    ///   - places: The places of those to show, at least one, in order.
     /// - Returns: The entry with them.
-    private static func entry(_ entry: Entry, showing pronunciations: [Pronunciation]) -> Entry {
-        guard pronunciations != entry.pronunciations else {
+    private static func entry(_ entry: Entry, showing places: [Int]) -> Entry {
+        guard places.count < entry.pronunciations.count else {
             return entry
         }
         let kept = try? Entry(
             spelling: entry.spelling,
             kind: entry.kind,
-            pronunciations: pronunciations,
+            pronunciations: places.map { entry.pronunciations[$0] },
             context: entry.context,
             detail: entry.detail,
             isDetailFromAI: entry.isDetailFromAI,
@@ -134,29 +143,35 @@ internal struct CardShare {
 
     /// Whether an entry names nothing but what another does (REQ-UI-9, D-428).
     ///
-    /// Of a name the detail says only whether it is a surname, a given name, or both.
+    /// Of a name the detail says only whether it is a surname, a given name, or both. An entry
+    /// without a sense or a detail says no more than any other of its kind and context: *viz.*
+    /// names nothing but what *viz*, the adverb, does.
     ///
     /// - Parameters:
     ///   - entry: The entry.
     ///   - other: The other.
     /// - Returns: True when it says no more than the other's kind, or the same.
     private static func names(_ entry: Entry, as other: Entry) -> Bool {
-        guard entry.kind == other.kind, entry.context == other.context, entry.sense == other.sense
-        else {
+        guard entry.kind == other.kind, entry.context == other.context else {
             return false
         }
-        return entry.kind == .name || entry.detail == nil || entry.detail == other.detail
+        if entry.sense.isEmpty, entry.detail == nil {
+            return true
+        }
+        return entry.sense == other.sense
+            && (entry.kind == .name || entry.detail == nil || entry.detail == other.detail)
     }
 
     /// Whether the card would only repeat an earlier one of the same spelling (REQ-UI-9).
     ///
     /// It does when each of its entries is on that card already (D-412), or adds nothing to it
     /// (D-428): one that says no more than a kind the earlier card describes one of, as the
-    /// dictionaries' *Cerritos*, a place, does beside Cerritos, California; or the name alone,
-    /// when the two cards' own sounds are nearly the same, as *Raleigh* ˈɹɔli does beside
-    /// Raleigh, North Carolina, ˈɹɑli, or when something else is said both ways, as the pastry
-    /// *croissant* is. A place or a person keeps its card, however little its sound differs:
-    /// Peabody, Massachusetts, is ˈpibədi and the surname ˈpiˌbɑdi.
+    /// dictionaries' *Cerritos*, a place, does beside Cerritos, California, or *Warhol*, a person,
+    /// beside Andy Warhol (D-465); or the name alone, when the two cards' own sounds are nearly
+    /// the same, as *Raleigh* ˈɹɔli does beside Raleigh, North Carolina, ˈɹɑli, or when something
+    /// else is said both ways, as the pastry *croissant* is. A place or a person that is named
+    /// keeps its card, however little its sound differs: Peabody, Massachusetts, is ˈpibədi and
+    /// the surname ˈpiˌbɑdi.
     ///
     /// - Parameters:
     ///   - earlier: The earlier card's share.
@@ -176,7 +191,7 @@ internal struct CardShare {
         return shown.keys.allSatisfy { index in
             let entry = entries[index]
             let isDescribed =
-                entry.isBare && entry.kind != .person
+                entry.isBare
                 && earlier.shown.keys.contains { other in
                     entries[other].kind == entry.kind && !entries[other].isBare
                 }
@@ -185,33 +200,67 @@ internal struct CardShare {
         }
     }
 
-    /// Whether the card is an earlier one again, of a spelling with the same letters: it is said
-    /// the same and names nothing that card does not (REQ-UI-9, D-428), as *O'Brien* beside
-    /// *Obrien*, *Dr.* beside *Dr*, and *it's* beside *its*.
+    /// Whether the card is an earlier one again, of a spelling with the same letters: it is said or
+    /// reads the same and names nothing that card does not (REQ-UI-9, D-428, D-464), as *O'Brien*
+    /// beside *Obrien*, *Dr.* beside *Dr*, and *it's* beside *its*.
+    ///
+    /// No ɝ is read as ɚ here, as it is within one spelling: *per cent*, PUR SENT, keeps its card
+    /// beside *percent*, per-SENT.
+    ///
+    /// Beside a word split by its parts of speech, a spelling that does not say which it is, as
+    /// *viz.* beside *viz*, must also have no sound that the earlier cards lack: *secondhand* has
+    /// one that *second hand* has not, and keeps its card.
     ///
     /// - Parameters:
     ///   - earlier: The earlier card's share.
+    ///   - kept: Every earlier card's share.
     ///   - entries: The result's entries.
     /// - Returns: True when it is, and need not show.
-    private func isTwin(of earlier: Self, in entries: [Entry]) -> Bool {
+    private func isTwin(of earlier: Self, among kept: [Self], in entries: [Entry]) -> Bool {
         guard cardKey != earlier.cardKey, letters == earlier.letters,
             let own = ownSound(in: entries), let other = earlier.ownSound(in: entries),
             own.isSameSound(as: other)
+                || RespellingConverter.respell(own) == RespellingConverter.respell(other)
         else {
             return false
         }
-        let named = earlier.shown.keys.map { entries[$0] }
-        return shown.keys.map { entries[$0] }.allSatisfy { entry in
-            named.contains { Self.names(entry, as: $0) }
+        let (mine, named) = (shown.keys.map { entries[$0] }, earlier.shown.keys.map { entries[$0] })
+        guard mine.allSatisfy({ entry in named.contains { Self.names(entry, as: $0) } }) else {
+            return false
         }
+        let isBesideSplitWord =
+            mine.allSatisfy(\.sense.isEmpty) && named.contains { !$0.sense.isEmpty }
+        return !isBesideSplitWord
+            || addsNoSound(to: kept.filter { $0.letters == letters }, in: entries)
     }
 
-    /// The card's own sound: the first American English pronunciation of its first owner.
+    /// Whether each of the card's American English sounds is on one of some other cards.
+    ///
+    /// - Parameters:
+    ///   - others: The other cards' shares.
+    ///   - entries: The result's entries.
+    /// - Returns: True when they have them all.
+    private func addsNoSound(to others: [Self], in entries: [Entry]) -> Bool {
+        let own = sounds(in: entries)
+        let heard = others.flatMap { $0.sounds(in: entries) }
+        let keys = SameSoundKey.readingKeys(of: own + heard)
+        return Set(own.map { keys[$0] }).isSubset(of: heard.map { keys[$0] })
+    }
+
+    /// The card's American English pronunciations, its own sound first (D-463).
+    ///
+    /// - Parameter entries: The result's entries.
+    /// - Returns: The pronunciations, in the order of the entries.
+    private func sounds(in entries: [Entry]) -> [AmericanIPA] {
+        self.entries(of: entries).flatMap(\.pronunciations).compactMap(\.americanIPA)
+    }
+
+    /// The card's own sound: the first American English pronunciation it shows (D-463).
     ///
     /// - Parameter entries: The result's entries.
     /// - Returns: The sound, or nil for an entry without one.
     private func ownSound(in entries: [Entry]) -> AmericanIPA? {
-        owners.first.flatMap { entries[$0].pronunciations.lazy.compactMap(\.americanIPA).first }
+        sounds(in: entries).first
     }
 
     /// The card's entries, each with only the pronunciations the card shows.
@@ -220,6 +269,6 @@ internal struct CardShare {
     /// - Returns: The card's, in the same order.
     internal func entries(of entries: [Entry]) -> [Entry] {
         shown.sorted { $0.key < $1.key }
-            .map { index, pronunciations in Self.entry(entries[index], showing: pronunciations) }
+            .map { index, places in Self.entry(entries[index], showing: places) }
     }
 }

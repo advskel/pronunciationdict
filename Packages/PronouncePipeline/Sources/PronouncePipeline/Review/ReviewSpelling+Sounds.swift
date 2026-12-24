@@ -9,7 +9,8 @@ extension ReviewSpelling {
     /// - Returns: The pronunciations with the questions about them.
     internal func doubts(by answer: SpellingAnswer) -> [SoundDoubt] {
         var doubts: [SoundDoubt] = []
-        for ipa in answer.doubts {
+        var seen: Set<String> = []
+        for ipa in answer.doubts where seen.insert(ipa).inserted {
             guard let number = cards.sounds.firstIndex(of: ipa) else {
                 continue
             }
@@ -19,14 +20,31 @@ extension ReviewSpelling {
                     ipa, in: index, among: own.count > 1 ? own : cards.sounds, proposed: nil)
             }
         }
-        if list == .say, let theirs = answer.ipa.flatMap({ try? AmericanIPA($0) }),
-            let first = firstSound, let ours = first.americanIPA, let index = cards.shown.first,
-            PronunciationScore(answer: theirs, accepted: [ours]).distance == .far
-        {
-            doubts += doubt(
-                first.ipa, in: index, among: [first.ipa, theirs.text], proposed: theirs.text)
+        return doubts + (list == .say ? heard(by: answer) : [])
+    }
+
+    /// The doubt about the first sound of the spelling's first meaning, where a reviewer who was
+    /// not shown it says another (REQ-REV-15): one far from ours; or any other than ours where only
+    /// CMUdict gives ours, whose names are as often wrong as right (D-456).
+    ///
+    /// - Parameter answer: The accepted answer to a line of `say` about that meaning.
+    /// - Returns: The pronunciation with its question, or none.
+    internal func heard(by answer: SpellingAnswer) -> [SoundDoubt] {
+        guard let theirs = answer.ipa.flatMap({ try? AmericanIPA($0) }), let first = firstSound,
+            let index = cards.shown.first
+        else {
+            return []
         }
-        return doubts
+        let own = cards.soundsOf[index].map { cards.sounds[$0] }
+        let distance = PronunciationScore(
+            answer: theirs, accepted: own.compactMap { try? AmericanIPA($0) }
+        ).distance
+        guard distance == .far || (first.isGuessed && distance != .same) else {
+            return []
+        }
+        // Ours comes first, in the text its entry has.
+        let ours = [first.ipa] + own.filter { !first.isSound($0) }
+        return doubt(first.ipa, in: index, among: ours + [theirs.text], proposed: theirs.text)
     }
 
     /// The change to a pronunciation that the second reviewer writes, finding none of a line's
@@ -52,7 +70,7 @@ extension ReviewSpelling {
     ///   - ipa: The pronunciation.
     ///   - index: The meaning's entry, by its place among the group's entries.
     ///   - sounds: The pronunciations to choose among.
-    ///   - proposed: The first reviewer's own, if it is far from ours.
+    ///   - proposed: The first reviewer's own, if it was given without having seen ours.
     /// - Returns: The pronunciation with its question; none for a meaning that no line lists.
     private func doubt(_ ipa: String, in index: Int, among sounds: [String], proposed: String?)
         -> [SoundDoubt]
@@ -73,7 +91,7 @@ extension ReviewSpelling {
                 place: place,
                 entry: entry,
                 sources: own.sources,
-                hasOthers: cards.soundsOf[index].count > 1,
+                sounds: cards.soundsOf[index].map { cards.sounds[$0] },
                 question: SoundQuestion(
                     spelling: question.spelling,
                     about: meaning.text(isMarked: true),
@@ -82,7 +100,7 @@ extension ReviewSpelling {
                     doubted: ipa,
                     proposed: proposed,
                     popularity: question.popularity,
-                    basis: "\(group.fingerprint) \(place)"
+                    basis: "\(question.fingerprint) \(place)"
                 )
             )
         ]

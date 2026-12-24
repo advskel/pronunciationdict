@@ -90,8 +90,8 @@ the chunks are those of `05` §4.2, run as the category pass's are, with these d
 |---|---|---|
 | `senses` | which sounds of a word go with which use (REQ-REV-2) | `INSTRUCTIONS.md` |
 | `contexts`, `search` | whether a source confirms what the AI wrote (REQ-REV-9) | `INSTRUCTIONS-contexts.md`, `INSTRUCTIONS-search.md` |
-| `order` | what comes first, for a spelling with several meanings or sounds (REQ-REV-5) | `INSTRUCTIONS-order.md` |
-| `say` | how each other spelling is said, stage B before stage C (REQ-REV-7) | `INSTRUCTIONS-say.md` |
+| `order` | what comes first, for a spelling with several meanings or sounds (REQ-REV-5); once more after an added meaning, or where a use has no words (REQ-REV-13) | `INSTRUCTIONS-order.md` |
+| `say` | how each other spelling is said, stage B before stage C, and then the first sound of the others that only CMUdict's family gives (REQ-REV-7) | `INSTRUCTIONS-say.md` |
 | `sounds` | each pronunciation that an accepted answer doubts or is far from, beside the others (REQ-REV-15) | `INSTRUCTIONS-sounds.md` |
 | `looks` | each change proposed by an accepted answer, asked again (REQ-REV-10) | `INSTRUCTIONS-looks.md` |
 
@@ -111,10 +111,11 @@ the chunks are those of `05` §4.2, run as the category pass's are, with these d
   comes before `order`. Run it again before a last `search`, which otherwise lists what is answered
   already. `search` takes the lines `contexts` left `open`, and its subagent is
   `dictionary-searcher`, which searches the web.
-- The subagent of the other lists is `dictionary-reviewer` (P-REV-1), or `dictionary-reviewer-low` for a chunk at low
-  effort, which is then checked with `--effort low`. Its prompt holds the list's instructions whole,
-  and the parts go to `data/work/review/<chunk>.part-<n>.jsonl`. Never tell it that lines are hidden
-  among the others, nor which version of a `looks` line, or which sound of a `sounds` line, is today's.
+- The subagent of `senses` and `sounds` is `dictionary-reviewer`, and that of `contexts`, `order`,
+  `say`, and `looks` is `dictionary-reviewer-low` (P-REV-1); `check-review` logs the list's effort and
+  takes no other. Its prompt holds the list's instructions whole, and the parts go to
+  `data/work/review/<chunk>.part-<n>.jsonl`. Never tell it that lines are hidden among the others, nor
+  which version of a `looks` line, or which sound of a `sounds` line, is today's.
 - Accepted chunks are committed together, one commit a group, with `data/review/log.jsonl`, and for
   `say` each chunk's `.seen` file, which names the lines it covered (REQ-REV-14).
 - An answer that names the AI's maker or its model (D-312) has that part taken out by hand.

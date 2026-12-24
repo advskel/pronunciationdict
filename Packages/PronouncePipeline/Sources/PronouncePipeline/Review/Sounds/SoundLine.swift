@@ -57,7 +57,7 @@ internal struct SoundLine: ReviewLine {
         let right = try question.sounds(named: answer.letters)
         var own: String?
         if right.isEmpty, let given = answer.ipa {
-            own = try SpellingRules.american(given, near: nil).text
+            own = try SpellingRules.american(given, near: []).text
         }
         return SoundAnswer(
             identity: question.identity, spelling: question.spelling, right: right, own: own)

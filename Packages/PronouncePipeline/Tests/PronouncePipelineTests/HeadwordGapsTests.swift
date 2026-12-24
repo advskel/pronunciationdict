@@ -42,6 +42,8 @@ internal struct HeadwordGapsTests {
             // the third and one of the fourth.
             "walk\tword\tboth", "walks\tword\tboth", "Worcester walk\tword\tfirst",
             "zorbine walk\tword\tfirst",
+            // In capitals it is no past tense of *walk* (D-461).
+            "WALKED\tword\tfrequency",
             // An accepted chunk of another list, and a waiting one, answer these (REQ-GEN-6).
             "Kaur\tname\tsecond", "CeraVe\tname\tsecond", "zufkin\tword\tsecond",
         ]
@@ -56,7 +58,7 @@ internal struct HeadwordGapsTests {
         #expect(canaries.count == PipelineConstants.canariesPerChunk)
         #expect(
             try chunk.lines().filter { !canaries.contains($0) }.map(\.text) == [
-                "HDMI", "Zorbeck", "zufkin", "zorbine walk",
+                "HDMI", "Zorbeck", "zufkin", "zorbine walk", "WALKED",
             ])
     }
 

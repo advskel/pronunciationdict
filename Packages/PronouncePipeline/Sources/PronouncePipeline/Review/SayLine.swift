@@ -1,9 +1,9 @@
 import PronounceKit
 
 /// A line of the review's list `say`, asked or hidden (REQ-REV-7, REQ-REV-11): a spelling with one
-/// meaning and one sound.
+/// meaning and one sound, or the first meaning of one with more.
 internal struct SayLine: ReviewLine {
-    /// What it asks: one meaning, and our sound, which the line does not show.
+    /// What it asks: one meaning, and our sounds, which the line does not show.
     internal var question: OrderQuestion
 
     /// What a right answer says, for a hidden line.
@@ -84,10 +84,9 @@ internal struct SayLine: ReviewLine {
             return kept
         }
         // REQ-REV-14: compared in General American form.
-        let own = try? AmericanIPA(ours)
+        let own = question.sounds.compactMap { try? AmericanIPA($0) }
         let theirs = try SpellingRules.american(given, near: own)
-        let isSame =
-            own.map { PronunciationScore(answer: theirs, accepted: [$0]).isExact } ?? false
+        let isSame = PronunciationScore(answer: theirs, accepted: own).isExact
         kept.ipa = isSame ? nil : theirs.text
         return kept
     }

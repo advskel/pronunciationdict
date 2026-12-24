@@ -204,9 +204,12 @@ internal enum PipelineConstants {
         moby, generated,
     ]
 
+    /// P-SRC: the family of CMUdict and of AmEPD, which is made from it.
+    internal static let cmuFamily = "cmu"
+
     /// P-SRC: the family of each source; a source not listed is a family of its own.
     internal static let families: [SourceCode: String] = [
-        misakiGold: "misaki", misakiSilver: "misaki", amepd: "cmu", cmudict: "cmu",
+        misakiGold: "misaki", misakiSilver: "misaki", amepd: cmuFamily, cmudict: cmuFamily,
     ]
 
     /// P-SRC: the sources that give no capital letters.

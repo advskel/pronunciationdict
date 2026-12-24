@@ -31,7 +31,7 @@ internal struct SoundGroupsTests {
         #expect(teleport.pronunciations.count == 1)
         #expect(teleport.pronunciations.first?.sources.count == 3)
         let cia = try #require(MergeFixture.entry(result, "CIA", .word))
-        #expect(cia.pronunciations.map(\.ipa) == ["ˌsiˌaɪˈeɪ"])
+        #expect(cia.pronunciations.map(\.ipa) == ["ˌsi ˌaɪ ˈeɪ"])
         #expect(cia.pronunciations.first?.sources.count == 2)
         #expect(MergeFixture.entry(result, "extract", .word)?.pronunciations.count == 2)
     }

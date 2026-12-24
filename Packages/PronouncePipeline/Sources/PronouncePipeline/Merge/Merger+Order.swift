@@ -98,15 +98,23 @@ extension Merger {
     /// Such entries would be one to a reader and would have no order between them, so the
     /// build fails with the spelling instead of writing them.
     ///
-    /// - Parameter entries: The entries, in any order.
+    /// Of what the review makes, two things of one kind may also differ in what is said of them
+    /// alone (D-458): *Zion*, a hill in Jerusalem and a national park.
+    ///
+    /// - Parameters:
+    ///   - entries: The entries, in any order.
+    ///   - isReviewed: Whether the review has made them.
     /// - Throws: `PipelineError.mergeFailed` for the first that another before it equals.
-    internal static func checkDistinct(_ entries: [Entry]) throws(PipelineError) {
+    internal static func checkDistinct(_ entries: [Entry], isReviewed: Bool)
+        throws(PipelineError)
+    {
         var seen: Set<[ExactText]> = []
         for entry in entries {
             // REQ-ENT-2: a word's entries differ in their senses, or else in how they begin.
             let sense = PronunciationTag.text(of: entry.sense)
             let first = sense == nil ? "" : entry.pronunciations.first?.ipa ?? ""
-            let texts = [entry.kind.code, entry.spelling, entry.context, sense ?? "", first]
+            let told = isReviewed && entry.isToldByDetail ? entry.detail ?? "" : ""
+            let texts = [entry.kind.code, entry.spelling, entry.context, sense ?? "", first, told]
                 .map(ExactText.init)
             guard seen.insert(texts).inserted else {
                 throw .mergeFailed(
@@ -133,7 +141,7 @@ extension Merger {
     /// - Throws: `PipelineError.mergeFailed` for two entries that share a kind, a spelling, and
     ///   a context.
     internal func sorted(_ outcome: CategoryOutcome) throws(PipelineError) -> [Entry] {
-        try Self.checkDistinct(outcome.drafts.map(\.entry))
+        try Self.checkDistinct(outcome.drafts.map(\.entry), isReviewed: false)
         let places = EntryPlace.places(of: outcome.drafts)
         let placed = zip(outcome.drafts, places).map { draft, place in
             let entry = draft.entry

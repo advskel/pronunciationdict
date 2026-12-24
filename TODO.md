@@ -11,14 +11,6 @@ the Swift 6 language mode (M0); the contact address for Wikipedia
 (M20); the licensing obligations, the privacy policy, the public
 repository, and the budgets (M22).
 
-## When the owner chooses
-
-- [ ] Override lines for names and words that begin wrongly because no source gives them right
-      (D-182 asks for two published sources each, and the owner's approval): *Mahler* (Gustav,
-      ˈmɑlɚ; the only Mahler with an entry is Rick, ˈmeɪlɚ), *Assad* (Bashar), and *Berle* (Milton)
-      (D-425). Typed in small
-      letters, *amor* begins with the surname's ˈæmɚ, not the Spanish word's ˈɑmɔɹ (D-429).
-
 ## Any time
 - [ ] Look for second sources for the override list's candidates that M12's planning left out
       (D-182, D-185). Sources disagree for Raynham (rain-ham or rain-um), Mattapoisett, Tewksbury,
@@ -58,7 +50,7 @@ repository, and the budgets (M22).
 - Android (D-2).
 - Searching by sound.
 - Syllable splits in compounds (O-157, D-347): version 1 puts every stress mark at the start of
-  the longest legal onset, so *walkway* respells WAW-kway, *lifeline* LY-flyn, *Antwerp*
+  the longest legal onset, so *walkway* respells WAW-kway, *lifeline* LĪ-flīn, *Antwerp*
   AN-twurp, and *Pittsfield* PIT-sfeeld. Measured on December 19, 2026: Wiktionary marks the
   split elsewhere in 2,904 of its 157,018 American pronunciations (1.8%, such as /ˈwɔkˌweɪ/);
   CMUdict, Misaki, Moby, and AmEPD mark no syllables and would outvote it in the stored text

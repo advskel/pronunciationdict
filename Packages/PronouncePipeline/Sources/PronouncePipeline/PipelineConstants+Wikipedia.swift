@@ -139,6 +139,20 @@ extension PipelineConstants {
     /// D-167: the `background` value of a musical group.
     internal static let groupBackground = "group_or_band"
 
+    /// D-455: how a short description begins that speaks of the page and not of its subject, in
+    /// small letters.
+    internal static let pageDescriptionStarts = [
+        "index of ", "list about ", "list and ", "list for ", "list of ", "navigational template ",
+        "overview of and topical guide ", "page discussing ", "series of articles ",
+        "sub-list of ", "sublist of ", "topics referred to ",
+    ]
+
+    /// D-455: what a short description says, wherever it stands, only when it speaks of the page,
+    /// in small letters.
+    internal static let pageDescriptionPhrases = [
+        "disambiguation", "name list", "prosopographical list", "set index", "wikipedia article",
+    ]
+
     /// D-167: the endings of a title that give `name`.
     internal static let nameTitleEndings = [" (surname)", " (given name)", " (name)"]
 

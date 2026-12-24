@@ -1,12 +1,12 @@
 {
   "date": "2026-12-23",
-  "revision": 4,
+  "revision": 5,
   "sources": [
     {
       "code": "override",
       "name": "Override list",
       "url": "https://github.com/advskel/pronunciationdict/blob/main/data/overrides.jsonl",
-      "version": "2026-12-21",
+      "version": "2026-12-23",
       "license": "CC-BY-SA-4.0",
       "credit": "Written and checked by hand for this dictionary",
       "files": []
@@ -17,7 +17,7 @@
       "url": "https://en.wikipedia.org/",
       "version": "lead sections of the articles that use {{IPAc-en}}, through the API, crawled 2026-12-15",
       "license": "CC-BY-SA-4.0",
-      "credit": "Wikipedia (en.wikipedia.org), by its contributors, under CC BY-SA 4.0; pronunciations converted to American English IPA, and each linked to its article",
+      "credit": "Wikipedia (en.wikipedia.org), by its contributors, under CC BY-SA 4.0; pronunciations converted to American English IPA, and each linked to its article; descriptions taken from its articles, or corrected by them",
       "files": [
         {
           "name": "wikipedia-2026-12-15.jsonl.gz",
@@ -371,7 +371,7 @@
       "url": "https://en.wikipedia.org/",
       "version": "the articles of the spellings the AI described, through the API, asked 2026-12-23",
       "license": "CC-BY-SA-4.0",
-      "credit": "Wikipedia (en.wikipedia.org), by its contributors, under CC BY-SA 4.0; read only to confirm or correct descriptions, and not in the dictionary",
+      "credit": "Wikipedia (en.wikipedia.org), by its contributors, under CC BY-SA 4.0; read to confirm descriptions that the AI wrote, and to correct some of them by its articles",
       "files": [
         {
           "name": "wikipedia-evidence-2026-12-23.jsonl.gz",

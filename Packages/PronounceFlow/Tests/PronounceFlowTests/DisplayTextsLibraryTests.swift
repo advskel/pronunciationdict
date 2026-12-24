@@ -129,9 +129,10 @@ internal struct DisplayTextsLibraryTests {
             ),
             (
                 DisplayTexts.categoriesByAI,
-                "AI sorted part of the entries into their categories, and told which sounds of "
-                    + "some words go with which part of speech. The descriptions it wrote are "
-                    + "marked \"(AI)\"."
+                "AI sorted part of the entries into their categories, told which sounds of some "
+                    + "words go with which part of speech, and chose what comes first where a "
+                    + "spelling has several meanings. A description it wrote is marked \"(AI)\" "
+                    + "unless a source confirmed it."
             ),
             (DisplayTexts.downloadDictionary, "Download the dictionary"),
             (DisplayTexts.appCode, "This app's code"), (DisplayTexts.sourceCode, "Source code"),

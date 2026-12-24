@@ -41,6 +41,35 @@ internal struct MergedPronunciationTests {
     }
 
     @Test
+    internal func `REQ-MRG-7 an article's American sound stands before the originals (R7-29)`()
+        throws
+    {
+        let source = SourceCode(rawValue: "wiktionary")
+        let profile = try #require(PipelineConstants.sourceProfiles[source])
+        let french = try #require(LanguageTag("fr"))
+        let given = [
+            (RecordPronunciation(ipa: "bɛnˈjeɪ"), false),
+            (RecordPronunciation(ipa: "bɛɲɛ", language: french, label: .original), false),
+            // An article that joins the word behind its own sounds (D-415).
+            (RecordPronunciation(ipa: "ˈbɛnjeɪ"), true),
+        ]
+        let merged = try given.map { pronunciation, isBehind in
+            var unit = MergeUnit(
+                source: source,
+                profile: profile,
+                spelling: "beignet",
+                detail: nil,
+                pronunciation: pronunciation,
+                identity: try PronunciationIdentity.of(pronunciation, source: source)
+            )
+            unit.isBehind = isBehind
+            return MergedPronunciation(units: [unit])
+        }
+        let ordered = MergedPronunciation.ordered(merged, hasContext: false)
+        #expect(ordered.map(\.stored.pronunciation.ipa) == ["bɛnˈjeɪ", "ˈbɛnjeɪ", "bɛɲɛ"])
+    }
+
+    @Test
     internal func `REQ-MRG-7 the order of two pronunciations is never a tie (R1-45)`() throws {
         let source = SourceCode(rawValue: "wiktionary")
         let profile = try #require(PipelineConstants.sourceProfiles[source])

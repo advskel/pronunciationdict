@@ -73,29 +73,32 @@ internal struct CloserEvidence {
     /// - Returns: The titles not known yet, each once.
     internal func namedTitles(for entries: [DescribedEntry]) -> [String] {
         var seen: Set<String> = []
-        return entries.flatMap { named(by: $0).compactMap(\.title) }
+        return entries.flatMap { named(by: $0)?.meanings.compactMap(\.title) ?? [] }
             .filter { !wikipedia.isKnown($0) && seen.insert($0).inserted }
     }
 
-    /// The lines nearest to an entry's description on the pages of its spelling's meanings.
+    /// The lines nearest to an entry's description on the page of its spelling's meanings.
     ///
     /// - Parameter entry: The entry.
-    /// - Returns: The lines, the nearest first; none that shares no word with the description.
-    private func named(by entry: DescribedEntry) -> [WikipediaMeaning] {
+    /// - Returns: The page and its lines, the nearest first, none that shares no word with the
+    ///   description; nil when there is no such page.
+    private func named(by entry: DescribedEntry)
+        -> (page: WikipediaPage, meanings: [WikipediaMeaning])?
+    {
         let titles = [
             WikipediaEvidence.title(of: entry.spelling), Self.meaningsTitle(of: entry.spelling),
         ]
         let pages = titles.compactMap { $0.flatMap(wikipedia.page) }.filter(\.isDisambiguation)
         guard let page = pages.first else {
-            return []
+            return nil
         }
         let lines = page.meanings
-        return DescriptionEvidence.nearest(
+        let nearest = DescriptionEvidence.nearest(
             lines.map(\.text),
             to: ContentWords.about(entry),
             most: PipelineConstants.evidenceNearMeanings
         )
-        .map { lines[$0] }
+        return (page, nearest.map { lines[$0] })
     }
 
     /// The pieces of evidence about an entry the first round left open: the articles its best
@@ -108,7 +111,8 @@ internal struct CloserEvidence {
         let words = ContentWords.about(entry)
         let page = WikipediaEvidence.title(of: entry.spelling).flatMap(wikipedia.page)
         var pieces: [EvidencePiece] = []
-        for meaning in named(by: entry) {
+        let named = named(by: entry)
+        for meaning in named?.meanings ?? [] {
             if let article = meaning.title.flatMap(wikipedia.page), !article.isDisambiguation {
                 pieces += about(article, words: words, naming: nil)
             } else {
@@ -117,8 +121,11 @@ internal struct CloserEvidence {
                         text: "Wikipedia, \(entry.spelling) may be: "
                             + EvidencePiece.cut(
                                 meaning.text, to: PipelineConstants.closerPassageLength),
+                        // REQ-REV-9: the link is the page the line was read on, which is not
+                        // always the one with the plain title.
                         link: EvidencePiece.link(
-                            to: page?.title ?? entry.spelling, on: PipelineConstants.wikipediaLink)
+                            to: named?.page.title ?? entry.spelling,
+                            on: PipelineConstants.wikipediaLink)
                     ))
             }
         }

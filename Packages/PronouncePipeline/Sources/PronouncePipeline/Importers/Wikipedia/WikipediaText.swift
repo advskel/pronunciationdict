@@ -104,6 +104,17 @@ internal enum WikipediaText {
         html(text.replacing("''", with: ""))
     }
 
+    /// Whether a short description speaks of the page and not of what the page is about (D-455).
+    ///
+    /// - Parameter description: The description's plain text.
+    /// - Returns: True for "Set index of articles on Greek mythology" or "Surname list", false for
+    ///   "Several figures in Greek mythology".
+    internal static func isAboutPage(_ description: String) -> Bool {
+        let small = description.lowercased()
+        return PipelineConstants.pageDescriptionStarts.contains(where: small.hasPrefix)
+            || PipelineConstants.pageDescriptionPhrases.contains(where: small.contains)
+    }
+
     /// Decodes HTML entities and drops tags, citations, and comments through SwiftSoup.
     ///
     /// - Parameter text: The text.

@@ -163,10 +163,10 @@ internal struct EntryKeyTests {
         #expect(display["brown"] == "brown")
         #expect(display["cant"] == "cant")
         #expect(display["uris"] == "uri's")
-        #expect(DisplayText.isBetter("James", than: "james'", key: "james", isName: true))
-        #expect(!DisplayText.isBetter("James", than: "james'", key: "james", isName: false))
-        #expect(!DisplayText.isBetter("james'", than: "James", key: "james", isName: false))
-        #expect(!DisplayText.isBetter("Brown", than: "brown", key: "brown", isName: true))
+        #expect(DisplayText(key: "james").isBetter("James", than: "james'", isName: true))
+        #expect(!DisplayText(key: "james").isBetter("James", than: "james'", isName: false))
+        #expect(!DisplayText(key: "james").isBetter("james'", than: "James", isName: false))
+        #expect(!DisplayText(key: "brown").isBetter("Brown", than: "brown", isName: true))
         #expect(ShortenedSpelling.isPossessiveOrClipped("’bout"))
         #expect(ShortenedSpelling.isPossessiveOrClipped("walkin'"))
         #expect(!ShortenedSpelling.isPossessiveOrClipped("o'clock"))
@@ -184,14 +184,14 @@ internal struct EntryKeyTests {
         // knows them; a space and an accent do not.
         #expect(DisplayText.marks(in: "a\u{2010}b\u{2013}c\u{02BC}d\u{2019}e") == 4)
         #expect(DisplayText.marks(in: "à la carte") == 0)
-        #expect(DisplayText.isBetter("up", than: "UP", key: "up", isName: false))
-        #expect(!DisplayText.isBetter("UP", than: "up", key: "up", isName: false))
-        #expect(DisplayText.isBetter("to-day", than: "To-Day", key: "today", isName: false))
+        #expect(DisplayText(key: "up").isBetter("up", than: "UP", isName: false))
+        #expect(!DisplayText(key: "up").isBetter("UP", than: "up", isName: false))
+        #expect(DisplayText(key: "today").isBetter("to-day", than: "To-Day", isName: false))
         // Texts that are as plain keep the one that came first, the first in sort order.
-        #expect(!DisplayText.isBetter("to day", than: "today", key: "x", isName: false))
-        #expect(!DisplayText.isBetter("today", than: "to day", key: "x", isName: false))
+        #expect(!DisplayText(key: "x").isBetter("to day", than: "today", isName: false))
+        #expect(!DisplayText(key: "x").isBetter("today", than: "to day", isName: false))
         // The text spelled as the key wins over a plainer one.
-        #expect(DisplayText.isBetter("UP", than: "up", key: "UP", isName: false))
+        #expect(DisplayText(key: "UP").isBetter("UP", than: "up", isName: false))
     }
 
     @Test
@@ -201,7 +201,7 @@ internal struct EntryKeyTests {
         #expect(DisplayText.marks(in: "McDonald-Smith") == 4)
         #expect(DisplayText.marks(in: "To-Day") == 3)
         #expect(DisplayText.marks(in: "Abu Ayyub Al-Masri") == 3)
-        #expect(!DisplayText.isBetter("Cherryhill", than: "Cherry Hill", key: "x", isName: false))
+        #expect(!DisplayText(key: "x").isBetter("Cherryhill", than: "Cherry Hill", isName: false))
         let place = { (source: String, spelling: String, ipa: String, state: String) in
             try MergeFixture.specific(
                 source, spelling, .place, [ipa], context: "\(spelling), \(state)")
@@ -218,8 +218,8 @@ internal struct EntryKeyTests {
 
     @Test
     internal func `D-363 a common word keeps its display against a name of its letters`() throws {
-        #expect(!DisplayText.isBetter("Allday", than: "all-day", key: "allday", isName: true))
-        #expect(DisplayText.isBetter("a mite", than: "Amite", key: "amite", isName: false))
+        #expect(!DisplayText(key: "allday").isBetter("Allday", than: "all-day", isName: true))
+        #expect(DisplayText(key: "amite").isBetter("a mite", than: "Amite", isName: false))
         let result = try MergeFixture.merge([
             try MergeFixture.word("moby", "all-day", ["ˈɔlˈdeɪ"]),
             try MergeFixture.specific(

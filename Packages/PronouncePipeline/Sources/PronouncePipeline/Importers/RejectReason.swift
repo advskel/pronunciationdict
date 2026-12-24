@@ -19,8 +19,8 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// D-198).
     case britishTranscription(BritishEvidence)
 
-    /// A Wikipedia short description fails the record's text check, so the record is kept
-    /// without its detail (D-222).
+    /// A Wikipedia short description fails the record's text check, or speaks of the page and
+    /// not of its subject, so the record is kept without its detail (D-222, D-455).
     case detailDropped
 
     /// The page is a disambiguation page, which is skipped (D-167).

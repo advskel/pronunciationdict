@@ -226,6 +226,43 @@ internal struct WikipediaImporterTests {
         #expect(imported.rejects.map(\.reason) == [.detailDropped])
     }
 
+    @Test(arguments: [
+        "Set index of articles on Greek mythology", "Surname list", "Name list",
+        "Disambiguation article", "Star disambiguation page",
+        "Disambiguation link for various Greek mythological figures",
+        "Index of plants with the same common name",
+        "List of mountains with the same or similar names",
+        "Navigational template showing Odrysian kings", "Page discussing the FIBA World Congress",
+        "Prosopographical list of female relatives of Roman Emperor Hadrian",
+        "Series of articles on the British WW1 General",
+        "Topical index of English Wikipedia articles about the Houthis",
+    ])
+    internal func `D-455 a short description of the page is left out and the record kept`(
+        description: String
+    ) throws {
+        let lead = "'''Medon''' ({{IPAc-en|ˈ|m|iː|d|ɒ|n}}) is several people."
+        let imported = try Self.imported(
+            title: "Medon (mythology)", lead: lead, shortDescription: description)
+        #expect(imported.records.map(\.spelling) == ["Medon"])
+        #expect(imported.records.first?.detail == nil)
+        #expect(imported.rejects.map(\.reason) == [.detailDropped])
+    }
+
+    @Test(arguments: [
+        "Russian-American engineer and Wikimedian", "Several figures in Greek mythology",
+        "Set of mythological Greek characters", "American stock market index",
+        "Central Asian article of clothing", "Variant of most open party list voting",
+        "Outline and summary of topics to be covered in a training course",
+        "Chinese wiki-based online encyclopedia", "American Wikipedia editor (born 1984)",
+    ])
+    internal func `D-455 a short description of the thing stays`(description: String) throws {
+        let lead = "'''Medon''' ({{IPAc-en|ˈ|m|iː|d|ɒ|n}}) is a thing."
+        let imported = try Self.imported(
+            title: "Medon (mythology)", lead: lead, shortDescription: description)
+        #expect(imported.records.first?.detail == description)
+        #expect(imported.rejects.isEmpty)
+    }
+
     @Test
     internal func `D-190 t and ʃ as two tokens are one sound unless the spelling has t sh`()
         throws

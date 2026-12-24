@@ -214,7 +214,7 @@ internal struct ReviewControlCandidates {
             return
         }
         let versions = ReviewVersions(question: planted, list: spelling.list)
-        look(versions.fix(fix, of: meaning), sort: sort)
+        look(versions.fix(fix, of: meaning, isOneOfSeveral: false), sort: sort)
     }
 
     /// Adds a hidden line of `looks`.

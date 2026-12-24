@@ -28,4 +28,11 @@ internal struct ReviewOutcome: Sendable, Hashable {
 
     /// How far the reviewers' pronunciations are from ours (REQ-REV-14).
     internal var measure = SoundMeasure()
+
+    /// The spelling of the meaning that two reviewers put first, by search key: what a suggestion
+    /// shows (REQ-IDX-4, D-457).
+    internal var leading: [String: String] = [:]
+
+    /// How many changes and doubtful pronunciations no second reviewer was asked about yet.
+    internal var openQuestions: Int { counts.waiting + soundLines.count }
 }

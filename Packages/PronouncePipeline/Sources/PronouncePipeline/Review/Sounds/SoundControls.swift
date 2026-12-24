@@ -65,7 +65,7 @@ internal struct SoundControls {
                 doubted: planted ?? sounds[0],
                 proposed: nil,
                 popularity: spelling.question.popularity,
-                basis: spelling.group.fingerprint
+                basis: spelling.question.fingerprint
             ),
             expected: sounds
         )

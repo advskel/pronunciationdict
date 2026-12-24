@@ -1,6 +1,16 @@
-// swift-format's NoAccessLevelOnExtensionDeclaration keeps the access on each member.
 /// One word of a pronunciation of several, as it is said alone (REQ-MRG-12, D-401).
-extension AmericanIPA {  // swiftlint:disable:this extension_access_modifier
+extension AmericanIPA {
+    /// The tokens that syllables were made of, each mark before its syllable.
+    ///
+    /// - Parameter syllables: The syllables of one word.
+    /// - Returns: The tokens.
+    internal static func tokens(of syllables: [Syllable]) -> [IPAToken] {
+        syllables.flatMap { syllable in
+            (syllable.stress == .unstressed ? [] : [IPAToken.stress(syllable.stress)])
+                + syllable.phonemes.map(IPAToken.phoneme)
+        }
+    }
+
     /// The pronunciation of one of this pronunciation's words, with the marks a word alone
     /// takes: a lone syllable has none (REQ-IPA-5), and a word with a secondary stress and no
     /// primary takes the primary where its first secondary stands, as D-299 has it for the
@@ -24,13 +34,6 @@ extension AmericanIPA {  // swiftlint:disable:this extension_access_modifier
         {
             syllables[first].stress = .primary
         }
-        var tokens: [IPAToken] = []
-        for syllable in syllables {
-            if syllable.stress != .unstressed {
-                tokens.append(.stress(syllable.stress))
-            }
-            tokens += syllable.phonemes.map(IPAToken.phoneme)
-        }
-        return try? AmericanIPA(tokens: [tokens], form: form)
+        return try? AmericanIPA(tokens: [Self.tokens(of: syllables)], form: form)
     }
 }

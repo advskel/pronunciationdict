@@ -11,6 +11,10 @@ internal struct MissingHeadword: Sendable, Hashable {
     /// Whether Wiktionary has the spelling only as a proper noun.
     internal let isName: Bool
 
+    /// Whether it is a sound without a vowel letter, such as *shh*, whose pronunciation cannot be
+    /// written (D-345, D-461).
+    internal let isSound: Bool
+
     /// Its part of the list.
     internal let group: HeadwordGroup
 

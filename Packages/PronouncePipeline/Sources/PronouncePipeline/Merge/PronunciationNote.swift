@@ -107,6 +107,35 @@ internal enum PronunciationNote {
         return parts.map { plainWords[$0] ?? $0 }.filter { !$0.isEmpty }
     }
 
+    /// The notes of an entry's American pronunciations once the review has changed them, without
+    /// the parts of speech where these tell them apart no more (REQ-MRG-6): the one sound that is
+    /// left of *overburden* does not say "noun, verb".
+    ///
+    /// - Parameter notes: The notes, as `text(of:)` writes them.
+    /// - Returns: The notes, in the same order.
+    internal static func settled(_ notes: [String?]) -> [String?] {
+        let read = notes.map { $0.map(tags(of:)) ?? [] }
+        guard !partsOfSpeechTellApart(read) else {
+            return notes
+        }
+        return read.map { text(of: withoutPartsOfSpeech($0)) }
+    }
+
+    /// The tags that a note was written from, its usages as one.
+    ///
+    /// - Parameter note: The note.
+    /// - Returns: The tags.
+    private static func tags(of note: String) -> [PronunciationTag] {
+        let parts = note.components(separatedBy: usageSeparator)
+        let codes = parts[0].components(separatedBy: tagSeparator)
+        let named = codes.compactMap(PronunciationTag.init(code:))
+        guard named.count == codes.count else {
+            return [.usage(note)]
+        }
+        let usage = parts.dropFirst().joined(separator: usageSeparator)
+        return usage.isEmpty ? named : named + [.usage(usage)]
+    }
+
     /// The note of a pronunciation with these tags.
     ///
     /// It lists the tags other than usages and `stressed` in the order of P-ENT-3, then the usage
