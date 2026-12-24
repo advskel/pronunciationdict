@@ -8,12 +8,12 @@ Connect. The spec's rules are in `docs/spec/`; the decisions cited are in
 
 | | |
 |---|---|
-| App version | 1.0 (build 11), the test build of R7 for the owner's iPhone, December 23, 2026; not uploaded. Uploaded so far: builds 1 and 2; App Review rejected build 2. Builds 3 to 10 were test builds on the iPhone only |
+| App version | 1.0 (build 12), the test build after R7 for the owner's iPhone, December 23, 2026; not uploaded. Uploaded so far: builds 1 and 2; App Review rejected build 2. Builds 3 to 11 were test builds on the iPhone only |
 | Bundle identifier | `io.github.advskel.pronunciationdict` (P-VER-10) |
 | Name on the home screen | Say Me (P-VER-13, D-327) |
 | Name in the App Store | Say Me: Pronunciation Guide (P-VER-13, D-382) |
 | Minimum | iOS 18.0, iPhone and iPad |
-| Dictionary data version | 2026-12-23.6 |
+| Dictionary data version | 2026-12-23.7 |
 | Apple's on-phone model | off in every build (P-FB-4, D-303) |
 | Export compliance | `ITSAppUsesNonExemptEncryption` = NO: the app encrypts nothing and makes no network request of its own (REQ-PRIV-3) |
 
@@ -28,7 +28,7 @@ Debug-only Timing check in a Debug build compiled with the Release build's optim
 |---|---|---|---|
 | P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 12.49, 12.88, and 13.25 ms in three rounds over 6,310 queries (p99 14.21 to 15.11, worst 17.65) at data version 2026-12-23.3, with 551,348 listed keys: met; in the first round two words 12.94, long names the dictionary lacks 12.47 (13.90 from letter 8). R7's 555,996 keys (0.8% more) were timed on the Mac only, where they take p95 11.99 ms, as M31's do. It was 15.44 ms at 2026-12-22 and 20.46 ms at 2026-12-20.6 (D-392), before the key list lost the rare AI-only names (D-404) | iPhone 16 Pro Max, Timing check |
 | P-DEV-4 exact lookup to results | 100 ms on an A12; 32 ms on the 16 Pro Max | at 2026-12-22: lookup alone 0.24 ms (p95 of 128); submit to first card, the median of three tries for each of ten searches: 25.1 to 44.7 ms (*Massachusetts* 25.1, *Smith* 26.1, *Pikachu* 26.2, *photosynthesis* 27.9, *Colorado* 33.9, *bass* 36.3, *Lima* 36.7, *Koch* 43.5, *gnocchi* 44.0, *Worcester* 44.7): four of the ten meet the stand-in, and all but *Worcester* are faster than the version before M26 measured the same way (30.4 to 53.6 ms; `docs/reviews/R6.md`). At 2026-12-20.2: 28.0 to 37.4 ms on other searches (D-380) | iPhone 16 Pro Max, the Debug line |
-| P-DEV-5 dictionary file | 150 MB | 143,429,632 bytes: 779,834 entries, 797,197 search keys (data version 2026-12-23.6) | Mac |
+| P-DEV-5 dictionary file | 150 MB | 143,425,536 bytes: 779,833 entries, 797,197 search keys (data version 2026-12-23.7) | Mac |
 | P-DEV-6 key list in memory | 30 MB | 18,415,456 bytes (18.4 MB) for 551,348 keys at data version 2026-12-23.3, loaded in 289 to 352 ms; 18,431,840 bytes for R7's 555,996, on the Mac | iPhone 16 Pro Max, Timing check |
 
 ## Apple's standard license (D-356)
@@ -234,4 +234,5 @@ and Reduced Motion are supported (M21).
 | M31, at the owner's word: doubtful pronunciations put right, more descriptions checked; dictionary rebuilt, data version 2026-12-23.3; build 1.0 (9), nothing uploaded or pushed | agent | 2026-12-23 |
 | M31 done: the last descriptions searched for, the times measured on the owner's iPhone; dictionary rebuilt, data version 2026-12-23.4; build 1.0 (10), nothing uploaded or pushed | agent | 2026-12-23 |
 | Review R7 of M30 and M31: 47 findings, 46 of them fixed; dictionary rebuilt, data version 2026-12-23.6, 143,429,632 bytes; build 1.0 (11), nothing uploaded or pushed | agent | 2026-12-23 |
-| Test of build 11 on the iPhone; then, at the owner's word, push, upload, release `v1.0` moved, new screenshots, reply to App Review, and submission | owner and agent | |
+| O-275 and O-276 answered (D-466, D-467): 886 phrases of Moby's put right, two sounds of CMUdict dropped; dictionary rebuilt, data version 2026-12-23.7, 143,425,536 bytes; build 1.0 (12), nothing uploaded or pushed | agent | 2026-12-23 |
+| Test of build 12 on the iPhone; then, at the owner's word, push, upload, release `v1.0` moved, new screenshots, reply to App Review, and submission | owner and agent | |

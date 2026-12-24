@@ -209,7 +209,8 @@ internal struct Merger: Sendable {
                 placePopulations: placePopulations,
                 evaluation: evaluation
             ),
-            ordinaryWords: evidence.ordinaryWords
+            ordinaryWords: evidence.ordinaryWords,
+            phraseWords: PhraseWords(entries)
         )
         .apply(to: entries)
         let later = try descriptionStep.apply(to: &spellings.entries)

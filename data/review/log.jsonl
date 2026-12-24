@@ -2345,3 +2345,14 @@
 {"asked":120,"chunk":"sounds-206","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":110,"model":"Claude Opus 5.6","right":10}
 {"asked":2,"chunk":"search-158","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":2,"model":"Claude Opus 5.6","right":0}
 {"asked":13,"chunk":"looks-201","date":"2026-12-24","effort":"low","hidden":10,"instructions":4,"kept":3,"model":"Claude Opus 5.6","right":10}
+{"asked":137,"chunk":"say-1467","date":"2026-12-24","effort":"low","hidden":20,"instructions":2,"kept":99,"model":"Claude Opus 5.6","right":20}
+{"asked":210,"chunk":"sounds-207","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"sounds-208","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"sounds-209","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"sounds-210","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"sounds-211","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"sounds-212","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":210,"chunk":"sounds-213","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":200,"model":"Claude Opus 5.6","right":10}
+{"asked":82,"chunk":"sounds-214","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":72,"model":"Claude Opus 5.6","right":10}
+{"asked":77,"chunk":"sounds-215","date":"2026-12-24","effort":"medium","hidden":10,"instructions":1,"kept":67,"model":"Claude Opus 5.6","right":10}
+{"asked":11,"chunk":"looks-202","date":"2026-12-24","effort":"low","hidden":10,"instructions":4,"kept":1,"model":"Claude Opus 5.6","right":10}

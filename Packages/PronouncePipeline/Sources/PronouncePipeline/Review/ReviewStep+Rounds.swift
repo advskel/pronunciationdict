@@ -65,6 +65,8 @@ extension ReviewStep {
         askAgain(about: &reviewed, after: spelling, answered: answer, outcome: &outcome)
         if reviewed.isSettled, spelling.list == .order {
             reviewed.entries = heard(reviewed.entries, key: spelling.group.key, outcome: &outcome)
+            reviewed.entries = phrases(
+                in: reviewed.entries, key: spelling.group.key, outcome: &outcome)
         }
         outcome.leading[spelling.group.key] = reviewed.leading
         return reviewed.entries
@@ -154,6 +156,36 @@ extension ReviewStep {
             }
         }
         return make([], settling: doubts, in: whole, outcome: &outcome).entries
+    }
+
+    /// The same for each phrase among the meanings that Moby says otherwise than its words are said
+    /// alone (REQ-REV-7, D-466): *new man*, NOO MAHN, which stands behind the surname *Newman*.
+    ///
+    /// - Parameters:
+    ///   - entries: The spelling's entries.
+    ///   - key: Its search key.
+    ///   - outcome: What to count and list in.
+    /// - Returns: The entries.
+    private func phrases(in entries: [Entry], key: String, outcome: inout ReviewOutcome) -> [Entry]
+    {
+        guard entries.contains(where: { !phraseWords.usualSounds(of: $0).isEmpty }) else {
+            return entries
+        }
+        let whole = spelling(key: key, entries: entries, round: .first)
+        var doubts: [SettledDoubt] = []
+        for index in whole.cards.shown {
+            let alone = spelling(key: key, entries: [entries[index]], round: .heard)
+            guard !alone.usualSounds.isEmpty else {
+                continue
+            }
+            if !inputs.answers.covers(alone.question) {
+                Self.ask(about: alone, in: &outcome)
+            } else if let answer = inputs.answers.answer(to: alone.question) {
+                doubts += settled(index, of: whole, by: answer, outcome: &outcome)
+            }
+        }
+        return doubts.isEmpty
+            ? entries : make([], settling: doubts, in: whole, outcome: &outcome).entries
     }
 
     /// What becomes of the first sound of one meaning, by how a reviewer says it who was not shown

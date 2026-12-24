@@ -15,6 +15,10 @@ extension Pronunciation {
         }
     }
 
+    /// Whether only Moby gives the pronunciation, whose phrases say some words as nobody does
+    /// (REQ-REV-15, D-466).
+    internal var isMobysAlone: Bool { sources == [PipelineConstants.moby] }
+
     /// A reviewer's own pronunciation, with the AI's source, label, and confidence (REQ-GEN-7).
     ///
     /// - Parameter ipa: The American IPA.
@@ -125,5 +129,17 @@ extension AmericanIPA {
     internal func isListed(as other: Self) -> Bool {
         let keys = SameSoundKey.cardKeys(of: [self, other])
         return keys[self] == keys[other]
+    }
+
+    /// Whether this pronunciation has the same sounds as another, wherever either is stressed: a
+    /// phrase is as often stressed on its first word as on its last (D-466).
+    ///
+    /// - Parameter other: The other.
+    /// - Returns: True when it has.
+    internal func hasSounds(of other: Self) -> Bool {
+        let sounds = [self, other].map { ipa in
+            ipa.phonemesByWord.joined().map { PipelineConstants.unstressed[$0] ?? $0 }
+        }
+        return sounds[0] == sounds[1]
     }
 }

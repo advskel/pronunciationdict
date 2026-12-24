@@ -144,7 +144,8 @@ internal enum SpellingReviewFixture {
                 definitions: definitions,
                 round: .first
             ),
-            round: .first
+            round: .first,
+            usualSounds: []
         )
     }
 
@@ -387,7 +388,8 @@ internal enum SpellingReviewFixture {
             popularity: [:],
             facts: ReviewFacts(
                 names: MergeFixture.names, wordRanks: [:], placePopulations: [:], evaluation: []),
-            ordinaryWords: Set(ordinary.map { ExactText(SpellingKeys.mergeKey($0)) })
+            ordinaryWords: Set(ordinary.map { ExactText(SpellingKeys.mergeKey($0)) }),
+            phraseWords: PhraseWords(entries)
         )
         .apply(to: entries)
     }

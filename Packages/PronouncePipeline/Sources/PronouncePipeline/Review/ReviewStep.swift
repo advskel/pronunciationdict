@@ -17,6 +17,9 @@ internal struct ReviewStep {
     /// the review is written like (REQ-REV-12).
     internal let ordinaryWords: Set<ExactText>
 
+    /// How each word of a phrase is said alone (D-466).
+    internal let phraseWords: PhraseWords
+
     /// Lists a spelling among those to ask about.
     ///
     /// - Parameters:
@@ -122,7 +125,8 @@ internal struct ReviewStep {
                 definitions: inputs.definitions,
                 round: round
             ),
-            round: round
+            round: round,
+            usualSounds: cards.shown.first.map { phraseWords.usualSounds(of: entries[$0]) } ?? []
         )
     }
 

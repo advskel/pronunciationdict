@@ -15,6 +15,10 @@ internal struct ReviewSpelling: Sendable {
     /// Which question about it is asked.
     internal let round: ReviewRound
 
+    /// The ways to say it with its words as they are said alone, where Moby says one otherwise
+    /// (D-466).
+    internal let usualSounds: [AmericanIPA]
+
     /// The list that asks about it.
     internal var list: ReviewList { cards.isOrdered && round != .heard ? .order : .say }
 

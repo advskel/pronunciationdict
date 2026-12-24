@@ -24,8 +24,9 @@ extension ReviewSpelling {
     }
 
     /// The doubt about the first sound of the spelling's first meaning, where a reviewer who was
-    /// not shown it says another (REQ-REV-15): one far from ours; or any other than ours where only
-    /// CMUdict gives ours, whose names are as often wrong as right (D-456).
+    /// not shown it says another (REQ-REV-15): one far from ours; any other than ours where only
+    /// CMUdict gives ours, whose names are as often wrong as right (D-456); or, where only Moby
+    /// gives ours, one that says each word of the phrase as it is said alone (D-466).
     ///
     /// - Parameter answer: The accepted answer to a line of `say` about that meaning.
     /// - Returns: The pronunciation with its question, or none.
@@ -39,7 +40,8 @@ extension ReviewSpelling {
         let distance = PronunciationScore(
             answer: theirs, accepted: own.compactMap { try? AmericanIPA($0) }
         ).distance
-        guard distance == .far || (first.isGuessed && distance != .same) else {
+        let isDoubtful = first.isGuessed || usualSounds.contains(where: theirs.hasSounds(of:))
+        guard distance == .far || (isDoubtful && distance != .same) else {
             return []
         }
         // Ours comes first, in the text its entry has.

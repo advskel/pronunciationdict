@@ -71,6 +71,10 @@ extension PipelineConstants {
     /// so that one that no other source gives is asked about whatever a reviewer's own is.
     internal static let guessingFamily = cmuFamily
 
+    /// REQ-REV-15, D-466: how a vowel is read where the stress of a phrase does not count, as
+    /// REQ-MRG-2 reads it without the primary stress.
+    internal static let unstressed = ["ɪ": "ə", "ɝ": "ɚ"]
+
     /// REQ-REV-14: the pronunciations a reviewer doubts or is far from, for the owner.
     internal static let doubtfulPath = "data/out/doubtful.tsv"
 }

@@ -164,10 +164,12 @@ internal struct DropListTests {
         #expect(last.prefix(101).allSatisfy { $0.source == PipelineConstants.wikipedia })
         #expect(last.suffix(9).allSatisfy { $0.source == PipelineConstants.generated })
         #expect(last.contains { $0.spelling == "George" && $0.ipa == "ɡuʒ" })
-        // D-455: three spellings that are no word and no name.
+        // D-455: three spellings that are no word and no name; D-467: two sounds of CMUdict, one
+        // of them under two spellings.
         #expect(
             list.rows.dropFirst(150).map { "\($0.spelling) \($0.source)" } == [
                 "St. Resorts wikipedia", "Igot Gouzenko moby", "list of Yadavs generated",
+                "shoebox cmudict", "dumbass cmudict", "dumb-ass cmudict",
             ])
         let american = list.rows.allSatisfy(\.language.isAmericanEnglish)
         #expect(american)
