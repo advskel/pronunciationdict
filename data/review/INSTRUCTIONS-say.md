@@ -1,6 +1,6 @@
 # Instructions for the review of spellings with one meaning
 
-Version 2, December 22, 2026. This file is the whole brief (REQ-REV-7, D-433). It is given to each
+Version 3, December 24, 2026. This file is the whole brief (REQ-REV-7, D-433). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it answers from what it knows, then writes its answers to the files its
 prompt names.
@@ -28,10 +28,13 @@ sure, leave it as it is.
 3 | Quechan | Medicine · Native American people of the Colorado River (AI)
 4 | Lupita | Person · Lupita Nyong'o · Kenyan and Mexican actress
 5 | Vasquez | Name · surname
+6 | Wojciech | Name · from around the world
 ```
 
 - After the category stands the full name of the person, place, or thing, or the series a fictional
   name comes from, and then a description. A line may have neither.
+- `from around the world` marks a given name or a surname, mostly of people outside the
+  English-speaking world. It asks for another pronunciation: see `ipa` below.
 - `(AI)` marks a description that no source gives. It may be right.
 - **Our own pronunciation, between slashes, may stand at the end of each line.** Then leave out
   `ipa` when ours is right, so that `{"n": 6}` is a whole answer, and write it only when most
@@ -56,6 +59,7 @@ instead:
 {"n": 3, "ipa": "kwəˈtʃɑn", "fix": {"kind": "language"}}
 4|luˈpitə
 5|ˈvæskɛz
+6|ˈvɔɪtʃɛk
 ```
 
 - The number, `n` in an object: the line's. Every line has an answer.
@@ -64,6 +68,14 @@ instead:
   its author or its film says it, a brand as its company says it. Of a little word such as *to* or
   *for*, the full form, said alone. Of a name you have never heard, the
   way an American would most likely read it.
+  **Of a name `from around the world`** write something else: not what most Americans say, but the
+  nearest an American can come to it. Think first how the name's own speakers say it, then write
+  that in American sounds, as a careful American newsreader who has just heard one of them say the
+  name would say it on the air. Work from the sounds and not from the spelling: *Jan* is jɑn. Use the
+  nearest English sound for one that English lacks, break up a group of consonants that no English
+  word has, keep the stress of the original (where its language has none, stress the syllable
+  Americans do), and weaken unstressed vowels as Americans do: ə for most of them, oʊ at the end of
+  a word. Only an English name is said as in English.
 - `fix`: only for a mistake, one object with one or more of:
   - `kind`: the code of the right category, when the line's is plainly wrong;
   - `detail`: a right description, when the line's is about something else or untrue; at most 60

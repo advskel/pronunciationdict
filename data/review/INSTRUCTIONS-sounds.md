@@ -1,6 +1,6 @@
 # Instructions for choosing between pronunciations
 
-Version 1, December 23, 2026. This file is the whole brief (REQ-REV-15, D-454). It is given to each
+Version 2, December 24, 2026. This file is the whole brief (REQ-REV-15, D-454). It is given to each
 Claude Code subagent in its prompt, with the lines it is to answer. The subagent reads no other
 file and searches nothing: it answers from what it knows, then writes its answers to the files its
 prompt names.
@@ -44,6 +44,11 @@ name, say it so, or when an American dictionary would give it, first or as a var
 - **A name:** as people in America who have it usually say it. A Spanish name keeps its Spanish
   sounds as Americans say them: *ll* as Y, *j* as H. A name long settled in English has its English
   form.
+- **A name `from around the world`** (its line says so)**:** as near as an American can come to the way
+  the name's own speakers say it, as a careful American newsreader who has just heard one of them
+  would say it. Only that counts here, and not what most Americans make of the spelling: of *Jan*,
+  jɑn is right and dʒæn is wrong. Two forms that both come near are both right. An English name is
+  said as in English.
 - **A person:** as that person says it, or as American newsreaders do.
 - **A place:** as the people there say it when it is in America, otherwise as Americans say it.
 - **A brand, a character:** as its company, its author, or its film says it.
