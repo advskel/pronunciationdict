@@ -8,7 +8,7 @@ Connect. The spec's rules are in `docs/spec/`; the decisions cited are in
 
 | | |
 |---|---|
-| App version | 1.0 (build 12), the test build after R7 for the owner's iPhone, December 23, 2026; not uploaded. Uploaded so far: builds 1 and 2; App Review rejected build 2. Builds 3 to 11 were test builds on the iPhone only |
+| App version | 1.0 (build 12), uploaded December 23, 2026, and not submitted for review. Uploaded before it: builds 1 and 2; App Review rejected build 2. Builds 3 to 11 were test builds on the iPhone only |
 | Bundle identifier | `io.github.advskel.pronunciationdict` (P-VER-10) |
 | Name on the home screen | Say Me (P-VER-13, D-327) |
 | Name in the App Store | Say Me: Pronunciation Guide (P-VER-13, D-382) |
@@ -117,7 +117,7 @@ Store Connect with a new screen recording attached. It names neither Anthropic n
 > - The dictionary is a file in the app bundle.
 > - The guesser is a small open-source model bundled in the app (swift-bart-g2p); it downloads nothing.
 > - Speech uses Apple's AVSpeechSynthesizer.
-> The dictionary was built before release from open sources. For names and words those sources lack, and for about 10,000 that they get wrong, 346,000 entries in all, the developer had a cloud AI model write the pronunciations during development. They ship as fixed data, marked "AI answer, may be wrong". The model also sorted entries into kinds, chose which meaning comes first, and wrote short descriptions of some, none of a person; those that no open source confirmed are marked "(AI)". No AI service is called while the app runs. No user data is shared with anyone (privacy label: Data Not Collected).
+> The dictionary was built before release from open sources. For names and words those sources lack, and for about 11,000 that they get wrong, 347,000 entries in all, the developer had a cloud AI model write the pronunciations during development. They ship as fixed data, marked "AI answer, may be wrong". The model also sorted entries into kinds, chose which meaning comes first, and wrote short descriptions of some, none of a person; those that no open source confirmed are marked "(AI)". No AI service is called while the app runs. No user data is shared with anyone (privacy label: Data Not Collected).
 >
 > 5. Regions: the app works the same wherever it is offered. It is not offered in China mainland, which needs an ICP filing, nor in the EU, because the developer has not made the Digital Services Act trader declaration.
 >
@@ -235,4 +235,5 @@ and Reduced Motion are supported (M21).
 | M31 done: the last descriptions searched for, the times measured on the owner's iPhone; dictionary rebuilt, data version 2026-12-23.4; build 1.0 (10), nothing uploaded or pushed | agent | 2026-12-23 |
 | Review R7 of M30 and M31: 47 findings, 46 of them fixed; dictionary rebuilt, data version 2026-12-23.6, 143,429,632 bytes; build 1.0 (11), nothing uploaded or pushed | agent | 2026-12-23 |
 | O-275 and O-276 answered (D-466, D-467): 886 phrases of Moby's put right, two sounds of CMUdict dropped; dictionary rebuilt, data version 2026-12-23.7, 143,425,536 bytes; build 1.0 (12), nothing uploaded or pushed | agent | 2026-12-23 |
-| Test of build 12 on the iPhone; then, at the owner's word, push, upload, release `v1.0` moved, new screenshots, reply to App Review, and submission | owner and agent | |
+| At the owner's word: `main` pushed (`13af8e5..9441e4f`, 11 LFS objects, 1.5 GB); build 1.0 (12) uploaded to App Store Connect from `9441e4f`, data version 2026-12-23.7; release v1.0's tag moved to `9441e4f`, its dictionary replaced (779,833 entries) and its notes updated, the download checked byte for byte | agent | 2026-12-23 |
+| TestFlight check of build 12, new screenshots, a new screen recording, the notes and reply to App Review, build 12 chosen, and submission | owner and agent | |
