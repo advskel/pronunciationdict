@@ -2316,3 +2316,14 @@
 {"asked":210,"chunk":"contexts-178","date":"2026-12-24","effort":"low","hidden":10,"instructions":2,"kept":200,"model":"Claude Opus 5.6","right":10}
 {"asked":210,"chunk":"contexts-179","date":"2026-12-24","effort":"low","hidden":10,"instructions":2,"kept":200,"model":"Claude Opus 5.6","right":10}
 {"asked":118,"chunk":"contexts-180","date":"2026-12-24","effort":"low","hidden":10,"instructions":2,"kept":108,"model":"Claude Opus 5.6","right":10}
+{"asked":40,"chunk":"search-137","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
+{"asked":40,"chunk":"search-138","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
+{"asked":40,"chunk":"search-139","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
+{"asked":40,"chunk":"search-140","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
+{"asked":40,"chunk":"search-141","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
+{"asked":40,"chunk":"search-143","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
+{"asked":40,"chunk":"search-144","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
+{"asked":40,"chunk":"search-145","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
+{"asked":40,"chunk":"search-146","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
+{"asked":40,"chunk":"search-147","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
+{"asked":40,"chunk":"search-148","date":"2026-12-24","effort":"medium","hidden":0,"instructions":1,"kept":40,"model":"Claude Opus 5.6","right":0}
