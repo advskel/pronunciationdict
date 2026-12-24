@@ -1,0 +1,91 @@
+{"key":"laiv","print":"a96ab2f852b1","say":{"1":"ˌɛl ˌeɪ ˌaɪ ˈvi"}}
+{"key":"raib","print":"f0a88be43798","say":{"1":"ˌɑɹ ˌeɪ ˌaɪ ˈbi"}}
+{"key":"dhap","print":"7b5be423ab91","say":{"1":"ˌdi ˌeɪtʃ ˌeɪ ˈpi"}}
+{"key":"ncip","print":"d762d5fe0182","say":{"1":"ˌɛn ˌsi ˌaɪ ˈpi"}}
+{"key":"efca","order":[1,2],"print":"1a114beb48f5","say":{"1":"ˌi ˌɛf ˌsi ˈeɪ","2":"ˌi ˌɛf ˌsi ˈeɪ"}}
+{"key":"edca","print":"f8eff21fac75"}
+{"key":"scz","print":"a299709fa341","say":{"1":"ˌɛs ˌsi ˈzi"}}
+{"key":"bcomm","print":"9371e07542ad","say":{"1":"ˈbi ˌkɑm"}}
+{"key":"nsse","order":[1,2],"print":"d30dc29d7009","say":{"2":"ˈnɛsi"}}
+{"key":"bifa","print":"1763d9c9dd71","say":{"1":"ˈbɪfə"}}
+{"key":"mbca","order":[1,2],"print":"63e8eadc27eb"}
+{"key":"bcnu","order":[1,2],"print":"a000bc71ebab"}
+{"key":"ucaas","print":"0edbe6f48d2c","say":{"1":"ˈjuˌkæs"}}
+{"key":"erpo","print":"3f6e7c1cd8ef","say":{"1":"ˌi ˌɑɹ ˌpi ˈoʊ"}}
+{"key":"kibs","print":"2d8958b21d22","say":{"1":"kɪbz"}}
+{"key":"rrod","print":"d61418e4066a","say":{"1":"ˌɹɛd ˌɹɪŋ əv ˈdɛθ"}}
+{"key":"masint","print":"fe7e2671fbfb","say":{"1":"ˈmæˌsɪnt"}}
+{"key":"bofe","order":[1,2],"print":"7af4b4999fa0","say":{"2":"ˌbi əv ˈi"}}
+{"key":"gidp","print":"fff28ccf07da","say":{"1":"ˌdʒi ˌaɪ ˌdi ˈpi"}}
+{"key":"ha1c","print":"5b6604df098c","say":{"1":"ˌeɪtʃ ˌeɪ ˌwʌn ˈsi"}}
+{"key":"mullerianagenesis","print":"21e87743c7e2","say":{"1":"mjuˌlɪɹiən eɪˈdʒɛnəsɪs"}}
+{"key":"edtv","order":[1,2],"print":"e6254ddf90a6","say":{"2":"ˌi ˌdi ˌti ˈvi"}}
+{"key":"spce","print":"620498b4fb0f"}
+{"key":"ruq","print":"7dfe32ede03c","say":{"1":"ˌɑɹ ˌju ˈkju"}}
+{"key":"roloway","print":"e45eaf2e4ae5","say":{"1":"ˈɹoʊləˌweɪ"}}
+{"key":"alua","print":"c67d6210e29a","say":{"1":"əˈluə"}}
+{"key":"mcaa","print":"17c07d9babe0","say":{"1":"ˌɛm ˌsi ˌeɪ ˈeɪ"}}
+{"key":"wsmr","print":"a5f5d61315ea","say":{"1":"ˈwɪzmɚ"}}
+{"key":"cdom","print":"929037732442","say":{"1":"ˈsiˌdɑm"}}
+{"key":"fpic","print":"19ddc4b8bbc2","say":{"1":"ˌɛf ˌpi ˌaɪ ˈsi"}}
+{"key":"lifg","order":[1,2],"print":"2e8ce2ff7e49"}
+{"key":"me4","print":"97ac309dddb2","say":{"1":"ˌɛm ˌi ˈfɔɹ"}}
+{"key":"ctio","order":[1,2],"print":"12bf00996ece"}
+{"key":"aade","print":"fffd70df7b10","say":{"1":"ˌeɪ ˌeɪ ˌdi ˈi"}}
+{"key":"bzd","order":[1,2],"print":"8f200b4bdb05"}
+{"key":"cpdna","print":"54ed408ae83e","say":{"1":"ˌsi ˌpi ˌdi ˌɛn ˈeɪ"}}
+{"key":"apnic","print":"a7858f91d114","say":{"1":"ˈeɪpˌnɪk"}}
+{"key":"μc","print":"601d34efd613","say":{"2":"ˌmaɪkɹoʊkənˈtɹoʊlɚ"}}
+{"key":"mmfa","print":"f97ab87dbc51","say":{"1":"ˌɛm ˌɛm ˌɛf ˈeɪ"}}
+{"key":"norw","order":[1,2],"print":"ebaa6465a365"}
+{"key":"asde","print":"7e2e8240aa8d","say":{"1":"ˈæzdi"}}
+{"key":"nabet","print":"94e99b4e7751"}
+{"key":"eures","print":"95f8707cdcc3","say":{"1":"ˈjʊɹəs"}}
+{"key":"idts","print":"3547b8e95009","say":{"1":"ˌaɪ ˌdoʊnt ˌθɪŋk ˈsoʊ"}}
+{"key":"antimullerianhormone","print":"d12173ebecf6","say":{"1":"ˌænti mjuˈlɪɹiən ˌhɔɹmoʊn"}}
+{"key":"merscov","print":"1f16a1aaadc1","say":{"1":"ˌmɝz ˌkoʊ ˈvi"}}
+{"key":"sisd","print":"adf3266ab179","say":{"1":"ˈsɪsˌdi"}}
+{"key":"xfel","print":"682ddec8aba9","say":{"1":"ˈɛkˌsfɛl"}}
+{"key":"msil","print":"705090656f9d","say":{"1":"ˈɛmˌsɪl"}}
+{"key":"cfdna","print":"fe1db68c3212","say":{"1":"ˌsi ˌɛf ˌdi ˌɛn ˈeɪ"}}
+{"key":"boft","print":"9cca65367aea"}
+{"key":"loml","order":[2,1],"print":"f34fafec6b0f"}
+{"key":"grna","print":"41035ca29a3e","say":{"1":"ˌdʒi ˌɑɹ ˌɛn ˈeɪ"}}
+{"key":"gsoh","print":"41e8f426e901","say":{"1":"ˌɡʊd ˌsɛns əv ˈhjumɚ"}}
+{"key":"gdal","print":"71baa24286be","say":{"1":"ˈdʒiˌdæl"}}
+{"key":"bitd","print":"4a6dfe69c465","say":{"1":"ˌbæk ɪn ðə ˈdeɪ"}}
+{"key":"algs","order":[1,2],"print":"8cd1db9a0117"}
+{"key":"clob","print":"67d0564d48eb","say":{"1":"klɑb"}}
+{"key":"nalp","order":[1,2],"print":"ad55bc4809ea"}
+{"key":"tlok","print":"2e85600af05a","say":{"1":"ðə ˌlɛdʒənd əv ˈkɔɹə"}}
+{"key":"hgss","print":"83d4b07c7e69","say":{"1":"ˌhɑɹt ˌɡoʊld ˌsoʊl ˈsɪlvɚ"}}
+{"key":"ylod","print":"bf44410fddc2","say":{"1":"ˌjɛloʊ ˌlaɪt əv ˈdɛθ"}}
+{"key":"h2g2","order":[2,1],"print":"a4a62c05fd68"}
+{"key":"aacp","print":"80d8f2e52432","say":{"1":"ˌeɪ ˌeɪ ˌsi ˈpi"}}
+{"key":"vrsa","print":"a2a68d549627","say":{"1":"ˈvɝsə"}}
+{"key":"besm","order":[2,1],"print":"a536403b5d60"}
+{"key":"pvac","print":"5fe2c5c47cb5","say":{"1":"ˌpi ˌvi ˌeɪ ˈsi"}}
+{"key":"tids","print":"def865bde2b9","say":{"1":"ˌti ˌaɪ ˌdi ˈɛs"}}
+{"key":"cicad","print":"687f249a0dad","say":{"1":"ˈsiˌkæd"}}
+{"key":"wftda","print":"2a7c362b2951","say":{"1":"ˌdʌbəlju ˌɛf ˌti ˌdi ˈeɪ"}}
+{"key":"isapi","print":"440098470e67","say":{"1":"ˈaɪˌsæpi"}}
+{"key":"aiia","print":"3cf0aedf7834","say":{"1":"ˌeɪ ˌdʌbəl ˌaɪ ˈeɪ"}}
+{"key":"pgmol","print":"a28d79ac6d14","say":{"1":"ˌpi ˌdʒi ˌɛm ˌoʊ ˈɛl"}}
+{"key":"calr","print":"67915cccbf4c","say":{"1":"ˈkæˌlɑɹ"}}
+{"key":"tdrss","print":"7155eaecb8b8","say":{"1":"ˈtidɹɪs"}}
+{"key":"wdywt","print":"fd684c703862","say":{"1":"ˌwʌt du ju ˈθɪŋk"}}
+{"key":"epca","print":"d2f18315ea0f","say":{"1":"ˈɛpkə"}}
+{"key":"demu","print":"1ec42c6e908f","say":{"1":"ˈdiˌmu"}}
+{"key":"ztl","print":"31a983bf2092"}
+{"key":"bofh","order":[1,2],"print":"dd8cae61fcee","say":{"1":"ˌbi ˌoʊ ˌɛf ˈeɪtʃ","2":"ˌbi ˌoʊ ˌɛf ˈeɪtʃ"}}
+{"key":"aaam","print":"dbc5df13db23","say":{"1":"ˌtɹɪpəl ˌeɪ ˈɛm"}}
+{"key":"sarscov","print":"777e333bd1db","say":{"1":"ˌsɑɹz ˌkoʊ ˈvi"}}
+{"key":"lllp","print":"1d1482793407","say":{"1":"ˌtɹɪpəl ˌɛl ˈpi"}}
+{"key":"lrip","print":"d0559b40a289","say":{"1":"ˈɛlˌɹɪp"}}
+{"key":"snrnp","print":"a4ae4cf41b72","say":{"1":"snɝp"}}
+{"key":"cauti","print":"e2fcd4efb53e","say":{"1":"ˈkɔti"}}
+{"key":"uoh","print":"380b5e8ea45f","say":{"1":"ˌju ˌoʊ ˈeɪtʃ"}}
+{"key":"afaict","print":"484cb1468cb9","say":{"1":"ˌæz ˌfɑɹ əz ˌaɪ kən ˈtɛl"}}
+{"key":"milc","print":"d1c15c360bf9","say":{"1":"mɪlk"}}
+{"key":"svhs","print":"b72289956e6e","say":{"1":"ˌɛs ˌvi ˌeɪtʃ ˈɛs"}}
+{"fix":[{"detail":"National Association of Minority Automobile Dealers","m":1}],"key":"namad","print":"1124a4a6a9d6"}
