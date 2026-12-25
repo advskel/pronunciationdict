@@ -41,7 +41,7 @@ M0 to M21, M24 to M33, and the reviews R1 to R4, R6, and R7 are done. Open are t
 
 - App Review rejected build 2 (`docs/release.md`). Nothing is pushed, uploaded, or sent to App Review until the owner says so, and the owner tests each build on the iPhone first (D-377, D-405, D-435).
 - The dictionary: 1,261,848 entries (256,512,000 bytes; no size limit, D-471), 1,263,594 search keys, 555,692 of them in the key list, data version 2026-12-25, schema version 4. The first card begins with a right sound for 374 of the evaluation set's 430 by M32's count, and for 398 when unstressed vowels may differ a little.
-- The phone's limits (P-DEV-3, -4): suggestions p95 12.5 to 13.3 ms of 16 on the owner's iPhone 16 Pro Max with M31's 551,348 keys listed; M32's and M33's 555,692 were timed on the Mac only, where they take as long (12.13 ms).
+- The phone's limits (P-DEV-3, -4): suggestions p95 12.79 ms of 16 on the owner's iPhone 16 Pro Max with M33's dictionary and its 555,692 listed keys, worst 15.86 ms (build 14, December 25, 2026); 12.13 ms on the Mac.
 - The data version moves whenever `data/sources.json`, `data/overrides.jsonl`, `data/drops.tsv`, `data/pinyin.tsv`, or the committed dictionary changes (D-212, D-282).
 - Two private reference dictionaries measure our pronunciations (D-434, D-445). They stay outside this repository. Never commit a line of them, name them in a public document, show them to a subagent that answers, or change an entry to match one.
 - Accepted AI answers live in `data/generated/`, `data/categories/`, and `data/review/`, each with its `INSTRUCTIONS.md` and `log.jsonl`. The app credits neither the AI's maker nor its model (D-312).
