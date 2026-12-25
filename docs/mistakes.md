@@ -17,6 +17,10 @@ is ever written here (D-434).
   the gate ran 50 minutes for nothing.
   **Instead:** join them with `&&`: `make format && make lint && make check`. Never pipe a check into `tail` or `grep`
   without printing its exit code too. Lint again after the last edit, a comment included.
+  **Again the same day:** a script that edited four documents stopped at the last, and the commit after it ran all the
+  same, without `PLAN.md`. The correction then changed M32's row, which ends in the same words, and was caught in the
+  diff. **So, for every command and not only checks:** a step that relies on the one before is joined with `&&`, a
+  commit above all; and an edit by script names the row it means and stops unless it finds exactly one.
 - **A long run was started without looking at the battery.** The power gate runs once, when a command begins, and the
   Mac ran out hours later, in the middle of the gate.
   **Instead:** run `.claude/scripts/power-gate.sh` again before each run of more than ten minutes (a dictionary build,
