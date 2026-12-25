@@ -32,6 +32,18 @@ internal struct ImportResult {
     /// every source but Wiktionary.
     internal var headwords = HeadwordMeanings()
 
+    /// The records of names that hold native forms alone and join the entries there are, making
+    /// none (D-475); from Wiktionary's sections of other languages and from Wikidata.
+    internal var nativeNames: [Record] = []
+
+    /// Where the names come from, as the English entries say (D-475); of no name for every source
+    /// but Wiktionary.
+    internal var nameOrigins = NameOrigins.unknown
+
+    /// The names in Latin letters that `gaps` may ask about (REQ-GEN-1, D-470); empty for every
+    /// source but Wiktionary.
+    internal var latinNames: Set<ExactText> = []
+
     /// The infobox names of Wikipedia's articles, with their counts and kinds, for the report
     /// (D-167); empty for every source but Wikipedia.
     internal var infoboxes: [String: InfoboxTally] = [:]

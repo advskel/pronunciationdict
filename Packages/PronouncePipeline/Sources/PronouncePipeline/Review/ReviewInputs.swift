@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the review's last step reads (REQ-REV-12): the accepted answers of `order`, `say`, `looks`,
-/// and `sounds`, and the definitions the lines give.
+/// `sounds`, and `natives`, and the definitions the lines give.
 internal struct ReviewInputs: Sendable {
     /// Nothing: no spelling is reviewed.
     internal static let empty = Self(answers: .empty, looks: .empty, definitions: .empty)
@@ -18,6 +18,12 @@ internal struct ReviewInputs: Sendable {
     /// What the second reviewers said of the doubtful pronunciations (REQ-REV-15).
     internal var sounds = SoundAnswers.empty
 
+    /// The accepted answers of `natives` (REQ-REV-16).
+    internal var natives = NativeAnswers.empty
+
+    /// The names that the answers of `world-names` add (REQ-REV-17, D-476).
+    internal var worldNames = AddedNames.empty
+
     /// Reads the accepted answers of a folder.
     ///
     /// - Parameters:
@@ -30,7 +36,8 @@ internal struct ReviewInputs: Sendable {
             answers: try SpellingAnswers.read(folder: folder, path: path),
             looks: try LookAnswers.read(folder: folder, path: path),
             definitions: .empty,
-            sounds: try SoundAnswers.read(folder: folder, path: path)
+            sounds: try SoundAnswers.read(folder: folder, path: path),
+            natives: try NativeAnswers.read(folder: folder, path: path)
         )
     }
 }

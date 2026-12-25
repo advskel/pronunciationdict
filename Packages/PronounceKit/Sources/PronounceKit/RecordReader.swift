@@ -70,7 +70,8 @@ public enum RecordReader {
     ///   - fields: The fields as JSON gave them.
     ///   - field: Where it stands, such as `prons[0]`.
     /// - Returns: The pronunciation, to be checked by the record.
-    /// - Throws: `RecordError` for an unknown language, label, or tag.
+    /// - Throws: `RecordError` for an unknown language, label, or tag, or a traditional form
+    ///   without a spelling.
     private static func pronunciation(from fields: RecordLinePronunciation, field: String)
         throws(RecordError) -> RecordPronunciation
     {
@@ -95,12 +96,17 @@ public enum RecordReader {
             }
             tags.append(tag)
         }
+        guard fields.traditional == nil || fields.written != nil else {
+            throw RecordError(
+                field: field + ".traditional", problem: .entry(.invalidNativeForm("traditional")))
+        }
         return RecordPronunciation(
             ipa: fields.ipa,
             language: language,
             label: label,
             tags: tags,
-            reviewed: fields.reviewed
+            reviewed: fields.reviewed,
+            written: fields.written.map { NativeSpelling($0, traditional: fields.traditional) }
         )
     }
 }

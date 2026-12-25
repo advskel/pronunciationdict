@@ -13,6 +13,7 @@ internal struct GeneratedDataTests {
     /// The folder's files that are not chunks.
     private static let otherFiles: Set<String> = [
         PipelineConstants.generatedLog, PipelineConstants.generatorInstructions,
+        "world-canaries.tsv",
     ]
 
     /// The log's lines.
@@ -51,6 +52,7 @@ internal struct GeneratedDataTests {
         #expect(log.map(\.chunk).sorted() == accepted.chunks.map(\.name.description).sorted())
         #expect(Set(log.map(\.chunk)).count == log.count)
         var matches: Set<GapMatch> = []
+        var names: Set<String> = []
         for (name, records) in accepted.chunks {
             let line = try #require(log.first { $0.chunk == name.description })
             #expect(line.kept == records.count, "\(name)")
@@ -72,7 +74,14 @@ internal struct GeneratedDataTests {
                     "\(record.spelling)")
                 let match = GapMatch(
                     key: SpellingKeys.searchKey(record.spelling), context: record.context)
-                #expect(matches.insert(match).inserted, "\(record.spelling) is answered twice")
+                // D-470: a name that another list answered as something else is asked too.
+                let isNew =
+                    name.list == .worldNames
+                    ? !names.contains(match.key) : matches.insert(match).inserted
+                if record.kind == .name {
+                    names.insert(match.key)
+                }
+                #expect(isNew, "\(record.spelling) is answered twice")
             }
         }
     }

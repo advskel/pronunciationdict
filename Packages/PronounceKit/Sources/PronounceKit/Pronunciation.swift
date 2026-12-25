@@ -2,8 +2,13 @@
 ///
 /// It holds IPA only, never a respelling (REQ-ENT-8).
 public struct Pronunciation: Sendable, Hashable {
-    /// The pronunciation in its stored form (REQ-ENT-4).
+    /// The pronunciation in its stored form (REQ-ENT-4); empty for a native form whose sound is
+    /// not known (REQ-ENT-10, D-473).
     public let ipa: String
+
+    /// How the pronunciation's language writes the entry, when that is known (REQ-ENT-10, D-472);
+    /// nil for American English.
+    public let written: NativeSpelling?
 
     /// `en-US`, or the language of an original-language pronunciation.
     public let language: LanguageTag
@@ -35,10 +40,14 @@ public struct Pronunciation: Sendable, Hashable {
     /// `self`, given by the override list, or built from such a pronunciation (D-243).
     public let keepsVowelsBeforeR: Bool
 
+    /// Whether it says nothing but the entry's language (REQ-ENT-10, D-473): neither a spelling
+    /// nor a sound is known.
+    public var isLanguageAlone: Bool { ipa.isEmpty && written == nil }
+
     /// Makes a pronunciation, checking the rules of `04` §1.
     ///
     /// - Parameters:
-    ///   - ipa: The pronunciation in its stored form.
+    ///   - ipa: The pronunciation in its stored form, or empty for a native form without one.
     ///   - language: Its language.
     ///   - label: Its label.
     ///   - sources: Its sources.
@@ -46,11 +55,13 @@ public struct Pronunciation: Sendable, Hashable {
     ///   - note: Its note, if any.
     ///   - reviewed: Whether a person has checked it.
     ///   - references: The sources' own references, each of a source it has (REQ-DB-10).
+    ///   - written: How its language writes the entry, if known.
     ///   - builtFromKeptVowels: Whether it was built from a pronunciation that keeps the vowel
     ///     before ɹ, so that it keeps it too (D-243).
     /// - Throws: `EntryError` when it breaks a rule: a language that is no original language
     ///   (D-151), IPA not valid in its form (REQ-ENT-4, REQ-IPA-10), a label that contradicts its
-    ///   language (REQ-ENT-7), no source or a source twice, a confidence outside 0 to 1, or a
+    ///   language (REQ-ENT-7), a native spelling that breaks
+    ///   REQ-ENT-10, no source or a source twice, a confidence outside 0 to 1, or a
     ///   reference that breaks a text rule, is repeated, or is of another source (R1-20).
     public init(
         ipa: String,
@@ -61,10 +72,12 @@ public struct Pronunciation: Sendable, Hashable {
         note: String? = nil,
         reviewed: Bool = true,
         references: [SourceReference] = [],
+        written: NativeSpelling? = nil,
         builtFromKeptVowels: Bool = false
     ) throws(EntryError) {
         try PronunciationCheck.language(language)
         try PronunciationCheck.label(label, language: language)
+        try written?.check(language: language)
         guard !sources.isEmpty else {
             throw .noSources
         }
@@ -80,6 +93,7 @@ public struct Pronunciation: Sendable, Hashable {
         self.americanIPA = try PronunciationCheck.ipa(
             ipa, language: language, keepsVowelsBeforeR: keepsVowels)
         self.ipa = ipa
+        self.written = written
         self.language = language
         self.label = label
         self.note = note

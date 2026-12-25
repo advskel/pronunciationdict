@@ -49,10 +49,15 @@ internal struct RecordCollector {
     /// - Parameters:
     ///   - ipa: The pronunciation, already checked as original-language IPA (`03` §6).
     ///   - language: Its language.
+    ///   - written: How that language writes the word (D-472).
     ///   - spelling: The spelling.
     ///   - kind: The kind.
     internal mutating func addOriginal(
-        _ ipa: OriginalIPA, language: LanguageTag, spelling: String, kind: EntryKind
+        _ ipa: OriginalIPA,
+        language: LanguageTag,
+        written: NativeSpelling,
+        spelling: String,
+        kind: EntryKind
     ) {
         let key = CollectedKey(spelling: spelling, kind: kind)
         var list = pronunciations[key] ?? []
@@ -62,7 +67,9 @@ internal struct RecordCollector {
         guard !list.contains(where: { $0.ipa == ipa.text && $0.language == language }) else {
             return
         }
-        list.append(CollectedPronunciation(ipa: ipa.text, language: language, tags: []))
+        list.append(
+            CollectedPronunciation(
+                ipa: ipa.text, language: language, written: written, tags: []))
         pronunciations[key] = list
     }
 
@@ -79,7 +86,8 @@ internal struct RecordCollector {
                     : RecordPronunciation(
                         ipa: pronunciation.ipa,
                         language: pronunciation.language,
-                        label: .original
+                        label: .original,
+                        written: pronunciation.written
                     )
             }
             do {

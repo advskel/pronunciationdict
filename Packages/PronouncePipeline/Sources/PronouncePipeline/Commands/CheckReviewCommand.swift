@@ -19,8 +19,8 @@ internal struct CheckReviewCommand: ParsableCommand {
     internal var root = "."
 
     /// The effort of the subagent that answered it, which the log records: the one P-REV-1 gives
-    /// the list, by default, and no other is taken.
-    @Option(help: "The effort the chunk was answered at; only the list's own is taken.")
+    /// the list, by default, and no other is taken but for a list that may have both (D-483).
+    @Option(help: "The effort the chunk was answered at, by default the list's own (P-REV-1).")
     internal var effort: String?
 
     /// The UTC date the log records, by default today.
@@ -35,10 +35,11 @@ internal struct CheckReviewCommand: ParsableCommand {
         guard let name = ReviewChunkName(chunk) else {
             throw ValidationError("\(chunk) is not a chunk's name, such as senses-1.")
         }
-        let own = PipelineConstants.reviewEffort(for: name.list)
-        guard effort == nil || effort == own else {
+        let own = PipelineConstants.reviewEfforts(for: name.list)
+        guard effort.map(own.contains) != false else {
             throw ValidationError(
-                "\(name.list.rawValue) is answered at \(own) effort (P-REV-1); answer the chunk "
+                "\(name.list.rawValue) is answered at \(own.sorted().joined(separator: " or ")) "
+                    + "effort (P-REV-1); answer the chunk "
                     + "again at that effort.")
         }
     }
@@ -53,7 +54,7 @@ internal struct CheckReviewCommand: ParsableCommand {
         let day = date ?? EvaluateCommand.today
         let lines = try name.list.lineType.checked(
             name,
-            effort: PipelineConstants.reviewEffort(for: name.list),
+            effort: effort ?? PipelineConstants.reviewEffort(for: name.list),
             date: day,
             root: URL(fileURLWithPath: root)
         )

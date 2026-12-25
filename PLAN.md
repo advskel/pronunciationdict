@@ -159,9 +159,12 @@ older one says so in its first line.
 
 ### 2.3 Finishing a milestone
 
-1. **Targeted checks first.** Format and lint the changed files, and
-   run the tests of what changed (`swift test --package-path … --filter
-   …`). Fix until they pass.
+1. **Targeted checks first.** Format and lint the changed files, run
+   the tests of what changed (`swift test --package-path … --filter
+   …`), and run SwiftLint's analyzer rules on each package that changed
+   (`make analyze-<Package>`, and `make analyze-app` for the app), which
+   find what the lint does not, such as an unused import. Fix until they
+   pass.
 2. **Then the full gate:** `make check` (§3), with its output shown.
    All of it must pass. If it fails, fix the failure, re-run that piece
    alone until it passes, then run the full gate again.
@@ -331,7 +334,7 @@ files in git, and the documents.
 - [x] **M31** The full AI review — 2026-12-23, commit "M31: the last descriptions searched, times on the iPhone"
 - [x] **R7** Review: the cards and the AI review (M30, M31) *(review)* — 2026-12-23, commit "R7: review fixes"
 - [ ] **M22** Release — in progress; build 12 is uploaded and the dictionary is in release `v1.0` (2026-12-23); next are the TestFlight check of build 12, new screenshots and a screen recording, the reply to App Review, and the submission, which wait for the owner (`docs/release.md`)
-- [ ] **M32** Names from around the world
+- [x] **M32** Names from around the world — 2026-12-24, commit "M32: names from around the world"
 - [ ] **R8** Review: names from around the world (M32) *(review)*
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
@@ -2389,9 +2392,9 @@ The names (D-470), each counted once:
 | 15,698 | given names, mostly Chinese, of people for whom Wikidata records only a family name; two or more bearers each |
 | **480,297** | |
 
-- [ ] The rules of D-470 to D-478 written, and the size limit gone from
+- [x] The rules of D-470 to D-478 written, and the size limit gone from
   the spec, the build, and its tests (D-471).
-- [ ] **The native form** (D-472 to D-474): a language, with a spelling,
+- [x] **The native form** (D-472 to D-474): a language, with a spelling,
   its traditional form, and a sound, each of which may be missing. It is
   stored (the record format, the entry, schema version 4), merged, and
   shown: one line for each language, a sound after the spelling it
@@ -2401,45 +2404,49 @@ The names (D-470), each counted once:
   VoiceOver reads the spelling in its own language. A picture for the
   owner first: *Takahashi*, *Wei*, *Lisohor*, *Strapáč*, *Goncalves*,
   *Hakim*, *sushi*.
-- [ ] **The names the app has** (D-475), without the AI: Wiktionary's
+- [x] **The names the app has** (D-475), without the AI: Wiktionary's
   sections of other languages read for names, and native spellings with
   their bearers from a pinned answer of Wikidata. The AI then checks
   Wikidata's spellings, and two reviewers strike one out, since it has
   slips: *Rizwan* has راجہ, which is Raja.
-- [ ] **The list** `world-names` (D-470): `gaps` takes it from pinned
+- [x] **The list** `world-names` (D-470): `gaps` takes it from pinned
   answers of Wikidata and from Wiktionary's extract. Well-known people's
   names come first, then the most borne, then Wiktionary's; one line for
   each search key, in the spelling most of its bearers have. Left out are
   initials and names built from words the app has.
-- [ ] **The generator's instructions,** version 7, in the wording that
+- [x] **The generator's instructions,** version 7, in the wording that
   planning tested: the nearest an American can come after hearing the
   name, with rules for the sounds and groups of consonants that English
   lacks; then the native form, its sound only when sure of it; none for
   an English name. `check-generated` checks the native form too: a
   language the system can name, that language's script, a Latin spelling
   with the line's own search key, and a sound that `03` §6 accepts.
-- [ ] **The pilot:** the 283 test names, in git with what each guide
+- [x] **The pilot:** the 283 test names, in git with what each guide
   says, scored (D-477); chunks of 200 and of 400 lines compared in score,
   failures, and usage; and about 1,000 foreign names that two families
   give, asked twice, for the canaries. Its score starts the run or stops
-  it.
-- [ ] **The run:** 2,402 chunks of 200 lines, or half as many of 400,
+  it. *196 of 283, under the 201 of P-GEN-11; 209 with the wording
+  changed, and the owner then started the run.*
+- [x] **The run:** 2,402 chunks of 200 lines, or half as many of 400,
   committed in groups, so that it can stop after any group and go on
-  after the weekly limit.
-- [ ] **The second look** (D-476): `say` for every new name (1,201
+  after the weekly limit. *2,440 chunks, 477,452 names; eight failed
+  three times and are left out (`docs/history.md`).*
+- [x] **The second look** (D-476): `say` for every new name (1,201
   chunks), asked for the nearest American form and not for what most
   Americans say, which gave *Goncalves* its gohn-KAHL-vehs; `sounds` for
   the names where the two are two or more sounds apart or stressed
   elsewhere (about 340); and `order` for the 26,224 spellings that gain a
   name beside what they are today (132).
-- [ ] **The older names that gain a native sound:** the 16,176 whose
+- [x] **The older names that gain a native sound:** the 16,176 whose
   American form only the AI gave are asked again in the new wording (81
   chunks), and a second reviewer decides where the new one is far from
   ours, since beside the native sound a wrong one shows.
-- [ ] **The build:** the whole dictionary and the 20,000 most popular
+- [x] **The build:** the whole dictionary and the 20,000 most popular
   searches compared with today's, each change explained; the evaluation
-  and `compare` again; the budgets; 100 new cards read, drawn at random.
-- [ ] Data Sources says in a sentence how these names were made
+  and `compare` again; the budgets; 100 new cards read, drawn at random. *374 of
+  430 and 398, where the same count gave 373 and 397 before; Mac p95
+  12.21 ms. The iPhone is timed when the owner has the build.*
+- [x] Data Sources says in a sentence how these names were made
   (REQ-UI-19); `README.md`, `licenses/DATA.md`, `docs/history.md`, and
   `CLAUDE.md` follow.
 
@@ -2466,7 +2473,8 @@ review answer that a native form leaves in force; a line with Arabic; the
 VoiceOver text; copied text unchanged; a build of any size.
 
 **Decisions:** settled in planning on December 24, 2026: D-470 to D-478
-(O-277 to O-287). None is open.
+(O-277 to O-287); D-479 to D-484 followed while it was built. O-288 and
+O-289, two marks that a native form may not hold yet, wait for R8.
 The agent's own choices, which the owner can overturn before the start:
 Wikidata (CC0), until now a source of lists and descriptions, also gives
 native spellings, and Wikipedia's titles also give names; one card for
@@ -2699,3 +2707,5 @@ against the code.
 | 2026-12-23 | R7 done: 47 findings (5 high, 17 medium, 25 low), 46 of them fixed with regression tests, decided with the owner as D-455 to D-465: the plain word heads a line of the review, two things of one kind stand side by side, the letters of an initialism stand apart, the first card without accents, one card for one person, 4,663 initialisms that were missing, and 20,174 pronunciations checked by a second reviewer. R7-47, about 1,060 phrases that one old word list says wrong, waits for the owner (O-275), and so do two rows for the drop list (O-276). The run took 308 chunks where the owner had been told of about 195: answers under another heading, the new initialisms' kinds and descriptions, and small last rounds. The dictionary is data version 2026-12-23.6, in build 11. Next is the owner's test of it, then the rest of M22. |
 | 2026-12-23 | After R7, the owner's answers to O-275 and O-276 (D-466, D-467): R7-47, the last finding, is fixed. A second reviewer was asked about 1,539 phrases that Moby says otherwise than their words are said alone, and 886 changed; *shoebox* and *dumbass* lost a wrong sound. Data version 2026-12-23.7, build 12 on the iPhone. |
 | 2026-12-24 | M32, names from around the world, and its review R8 planned with the owner while build 12 waits for TestFlight's review: 480,297 names, each with the nearest an American can come to it and its native form under it in place of a warning (D-470 to D-477). It is not started: it begins at the owner's word. Version 1.0 does not wait for it (D-478). |
+| 2026-12-24 | M32 done: 477,452 names from around the world answered in 2,440 chunks and looked at a second time in 2,010, and the native form on the cards. The owner decided D-479 to D-484 on the way. The dictionary is data version 2026-12-24, 256 MB. R8 is next; the times on the iPhone wait for the owner's check of a build. |
+| 2026-12-24 | §2.3: SwiftLint's analyzer rules run on the changed packages before the full gate, as format and lint do, at the owner's word: M32's first gate failed after 20 minutes on six of their findings and nothing else. |

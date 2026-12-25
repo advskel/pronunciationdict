@@ -51,7 +51,12 @@ internal struct ChunkCheck: Sendable {
                 continue
             }
             let kinds = list.answerKinds(hasContext: !match.context.isEmpty)
-            found[match, default: []].append(Self.record(answer, match: match, kinds: kinds))
+            // REQ-ANS-3, D-479: of an answer of `world-names` the native part may be left out.
+            let record =
+                list == .worldNames
+                ? WorldNameAnswer.record(answer) { Self.record($0, match: match, kinds: kinds) }
+                : Self.record(answer, match: match, kinds: kinds)
+            found[match, default: []].append(record)
         }
         let canaryMatches = Set(canaries.map(\.line.match))
         var keptRecords: [Record] = []
@@ -135,7 +140,8 @@ internal struct ChunkCheck: Sendable {
                 language: pronunciation.language,
                 label: pronunciation.label,
                 tags: pronunciation.tags,
-                reviewed: false
+                reviewed: false,
+                written: pronunciation.written
             )
         }
         return
@@ -156,7 +162,7 @@ internal struct ChunkCheck: Sendable {
     ///   - record: The answer.
     ///   - canary: The canary.
     /// - Returns: True when it is close.
-    private static func isClose(_ record: Record, canary: Canary) -> Bool {
+    internal static func isClose(_ record: Record, canary: Canary) -> Bool {
         guard let answer = record.pronunciations.lazy.compactMap(EvaluationItem.american).first
         else {
             return false

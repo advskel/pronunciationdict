@@ -36,11 +36,11 @@ Agreed with the owner on December 12, 2026. `PLAN.md` §1 to §4 hold the full p
 
 ## Current state
 
-M0 to M21, M24 to M31, and the reviews R1 to R4, R6, and R7 are done. Next is the rest of M22, the release, of which the push, the upload of build 12, and the dictionary in release `v1.0` are done (December 23, 2026); new screenshots, the reply to App Review, and the submission wait for the owner. M32, names from around the world with their native forms, is planned as the first update after version 1.0 (D-470 to D-478) and begins at the owner's word. `docs/history.md` says what each milestone built and why: read the paragraph of an area before changing it.
+M0 to M21, M24 to M32, and the reviews R1 to R4, R6, and R7 are done. Open are the rest of M22, the release, of which the push, the upload of build 12, and the dictionary in release `v1.0` are done (December 23, 2026); new screenshots, the reply to App Review, and the submission wait for the owner; and R8, the review of M32, names from around the world with their native forms, which are the first update after version 1.0 (D-478). A fix that version 1.0 needs is built from the tag `v1.0`. `docs/history.md` says what each milestone built and why: read the paragraph of an area before changing it.
 
 - App Review rejected build 2 (`docs/release.md`). Nothing is pushed, uploaded, or sent to App Review until the owner says so, and the owner tests each build on the iPhone first (D-377, D-405, D-435).
-- The dictionary: 779,833 entries (143,425,536 bytes of P-DEV-5's 150 MB), 797,197 search keys, 555,996 of them in the key list, data version 2026-12-23.7. The first card begins with a right sound for 379 of the evaluation set's 430, and for 397 when unstressed vowels may differ a little.
-- The phone's limits (P-DEV-3, -4): suggestions p95 12.5 to 13.3 ms of 16 on the owner's iPhone 16 Pro Max with M31's 551,348 keys listed; R7's 555,996 were timed on the Mac only, where they take as long.
+- The dictionary: 1,261,849 entries (256,282,624 bytes; no size limit, D-471), 1,263,594 search keys, 555,692 of them in the key list, data version 2026-12-24, schema version 4. The first card begins with a right sound for 374 of the evaluation set's 430 by M32's count (373 before it, which R7 counted as 379), and for 398 when unstressed vowels may differ a little (397 before).
+- The phone's limits (P-DEV-3, -4): suggestions p95 12.5 to 13.3 ms of 16 on the owner's iPhone 16 Pro Max with M31's 551,348 keys listed; M32's 555,692 were timed on the Mac only, where they take as long.
 - The data version moves whenever `data/sources.json`, `data/overrides.jsonl`, `data/drops.tsv`, or the committed dictionary changes (D-212, D-282).
 - Two private reference dictionaries measure our pronunciations (D-434, D-445). They stay outside this repository. Never commit a line of them, name them in a public document, show them to a subagent that answers, or change an entry to match one.
 - Accepted AI answers live in `data/generated/`, `data/categories/`, and `data/review/`, each with its `INSTRUCTIONS.md` and `log.jsonl`. The app credits neither the AI's maker nor its model (D-312).
@@ -84,6 +84,7 @@ swift run -c release --package-path Packages/PronouncePipeline pronounce-pipelin
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline evaluate --answers <file> [--name <name>]   # scores answers made elsewhere (Apple's model's, from an iPhone)
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline evaluate --source <code>   # scores one dictionary source from data/work/<code>.jsonl (D-296)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline evaluate --records <file> --name generator   # scores the generator's record lines (D-295)
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline evaluate --records <file> --foreign --name <name>   # scores record lines against the names from around the world, data/eval/foreign-names.jsonl (P-GEN-11)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --count <n>   # lists waiting chunks, then writes n new ones under data/work/gaps/ (0 lists only)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --headwords <file> --count <n>   # with the missing headwords that compare wrote, the last list (D-446)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --unanswered <chunk>   # a waiting chunk's lines no part answers yet, after a cut-off (D-314)
@@ -91,7 +92,7 @@ swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-ge
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline categories --count <n>   # after a build: chunks of what it left to sort into kinds, under data/work/categories/ (REQ-CAT-6); --unanswered <chunk> for a waiting one
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-categories <chunk>   # judges a chunk's kinds (P-CAT-4); accepted: data/categories/<chunk>.jsonl and log.jsonl
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline review senses --count <n>   # after a build: chunks of words whose sounds to sort by part of speech, under data/work/review/ (REQ-REV-2)
-swift run  --package-path Packages/PronouncePipeline pronounce-pipeline review <list> --count <n>   # the review's other lists: contexts, search, order, say, sounds, looks (REQ-REV-5 to -10, -15); --lines <n>, --unanswered <chunk>
+swift run  --package-path Packages/PronouncePipeline pronounce-pipeline review <list> --count <n>   # the review's other lists: contexts, search, order, say, sounds, looks, natives (REQ-REV-5 to -10, -15, -16); --lines <n>, --unanswered <chunk>
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-review <chunk>   # judges a review chunk (P-REV-4, P-REV-11); accepted: data/review/<chunk>.jsonl and log.jsonl
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline fetch evidence   # asks Wikipedia about the AI's descriptions no snapshot answers yet, one request at a time (REQ-REV-8)
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline review-evidence   # after a build: what Wikipedia and Wiktionary say of those descriptions, and the split words' definitions; about 4 minutes

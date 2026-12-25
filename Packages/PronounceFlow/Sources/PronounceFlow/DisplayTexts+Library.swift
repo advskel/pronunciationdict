@@ -125,7 +125,9 @@ extension DisplayTexts {
             """
             AI sorted part of the entries into their categories, told which sounds of some words \
             go with which part of speech, and chose what comes first where a spelling has several \
-            meanings. A description it wrote is marked "(AI)" unless a source confirmed it.
+            meanings. A description it wrote is marked "(AI)" unless a source confirmed it. AI \
+            also wrote how most names from around the world are said, as near as American \
+            English comes, and how their own languages write and say them.
             """,
             comment: "D-406: the AI's part in the entries, on Data Sources")
     }

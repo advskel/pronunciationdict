@@ -179,6 +179,22 @@ internal enum WiktionaryTags {
     /// D-144: the words in a sense's category that mark a given name or a surname.
     internal static let personalNameCategories = ["given names", "surnames"]
 
+    /// D-475: what the category of a foreign name's rendering holds, such as "Chinese renderings
+    /// of Japanese surnames".
+    internal static let rendering = "renderings of"
+
+    /// D-475: the codes of the extract's languages that nobody grows up with any more, or that
+    /// were made up, whose names are no native form.
+    internal static let notLiving: Set<String> = [
+        "ae", "akk", "ang", "arc", "axm", "chg", "cmg", "cop", "cu", "dlm", "dum", "egy", "enm",
+        "eo", "ett", "fos", "frm", "fro", "gmh", "gmy", "goh", "got", "grc", "ia", "ie", "io",
+        "kaw", "la", "mga", "mul", "nci", "non", "nrc", "odt", "oge", "onw", "orv", "osc", "osp",
+        "osx", "ota", "otk", "oui", "owl", "pal", "peo", "pgd", "pgl", "phn", "pox", "pra", "pro",
+        "sa", "sga", "spx", "syc", "tpw", "txb", "txh", "uby", "uga", "vo", "wlm", "xag", "xbc",
+        "xcl", "xdc", "xga", "xlc", "xld", "xln", "xlp", "xlu", "xly", "xmr", "xng", "xpg", "xpi",
+        "xpr", "xpu", "xvn", "yol",
+    ]
+
     /// D-148: the "borrowed from" templates.
     internal static let borrowingTemplates: Set<String> = [
         "bor", "bor+", "lbor", "slbor", "obor", "ubor",

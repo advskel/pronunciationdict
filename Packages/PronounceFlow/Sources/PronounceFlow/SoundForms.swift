@@ -2,7 +2,7 @@ import PronounceKit
 
 /// One pronunciation of a card before it is shown: the same sound as each of the card's entries
 /// gives it, two that read the same being one, or the same original-language pronunciation
-/// (REQ-UI-11, D-396, D-464).
+/// (REQ-UI-11, D-396, D-464); for another language, every native form in it (D-472).
 internal struct SoundForms {
     /// The pronunciations, in the order of their entries, at least one.
     internal let forms: [Pronunciation]
@@ -26,7 +26,7 @@ internal struct SoundForms {
             pronunciation.americanIPA.flatMap { keys[$0] }
         }
         let originals = grouped(all.filter { !$0.language.isAmericanEnglish }) { pronunciation in
-            [pronunciation.language.code, pronunciation.ipa]
+            pronunciation.language.code
         }
         let labeled = american.enumerated().map { index, forms in
             // REQ-UI-11: what a label becomes when the entries do not agree on it.

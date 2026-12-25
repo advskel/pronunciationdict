@@ -45,6 +45,10 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// No bold term comes before the template (`05` §3).
     case noBoldTerm
 
+    /// A name of another language has no spelling in Latin letters, its own or a romanization
+    /// (D-475).
+    case noLatinSpelling
+
     /// The original language's code is neither BCP 47 nor in P-SRC-1's table: the code
     /// (D-219).
     case nonstandardLanguage(String)
@@ -79,6 +83,10 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// An `{{IPA}}` template is for another language, which is not read (D-162).
     case otherLanguage(String)
 
+    /// A native spelling is in a script that its language is not written in: the language's code
+    /// (D-475).
+    case otherScript(String)
+
     /// AmEPD marks the row only for varieties of English other than American (D-100).
     case otherVarietyOfEnglish
 
@@ -91,8 +99,14 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// The record would break a rule of `04` (REQ-REC-1).
     case record(RecordError)
 
+    /// Nothing says which language a native spelling is in (D-475).
+    case unknownLanguage
+
     /// A tag the source's rules do not map: the tag.
     case unknownTag(String)
+
+    /// The system has no name for the language of a native form: its code (D-129, D-475).
+    case unnamedLanguage(String)
 
     /// A Say How? or VOA name that D-176 cannot read, such as one with a parenthesis.
     case unreadableName
@@ -123,6 +137,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
 
         case .noRespelling:
             "no respelling"
+
+        case .noLatinSpelling:
+            "name with no spelling in Latin letters (D-475)"
 
         case .noTemplate:
             "no pronunciation template in the lead"
@@ -168,6 +185,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
         case .otherAccentOnly:
             "other accents only (A-7)"
 
+        case .otherScript(let code):
+            "native spelling not in a script of \(code) (D-475)"
+
         case .otherVarietyOfEnglish:
             "other variety of English (D-100)"
 
@@ -179,6 +199,12 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
 
         case .record(let error):
             "invalid record: \(error)"
+
+        case .unknownLanguage:
+            "native spelling in an unknown language (D-475)"
+
+        case .unnamedLanguage(let code):
+            "language without a name: \(code) (D-129)"
 
         case .unknownTag(let tag):
             "unknown tag \(tag)"

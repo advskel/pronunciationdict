@@ -48,6 +48,9 @@ internal struct EntryDraft: Sendable {
     /// Whether only the AI answers give it an American pronunciation (D-351).
     internal var isGeneratedOnly: Bool { entry.isGeneratedOnly }
 
+    /// Whether it is a name that only the answers of `world-names` give (D-470).
+    internal var isAddedName: Bool { units.allSatisfy(\.isAddedName) }
+
     /// Whether the override list gives it, so that nothing changes its kind (REQ-CAT-1).
     internal var isOverridden: Bool { units.contains { $0.source == PipelineConstants.override } }
 

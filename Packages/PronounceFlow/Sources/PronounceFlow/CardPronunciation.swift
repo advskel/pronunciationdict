@@ -5,8 +5,13 @@ public struct CardPronunciation: Sendable, Hashable {
     /// What the pronunciation is (P-ENT-2).
     public let label: PronunciationLabel
 
-    /// The IPA, without slashes (REQ-ENT-4).
+    /// The IPA, without slashes (REQ-ENT-4); for another language, the first sound known, or
+    /// empty.
     public let ipa: String
+
+    /// The native spellings and sounds of an original-language pronunciation (REQ-UI-11, D-472);
+    /// empty for American English, and where only the language is known.
+    public let natives: [NativeForm]
 
     /// The respelling, made here and never stored (REQ-ENT-8), with the letters that have a line
     /// under them (REQ-UI-11, D-443); nil for another language.
@@ -67,6 +72,7 @@ public struct CardPronunciation: Sendable, Hashable {
     ///   - references: The references.
     ///   - flags: The marks.
     ///   - whose: What names the meanings that have it, when the first has not.
+    ///   - natives: The native spellings and sounds of another language.
     public init(
         label: PronunciationLabel,
         ipa: String,
@@ -78,10 +84,12 @@ public struct CardPronunciation: Sendable, Hashable {
         sourceNames: [String],
         references: [SourceReference],
         flags: [PronunciationFlag],
-        whose: [String] = []
+        whose: [String] = [],
+        natives: [NativeForm] = []
     ) {
         self.label = label
         self.ipa = ipa
+        self.natives = natives
         self.respelling = respelling
         self.americanIPA = americanIPA
         self.language = language

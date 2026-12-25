@@ -86,15 +86,20 @@ internal struct ReviewStep {
             SpellingKeys.searchKey(entries[index].spelling)
         }
         for (key, places) in groups {
-            let spelling = spelling(key: key, entries: places.map { entries[$0] }, round: .first)
+            let (own, added) = split(places.map { entries[$0] })
+            let spelling = spelling(key: key, entries: own, round: firstRound(of: own, key: key))
             candidates.consider(spelling)
             guard inputs.answers.covers(spelling.question) else {
                 outcome.counts.stale += inputs.answers.isStale(for: spelling.question) ? 1 : 0
                 Self.ask(about: spelling, in: &outcome)
+                if !added.isEmpty {
+                    Self.place(own + added, at: places, in: &replaced)
+                }
                 continue
             }
             outcome.counts.covered += 1
-            Self.place(review(spelling, outcome: &outcome), at: places, in: &replaced)
+            Self.place(
+                review(spelling, adding: added, outcome: &outcome), at: places, in: &replaced)
         }
         outcome.entries = entries.indices.flatMap { replaced[$0] ?? [entries[$0]] }
         outcome.counts.unexplained = outcome.entries.count { entry in

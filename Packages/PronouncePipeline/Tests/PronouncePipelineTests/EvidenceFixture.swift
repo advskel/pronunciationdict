@@ -209,7 +209,7 @@ internal enum EvidenceFixture {
             },
             searchKeys: rows
         )
-        _ = try DictionaryBuilder(sizeLimit: PipelineConstants.largestDictionary)
+        _ = try DictionaryBuilder()
             .build(contents, to: root.url.appendingPathComponent(PipelineConstants.dictionaryPath))
     }
 }

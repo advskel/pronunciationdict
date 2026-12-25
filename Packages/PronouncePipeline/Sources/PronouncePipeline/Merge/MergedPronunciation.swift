@@ -42,6 +42,25 @@ internal struct MergedPronunciation: Sendable {
     /// Whether it is American English rather than an original language (REQ-MRG-7).
     internal var isAmerican: Bool { stored.pronunciation.language.isAmericanEnglish }
 
+    /// How its own language writes it, from the best source that says; a traditional form from any
+    /// of them that writes it the same (REQ-MRG-13).
+    internal let written: NativeSpelling?
+
+    /// The language.
+    internal var language: LanguageTag { stored.pronunciation.language }
+
+    /// Whether only the language is known, neither a spelling nor a sound (D-473).
+    internal var isLanguageAlone: Bool { written == nil && stored.pronunciation.ipa.isEmpty }
+
+    /// Whether it is of a language that an English entry says the name comes from (D-482).
+    internal var isOfOrigin: Bool { units.contains(where: \.isOfOrigin) }
+
+    /// Its place among the forms Wikidata's record gives, the most bearers first; the last for
+    /// one that Wikidata does not give.
+    internal var wikidataPlace: Int {
+        units.filter { $0.source == PipelineConstants.wikidata }.map(\.position).min() ?? .max
+    }
+
     /// Whether its only source is the AI answers, which labels it `ai` (REQ-MRG-4).
     internal var isOnlyGenerated: Bool { sources == [PipelineConstants.generated] }
 
@@ -72,7 +91,15 @@ internal struct MergedPronunciation: Sendable {
 
     /// False only when every source is the AI answers; a record's own flag is not used
     /// (REQ-MRG-9, D-114).
-    internal var reviewed: Bool { !isOnlyGenerated }
+    ///
+    /// For a native form, also when the AI alone gives its spelling or its
+    /// sound (REQ-MRG-13).
+    internal var reviewed: Bool {
+        let sourced = units.filter { $0.source != PipelineConstants.generated }.map(\.pronunciation)
+        return !sourced.isEmpty
+            && (stored.pronunciation.ipa.isEmpty || sourced.contains { !$0.ipa.isEmpty })
+            && (written == nil || sourced.contains { $0.written != nil })
+    }
 
     /// Whether only guides to people and places give it, Wikipedia, Say How?, or VOA, which on an
     /// entry without a context counts for less than two dictionaries that agree (REQ-MRG-3,
@@ -104,7 +131,10 @@ internal struct MergedPronunciation: Sendable {
     /// - Parameter units: The pronunciations, at least one, in any order.
     internal init(units: [MergeUnit]) {
         self.units = units
-        stored = Self.shown(among: units)
+        // A form without a sound joins one with it (REQ-MRG-13).
+        let sounding = units.filter { !$0.pronunciation.ipa.isEmpty }
+        stored = Self.shown(among: sounding.isEmpty ? units : sounding)
+        written = Self.spelling(among: units)
         let bySource = Dictionary(units.map { ($0.source, $0.profile) }) { first, _ in first }
         sources = bySource.keys.sorted { bySource[$0]?.rank ?? 0 < bySource[$1]?.rank ?? 0 }
         let own = units.filter { !$0.isBehind }
@@ -146,6 +176,20 @@ internal struct MergedPronunciation: Sendable {
         return chosen?.best ?? units[0]
     }
 
+    /// The native spelling of joined pronunciations.
+    ///
+    /// - Parameter units: The pronunciations joined.
+    /// - Returns: The spelling, or nil when none has one.
+    private static func spelling(among units: [MergeUnit]) -> NativeSpelling? {
+        let spelled = units.filter { $0.pronunciation.written != nil }
+            .sorted(by: outranks)
+            .compactMap(\.pronunciation.written)
+        return spelled.first.map { first in
+            NativeSpelling(
+                first.text, traditional: spelled.lazy.compactMap(\.traditional).first)
+        }
+    }
+
     /// Whether one pronunciation comes before another by its source's rank, then by its IPA in
     /// code-point order.
     ///
@@ -153,7 +197,7 @@ internal struct MergedPronunciation: Sendable {
     ///   - first: One pronunciation.
     ///   - second: Another.
     /// - Returns: True when `first` comes first.
-    private static func outranks(_ first: MergeUnit, _ second: MergeUnit) -> Bool {
+    internal static func outranks(_ first: MergeUnit, _ second: MergeUnit) -> Bool {
         if first.profile.rank != second.profile.rank {
             return first.profile.rank < second.profile.rank
         }
@@ -219,8 +263,12 @@ internal struct MergedPronunciation: Sendable {
         if ExactText(firstIPA) != ExactText(secondIPA) {
             return firstIPA.precedesInCodePoints(secondIPA)
         }
-        return first.stored.pronunciation.language.code.precedesInCodePoints(
-            second.stored.pronunciation.language.code)
+        let codes = (first.language.code, second.language.code)
+        guard codes.0 == codes.1 else {
+            return codes.0.precedesInCodePoints(codes.1)
+        }
+        // REQ-MRG-13: of two spellings in one language, the first in code-point order.
+        return (first.written?.text ?? "").precedesInCodePoints(second.written?.text ?? "")
     }
 
     /// Orders an entry's pronunciations (REQ-MRG-3, REQ-MRG-7, D-360).
@@ -295,7 +343,8 @@ internal struct MergedPronunciation: Sendable {
             confidence: confidence,
             note: PronunciationNote.text(of: noted.kept(tags)),
             reviewed: reviewed,
-            references: references
+            references: references,
+            written: written
         )
     }
 }

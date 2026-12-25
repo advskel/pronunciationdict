@@ -33,6 +33,12 @@ extension PipelineConstants {
     /// rejected.
     internal static let largestFailedShare = 0.10
 
+    /// P-GEN-11: the close American forms with which the run of `world-names` starts by itself.
+    internal static let fewestCloseForeignNames = 201
+
+    /// The names of the test before that run (REQ-GEN-11, D-477).
+    internal static let foreignNamesPath = "data/eval/foreign-names.jsonl"
+
     /// P-GEN-7: the most frequent words considered for generation (D-317).
     internal static let frequentWordsConsidered = 100_000
 
@@ -50,6 +56,9 @@ extension PipelineConstants {
 
     /// The generator's instructions, in `generatedFolder` (REQ-GEN-3).
     internal static let generatorInstructions = "INSTRUCTIONS.md"
+
+    /// REQ-GEN-2, D-477: the names that may be canaries of `world-names`, one a line.
+    internal static let worldCanariesPath = "\(generatedFolder)/world-canaries.tsv"
 
     /// The folder of chunk files waiting for answers, not in git (D-323).
     internal static let gapsFolder = "data/work/gaps"

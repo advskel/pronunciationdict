@@ -1,4 +1,5 @@
 import Foundation
+import PronounceKit
 import PronounceStore
 
 /// Runs `gaps` (`05` §1, `08` §2): lists what the dictionary lacks, in chunk files of P-GEN-2
@@ -151,13 +152,13 @@ internal struct GapsRunner {
             return output
         }
         let accepted = try AcceptedChunks.read(root: root)
-        let instructions = try GeneratorInstructions.read(root: root)
         let dictionaryURL =
             dictionary ?? root.appendingPathComponent(PipelineConstants.dictionaryPath)
         let snapshot = try await DictionarySnapshot.read(
             url: dictionaryURL,
             answered: accepted.answeredKeys,
-            exampleKeys: instructions.exampleKeys)
+            exampleKeys: try GeneratorInstructions.read(root: root).exampleKeys
+        )
         var gaps = GapFilter(
             snapshot: snapshot,
             dictionary: try Self.open(dictionaryURL),
@@ -166,9 +167,10 @@ internal struct GapsRunner {
         )
         let headwordList = try headwords.map(HeadwordList.init(url:)) ?? .empty
         let lists = try ListSource(root: root, headwords: headwordList)
+        let canaryNames = try worldCanaries()
         var written = 0
         for list in GapList.ordered where written < count {
-            var candidates = try lists.lines(of: list).makeIterator()
+            var candidates = try lists.lines(of: list, for: &gaps).makeIterator()
             while written < count {
                 let lines = try await Self.nextLines(of: list, from: &candidates, through: &gaps)
                 guard !lines.isEmpty else {
@@ -179,7 +181,12 @@ internal struct GapsRunner {
                 pendingNumbers[list] = number
                 let name = ChunkName(list: list, number: number)
                 let pools = CanaryPools(
-                    list: list, lines: lines, canaries: snapshot.canaries, headwords: headwordList)
+                    list: list,
+                    lines: lines,
+                    canaries: snapshot.canaries,
+                    headwords: headwordList,
+                    names: canaryNames
+                )
                 output.append(try write(name, lines: lines, pools: pools))
                 written += 1
             }
@@ -188,6 +195,23 @@ internal struct GapsRunner {
             output += endLines
         }
         return output
+    }
+
+    /// The names that may be canaries of `world-names` (REQ-GEN-2, D-477).
+    ///
+    /// - Returns: Their search keys; none when there is no such file.
+    /// - Throws: `PipelineError.unreadableFile` when the file is not UTF-8.
+    private func worldCanaries() throws(PipelineError) -> Set<String> {
+        let path = PipelineConstants.worldCanariesPath
+        guard
+            let data = FileManager.default.contents(atPath: root.appendingPathComponent(path).path)
+        else {
+            return []
+        }
+        guard let text = String(data: data, encoding: .utf8) else {
+            throw .unreadableFile(file: path, reason: "not UTF-8")
+        }
+        return Set(text.split(separator: "\n").map { SpellingKeys.searchKey(String($0)) })
     }
 
     /// Writes a new chunk: its lines with its canaries among them, and its canaries beside them

@@ -49,7 +49,7 @@ internal struct GapsRunnerRunTests {
     ]
 
     /// The fixture dictionary.
-    private static let fixture = EvaluationTests.repository.appendingPathComponent(
+    internal static let fixture = EvaluationTests.repository.appendingPathComponent(
         "data/fixtures/dictionary.sqlite")
 
     /// MTGJSON's card types with one plane (D-403).
@@ -134,7 +134,13 @@ internal struct GapsRunnerRunTests {
             "wikidata_brands": ("b.json", Data(brandAnswer.utf8)),
             "mtgjson_types": ("types.json", Data(cardTypes.utf8)),
         ].merging(wikidataAnswers) { first, _ in first }
-        try root.writeManifest(files)
+        try root.writeManifest(files, several: WorldNamesTests.peopleAnswers)
+        for (code, answers) in WorldNamesTests.peopleAnswers {
+            for file in answers {
+                try root.write(file.data, to: "data/raw/\(code)/\(file.name)")
+            }
+        }
+        try root.write(Data("Worcester\n".utf8), to: PipelineConstants.namesPath)
         for (code, file) in files {
             try root.write(file.data, to: "data/raw/\(code)/\(file.name)")
         }

@@ -182,6 +182,11 @@ internal struct BuildReport {
             "Original-language pronunciations left out, their entry having no American one "
                 + "(D-150): \(merged.originalsLeftOut).",
             "",
+            "Native forms left out (REQ-MRG-13): of a language that the name's English entry does "
+                + "not name (D-475) \(merged.nativesLeftOut.ofOtherOrigin); of the AI's, a source "
+                + "saying otherwise, \(merged.nativesLeftOut.overruled); over the limits of a name "
+                + "(D-474) \(merged.nativesLeftOut.overLimit).",
+            "",
             "Entries that stand apart from another of their merge key and kind, sharing no "
                 + "American pronunciation with it: in capitals only (D-189) "
                 + "\(merged.capitalsApart); with accents (D-227) \(merged.accentsApart).",

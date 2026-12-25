@@ -140,7 +140,8 @@ internal struct ReviewDataTests {
         for line in try Self.logLines() {
             let name = try #require(ReviewChunkName(line.chunk), "\(line.chunk)")
             #expect(line.model == PipelineConstants.reviewModel, "\(name)")
-            #expect(line.effort == PipelineConstants.reviewEffort(for: name.list), "\(name)")
+            #expect(
+                PipelineConstants.reviewEfforts(for: name.list).contains(line.effort), "\(name)")
             #expect((1...(versions[name.list] ?? 1)).contains(line.instructions), "\(name)")
             #expect(line.hidden == name.list.hiddenLines, "\(name)")
             #expect((0...line.hidden).contains(line.right), "\(name)")

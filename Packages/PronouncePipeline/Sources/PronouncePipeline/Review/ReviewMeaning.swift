@@ -7,8 +7,11 @@ internal struct ReviewMeaning: Codable, Hashable, Sendable {
     /// What stands between the parts of a meaning.
     private static let partSeparator = " · "
 
+    /// What marks a name that is asked for the nearest an American can come to it (REQ-REV-17).
+    internal static let worldMark = "from around the world"
+
     /// What follows a description the AI wrote (D-406).
-    private static let mark = " (AI)"
+    private static let detailMark = " (AI)"
 
     /// Its place in its group's own order, from 1 (`ReviewGroup`).
     internal let place: Int
@@ -31,6 +34,10 @@ internal struct ReviewMeaning: Codable, Hashable, Sendable {
     /// Whether the AI wrote the description (D-406).
     internal var isDetailFromAI: Bool
 
+    /// What the line says of it besides, if anything: `worldMark` for a name that is asked for the
+    /// nearest an American can come to it (REQ-REV-17).
+    internal var mark: String?
+
     /// Its sounds, as places in the line's, in no order that tells which is first today.
     internal var sounds: [Int]
 
@@ -41,8 +48,9 @@ internal struct ReviewMeaning: Codable, Hashable, Sendable {
     internal func text(isMarked: Bool) -> String {
         let name = EntryKind(code: kind).map(DisplayTexts.kindName) ?? kind
         let uses = DisplayTexts.senseText(of: [sense.compactMap(PronunciationTag.init(code:))])
-        let told = detail.map { $0 + (isDetailFromAI && isMarked ? Self.mark : "") } ?? ""
-        return [name, spelling, uses, context, told].filter { !$0.isEmpty }
+        let told = detail.map { $0 + (isDetailFromAI && isMarked ? Self.detailMark : "") } ?? ""
+        return [name, spelling, uses, context, told, mark ?? ""]
+            .filter { !$0.isEmpty }
             .joined(separator: Self.partSeparator)
             .replacing("|", with: "/")
     }

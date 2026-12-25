@@ -1,4 +1,5 @@
 import PronounceFlow
+import PronounceKit
 import SwiftUI
 
 /// One sound under "Also said": its respelling, its IPA, whose it is, and its Listen button in one
@@ -20,7 +21,10 @@ internal struct OtherSoundRow: View {
     /// The row.
     internal var body: some View {
         VStack(alignment: .leading) {
-            if typeSize.isAccessibilitySize {
+            if !pronunciation.language.isAmericanEnglish {
+                // REQ-UI-11: how the entry's own language writes and says it (D-472).
+                NativeLineView(pronunciation: pronunciation)
+            } else if typeSize.isAccessibilitySize {
                 texts
                 ListenButton(pronunciation: pronunciation, spelling: spelling)
             } else {
@@ -44,7 +48,7 @@ internal struct OtherSoundRow: View {
             RespellingText(respelling: respelling)
                 .font(.body)
         }
-        // D-168: an original-language IPA stands without slashes. D-331: how it is read.
+        // D-331: how it is read.
         Text(verbatim: DisplayTexts.ipa(of: pronunciation))
             .font(.subheadline)
             .foregroundStyle(.secondary)

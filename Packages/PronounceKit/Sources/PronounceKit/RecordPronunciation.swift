@@ -2,8 +2,12 @@
 ///
 /// A record checks its pronunciations when it is made, so this value alone is not checked.
 public struct RecordPronunciation: Sendable, Hashable {
-    /// The pronunciation in its stored form.
+    /// The pronunciation in its stored form; empty for a native form without a sound
+    /// (REQ-ENT-10).
     public let ipa: String
+
+    /// How its language writes the entry, if known (REQ-ENT-10).
+    public let written: NativeSpelling?
 
     /// `en-US` by default, or the language of an original-language pronunciation.
     public let language: LanguageTag
@@ -25,17 +29,20 @@ public struct RecordPronunciation: Sendable, Hashable {
     ///   - label: Its label, or nil.
     ///   - tags: Its tags.
     ///   - reviewed: Whether a person has checked it.
+    ///   - written: How its language writes the entry, if known.
     public init(
         ipa: String,
         language: LanguageTag = .americanEnglish,
         label: PronunciationLabel? = nil,
         tags: [PronunciationTag] = [],
-        reviewed: Bool = true
+        reviewed: Bool = true,
+        written: NativeSpelling? = nil
     ) {
         self.ipa = ipa
         self.language = language
         self.label = label
         self.tags = tags
         self.reviewed = reviewed
+        self.written = written
     }
 }

@@ -12,6 +12,10 @@ extension PipelineConstants {
     /// P-REV-1: the lists answered at low effort, which the pilot found as good (D-450).
     internal static let reviewLowEffortLists: Set<ReviewList> = [.contexts, .looks, .order, .say]
 
+    /// P-REV-1: the lists of low effort whose chunks may be answered again at the other one
+    /// (D-483).
+    internal static let reviewEitherEffortLists: Set<ReviewList> = [.say]
+
     /// P-REV-2: the lines of a review chunk, without its hidden lines.
     internal static let reviewChunkLines = 200
 
@@ -66,5 +70,15 @@ extension PipelineConstants {
     /// - Returns: The effort, as the log records it.
     internal static func reviewEffort(for list: ReviewList) -> String {
         reviewLowEffortLists.contains(list) ? reviewLowEffort : reviewEffort
+    }
+
+    /// The efforts at which a chunk of a list may be answered: its own, and for the lists of
+    /// `reviewEitherEffortLists` the other one too (P-REV-1, D-483).
+    ///
+    /// - Parameter list: The list.
+    /// - Returns: The efforts, as the log records them.
+    internal static func reviewEfforts(for list: ReviewList) -> Set<String> {
+        reviewEitherEffortLists.contains(list)
+            ? [reviewLowEffort, reviewEffort] : [reviewEffort(for: list)]
     }
 }

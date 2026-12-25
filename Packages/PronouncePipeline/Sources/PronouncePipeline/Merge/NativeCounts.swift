@@ -1,0 +1,19 @@
+/// How many native forms the merge left out, and why, for the report (REQ-MRG-13).
+internal struct NativeCounts: Sendable, Hashable {
+    /// Those of names whose English entry names no such language (D-475).
+    internal var ofOtherOrigin = 0
+
+    /// Those of the AI's that a source says otherwise.
+    internal var overruled = 0
+
+    /// Those over the limits of a name, and spellings that few bearers use (P-ENT-8, P-ENT-9).
+    internal var overLimit = 0
+
+    /// Adds what settling an entry's forms left out.
+    ///
+    /// - Parameter forms: The entry's forms.
+    internal mutating func add(_ forms: NativeForms) {
+        overruled += forms.overruled
+        overLimit += forms.overLimit
+    }
+}

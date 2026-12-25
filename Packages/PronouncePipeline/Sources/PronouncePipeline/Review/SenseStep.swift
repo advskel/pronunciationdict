@@ -31,7 +31,8 @@ internal struct SenseStep {
     /// - Returns: The pronunciations with their units and tags.
     private static func merged(of draft: EntryDraft) -> [MergedPronunciation] {
         let joined = SoundGroups.grouping(draft.units).values.map(MergedPronunciation.init)
-        return draft.entry.pronunciations.compactMap { pronunciation in
+        // A native spelling without a sound is nothing to sort (REQ-ENT-10).
+        return draft.entry.pronunciations.filter { !$0.ipa.isEmpty }.compactMap { pronunciation in
             joined.first { merged in
                 merged.stored.pronunciation.ipa == pronunciation.ipa
                     && merged.stored.pronunciation.language == pronunciation.language

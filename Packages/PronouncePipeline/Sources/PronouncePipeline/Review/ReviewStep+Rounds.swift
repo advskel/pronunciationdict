@@ -1,8 +1,9 @@
 import PronounceKit
 
 /// The rounds of the review of one spelling (REQ-REV-12): its accepted answer; the question once
-/// more, where that answer added a meaning or left a use without words (REQ-REV-13, D-458); and
-/// its first sound by itself, where only CMUdict gives it (REQ-REV-7, D-456).
+/// more, where that answer added a meaning or left a use without words (REQ-REV-13, D-458); its
+/// first sound by itself, where only CMUdict gives it (REQ-REV-7, D-456); and the question with the
+/// names from around the world that share the spelling (REQ-REV-17).
 ///
 /// A round is asked about only when nothing of the rounds before it waits for a reviewer, whose
 /// answer could change what it asks.
@@ -45,9 +46,12 @@ extension ReviewStep {
     ///
     /// - Parameters:
     ///   - spelling: The spelling.
+    ///   - added: The names from around the world that share it and that it does not tell of.
     ///   - outcome: What to count and list in.
     /// - Returns: Its entries, in `sort` order.
-    internal func review(_ spelling: ReviewSpelling, outcome: inout ReviewOutcome) -> [Entry] {
+    internal func review(
+        _ spelling: ReviewSpelling, adding added: [Entry], outcome: inout ReviewOutcome
+    ) -> [Entry] {
         let open = outcome.openQuestions
         let found = inputs.answers.answer(to: spelling.question)
         outcome.measure.add(spelling, answer: found)
@@ -68,8 +72,17 @@ extension ReviewStep {
             reviewed.entries = phrases(
                 in: reviewed.entries, key: spelling.group.key, outcome: &outcome)
         }
+        join(added, to: &reviewed, key: spelling.group.key, outcome: &outcome)
+        if reviewed.isSettled, spelling.round != .world {
+            reviewed.entries = nearest(
+                in: reviewed.entries, key: spelling.group.key, outcome: &outcome)
+        }
+        let ordered = behindPersons(reviewed.entries)
+        if ordered.first != reviewed.entries.first, reviewed.leading != nil {
+            reviewed.leading = ordered.first?.spelling
+        }
         outcome.leading[spelling.group.key] = reviewed.leading
-        return reviewed.entries
+        return ordered
     }
 
     /// The second round: the question once more, about the spelling as the first answer left it.
@@ -112,6 +125,58 @@ extension ReviewStep {
         reviewed.leading =
             Self.leading(of: again, by: later, in: application) ?? reviewed.leading
         reviewed.isSettled = reviewed.isSettled && outcome.openQuestions == open
+    }
+
+    /// The round of the names from around the world: they come after what the spelling was before
+    /// them, and the question is asked once more with them, so that the answers accepted before
+    /// they came keep what they say of the others (REQ-REV-17, D-470).
+    ///
+    /// - Parameters:
+    ///   - added: The names.
+    ///   - reviewed: What the spelling is, which gets them.
+    ///   - key: Its search key.
+    ///   - outcome: What to count and list in.
+    private func join(
+        _ added: [Entry],
+        to reviewed: inout Reviewed,
+        key: String,
+        outcome: inout ReviewOutcome
+    ) {
+        // A name that the review made of another meaning is there already.
+        let names = Set(
+            reviewed.entries.filter { $0.kind == .name }.map { ExactText($0.spelling) })
+        let new = added.filter { !names.contains(ExactText($0.spelling)) }
+        guard !new.isEmpty else {
+            return
+        }
+        // REQ-MRG-12: a word inside a longer name needs no entry of its own beside a name.
+        reviewed.entries.removeAll { entry in
+            !entry.isDetailFromAI
+                && entry.detail?.hasPrefix(PipelineConstants.innerWordDetail) == true
+        }
+        reviewed.entries += new
+        guard reviewed.isSettled else {
+            return
+        }
+        let whole = spelling(key: key, entries: reviewed.entries, round: .again)
+        guard whole.list == .order else {
+            return
+        }
+        guard inputs.answers.covers(whole.question) else {
+            Self.ask(about: whole, in: &outcome)
+            reviewed.isSettled = false
+            return
+        }
+        guard var answer = inputs.answers.answer(to: whole.question) else {
+            return
+        }
+        answer.additions = []
+        let open = outcome.openQuestions
+        let application = change(whole, by: answer, outcome: &outcome)
+        reviewed.entries = application.entries
+        reviewed.leading =
+            Self.leading(of: whole, by: answer, in: application) ?? reviewed.leading
+        reviewed.isSettled = outcome.openQuestions == open
     }
 
     /// The third round: the first sound of the first meaning by itself, where only CMUdict gives
@@ -310,7 +375,7 @@ extension ReviewStep {
     ///   - spelling: The spelling.
     ///   - outcome: What to count and list in.
     /// - Returns: The spelling with the changes.
-    private func make(
+    internal func make(
         _ changes: [ReviewChange],
         settling doubts: [SettledDoubt],
         in spelling: ReviewSpelling,

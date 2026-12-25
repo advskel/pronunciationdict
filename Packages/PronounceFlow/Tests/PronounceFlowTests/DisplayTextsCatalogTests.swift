@@ -40,6 +40,8 @@ internal struct DisplayTextsCatalogTests {
         let licenses = ["CC-BY-SA-4.0", "Apache-2.0", "BSD-2-Clause"]
         let fixed: [(LocalizedStringResource, String)] = [
             (DisplayTexts.originalLabel("Italian"), "Italian (original)"),
+            (DisplayTexts.languageNameText("Slovak"), "Slovak name"),
+            (DisplayTexts.nativeSoundText("高橋", "ta̠ka̠ha̠ɕi"), "高橋 ta̠ka̠ha̠ɕi"),
             (DisplayTexts.explainedUse("noun", "fish"), "noun (fish)"),
             (DisplayTexts.semicolonJoin("Lima, Ohio", "Lima"), "Lima, Ohio; Lima"),
             (DisplayTexts.moreText("16"), "16 more"),

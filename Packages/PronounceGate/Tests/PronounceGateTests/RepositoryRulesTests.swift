@@ -26,7 +26,7 @@ internal struct RepositoryRulesTests {
     /// kinds and the screen's other texts (D-130), and the patterns that place dictionary text
     /// (REQ-UI-10, REQ-UI-11, D-159), as DisplayTexts in PronounceFlow uses them (R2-14).
     private static let screenTexts = [
-        "Local", "Own pronunciation", "%@ (original)", "Small on-phone model",
+        "Local", "Own pronunciation", "%@ (original)", "%@ name", "%@ %@", "Small on-phone model",
         "Apple Intelligence",
         "Word", "Name", "Place", "Person", "Brand", "Organization", "Fiction", "Myth / Religion",
         "Title", "Medicine", "Science", "Language / People", "Topic",
@@ -55,7 +55,9 @@ internal struct RepositoryRulesTests {
         "%@, written by AI",
         "AI sorted part of the entries into their categories, told which sounds of some words go "
             + "with which part of speech, and chose what comes first where a spelling has several "
-            + "meanings. A description it wrote is marked \"(AI)\" unless a source confirmed it.",
+            + "meanings. A description it wrote is marked \"(AI)\" unless a source confirmed it. "
+            + "AI also wrote how most names from around the world are said, as near as American "
+            + "English comes, and how their own languages write and say them.",
         // D-430, D-431: clear cards.
         "noun", "verb", "adjective", "adverb", "past tense", "past participle", "present tense",
         "determiner", "pronoun", "preposition", "interjection", "conjunction", "numeral",

@@ -117,12 +117,16 @@ internal struct InnerWords {
 
     /// The new entries.
     ///
-    /// - Parameter entries: Every entry, in `sort` order.
+    /// - Parameters:
+    ///   - entries: The entries whose words are looked at, in `sort` order.
+    ///   - others: The other entries, whose words have an entry already.
     /// - Returns: The drafts of the words no entry has, in key order.
     /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
-    internal func drafts(from entries: [Entry]) throws(PipelineError) -> [EntryDraft] {
+    internal func drafts(from entries: [Entry], beside others: [Entry]) throws(PipelineError)
+        -> [EntryDraft]
+    {
         var known: Set<String> = []
-        for entry in entries {
+        for entry in others + entries {
             known.formUnion(EntryKey.keys(of: entry).map(\.key))
         }
         var holders: [String: [Holder]] = [:]
@@ -134,7 +138,9 @@ internal struct InnerWords {
                 }
             }
         }
-        let bySpelling = Dictionary(grouping: entries) { SpellingKeys.searchKey($0.spelling) }
+        let bySpelling = Dictionary(grouping: others + entries) { entry in
+            SpellingKeys.searchKey(entry.spelling)
+        }
         var drafts: [EntryDraft] = []
         for (_, group) in holders.sorted(by: { $0.key.precedesInCodePoints($1.key) })
         where !group.contains(where: { Self.isBuilt($0.word, from: bySpelling) }) {

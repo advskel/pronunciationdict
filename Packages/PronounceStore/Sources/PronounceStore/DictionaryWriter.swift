@@ -246,12 +246,14 @@ public enum DictionaryWriter {
             try database.execute(
                 sql: """
                     INSERT INTO pron
-                        (id, entry_id, position, ipa, lang, label, note, confidence, reviewed)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        (id, entry_id, position, ipa, lang, label, note, confidence, reviewed,
+                        written, traditional)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                 arguments: [
                     pronID, entryID, index + 1, pron.ipa, pron.language.code, pron.label.code,
-                    pron.note, pron.confidence, pron.reviewed,
+                    pron.note, pron.confidence, pron.reviewed, pron.written?.text,
+                    pron.written?.traditional,
                 ])
             let sources = Set(pron.sources).sorted { first, second in
                 sourceIDs[first, default: 0] < sourceIDs[second, default: 0]

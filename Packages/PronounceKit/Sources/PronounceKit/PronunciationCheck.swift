@@ -2,6 +2,8 @@
 internal enum PronunciationCheck {
     /// Checks that a pronunciation is already in its stored form (REQ-ENT-4).
     ///
+    /// A native form may have no sound (REQ-ENT-10).
+    ///
     /// - Parameters:
     ///   - ipa: The pronunciation.
     ///   - language: Its language.
@@ -13,6 +15,9 @@ internal enum PronunciationCheck {
         throws(EntryError) -> AmericanIPA?
     {
         guard language.isAmericanEnglish else {
+            guard !ipa.isEmpty else {
+                return nil
+            }
             let original: OriginalIPA
             do {
                 original = try OriginalIPA(ipa)

@@ -6,11 +6,20 @@ internal struct WiktionaryKey: CodingKey, Sendable {
     /// The key of the arguments of a template.
     internal static let args = Self(stringValue: "args")
 
+    /// The key of the word that a sense is another way to write.
+    internal static let altOf = Self(stringValue: "alt_of")
+
     /// The key of the categories of a sense.
     internal static let categories = Self(stringValue: "categories")
 
     /// The key of the text of a form.
     internal static let form = Self(stringValue: "form")
+
+    /// The key of the word that a sense is a form of.
+    internal static let formOf = Self(stringValue: "form_of")
+
+    /// The key of the glosses of a sense.
+    internal static let glosses = Self(stringValue: "glosses")
 
     /// The key of the transcription of a sound.
     internal static let ipa = Self(stringValue: "ipa")

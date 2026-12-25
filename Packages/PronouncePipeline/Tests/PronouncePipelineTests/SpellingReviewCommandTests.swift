@@ -103,15 +103,15 @@ internal struct SpellingReviewCommandTests {
     }
 
     @Test(arguments: ReviewList.allCases)
-    internal func `P-REV-1 a chunk is logged at its list's effort and no other`(
+    internal func `P-REV-1 D-483 a chunk is logged at an effort its list may have and no other`(
         _ list: ReviewList
     ) throws {
-        let isMedium = [ReviewList.wordSenses, .search, .sounds].contains(list)
+        let isMedium = [ReviewList.wordSenses, .search, .sounds, .natives].contains(list)
         #expect(PipelineConstants.reviewEffort(for: list) == (isMedium ? "medium" : "low"))
         let name = "\(list.rawValue)-1"
         for effort in ["low", "medium", "max"] {
             let arguments = [name, "--effort", effort]
-            if effort == PipelineConstants.reviewEffort(for: list) {
+            if effort == (isMedium ? "medium" : "low") || (list == .say && effort == "medium") {
                 #expect(try CheckReviewCommand.parse(arguments).effort == effort)
             } else {
                 #expect(throws: (any Error).self) { try CheckReviewCommand.parse(arguments) }

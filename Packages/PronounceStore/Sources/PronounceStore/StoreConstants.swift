@@ -6,9 +6,9 @@ internal enum StoreConstants {
     /// P-SRCH-7: the range of a key's popularity, held by PronounceKit (REQ-ARCH-6).
     internal static let popularity = PopularityScale.range
 
-    /// REQ-DB-2: the schema version this code writes and the only one it reads (REQ-DB-3); 3
-    /// since `entry` has `sense` (D-430).
-    internal static let schemaVersion = 3
+    /// REQ-DB-2: the schema version this code writes and the only one it reads (REQ-DB-3); 4
+    /// since `pron` has `written` and `traditional` (D-472).
+    internal static let schemaVersion = 4
 
     /// REQ-DB-2: the license of the whole dictionary (D-22).
     internal static let license = "CC-BY-SA-4.0"

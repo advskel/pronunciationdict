@@ -57,6 +57,30 @@ internal enum RawFile {
         return (url, path)
     }
 
+    /// Reads one of a source's files whole, after checking its hash.
+    ///
+    /// - Parameters:
+    ///   - code: The source's manifest code.
+    ///   - beginning: How the file's name begins, before its date.
+    ///   - root: The repository's folder.
+    ///   - manifest: The manifest.
+    /// - Returns: The file's bytes and its path from the repository's folder.
+    /// - Throws: As `checked(_:of:root:)` does, `PipelineError.unknownSource`, `.badManifest` when
+    ///   the source lists no such file, and `.missingInput` when it cannot be read.
+    internal static func read(_ code: String, beginning: String, root: URL, manifest: Manifest)
+        throws(PipelineError) -> (bytes: Data, path: String)
+    {
+        let files = try manifest.source(code).files
+        guard let file = files.first(where: { $0.name.hasPrefix(beginning + "-") }) else {
+            throw .badManifest("\(code) lists no file \(beginning)")
+        }
+        let found = try checked(file, of: code, root: root)
+        guard let data = FileManager.default.contents(atPath: found.url.path) else {
+            throw .missingInput(found.path)
+        }
+        return (data, found.path)
+    }
+
     /// Reads a source's file whole, after checking its hash.
     ///
     /// - Parameters:

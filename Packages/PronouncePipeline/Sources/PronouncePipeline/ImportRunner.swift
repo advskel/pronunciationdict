@@ -65,7 +65,7 @@ internal struct ImportRunner {
         importer(for: code) != nil
             || [
                 PipelineConstants.wiktionary, PipelineConstants.wikipedia,
-                PipelineConstants.generated,
+                PipelineConstants.generated, PipelineConstants.wikidata,
             ]
             .contains(SourceCode(rawValue: code))
     }
@@ -118,6 +118,11 @@ internal struct ImportRunner {
             let labels = try LabelList.read(file.bytes, file: file.path, droppingEndings: endings)
             return ["\(code): \(labels.labels.count) labels read. \(Self.gapsOnly)"]
 
+        case PipelineConstants.wikidataPeople:
+            // D-470: people's names, read as `gaps` reads them.
+            let lines = try ListSource(root: root, headwords: .empty).lines(of: .worldNames)
+            return ["\(code): \(lines.count) names read. \(Self.gapsOnly)"]
+
         default:
             return []
         }
@@ -155,8 +160,9 @@ internal struct ImportRunner {
             .contains(SourceCode(rawValue: code))
         guard isList else {
             let result = try importSource(code, manifest: manifest)
+            let written = result.records.count + result.nativeNames.count
             var lines = [
-                "\(code): \(result.rowsRead) rows read, \(result.records.count) records written "
+                "\(code): \(result.rowsRead) rows read, \(written) records written "
                     + "(\(work).\(PipelineConstants.recordsExtension)), "
                     + "\(result.rejects.count) rows rejected or skipped "
                     + "(\(work)\(PipelineConstants.rejectsSuffix))"
@@ -231,14 +237,23 @@ internal struct ImportRunner {
         -> ImportResult
     {
         _ = try manifest.source(code)
+        let work = "\(PipelineConstants.workFolder)/\(code)"
         let result: ImportResult
         if SourceCode(rawValue: code) == PipelineConstants.wiktionary {
             // D-139: the extract is read as a stream, never whole.
             let file = try RawFile.checked(code, root: root, manifest: manifest)
             result = try WiktionaryImporter().importRows(at: file.url, file: file.path)
+            // D-470: the names that `gaps` reads.
+            let names = result.latinNames.map(\.text)
+                .sorted { $0.precedesInCodePoints($1) }
+            try SafeFile.write(
+                Data(names.map { $0 + "\n" }.joined().utf8), to: url(PipelineConstants.namesPath))
         } else if SourceCode(rawValue: code) == PipelineConstants.generated {
             // D-323: the accepted chunks in git, with no file to fetch (REQ-SRC-1).
             result = try GeneratedImporter.importChunks(root: root)
+        } else if SourceCode(rawValue: code) == PipelineConstants.wikidata {
+            // D-475: native spellings, from several answers.
+            result = try WikidataImporter.importAnswers(root: root, manifest: manifest)
         } else if SourceCode(rawValue: code) == PipelineConstants.wikipedia {
             // D-155: the snapshot is read as a stream, one response a line.
             let file = try RawFile.checked(code, root: root, manifest: manifest)
@@ -250,9 +265,9 @@ internal struct ImportRunner {
             let file = try RawFile.read(code, root: root, manifest: manifest)
             result = try importer.importRows(from: file.bytes, file: file.path)
         }
-        let work = "\(PipelineConstants.workFolder)/\(code)"
         let records = "\(work).\(PipelineConstants.recordsExtension)"
-        try SafeFile.write(Data(RecordFile.write(result.records).utf8), to: url(records))
+        try SafeFile.write(
+            Data(RecordFile.write(result.records + result.nativeNames).utf8), to: url(records))
         try writeLog(result.rejects, to: work + PipelineConstants.rejectsSuffix)
         if Self.hasFlapCheck(code) {
             let text = result.flapsWithoutT.map { $0 + "\n" }.joined()

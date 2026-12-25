@@ -2,7 +2,7 @@ import Foundation
 import PronounceKit
 
 /// The English name of a pronunciation's language, for the label `original` (P-ENT-2, D-129).
-internal enum LanguageNames {
+public enum LanguageNames {
     /// The locale whose names are used: English, whatever the phone's language (REQ-UI-4).
     private static let english = Locale(identifier: "en")
 
@@ -15,7 +15,16 @@ internal enum LanguageNames {
     /// - Returns: Its name from the system's locale data, such as "Italian", or the code itself
     ///   when the system has no name for it.
     internal static func englishName(of language: LanguageTag) -> String {
-        english.localizedString(forLanguageCode: languageCode(of: language)) ?? language.code
+        knownName(of: language) ?? language.code
+    }
+
+    /// The English name of a language, without region or script, if the system has one (D-129).
+    ///
+    /// - Parameter language: The language.
+    /// - Returns: Its name, or nil when only its code could be shown.
+    public static func knownName(of language: LanguageTag) -> String? {
+        let code = languageCode(of: language)
+        return english.localizedString(forLanguageCode: code).flatMap { $0 == code ? nil : $0 }
     }
 
     /// The code that names a tag's language.

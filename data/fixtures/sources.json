@@ -92,6 +92,15 @@
       "files": []
     },
     {
+      "code": "wikidata",
+      "name": "Wikidata",
+      "url": "https://example.org/fixture",
+      "version": "fixture",
+      "license": "CC0-1.0",
+      "credit": "Fixture: hand-written native spellings",
+      "files": []
+    },
+    {
       "code": "generated",
       "name": "AI answers",
       "url": "https://example.org/fixture",

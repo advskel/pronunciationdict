@@ -13,6 +13,9 @@ internal struct MergeResult: Sendable, Hashable {
     /// American pronunciation (A-8, D-150).
     internal var originalsLeftOut = 0
 
+    /// The native forms left out (REQ-MRG-13).
+    internal var nativesLeftOut = NativeCounts()
+
     /// What each row of the drop list removed (REQ-MRG-10, REQ-OUT-2).
     internal var dropped: [DroppedPronunciation] = []
 
@@ -51,4 +54,7 @@ internal struct MergeResult: Sendable, Hashable {
 
     /// What the review's last step did, and what is still to be asked (REQ-REV-5 to -14).
     internal var spellings = ReviewOutcome()
+
+    /// What is still to be asked of Wikidata's native spellings (REQ-REV-16).
+    internal var natives = NativeReview()
 }

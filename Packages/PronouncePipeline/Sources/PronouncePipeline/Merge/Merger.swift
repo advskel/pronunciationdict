@@ -12,6 +12,21 @@ import PronounceKit
 /// its scalars, so neither the order of the records nor a Dictionary's order shows in the result
 /// (R1-45, R1-46, R1-47).
 internal struct Merger: Sendable {
+    /// The entries made of the records, with what was left out on the way.
+    private struct Drafted {
+        /// The entries.
+        var drafts: [EntryDraft] = []
+
+        /// The pronunciations the drop list removed.
+        let dropped: [DroppedPronunciation]
+
+        /// How many originals have no entry with an American pronunciation.
+        var originalsLeftOut = 0
+
+        /// How many AI place answers were left out.
+        let placesLeftOut: Int
+    }
+
     /// The name lists (A-9, D-96).
     internal let names: NameLists
 
@@ -21,6 +36,9 @@ internal struct Merger: Sendable {
     /// The spellings Wiktionary gives as given names or surnames, which confirm its proper
     /// nouns as names (D-144).
     internal var personalNames: Set<String> = []
+
+    /// Where the names come from, as Wiktionary's English entries say (D-475).
+    internal var nameOrigins = NameOrigins.unknown
 
     /// The drop list, whose pronunciations the merge removes (REQ-MRG-10, D-188).
     internal var drops = DropList.empty
@@ -122,32 +140,26 @@ internal struct Merger: Sendable {
     ///   for a record or entry that breaks a rule, and `.invalidRecord` for a row of the drop
     ///   list that matches nothing (REQ-MRG-10).
     internal func merge(_ records: [SourcedRecord]) throws(PipelineError) -> MergeResult {
-        let kept = Self.withoutHiddenPlaces(records)
-        var placed = try place(kept)
-        // REQ-MRG-10, D-208: after records are placed, before pronunciations are joined.
-        let dropped = try DropMatcher.apply(drops, to: &placed)
-        var drafts: [EntryDraft] = []
-        var originalsLeftOut = 0
-        for (entryID, units) in placed {
-            guard units.contains(where: \.pronunciation.language.isAmericanEnglish) else {
-                // A-8, D-150: an original joins only an entry with an American pronunciation.
-                originalsLeftOut += Set(units.map(\.identity)).count
-                continue
-            }
-            drafts.append(try EntryDraft(entryID: entryID, units: units, names: names))
-        }
+        let drafted = try drafts(of: records)
+        var drafts = drafted.drafts
         let forms = drafts.map(\.entryID.form)
         drafts = EntryPlace.inOrder(drafts)
+        // D-470: these are added at the end, so that they change nothing of the others.
+        let added = drafts.filter(\.isAddedName)
+        drafts.removeAll(where: \.isAddedName)
         // REQ-MRG-11, D-400: the lookup answers these from the entries that stay.
         let possessives = PossessiveFilter.leftOut(
             among: drafts.map(\.entry), keeping: Set(evidence.possessiveBrands.keys))
         drafts = drafts.indices.filter { !possessives.contains($0) }.map { drafts[$0] }
         // REQ-MRG-12, D-401.
         let inner = InnerWords(names: names, evidence: evidence)
-        let innerWords = try inner.drafts(from: drafts.map(\.entry))
+        let innerWords = try inner.drafts(from: drafts.map(\.entry), beside: [])
         let every = drafts + innerWords
+        let addedWords = try inner.drafts(
+            from: added.map(\.entry), beside: every.map(\.entry))
         // D-398: no kind changes a figure, so the figures are known before the category step.
-        let popularity = Popularity.figures(of: every, names: names, wordRanks: wordRanks)
+        let popularity = Popularity.figures(
+            of: every + added + addedWords, names: names, wordRanks: wordRanks)
         var outcome = try categorized(every, popularity: popularity)
         try inner.settle(&outcome, answers: categories)
         let controls = CategoryControls(
@@ -165,19 +177,85 @@ internal struct Merger: Sendable {
             names: names
         )
         .apply(to: &outcome.drafts)
+        try add(added + addedWords, to: &outcome.drafts)
+        let nativesLeftOut = try addNativeForms(of: records, to: &outcome.drafts)
         var result = try reviewed(outcome, popularity: popularity)
+        result.nativesLeftOut = nativesLeftOut
         result.review = review
-        result.originalsLeftOut = originalsLeftOut
-        result.dropped = dropped
+        result.originalsLeftOut = drafted.originalsLeftOut
+        result.dropped = drafted.dropped
+        result.generatedPlacesLeftOut = drafted.placesLeftOut
         result.capitalsApart = forms.count(where: \.isCapitalsOnly)
         result.accentsApart = forms.count { !$0.accents.isEmpty }
-        result.generatedPlacesLeftOut = records.count - kept.count
         result.possessivesLeftOut = possessives.count
-        result.innerWords = innerWords.count
+        result.innerWords = innerWords.count + addedWords.count
         result.questions = outcome.questions
         result.controls = controls
         result.categoryCounts = outcome.counts
         return result
+    }
+
+    /// Places records in entries, leaves out what the drop list names, and joins the pronunciations
+    /// (REQ-MRG-1, REQ-MRG-10).
+    ///
+    /// - Parameter records: Every source's records.
+    /// - Returns: The entries, in no order, with what was left out.
+    /// - Throws: `PipelineError`, as `merge(_:)` does.
+    private func drafts(of records: [SourcedRecord]) throws(PipelineError) -> Drafted {
+        let native = records.count(where: \.isNativeForm)
+        let kept = Self.withoutHiddenPlaces(records.filter { !$0.isNativeForm })
+        var placed = try place(kept)
+        // REQ-MRG-10, D-208: after records are placed, before pronunciations are joined.
+        var drafted = Drafted(
+            dropped: try DropMatcher.apply(drops, to: &placed),
+            placesLeftOut: records.count - native - kept.count
+        )
+        for (entryID, units) in placed {
+            guard units.contains(where: \.pronunciation.language.isAmericanEnglish) else {
+                // A-8, D-150: an original joins only an entry with an American pronunciation.
+                drafted.originalsLeftOut += Set(units.map(\.identity)).count
+                continue
+            }
+            drafted.drafts.append(try EntryDraft(entryID: entryID, units: units, names: names))
+        }
+        return drafted
+    }
+
+    /// Gives the entries that are names their native forms (REQ-MRG-13).
+    ///
+    /// It comes after the category step, which makes a word of what a source calls a name: the
+    /// dress *A-line* is not the French *Aline*.
+    ///
+    /// - Parameters:
+    ///   - records: Every source's records.
+    ///   - drafts: The entries, with their kinds.
+    /// - Returns: How many forms were left out.
+    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
+    private func addNativeForms(of records: [SourcedRecord], to drafts: inout [EntryDraft])
+        throws(PipelineError) -> NativeCounts
+    {
+        let nativeForms = NativePlacer(
+            records: try records.filter(\.isNativeForm).map(Self.units),
+            origins: nameOrigins,
+            struckOut: reviewed.natives.struckOut(by: reviewed.looks)
+        )
+        var leftOut = NativeCounts()
+        for index in drafts.indices {
+            let units = nativeForms.units(for: drafts[index].entryID)
+            let isNative = drafts[index].units.contains { unit in
+                !unit.pronunciation.language.isAmericanEnglish
+            }
+            if drafts[index].entryID.kind == .name, isNative || !units.isEmpty {
+                drafts[index].units = nativeForms.marked(
+                    drafts[index].units + units, for: drafts[index].entryID)
+                try drafts[index].rebuild(names: names)
+            }
+            leftOut.ofOtherOrigin += nativeForms.refused(for: drafts[index].entryID)
+            let entry = drafts[index].entry
+            leftOut.add(
+                NativeForms(of: drafts[index].units, spelling: entry.spelling, kind: entry.kind))
+        }
+        return leftOut
     }
 
     /// Puts the entries in order, applies the review to them, and gives what they become their keys
@@ -200,8 +278,11 @@ internal struct Merger: Sendable {
         let descriptionStep = DescriptionStep(
             answers: descriptions, looks: reviewed.looks, popularity: popularity)
         let described = try descriptionStep.apply(to: &entries)
+        var inputs = reviewed
+        inputs.worldNames = inputs.worldNames.written(
+            as: outcome.drafts.filter(\.isAddedName).map(\.entry.spelling))
         var spellings = ReviewStep(
-            inputs: reviewed,
+            inputs: inputs,
             popularity: popularity,
             facts: ReviewFacts(
                 names: names,
@@ -220,6 +301,12 @@ internal struct Merger: Sendable {
         spellings.entries = []
         result.descriptions = described.followed(by: later)
         result.spellings = spellings
+        result.natives = NativeReview(
+            entries: written,
+            answers: reviewed.natives,
+            looks: reviewed.looks,
+            popularity: popularity
+        )
         return result
     }
 
@@ -260,8 +347,11 @@ internal struct Merger: Sendable {
         var decided: [RecordUnits] = []
         var settled: [EntryID: [RecordUnits]] = [:]
         for sourced in records {
-            let units = try Self.units(of: sourced)
+            var units = try Self.units(of: sourced)
             let record = sourced.record
+            if reviewed.worldNames.contains(record, source: sourced.source) {
+                units = units.addingName()
+            }
             if WordOrName.decides(record, profile: units.profile) {
                 decided.append(units)
                 continue
@@ -281,7 +371,11 @@ internal struct Merger: Sendable {
         for (main, group) in settled {
             for (form, members) in SpellingsApart.forms(of: group, kind: main.kind) {
                 let entryID = main.with(form)
-                decider.learn(entryID: entryID, records: members)
+                // REQ-IMP-5, D-470: a name that is only added says nothing of the spelling.
+                let telling = members.filter { !$0.units.allSatisfy(\.isAddedName) }
+                if !telling.isEmpty {
+                    decider.learn(entryID: entryID, records: telling)
+                }
                 placed[entryID] = members.flatMap(\.units)
             }
         }

@@ -1,6 +1,18 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ %@" : {
+      "comment" : "REQ-UI-11: a native spelling, then its IPA",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        }
+      }
+    },
     "%@ (%@)" : {
       "comment" : "REQ-UI-10: a word's part of speech, then which use of the word it is",
       "extractionState" : "manual",
@@ -109,6 +121,18 @@
         }
       }
     },
+    "%@ name" : {
+      "comment" : "REQ-UI-11: a name of which only the language is known",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ name"
+          }
+        }
+      }
+    },
     "%@, %@" : {
       "comment" : "D-130, D-252: a comma between two parts",
       "extractionState" : "manual",
@@ -181,14 +205,14 @@
         }
       }
     },
-    "AI sorted part of the entries into their categories, told which sounds of some words go with which part of speech, and chose what comes first where a spelling has several meanings. A description it wrote is marked \"(AI)\" unless a source confirmed it." : {
+    "AI sorted part of the entries into their categories, told which sounds of some words go with which part of speech, and chose what comes first where a spelling has several meanings. A description it wrote is marked \"(AI)\" unless a source confirmed it. AI also wrote how most names from around the world are said, as near as American English comes, and how their own languages write and say them." : {
       "comment" : "D-406: the AI's part in the entries, on Data Sources",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI sorted part of the entries into their categories, told which sounds of some words go with which part of speech, and chose what comes first where a spelling has several meanings. A description it wrote is marked \"(AI)\" unless a source confirmed it."
+            "value" : "AI sorted part of the entries into their categories, told which sounds of some words go with which part of speech, and chose what comes first where a spelling has several meanings. A description it wrote is marked \"(AI)\" unless a source confirmed it. AI also wrote how most names from around the world are said, as near as American English comes, and how their own languages write and say them."
           }
         }
       }

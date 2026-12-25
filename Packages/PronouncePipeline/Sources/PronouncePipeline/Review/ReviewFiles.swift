@@ -14,12 +14,16 @@ internal struct ReviewFiles {
     ///
     /// - Parameters:
     ///   - outcome: What the step made.
-    ///   - proposals: The changes to ask a second reviewer about, those of every list.
+    ///   - natives: What is to be asked of Wikidata's native spellings.
+    ///   - proposals: The changes to ask a second reviewer about, those of the other lists.
     /// - Throws: `PipelineError.writeFailed`.
-    internal func write(_ outcome: ReviewOutcome, proposals: [ReviewProposal])
-        throws(PipelineError)
-    {
-        let asked = ReviewProposal.inOrder(proposals).map { LookLine(proposal: $0) }
+    internal func write(
+        _ outcome: ReviewOutcome, natives: NativeReview, proposals: [ReviewProposal]
+    ) throws(PipelineError) {
+        try write(natives.lines, to: ReviewList.natives.questionsPath)
+        try write(natives.controls, to: ReviewList.natives.controlsPath)
+        let asked = ReviewProposal.inOrder(proposals + natives.proposals)
+            .map { LookLine(proposal: $0) }
         try write(outcome.orderLines, to: ReviewList.order.questionsPath)
         try write(outcome.controls.orderLines, to: ReviewList.order.controlsPath)
         try write(outcome.sayLines, to: ReviewList.say.questionsPath)

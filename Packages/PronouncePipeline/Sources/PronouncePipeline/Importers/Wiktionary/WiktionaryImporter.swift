@@ -2,10 +2,11 @@ import Foundation
 
 /// Imports Wiktionary from kaikki.org's extract (`05` §3, D-139 to D-150).
 ///
-/// It reads the extract twice as a stream, never holding it whole: first the English entries,
-/// then the entries of the source words that the English ones borrow from. It reads only its own
-/// file (REQ-IMP-3) and leaves to the merge whatever needs another source: whether a proper noun
-/// is a name (D-144) and whether an original joins an entry (D-150).
+/// It reads the extract twice as a stream, never holding it whole: first the English entries and
+/// the names of other languages (D-475), then the entries of the source words that the
+/// English ones borrow from. It reads only its own file (REQ-IMP-3) and leaves to the merge
+/// whatever needs another source: whether a proper noun is a name (D-144) and whether an original
+/// joins an entry (D-150).
 internal struct WiktionaryImporter {
     /// The key of a language code in a line.
     private static let languageKey = Array(#""lang_code":"#.utf8)
@@ -123,13 +124,15 @@ internal struct WiktionaryImporter {
     internal func importRows(at url: URL, file: String) throws(PipelineError) -> ImportResult {
         let stream = GzipLineStream(url: url, path: file)
         var english = WiktionaryEnglishPass()
+        var names = WiktionaryNamesPass()
         try stream.forEachLine { line in
             english.read(line)
+            names.read(line)
         }
         var sources = WiktionarySourcePass(targets: english.targets())
         try stream.forEachLine { line in
             sources.read(line)
         }
-        return english.result(sources: sources.found)
+        return english.result(sources: sources.found, names: names)
     }
 }

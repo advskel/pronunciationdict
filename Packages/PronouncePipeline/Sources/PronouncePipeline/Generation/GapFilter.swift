@@ -13,6 +13,12 @@ internal struct GapFilter {
     /// The search keys accepted chunks answer, in any list (D-323).
     private let acceptedKeys: Set<String>
 
+    /// The search keys accepted chunks answer as a `name`, in any list (D-470).
+    private let acceptedNames: Set<String>
+
+    /// The search keys of the names that people bear on Wikidata (D-470), for `world-names`.
+    internal var borneNames: Set<String> = []
+
     /// The matches accepted chunks answer (D-318).
     private let acceptedMatches: Set<GapMatch>
 
@@ -38,6 +44,7 @@ internal struct GapFilter {
         self.snapshot = snapshot
         self.dictionary = dictionary
         acceptedKeys = accepted.answeredKeys
+        acceptedNames = accepted.nameKeys
         acceptedMatches = accepted.answeredMatches
         taken = Set(pending.map(\.match))
         takenKeys = Set(pending.map(\.match.key))
@@ -86,6 +93,9 @@ internal struct GapFilter {
         -> Bool
     {
         let match = line.match
+        if list == .worldNames {
+            return takesName(line)
+        }
         guard !match.key.isEmpty, !snapshot.keys.contains(match.key), !taken.contains(match)
         else {
             return false
@@ -105,6 +115,30 @@ internal struct GapFilter {
         }
         taken.insert(match)
         takenKeys.insert(match.key)
+        return true
+    }
+
+    /// Whether a line of `world-names` is listed, and if so marks it taken (D-470).
+    ///
+    /// A name that people bear is, when its spelling has no `name` entry, one that is only
+    /// something else included (*Dieter*, *He*); any other name when its spelling has no entry at
+    /// all. A name of several words that the dictionary, an accepted chunk, or this list has is
+    /// left to the lookup (D-386).
+    ///
+    /// - Parameter line: The line.
+    /// - Returns: True when it is listed.
+    private mutating func takesName(_ line: GapLine) -> Bool {
+        let key = line.match.key
+        let known = [snapshot.keys, acceptedKeys, takenKeys]
+        let isKnown = { (key: String) in known.contains { $0.contains(key) } }
+        guard !key.isEmpty, !snapshot.nameKeys.contains(key), !acceptedNames.contains(key),
+            !takenKeys.contains(key), borneNames.contains(key) || !isKnown(key),
+            !DictionarySnapshot.isWords(line.spelling, of: isKnown)
+        else {
+            return false
+        }
+        taken.insert(line.match)
+        takenKeys.insert(key)
         return true
     }
 
@@ -152,7 +186,7 @@ internal struct GapFilter {
             }
             return try await !snapshot.buildsHeadword(spelling)
 
-        case .places, .surnames, .givenNames:
+        case .places, .surnames, .givenNames, .worldNames:
             return true
         }
     }

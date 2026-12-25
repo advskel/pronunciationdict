@@ -315,7 +315,8 @@ between words (D-82), `|` and `‖` refused (D-151); in Unicode NFC,
 without slashes or brackets, and at most P-ENT-6 characters (D-83). Any other character rejects it, and the
 pipeline counts rejections by symbol (`05` §6), so this list grows from
 evidence. It is not normalized, never respelled, and never spoken
-(D-334).
+(D-334). A native form may have none: a sound that nobody is sure of is
+left out (REQ-ENT-10, D-473).
 
 ## 7. Test vectors
 

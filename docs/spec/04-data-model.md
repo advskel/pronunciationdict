@@ -11,13 +11,14 @@ record format live in `PronounceKit` (D-84). All database code lives in
 |---|---|
 | REQ-ENT-1 | An entry is a spelling in a context. It has a `spelling` (as displayed), a `kind` (P-ENT-1), a `context` (P-ENT-5), an optional one-line `detail`, which is marked as the AI's when the AI pass wrote it (`detail_ai`, D-406), and, for a `word` whose sound depends on it, a `sense`: the parts of speech that go with its sounds, the main one first, one to three tags of P-ENT-3 other than usages, `stressed` left out (D-430). |
 | REQ-ENT-2 | One spelling can have many entries. A `word` and a `name` have an empty context, except one made from an article that no other kind fits, such as a ship, a battle, or a currency, whose title is its context: *real*, "Spanish real" (REQ-CAT-5, D-415). An entry of any other kind has a context, and is then one specific thing named by it, or an empty one, and then says only what the spelling is (*Germany*, a `place`, "Country in Europe"); a `fiction` entry's context is the series it comes from (D-395). No two entries share a kind, a spelling, a context, a sense, and a first pronunciation; a spelling has at most one `name` without a context, and more than one such `word` only where each has a sense (*affect*, a verb and a noun, REQ-REV-4); one merge key can still hold two `word` entries whose spellings differ in capitals or accents, or two `name` entries whose spellings differ in accents (REQ-MRG-1, D-189, D-207, D-227). A specific entry sits beside the plain one and never replaces it. **Two things of one kind** (D-458): of what the review adds or puts right (REQ-REV-12), a spelling can also have two entries of one kind without a context that only their details tell apart, as *Zion* is a hill in Jerusalem and a national park in Utah, and a `word` with a detail beside one split by its senses. A `name`'s detail says only which sort of name it is, so it never tells two apart; and a context that only repeats the spelling counts as none. |
-| REQ-ENT-3 | An entry has one or more pronunciations, in display order. Each has `ipa`; `lang` (`en-US`, or the BCP 47 code of the original language); a `label` (P-ENT-2); an optional `note`; its sources, each with any references of its own (REQ-DB-10); a confidence (P-CONF); and `reviewed`, which is false only for an AI answer that nobody has checked. |
+| REQ-ENT-3 | An entry has one or more pronunciations, in display order. Each has `ipa`, which only a native form may lack (REQ-ENT-10); `lang` (`en-US`, or the BCP 47 code of the original language); a `label` (P-ENT-2); an optional `note`; its sources, each with any references of its own (REQ-DB-10); a confidence (P-CONF); and `reviewed`, which is false only for an AI answer that nobody has checked. |
 | REQ-ENT-4 | An `en-US` pronunciation is valid American English IPA (`03` §2). Any other is original-language IPA (`03` §6). |
 | REQ-ENT-5 | A `word` that is said one way as one part of speech, or with one meaning, and another way as another is an entry for each, with its `sense` (D-430, changing A-2): *affect*, "verb", əˈfɛkt, and *affect*, "noun", ˈæfɛkt; *lead*, "verb", lid, and *lead*, "noun", lɛd, with the detail "metal" (D-437). What only tells when a sound is used ("before vowels") is a note on the pronunciation. |
 | REQ-ENT-6 | A `name` entry's detail says "surname", "given name", or, when both lists know it, "surname and given name" (D-113), when the name lists know it (A-1). A spelling is looked up in the lists as REQ-IMP-5 says (D-108). |
 | REQ-ENT-7 | An entry with an original-language pronunciation shows both forms: its `en-US` pronunciations are labeled `american` and the other is labeled `original`. Any kind of entry can have one; there is no loanword kind (A-1). |
 | REQ-ENT-8 | Only IPA is stored. A respelling, or a speech form (`03` §8), is stored nowhere (D-342). |
 | REQ-ENT-9 | A **plain entry** stands for its spelling alone: it has an empty context, or it is a `fiction` entry, whose context is only its series. The lookup builds plurals, possessives, compounds, and phrases from plain entries only, whatever their kind (`07` §3, D-398). |
+| REQ-ENT-10 | **The native form** (D-472 to D-474). An original-language pronunciation says how the entry's own language writes and says it: its `lang`; `written`, the spelling there, in that language's own script and with its accents; `traditional`, for Chinese alone, the same in traditional characters, given only with a `written` in simplified ones and only where it differs; and its `ipa`. Each but the language may be missing: what is not known is left out, never guessed (D-473). `written` and `traditional` keep the text rules of REQ-REC-3 and P-ENT-10. A name with several spellings in a language has a pronunciation for each, since each has its own sound (*Wei*, 魏, 韦, 伟). A form with the language alone is for a `name` only. An `en-US` pronunciation has neither and always has its `ipa`. |
 
 ## 2. The record format (REQ-REC)
 
@@ -36,9 +37,10 @@ answers, model answers, and test fixtures all use it.
 | `context` | for a `place`, `person`, `organization`, or `topic` | REQ-ENT-2; absent or empty for a `word` or `name`; either for any other kind |
 | `detail` | no | one line shown under the context |
 | `ref` | no | the source's own reference for every pronunciation of the record, such as a Wikipedia article's title; the merge gives it to each of them as a reference of the record's source (REQ-DB-10, D-158) |
-| `prons[].ipa` | yes | REQ-ENT-4 |
+| `prons[].ipa` | for `en-US` | REQ-ENT-4; absent where a native form has no sound (REQ-ENT-10) |
 | `prons[].lang` | no | default `en-US` |
 | `prons[].label` | no | only `local`, `self`, or `original`. The merge assigns every other label |
+| `prons[].written`, `prons[].traditional` | no | REQ-ENT-10, not on an `en-US` pronunciation |
 | `prons[].tags` | no | P-ENT-3; the merge turns them into the note |
 | `prons[].reviewed` | no | default true |
 
@@ -47,7 +49,8 @@ REQ-REC-1: a record that breaks any rule of §1 is rejected, not repaired.
 REQ-REC-2: a record is written as one line in the layout of the example
 above, which is wrapped here only to fit the page: the fields in the
 order of the table, `, ` and `: ` between items, `lang` and `tags`
-always written, `context`, `detail`, `ref`, and `label` only when set,
+always written, `context`, `detail`, `ref`, `label`, `written`,
+`traditional`, and an original's `ipa` only when set,
 and `reviewed` only when false. Text is UTF-8, with only the escapes
 JSON requires (D-86, D-158).
 
@@ -59,13 +62,13 @@ at either end, or holds a line break, another control character, or an
 invisible format character (Unicode's category Cf, such as U+200B,
 D-164); a
 spelling whose search key is empty (REQ-KEY-2); the same pronunciation
-twice in one record (the same `ipa` and `lang`); the same tag twice on
+twice in one record (the same `ipa`, `lang`, and `written`); the same tag twice on
 one pronunciation; a `lang` that is not a well-formed BCP 47 tag in its
 canonical case, or is a private-use or grandfathered tag, or holds a
 private-use subtag anywhere (`qaa` to `qtz`, or `-x-`, D-366); a `lang` other
 than `en-US` whose language is English, `und`, `mul`, or `zxx` (D-151);
 and the label `original` on an `en-US` pronunciation, or `local` or
-`self` on another language. A key written twice keeps its
+`self` on another language; and a native form that breaks REQ-ENT-10. A key written twice keeps its
 first value (D-87).
 
 ## 3. The dictionary file (REQ-DB)
@@ -87,7 +90,7 @@ CREATE TABLE pron (
   id INTEGER PRIMARY KEY, entry_id INTEGER NOT NULL REFERENCES entry(id),
   position INTEGER NOT NULL, ipa TEXT NOT NULL, lang TEXT NOT NULL,
   label TEXT NOT NULL, note TEXT, confidence REAL NOT NULL,
-  reviewed INTEGER NOT NULL DEFAULT 1);
+  reviewed INTEGER NOT NULL DEFAULT 1, written TEXT, traditional TEXT);
 CREATE INDEX pron_entry ON pron(entry_id, position);
 CREATE TABLE pron_source (
   pron_id INTEGER NOT NULL REFERENCES pron(id),
@@ -104,14 +107,14 @@ CREATE VIRTUAL TABLE entry_fts USING fts5(
 
 | ID | Rule |
 |---|---|
-| REQ-DB-1 | The dictionary is one file, `dictionary.sqlite`, with the schema above. `entry.sense` is null, or the codes of the sense's tags in order, joined by ", ". The app opens it read-only. |
-| REQ-DB-2 | `meta` holds `schema_version` (3, since `entry` has `sense`, D-430; 2 brought `listed` and `detail_ai`, D-404, D-406), `data_version` (the source manifest's `date`, or its date, a period, and its `revision` on a second change that day: `2026-12-16`, `2026-12-16.2`, D-97, D-212), `license` (`CC-BY-SA-4.0`), `entry_count`, and `pron_count`. |
+| REQ-DB-1 | The dictionary is one file, `dictionary.sqlite`, with the schema above. `entry.sense` is null, or the codes of the sense's tags in order, joined by ", ". `pron.ipa` is empty for a native form without a sound, and `written` and `traditional` are null where there is none (REQ-ENT-10). The app opens it read-only. |
+| REQ-DB-2 | `meta` holds `schema_version` (4, since `pron` has `written` and `traditional`, D-472; 3 brought `sense`, D-430; 2 brought `listed` and `detail_ai`, D-404, D-406), `data_version` (the source manifest's `date`, or its date, a period, and its `revision` on a second change that day: `2026-12-16`, `2026-12-16.2`, D-97, D-212), `license` (`CC-BY-SA-4.0`), `entry_count`, and `pron_count`. |
 | REQ-DB-3 | The app refuses a file whose `schema_version` it does not support, and says so in plain words (`06` §4). |
 | REQ-DB-4 | `entry_key` holds every search key of every entry (`05` §5). `entry.sort` orders the entries that share a key. `pron.position` orders the pronunciations of an entry. |
 | REQ-DB-5 | `search_key` has one row for each distinct key, with its popularity (P-SRCH-7), the text a suggestion shows for it, and `listed`: 0 when every entry of the key is a `name` that only `generated` gives and the key's popularity is under P-SRCH-11, or when only the AI answers for the list `headwords` give the key and the word frequency list lacks it (D-446), which keeps it out of the key list in memory (REQ-IDX-5, D-404, D-407), else 1. |
 | REQ-DB-6 | `entry_fts` indexes the spelling and context of every entry that has a context or a spelling of more than one word. A `fiction` entry counts as one without a context, so that a search for a series (*star wars*) does not return everything in it (D-395). Its columns hold folded words, not the text as displayed: each word of the spelling or the context, split and folded as a query's tokens are (REQ-KEY-5), followed by its alternate key when it has one (REQ-KEY-3), separated by spaces. A word is one such token (D-90). Its rowid is the entry's id. |
 | REQ-DB-7 | The file is deterministic: the same inputs give the same bytes with the same SQLite version (D-94). It holds no timestamps, rows are written in a fixed order, and it is vacuumed last. A check that a built file is up to date compares its schema and rows, not its bytes. |
-| REQ-DB-8 | The file is at most P-DEV-5. |
+| REQ-DB-8 | The file has no size limit (D-471). The build's report gives its size (REQ-OUT-1). |
 | REQ-DB-9 | The file is stored in git through Git LFS at `App/Resources/dictionary.sqlite` (D-30), committed by every milestone that rebuilds it (D-122). A small fixture dictionary with the same schema, `data/fixtures/dictionary.sqlite`, built from fixture records and lists in plain git, serves tests and previews: one records file for each source, three small lists that stand in for the name lists and the word frequency list (D-119), and a small manifest of its own for its `source` rows and data version (D-123). |
 | REQ-DB-10 | `pron_source.ref` holds a source's own reference for a pronunciation, and is empty when the source gives none. For Wikipedia it is the article's title, which the app links to (REQ-UI-13, `09` §2). A pronunciation that one source gives through several references has a row for each (D-7, D-92). |
 
@@ -156,7 +159,7 @@ CREATE TABLE saved_answer (
 | ID | Rule |
 |---|---|
 | REQ-USR-1 | `recent` keeps the last P-SRCH-8 submitted queries that gave a result (cards, a built entry, or a correction; not "No pronunciation found"), newest first. A query is kept as typed, under its search key (REQ-KEY-1), so a later query with the same key replaces it: "Peabody" and then "peabody" leave one row, the newer. Searching again moves a query to the top (D-253). A query whose result comes from step 7 is kept with the time it was submitted, and not when Clear History, or the list's Clear, ran after it was submitted (D-276, D-286). |
-| REQ-USR-2 | `favorite` keeps a copy of what its card showed, so a favorite still shows after the dictionary changes: in `entries`, JSON that keeps every field of the entry, its sense included (a copy made before there were any has none), and of each pronunciation (§1: its IPA, language, label, note, sources with their references, confidence, and whether it was reviewed), not a record (§2), which cannot hold most labels, the notes, or the sources. A card is one favorite: its row has the spelling, kind, and context of the card's first entry and, in `sound`, the IPA of the sound the card stands for, so that each card of a word said several ways has a star of its own (*lead*, D-419), and `entries` holds every entry of the card, each with only the pronunciations the card shows, so that the copy makes the same one card again (REQ-UI-9, D-396): all of its entries are on that card, and the rules that share entries out among cards are not run on them. A card is starred when a favorite's copy has its spelling, by merge key, and the sound its card stands for, whatever the kinds and contexts of either (D-397); removing the star removes every such favorite. A favorite whose copy cannot be read is matched by its row. The `sound` column came with migration "2", which fills it from each row's copy, and leaves it empty when the copy cannot be read. A kind of P-ENT-1 that the app no longer writes still reads, and a row whose kind it does not know is left out of the list without hiding the others (D-397). Opening a favorite runs a fresh lookup of its spelling. |
+| REQ-USR-2 | `favorite` keeps a copy of what its card showed, so a favorite still shows after the dictionary changes: in `entries`, JSON that keeps every field of the entry, its sense included (a copy made before there were any has none), and of each pronunciation (§1: its IPA, native spelling, language, label, note, sources with their references, confidence, and whether it was reviewed), not a record (§2), which cannot hold most labels, the notes, or the sources. A card is one favorite: its row has the spelling, kind, and context of the card's first entry and, in `sound`, the IPA of the sound the card stands for, so that each card of a word said several ways has a star of its own (*lead*, D-419), and `entries` holds every entry of the card, each with only the pronunciations the card shows, so that the copy makes the same one card again (REQ-UI-9, D-396): all of its entries are on that card, and the rules that share entries out among cards are not run on them. A card is starred when a favorite's copy has its spelling, by merge key, and the sound its card stands for, whatever the kinds and contexts of either (D-397); removing the star removes every such favorite. A favorite whose copy cannot be read is matched by its row. The `sound` column came with migration "2", which fills it from each row's copy, and leaves it empty when the copy cannot be read. A kind of P-ENT-1 that the app no longer writes still reads, and a row whose kind it does not know is left out of the list without hiding the others (D-397). Opening a favorite runs a fresh lookup of its spelling. |
 | REQ-USR-3 | `saved_answer` keeps the records the models gave for a query, and which engines were asked (D-284). It holds at most P-FB-5 rows. |
 | REQ-USR-4 | Times are ISO 8601 in UTC. |
 | REQ-USR-5 | Version 1 has no stored setting (D-50, D-439). A setting added later lives in `UserDefaults`, which Apple's privacy manifest then names (REQ-PRIV-4). |

@@ -30,4 +30,10 @@ internal struct MergeUnit: Sendable {
     /// Whether it comes from an article or a word that joined a plain entry, and so does not
     /// change the entry's own order (REQ-CAT-4, REQ-CAT-5, D-415, D-426).
     internal var isBehind = false
+
+    /// Whether it is an answer of `world-names`, which adds a name and changes nothing (D-470).
+    internal var isAddedName = false
+
+    /// Whether it is of a language that an English entry says the name comes from (D-482).
+    internal var isOfOrigin = false
 }

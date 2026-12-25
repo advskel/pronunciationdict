@@ -12,6 +12,9 @@ internal struct DictionarySnapshot {
     /// (D-324).
     internal let keys: Set<String>
 
+    /// The search keys that have a `name` entry, whoever gives it (REQ-GEN-1, D-470).
+    internal let nameKeys: Set<String>
+
     /// The canaries that can be picked, for each kind (D-319).
     internal let canaries: [EntryKind: [Canary]]
 
@@ -92,7 +95,11 @@ internal struct DictionarySnapshot {
                 }
             }
             return Self(
-                keys: shownKeys, canaries: pools, reader: opened, matcher: KeyMatcher(list: keyList)
+                keys: shownKeys,
+                nameKeys: try await opened.keys(ofKind: .name),
+                canaries: pools,
+                reader: opened,
+                matcher: KeyMatcher(list: keyList)
             )
         } catch let error as PipelineError {
             throw error
@@ -138,6 +145,20 @@ internal struct DictionarySnapshot {
             }
         }
         return left
+    }
+
+    /// Whether a name or phrase of two or more words has only known words, split at spaces and
+    /// hyphens.
+    ///
+    /// - Parameters:
+    ///   - spelling: The name or phrase.
+    ///   - isKnown: Whether a word is known, by its search key.
+    /// - Returns: True when each is.
+    internal static func isWords(_ spelling: String, of isKnown: (String) -> Bool) -> Bool {
+        let words = spelling.split { $0 == " " || $0 == "-" }
+            .map { SpellingKeys.searchKey(String($0)) }
+            .filter { !$0.isEmpty }
+        return words.count > 1 && words.allSatisfy(isKnown)
     }
 
     /// Whether the lookup answers a word on its own, so that an AI entry would hide its answer
@@ -199,9 +220,6 @@ internal struct DictionarySnapshot {
     /// - Parameter spelling: The name or phrase.
     /// - Returns: True for *Burger King* or *Coca-Cola*, false for *CeraVe* or *La Roche-Posay*.
     internal func isKnownWords(_ spelling: String) -> Bool {
-        let words = spelling.split { $0 == " " || $0 == "-" }
-            .map { SpellingKeys.searchKey(String($0)) }
-            .filter { !$0.isEmpty }
-        return words.count > 1 && words.allSatisfy(keys.contains)
+        Self.isWords(spelling, of: keys.contains)
     }
 }

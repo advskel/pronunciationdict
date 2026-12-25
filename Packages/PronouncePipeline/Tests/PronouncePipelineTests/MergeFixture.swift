@@ -33,7 +33,11 @@ internal enum MergeFixture {
     ///   - record: The record.
     /// - Returns: The sourced record.
     internal static func make(_ source: String, _ record: Record) -> SourcedRecord {
-        SourcedRecord(source: SourceCode(rawValue: source), record: record)
+        SourcedRecord(
+            source: SourceCode(rawValue: source),
+            record: record,
+            isNativeForm: source == PipelineConstants.wikidata.rawValue
+        )
     }
 
     /// Makes a `word` record of untagged pronunciations.
@@ -137,6 +141,28 @@ internal enum MergeFixture {
             context: record.context
         )
         return try EntryDraft(entryID: entryID, units: units, names: names)
+    }
+
+    /// The pronunciations of records as the merge holds them.
+    ///
+    /// - Parameter records: The records.
+    /// - Returns: The pronunciations, in order.
+    /// - Throws: An error when a record has no profile or an invalid pronunciation.
+    internal static func units(_ records: [SourcedRecord]) throws -> [MergeUnit] {
+        try records.flatMap { sourced in
+            let profile = try #require(PipelineConstants.sourceProfiles[sourced.source])
+            return try sourced.record.pronunciations.enumerated().map { position, pronunciation in
+                MergeUnit(
+                    source: sourced.source,
+                    profile: profile,
+                    spelling: sourced.record.spelling,
+                    detail: sourced.record.detail,
+                    pronunciation: pronunciation,
+                    identity: try PronunciationIdentity.of(pronunciation, source: sourced.source),
+                    position: position
+                )
+            }
+        }
     }
 
     /// Gives every pronunciation of a record a label.

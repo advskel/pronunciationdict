@@ -19,14 +19,18 @@ internal struct CanaryPools: Sendable {
     ///   - lines: The chunk's lines.
     ///   - canaries: The canaries of each kind.
     ///   - headwords: The headwords, which say which lines are names.
+    ///   - names: The search keys of the names that may be canaries of `world-names` (D-477).
     internal init(
         list: GapList,
         lines: [GapLine],
         canaries: [EntryKind: [Canary]],
-        headwords: HeadwordList
+        headwords: HeadwordList,
+        names: Set<String>
     ) {
         self.init(
-            all: list.canaryKinds.flatMap { canaries[$0] ?? [] },
+            all: list.canaryKinds.flatMap { canaries[$0] ?? [] }.filter { canary in
+                list != .worldNames || names.contains(canary.line.match.key)
+            },
             first: list.firstCanaryKinds.flatMap { canaries[$0] ?? [] },
             firstCount: list == .headwords
                 ? headwords.nameCanaries(among: lines) : PipelineConstants.fewestFirstCanaries

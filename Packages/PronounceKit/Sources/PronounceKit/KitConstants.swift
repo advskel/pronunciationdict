@@ -45,6 +45,9 @@ internal enum KitConstants {
     /// (D-83).
     internal static let longestOriginalIPA = 64
 
+    /// P-ENT-10: the longest native spelling, counted as a reader sees it (REQ-ENT-10).
+    internal static let longestNativeSpelling = 64
+
     /// P-ENT-1: the code of each kind.
     internal static let kindCodes: [EntryKind: String] = [
         .word: "word", .name: "name", .place: "place", .person: "person", .brand: "brand",

@@ -20,7 +20,7 @@ internal struct ReviewSpelling: Sendable {
     internal let usualSounds: [AmericanIPA]
 
     /// The list that asks about it.
-    internal var list: ReviewList { cards.isOrdered && round != .heard ? .order : .say }
+    internal var list: ReviewList { cards.isOrdered && !round.isOfOneMeaning ? .order : .say }
 
     /// The spelling's first sound today: that of its first meaning.
     internal var firstSound: Pronunciation? {

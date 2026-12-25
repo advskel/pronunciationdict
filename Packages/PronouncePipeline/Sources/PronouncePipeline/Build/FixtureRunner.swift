@@ -30,7 +30,11 @@ internal struct FixtureRunner {
                 file: name,
                 isFromOverrideList: code == PipelineConstants.override
             )
-            records += read.map { SourcedRecord(source: code, record: $0) }
+            // D-475: Wikidata's records hold native forms alone.
+            records += read.map { record in
+                SourcedRecord(
+                    source: code, record: record, isNativeForm: code == PipelineConstants.wikidata)
+            }
         }
         let names = NameLists(
             surnames: try list(PipelineConstants.censusLastNames.rawValue),
@@ -60,7 +64,7 @@ internal struct FixtureRunner {
             entries: merged.entries,
             searchKeys: merged.searchKeys
         )
-        _ = try DictionaryBuilder(sizeLimit: PipelineConstants.largestDictionary)
+        _ = try DictionaryBuilder()
             .build(contents, to: output)
         return merged.entries.count
     }

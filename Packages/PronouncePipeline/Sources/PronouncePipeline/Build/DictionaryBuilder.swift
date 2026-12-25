@@ -4,9 +4,6 @@ import PronounceStore
 /// Writes a dictionary file beside its target, checks it, and only then moves it into place, so
 /// a failure leaves the old file where it was (REQ-OUT-1, REQ-PIPE-3).
 internal struct DictionaryBuilder {
-    /// The largest file the check accepts (P-DEV-5).
-    internal let sizeLimit: Int
-
     /// The whole-file check of the written file (REQ-OUT-1, D-120): the problems it finds.
     ///
     /// It is `PronounceStore`'s check; a test puts its own in its place, to see that a failed
@@ -14,10 +11,7 @@ internal struct DictionaryBuilder {
     internal var check: (URL) throws(DictionaryReadError) -> [String]
 
     /// Makes a builder that uses the whole-file check of `PronounceStore`.
-    ///
-    /// - Parameter sizeLimit: The largest file the check accepts.
-    internal init(sizeLimit: Int) {
-        self.sizeLimit = sizeLimit
+    internal init() {
         check = DictionaryCheck.problems(in:)
     }
 
@@ -110,12 +104,12 @@ internal struct DictionaryBuilder {
         }
     }
 
-    /// Reopens the written file and checks it and its size (REQ-OUT-1).
+    /// Reopens the written file and checks it (REQ-OUT-1).
     ///
     /// - Parameter temporary: The written file.
     /// - Returns: Its size in bytes.
-    /// - Throws: `PipelineError.checkFailed` when the file breaks a rule, cannot be read back,
-    ///   or has more than `sizeLimit` bytes.
+    /// - Throws: `PipelineError.checkFailed` when the file breaks a rule or cannot be read
+    ///   back.
     private func checkedSize(of temporary: URL) throws(PipelineError) -> Int {
         var problems: [String]
         do {
@@ -125,9 +119,6 @@ internal struct DictionaryBuilder {
         }
         let attributes = try? FileManager.default.attributesOfItem(atPath: temporary.path)
         let size = (attributes?[.size] as? Int) ?? 0
-        if size > sizeLimit {
-            problems.append("the file has \(size) bytes, more than P-DEV-5's \(sizeLimit)")
-        }
         guard problems.isEmpty else {
             throw .checkFailed(problems)
         }

@@ -7,8 +7,9 @@ internal enum WiktionaryOriginal {
         /// No original applies.
         case absent
 
-        /// An original, checked, with its language.
-        case found(OriginalIPA, LanguageTag)
+        /// An original, checked, with its language and the source word, which is how that
+        /// language writes it (D-472).
+        case found(OriginalIPA, LanguageTag, NativeSpelling)
 
         /// An original was found but refused, with the row to log.
         case refused(RejectedRow)
@@ -67,18 +68,39 @@ internal enum WiktionaryOriginal {
                     text: written
                 ))
         }
-        guard let language = LanguageTag(code),
-            (try? Record(
-                spelling: key.spelling,
-                kind: key.kind,
-                pronunciations: [
-                    RecordPronunciation(ipa: ipa.text, language: language, label: .original)
-                ])) != nil
+        guard let language = LanguageTag(code) else {
+            return .refused(
+                RejectedRow(
+                    location: location, reason: .originalLanguage(target.language), text: written))
+        }
+        let spelling = NativeSpelling.simplified(target.word, language: language)
+        guard isStored(ipa, language: language, written: spelling, of: key)
         else {
             return .refused(
                 RejectedRow(
                     location: location, reason: .originalLanguage(target.language), text: written))
         }
-        return .found(ipa, language)
+        return .found(ipa, language, spelling)
+    }
+
+    /// Whether a record can hold an original.
+    ///
+    /// - Parameters:
+    ///   - ipa: Its sound.
+    ///   - language: Its language.
+    ///   - spelling: Its spelling.
+    ///   - key: The spelling and kind of the record.
+    /// - Returns: False when it breaks a rule of `04`.
+    private static func isStored(
+        _ ipa: OriginalIPA,
+        language: LanguageTag,
+        written spelling: NativeSpelling,
+        of key: CollectedKey
+    ) -> Bool {
+        let pronunciation = RecordPronunciation(
+            ipa: ipa.text, language: language, label: .original, written: spelling)
+        let record = try? Record(
+            spelling: key.spelling, kind: key.kind, pronunciations: [pronunciation])
+        return record != nil
     }
 }

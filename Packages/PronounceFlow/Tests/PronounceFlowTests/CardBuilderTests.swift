@@ -11,7 +11,7 @@ internal struct CardBuilderTests {
     /// - Parameter query: The query.
     /// - Returns: The cards.
     /// - Throws: An error if the fixture cannot be read.
-    private static func fixtureCards(_ query: String) async throws -> [EntryCard] {
+    internal static func fixtureCards(_ query: String) async throws -> [EntryCard] {
         let dictionary = try await FixtureDictionary.opened()
         let entries = try await ExactLookup(reader: dictionary.reader).sortedEntries(for: query)
         return CardBuilder(sources: dictionary.sources).cards(for: entries, typed: query)

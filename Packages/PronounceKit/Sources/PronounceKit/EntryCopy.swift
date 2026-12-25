@@ -37,6 +37,13 @@ public enum EntryCopy {
         /// The IPA.
         let ipa: String
 
+        /// The native spelling (REQ-ENT-10), if any; absent in the copies made before there were
+        /// any.
+        let written: String?
+
+        /// The native spelling in traditional characters, if any.
+        let traditional: String?
+
         /// The language's code.
         let lang: String
 
@@ -129,6 +136,8 @@ public enum EntryCopy {
     private static func form(of pronunciation: Pronunciation) -> PronunciationForm {
         PronunciationForm(
             ipa: pronunciation.ipa,
+            written: pronunciation.written?.text,
+            traditional: pronunciation.written?.traditional,
             lang: pronunciation.language.code,
             label: pronunciation.label.code,
             note: pronunciation.note,
@@ -196,6 +205,9 @@ public enum EntryCopy {
                 references: form.refs.map { reference in
                     SourceReference(
                         source: SourceCode(rawValue: reference.source), text: reference.text)
+                },
+                written: form.written.map { text in
+                    NativeSpelling(text, traditional: form.traditional)
                 },
                 builtFromKeptVowels: form.keepsVowelsBeforeR
             )

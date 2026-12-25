@@ -36,7 +36,7 @@ extension Entry {
     /// - Throws: `EntryError`, which a valid pronunciation never gives.
     private static func relabeled(_ sounds: [Pronunciation]) throws(EntryError) -> [Pronunciation] {
         // Beside an original-language pronunciation they are `american`.
-        let hasOriginal = sounds.contains { !$0.language.isAmericanEnglish }
+        let hasOriginal = sounds.contains { !$0.language.isAmericanEnglish && !$0.ipa.isEmpty }
         var isCommonGiven = false
         var relabeled: [Pronunciation] = []
         for sound in sounds {
@@ -110,7 +110,8 @@ extension Entry {
     /// A description the reviewer wrote is marked as the AI's; the series goes with `fiction`, a
     /// word's sense with `word`, and "surname" with `name`; a person keeps no description of the
     /// AI's (D-406). An article's title goes when it is not the title of what the new description
-    /// tells of (D-455).
+    /// tells of (D-455), and a native language without a spelling or a sound goes with `name`
+    /// (REQ-ENT-10).
     ///
     /// - Parameters:
     ///   - fix: The fix.
@@ -130,7 +131,7 @@ extension Entry {
         return try Entry(
             spelling: spelling,
             kind: kind,
-            pronunciations: pronunciations,
+            pronunciations: pronunciations.filter { kind == .name || !$0.isLanguageAlone },
             context: fix.series ?? (isFictionNoMore || isOther ? "" : context),
             detail: fix.detail ?? (keepsDetail ? detail : nil),
             isDetailFromAI: fix.detail != nil || isDetailFromAI,
@@ -152,7 +153,7 @@ extension Entry {
         var sounds = pronunciations
         for sound in other.pronunciations {
             let index = sounds.firstIndex { own in
-                own.language == sound.language
+                own.language == sound.language && own.written == sound.written
                     && (own.ipa == sound.ipa
                         || (sound.americanIPA.map { own.isSound($0.text) } == true))
             }

@@ -18,6 +18,28 @@ extension DisplayTexts {
             comment: "P-ENT-2: the label original, after the language's name")
     }
 
+    /// REQ-UI-11: a name of which only the language is known (D-473).
+    ///
+    /// - Parameter language: The language's name.
+    /// - Returns: The text, such as "Slovak name".
+    internal static func languageNameText(_ language: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "\(language) name", comment: "REQ-UI-11: a name of which only the language is known")
+    }
+
+    /// REQ-UI-11: a native spelling and its sound (D-472).
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - ipa: Its IPA, without slashes.
+    /// - Returns: The text, such as "高橋 ta̠ka̠ha̠ɕi".
+    internal static func nativeSoundText(_ spelling: String, _ ipa: String)
+        -> LocalizedStringResource
+    {
+        LocalizedStringResource(
+            "\(spelling) \(ipa)", comment: "REQ-UI-11: a native spelling, then its IPA")
+    }
+
     /// REQ-UI-10: a word's parts of speech, then which use it is (D-437, D-440).
     ///
     /// - Parameters:

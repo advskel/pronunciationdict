@@ -89,6 +89,24 @@ public final class DictionaryReader: Sendable {
             arguments: [])
     }
 
+    /// The search keys that an entry of a kind has, for the pipeline (REQ-GEN-1, D-470); the app
+    /// never asks for them.
+    ///
+    /// - Parameter kind: The kind.
+    /// - Returns: The keys.
+    /// - Throws: `DictionaryReadError.cancelled` or `DictionaryReadError.database`.
+    public func keys(ofKind kind: EntryKind) async throws(DictionaryReadError) -> Set<String> {
+        try await read { database in
+            try String.fetchSet(
+                database,
+                sql: """
+                    SELECT entry_key.key FROM entry_key
+                    JOIN entry ON entry.id = entry_key.entry_id WHERE entry.kind = ?
+                    """,
+                arguments: [kind.code])
+        }
+    }
+
     /// One page of the `search_key` rows in key order, so that the key list loads in short
     /// reads that let other reads run between them (REQ-READ-2, REQ-SRCH-1).
     ///

@@ -38,10 +38,13 @@ internal enum GapList: String, Sendable {
     /// Frequent words the dictionary lacks (D-317).
     case words = "words"
 
+    /// Names from around the world (D-470).
+    case worldNames = "world-names"
+
     /// The lists in P-GEN-5's order.
     internal static let ordered: [Self] = [
         .places, .surnames, .givenNames, .words, .drugs, .brands, .features, .food, .fiction,
-        .notableNames, .fictionalNames, .headwords,
+        .notableNames, .fictionalNames, .headwords, .worldNames,
     ]
 
     /// The kind of entry each list's lines and canaries are (D-319): places and features are
@@ -53,7 +56,7 @@ internal enum GapList: String, Sendable {
         case .places, .features:
             .place
 
-        case .surnames, .givenNames, .notableNames:
+        case .surnames, .givenNames, .notableNames, .worldNames:
             .name
 
         case .words, .drugs, .brands, .food, .fiction, .headwords:
@@ -88,11 +91,14 @@ internal enum GapList: String, Sendable {
 
     /// The kinds an answer to a line may have (REQ-GEN-4, D-318): for a line with a context, a
     /// `place`, or in the fictional names `fiction`; for one without, a `word`, a `name`, or a
-    /// `myth`, since every list has a god or two.
+    /// `myth`, since every list has a god or two; but a line of `world-names` is a `name` (D-470).
     ///
     /// - Parameter hasContext: Whether the line has a context.
     /// - Returns: The kinds.
     internal func answerKinds(hasContext: Bool) -> Set<EntryKind> {
+        guard self != .worldNames else {
+            return [.name]
+        }
         guard hasContext else {
             return [.word, .name, .myth]
         }

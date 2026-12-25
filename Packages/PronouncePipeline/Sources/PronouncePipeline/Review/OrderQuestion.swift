@@ -11,6 +11,10 @@ internal struct OrderQuestion: Codable, Hashable, Sendable {
     /// is asked once more (REQ-REV-13).
     private static let untold = "uses"
 
+    /// What makes the question for the nearest an American can come to a name another one
+    /// (REQ-REV-17).
+    private static let nearest = "nearest"
+
     /// The spelling: of several, the one with the fewest capitals, or the search key.
     internal let spelling: String
 
@@ -68,6 +72,7 @@ internal struct OrderQuestion: Codable, Hashable, Sendable {
                 context: entry.context,
                 detail: entry.detail,
                 isDetailFromAI: entry.isDetailFromAI,
+                mark: round.isNearest ? ReviewMeaning.worldMark : nil,
                 sounds: cards.soundsOf[index].compactMap(soundPlaces.firstIndex(of:)).sorted()
             )
         }
@@ -76,7 +81,8 @@ internal struct OrderQuestion: Codable, Hashable, Sendable {
         // no longer show the *re-sign* that headed its line (D-464).
         let heading = headline == before ? [] : [headline]
         let use = round == .again && group.hasUntoldUse ? [Self.untold] : []
-        let basis = [group.fingerprint] + heading + use
+        let near = round == .nearest ? [Self.nearest] : []
+        let basis = [group.fingerprint] + heading + use + near
         fingerprint =
             basis.count > 1
             ? ChunkSeed.digits(

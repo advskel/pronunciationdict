@@ -15,6 +15,9 @@ extension ReviewList {
         case .looks:
             LookLine.self
 
+        case .natives:
+            NativeLine.self
+
         case .order:
             OrderLine.self
 

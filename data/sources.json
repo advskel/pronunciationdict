@@ -1,6 +1,5 @@
 {
-  "date": "2026-12-23",
-  "revision": 7,
+  "date": "2026-12-24",
   "sources": [
     {
       "code": "override",
@@ -143,6 +142,41 @@
           "name": "mpron.txt",
           "url": "https://gutenberg.pglaf.org/3/2/0/3205/files/mpron.txt",
           "sha256": "55580c3b258873723fed33497fe3a438b26167370bbe016431b3fc65fea67f2d"
+        }
+      ]
+    },
+    {
+      "code": "wikidata",
+      "name": "Wikidata",
+      "url": "https://www.wikidata.org/",
+      "version": "query answered 2026-12-24 by QLever",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0: how names are written in their own languages",
+      "files": [
+        {
+          "name": "names-en-2026-12-24.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fitem+%3Flabel+%28COUNT%28DISTINCT+%3Fh%29+AS+%3Fn%29+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+.+%3Fh+wdt%3AP734%7Cwdt%3AP735+%3Fitem+.+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29%3D%22en%22%29+%7D+GROUP+BY+%3Fitem+%3Flabel&action=tsv_export",
+          "sha256": "c2993d686da3ff13643baf0428f34191b27ffae88e55de73b0a327f7df7bfdf5"
+        },
+        {
+          "name": "names-mul-2026-12-24.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fitem+%3Flabel+%28COUNT%28DISTINCT+%3Fh%29+AS+%3Fn%29+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+.+%3Fh+wdt%3AP734%7Cwdt%3AP735+%3Fitem+.+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29%3D%22mul%22%29+%7D+GROUP+BY+%3Fitem+%3Flabel&action=tsv_export",
+          "sha256": "74bed970d9ac7a3cfae8064596e763f35e0055399af7e1b557e6b645fad274fb"
+        },
+        {
+          "name": "native-2026-12-24.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fitem+%3Fnl+%28LANG%28%3Fnl%29+AS+%3Fg%29+WHERE+%7B+VALUES+%3Fc+%7B+wd%3AQ101352+wd%3AQ202444+wd%3AQ12308941+wd%3AQ11879590+wd%3AQ3409032+%7D+%3Fitem+wdt%3AP31+%3Fc+.+%3Fitem+wdt%3AP1705+%3Fnl+%7D&action=tsv_export",
+          "sha256": "12f80daf35e9059d79787bad140d2b80f2f44c714b711228eed69b20805d4c13"
+        },
+        {
+          "name": "languages-2026-12-24.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fitem+%3Fll+WHERE+%7B+VALUES+%3Fc+%7B+wd%3AQ101352+wd%3AQ202444+wd%3AQ12308941+wd%3AQ11879590+wd%3AQ3409032+%7D+%3Fitem+wdt%3AP31+%3Fc+.+%3Fitem+wdt%3AP407+%3Fl+.+%3Fl+rdfs%3Alabel+%3Fll+.+FILTER%28LANG%28%3Fll%29%3D%22en%22%29+%7D&action=tsv_export",
+          "sha256": "add8e168d6ddf05e33114840ec8e8b2d8250c2378fad0db9e1925874cb4bd38b"
+        },
+        {
+          "name": "countries-2026-12-24.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+SELECT+%3Fitem+%3Fc+%28COUNT%28DISTINCT+%3Fh%29+AS+%3Fn%29+WHERE+%7B+%3Fitem+wdt%3AP1705+%3Fnative+.+FILTER%28LANG%28%3Fnative%29+%3D+%22mul%22%29+FILTER%28REGEX%28STR%28%3Fnative%29%2C+%22%5E%5B%5E%5C%5Cp%7BLatin%7D%5D%22%29%29+%3Fh+wdt%3AP734%7Cwdt%3AP735+%3Fitem+%3B+wdt%3AP31+wd%3AQ5+%3B+wdt%3AP27+%3Fc+%7D+GROUP+BY+%3Fitem+%3Fc&action=tsv_export",
+          "sha256": "238760a47f351422f57db26cb41d093dc0ac287f7a70986c0d33ed3aa5fc4e83"
         }
       ]
     },
@@ -317,6 +351,41 @@
           "name": "names-2026-12-20.json",
           "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+SELECT+%3Fitem+%3Flabel+%28SUM%28%3Fs%29+AS+%3Fn%29+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wikibase%3Asitelinks+%3Fs+.+FILTER%28%3Fs+%3E%3D+1%29+%3Fh+wdt%3AP734%7Cwdt%3AP735+%3Fitem+.+%3Fitem+rdfs%3Alabel+%3Flabel+.+FILTER%28LANG%28%3Flabel%29+%3D+%22en%22%29+%7D+GROUP+BY+%3Fitem+%3Flabel+HAVING%28SUM%28%3Fs%29+%3E%3D+10%29",
           "sha256": "204112a1fc3755694b3c6e3af259f1f7876f1789bd95d0fddd5f980c393a0e11"
+        }
+      ]
+    },
+    {
+      "code": "wikidata_people",
+      "name": "Wikidata people's names from around the world",
+      "url": "https://www.wikidata.org/",
+      "version": "query answered 2026-12-24 by QLever",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0",
+      "files": [
+        {
+          "name": "no-family-name-2026-12-24.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fh+%3Fc+%3Fl+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wdt%3AP27+%3Fc+%3B+rdfs%3Alabel+%3Fl+.+FILTER%28LANG%28%3Fl%29%3D%22en%22%29+MINUS+%7B+%3Fh+wdt%3AP734+%3Ff+%7D+%7D&action=tsv_export",
+          "sha256": "6bc46fc532390ba37f3e6b62703d5b27861014d2ce9924800ea4ba8a2de40a77"
+        },
+        {
+          "name": "no-given-name-2026-12-24.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fh+%3Fc+%3Fl+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wdt%3AP27+%3Fc+%3B+wdt%3AP734+%3Fs+%3B+rdfs%3Alabel+%3Fl+.+FILTER%28LANG%28%3Fl%29%3D%22en%22%29+MINUS+%7B+%3Fh+wdt%3AP735+%3Fg+%7D+%7D&action=tsv_export",
+          "sha256": "0dc25bdddd9a6e6914c76242c3930af7cbae68e41b1bd2007014f0228a649734"
+        },
+        {
+          "name": "countries-2026-12-24.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fc+%28COUNT%28DISTINCT+%3Fh%29+AS+%3Fn%29+%28COUNT%28DISTINCT+%3Ff%29+AS+%3Fwithfam%29+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wdt%3AP27+%3Fc+.+OPTIONAL+%7B+%3Fh+wdt%3AP734+%3Fx+.+BIND%28%3Fh+AS+%3Ff%29+%7D+%7D+GROUP+BY+%3Fc+ORDER+BY+DESC%28%3Fn%29+LIMIT+120&action=tsv_export",
+          "sha256": "76e59a4939522b2108f4096ffe82dba2c8ac60d63c0bfb4fb1250b9a14c5f325"
+        },
+        {
+          "name": "known-2026-12-24.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fh+%3Fn+%3Fl+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wikibase%3Asitelinks+%3Fn+%3B+rdfs%3Alabel+%3Fl+.+FILTER%28%3Fn+%3E%3D+10%29+FILTER%28LANG%28%3Fl%29%3D%22en%22%29+%7D&action=tsv_export",
+          "sha256": "dd6ee556d668de147c1105a1bcdc45371d0ae2f463bb5caa900cb42493b024fb"
+        },
+        {
+          "name": "titles-2026-12-24.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fh+%3Ft+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wikibase%3Asitelinks+%3Fn+.+%3Fa+schema%3Aabout+%3Fh+%3B+schema%3AisPartOf+%3Chttps%3A%2F%2Fen.wikipedia.org%2F%3E+%3B+schema%3Aname+%3Ft+.+FILTER%28%3Fn+%3E%3D+10%29+%7D&action=tsv_export",
+          "sha256": "44faaccaba97d8984c73f1059164a36bb46353450faec90c88d820ca1605c4fc"
         }
       ]
     },

@@ -35,7 +35,9 @@ repository's root; `pp` below is
       the parts rule (D-314): "write your answers as you go, in parts of 50 lines (P-GEN-6),
       each part a new file written once with the Write tool, as soon as its 50 answers are done:
       the first 50 to `<root>/data/work/gaps/<chunk>.part-<n>.jsonl`, the next 50 to part
-      `<n+1>`, and so on; the last part holds the rest", then the lines, in order. Never tell it
+      `<n+1>`, and so on; the last part holds the rest", then the lines, in order. Before the lines of
+      a `world-names` chunk, whose rules differ, the prompt says "The lines below are of the list
+      `world-names`." (D-470). Never tell it
       which lines are canaries, and give it nothing else: it reads no file (REQ-GEN-3).
    3. If the subagent stopped before answering every line (a cut-off, such as the weekly limit),
       go back to step 3.1 later: the parts written are kept. If the limit is reached, stop and
@@ -98,13 +100,14 @@ the chunks are those of `05` §4.2, run as the category pass's are, with these d
 | `order` | what comes first, for a spelling with several meanings or sounds (REQ-REV-5); once more after an added meaning, or where a use has no words (REQ-REV-13) | `INSTRUCTIONS-order.md` |
 | `say` | how each other spelling is said, stage B before stage C, and then the first sound of the others that only CMUdict's family gives (REQ-REV-7) | `INSTRUCTIONS-say.md` |
 | `sounds` | each pronunciation that an accepted answer doubts or is far from, beside the others (REQ-REV-15) | `INSTRUCTIONS-sounds.md` |
+| `natives` | which of the native spellings that only Wikidata gives a name are wrong (REQ-REV-16) | `INSTRUCTIONS-natives.md` |
 | `looks` | each change proposed by an accepted answer, asked again (REQ-REV-10) | `INSTRUCTIONS-looks.md` |
 
 - A `build` must have written the list's lines and its hidden ones: `data/out/senses.jsonl` and
   `data/out/sense-controls.jsonl`, or `data/out/review-<list>.jsonl` and
   `data/out/review-<list>-controls.jsonl`. For `senses`, since the last accepted chunk; `order`,
-  `say`, `sounds`, and `looks` leave out by themselves what was accepted since. The changes that `order`
-  and `say` propose are lines of `looks`, and the pronunciations they doubt lines of `sounds`, only
+  `say`, `sounds`, and `looks` leave out by themselves what was accepted since. The changes that `order`,
+  `say`, and `natives` propose are lines of `looks`, and the pronunciations they doubt lines of `sounds`, only
   after the next build, and are made at the build after their second look. What `sounds` agrees on is
   made at the next build too; a pronunciation its reviewer writes is then a line of `looks`.
 - `pp review <list> --count <n>` writes the chunks, `pp review <list> --unanswered <chunk>` gives a
@@ -116,9 +119,15 @@ the chunks are those of `05` §4.2, run as the category pass's are, with these d
   comes before `order`. Run it again before a last `search`, which otherwise lists what is answered
   already. `search` takes the lines `contexts` left `open`, and its subagent is
   `dictionary-searcher`, which searches the web.
-- The subagent of `senses` and `sounds` is `dictionary-reviewer`, and that of `contexts`, `order`,
+- After the lines of a `say` chunk, the prompt ends with: "Before you write the first part, read down
+  all of these lines once and pick out any whose category or description is untrue of its spelling.
+  Those get an object with `fix`; the rest get the pronunciation alone." Without it, 156 of 400
+  chunks of plain names were rejected on December 24, 2026, for planted mistakes never looked at;
+  with it, 5 of 40.
+- The subagent of `senses`, `sounds`, and `natives` is `dictionary-reviewer`, and that of `contexts`, `order`,
   `say`, and `looks` is `dictionary-reviewer-low` (P-REV-1); `check-review` logs the list's effort and
-  takes no other. Its prompt holds the list's instructions whole, and the parts go to
+  takes no other, but for `say`, where a chunk that keeps failing may be asked at medium
+  effort (`dictionary-reviewer`, `--effort medium`) and remade with `--lines 100` (D-483). Its prompt holds the list's instructions whole, and the parts go to
   `data/work/review/<chunk>.part-<n>.jsonl`. Never tell it that lines are hidden among the others, nor
   which version of a `looks` line, or which sound of a `sounds` line, is today's.
 - Accepted chunks are committed together, one commit a group, with `data/review/log.jsonl`, and for

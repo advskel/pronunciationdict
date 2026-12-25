@@ -86,7 +86,30 @@ internal struct ListSource {
         case .headwords:
             // D-446: in the file's order.
             return headwords.lines
+
+        case .worldNames:
+            // D-470: well-known people's names first, then the most borne, then Wiktionary's.
+            return try WorldNames(root: root, manifest: manifest).lines
         }
+    }
+
+    /// A list's lines, with what the filter has to know of them: the names from around the world
+    /// that people bear (D-470).
+    ///
+    /// - Parameters:
+    ///   - list: The list.
+    ///   - gaps: The filter.
+    /// - Returns: The list's lines, those to ask first in front.
+    /// - Throws: `PipelineError` when a file is missing, unreadable, or not the manifest's.
+    internal func lines(of list: GapList, for gaps: inout GapFilter) throws(PipelineError)
+        -> [GapLine]
+    {
+        guard list == .worldNames else {
+            return try lines(of: list)
+        }
+        let names = try WorldNames(root: root, manifest: manifest)
+        gaps.borneNames = names.borne
+        return names.lines
     }
 
     /// The lines of a list of Wikidata's: the brands and D-389's lists, the most Wikipedia editions

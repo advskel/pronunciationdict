@@ -83,7 +83,8 @@ public struct Entry: Sendable, Hashable {
     ///   - sense: The parts of speech that go with its sounds, for a `word` split by them.
     /// - Throws: `EntryError` for a spelling, context, or detail that breaks a text rule, a
     ///   spelling whose search key is empty, a sense that breaks REQ-ENT-1, no pronunciation
-    ///   (REQ-ENT-3), or the same pronunciation twice.
+    ///   (REQ-ENT-3), the same pronunciation twice, or a language alone on an entry that is no
+    ///   `name` (REQ-ENT-10).
     public init(
         spelling: String,
         kind: EntryKind,
@@ -109,6 +110,10 @@ public struct Entry: Sendable, Hashable {
         for (index, pronunciation) in pronunciations.enumerated() {
             let isRepeated = pronunciations[..<index].contains { earlier in
                 earlier.ipa == pronunciation.ipa && earlier.language == pronunciation.language
+                    && earlier.written == pronunciation.written
+            }
+            if pronunciation.isLanguageAlone, kind != .name {
+                throw .invalidNativeForm("lang")
             }
             if isRepeated {
                 throw .duplicatePronunciation(pronunciation.ipa)

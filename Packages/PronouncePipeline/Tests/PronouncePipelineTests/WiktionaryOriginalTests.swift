@@ -44,12 +44,15 @@ internal struct WiktionaryOriginalTests {
 
     @Test
     internal func `A-8 a source word's transcription is the original`() {
-        guard case .found(let ipa, let language) = Self.outcome(language: "it", ipa: "/ˈɲɔk.ki/")
+        guard
+            case .found(let ipa, let language, let spelling) = Self.outcome(
+                language: "it", ipa: "/ˈɲɔk.ki/")
         else {
             Issue.record("no original found")
             return
         }
         #expect(ipa.text == "ˈɲɔk.ki" && language.code == "it")
+        #expect(spelling == NativeSpelling("gnocchi"))
     }
 
     @Test

@@ -76,6 +76,10 @@ public struct Record: Sendable, Hashable {
             try Self.check(pronunciation, field: field, isFromOverrideList: isFromOverrideList)
             let isRepeated = pronunciations[..<index].contains { earlier in
                 earlier.ipa == pronunciation.ipa && earlier.language == pronunciation.language
+                    && earlier.written == pronunciation.written
+            }
+            if pronunciation.ipa.isEmpty, pronunciation.written == nil, kind != .name {
+                throw RecordError(field: field, problem: .entry(.invalidNativeForm("lang")))
             }
             if isRepeated {
                 let problem = RecordProblem.duplicatePronunciation(pronunciation.ipa)
@@ -158,6 +162,11 @@ public struct Record: Sendable, Hashable {
             try PronunciationCheck.label(pronunciation.label, language: pronunciation.language)
         } catch {
             throw RecordError(field: field + ".label", problem: .entry(error))
+        }
+        do {
+            try pronunciation.written?.check(language: pronunciation.language)
+        } catch {
+            throw RecordError(field: field + ".written", problem: .entry(error))
         }
         do {
             let keepsVowels =

@@ -47,7 +47,8 @@ internal enum EntryLoader {
         let pronRows = try Row.fetchAll(
             database,
             sql: """
-                SELECT id, ipa, lang, label, note, confidence, reviewed FROM pron
+                SELECT id, ipa, lang, label, note, confidence, reviewed, written, traditional
+                FROM pron
                 WHERE entry_id = ? ORDER BY position
                 """,
             arguments: [rowID])
@@ -115,6 +116,8 @@ internal enum EntryLoader {
         let confidence: Double = try row.value("confidence", in: "pron")
         let note: String? = try row.value("note", in: "pron")
         let reviewed: Bool = try row.value("reviewed", in: "pron")
+        let written: String? = try row.value("written", in: "pron")
+        let traditional: String? = try row.value("traditional", in: "pron")
         do {
             return try Pronunciation(
                 ipa: ipa,
@@ -124,7 +127,8 @@ internal enum EntryLoader {
                 confidence: confidence,
                 note: note,
                 reviewed: reviewed,
-                references: references
+                references: references,
+                written: written.map { NativeSpelling($0, traditional: traditional) }
             )
         } catch {
             throw DictionaryReadError.damaged("pron \(rowID): \(error)")

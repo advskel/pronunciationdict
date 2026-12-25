@@ -39,6 +39,10 @@ internal struct EvaluateCommand: AsyncParsableCommand {
     @Option(help: "A dictionary source to score from data/work/<code>.jsonl, such as cmudict.")
     internal var source: String?
 
+    /// Whether the record lines answer the test before `world-names` (REQ-GEN-11).
+    @Flag(help: "Score --records against the foreign names of data/eval/foreign-names.jsonl.")
+    internal var foreign = false
+
     /// The name to keep answers under.
     @Option(help: "The name to keep --answers or --records under; by default the file's name.")
     internal var name: String?
@@ -71,6 +75,9 @@ internal struct EvaluateCommand: AsyncParsableCommand {
         guard [engine, answers, source, records].count(where: { $0 != nil }) == 1 else {
             throw ValidationError("Give one of --engine, --answers, --records, and --source.")
         }
+        guard !foreign || records != nil else {
+            throw ValidationError("--foreign needs --records.")
+        }
         if source == SourceCode.override.rawValue {
             // D-296: most override lines share their sources with the set.
             throw ValidationError("The override list is not scored (D-296).")
@@ -88,6 +95,14 @@ internal struct EvaluateCommand: AsyncParsableCommand {
         let lines: [String]
         if let source {
             lines = try runner.evaluate(source: source)
+        } else if let records, foreign {
+            guard let data = FileManager.default.contents(atPath: records),
+                let text = String(data: data, encoding: .utf8)
+            else {
+                throw PipelineError.missingInput(records)
+            }
+            lines = try ForeignNames(root: URL(fileURLWithPath: root))
+                .score(text.split(separator: "\n").map(String.init))
         } else if let records {
             let file = URL(fileURLWithPath: records)
             lines = try runner.evaluate(

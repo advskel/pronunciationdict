@@ -28,13 +28,17 @@ internal enum EntryBuilder {
         var merged = MergedPronunciation.ordered(
             groups.values.map(MergedPronunciation.init), hasContext: !entryID.context.isEmpty)
         given.review?.lead(&merged)
-        let labels = labels(of: merged)
         // REQ-CAT-5, D-407: an article that joined behind gives no capitals and no description
         // but the one the category step keeps of it (D-415).
         let own = units.filter { !$0.isBehind }
         let telling = own.isEmpty ? units : own
         let chosen = given.spelling ?? spelling(of: entryID, units: telling, merged: merged)
         let spelling = entryID.kind == .name ? written(chosen, of: entryID, names: names) : chosen
+        // REQ-MRG-13: the native forms, once the spelling they are told from is known.
+        merged =
+            merged.filter(\.isAmerican)
+            + NativeForms(of: units, spelling: spelling, kind: entryID.kind).merged
+        let labels = labels(of: merged)
         let sourced =
             detail(of: telling)
             ?? (entryID.kind == .name ? names.ranks(of: spelling)?.detail : nil)
@@ -79,7 +83,10 @@ internal enum EntryBuilder {
     /// - Parameter merged: The pronunciations, in order.
     /// - Returns: Their labels.
     internal static func labels(of merged: [MergedPronunciation]) -> [PronunciationLabel] {
-        let hasOriginal = merged.contains { !$0.isAmerican }
+        // A native spelling without its sound is no pronunciation to tell them from (REQ-MRG-13).
+        let hasOriginal = merged.contains { form in
+            !form.isAmerican && !form.stored.pronunciation.ipa.isEmpty
+        }
         var commonGiven = false
         return merged.map { pronunciation in
             if let label = pronunciation.sourceLabel {

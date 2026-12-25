@@ -56,6 +56,7 @@ public struct CardBuilder: Sendable {
                 others.contains { other in
                     other.pronunciations.contains { given in
                         given.ipa == pronunciation.ipa && given.language == pronunciation.language
+                            && given.written == pronunciation.written
                             && Set(given.sources).isSuperset(of: pronunciation.sources)
                     }
                 }
@@ -223,6 +224,7 @@ public struct CardBuilder: Sendable {
             pronunciations: sounds.enumerated().map { index, sound in
                 pronunciation(
                     of: sound,
+                    spelling: main.spelling,
                     whose: index > 0 && namesSeveral
                         ? Self.whose(sound, entries: entries, meanings: meanings) : [])
             },
@@ -237,16 +239,19 @@ public struct CardBuilder: Sendable {
     ///
     /// - Parameters:
     ///   - sound: The forms and the label.
+    ///   - spelling: The card's spelling, which a native form does not repeat.
     ///   - whose: What names the meanings it belongs to, if the card says so.
     /// - Returns: The card's pronunciation.
-    private func pronunciation(of sound: SoundForms, whose: [String])
+    private func pronunciation(of sound: SoundForms, spelling: String, whose: [String])
         -> CardPronunciation
     {
         let shown = mostGiven(of: sound.forms)
+        let isAmerican = shown.language.isAmericanEnglish
         let sources = ranked(Self.distinct(sound.forms.flatMap(\.sources)))
         return CardPronunciation(
             label: sound.label,
-            ipa: shown.ipa,
+            ipa: isAmerican
+                ? shown.ipa : sound.forms.map(\.ipa).first { !$0.isEmpty } ?? "",
             // REQ-UI-11: only American English has a respelling and a note.
             respelling: shown.americanIPA.map(RespellingConverter.respell),
             // REQ-SPK-3: the speech form is made from this when it is spoken, never stored.
@@ -260,7 +265,8 @@ public struct CardBuilder: Sendable {
             // first meaning that has one.
             references: Self.distinct(sound.forms.flatMap(\.references)),
             flags: flags(of: sound, sources: sources),
-            whose: shown.language.isAmericanEnglish ? whose : []
+            whose: isAmerican ? whose : [],
+            natives: isAmerican ? [] : NativeForm.forms(of: sound.forms, besides: spelling)
         )
     }
 
@@ -274,10 +280,16 @@ public struct CardBuilder: Sendable {
         var flags: [PronunciationFlag] = []
         // A weak answer is flagged, an original-language one that nobody reviewed included
         // (D-320); a sound that another entry's source gives is not weak (REQ-UI-11).
-        let isWeak = sound.forms.allSatisfy { form in
-            form.language.isAmericanEnglish
-                ? form.label == .aiAnswer || form.label == .guess : !form.reviewed
-        }
+        // D-472: a native line is weak when one of its forms is, whoever gives the others.
+        let isAmerican = sound.forms.allSatisfy(\.language.isAmericanEnglish)
+        let isWeak =
+            isAmerican
+            ? sound.forms.allSatisfy { $0.label == .aiAnswer || $0.label == .guess }
+            : sound.forms.contains { form in
+                !sound.forms.contains { other in
+                    other.reviewed && other.ipa == form.ipa && other.written == form.written
+                }
+            }
         if isWeak {
             flags.append(.mayBeWrong)
         }

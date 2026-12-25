@@ -27,7 +27,7 @@ internal enum DictionarySchema {
             id INTEGER PRIMARY KEY, entry_id INTEGER NOT NULL REFERENCES entry(id),
             position INTEGER NOT NULL, ipa TEXT NOT NULL, lang TEXT NOT NULL,
             label TEXT NOT NULL, note TEXT, confidence REAL NOT NULL,
-            reviewed INTEGER NOT NULL DEFAULT 1)
+            reviewed INTEGER NOT NULL DEFAULT 1, written TEXT, traditional TEXT)
         """,
         "CREATE INDEX pron_entry ON pron(entry_id, position)",
         """

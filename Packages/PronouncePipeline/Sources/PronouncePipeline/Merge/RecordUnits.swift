@@ -21,4 +21,20 @@ internal struct RecordUnits: Sendable {
     internal var americanSounds: Set<PronunciationIdentity> {
         Set(units.filter(\.pronunciation.language.isAmericanEnglish).map(\.identity))
     }
+
+    /// The same as an answer of `world-names`, which adds a name and changes nothing (D-470).
+    ///
+    /// - Returns: The record.
+    internal func addingName() -> Self {
+        Self(
+            spelling: spelling,
+            source: source,
+            profile: profile,
+            units: units.map { given in
+                var unit = given
+                unit.isAddedName = true
+                return unit
+            }
+        )
+    }
 }

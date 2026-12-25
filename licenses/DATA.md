@@ -20,7 +20,8 @@ queries answered by QLever, which only `gaps` reads in the same way (D-389). Nor
 narrative universe and its Pokémon species (CC0 1.0) and MTGJSON's card types (MIT), from which
 `gaps` and the category step take fictional names and their series (D-403). Wikidata's descriptions of
 brands and businesses (CC0 1.0), not in git either, are in the dictionary: a brand's card shows one
-(D-399). The full credit lines are in
+(D-399). So are Wikidata's native spellings of given names and family names (CC0 1.0), which a name's card
+shows (D-475); its answers about people's names only choose what to generate (D-470). The full credit lines are in
 `data/sources.json`.
 
 "Converted" below means changed into the dictionary's American English IPA
@@ -42,6 +43,7 @@ brands and businesses (CC0 1.0), not in git either, are in the dictionary: a bra
 | `data/overrides-sources.tsv` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each row names and links | Written by hand; each quote is a pronunciation copied as the source prints it |
 | `data/drops.tsv` | CC BY-SA 4.0, as part of the dictionary's making | This project ("Drop list") | Written by hand (D-188); it only removes pronunciations |
 | `data/eval/testset.jsonl` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each item names and links | Written for the evaluation and checked against two published sources an item (D-287); each quote is a pronunciation copied as the source prints it |
+| `data/eval/foreign-names.jsonl` | CC BY-SA 4.0 | Say How? (Library of Congress), the VOA Pronunciation Guide, and Wikipedia, by its contributors | 283 names of foreign people that two of the three say alike, each with their pronunciations converted (REQ-GEN-11, D-477) |
 | `data/eval/results/` | CC BY-SA 4.0 | This project; the answers are the engines' and the generator's (the small model's weights are credited in Licenses); the reports and score tables are ours | Written by `evaluate` (REQ-EVAL-4); the files of each dictionary source written by `evaluate --source` (D-296) have rows of their own below |
 | `data/eval/results/2026-12-19/misaki_gold.jsonl` | Apache 2.0 | Misaki pronunciation dictionaries by hexgrad | The source's records for the test items, cut from the import of `us_gold.json`: pronunciations converted; this is a changed file (Apache 2.0 §4(b)), with our scores beside them |
 | `data/eval/results/2026-12-19/misaki_gold.tsv` | Apache 2.0 | Misaki pronunciation dictionaries by hexgrad | The source's records for the test items, cut from the import of `us_gold.json`: pronunciations converted; this is a changed file (Apache 2.0 §4(b)), with our scores beside them |
@@ -70,6 +72,7 @@ brands and businesses (CC0 1.0), not in git either, are in the dictionary: a bra
 | `data/review/INSTRUCTIONS-search.md` | CC BY-SA 4.0 | This project | Written for the web search about the AI's descriptions (REQ-REV-9, D-444) |
 | `data/review/INSTRUCTIONS-order.md` | CC BY-SA 4.0 | This project | Written for the question of what comes first (REQ-REV-5, REQ-REV-6, D-433) |
 | `data/review/INSTRUCTIONS-say.md` | CC BY-SA 4.0 | This project | Written for the question of how a spelling is said (REQ-REV-7, D-433) |
+| `data/review/INSTRUCTIONS-natives.md` | CC BY-SA 4.0 | This project | Written for the check of Wikidata's native spellings (REQ-REV-16, D-475) |
 | `data/review/INSTRUCTIONS-looks.md` | CC BY-SA 4.0 | This project | Written for the second look at each proposed change (REQ-REV-10, D-433) |
 | `data/review/INSTRUCTIONS-sounds.md` | CC BY-SA 4.0 | This project | Written for the second look at the doubtful pronunciations (REQ-REV-15, D-454) |
 | `data/review/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project: made by an AI model for this dictionary, not checked by a person (D-432) | Which sounds of a word go with which parts of speech, checked by `check-review`; the pronunciations and the hint words it quotes are the dictionary's own. In `order-<n>.jsonl`, `say-<n>.jsonl`, and `sounds-<n>.jsonl` a pronunciation may be the reviewer's own (REQ-REV-15). In `contexts-<n>.jsonl` and `search-<n>.jsonl`, whether a source confirms a description, with a link to it; the lines of a corrected one quote a sentence or two of Wikipedia (`Wikipedia.txt`) or Wiktionary (`Wiktionary.txt`), by their contributors, under CC BY-SA 4.0 (D-444) |
@@ -100,6 +103,7 @@ writes them, some trimmed or written by hand for a test.
 | `data/fixtures/moby.jsonl` | Public domain | Moby Pronunciator II by Grady Ward, Project Gutenberg ebook 3205 | Cut from the import: Moby's symbols converted to IPA |
 | `data/fixtures/census_first_names.tsv` | Public domain | Frequently Occurring First Names in the 2020 Census, U.S. Census Bureau | A few names with their ranks, written in the list's form |
 | `data/fixtures/census_last_names.tsv` | Public domain | Frequently Occurring Last Names in the 2020 Census, U.S. Census Bureau | A few names with their ranks, written in the list's form |
+| `data/fixtures/wikidata.jsonl` | CC0 1.0 | Wikidata | Cut from the import: native spellings of a few names |
 | `data/fixtures/word_frequency.tsv` | CC BY-SA 4.0 | wordfreq by Robyn Speer, with the data sources its credit line names | A few words with made-up ranks in place of wordfreq's frequencies |
 
 ## The pipeline's test fixtures

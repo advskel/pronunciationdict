@@ -15,6 +15,11 @@ internal struct AcceptedChunks {
         Set(records.map { SpellingKeys.searchKey($0.spelling) })
     }
 
+    /// The search key of every spelling answered as a `name`, in any list (REQ-GEN-1, D-470).
+    internal var nameKeys: Set<String> {
+        Set(records.filter { $0.kind == .name }.map { SpellingKeys.searchKey($0.spelling) })
+    }
+
     /// The match of every record answered (D-318).
     internal var answeredMatches: Set<GapMatch> {
         Set(records.map { GapMatch(key: SpellingKeys.searchKey($0.spelling), context: $0.context) })
@@ -60,6 +65,14 @@ internal struct AcceptedChunks {
             )
         }
         return Self(chunks: loaded)
+    }
+
+    /// The spellings that a list's answers give.
+    ///
+    /// - Parameter list: The list.
+    /// - Returns: Its answers' spellings.
+    internal func spellings(answeredBy list: GapList) -> [String] {
+        chunks.filter { $0.name.list == list }.flatMap(\.records).map(\.spelling)
     }
 
     /// The search keys only one list's answers give (REQ-IDX-5, D-446).

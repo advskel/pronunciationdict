@@ -2,6 +2,19 @@ import PronounceKit
 
 /// What the category step does to pronunciations (REQ-CAT-4, REQ-CAT-5).
 extension MergeUnit {
+    /// The same without its sound, for a native form (REQ-MRG-13).
+    internal var silent: Self {
+        with(
+            RecordPronunciation(
+                ipa: "",
+                language: pronunciation.language,
+                label: pronunciation.label,
+                tags: [],
+                reviewed: pronunciation.reviewed,
+                written: pronunciation.written
+            ))
+    }
+
     /// The same without parts of speech, which only a `word` notes (REQ-MRG-6), and with only
     /// the tags that say something else.
     internal var withoutPartsOfSpeech: Self {
@@ -21,22 +34,50 @@ extension MergeUnit {
     /// - Parameter tags: The tags.
     /// - Returns: The pronunciation.
     private func with(tags: [PronunciationTag]) -> Self {
+        with(
+            RecordPronunciation(
+                ipa: pronunciation.ipa,
+                language: pronunciation.language,
+                label: pronunciation.label,
+                tags: tags,
+                reviewed: pronunciation.reviewed,
+                written: pronunciation.written
+            ))
+    }
+
+    /// The same with another native spelling, or none (REQ-MRG-13).
+    ///
+    /// - Parameter written: The spelling.
+    /// - Returns: The pronunciation.
+    internal func writing(_ written: NativeSpelling?) -> Self {
+        with(
+            RecordPronunciation(
+                ipa: pronunciation.ipa,
+                language: pronunciation.language,
+                label: pronunciation.label,
+                tags: pronunciation.tags,
+                reviewed: pronunciation.reviewed,
+                written: written
+            ))
+    }
+
+    /// The same with another form of its pronunciation, which is the same sound.
+    ///
+    /// - Parameter pronunciation: The form.
+    /// - Returns: The pronunciation.
+    private func with(_ pronunciation: RecordPronunciation) -> Self {
         Self(
             source: source,
             profile: profile,
             spelling: spelling,
             detail: detail,
             reference: reference,
-            pronunciation: RecordPronunciation(
-                ipa: pronunciation.ipa,
-                language: pronunciation.language,
-                label: pronunciation.label,
-                tags: tags,
-                reviewed: pronunciation.reviewed
-            ),
+            pronunciation: pronunciation,
             identity: identity,
             position: position,
-            isBehind: isBehind
+            isBehind: isBehind,
+            isAddedName: isAddedName,
+            isOfOrigin: isOfOrigin
         )
     }
 
@@ -57,7 +98,9 @@ extension MergeUnit {
             pronunciation: pronunciation,
             identity: identity,
             position: position,
-            isBehind: isBehind
+            isBehind: isBehind,
+            isAddedName: isAddedName,
+            isOfOrigin: isOfOrigin
         )
     }
 

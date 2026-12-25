@@ -7,4 +7,8 @@ internal struct SourcedRecord: Sendable, Hashable {
 
     /// The record.
     internal let record: Record
+
+    /// Whether it holds native forms alone, which join the names there are and make no entry
+    /// (D-475).
+    internal var isNativeForm = false
 }

@@ -1,8 +1,9 @@
 /// Writes a record as one line in the layout of `04` §2's example (REQ-REC-2, D-86).
 ///
 /// The fields come in the order of the table, with `, ` and `: ` between items. `lang` and
-/// `tags` are always written; `context`, `detail`, `ref`, and `label` only when set; `reviewed`
-/// only when false (D-158). Text is UTF-8, with only the escapes JSON requires.
+/// `tags` are always written; `context`, `detail`, `ref`, `label`, `written`, `traditional`, and
+/// an original's `ipa` only when set; `reviewed` only when false (D-158, REQ-ENT-10). Text is
+/// UTF-8, with only the escapes JSON requires.
 public enum RecordWriter {
     /// The escapes JSON gives a name, for the characters that must be escaped.
     private static let namedEscapes: [Unicode.Scalar: String] = [
@@ -46,12 +47,18 @@ public enum RecordWriter {
     /// - Parameter pronunciation: The pronunciation.
     /// - Returns: Its JSON object.
     private static func object(for pronunciation: RecordPronunciation) -> String {
-        var items = [
-            item("ipa", string(pronunciation.ipa)),
-            item("lang", string(pronunciation.language.code)),
-        ]
+        // REQ-ENT-10: a native form may have no sound.
+        var items =
+            pronunciation.ipa.isEmpty ? [] : [item("ipa", string(pronunciation.ipa))]
+        items.append(item("lang", string(pronunciation.language.code)))
         if let label = pronunciation.label {
             items.append(item("label", string(label.code)))
+        }
+        if let written = pronunciation.written {
+            items.append(item("written", string(written.text)))
+            if let traditional = written.traditional {
+                items.append(item("traditional", string(traditional)))
+            }
         }
         let tags = pronunciation.tags.map { string($0.code) }
         items.append(item("tags", "[" + tags.joined(separator: ", ") + "]"))

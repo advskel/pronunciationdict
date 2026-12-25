@@ -43,6 +43,9 @@ anything else (D-58, D-283).
 | P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name, or from Wikipedia the article's title (D-157). `fiction`: the series it comes from (*Pokémon*). Any other kind: the title, or empty when the entry only says what the spelling is (D-395). `word`, `name`: empty |
 | P-ENT-6 | Longest original-language pronunciation (`03` §6) | 64 characters, counted as a reader sees them: a letter with its marks counts once (D-83), and a spacing mark such as ʰ or ː counts as one of its own (D-151) |
 | P-ENT-7 | Prefixes followed by a capital, in a `name` that no case-aware source spells (REQ-MRG-8, D-107) | O' and D' at the start of a word, and Mc |
+| P-ENT-8 | Native spellings of a name in one language (REQ-MRG-13, D-474) | at most 3, each used by at least one in ten of the bearers whose spelling Wikidata gives in that language |
+| P-ENT-9 | Languages with a native form in a `name` entry (REQ-MRG-13) | at most 3 |
+| P-ENT-10 | Longest native spelling, its traditional form too (REQ-ENT-10) | 64 characters, counted as P-ENT-6 counts |
 
 ## 3. Sources (P-SRC)
 
@@ -61,7 +64,8 @@ each other. A source that is not case-aware gives no capital letters.
 | 8 | `amepd` | AmEPD | cmu | no | commit `8e056b5` |
 | 9 | `cmudict` | CMUdict | cmu | no | commit `7479086` |
 | 10 | `moby` | Moby Pronunciator II | moby | yes | Project Gutenberg ebook 3205 |
-| 11 | `generated` | AI answers | generated | yes | git |
+| 11 | `wikidata` | Wikidata | wikidata | yes | the date of its answers |
+| 12 | `generated` | AI answers | generated | yes | git |
 
 Wiktionary above CMUdict is confirmed by the evaluation (D-305), and the other ranks by D-309.
 
@@ -70,8 +74,9 @@ Wiktionary above CMUdict is confirmed by the evaluation (D-305), and the other r
 | P-SRC-1 | Wiktionary's language codes for an original that are not the BCP 47 code of the language its entries are under (D-219) | `cmn` (Mandarin, whose entries Wiktionary files under Chinese): `zh`; `nan-hbl` (Hokkien): `nan`. Any other code is stored only when it is BCP 47 as written: a language subtag of two or three letters, then at most a script and a region. Wiktionary's own codes, such as `zlw-opl` (Old Polish) and `azc-caz` (Cazcan), are refused and counted |
 
 In the dictionary's `source` table, the lists the merge uses (the name
-lists and the word frequency list) follow these sources, ranked from 12
-in manifest order (D-117).
+lists and the word frequency list) follow these sources, ranked from 13
+in manifest order (D-117). `wikidata` gives native spellings and no
+pronunciation (REQ-SRC-3, D-475).
 
 ## 4. Confidence (P-CONF)
 
@@ -141,12 +146,14 @@ in manifest order (D-117).
 | P-GEN-2 | Words per chunk | 200 |
 | P-GEN-3 | Canary words per chunk | 5 |
 | P-GEN-4 | A chunk is rejected when | fewer than 4 canaries are close matches (P-EVAL-3), whatever the number of canaries, or it does not hold exactly P-GEN-3 canaries (R4-41), or more than 10% of its lines fail validation: the lines asked, canaries included, each failing when its answer is missing, invalid, or doubled, and each answer to no line asked one more failure (D-318) |
-| P-GEN-5 | Word lists, in order | US place names (`places`, D-315), surnames (`surnames`), given names (`given-names`), then frequent words the dictionary lacks (`words`, D-317), then the words of approved drugs (`drugs`) and brands (`brands`, D-386), then US natural features and counties (`features`), food and drink (`food`), fiction and myth (`fiction`), and notable people's names (`notable-names`, D-389), then the words of fictional names with their series (`fictional-names`, D-403), then the headwords the dictionary lacks (`headwords`, D-446) |
+| P-GEN-5 | Word lists, in order | US place names (`places`, D-315), surnames (`surnames`), given names (`given-names`), then frequent words the dictionary lacks (`words`, D-317), then the words of approved drugs (`drugs`) and brands (`brands`, D-386), then US natural features and counties (`features`), food and drink (`food`), fiction and myth (`fiction`), and notable people's names (`notable-names`, D-389), then the words of fictional names with their series (`fictional-names`, D-403), then the headwords the dictionary lacks (`headwords`, D-446), then names from around the world (`world-names`, D-470) |
 | P-GEN-6 | Lines in each part a generator subagent writes | 50 (D-314) |
 | P-GEN-7 | Frequent words considered for generation | the 100,000 most frequent of wordfreq's English list (D-313, D-317, D-345) |
 | P-GEN-8 | Rejections of one chunk in a row before `/generate` stops | 3 (D-322) |
 | P-GEN-9 | Chunks `/generate` runs at once, each with its own generator subagent | 100 (D-343, D-344) |
 | P-GEN-10 | The canaries of a `fictional-names` chunk that are `fiction` or `myth`, at least (REQ-GEN-2, D-423) | 3 |
+| P-GEN-11 | Close American forms (P-EVAL-3) with which the run of `world-names` starts by itself (REQ-GEN-11, D-477) | 201 of the 283 test names, 71% |
+| P-GEN-12 | Words of people's names in `world-names` (REQ-GEN-1, D-470) | of 3 or more letters, each in the names of at least 2 people, or in the title of an English Wikipedia article about a well-known person, one in 10 or more Wikipedias; and of people without a family name on Wikidata only the words borne mostly in countries where fewer than 40% have one |
 
 ## 10. Evaluation (P-EVAL)
 
@@ -165,7 +172,7 @@ in manifest order (D-117).
 | P-DEV-2 | UI smoke tests run on | Withdrawn: the gate runs no UI tests (D-56). It was one simulator: iPhone 16, iOS 18.0 |
 | P-DEV-3 | Suggestions | 95% within 50 ms on the slowest supported iPhone, with the full dictionary, timed from the end of the pause of P-SRCH-1 until the suggestions are ready. The searches timed include, as their own group, long names the dictionary lacks typed letter by letter (D-276). The slowest supported iPhone is the iPhone XR, XS, or XS Max (A12 chip), the oldest that runs iOS 18 (D-240). With none at hand, the release measures on the owner's iPhone 16 Pro Max, where the limit is 16 ms, 50 ms divided by 3.125 (D-368) |
 | P-DEV-4 | Exact lookup to results on screen | within 100 ms on the slowest supported iPhone (P-DEV-3); on the owner's iPhone 16 Pro Max, which stands in for it, within 32 ms (D-368) |
-| P-DEV-5 | Dictionary file | at most 150 MB |
+| P-DEV-5 | *Removed by D-471.* It was the largest dictionary file, 150 MB. The build reports the size and fails on none | |
 | P-DEV-6 | Key list held in memory | at most 30 MB |
 | P-DEV-7 | Swift code layout | 4 spaces of indentation; at most 100 columns in a line (D-54) |
 
@@ -214,7 +221,7 @@ in manifest order (D-117).
 
 | ID | Parameter | Value |
 |---|---|---|
-| P-REV-1 | Model of the review (REQ-REV-2) | Claude Opus 5.6, as Claude Code subagents on the owner's subscription: at medium effort for `senses`, `search`, and `sounds`, at low effort for `contexts`, `order`, `say`, and `looks`, which the pilot of December 22, 2026 found as good (D-450); for `sounds` that of December 23 found medium better than low, and as good as high (D-454) |
+| P-REV-1 | Model of the review (REQ-REV-2) | Claude Opus 5.6, as Claude Code subagents on the owner's subscription: at medium effort for `senses`, `search`, `sounds`, and `natives`, at low effort for `contexts`, `order`, `say`, and `looks`, which the pilot of December 22, 2026 found as good (D-450); a `say` chunk may be asked at medium effort too (D-483); for `sounds` that of December 23 found medium better than low, and as good as high (D-454) |
 | P-REV-2 | Lines in a review chunk, without its hidden lines | 200 |
 | P-REV-3 | Hidden lines in a review chunk | 10 |
 | P-REV-4 | A review chunk is rejected when | fewer than 8 hidden lines are right, or more than 10% of its lines fail |
@@ -223,7 +230,7 @@ in manifest order (D-117).
 | P-REV-7 | Meanings in a line of `order`, at most (REQ-REV-5) | 20, the first in today's order |
 | P-REV-8 | Popularity from which a spelling with one meaning is in stage B (REQ-REV-7) | 75 |
 | P-REV-9 | Titles in one request to Wikipedia for evidence (REQ-REV-8) | 50 |
-| P-REV-10 | Lines and hidden lines in a chunk (REQ-REV-11) | `order` 200 and 10; `say` 400 and 20; `contexts` 200 and 10; `search` 40 and none; `looks` 200 and 10; `sounds` 200 and 10. Set by the pilot of December 22, 2026; `say` had 1,000 at first and then 650, until a sixth and then a quarter of the chunks were rejected, nearly all for planted mistakes missed late in the chunk (December 23, 2026) |
+| P-REV-10 | Lines and hidden lines in a chunk (REQ-REV-11) | `order` 200 and 10; `say` 400 and 20; `contexts` 200 and 10; `search` 40 and none; `looks` 200 and 10; `sounds` 200 and 10; `natives` 200 and 10. Set by the pilot of December 22, 2026; `say` had 1,000 at first and then 650, until a sixth and then a quarter of the chunks were rejected, nearly all for planted mistakes missed late in the chunk (December 23, 2026); a `say` chunk that keeps failing is remade with 100 (D-483) |
 | P-REV-11 | A chunk of these lists is rejected when | fewer than 80% of its hidden lines are right, or more than 10% of its lines fail |
 | P-REV-12 | Longest explainer of a word's use (REQ-REV-13) | 30 characters |
 | P-REV-13 | Shortest spelling that the first letters of a description's words make an acronym (REQ-REV-12, D-455) | 3 letters |

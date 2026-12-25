@@ -64,7 +64,8 @@ extension Pronunciation {
             confidence: confidence,
             note: note,
             reviewed: reviewed,
-            references: references
+            references: references,
+            written: written
         )
     }
 
@@ -92,7 +93,8 @@ extension Pronunciation {
                 confidence, other.confidence, isAgreed ? PipelineConstants.agreementConfidence : 0),
             note: note,
             reviewed: reviewed || other.reviewed,
-            references: Array(Set(references + other.references))
+            references: Array(Set(references + other.references)),
+            written: written
         )
     }
 

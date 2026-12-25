@@ -32,6 +32,6 @@ internal struct SourceRowsTests {
             #expect(row.credit == listed.credit)
         }
         let lists = rows.filter { PipelineConstants.mergeLists.contains($0.code) }
-        #expect(lists.map(\.rank) == [12, 13, 14, 15, 16])
+        #expect(lists.map(\.rank) == [13, 14, 15, 16, 17])
     }
 }

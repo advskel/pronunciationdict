@@ -26,6 +26,11 @@ public enum EntryError: Error, Sendable, Hashable {
     /// An `en-US` pronunciation that cannot be normalized (REQ-ENT-4).
     case invalidAmericanIPA(IPAError)
 
+    /// A native form that breaks REQ-ENT-10: a spelling on an `en-US` pronunciation or longer than
+    /// P-ENT-10, a traditional form that is not of Chinese or does not differ, or, on an entry
+    /// other than a `name`, a language alone; it carries the field.
+    case invalidNativeForm(String)
+
     /// An original-language pronunciation that breaks REQ-IPA-9 (REQ-ENT-4).
     case invalidOriginalIPA(OriginalIPAError)
 

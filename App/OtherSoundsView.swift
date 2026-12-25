@@ -25,10 +25,12 @@ internal struct OtherSoundsView: View {
     /// The heading and the rows.
     internal var body: some View {
         VStack(alignment: .leading) {
-            Text(DisplayTexts.alsoSaid)
-                .font(.cardContext)
-                .foregroundStyle(.secondary)
-                .accessibilityAddTraits(.isHeader)
+            if card.saysMore {
+                Text(DisplayTexts.alsoSaid)
+                    .font(.cardContext)
+                    .foregroundStyle(.secondary)
+                    .accessibilityAddTraits(.isHeader)
+            }
             ForEach(shown, id: \.self) { row($0) }
             if hiddenCount > 0 {
                 // REQ-A11Y-4: the list opens at once, without motion.

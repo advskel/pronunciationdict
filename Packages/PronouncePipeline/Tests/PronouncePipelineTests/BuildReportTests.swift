@@ -65,6 +65,28 @@ internal struct BuildReportTests {
     }
 
     @Test
+    internal func `REQ-MRG-13 the report counts the native forms left out by reason`() throws {
+        var merged = try MergeFixture.merge([])
+        merged.nativesLeftOut.ofOtherOrigin = 5
+        merged.nativesLeftOut.overruled = 3
+        merged.nativesLeftOut.overLimit = 2
+        let report = BuildReport(
+            dataVersion: "1",
+            sources: [],
+            nameLists: [],
+            merged: merged,
+            disagreements: Disagreements(entries: []),
+            coverage: CoverageTable(records: [], entries: []),
+            lists: []
+        )
+        .markdown
+        #expect(
+            report.contains(
+                "does not name (D-475) 5; of the AI's, a source saying otherwise, 3; "
+                    + "over the limits of a name (D-474) 2."))
+    }
+
+    @Test
     internal func `REQ-REV-14 the report says what the review did and how far the sounds are`()
         throws
     {

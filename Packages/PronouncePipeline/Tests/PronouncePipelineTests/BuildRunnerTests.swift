@@ -24,14 +24,14 @@ internal struct BuildRunnerTests {
         _ = try BuildRunner(root: root.url).run()
         let old = try Data(contentsOf: BuildFixture.dictionary(root))
         var runner = BuildRunner(root: root.url)
-        runner.sizeLimit = 1
+        runner.builder.check = { _ in ["zebra has no key"] }
         #expect {
             try runner.run()
         } throws: { error in
             guard case PipelineError.checkFailed(let problems) = error else {
                 return false
             }
-            return problems.contains { $0.contains("P-DEV-5") }
+            return problems == ["zebra has no key"]
                 && (error as? PipelineError)?.description.contains("the old one was kept") == true
         }
         #expect(try Data(contentsOf: BuildFixture.dictionary(root)) == old)
@@ -140,7 +140,7 @@ internal struct BuildRunnerTests {
             sources.map(\.code.rawValue) == [
                 "cmudict", "census_first_names", "census_last_names", "word_frequency",
             ])
-        #expect(sources.map(\.rank) == [9, 12, 13, 14])
+        #expect(sources.map(\.rank) == [9, 13, 14, 15])
         #expect(sources.first?.credit == "credit")
     }
 

@@ -16,10 +16,8 @@ internal struct DictionaryBuilderTests {
     /// The permissions of a folder its owner can write in.
     private static let writable = 0o755
 
-    /// A builder with the size limit of P-DEV-5.
-    private static var builder: DictionaryBuilder {
-        DictionaryBuilder(sizeLimit: PipelineConstants.largestDictionary)
-    }
+    /// A builder.
+    private static var builder: DictionaryBuilder { DictionaryBuilder() }
 
     /// The contents of a dictionary with one entry from CMUdict.
     ///

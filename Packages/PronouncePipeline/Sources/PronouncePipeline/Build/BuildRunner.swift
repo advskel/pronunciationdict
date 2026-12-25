@@ -11,8 +11,8 @@ internal struct BuildRunner {
     /// The repository's folder.
     internal let root: URL
 
-    /// The largest dictionary file the check accepts (P-DEV-5).
-    internal var sizeLimit = PipelineConstants.largestDictionary
+    /// The builder that writes the file, whose check a test may replace.
+    internal var builder = DictionaryBuilder()
 
     /// What a name list gave, for the report: its rows, its names, and the rows that could not
     /// be read (REQ-IMP-2, R1-51).
@@ -92,13 +92,14 @@ internal struct BuildRunner {
             lists: lists
         )
         let target = root.appendingPathComponent(PipelineConstants.dictionaryPath)
-        let size = try DictionaryBuilder(sizeLimit: sizeLimit).build(contents, to: target) {
+        let size = try builder.build(contents, to: target) {
             () throws(PipelineError) in
             try write(report)
             try writeQuestions(of: merged)
             try ReviewFiles(root: root)
                 .write(
                     merged.spellings,
+                    natives: merged.natives,
                     proposals: merged.spellings.proposals + merged.descriptions.proposals)
         }
         return [
@@ -126,6 +127,7 @@ internal struct BuildRunner {
             names: names,
             wordRanks: wordRanks,
             personalNames: imported.personalNames,
+            nameOrigins: imported.nameOrigins,
             drops: try DropList.read(root: root)
         )
         merger.placePopulations = try placePopulations(manifest: manifest)
@@ -149,7 +151,11 @@ internal struct BuildRunner {
         if FileManager.default.fileExists(atPath: evaluationSet.path) {
             merger.evaluation = try EvaluationSet.read(root: root)
         }
-        merger.evidence = try categoryEvidence(manifest: manifest, imported: imported)
+        let chunks = try AcceptedChunks.read(root: root)
+        merger.reviewed.worldNames = AddedNames(
+            spellings: chunks.spellings(answeredBy: .worldNames))
+        merger.evidence = try categoryEvidence(
+            manifest: manifest, imported: imported, chunks: chunks)
         return merger
     }
 
@@ -175,11 +181,12 @@ internal struct BuildRunner {
     /// - Parameters:
     ///   - manifest: The manifest.
     ///   - imported: What the sources gave.
+    ///   - chunks: The accepted AI answers.
     /// - Returns: The evidence.
-    /// - Throws: `PipelineError` when the accepted chunks or a listed file cannot be read.
-    private func categoryEvidence(manifest: Manifest, imported: ImportedSources)
-        throws(PipelineError) -> CategoryEvidence
-    {
+    /// - Throws: `PipelineError` when a listed file cannot be read.
+    private func categoryEvidence(
+        manifest: Manifest, imported: ImportedSources, chunks: AcceptedChunks
+    ) throws(PipelineError) -> CategoryEvidence {
         var facts: [String: BrandFact] = [:]
         let code = PipelineConstants.wikidataBrandFacts.rawValue
         if manifest.sources.contains(where: { $0.code == code }) {
@@ -188,7 +195,7 @@ internal struct BuildRunner {
         }
         var evidence = CategoryEvidence(
             ordinaryWords: imported.ordinaryWords,
-            chunks: try AcceptedChunks.read(root: root),
+            chunks: chunks,
             brands: facts
         )
         evidence.headwords = imported.headwords
@@ -212,6 +219,7 @@ internal struct BuildRunner {
         var personalNames: Set<String> = []
         var ordinaryWords: Set<ExactText> = []
         var headwords = HeadwordMeanings()
+        var nameOrigins = NameOrigins.unknown
         let importer = ImportRunner(root: root)
         var stats: [SourceStats] = []
         var records: [SourcedRecord] = []
@@ -221,11 +229,12 @@ internal struct BuildRunner {
             ordinaryWords.formUnion(result.ordinaryWords)
             if source.code == PipelineConstants.wiktionary.rawValue {
                 headwords = result.headwords
+                nameOrigins = result.nameOrigins
             }
             var sourceStats = SourceStats(
                 code: source.code,
                 rowsRead: result.rowsRead,
-                recordsWritten: result.records.count,
+                recordsWritten: result.records.count + result.nativeNames.count,
                 rejects: result.rejects,
                 nullsSkipped: result.nullsSkipped
             )
@@ -233,6 +242,9 @@ internal struct BuildRunner {
             stats.append(sourceStats)
             let code = SourceCode(rawValue: source.code)
             records += result.records.map { SourcedRecord(source: code, record: $0) }
+            records += result.nativeNames.map { record in
+                SourcedRecord(source: code, record: record, isNativeForm: true)
+            }
         }
         let overrides = try OverrideImporter.records(root: root)
         stats.append(
@@ -249,6 +261,7 @@ internal struct BuildRunner {
             records: records,
             personalNames: personalNames,
             ordinaryWords: ordinaryWords,
+            nameOrigins: nameOrigins,
             headwords: headwords
         )
     }

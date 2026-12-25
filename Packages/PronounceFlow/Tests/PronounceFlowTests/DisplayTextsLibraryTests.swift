@@ -132,7 +132,9 @@ internal struct DisplayTextsLibraryTests {
                 "AI sorted part of the entries into their categories, told which sounds of some "
                     + "words go with which part of speech, and chose what comes first where a "
                     + "spelling has several meanings. A description it wrote is marked \"(AI)\" "
-                    + "unless a source confirmed it."
+                    + "unless a source confirmed it. AI also wrote how most names from around the "
+                    + "world are said, as near as American English comes, and how their own "
+                    + "languages write and say them."
             ),
             (DisplayTexts.downloadDictionary, "Download the dictionary"),
             (DisplayTexts.appCode, "This app's code"), (DisplayTexts.sourceCode, "Source code"),

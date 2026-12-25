@@ -50,10 +50,7 @@ internal enum PipelineConstants {
 
     /// D-117: the rank of the first list the merge uses in the `source` table, after P-SRC's
     /// last.
-    internal static let firstListRank = 12
-
-    /// P-DEV-5: the largest dictionary file, 150 MB.
-    internal static let largestDictionary = 150_000_000
+    internal static let firstListRank = 13
 
     /// How many rows of `notesCoverage` the report still compares: the notes' slang and
     /// loanword lists are lost, so those two rows measure the evaluation set's instead and are
@@ -191,6 +188,18 @@ internal enum PipelineConstants {
     /// P-SRC: Moby Pronunciator II.
     internal static let moby = SourceCode(rawValue: "moby")
 
+    /// P-SRC: Wikidata's native spellings of names, which come with no sound (D-475).
+    internal static let wikidata = SourceCode(rawValue: "wikidata")
+
+    /// P-ENT-8: the native spellings a `name` keeps in one language.
+    internal static let spellingsOfLanguage = 3
+
+    /// P-ENT-8: the smallest share of a language's bearers that a native spelling is kept with.
+    internal static let fewestBearersShare = 0.1
+
+    /// P-ENT-9: the languages a `name` keeps native forms in.
+    internal static let languagesOfName = 3
+
     /// The sources pinned by a snapshot that cannot be downloaded again: Wikipedia's crawl
     /// (D-155), M1's archives of the two respelling sources, `sayhow` and `voa` (D-170), and what
     /// Wikipedia says about the described entries (REQ-REV-8).
@@ -201,7 +210,7 @@ internal enum PipelineConstants {
     /// P-SRC: the sources in rank order; the first has rank 1.
     internal static let sourcesByRank: [SourceCode] = [
         override, wikipedia, sayHow, voa, misakiGold, misakiSilver, wiktionary, amepd, cmudict,
-        moby, generated,
+        moby, wikidata, generated,
     ]
 
     /// P-SRC: the family of CMUdict and of AmEPD, which is made from it.

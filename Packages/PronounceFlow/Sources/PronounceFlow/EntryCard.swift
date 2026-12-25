@@ -44,6 +44,10 @@ public struct EntryCard: Sendable, Hashable {
         pronunciations.dropFirst().filter { !$0.language.isAmericanEnglish }
     }
 
+    /// Whether the card has a sound besides its own, which "Also said" heads (REQ-UI-11): a native
+    /// line without one, "Slovak name", stands without the heading (D-473).
+    public var saysMore: Bool { pronunciations.dropFirst().contains { !$0.ipa.isEmpty } }
+
     /// The one meaning of a card that names one thing; nil for a card with more, and for a word's
     /// uses (REQ-UI-10).
     public var onlyMeaning: CardMeaning? {

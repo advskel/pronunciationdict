@@ -148,12 +148,13 @@ internal struct WiktionaryEnglishPass {
         return targets
     }
 
-    /// Makes the records from the entries read and the source words found (D-142, D-148
-    /// to D-150).
+    /// The entries read, by spelling and kind.
     ///
-    /// - Parameter sources: The source words found, by language and word.
-    /// - Returns: The import's result.
-    internal func result(sources: [WiktionaryTarget: WiktionarySourceWord]) -> ImportResult {
+    /// - Returns: The spellings and kinds in the order they first appeared, and the entries of
+    ///   each.
+    private func grouped() -> (
+        order: [CollectedKey], groups: [CollectedKey: [WiktionaryReading]]
+    ) {
         var order: [CollectedKey] = []
         var groups: [CollectedKey: [WiktionaryReading]] = [:]
         for reading in readings {
@@ -163,6 +164,20 @@ internal struct WiktionaryEnglishPass {
             }
             groups[key, default: []].append(reading)
         }
+        return (order, groups)
+    }
+
+    /// Makes the records from the entries read and the source words found (D-142, D-148
+    /// to D-150).
+    ///
+    /// - Parameters:
+    ///   - sources: The source words found, by language and word.
+    ///   - names: What the sections of other languages give of names.
+    /// - Returns: The import's result.
+    internal func result(
+        sources: [WiktionaryTarget: WiktionarySourceWord], names: WiktionaryNamesPass
+    ) -> ImportResult {
+        let (order, groups) = grouped()
         var collector = RecordCollector()
         var originalRejects: [RejectedRow] = []
         for key in order {
@@ -180,9 +195,14 @@ internal struct WiktionaryEnglishPass {
             }
             let original = WiktionaryOriginal.find(for: key, in: group, sources: sources)
             switch original {
-            case .found(let ipa, let language):
+            case .found(let ipa, let language, let spelling):
                 collector.addOriginal(
-                    ipa, language: language, spelling: key.spelling, kind: key.kind)
+                    ipa,
+                    language: language,
+                    written: spelling,
+                    spelling: key.spelling,
+                    kind: key.kind
+                )
 
             case .refused(let row):
                 originalRejects.append(row)
@@ -192,15 +212,19 @@ internal struct WiktionaryEnglishPass {
             }
         }
         let made = collector.records()
+        let native = names.records()
         return ImportResult(
             rowsRead: rowsRead,
             records: made.records,
-            rejects: rejects + originalRejects + made.rejects,
+            rejects: rejects + originalRejects + made.rejects + names.rejects + native.rejects,
             nullsSkipped: 0,
             flapsWithoutT: [],
             personalNames: personalNames,
             ordinaryWords: ordinaryWords,
-            headwords: HeadwordMeanings(readings: readings)
+            headwords: HeadwordMeanings(readings: readings),
+            nativeNames: native.records,
+            nameOrigins: names.origins,
+            latinNames: names.latinNames
         )
     }
 }

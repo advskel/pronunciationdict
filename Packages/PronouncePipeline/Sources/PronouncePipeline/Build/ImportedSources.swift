@@ -12,6 +12,9 @@ internal struct ImportedSources {
     /// The merge keys of Wiktionary's small-letter headwords (REQ-CAT-3).
     internal let ordinaryWords: Set<ExactText>
 
+    /// Where the names come from, as Wiktionary's English entries say (D-475).
+    internal let nameOrigins: NameOrigins
+
     /// What Wiktionary's pages say of its headwords' meanings (REQ-REV-1).
     internal let headwords: HeadwordMeanings
 }

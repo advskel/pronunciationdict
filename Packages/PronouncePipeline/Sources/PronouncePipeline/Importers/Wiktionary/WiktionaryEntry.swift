@@ -19,6 +19,9 @@ internal struct WiktionaryEntry: Decodable, Sendable {
         /// The pronunciations and other sounds.
         case sounds = "sounds"
 
+        /// The etymology's text.
+        case etymologyText = "etymology_text"
+
         /// The etymology's templates.
         case etymologyTemplates = "etymology_templates"
 
@@ -47,8 +50,17 @@ internal struct WiktionaryEntry: Decodable, Sendable {
     /// The etymology's templates, in order.
     internal let etymologyTemplates: [WiktionaryTemplate]
 
+    /// The etymology as text, or no text.
+    internal let etymology: String
+
     /// The categories of every sense.
     internal let senseCategories: [String]
+
+    /// The glosses of every sense.
+    internal let glosses: [String]
+
+    /// Whether every sense is only a form or another way to write another word.
+    internal let isOnlyForm: Bool
 
     /// The forms Wiktionary tags as romanizations.
     internal let romanizations: [String]
@@ -70,6 +82,9 @@ internal struct WiktionaryEntry: Decodable, Sendable {
             ?? []
         let senses = try container.decodeIfPresent([WiktionarySense].self, forKey: .senses) ?? []
         senseCategories = senses.flatMap(\.categories)
+        glosses = senses.flatMap(\.glosses)
+        isOnlyForm = !senses.isEmpty && senses.allSatisfy(\.isForm)
+        etymology = try container.decodeIfPresent(String.self, forKey: .etymologyText) ?? ""
         let forms = try container.decodeIfPresent([WiktionaryForm].self, forKey: .forms) ?? []
         romanizations = forms.filter { $0.tags.contains(WiktionaryTags.romanization) }.map(\.form)
     }

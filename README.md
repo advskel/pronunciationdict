@@ -19,14 +19,17 @@ https://github.com/advskel/pronunciationdict/issues. The app collects no data
 ([PRIVACY.md](PRIVACY.md)).
 
 The pipeline builds a dictionary from
-eleven sources:
+twelve sources:
 - Wikipedia, with places, people, and organizations in their contexts;
 - Say How? and the VOA Pronunciation Guide;
 - Misaki's two dictionaries;
-- Wiktionary, with the original pronunciations of loanwords;
+- Wiktionary, with the original pronunciations of loanwords and of names
+  from around the world;
+- Wikidata, with how names are written in their own languages;
 - AmEPD, CMUdict, and Moby Pronunciator II;
 - a hand-checked override list;
-- AI answers for the words, names, and places the others lack, and in
+- AI answers for the words, names (nearly half a million from around the
+  world), and places the others lack, and in
   place of a few thousand pronunciations that two AI reviews agreed are
   wrong in a source, made in bulk, checked against hidden known words,
   and marked "May be wrong".
