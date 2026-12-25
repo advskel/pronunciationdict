@@ -10,7 +10,7 @@ is right.
 - **One milestone at a time, in the order of §5,** each in its own
   session. A milestone is done when the gate passes (§3) and it is
   committed. The next one does not start before that.
-- **Two kinds of milestone.** A build milestone (`M0` to `M32`) adds one
+- **Two kinds of milestone.** A build milestone (`M0` to `M33`) adds one
   increment and its tests. A review milestone (`R1` to `R8`) adds no
   feature: it reviews the whole codebase (§4).
 - **The order** (D-46). The core logic, the dictionary file, and a first
@@ -18,8 +18,9 @@ is right.
   on that dictionary. The remaining sources follow, so that search and
   the models are built and timed against the full dictionary. Then come
   the evaluation, bulk AI answers, and the release. After the release,
-  M23 adds answers from a service the user holds a key for (D-71). M32
-  and its review R8 go on while M22 waits for Apple and the owner (D-478).
+  M23 adds answers from a service the user holds a key for (D-71). M32,
+  M33, and their review R8 go on while M22 waits for Apple and the owner
+  (D-478).
 - **Milestone IDs are the "Needed by" values** in `OPEN_QUESTIONS.md`.
 - **Progress is tracked with checkboxes.** §5 has one box for each
   milestone: add "— in progress" when it starts; tick it and add
@@ -335,7 +336,8 @@ files in git, and the documents.
 - [x] **R7** Review: the cards and the AI review (M30, M31) *(review)* — 2026-12-23, commit "R7: review fixes"
 - [ ] **M22** Release — in progress; build 12 is uploaded and the dictionary is in release `v1.0` (2026-12-23); next are the TestFlight check of build 12, new screenshots and a screen recording, the reply to App Review, and the submission, which wait for the owner (`docs/release.md`)
 - [x] **M32** Names from around the world — 2026-12-24, commit "M32: names from around the world"
-- [ ] **R8** Review: names from around the world (M32) *(review)*
+- [ ] **M33** Chinese names, full names, and corrections
+- [ ] **R8** Review: names from around the world, and full names (M32, M33) *(review)*
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -2512,20 +2514,136 @@ accented spelling of one key; native forms written by the AI for the other
 
 **Exit:** the boxes of §2.3.
 
-### R8 — Review: names from around the world (M32)
+### M33 — Chinese names, full names, and corrections
 
-Per §4, over everything M32 touched and whatever it reaches, then build 13
-on the owner's iPhone. Special attention: a native form in the wrong
+**Goal:** a Chinese name is said as Chinese has it, a full name is said as
+it was typed, and the app no longer puts another name in the place of a
+rare one. No name is added (the owner, December 24, 2026).
+
+| Typed | Today | After |
+|---|---|---|
+| *Ci* | see-Ī | TSUH |
+| *Cao Cao* | Río Caonillas | TSOW TSOW |
+| *su shi* | sushi | SOO SHUR |
+| *Liu Bang* | LOO BANG | LYOH BAHNG |
+| *Wang* | WANG | WAHNG, also WANG |
+| *John Kerry* | John Kerr | JAHN KAIR-ee, "Did you mean John Kerr" |
+| *Park Chan-wook* | a guess | said from *Park*, *Chan*, and *wook* |
+| *Ludwig II of Bavaria* | LUUD-wig EE-ee UV … | LUUD-wig thuh SEK-uhnd uv … |
+| *Balgyn* | Balwyn | a guess for *Balgyn*, "Did you mean Balwyn" |
+| *Dubois* | doob-WAH | doo-BWAH |
+
+**Spec:** `00` §3, P-CONF, P-SRCH-5, P-WF, P-MRG; `02` §2; `03` §2, §3, §4,
+§7 (REQ-IPA-7, REQ-CONV, REQ-SYL-3, -4); `05` §2, §4 (REQ-SRC-1, REQ-MRG);
+`07` §1 to §3 (REQ-FLOW-3 to -5, REQ-SRCH-4, REQ-WF-5); `08` §2 (`gaps`);
+`09` §2; D-485 to D-492. The rules change when the milestone begins; until
+then the spec describes the app as it is.
+
+- [ ] The rules written: the table of pinyin syllables in `03` §3, the
+  names it says in `05` §4, the order of the lookup for several words, and
+  the names built from their words in `07`, with their values in `00`.
+- [ ] **The cut** (D-492): a mark that a source puts right before ts, dz,
+  or a consonant with w or y stays there and opens the syllable, which
+  gives no consonant to the one before. The review's answers stay in force
+  though a mark moves.
+- [ ] **The table** (D-485, D-486) in `PronounceKit`: the syllables of a
+  spelling, as many as its Chinese characters where they are known, and
+  their sound with its stress.
+- [ ] **The names** (D-485, D-487) in the pipeline, after the review's
+  answers: the source `pinyin`, "Pinyin rules"; the table's sound for each
+  name with a Chinese form and each entry of `data/pinyin.tsv`, the list
+  checked by hand; the AI's sound of them left out; which sound is first,
+  by the Census's share of Asian bearers and the hand list for names that
+  other languages share; the plain mistakes on the drop list, each row in
+  the report.
+- [ ] **Names built from their words** (D-488, D-491): Chinese names by
+  the table, hyphenated words split, numerals as ranks, and little words
+  without stress.
+- [ ] **The order for several words** (D-489): the entry named just so;
+  a slip in a phrase; the name as typed, with entries that have its words
+  after it; then as today.
+- [ ] **Corrections** (D-490): P-SRCH-5 for a common word or a tiny slip.
+- [ ] **An unknown word in pinyin** (D-488), said by the table before the
+  small model is asked, marked as a guess. `gaps` decides what is missing
+  as the app does.
+- [ ] **The build:** the whole dictionary, the 20,000 most popular
+  searches, 7,585 well-known people, slips in common words and phrases, the
+  evaluation, and `compare`, each before and after, every change explained;
+  the budgets of P-DEV on the Mac.
+- [ ] Data Sources, `licenses/DATA.md`, `docs/history.md`, `README.md`,
+  `TODO.md`, and `CLAUDE.md` follow.
+
+**Done when:** each of the 16,509 names that can be read as pinyin, and
+each entry of the list, has the table's sound, first or, where D-487 says
+so, second; the first sound is right for at least 374 of the evaluation
+set's 430, and for at least 398 when unstressed vowels may differ a
+little, as today; no first card of the 20,000 most popular searches
+changes without a reason from D-485 to D-492; of the well-known people, none
+shows someone or something else before the name typed, but for those the
+report lists; and as many slips in common words are corrected as today.
+
+**Tests:** the table against `03`'s, all 410 syllables; one, two, and three
+syllables, an open uh before others, *Yuan* and *Yue*; an apostrophe, and a
+spelling that can be split in two ways; *Hsien*, which is not pinyin; a
+name the AI said, one a dictionary says otherwise, one that both say the
+same, *Long* and *Le*, and a listed word that has no Chinese form; the cut
+on *Baoxiang*, *Baocai*, *Dubois*, *feng shui*, *walkway*, *dishwasher*, and
+*million*, each normalized twice; a fingerprint that a moved mark leaves as
+it was; *Liu Bang* typed both ways, "she ran", *Ben Chen*, *Lin Dan*, and a
+Chinese name with an unknown word; *Park Chan-wook*, *ad-Din* beside
+*add-in*, *mother-in-law's* alone; *Ludwig II of Bavaria*, *Malcolm X*,
+*Charles V, Holy Roman Emperor*, "final fantasy vii"; *Al Gore* and *Ali
+al-Rida*, *Kim Le*; *su shi* and *sushi*, *mac book*, *John Lee*, *Osman
+I*; *peabody ma*, *peabody mass*, *peabdoy massach*; *Dorothy Sayers*,
+*Franklin Roosevelt*, *Simon Bolivar*; "ice crean", "new yor", and
+"Search instead" after each; *Balgyn*, *owrcester*, *adress*; *Zhenyi*,
+*Shaquan*, *nixin*; and `gaps` on the same queries.
+
+**Decisions:** settled in planning on December 24, 2026: D-485 to D-492
+(O-291 to O-298). The agent's own choices, which the owner can overturn
+before the start: what counts as named just so, which includes a town typed
+with the start of its region and a person typed without a middle name; one
+word with the same letters stays first (*MacBook* for "mac book") unless
+every word is a Chinese name, the last is a numeral, or the one word is a
+name that only the AI gives; a slip in a phrase is corrected when the right
+word is about three times as common as the typed one; the table's sound,
+where it is second, has the note "Chinese name"; an entry that only the
+table and the AI give counts as an AI-only one does today; in small letters
+a full name is Chinese only when some word of it is mainly a name; the
+lists of little words and of numerals; *Malcolm X* and *Lil Nas X* keep
+their letter; and this milestone goes before R8, which then reviews both.
+
+**Setup:** none for the owner.
+
+**Manual verification:** on the phone: *Ci*, *Wang*, *Chen*, *Long*, *Cao
+Cao*, *su shi*, *sushi*, *liu bang*, *Zhuge Liang*, *Xuanzang*, *John Kerry*,
+*John Lee*, *mac book*, *Franklin Roosevelt*, *peabody mass*, *Park
+Chan-wook*, *Ludwig II of Bavaria*, *Malcolm X*, *Balgyn*, *owrcester*, *ice
+crean*, *Dubois*, *feng shui*, and ten names of the owner's own; the Timing
+check.
+
+**Not in this milestone:** more names from any language; the sounds of
+Korean, Thai, or Kazakh names; Chinese names in other spellings (*Hsien*,
+*Leung*); the cut of about 24,000 names of other languages whose answers no
+longer say where the mark stood.
+
+**Exit:** the boxes of §2.3.
+
+### R8 — Review: names from around the world, and full names (M32, M33)
+
+Per §4, over everything M32 and M33 touched and whatever it reaches, then
+the last build on the owner's iPhone. Special attention: a native form in the wrong
 language or script, or on an English name; a sound beside a spelling it
 does not belong to; an American form that does not fit the native one;
 everyday words that now stand beside a name (*he*, *dieter*); lines too
-long for a small iPhone or the largest text; and the licenses and pinned
-downloads of the new data.
+long for a small iPhone or the largest text; the licenses and pinned
+downloads of the new data; a name of another language that the table of
+pinyin says; and a query of several words that no longer finds its entry.
 
 - [ ] `docs/reviews/R8.md` written and presented
 - [ ] Approved fixes made with regression tests; the gate green
-- [ ] After the owner's test, each at the owner's word: the push, build 13
-  on TestFlight, and version 1.0's first update, with the numbers of its
+- [ ] After the owner's test, each at the owner's word: the push, the new
+  build on TestFlight, and version 1.0's first update, with the numbers of its
   listing and the dictionary attached to a release (REQ-LIC-3)
 
 ### M23 — Bring your own key for AI answers (after version 1)
@@ -2612,37 +2730,37 @@ against the code.
 | REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15, M21, and M25 (-9), M8 and M22 (-10), M15 and M22 (-12), M32 (-4) |
 | REQ-ARCH-1 to -7 | M0 (-1, -3, -5), M2 (-1, -6), M4 (-6, as does each new package), M8 (-4, -5), M17 (-7); -2 in every milestone and review |
 | REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9), M32 (-9, no size limit, D-471) |
-| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243); M31 (REQ-RSP-5, D-443, D-451); R7 (REQ-IPA-11, D-459); M32 (REQ-IPA-9, D-472) |
+| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243); M31 (REQ-RSP-5, D-443, D-451); R7 (REQ-IPA-11, D-459); M32 (REQ-IPA-9, D-472); M33 (REQ-IPA-7, REQ-SYL-3, -4, D-492) |
 | REQ-SPK-1 to -3 | M25 |
-| REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6) |
+| REQ-CONV-1 to -6 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6), M33 (the table of pinyin, D-485, D-486) |
 | REQ-ENT-1 to -9, REQ-REC-1 to -3 | M3; M26 (REQ-ENT-1, -2, -9); M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164); M30 (REQ-ENT-1, -2, -5); R7 (REQ-ENT-2, D-458); M32 (REQ-ENT-3, -7, REQ-REC-1 to -3, the native form) |
 | REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8), M30 (-1, -2, schema version 3), M32 (-1, -2, schema version 4; -8, D-471) |
 | REQ-READ-1 to -6 | M4 (-1 to -5), M13 (-6, D-235) |
 | REQ-USR-1 to -7 | M15 (-1 to -7), M16 (-3), M30 (-2, -5), R7 (-2, D-463) |
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
-| REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2), M32 (-1, -3, native spellings from Wikidata) |
+| REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2), M32 (-1, -3, native spellings from Wikidata), M33 (-1, the source `pinyin`) |
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
-| REQ-MRG-1 to -12, REQ-IDX-1 to -5 | M6; M26 (REQ-MRG-11, -12; REQ-IDX-1 to -3), M27 (REQ-IDX-5); M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363); M31 (REQ-MRG-3, REQ-IDX-3, -5); R7 (REQ-MRG-6 to -8, REQ-IDX-4, D-457, D-459); M32 (REQ-MRG-7) |
+| REQ-MRG-1 to -12, REQ-IDX-1 to -5 | M6; M26 (REQ-MRG-11, -12; REQ-IDX-1 to -3), M27 (REQ-IDX-5); M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363); M31 (REQ-MRG-3, REQ-IDX-3, -5); R7 (REQ-MRG-6 to -8, REQ-IDX-4, D-457, D-459); M32 (REQ-MRG-7); M33 (REQ-MRG-3, -10, the Chinese names, D-487) |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2), M32 (-1, D-471) |
 | REQ-UI-1 to -32 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31), M22 (-24, -32), M30 (-9 to -15, -17 to -19, -27), M31 (-10, -11, -14, -17, -19, -27), R7 (-9, -11, -14, D-463, D-464), M32 (-11, -12, -19, D-472 to D-474) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole; M25 (-1, -2, -4, the Listen button); M32 (-1, a native spelling) |
 | REQ-UITEST-1 to -6 (`06` §8, flow tests 1 to 6) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5), M25 (6) |
-| REQ-FLOW-1 to -10 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7), M26 (-9), R6 (-10), R7 (-4, D-460) |
-| REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4) |
-| REQ-WF-1 to -6 | M14; M30 (-1, -3); R7 (-3) |
+| REQ-FLOW-1 to -10 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7), M26 (-9), R6 (-10), R7 (-4, D-460), M33 (-3, -5, D-489) |
+| REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4), M33 (-4, D-490) |
+| REQ-WF-1 to -6 | M14; M30 (-1, -3); R7 (-3); M33 (-5, D-488, D-491) |
 | REQ-FB-1 to -11 | M16 (-1, -2, -5, -7, -9), M17 (-3, -5, -6, -8, -10, -11), M19 (-10); -4 was removed by D-49 |
 | REQ-SAVE-1 to -3 | M16 (-1 to -3), M17 (-2) |
 | REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
 | REQ-CAT-1 to -8 | M28; M29 (-7); R6 (D-415, D-421, D-423, D-425) |
 | REQ-REV-1 to -15 | M30 (-1 to -4, the noun and verb check), M31 (-5 to -15: the order, the descriptions, the second look, the doubtful pronunciations), R7 (-3 to -5, -7, -8, -10, -12, -13, -15, D-455 to D-458, D-465), M32 (-5, -7, -10, -15, the new names, D-476) |
-| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names), M31 (-1, -4, the missing words), R7 (-1, the missing initialisms, D-461), M32 (-1, -2, -4, -5, the names from around the world) |
+| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names), M31 (-1, -4, the missing words), R7 (-1, the missing initialisms, D-461), M32 (-1, -2, -4, -5, the names from around the world), M33 (-1, `gaps` after the new lookup) |
 | REQ-EVAL-1 to -7 | M18 (-1, -3, -4), M19 (-2, -5, -6), M29 (-1, -5), M31 (-7), R7 (-7, D-462), M32 (-1, the test of D-477) |
 | REQ-LIC-1 to -6 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package; R2 (-6, D-205) |
 | REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M25 (-2, speech), M22 (-1, -4) |
 | REQ-SEC-1 to -5 | M0 (-2), M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
 | `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated`; M28 `categories`, `check-categories`; M30 `review`, `check-review`; M31 `compare`, `review-evidence`, and `fetch evidence` |
-| `05` §3 sources | M5 `amepd`, `cmudict`, `misaki_gold`, `misaki_silver`; M7 and M12 `override`; M9 `wiktionary`; M10 `wikipedia`; M11 `sayhow`, `voa`, `moby`; M20 `generated` |
-| `07` §1 lookup steps | M8 step 1; M14 steps 2 to 5; M16 steps 6 and 7; M17 Apple's on-phone model in step 7 |
+| `05` §3 sources | M5 `amepd`, `cmudict`, `misaki_gold`, `misaki_silver`; M7 and M12 `override`; M9 `wiktionary`; M10 `wikipedia`; M11 `sayhow`, `voa`, `moby`; M20 `generated`; M33 `pinyin` |
+| `07` §1 lookup steps | M8 step 1; M14 steps 2 to 5; M16 steps 6 and 7; M17 Apple's on-phone model in step 7; M33 the order for several words, and unknown words in pinyin |
 
 ## Change log
 
@@ -2709,3 +2827,4 @@ against the code.
 | 2026-12-24 | M32, names from around the world, and its review R8 planned with the owner while build 12 waits for TestFlight's review: 480,297 names, each with the nearest an American can come to it and its native form under it in place of a warning (D-470 to D-477). It is not started: it begins at the owner's word. Version 1.0 does not wait for it (D-478). |
 | 2026-12-24 | M32 done: 477,452 names from around the world answered in 2,440 chunks and looked at a second time in 2,010, and the native form on the cards. The owner decided D-479 to D-484 on the way. The dictionary is data version 2026-12-24, 256 MB. R8 is next; the times on the iPhone wait for the owner's check of a build. |
 | 2026-12-24 | §2.3: SwiftLint's analyzer rules run on the changed packages before the full gate, as format and lint do, at the owner's word: M32's first gate failed after 20 minutes on six of their findings and nothing else. |
+| 2026-12-24 | M33, Chinese names, full names, and corrections, planned with the owner after build 13 on the iPhone (D-485 to D-492). The owner found *Balgyn* and well-known people of Chinese history missing, saw how many names each language still lacks, and chose to add none, but to fix how the app says the names it has: every name in pinyin by one table, a full name as it was typed, fewer corrections by themselves, and a syllable cut. It is not started. It is proposed before R8, which would then review M32 and M33 together. |

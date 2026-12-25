@@ -55,7 +55,9 @@ repository, and the budgets (M22).
   split elsewhere in 2,904 of its 157,018 American pronunciations (1.8%, such as /ˈwɔkˌweɪ/);
   CMUdict, Misaki, Moby, and AmEPD mark no syllables and would outvote it in the stored text
   (REQ-MRG-2) unless that vote changed; no source marks *Pittsfield*'s split, which would need
-  the spelling's parts.
+  the spelling's parts. M33 changes it only for the consonants the rule lacks, such as ts and shw
+  (*feng shui*, *Dubois*), where the source marks the split (D-492). About 24,000 names of other
+  languages have the same fault, but their AI answers no longer say where the mark stood.
 - Vowelless queries (D-345, D-461): about 50 of the 100,000 most frequent words have no vowel
   letter and still no answer, such as *jpg*, *phds*, and *llcs* (322 before R7; sounds such as *shh*
   are left out on purpose). Numbers in digits are patchy: *3* and *100* are there, *7*, *10*, and
