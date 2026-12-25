@@ -28,7 +28,7 @@ whether two sources mean the same spelling.
 | REQ-IPA-4 | A dot is written between t and ʃ, d and ʒ, or ɔ and ɪ when they are separate phonemes with no stress mark between them (*courtship* ˈkɔɹt.ʃɪp, *drawing* ˈdɹɔ.ɪŋ). A dot appears nowhere else. |
 | REQ-IPA-5 | A one-word, one-syllable pronunciation has no stress mark. In a pronunciation of several words, each stressed word keeps its marks. |
 | REQ-IPA-6 | Every word has at least one vowel. A pronunciation of two or more syllables has at least one primary stress (D-78). A word has more than one primary stress only if its source gave more than one. |
-| REQ-IPA-7 | The sequences of table 2.1 are always written in their canonical form. A stress mark between two symbols blocks a row, judged where the mark stands after normalizing: a row is blocked exactly when its ɹ directly precedes a stressed vowel (D-76). |
+| REQ-IPA-7 | The sequences of table 2.1 are always written in their canonical form. A stress mark between two symbols blocks a row, judged where the mark stands after normalizing: a row is blocked exactly when its ɹ directly precedes a stressed vowel (D-76), or opens a stressed syllable with a w or a j by REQ-SYL-3's rule for a marked pair (*Borui* ˌboʊˈɹweɪ, D-492). |
 | REQ-IPA-8 | `normalize` turns any string of these symbols into this form (stress marks moved to syllable starts, table 2.1 and rules 4 and 5 applied) or fails. A string is valid exactly when normalizing it changes nothing. It fails on a stress mark with no vowel after it in its word, on two stress marks before one vowel, and on an empty string; it trims and collapses extra spaces and drops a dot that rule 4 does not call for, a lone dot included (D-79, D-152). A one-word pronunciation without a stress mark whose vowels are aɪ, aʊ, or ɔɪ and then ɚ, written so or made so by table 2.1, takes its primary stress on the first: *fire* /faɪɹ/ is ˈfaɪɚ, *hour* /aʊɚ/ is ˈaʊɚ (D-152). |
 | REQ-IPA-10 | A pronunciation labeled `local` or `self`, and every pronunciation the override list gives, keeps the vowel its source gives before ɹ: the rows of table 2.1 that merge sounds do not apply to it, and it is normalized and checked without them (D-75). *marry* ˈmæɹi and *hurry* ˈhʌɹi stay as given. A pronunciation the lookup builds from such a pronunciation keeps the vowel too, and a composed one keeps it when any of its parts does (`07` §3, D-243): *Harry's* from a local ˈhæɹi is ˈhæɹiz. Every other rule applies. |
 | REQ-IPA-11 | **The letters of an initialism stand apart** (D-459). Where a spelling, or a word of it, is said by the names of its letters (P-CONV-3), each name is a word of its own: *DNA* ˌdi ˌɛn ˈeɪ, *MIT* ˌɛm ˌaɪ ˈti, *SD card* ˌɛs ˈdi ˌkɑɹd. Otherwise REQ-SYL-3 would cut a name in two, and *DNA* would be dee-eh-NAY. The word's letters, digits, and & are read in order, its marks passed over (*a.m.*); the small s of a plural is no name (*TVs* ˌti ˈviz). A word written without a second capital or a period is read so only when its last name has the primary stress, as an initialism's has: *ok* oʊ ˈkeɪ, but not the bird *emu* or the moon *Io*. Each name keeps its stress, and of several primary ones only the last stays primary. The build writes the letters apart as its last step, so an importer and an answer of the review keep the form their source has; REQ-MRG-2 counts the two forms as one sound. |
@@ -268,14 +268,70 @@ its table first.
   a syllable that has a vowel opens the next syllable (*HOR-hay*,
   *mihk-hah-EEL*).
 
+### 3.7 Pinyin (REQ-CONV-7)
+
+Pinyin is the standard spelling of Mandarin in Latin letters. Each of its
+410 syllables is always said one way, so this table says every name spelled
+in it, as near to the Chinese as an American can come (D-485, D-486). It is
+the source `pinyin`. `05` §4 says which names it says (REQ-MRG-14), and `07`
+§3 what it says on the phone (REQ-WF-7, D-488).
+
+**Opening consonants.** b b, p p, m m, f f, d d, t t, n n, l l, g ɡ, k k,
+h h, j dʒ, q tʃ, x ʃ, zh dʒ, ch tʃ, sh ʃ, r ɹ, z dz, c ts, s s. The h of hu
+before a vowel stays, an exception to D-133: *Huang* is hwɑŋ, not wɑŋ.
+
+**Finals.**
+
+| Final | Sound | Final | Sound | Final | Sound |
+|---|---|---|---|---|---|
+| a | ɑ | i | i | u | u |
+| o | oʊ | ia | jɑ | ua | wɑ |
+| e | ʌ | ie | jɛ | uo | woʊ |
+| ai | aɪ | iao | jaʊ | uai | waɪ |
+| ei | eɪ | iu | joʊ | ui | weɪ |
+| ao | aʊ | ian | jɛn | uan | wɑn |
+| ou | oʊ | in | ɪn | un | ʊn |
+| an | ɑn | iang | jɑŋ | uang | wɑŋ |
+| en | ʌn | ing | ɪŋ | ü, v | u |
+| ang | ɑŋ | iong | jʊŋ | üe, ue, ve | wɛ |
+| eng | ʌŋ | ong | ʊŋ | | |
+
+After j, q, and x, uan is wɛn and un is un. The i of *zhi*, *chi*, *shi*,
+and *ri* is ɝ, and that of *zi*, *ci*, and *si* is ʌ.
+
+**Syllables without a consonant.** a ɑ, o oʊ, e ʌ, ai aɪ, ei eɪ, ao aʊ,
+ou oʊ, an ɑn, en ʌn, ang ɑŋ, er ɑɹ, yi ji, ya jɑ, ye jɛ, yao jaʊ, you joʊ,
+yan jɛn, yin jɪn, yang jɑŋ, ying jɪŋ, yong jʊŋ, wu wu, wa wɑ, wo woʊ, wai
+waɪ, wei weɪ, wan wɑn, wen wʌn, wang wɑŋ, weng wʌŋ, yu ju, yun jun; and, in
+two English syllables, yue ju and ɛ, yuan ju and ɛn.
+
+**Which finals each consonant has** is the list of Mandarin's syllables:
+one that Mandarin lacks (*fi*, *shong*) is not pinyin.
+
+**Stress.** The last syllable of a word has the primary stress and each
+other the secondary. But a syllable that ends in ʌ before others is weak, ə
+without a mark, when it is the first, or when its opening has no ts, dz, w,
+or j: *Zemin* dzəˈmɪn, *Deguang* dəˈɡwɑŋ. A name of one syllable has no mark
+(REQ-IPA-5). Each word of a name with a space has its own stress.
+
+**Reading a spelling.** A spelling is read by its search key (REQ-KEY-1),
+apart from where an apostrophe, a hyphen, or a space cuts it, as whole
+syllables only, at most P-PIN-2 between two cuts: *Hsien* and *Tsai* are not
+pinyin. Where the number of the name's Chinese characters is known, it has
+as many syllables, and otherwise the fewest it can. Of several ways left,
+the one nearest the known sound of the name is read (the AI's, who was given
+the characters: *Changen* is chang-en), and then the one without an
+apostrophe lacking, which pinyin writes before a syllable inside a word that
+begins with a, o, or e: *Xi'an*, but *Xian*, and *Fangan* fan-gan.
+
 ## 4. Syllables (REQ-SYL)
 
 | ID | Rule |
 |---|---|
 | REQ-SYL-1 | Each vowel is the nucleus of one syllable. |
-| REQ-SYL-2 | A vowel ɑ, ɔ, ɛ, ɪ, or ʊ directly followed by ɹ takes that ɹ into its nucleus (ɑɹ ɔɹ ɛɹ ɪɹ ʊɹ), unless a stressed vowel directly follows the ɹ. In the respelling, when the vowel before the ɹ is stressed, only a primary stress after the ɹ stops it (D-134, D-137). |
-| REQ-SYL-3 | Consonants before the first nucleus open the first syllable, and consonants after the last nucleus close the last. Between two nuclei, the longest run of consonants that ends the cluster and is a legal onset opens the next syllable; the rest close the previous one. Legal onsets: any single consonant except ŋ; pl pɹ bl bɹ tɹ dɹ kl kɹ ɡl ɡɹ fl fɹ θɹ ʃɹ sl; tw dw kw ɡw sw θw; sp st sk sm sn sf; spl spɹ stɹ skɹ skw; and, only before u or ʊ, pj bj fj vj kj ɡj mj hj spj skj. The rule holds across the parts of a compound too, where a source marks the split elsewhere: *walkway* is ˈwɔˌkweɪ, respelled WAW-kway (D-347). |
-| REQ-SYL-4 | If a stressed syllable's nucleus is ɪ, ɛ, æ, ʌ, or ʊ (with no ɹ) and rule 3 left it no closing consonant, it takes the first consonant of the next syllable, unless that consonant is h, j, w, or ɹ (D-80), or is the only consonant before a syllable with primary stress (D-214: *Des Moines* ˌdɛˈmɔɪn is deh-MOYN, *Brevoort* breh-VORT). English syllables do not end in those vowels: this gives PIT, not PIH, in *epitome*. This rule changes only the respelling, not where stress marks stand (D-77). |
+| REQ-SYL-2 | A vowel ɑ, ɔ, ɛ, ɪ, or ʊ directly followed by ɹ takes that ɹ into its nucleus (ɑɹ ɔɹ ɛɹ ɪɹ ʊɹ), unless a stressed vowel directly follows the ɹ, or the ɹ opens the next syllable as part of a marked pair (REQ-SYL-3). In the respelling, when the vowel before the ɹ is stressed, only a primary stress after the ɹ stops it (D-134, D-137). |
+| REQ-SYL-3 | Consonants before the first nucleus open the first syllable, and consonants after the last nucleus close the last. Between two nuclei, the longest run of consonants that ends the cluster and is a legal onset opens the next syllable; the rest close the previous one. Legal onsets: any single consonant except ŋ; pl pɹ bl bɹ tɹ dɹ kl kɹ ɡl ɡɹ fl fɹ θɹ ʃɹ sl; tw dw kw ɡw sw θw; sp st sk sm sn sf; spl spɹ stɹ skɹ skw; and, only before u or ʊ, pj bj fj vj kj ɡj mj hj spj skj. The rule holds across the parts of a compound too, where a source marks the split elsewhere: *walkway* is ˈwɔˌkweɪ, respelled WAW-kway (D-347). **A marked pair** (D-492): where the source puts its stress mark right before ts or dz, alone or with w or j after it, or before one other consonant (not ŋ, w, or j) with w or j after it, and the vowel follows, that run opens the syllable though it is no legal onset elsewhere: ˌbaʊˈʃjɑŋ (*Baoxiang*) is bow-SHYAHNG, duˈbwɑ (*Dubois*) doo-BWAH. Without a mark there nothing changes: *million*, *dishwasher*. The accepted answers of the review, given before this, know a sound by the cut without this rule, so the build applies the review to the entries in that form and then gives each sound its own text back (REQ-REV-5). |
+| REQ-SYL-4 | If a stressed syllable's nucleus is ɪ, ɛ, æ, ʌ, or ʊ (with no ɹ) and rule 3 left it no closing consonant, it takes the first consonant of the next syllable, unless that consonant is h, j, w, or ɹ (D-80), or is the only consonant before a syllable with primary stress (D-214: *Des Moines* ˌdɛˈmɔɪn is deh-MOYN, *Brevoort* breh-VORT), or the next syllable begins with a marked pair, which stays whole (D-492: ˌmʌˈʃjɛn is muh-SHYEN). English syllables do not end in those vowels: this gives PIT, not PIH, in *epitome*. This rule changes only the respelling, not where stress marks stand (D-77). |
 | REQ-SYL-5 | Syllables do not cross a word space. |
 
 ## 5. Respelling (REQ-RSP)
@@ -351,6 +407,11 @@ left out (REQ-ENT-10, D-473).
 | courtship | ˈkɔɹt.ʃɪp | KORT-ship |
 | Des Moines | dɪ ˈmɔɪn | dih MOYN |
 | Brevoort | ˌbɹɛˈvɔɹt | breh-VORT |
+| Dubois | duˈbwɑ | doo-BWAH |
+| feng shui | ˌfʌŋˈʃweɪ | fung-SHWAY |
+| walkway | ˈwɔˌkweɪ | WAW-kway |
+| million | ˈmɪljən | MIL-yuhn |
+| dishwasher | ˈdɪʃˌwɑʃɚ | DISH-wah-sher |
 
 **Conversion.**
 
@@ -368,6 +429,21 @@ left out (REQ-ENT-10, D-473).
 | Wikipedia | `ˈ w ʊ s t ər` | ˈwʊstɚ |
 | Wikipedia | `k ɒ tʃ` | kɑtʃ |
 | General IPA | `/dɪˈluː.luː/` | dɪˈlulu |
+
+**Pinyin** (REQ-CONV-7).
+
+| Name | American IPA | Respelling |
+|---|---|---|
+| Ci | tsʌ | TSUH |
+| Shi | ʃɝ | SHUR |
+| Cao | tsaʊ | TSOW |
+| Wang | wɑŋ | WAHNG |
+| Huang | hwɑŋ | HWAHNG |
+| Yuan | ˌjuˈɛn | yoo-EN |
+| Zhuge | ˌdʒuˈɡʌ | joo-GUH |
+| Xuanzang | ˌʃwɛnˈdzɑŋ | shwen-DZAHNG |
+| Zemin | dzəˈmɪn | dzuh-MIN |
+| Baocai | ˌbaʊˈtsaɪ | bow-TSĪ |
 
 **Folding.**
 

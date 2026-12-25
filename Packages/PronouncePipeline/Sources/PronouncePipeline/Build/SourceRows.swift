@@ -6,7 +6,7 @@ internal enum SourceRows {
     /// Makes the rows of a manifest's sources (D-117).
     ///
     /// Each pronunciation source in the manifest keeps its P-SRC rank; then each list the merge
-    /// uses follows, ranked from 12 in manifest order. The report's test lists get none.
+    /// uses follows, ranked from 14 in manifest order. The report's test lists get none.
     ///
     /// - Parameter manifest: The manifest.
     /// - Returns: The rows.

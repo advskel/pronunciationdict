@@ -145,22 +145,31 @@ public struct KeyMatcher: Sendable {
         // P-SRCH-6, with one match more, so that P-SRCH-5 sees a tie (D-307, D-353).
         let matches = correctionMatches(
             of: query, count: KitConstants.didYouMeanCount + 1, skipping: skipping)
+        let automatic = automaticCorrection(in: matches)
+        // D-488: a Chinese name one letter from another is another name: *Zhenyi* is no *Zhenyu*.
+        let isAnotherName =
+            automatic.flatMap { PinyinReading(clearly: $0.text) } != nil
+            && PinyinReading(clearly: query) != nil
         return TypoCorrection(
-            automatic: automaticCorrection(in: matches),
+            automatic: isAnotherName ? nil : automatic,
             didYouMean: Array(matches.prefix(KitConstants.didYouMeanCount)))
     }
 
     /// The match to correct to automatically, if P-SRCH-5 allows one: the best match's cost is
-    /// at most 1.0 and its popularity at least 64 (D-245); any other match at that cost is at
-    /// least 42 less popular (D-353); and no match at most 0.5 dearer is 42 or more more popular
-    /// (D-307).
+    /// at most 0.5 and its popularity at least 64 (D-245), or its cost at most 1.0 and its
+    /// popularity at least 110, that of a common word or name (D-490); any other match at that cost
+    /// is at least 42 less popular (D-353); and no match at most 0.5 dearer is 42 or more more
+    /// popular (D-307).
     ///
     /// - Parameter matches: Matches from `correctionMatches`, best first, with room for at
     ///   least two.
     /// - Returns: The correction, or nil.
     public func automaticCorrection(in matches: [KeyMatch]) -> KeyMatch? {
         guard let best = matches.first, best.cost <= KitConstants.automaticCorrectionCost,
-            list.popularity(at: best.index) >= KitConstants.automaticCorrectionPopularity
+            list.popularity(at: best.index)
+                >= (best.cost <= KitConstants.tinySlipCost
+                    ? KitConstants.automaticCorrectionPopularity
+                    : KitConstants.commonCorrectionPopularity)
         else {
             return nil
         }

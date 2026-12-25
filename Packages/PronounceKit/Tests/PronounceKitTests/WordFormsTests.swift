@@ -206,7 +206,7 @@ internal struct WordFormsTests {
         let edward = try Self.entry("Ed", .name, "ɛd")
         let peabody = try Self.entry("Peabody", .name, "ˈpiˌbɑdi")
         let built = try #require(
-            WordForms.name(spelling: "Ed Peabody", parts: [edward, peabody]))
+            WordForms.name(spelling: "Ed Peabody", parts: [.word(edward), .word(peabody)]))
         #expect(built.pronunciations.map(\.ipa) == ["ˈɛd ˈpiˌbɑdi"])
         #expect(built.detail == "from Ed + Peabody")
         #expect(built.kind == .name)
@@ -217,9 +217,9 @@ internal struct WordFormsTests {
     internal func `D-248 a name of word entries only is a word`() throws {
         let red = try Self.entry("red", .word, "ɹɛd")
         let apple = try Self.entry("apple", .word, "ˈæpəl")
-        let built = WordForms.name(spelling: "red apple", parts: [red, apple])
+        let built = WordForms.name(spelling: "red apple", parts: [.word(red), .word(apple)])
         #expect(built?.kind == .word)
         #expect(built?.pronunciations.map(\.ipa) == ["ˈɹɛd ˈæpəl"])
-        #expect(WordForms.name(spelling: "red", parts: [red]) == nil)
+        #expect(WordForms.name(spelling: "red", parts: [.word(red)]) == nil)
     }
 }

@@ -89,7 +89,7 @@ internal struct WorkbookTests {
         #expect(rows[2].count == 11)
         let list = try NameList(rows: rows, file: "l")
         #expect(
-            list.names == [
+            list.names.map { NameListEntry(name: $0.name, rank: $0.rank) } == [
                 NameListEntry(name: "SMITH", rank: 1), NameListEntry(name: "JOHNSON", rank: 2),
                 NameListEntry(name: "WILLIAMS", rank: 3), NameListEntry(name: "NA", rank: 1_685),
                 NameListEntry(name: "NULL", rank: 5_049),
@@ -97,6 +97,9 @@ internal struct WorkbookTests {
                 NameListEntry(name: "DREWNO", rank: 156_621),
             ])
         #expect(list.rejects.isEmpty)
+        // REQ-MRG-14: 16,139 of the 2,369,644 people named Smith are Asian.
+        let share = try #require(list.names.first?.asianShare)
+        #expect((share * 1_000).rounded() == 7)
     }
 
     @Test

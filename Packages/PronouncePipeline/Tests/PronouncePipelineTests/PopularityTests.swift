@@ -115,7 +115,10 @@ internal struct PopularityTests {
         #expect(Popularity.figure(rank: 15_000) == PipelineConstants.listedNamePopularity)
         #expect(Popularity.figure(rank: 15_500) == PipelineConstants.listedNamePopularity - 1)
         let ranked = NameLists(
-            surnames: [("COMMON", 15_000), ("SCARCE", 15_500)].map(NameListEntry.init),
+            surnames: [
+                NameListEntry(name: "COMMON", rank: 15_000),
+                NameListEntry(name: "SCARCE", rank: 15_500),
+            ],
             givenNames: [])
         let merger = Merger(names: ranked, wordRanks: [:])
         let names = try merger.merge([

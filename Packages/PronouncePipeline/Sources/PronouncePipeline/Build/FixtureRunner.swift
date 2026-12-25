@@ -21,7 +21,9 @@ internal struct FixtureRunner {
         var records: [SourcedRecord] = []
         for source in manifest.sources {
             let code = SourceCode(rawValue: source.code)
-            guard PipelineConstants.sourceProfiles[code] != nil else {
+            // REQ-MRG-14: the pinyin table has no records.
+            guard PipelineConstants.sourceProfiles[code] != nil, code != PipelineConstants.pinyin
+            else {
                 continue
             }
             let name = "\(source.code).\(PipelineConstants.recordsExtension)"
@@ -46,6 +48,9 @@ internal struct FixtureRunner {
             text(PipelineConstants.fixtureDropList),
             file: "\(PipelineConstants.fixturesFolder)/\(PipelineConstants.fixtureDropList)")
         var merger = Merger(names: names, wordRanks: wordRanks, drops: drops)
+        merger.chineseNames = try ChineseNames.read(
+            text(PipelineConstants.fixtureChineseList),
+            file: "\(PipelineConstants.fixturesFolder)/\(PipelineConstants.fixtureChineseList)")
         // REQ-CAT-2: the fixture's own answers of the category pass.
         merger.categories = try CategoryAnswers.read(
             folder: folder.appendingPathComponent(PipelineConstants.fixtureCategories),

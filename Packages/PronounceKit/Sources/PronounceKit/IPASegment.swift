@@ -6,6 +6,10 @@ internal struct IPASegment: Sendable, Hashable {
     /// The stress a mark gave this vowel; always unstressed for a consonant.
     internal var stress: Stress = .unstressed
 
+    /// Whether a stress mark stands right before the phoneme, where a syllable may then begin
+    /// (REQ-SYL-3, D-492).
+    internal var isMarked = false
+
     /// Whether the phoneme is a vowel.
     internal var isVowel: Bool { IPASymbols.isVowel(symbol) }
 

@@ -25,10 +25,17 @@ internal enum Syllabifier {
         syllables[0].onset = word[..<first.lowerBound].map(\.symbol)
         syllables[syllables.count - 1].coda = word[last.upperBound...].map(\.symbol)
         for position in nuclei.indices.dropFirst() {
-            let cluster = word[nuclei[position - 1].upperBound..<nuclei[position].lowerBound]
-                .map(\.symbol)
+            let run = Array(word[nuclei[position - 1].upperBound..<nuclei[position].lowerBound])
+            let cluster = run.map(\.symbol)
             let vowel = word[nuclei[position].lowerBound].symbol
-            let onsetLength = longestOnset(of: cluster, before: vowel)
+            var onsetLength = longestOnset(of: cluster, before: vowel)
+            // D-492: a pair the rule lacks opens the syllable where its source marks it.
+            if let mark = run.firstIndex(where: \.isMarked), run.count - mark > onsetLength,
+                LegalOnsets.isLegalAtMark(Array(cluster[mark...]))
+            {
+                onsetLength = run.count - mark
+                syllables[position].opensAtMark = true
+            }
             syllables[position - 1].coda = Array(cluster.dropLast(onsetLength))
             syllables[position].onset = Array(cluster.suffix(onsetLength))
         }
@@ -52,6 +59,7 @@ internal enum Syllabifier {
             let takesR =
                 vowelsTakingR.contains(word[index].symbol) && next?.symbol == IPASymbols.rhotic
                 && afterNext?.isStressedVowel != true
+                && !LegalOnsets.opensAtMark(word, rhoticAt: index + 1)
             let end = index + (takesR ? IPASymbols.vowelAndRhotic : 1)
             ranges.append(index..<end)
             index = end
@@ -65,7 +73,7 @@ internal enum Syllabifier {
     ///   - cluster: The consonants between two nuclei.
     ///   - vowel: The vowel of the second nucleus.
     /// - Returns: How many consonants open the second syllable; 0 when none may.
-    private static func longestOnset(of cluster: [String], before vowel: String) -> Int {
+    internal static func longestOnset(of cluster: [String], before vowel: String) -> Int {
         for length in stride(from: cluster.count, to: 0, by: -1)
         where LegalOnsets.isLegal(Array(cluster.suffix(length)), before: vowel) {
             return length

@@ -71,7 +71,7 @@ public struct PronunciationScore: Sendable, Hashable {
         var nearest = SoundDistance.far
         for item in accepted {
             let itemSounds = Sounds(item)
-            let edits = Self.distance(answerSounds.phonemes, itemSounds.phonemes)
+            let edits = Self.edits(between: answerSounds.phonemes, and: itemSounds.phonemes)
             let stressed = Self.stressMatches(answerSounds, itemSounds, distance: edits)
             let isSame = general(answer).isSameSound(as: general(item))
             let isNear = stressed && edits <= KitConstants.closeEdits
@@ -93,7 +93,7 @@ public struct PronunciationScore: Sendable, Hashable {
     ///   - first: One list.
     ///   - second: The other.
     /// - Returns: The number of edits.
-    private static func distance(_ first: [String], _ second: [String]) -> Int {
+    internal static func edits(between first: [String], and second: [String]) -> Int {
         alignmentCost(first, second, kept: [], among: [])
     }
 

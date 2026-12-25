@@ -59,13 +59,24 @@ public struct Entry: Sendable, Hashable {
         return kind != .brand || !SpellingKeys.endsInPossessive(spelling)
     }
 
-    /// Whether only the AI answers give the entry an American pronunciation: none of its `en-US`
-    /// pronunciations has a source other than `generated`, so one with only AI answers and a
-    /// Wiktionary original counts (D-351, D-353).
+    /// Whether only the AI answers and the table of pinyin syllables give the entry an American
+    /// pronunciation: none of its `en-US` pronunciations has another source, so one with only AI
+    /// answers and a Wiktionary original counts (D-351, D-353, D-485).
     public var isGeneratedOnly: Bool {
         !pronunciations.contains { pronunciation in
             pronunciation.language.isAmericanEnglish
-                && pronunciation.sources.contains { $0 != .generated }
+                && pronunciation.sources.contains { $0 != .generated && $0 != .pinyin }
+        }
+    }
+
+    /// The entry's American pronunciation from the table of pinyin syllables, which makes it a
+    /// Chinese name (REQ-WF-7, D-488), if it is a plain `name` with one.
+    public var pinyinPronunciation: Pronunciation? {
+        guard kind == .name, isPlain else {
+            return nil
+        }
+        return pronunciations.first { pronunciation in
+            pronunciation.language.isAmericanEnglish && pronunciation.sources.contains(.pinyin)
         }
     }
 

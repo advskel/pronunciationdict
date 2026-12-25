@@ -34,7 +34,8 @@ extension Entry {
     /// - Parameter sounds: The pronunciations, in their new order.
     /// - Returns: The pronunciations.
     /// - Throws: `EntryError`, which a valid pronunciation never gives.
-    private static func relabeled(_ sounds: [Pronunciation]) throws(EntryError) -> [Pronunciation] {
+    internal static func relabeled(_ sounds: [Pronunciation]) throws(EntryError) -> [Pronunciation]
+    {
         // Beside an original-language pronunciation they are `american`.
         let hasOriginal = sounds.contains { !$0.language.isAmericanEnglish && !$0.ipa.isEmpty }
         var isCommonGiven = false

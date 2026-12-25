@@ -23,7 +23,7 @@ Otherwise, before anything else, run `.claude/scripts/power-gate.sh` (§2.0). If
 non-zero, send a `PushNotification` such as `M3 not started: battery 20%, not charging`, say so
 in one line, and end the turn, doing none of the work.
 
-Read `docs/prep/<ID>.md` first. If that file is missing and the item has open decisions, stop
+Read `docs/mistakes.md` (D-493), then `docs/prep/<ID>.md`. If that file is missing and the item has open decisions, stop
 and say so.
 
 - **Build milestone:** follow `PLAN.md` §2.2, then §2.3.
@@ -43,6 +43,8 @@ and say so.
   gate again.
 - **Decisions along the way:** use the rules of §2.0, then keep working in this turn. Every
   question stands on its own, with plain context and the technical facts (§2.0, D-105).
+- **Mistakes:** when you find that you made one, add it to `docs/mistakes.md` at once, with how to
+  avoid it (D-493), then carry on.
 - **Last step:** after the commit, delete `docs/prep/<ID>*`. Then run
   `.claude/scripts/power-gate.sh --release` and send the report (§2.3), with its
   `PushNotification` first, for example `M3 done: gate green, committed` or

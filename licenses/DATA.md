@@ -42,6 +42,7 @@ shows (D-475); its answers about people's names only choose what to generate (D-
 | `data/overrides.jsonl` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project ("Override list") | Written and checked by hand (D-182) |
 | `data/overrides-sources.tsv` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each row names and links | Written by hand; each quote is a pronunciation copied as the source prints it |
 | `data/drops.tsv` | CC BY-SA 4.0, as part of the dictionary's making | This project ("Drop list") | Written by hand (D-188); it only removes pronunciations |
+| `data/pinyin.tsv` | CC BY-SA 4.0, as part of the dictionary's making | This project ("Pinyin rules") | Written by hand (D-485): the names that nothing marks as Chinese, or that are shared with other languages, which the table of pinyin syllables says (REQ-MRG-14); it holds no pronunciation |
 | `data/eval/testset.jsonl` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each item names and links | Written for the evaluation and checked against two published sources an item (D-287); each quote is a pronunciation copied as the source prints it |
 | `data/eval/foreign-names.jsonl` | CC BY-SA 4.0 | Say How? (Library of Congress), the VOA Pronunciation Guide, and Wikipedia, by its contributors | 283 names of foreign people that two of the three say alike, each with their pronunciations converted (REQ-GEN-11, D-477) |
 | `data/eval/results/` | CC BY-SA 4.0 | This project; the answers are the engines' and the generator's (the small model's weights are credited in Licenses); the reports and score tables are ours | Written by `evaluate` (REQ-EVAL-4); the files of each dictionary source written by `evaluate --source` (D-296) have rows of their own below |
@@ -89,6 +90,7 @@ writes them, some trimmed or written by hand for a test.
 | `data/fixtures/sources.json` | CC BY-SA 4.0 | This project | Written for the fixture (D-123) |
 | `data/fixtures/override.jsonl` | CC BY-SA 4.0 | This project | Written by hand for the tests |
 | `data/fixtures/drops.tsv` | CC BY-SA 4.0 | This project | Written by hand for the tests: the fixture's drop list (D-119, D-188) |
+| `data/fixtures/pinyin.tsv` | CC BY-SA 4.0 | This project | The fixture's list of Chinese names, which has no row (D-485) |
 | `data/fixtures/generated.jsonl` | CC BY-SA 4.0 | This project | Written by hand to stand for an AI answer |
 | `data/fixtures/categories/` | CC BY-SA 4.0 | This project | Written by hand to stand for accepted answers of the category pass (REQ-CAT-2) |
 | `data/fixtures/review/` | CC BY-SA 4.0 | This project | Written by hand to stand for accepted answers of the review (REQ-REV-3) |

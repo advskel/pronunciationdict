@@ -66,6 +66,7 @@ each other. A source that is not case-aware gives no capital letters.
 | 10 | `moby` | Moby Pronunciator II | moby | yes | Project Gutenberg ebook 3205 |
 | 11 | `wikidata` | Wikidata | wikidata | yes | the date of its answers |
 | 12 | `generated` | AI answers | generated | yes | git |
+| 13 | `pinyin` | Pinyin rules (`03` §3.7) | pinyin | yes | git |
 
 Wiktionary above CMUdict is confirmed by the evaluation (D-305), and the other ranks by D-309.
 
@@ -74,9 +75,11 @@ Wiktionary above CMUdict is confirmed by the evaluation (D-305), and the other r
 | P-SRC-1 | Wiktionary's language codes for an original that are not the BCP 47 code of the language its entries are under (D-219) | `cmn` (Mandarin, whose entries Wiktionary files under Chinese): `zh`; `nan-hbl` (Hokkien): `nan`. Any other code is stored only when it is BCP 47 as written: a language subtag of two or three letters, then at most a script and a region. Wiktionary's own codes, such as `zlw-opl` (Old Polish) and `azc-caz` (Cazcan), are refused and counted |
 
 In the dictionary's `source` table, the lists the merge uses (the name
-lists and the word frequency list) follow these sources, ranked from 13
+lists and the word frequency list) follow these sources, ranked from 14
 in manifest order (D-117). `wikidata` gives native spellings and no
-pronunciation (REQ-SRC-3, D-475).
+pronunciation (REQ-SRC-3, D-475). `pinyin` has no records: the merge asks
+its table for the sound of each Chinese name, and REQ-MRG-14, not its
+rank, says where that sound stands (D-485, D-487).
 
 ## 4. Confidence (P-CONF)
 
@@ -84,7 +87,7 @@ pronunciation (REQ-SRC-3, D-475).
 |---|---|---|
 | P-CONF-1 | The override list is among the sources | 1.00 |
 | P-CONF-2 | Two or more source families agree | 0.90 |
-| P-CONF-3 | One family only | `wikipedia` 0.85; `misaki_gold`, `misaki_silver`, `wiktionary`, `moby`, `generated` 0.90; `amepd`, `cmudict` 0.80; `sayhow`, `voa` 0.60. Measured on December 19, 2026: the exact share of the list-half items each answers, rounded to 0.05, at most P-CONF-2 (D-306): Wikipedia 84.7%, Misaki gold 88.8%, silver 94.6%, Wiktionary 88.5%, Moby 88.5%, AmEPD 82.3%, CMUdict 80.0%, Say How? 61.5%, the generator 93.1%; VOA answers no list-half item and keeps its value |
+| P-CONF-3 | One family only | `wikipedia` 0.85; `misaki_gold`, `misaki_silver`, `wiktionary`, `moby`, `generated`, `pinyin` 0.90; `amepd`, `cmudict` 0.80; `sayhow`, `voa` 0.60. Measured on December 19, 2026: the exact share of the list-half items each answers, rounded to 0.05, at most P-CONF-2 (D-306): Wikipedia 84.7%, Misaki gold 88.8%, silver 94.6%, Wiktionary 88.5%, Moby 88.5%, AmEPD 82.3%, CMUdict 80.0%, Say How? 61.5%, the generator 93.1%; VOA answers no list-half item and keeps its value, and `pinyin`, which came later, has the generator's (D-485) |
 | P-CONF-4 | Derived by an inflection rule | 0.9 × the base pronunciation's value |
 | P-CONF-5 | Composed from parts | 0.7 × the lowest part's value |
 | P-CONF-6 | Apple's cloud model | Not used in version 1 (D-49). It was 0.40 |
@@ -109,13 +112,14 @@ pronunciation (REQ-SRC-3, D-475).
 | P-SRCH-2 | Suggestions shown | up to 8 |
 | P-SRCH-3 | Edits allowed, by query length in letters: the letters and digits of the query's search key, so "peabody ma" has 9 (D-236). The limit counts edits, whatever they cost; costs only rank | 1–2: none; 3–4: one; 5 or more: two |
 | P-SRCH-4 | Cost of an edit | 1.0. It is 0.5 for a swap of two neighboring letters, a substitution between neighboring keys on a QWERTY keyboard (P-SRCH-9), or a doubled or undoubled letter: a letter inserted beside the same letter, or one of two same letters side by side deleted. Add 0.5, once, when the first letter changes: the match's first letter is not the query's (D-236) |
-| P-SRCH-5 | Automatic correction | the best match is the only one at the lowest cost, or, when several share it, has a popularity (P-SRCH-7) at least 42 higher than every other at that cost (D-353); that cost is at most 1.0, and that match has a popularity of at least 64 (D-245); and no other match at most 0.5 dearer has a popularity at least 42 higher (D-307) |
+| P-SRCH-5 | Automatic correction | the best match is the only one at the lowest cost, or, when several share it, has a popularity (P-SRCH-7) at least 42 higher than every other at that cost (D-353); that cost is at most 1.0, and that match has a popularity of at least 110, about the 3,000 most common words and names, or of at least 64 where the cost is at most 0.5 (D-245, D-490); a word that is clearly pinyin (REQ-CONV-7) is not corrected to another that is; and no other match at most 0.5 dearer has a popularity at least 42 higher (D-307) |
 | P-SRCH-6 | "Did you mean" entries | up to 3 |
 | P-SRCH-7 | Popularity | 1–255. From a rank r in a frequency list: 255 − 42 × log10(r), rounded, at least 1. An entry with a context: 64, except a `fiction` entry that only the AI answers give, which is ranked as a plain entry is (REQ-IDX-2, D-398). No data: 1 |
 | P-SRCH-8 | Recent searches kept | 50 (D-253) |
 | P-SRCH-9 | Neighboring keys on a QWERTY keyboard (P-SRCH-4, D-236): the keys that touch, left and right in a row and above and below | q: w a; w: q e a s; e: w r s d; r: e t d f; t: r y f g; y: t u g h; u: y i h j; i: u o j k; o: i p k l; p: o l; a: q w s z; s: w e a d z x; d: e r s f x c; f: r t d g c v; g: t y f h v b; h: y u g j b n; j: u i h k n m; k: i o j l m; l: o p k; z: a s x; x: z c s d; c: x v d f; v: c b f g; b: v n g h; n: b m h j; m: n j k. Digits and other letters have none |
 | P-SRCH-10 | Search keys read at once while the key list loads (REQ-READ-2) | 4,096 (D-276) |
 | P-SRCH-11 | Popularity from which a name that only the AI answers give is listed (REQ-IDX-5, D-404, D-407) | 80, about the 14,600th in a frequency list |
+| P-SRCH-12 | A slip in a phrase of known words (REQ-FLOW-13, D-489) | the right word is at least 20 more popular (P-SRCH-7) than the typed one, about three times as frequent, and has at least 3 letters; of a last word cut short, at least 2 letters were typed; the 20 best whole keys near the query and the 20 best that begin with it are looked through |
 
 ## 7. Word forms (P-WF)
 
@@ -124,6 +128,8 @@ pronunciation (REQ-SRC-3, D-475).
 | P-WF-1 | Shortest base word | 3 letters |
 | P-WF-2 | Shortest part of a compound | 3 letters |
 | P-WF-3 | Pronunciations carried over from a base | the first 2 |
+| P-WF-4 | Little words of a name, which take no stress in one (REQ-WF-8, D-491) | of, the, and, a, an, de, du, da, di, del, della, des, la, le, el, al, von, van, der, den, ibn, bin, bint; never the last word, and al, van, del, des, den, and der not where they open the name (*Al Gore*, *Van Morrison*) |
+| P-WF-5 | Numerals after a name, said as its rank (REQ-WF-9, D-491) | I to XXIII, "the First" to "the Twenty-third"; the single letters I, V, and X only at the end or before "of", "the", or a comma; *Malcolm X* and *Lil Nas X* keep their letter |
 
 ## 8. Models (P-FB)
 
@@ -183,6 +189,8 @@ pronunciation (REQ-SRC-3, D-475).
 | P-CONV-1 | Most distinct readings one General IPA string, or one variant of a Wikipedia template, gives through its optional parts (`03` §3.1, §3.4, D-85, D-153, D-161) | 4 |
 | P-CONV-2 | Vowel pairs that mark a transcription of another accent (`03` §3.1, D-141, D-198) | əʊ ʌɪ ɔʊ ɛɪ ɑɪ ɑʊ ʌʊ anywhere; ɛə anywhere except before an r that no vowel follows; ɪə and ʊə before an r that a vowel follows |
 | P-CONV-3 | Names of the letters of an initialism, each a word of its own (REQ-IPA-11, D-459) | a eɪ, b bi, c si, d di, e i, f ɛf, g dʒi, h eɪtʃ, i aɪ, j dʒeɪ, k keɪ, l ɛl, m ɛm, n ɛn, o oʊ, p pi, q kju, r ɑɹ, s ɛs, t ti, u ju, v vi, w ˈdʌbəlju or a shorter form of it (ˈdʌbəljə, ˈdʌbəju, ˈdʌbəjə, ˈdʌblju, ˈdʌbju, ˈdʌbjʊ, ˈdʌbjə), x ɛks, y waɪ, z zi; 0 ˈzɪɹoʊ or oʊ, 1 wʌn, 2 tu, 3 θɹi, 4 fɔɹ, 5 faɪv, 6 sɪks, 7 ˈsɛvən, 8 eɪt, 9 naɪn; & ənd, ænd, ən, or æn |
+| P-PIN-1 | Most syllables of a word the dictionary lacks that the phone reads as pinyin (REQ-WF-7, D-488) | 3 |
+| P-PIN-2 | Most syllables between two apostrophes, hyphens, or spaces of a name in pinyin (`03` §3.7) | 6 |
 
 ## 13. Names (P-NAME)
 

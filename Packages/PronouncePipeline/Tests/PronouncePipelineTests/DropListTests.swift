@@ -167,9 +167,17 @@ internal struct DropListTests {
         // D-455: three spellings that are no word and no name; D-467: two sounds of CMUdict, one
         // of them under two spellings.
         #expect(
-            list.rows.dropFirst(150).map { "\($0.spelling) \($0.source)" } == [
+            list.rows.dropFirst(150).prefix(6).map { "\($0.spelling) \($0.source)" } == [
                 "St. Resorts wikipedia", "Igot Gouzenko moby", "list of Yadavs generated",
                 "shoebox cmudict", "dumbass cmudict", "dumb-ass cmudict",
+            ])
+        // D-487: plain mistakes in the sounds of eight Chinese names.
+        #expect(
+            list.rows.dropFirst(156).map { "\($0.spelling) \($0.ipa) \($0.source)" } == [
+                "Ci ˌsiˈaɪ misaki_gold", "Ci ˌsiˈaɪ misaki_gold", "Qian dʒɪn cmudict",
+                "Qian ˈkiˌɑn cmudict",
+                "Qin kɪn cmudict", "Qi ki cmudict", "Ge dʒi moby", "Ru ˈɑɹˈju cmudict",
+                "Xian zjɑn cmudict", "Xudong ˈzuˈdɔŋ cmudict", "Xudong ˈʒweɪˈdɔŋ cmudict",
             ])
         let american = list.rows.allSatisfy(\.language.isAmericanEnglish)
         #expect(american)

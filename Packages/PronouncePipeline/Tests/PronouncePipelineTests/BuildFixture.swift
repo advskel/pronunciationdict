@@ -4,6 +4,10 @@ import Foundation
 
 /// A repository made for a test of `build`, with every input a build reads.
 internal enum BuildFixture {
+    /// The text of a list of Chinese names with no row (REQ-MRG-14).
+    internal static let chineseList =
+        PipelineConstants.chineseListColumns.joined(separator: "\t") + "\n"
+
     /// A repository with CMUdict, both name lists, the word list, the three test lists, and an
     /// empty override list and drop list.
     ///
@@ -64,6 +68,7 @@ internal enum BuildFixture {
         }
         try root.write(Data(overrides.utf8), to: "data/overrides.jsonl")
         try root.write(Data(dropList([]).utf8), to: PipelineConstants.dropListPath)
+        try root.write(Data(chineseList.utf8), to: PipelineConstants.chineseListPath)
         return root
     }
 

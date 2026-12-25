@@ -189,10 +189,10 @@ internal struct LookupCorrectionTests {
             ],
         ]
         // *Tionne* is the nearest key to *Tionnes*, popular enough to be corrected to.
-        let near = StubReader(entries, error: nil, keys: [Self.row("tionne", 90, "Tionne")])
+        let near = StubReader(entries, error: nil, keys: [Self.row("tionne", 110, "Tionne")])
         // With only *tonnes* to correct to, a plural is taken for a typo of it (D-353), and a
         // possessive, whose apostrophe nobody types by mistake, is not.
-        let far = StubReader(entries, error: nil, keys: [Self.row("tonnes", 100, "tonnes")])
+        let far = StubReader(entries, error: nil, keys: [Self.row("tonnes", 110, "tonnes")])
         for (reader, query, corrected) in [
             (near, "tionnes", nil), (near, "Tionne's", nil), (far, "Tionne's", nil),
             (far, "tionnes", "tonnes"),

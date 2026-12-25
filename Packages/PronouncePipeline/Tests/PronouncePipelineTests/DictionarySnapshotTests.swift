@@ -208,4 +208,23 @@ internal struct DictionarySnapshotTests {
         let snapshot = try await self.snapshot(entries, answered: [])
         #expect(try await snapshot.lookupAnswers("wolud"))
     }
+
+    @Test
+    internal func `REQ-WF-7 gaps asks for no word that the pinyin table says`() async throws {
+        let snapshot = try await self.snapshot(
+            [(try Self.entry("would", .word, "wʊd", [Self.cmudict]), 150)], answered: [])
+        #expect(try await snapshot.lookupAnswers("zhenyi"))
+        #expect(try await snapshot.buildsHeadword("Zhenyi"))
+        // *banana* is three pinyin syllables too, but not clearly pinyin.
+        #expect(try await !snapshot.lookupAnswers("banana"))
+        #expect(try await !snapshot.buildsHeadword("banana"))
+    }
+
+    @Test
+    internal func `REQ-GEN-2 the pinyin table is no family of a canary`() throws {
+        let table = try Self.entry("Wang", .name, "wɑŋ", [Self.cmudict, .pinyin])
+        #expect(DictionarySnapshot.canary(of: table) == nil)
+        let both = try Self.entry("Wang", .name, "wɑŋ", [Self.cmudict, PipelineConstants.moby])
+        #expect(DictionarySnapshot.canary(of: both) != nil)
+    }
 }

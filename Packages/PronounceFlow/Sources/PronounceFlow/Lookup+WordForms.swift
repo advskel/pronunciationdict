@@ -131,8 +131,15 @@ extension Lookup {
     /// - Parameter word: The word as typed.
     /// - Returns: The entry, or nil when no plain entry has the word's key.
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
-    private func part(for word: String) async throws(DictionaryReadError) -> Entry? {
-        let found = try await exact.sortedEntries(for: word)
+    internal func part(for word: String) async throws(DictionaryReadError) -> Entry? {
+        var found = try await exact.sortedEntries(for: word)
+        if word.contains(where: SpellingKeys.isHyphen) {
+            // D-491: *ad-Din* is no *add-in*.
+            found.removeAll { entry in
+                let own = SpellingKeys.tokens(entry.spelling)
+                return own.count > 1 && own != SpellingKeys.tokens(word)
+            }
+        }
         if !found.isEmpty, SpellingKeys.endsInPossessive(word) {
             if let built = try await possessive(word, found: found) {
                 return built
@@ -156,31 +163,5 @@ extension Lookup {
             entry.kind == asTyped.first?.kind && [word, bare].contains(entry.spelling)
         }
         return small ?? exact ?? asTyped.first ?? plain.first
-    }
-
-    /// Step 5 for several words: a name or phrase made of known words, each found exactly, as
-    /// `part(for:)` picks its entry, or by inflection (REQ-WF-5, D-248, D-418).
-    ///
-    /// It needs no key list, so it is built also when the list failed to load (D-278).
-    ///
-    /// - Parameters:
-    ///   - typed: The query as typed.
-    ///   - words: Its words as typed.
-    /// - Returns: The composed entry, or nil.
-    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
-    internal func name(of typed: String, words: [String]) async throws(DictionaryReadError)
-        -> Entry?
-    {
-        var parts: [Entry] = []
-        for word in words {
-            if let known = try await part(for: word) {
-                parts.append(known)
-            } else if let derived = try await inflection(of: word, skipsGeneratedOnly: { false }) {
-                parts.append(derived)
-            } else {
-                return nil
-            }
-        }
-        return WordForms.name(spelling: typed, parts: parts)
     }
 }

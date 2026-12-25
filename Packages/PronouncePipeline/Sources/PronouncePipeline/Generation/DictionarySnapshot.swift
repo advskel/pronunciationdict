@@ -36,14 +36,17 @@ internal struct DictionarySnapshot {
     }
 
     /// The canary an entry makes, if any: one with an `en-US` pronunciation that two or more
-    /// source families give, the AI answers not counted (REQ-GEN-2, D-319).
+    /// source families give, the AI answers and the pinyin table not counted (REQ-GEN-2, D-319).
     ///
     /// - Parameter entry: The entry.
     /// - Returns: The canary, or nil.
     internal static func canary(of entry: Entry) -> Canary? {
         let accepted = entry.pronunciations.filter { pronunciation in
             let families = Set(
-                pronunciation.sources.filter { $0 != PipelineConstants.generated }.map { source in
+                pronunciation.sources.filter { source in
+                    source != PipelineConstants.generated && source != PipelineConstants.pinyin
+                }
+                .map { source in
                     PipelineConstants.sourceProfiles[source]?.family ?? source.rawValue
                 })
             return pronunciation.language.isAmericanEnglish
@@ -162,9 +165,9 @@ internal struct DictionarySnapshot {
     }
 
     /// Whether the lookup answers a word on its own, so that an AI entry would hide its answer
-    /// (D-317): step 3 builds it from an entry, or step 4 corrects it automatically, each as
-    /// PronounceKit decides it for the app's lookup too (D-354), over the entries and keys from
-    /// sources other than the AI answers (D-351).
+    /// (D-317): step 3 builds it from an entry, step 4 corrects it automatically, or the pinyin
+    /// table says it (REQ-WF-7), each as PronounceKit decides it for the app's lookup too (D-354),
+    /// over the entries and keys from sources other than the AI answers (D-351).
     ///
     /// - Parameter word: The word.
     /// - Returns: True when the lookup answers it.
@@ -174,7 +177,7 @@ internal struct DictionarySnapshot {
             return true
         }
         // Step 4 (P-SRCH-5, P-SRCH-6, D-245, D-307, D-353).
-        return matcher.correction(of: word).automatic != nil
+        return matcher.correction(of: word).automatic != nil || PinyinReading(clearly: word) != nil
     }
 
     /// Whether step 3 of the lookup builds a word from an entry, as PronounceKit decides it for
@@ -199,7 +202,8 @@ internal struct DictionarySnapshot {
         return built != nil
     }
 
-    /// Whether step 3 of the lookup builds a headword from another word (D-446).
+    /// Whether step 3 of the lookup builds a headword from another word (D-446), or the pinyin
+    /// table says it (REQ-WF-7).
     ///
     /// One in capitals only is no form of a word: *COPD* is not the past tense of *cop*, nor
     /// *AAAS* the plural of *AAA* (D-461).
@@ -210,6 +214,10 @@ internal struct DictionarySnapshot {
     internal func buildsHeadword(_ spelling: String) async throws(PipelineError) -> Bool {
         guard !SpellingForm.isCapitalsOnly(spelling) else {
             return false
+        }
+        // REQ-WF-7: a word that is clearly pinyin is said by the table.
+        if PinyinReading(clearly: spelling) != nil {
+            return true
         }
         return try await inflectionAnswers(spelling)
     }

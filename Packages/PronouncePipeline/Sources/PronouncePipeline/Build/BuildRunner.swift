@@ -130,6 +130,7 @@ internal struct BuildRunner {
             nameOrigins: imported.nameOrigins,
             drops: try DropList.read(root: root)
         )
+        merger.chineseNames = try ChineseNames.read(root: root)
         merger.placePopulations = try placePopulations(manifest: manifest)
         merger.categories = try CategoryAnswers.read(
             folder: root.appendingPathComponent(PipelineConstants.categoriesFolder),

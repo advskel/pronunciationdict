@@ -187,6 +187,11 @@ internal struct BuildReport {
                 + "saying otherwise, \(merged.nativesLeftOut.overruled); over the limits of a name "
                 + "(D-474) \(merged.nativesLeftOut.overLimit).",
             "",
+            "Chinese names said by the pinyin table (REQ-MRG-14): first \(merged.pinyin.first), "
+                + "after the name's own sound \(merged.pinyin.second); names with a Chinese form "
+                + "that are not pinyin \(merged.pinyin.unread); sounds only the AI gave that it "
+                + "replaced \(merged.pinyin.replaced).",
+            "",
             "Entries that stand apart from another of their merge key and kind, sharing no "
                 + "American pronunciation with it: in capitals only (D-189) "
                 + "\(merged.capitalsApart); with accents (D-227) \(merged.accentsApart).",

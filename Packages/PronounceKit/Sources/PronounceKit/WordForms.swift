@@ -117,48 +117,7 @@ public enum WordForms {
             spelling: spelling,
             kind: .word,
             pronunciations: [pronunciation],
-            detail: detail(naming: [first, second])
-        )
-    }
-
-    /// A name made of known words (REQ-WF-5, REQ-WF-6): each word's first `en-US`
-    /// pronunciation, joined by spaces, each word of one syllable with the primary stress
-    /// (D-242); a `name` when any part is a `name`, else a `word`, spelled as typed (D-248).
-    ///
-    /// - Parameters:
-    ///   - spelling: The query as typed, without spaces at its ends.
-    ///   - parts: Each word's entry, in order.
-    /// - Returns: The entry, or nil when a part has no pronunciation or there are fewer than
-    ///   two.
-    public static func name(spelling: String, parts: [Entry]) -> Entry? {
-        let firsts = parts.compactMap(firstAmerican)
-        guard parts.count > 1, firsts.count == parts.count else {
-            return nil
-        }
-        var words: [[IPAToken]] = []
-        for pronunciation in firsts {
-            guard let tokens = try? IPAReader.words(of: pronunciation.ipa) else {
-                return nil
-            }
-            words += tokens.map { word in
-                isUnmarkedOneSyllable(word) ? [.stress(.primary)] + word : word
-            }
-        }
-        guard
-            let pronunciation = built(
-                words,
-                from: firsts,
-                confidence: lowestConfidence(of: firsts) * KitConstants.compositionConfidence,
-                note: nil
-            )
-        else {
-            return nil
-        }
-        return try? Entry(
-            spelling: spelling,
-            kind: parts.contains { $0.kind == .name } ? .name : .word,
-            pronunciations: [pronunciation],
-            detail: detail(naming: parts)
+            detail: detail(naming: [first.spelling, second.spelling])
         )
     }
 
@@ -186,7 +145,7 @@ public enum WordForms {
     ///   - confidence: Its confidence.
     ///   - note: Its note, if any.
     /// - Returns: The pronunciation, or nil when it is not valid.
-    private static func built(
+    internal static func built(
         _ words: [[IPAToken]], from parts: [Pronunciation], confidence: Double, note: String?
     ) -> Pronunciation? {
         let keepsVowels = parts.contains(where: \.keepsVowelsBeforeR)
@@ -215,18 +174,17 @@ public enum WordForms {
 
     /// The detail of a composed entry: "from *part* + *part*", in the parts' spellings (D-248).
     ///
-    /// - Parameter parts: The parts' entries.
+    /// - Parameter parts: The parts' spellings.
     /// - Returns: The detail.
-    private static func detail(naming parts: [Entry]) -> String {
-        KitConstants.builtDetailStart
-            + parts.map(\.spelling).joined(separator: KitConstants.builtDetailJoin)
+    internal static func detail(naming parts: [String]) -> String {
+        KitConstants.builtDetailStart + parts.joined(separator: KitConstants.builtDetailJoin)
     }
 
     /// An entry's first `en-US` pronunciation.
     ///
     /// - Parameter entry: The entry.
     /// - Returns: The pronunciation, if it has one.
-    private static func firstAmerican(of entry: Entry) -> Pronunciation? {
+    internal static func firstAmerican(of entry: Entry) -> Pronunciation? {
         entry.pronunciations.first(where: \.language.isAmericanEnglish)
     }
 
@@ -234,7 +192,7 @@ public enum WordForms {
     ///
     /// - Parameter pronunciations: The pronunciations, not empty.
     /// - Returns: The lowest confidence.
-    private static func lowestConfidence(of pronunciations: [Pronunciation]) -> Double {
+    internal static func lowestConfidence(of pronunciations: [Pronunciation]) -> Double {
         pronunciations.map(\.confidence).min() ?? 0
     }
 
@@ -267,7 +225,7 @@ public enum WordForms {
     ///
     /// - Parameter word: The word's tokens.
     /// - Returns: True for such a word.
-    private static func isUnmarkedOneSyllable(_ word: [IPAToken]) -> Bool {
+    internal static func isUnmarkedOneSyllable(_ word: [IPAToken]) -> Bool {
         let hasMark = word.contains { token in
             if case .stress = token { true } else { false }
         }

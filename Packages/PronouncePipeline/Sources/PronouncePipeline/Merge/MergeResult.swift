@@ -16,6 +16,9 @@ internal struct MergeResult: Sendable, Hashable {
     /// The native forms left out (REQ-MRG-13).
     internal var nativesLeftOut = NativeCounts()
 
+    /// What the step of the pinyin table did (REQ-MRG-14).
+    internal var pinyin = PinyinCounts()
+
     /// What each row of the drop list removed (REQ-MRG-10, REQ-OUT-2).
     internal var dropped: [DroppedPronunciation] = []
 

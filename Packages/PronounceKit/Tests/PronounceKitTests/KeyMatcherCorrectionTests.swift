@@ -77,9 +77,9 @@ internal struct KeyMatcherCorrectionTests {
     @Test
     internal func `P-SRCH-5 one lowest cost of at most 1.0 corrects automatically`() throws {
         #expect(try Self.automatic("worcseter", ["worcester": 82]) == "worcester")
-        // A cost of 1.0 still corrects; 1.5 does not.
-        #expect(try Self.automatic("worcster", ["worcester": 82]) == "worcester")
-        #expect(try Self.automatic("porcester", ["worcester": 82]) == nil)
+        // A cost of 1.0 still corrects to a common word; 1.5 does not.
+        #expect(try Self.automatic("worcster", ["worcester": 110]) == "worcester")
+        #expect(try Self.automatic("porcester", ["worcester": 110]) == nil)
         // Two matches at the lowest cost and the same popularity: no automatic correction.
         #expect(try Self.automatic("kotch", ["koch": 135, "ketch": 135]) == nil)
     }
@@ -122,6 +122,17 @@ internal struct KeyMatcherCorrectionTests {
     internal func `D-245 an automatic correction has a popularity of at least 64`() throws {
         #expect(try Self.automatic("worcseter", ["worcester": 64]) == "worcester")
         #expect(try Self.automatic("worcseter", ["worcester": 63]) == nil)
+    }
+
+    @Test
+    internal func `D-490 only a tiny slip is corrected to a word that is not common`() throws {
+        // A letter left out costs 1.0, two swapped 0.5.
+        #expect(try Self.automatic("worcster", ["worcester": 109]) == nil)
+        #expect(try Self.automatic("adress", ["address": 72]) == "address")
+        let matcher = KeyMatcher(list: try Self.list(["balwyn": 70]))
+        let correction = matcher.correction(of: "balgyn")
+        #expect(correction.automatic == nil)
+        #expect(correction.didYouMean.map(\.text) == ["balwyn"])
     }
 
     @Test

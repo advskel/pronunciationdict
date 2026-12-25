@@ -69,6 +69,10 @@ public enum RespellingConverter {
                 continue
             }
             let next = syllables[index + 1]
+            // D-492: a pair that stands where its source marks it stays whole.
+            guard !next.opensAtMark else {
+                continue
+            }
             // D-214: the one consonant that begins a syllable with primary stress stays there:
             // Des Moines ˌdɛˈmɔɪn is deh-MOYN.
             let opensPrimary = next.stress == .primary && next.onset.count == 1

@@ -25,6 +25,9 @@ internal struct Merger: Sendable {
 
         /// How many AI place answers were left out.
         let placesLeftOut: Int
+
+        /// The drop list's rows for Chinese names, still to be applied (D-487).
+        let lateDrops: LateDrops
     }
 
     /// The name lists (A-9, D-96).
@@ -42,6 +45,9 @@ internal struct Merger: Sendable {
 
     /// The drop list, whose pronunciations the merge removes (REQ-MRG-10, D-188).
     internal var drops = DropList.empty
+
+    /// The entries to be taken as Chinese names (REQ-MRG-14).
+    internal var chineseNames = ChineseNames.empty
 
     /// The population of each US place the Census list has, by its context, "<Name>, <State>",
     /// which orders places of one spelling (D-362); empty when the build has no such list.
@@ -114,24 +120,6 @@ internal struct Merger: Sendable {
         }
     }
 
-    /// The entries with the letters of their initialisms apart (REQ-IPA-11).
-    ///
-    /// - Parameter entries: The entries.
-    /// - Returns: The entries, in the same order.
-    /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule.
-    private static func withLettersApart(_ entries: [Entry]) throws(PipelineError) -> [Entry] {
-        var written: [Entry] = []
-        written.reserveCapacity(entries.count)
-        for entry in entries {
-            do {
-                written.append(try entry.withLettersApart())
-            } catch {
-                throw .mergeFailed(spelling: entry.spelling, reason: "\(error)")
-            }
-        }
-        return written
-    }
-
     /// Merges records.
     ///
     /// - Parameter records: Every source's records, in any order.
@@ -179,11 +167,11 @@ internal struct Merger: Sendable {
         .apply(to: &outcome.drafts)
         try add(added + addedWords, to: &outcome.drafts)
         let nativesLeftOut = try addNativeForms(of: records, to: &outcome.drafts)
-        var result = try reviewed(outcome, popularity: popularity)
+        var result = try reviewed(outcome, popularity: popularity, drops: drafted.lateDrops)
         result.nativesLeftOut = nativesLeftOut
         result.review = review
         result.originalsLeftOut = drafted.originalsLeftOut
-        result.dropped = drafted.dropped
+        result.dropped = drafted.dropped + result.dropped
         result.generatedPlacesLeftOut = drafted.placesLeftOut
         result.capitalsApart = forms.count(where: \.isCapitalsOnly)
         result.accentsApart = forms.count { !$0.accents.isEmpty }
@@ -205,10 +193,12 @@ internal struct Merger: Sendable {
         let native = records.count(where: \.isNativeForm)
         let kept = Self.withoutHiddenPlaces(records.filter { !$0.isNativeForm })
         var placed = try place(kept)
+        let late = LateDrops(drops, names: LateDrops.names(in: records))
         // REQ-MRG-10, D-208: after records are placed, before pronunciations are joined.
         var drafted = Drafted(
-            dropped: try DropMatcher.apply(drops, to: &placed),
-            placesLeftOut: records.count - native - kept.count
+            dropped: try DropMatcher.apply(late.rest(of: drops), to: &placed),
+            placesLeftOut: records.count - native - kept.count,
+            lateDrops: late
         )
         for (entryID, units) in placed {
             guard units.contains(where: \.pronunciation.language.isAmericanEnglish) else {
@@ -267,12 +257,13 @@ internal struct Merger: Sendable {
     /// - Parameters:
     ///   - outcome: What the category step and the senses made.
     ///   - popularity: The figures of their search keys.
+    ///   - drops: The drop list's rows for Chinese names.
     /// - Returns: The merge's result, with what the review is still to be asked.
     /// - Throws: `PipelineError.mergeFailed` for an entry that breaks a rule or two alike
     ///   (REQ-ENT-2).
-    private func reviewed(_ outcome: CategoryOutcome, popularity: [String: Int])
-        throws(PipelineError) -> MergeResult
-    {
+    private func reviewed(
+        _ outcome: CategoryOutcome, popularity: [String: Int], drops: LateDrops
+    ) throws(PipelineError) -> MergeResult {
         var entries = try sorted(outcome)
         let origin = origin(of: outcome.drafts, before: entries)
         let descriptionStep = DescriptionStep(
@@ -281,6 +272,9 @@ internal struct Merger: Sendable {
         var inputs = reviewed
         inputs.worldNames = inputs.worldNames.written(
             as: outcome.drafts.filter(\.isAddedName).map(\.entry.spelling))
+        // D-492: the review's answers name a sound by the text it had before.
+        var cuts = PartedCuts()
+        let known = cuts.parted(entries)
         var spellings = ReviewStep(
             inputs: inputs,
             popularity: popularity,
@@ -291,13 +285,19 @@ internal struct Merger: Sendable {
                 evaluation: evaluation
             ),
             ordinaryWords: evidence.ordinaryWords,
-            phraseWords: PhraseWords(entries)
+            phraseWords: PhraseWords(known)
         )
-        .apply(to: entries)
+        .apply(to: known)
+        spellings.entries = cuts.restored(spellings.entries)
         let later = try descriptionStep.apply(to: &spellings.entries)
         // REQ-IPA-11: last, since the review's answers name a sound as their lines showed it.
         let written = try Self.withLettersApart(spellings.entries)
-        var result = index(written, origin: origin, leading: spellings.leading)
+        // REQ-MRG-14: after the review, whose answers name the sounds that were there before.
+        var pinyin = PinyinStep(list: chineseNames, names: names, drops: drops)
+        let said = try pinyin.apply(to: written)
+        var result = index(said, origin: origin, leading: spellings.leading)
+        result.pinyin = pinyin.counts
+        result.dropped = pinyin.drops.dropped
         spellings.entries = []
         result.descriptions = described.followed(by: later)
         result.spellings = spellings

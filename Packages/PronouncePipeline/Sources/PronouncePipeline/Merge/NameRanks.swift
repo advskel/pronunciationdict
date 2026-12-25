@@ -6,6 +6,9 @@ internal struct NameRanks: Sendable, Hashable {
     /// Its rank among first names, if listed.
     internal var given: Int?
 
+    /// The share of its bearers who are Asian, if it is listed as a last name (REQ-MRG-14).
+    internal var asianShare: Double?
+
     /// The better of its ranks, for popularity (REQ-IDX-2, D-113).
     internal var best: Int? { [surname, given].compactMap(\.self).min() }
 

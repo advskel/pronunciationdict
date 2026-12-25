@@ -140,7 +140,7 @@ internal struct BuildRunnerTests {
             sources.map(\.code.rawValue) == [
                 "cmudict", "census_first_names", "census_last_names", "word_frequency",
             ])
-        #expect(sources.map(\.rank) == [9, 13, 14, 15])
+        #expect(sources.map(\.rank) == [9, 14, 15, 16])
         #expect(sources.first?.credit == "credit")
     }
 

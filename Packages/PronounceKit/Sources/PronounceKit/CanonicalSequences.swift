@@ -87,7 +87,8 @@ internal enum CanonicalSequences {
         for (index, segment) in word.enumerated() {
             let vowelFollows = word.dropFirst(index + 1).first?.isVowel == true
             if segment.symbol == IPASymbols.rhotic, !vowelFollows, let last = result.last,
-                rColoredVowels.contains(last.symbol)
+                rColoredVowels.contains(last.symbol),
+                !LegalOnsets.opensAtMark(word, rhoticAt: index)
             {
                 continue
             }
@@ -97,13 +98,15 @@ internal enum CanonicalSequences {
     }
 
     /// Whether a stress mark stands before an ɹ once marks stand at syllable starts: exactly when
-    /// the ɹ directly precedes a stressed vowel (D-76).
+    /// the ɹ directly precedes a stressed vowel (D-76), or opens its syllable with a w or a j
+    /// (D-492).
     ///
     /// - Parameters:
     ///   - word: The word's phonemes.
     ///   - index: Where the ɹ stands.
-    /// - Returns: True when the next phoneme is a stressed vowel.
+    /// - Returns: True when a mark stands there.
     private static func isBlocked(_ word: [IPASegment], rhoticAt index: Int) -> Bool {
-        index + 1 < word.count && word[index + 1].isStressedVowel
+        (index + 1 < word.count && word[index + 1].isStressedVowel)
+            || LegalOnsets.opensAtMark(word, rhoticAt: index)
     }
 }

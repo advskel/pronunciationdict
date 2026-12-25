@@ -126,7 +126,8 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
         syllables[0].stress = .primary
     }
 
-    /// Gives each stress mark to the next vowel of its word and checks the phonemes.
+    /// Gives each stress mark to the next vowel of its word, remembers the phoneme it stands
+    /// before (REQ-SYL-3, D-492), and checks the phonemes.
     ///
     /// - Parameter tokens: One word's tokens.
     /// - Returns: The word's phonemes, each vowel with its stress.
@@ -135,6 +136,7 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
     private static func segments(of tokens: [IPAToken]) throws(IPAError) -> [IPASegment] {
         var segments: [IPASegment] = []
         var pending: Stress?
+        var followsMark = false
         for token in tokens {
             switch token {
             case .stress(let stress):
@@ -142,9 +144,12 @@ public struct AmericanIPA: Sendable, Hashable, CustomStringConvertible {
                     throw .twoMarksBeforeOneVowel
                 }
                 pending = stress
+                followsMark = true
 
             case .phoneme(let symbol):
                 var segment = IPASegment(symbol: symbol)
+                segment.isMarked = followsMark
+                followsMark = false
                 if segment.isVowel {
                     segment.stress = pending ?? .unstressed
                     pending = nil

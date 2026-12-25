@@ -16,15 +16,7 @@ extension Entry {
         guard said != pronunciations else {
             return self
         }
-        return try Entry(
-            spelling: spelling,
-            kind: kind,
-            pronunciations: said,
-            context: context,
-            detail: detail,
-            isDetailFromAI: isDetailFromAI,
-            sense: sense
-        )
+        return try with(pronunciations: said)
     }
 }
 
@@ -42,16 +34,6 @@ extension Pronunciation {
         else {
             return self
         }
-        return try Self(
-            ipa: own.text,
-            language: language,
-            label: label,
-            sources: sources,
-            confidence: confidence,
-            note: note,
-            reviewed: reviewed,
-            references: references,
-            builtFromKeptVowels: keepsVowelsBeforeR
-        )
+        return try with(ipa: own.text)
     }
 }

@@ -10,7 +10,7 @@ import PronounceStore
 /// REQ-FLOW-3, A-10, D-247, D-308, D-393).
 internal struct Lookup: Sendable {
     /// Where the entries come from.
-    private let reader: any EntryReading
+    internal let reader: any EntryReading
 
     /// The key list, which steps 2, 4, and 5 wait for (D-249, D-278).
     private let keyList: KeyListLoader?
@@ -70,21 +70,18 @@ internal struct Lookup: Sendable {
         async throws(DictionaryReadError) -> LookupOutcome
     {
         let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Step 1 (REQ-READ-1, REQ-FLOW-4).
-        let found = try await exact.sortedEntries(for: typed)
-        if !found.isEmpty {
-            let entries = try await possessive(typed, found: found).map { [$0] } ?? found
-            return LookupOutcome(entries: entries, typed: typed, correction: nil, didYouMean: [])
-        }
         let words = SpellingKeys.typedWords(typed)
-        // Step 2 (REQ-FLOW-5).
-        if words.count > 1,
-            let matched = try await fullText(typed, words: words, correcting: correcting)
-        {
-            return matched
-        }
         // D-301: words joined only by hyphens are one word for steps 3 and 5.
         let isOneWord = SpellingKeys.isOneWordForWordForms(typed)
+        if let answer = try await exactAnswer(typed, isOneWord: isOneWord) {
+            return answer
+        }
+        if words.count > 1,
+            let answer = try await answer(
+                typed, words: words, correcting: correcting, turnedDown: turnedDown)
+        {
+            return answer
+        }
         // Step 3 (REQ-WF-1 to -3). D-353: a base only the AI answers give is passed over when
         // step 4 corrects the query automatically to another word (D-413).
         if isOneWord {
@@ -114,40 +111,72 @@ internal struct Lookup: Sendable {
             }
             didYouMean = typo.didYouMean.map(\.text)  // P-SRCH-6: at most so many.
         }
-        // D-393: several words make a phrase before the models ask; a compound waits (D-308).
-        if !isOneWord, let known = try await knownWords(typed, words: words, correcting: correcting)
-        {
-            return LookupOutcome(
-                entries: [known.entry],
-                typed: typed,
-                correction: known.correction,
-                didYouMean: didYouMean)
-        }
-        return LookupOutcome(entries: [], typed: typed, correction: nil, didYouMean: didYouMean)
+        // D-393: several words make a phrase before the models ask; a compound waits (D-308). An
+        // unknown word that is clearly pinyin is said by the table (REQ-WF-7, D-488).
+        let known =
+            isOneWord
+            ? PinyinReading.guess(of: Self.keyed(typed[...])).map { (entry: $0, correction: nil) }
+            : try await knownWords(typed, words: words, correcting: correcting)
+        return LookupOutcome(
+            entries: known.map { [$0.entry] } ?? [],
+            typed: typed,
+            correction: known?.correction,
+            didYouMean: didYouMean)
     }
 
-    /// Step 2: the full-text match on a query of several words, then, when correcting, its
-    /// second try (REQ-FLOW-5, D-249).
+    /// Step 1: the entries of the query's search key (REQ-READ-1, REQ-FLOW-4), after a name built
+    /// from words that they divide otherwise (REQ-FLOW-12), or the possessive in their place
+    /// (REQ-FLOW-9).
     ///
     /// - Parameters:
     ///   - typed: The query as typed.
-    ///   - words: Its words as typed.
-    ///   - correcting: False after "Search instead": no second try.
-    /// - Returns: The matches, or nil when neither try matched.
+    ///   - isOneWord: Whether it is one word for the word forms.
+    /// - Returns: The answer, or nil when the key has no entry.
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
-    private func fullText(_ typed: String, words: [String], correcting: Bool)
+    private func exactAnswer(_ typed: String, isOneWord: Bool)
         async throws(DictionaryReadError) -> LookupOutcome?
     {
+        let found = try await exact.sortedEntries(for: typed)
+        guard !found.isEmpty else {
+            return nil
+        }
+        if !isOneWord, let built = try await divided(typed, found: found) {
+            return built
+        }
+        let entries = try await possessive(typed, found: found).map { [$0] } ?? found
+        return LookupOutcome(entries: entries, typed: typed, correction: nil, didYouMean: [])
+    }
+
+    /// Step 2 for several words: an entry named so, a slip in a phrase, or the name as typed
+    /// (REQ-FLOW-11, REQ-FLOW-13, D-489); else the full-text matches, tried once more with each
+    /// unknown word corrected (REQ-FLOW-5).
+    ///
+    /// - Parameters:
+    ///   - typed: The query as typed.
+    ///   - words: Its words, more than one.
+    ///   - correcting: False after "Search instead".
+    ///   - turnedDown: The texts left out of "Did you mean" (D-285).
+    /// - Returns: The answer, or nil when nothing matches.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    private func answer(
+        _ typed: String, words: [String], correcting: Bool, turnedDown: Set<String>
+    ) async throws(DictionaryReadError) -> LookupOutcome? {
         let matches = try await reader.fullTextMatches(for: typed, limit: nil)
+        if !SpellingKeys.isOneWordForWordForms(typed),
+            let answer = try await phrase(
+                typed, matches: matches, correcting: correcting, turnedDown: turnedDown)
+        {
+            return answer
+        }
         if !matches.isEmpty {
             return LookupOutcome(entries: matches, typed: typed, correction: nil, didYouMean: [])
         }
         return correcting ? try await correctingEachWord(typed, words: words) : nil
     }
 
-    /// Step 5 for several words, before the models (D-393): a name or phrase of the words as
-    /// typed, else, when correcting, of the words that P-SRCH-5 would correct alone, shown as a
-    /// correction (REQ-FLOW-6).
+    /// Step 5 for several words of which some is unknown, before the models (D-393): when
+    /// correcting, a name or phrase of the words that P-SRCH-5 would correct alone, shown as a
+    /// correction (REQ-FLOW-6); else one whose unknown words are clearly pinyin (REQ-WF-7).
     ///
     /// Step 2's second try may take any word's best match, since it then needs an entry with
     /// every word; a built phrase needs only each word, so a word is replaced only by a
@@ -163,17 +192,13 @@ internal struct Lookup: Sendable {
     private func knownWords(_ typed: String, words: [String], correcting: Bool)
         async throws(DictionaryReadError) -> (entry: Entry, correction: SearchCorrection?)?
     {
-        // D-301: a hyphen-joined word is one word of a name, looked up whole (R4-11).
-        if let entry = try await name(of: typed, words: SpellingKeys.wordFormWords(typed)) {
-            return (entry, nil)
-        }
-        guard correcting,
+        if correcting,
             let shown = try await correctedText(typed, words: words, automatic: true),
-            let entry = try await name(of: shown, words: SpellingKeys.wordFormWords(shown))
-        else {
-            return nil
+            let built = try await name(of: shown, guessingPinyin: true)
+        {
+            return (built.entry, SearchCorrection(shown: shown, typed: typed))
         }
-        return (entry, SearchCorrection(shown: shown, typed: typed))
+        return try await name(of: typed, guessingPinyin: true).map { ($0.entry, nil) }
     }
 
     /// Step 5, which runs after steps 6 and 7 gave nothing (REQ-WF-4 to -6, D-308): a

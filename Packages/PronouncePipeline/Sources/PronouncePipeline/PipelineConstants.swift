@@ -50,7 +50,7 @@ internal enum PipelineConstants {
 
     /// D-117: the rank of the first list the merge uses in the `source` table, after P-SRC's
     /// last.
-    internal static let firstListRank = 13
+    internal static let firstListRank = 14
 
     /// How many rows of `notesCoverage` the report still compares: the notes' slang and
     /// loanword lists are lost, so those two rows measure the evaluation set's instead and are
@@ -173,6 +173,10 @@ internal enum PipelineConstants {
     /// (REQ-MRG-4, REQ-MRG-9).
     internal static let generated = SourceCode.generated
 
+    /// The table of pinyin syllables, "Pinyin rules", which has no file and no records
+    /// (REQ-MRG-14).
+    internal static let pinyin = SourceCode.pinyin
+
     /// P-SRC: Wikipedia, whose code is PronounceKit's, since the app reads it too (D-354).
     internal static let wikipedia = SourceCode.wikipedia
 
@@ -210,7 +214,7 @@ internal enum PipelineConstants {
     /// P-SRC: the sources in rank order; the first has rank 1.
     internal static let sourcesByRank: [SourceCode] = [
         override, wikipedia, sayHow, voa, misakiGold, misakiSilver, wiktionary, amepd, cmudict,
-        moby, wikidata, generated,
+        moby, wikidata, generated, pinyin,
     ]
 
     /// P-SRC: the family of CMUdict and of AmEPD, which is made from it.
@@ -228,7 +232,7 @@ internal enum PipelineConstants {
     internal static let wikipediaConfidence = 0.85
 
     /// P-CONF-3: the confidence alone of Misaki gold and silver, Wiktionary, Moby, and the AI
-    /// answers, measured and capped at P-CONF-2 (D-306).
+    /// answers, measured and capped at P-CONF-2 (D-306), and of the pinyin table (D-485).
     internal static let measuredHighConfidence = 0.90
 
     /// P-CONF-3: the confidence alone of AmEPD and CMUdict, measured (D-306).
@@ -249,7 +253,7 @@ internal enum PipelineConstants {
         misakiGold: measuredHighConfidence, misakiSilver: measuredHighConfidence,
         wiktionary: measuredHighConfidence, amepd: dictionaryConfidence,
         cmudict: dictionaryConfidence, moby: measuredHighConfidence,
-        generated: measuredHighConfidence,
+        generated: measuredHighConfidence, pinyin: measuredHighConfidence,
     ]
 
     /// P-SRC and P-CONF-3: each source's profile.

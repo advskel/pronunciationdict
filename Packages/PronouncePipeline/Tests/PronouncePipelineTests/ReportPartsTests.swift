@@ -257,6 +257,6 @@ internal struct ReportPartsTests {
             rows.map(\.code.rawValue) == [
                 "census_last_names", "cmudict", "word_frequency", "override",
             ])
-        #expect(rows.map(\.rank) == [13, 9, 14, 1])
+        #expect(rows.map(\.rank) == [14, 9, 15, 1])
     }
 }

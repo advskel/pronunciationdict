@@ -50,7 +50,7 @@ internal struct ManifestTests {
             manifest.sources.map(\.code) == [
                 "override", "wikipedia", "sayhow", "voa", "misaki_gold", "misaki_silver",
                 "wiktionary", "amepd",
-                "cmudict", "moby", "wikidata", "generated", "census_last_names",
+                "cmudict", "moby", "wikidata", "generated", "pinyin", "census_last_names",
                 "census_first_names", "word_frequency", "us_places", "drugs_at_fda",
                 "wikidata_brands", "wikidata_brand_facts", "wikidata_us_features", "wikidata_food",
                 "wikidata_fiction", "wikidata_names", "wikidata_people", "wikidata_universes",

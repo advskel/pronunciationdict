@@ -27,7 +27,7 @@ Version 1 has no server (D-28).
 | ID | Rule |
 |---|---|
 | REQ-ARCH-1 | `PronounceKit` has no package dependencies and imports only Foundation: no UI, database, or network code. |
-| REQ-ARCH-2 | Shared logic exists once. Folding, IPA validation, notation conversion, syllables, respelling, the speech form, and matching are only in `PronounceKit`, with the two decisions of the lookup that `gaps` makes too, step 3's choice of a base and step 4's automatic correction (D-354); schema and SQL only in `PronounceStore`; engines only in `PronounceFallback`; the lookup flow, the state behind each screen, and the speech player only in `PronounceFlow` (D-124, D-340). The app and the pipeline never reimplement them. |
+| REQ-ARCH-2 | Shared logic exists once. Folding, IPA validation, notation conversion, syllables, respelling, the speech form, and matching are only in `PronounceKit`, with the three decisions of the lookup that `gaps` makes too, step 3's choice of a base, step 4's automatic correction (D-354), and which unknown word is clearly pinyin (REQ-CONV-7, D-488); schema and SQL only in `PronounceStore`; engines only in `PronounceFallback`; the lookup flow, the state behind each screen, and the speech player only in `PronounceFlow` (D-124, D-340). The app and the pipeline never reimplement them. |
 | REQ-ARCH-3 | Dependencies point only as the table shows. A package never imports the app, and neither `PronouncePipeline` nor `PronounceGate` is ever linked into the app or added to the Xcode project. |
 | REQ-ARCH-4 | The app has no networking code of its own (REQ-PRIV-3). |
 | REQ-ARCH-5 | Every target uses the Swift 6 language mode. The app target keeps main-actor isolation by default (D-23). Database reads, matching, and model calls run off the main actor. |
@@ -60,6 +60,7 @@ data/
   overrides.jsonl            hand-written entries
   overrides-sources.tsv      the two sources each override pronunciation was checked against (D-182)
   drops.tsv                  hand-checked pronunciations the merge removes from their source (D-188)
+  pinyin.tsv                 hand-checked Chinese names that nothing marks as such (REQ-MRG-14, D-485)
   generated/                 bulk AI answers and their instructions
   categories/                the AI pass's kinds, its instructions, and the series' names (REQ-CAT)
   review/                    the AI review's answers and instructions (REQ-REV)

@@ -19,7 +19,7 @@ https://github.com/advskel/pronunciationdict/issues. The app collects no data
 ([PRIVACY.md](PRIVACY.md)).
 
 The pipeline builds a dictionary from
-twelve sources:
+thirteen sources:
 - Wikipedia, with places, people, and organizations in their contexts;
 - Say How? and the VOA Pronunciation Guide;
 - Misaki's two dictionaries;
@@ -28,6 +28,7 @@ twelve sources:
 - Wikidata, with how names are written in their own languages;
 - AmEPD, CMUdict, and Moby Pronunciator II;
 - a hand-checked override list;
+- this project's own table of pinyin syllables, for Chinese names;
 - AI answers for the words, names (nearly half a million from around the
   world), and places the others lack, and in
   place of a few thousand pronunciations that two AI reviews agreed are
@@ -48,7 +49,7 @@ names (a place, a brand, a character of a series), links each Wikipedia
 pronunciation to its
 article, and says each American English pronunciation aloud in the
 system's US English voice. When a word is missing, the app:
-1. matches the words of a longer query;
+1. says a full name or phrase as typed, from its words;
 2. builds plurals, pasts, and -ing forms from their base;
 3. corrects a typo, or offers "Did you mean";
 4. guesses with the small model bundled in the app, which runs on the
@@ -74,6 +75,7 @@ is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 | `docs/spec/` | The spec: the source of truth for version 1 |
 | `PLAN.md` | The milestone plan: the order of the work and how each milestone runs |
 | `docs/design-notes.md` | The archived plan the spec was written from; background only |
+| `docs/mistakes.md` | The mistakes made while building it, and how to avoid each |
 | `docs/early-checks.md` | What M1 checked before code depended on it, and the results |
 | `App/` | SwiftUI app (target `PronunciationDict`), iOS 18 and later |
 | `Packages/PronounceKit/` | Core logic, as a pure-Swift package with no dependencies |
@@ -84,7 +86,7 @@ is in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), and loose tasks are in
 | `Packages/PronounceGate/` | The gate's own tool: the doc-comment, coverage, and version checks |
 | `Makefile` | `make check`, the gate; `make help` lists the rest |
 | `licenses/` | Third-party license texts, and `DATA.md`: the license of each data file in git |
-| `data/` | The source manifest (`sources.json`), the override list, the drop list, the bulk AI answers (`generated/`), the AI's kinds (`categories/`), the AI's review (`review/`), the lists of fictional names and series, the evaluation set and its results (`eval/`), the fixture records and the fixture dictionary (`fixtures/`); downloads, importer output, and build output are not in git |
+| `data/` | The source manifest (`sources.json`), the override list, the drop list, the list of Chinese names, the bulk AI answers (`generated/`), the AI's kinds (`categories/`), the AI's review (`review/`), the lists of fictional names and series, the evaluation set and its results (`eval/`), the fixture records and the fixture dictionary (`fixtures/`); downloads, importer output, and build output are not in git |
 
 ## Tools
 
@@ -102,13 +104,14 @@ Say Me, and its icon are not: they are reserved, all rights reserved
 (D-332). The data is not under the MIT license either:
 
 - The dictionary (`App/Resources/dictionary.sqlite`), the fixture
-  dictionary, the override list, and the drop list are under CC BY-SA
+  dictionary, the override list, the drop list, and the list of Chinese
+  names (`data/pinyin.tsv`) are under CC BY-SA
   4.0 (https://creativecommons.org/licenses/by-sa/4.0/), as one work
   built from the sources that `data/sources.json` credits.
 - The project's own data files are under CC BY-SA 4.0 too: the
   manifest (`data/sources.json`), the override list's evidence
   (`data/overrides-sources.tsv`), and the fixture files written by hand
-  (`data/fixtures/sources.json`, `override.jsonl`, `drops.tsv`,
+  (`data/fixtures/sources.json`, `override.jsonl`, `drops.tsv`, `pinyin.tsv`,
   `generated.jsonl`).
 - The bulk AI answers (`data/generated/`), the AI's kinds
   (`data/categories/`), the AI review's answers (`data/review/`), the lists

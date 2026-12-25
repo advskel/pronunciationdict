@@ -12,6 +12,9 @@ public struct SourceCode: Sendable, Hashable, RawRepresentable, CustomStringConv
     /// (D-351, D-353).
     public static let generated = Self(rawValue: KitConstants.generatedSource)
 
+    /// The table of pinyin syllables, "Pinyin rules" (REQ-CONV-7, D-485).
+    public static let pinyin = Self(rawValue: KitConstants.pinyinSource)
+
     /// The code.
     public let rawValue: String
 

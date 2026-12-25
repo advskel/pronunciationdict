@@ -7,6 +7,13 @@ internal struct NameList: Equatable {
     /// The rank column's title.
     private static let rankHeader = "RANK"
 
+    /// The title of the column with how many people have the name.
+    private static let countHeader = "FREQUENCY (COUNT)"
+
+    /// The title of the column with how many of them are Asian or Pacific Islander (REQ-MRG-14).
+    private static let asianHeader =
+        "NON-HISPANIC OR LATINO ASIAN AND NATIVE HAWAIIAN AND OTHER PACIFIC ISLANDER ALONE"
+
     /// The closing row that totals every name too rare to list, which has no rank.
     private static let otherNamesRow = "ALL OTHER NAMES"
 
@@ -20,8 +27,8 @@ internal struct NameList: Equatable {
     ///
     /// The columns are found by their titles, not their places: the name column's title ends in
     /// NAME, and the rank's is RANK. Rows above the titles are skipped, and so is the closing ALL
-    /// OTHER NAMES row. A row without a name or a whole rank is rejected; the other columns, the
-    /// counts among them, are not read (R1-54).
+    /// OTHER NAMES row. A row without a name or a whole rank is rejected. Of the other columns only
+    /// the count and that of Asian people are read, for their share (REQ-MRG-14, R1-54).
     ///
     /// - Parameters:
     ///   - rows: The sheet's rows.
@@ -35,6 +42,8 @@ internal struct NameList: Equatable {
         let titles = rows[header]
         let nameColumn = titles.firstIndex { $0.hasSuffix(Self.nameHeaderEnding) } ?? 0
         let rankColumn = titles.firstIndex(of: Self.rankHeader) ?? 0
+        let countColumn = titles.firstIndex(of: Self.countHeader)
+        let asianColumn = titles.firstIndex(of: Self.asianHeader)
         var kept: [NameListEntry] = []
         var refused: [RejectedRow] = []
         for (offset, row) in rows.enumerated().dropFirst(header + 1) {
@@ -49,7 +58,9 @@ internal struct NameList: Equatable {
                 refused.append(RejectedRow(location: location, reason: .malformedRow, text: text))
                 continue
             }
-            kept.append(NameListEntry(name: name, rank: rank))
+            let share = Self.share(
+                of: asianColumn.map(cell) ?? "", among: countColumn.map(cell) ?? "")
+            kept.append(NameListEntry(name: name, rank: rank, asianShare: share))
         }
         names = kept
         rejects = refused
@@ -61,6 +72,19 @@ internal struct NameList: Equatable {
     /// - Returns: True for the title row.
     private static func isHeader(_ row: [String]) -> Bool {
         row.contains { $0.hasSuffix(nameHeaderEnding) } && row.contains(rankHeader)
+    }
+
+    /// The share that one count is of another.
+    ///
+    /// - Parameters:
+    ///   - part: The cell with the part.
+    ///   - whole: The cell with the whole.
+    /// - Returns: The share, or nil when either is no number, as where the Census withholds one.
+    private static func share(of part: String, among whole: String) -> Double? {
+        guard let count = Double(part), let all = Double(whole), all > 0 else {
+            return nil
+        }
+        return count / all
     }
 
     /// Reads a whole number, as a workbook may write one with a decimal point.

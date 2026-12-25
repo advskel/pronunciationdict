@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "sources": [
     {
       "code": "override",
@@ -187,6 +187,15 @@
       "version": "accepted chunks in data/generated/, listed in log.jsonl",
       "license": "CC-BY-SA-4.0",
       "credit": "Made by an AI model for this dictionary, not checked by a person",
+      "files": []
+    },
+    {
+      "code": "pinyin",
+      "name": "Pinyin rules",
+      "url": "https://github.com/advskel/pronunciationdict/blob/main/docs/spec/03-pronunciation.md",
+      "version": "the table of 03-pronunciation.md, section 3.7, and the names listed in data/pinyin.tsv",
+      "license": "CC-BY-SA-4.0",
+      "credit": "This dictionary's own table of how an American says each syllable of a Chinese name",
       "files": []
     },
     {

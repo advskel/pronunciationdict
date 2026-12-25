@@ -158,6 +158,7 @@ internal struct FixtureRunnerTests {
         for list in ["census_last_names", "census_first_names", "word_frequency"] {
             try root.write(Data("zebra\t1\n".utf8), to: "\(list).tsv")
         }
+        try root.write(Data(BuildFixture.chineseList.utf8), to: "pinyin.tsv")
         #expect(throws: PipelineError.missingInput("data/fixtures/drops.tsv")) {
             try runner.build(to: root.url.appendingPathComponent("d.sqlite"))
         }

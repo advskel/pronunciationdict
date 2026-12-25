@@ -106,6 +106,13 @@ internal enum KitConstants {
     /// over (D-351, D-353).
     internal static let generatedSource = "generated"
 
+    /// P-SRC: the code of the table of pinyin syllables, "Pinyin rules" (REQ-CONV-7, D-485).
+    internal static let pinyinSource = "pinyin"
+
+    /// REQ-WF-7: the confidence of a guess by the table of pinyin syllables, that of the source
+    /// `pinyin` alone.
+    internal static let pinyinConfidence = 0.9
+
     /// P-SRCH-7: the range of a key's popularity, from the lowest figure, which is also the
     /// figure with no data, to the figure of rank 1; read by the store and the pipeline
     /// (REQ-ARCH-6, D-354).
@@ -155,6 +162,13 @@ internal enum KitConstants {
     /// REQ-IPA-11: the sounds of that letter.
     internal static let pluralSounds: Set<[String]> = [["s"], ["z"]]
 
+    /// P-PIN-1: the most syllables of a word the dictionary lacks that is read as pinyin (D-488).
+    internal static let longestUnknownPinyin = 3
+
+    /// P-PIN-2: the most syllables between two apostrophes, hyphens, or spaces of a name in
+    /// pinyin.
+    internal static let longestPinyin = 6
+
     /// P-SRCH-3: the shortest query, in letters and digits of its search key, that may take one
     /// edit (D-236).
     internal static let oneEditLength = 3
@@ -182,6 +196,27 @@ internal enum KitConstants {
     /// P-SRCH-5: the lowest popularity of an automatic correction (D-245).
     internal static let automaticCorrectionPopularity = 64
 
+    /// P-SRCH-5: the lowest popularity of an automatic correction that costs more than a tiny
+    /// slip, that of about the 3,000 most common words and names (D-490).
+    internal static let commonCorrectionPopularity = 110
+
+    /// P-SRCH-5: the highest cost of a tiny slip, 0.5, in half-points (D-490).
+    internal static let tinySlipCost = 1
+
+    /// P-SRCH-12: how much more popular the right word of a phrase must be than the word typed,
+    /// 20, about three times as frequent (P-SRCH-7, D-489).
+    internal static let phraseSlipMargin = 20
+
+    /// P-SRCH-12: how many whole keys near a query, and how many that begin with it, are looked
+    /// through for the phrase.
+    internal static let phraseSlipMatches = 20
+
+    /// P-SRCH-12: the fewest letters of the right word of a phrase with a slip.
+    internal static let shortestSlippedWord = 3
+
+    /// P-SRCH-12: the fewest letters typed of a phrase's last word that is cut short.
+    internal static let shortestCutWord = 2
+
     /// P-SRCH-5: how much more popular a match at most 0.5 dearer must be to stop an automatic
     /// correction, 42, ten times as frequent (P-SRCH-7, D-307).
     internal static let automaticCorrectionRivalMargin = 42
@@ -202,6 +237,34 @@ internal enum KitConstants {
 
     /// P-WF-3: how many of a base's pronunciations are carried over.
     internal static let carriedPronunciations = 2
+
+    /// P-WF-4: the little words of a name, which take no stress in one (REQ-WF-8, D-491).
+    internal static let littleWords: Set<String> = [
+        "of", "the", "and", "a", "an", "de", "du", "da", "di", "del", "della", "des", "la", "le",
+        "el", "al", "von", "van", "der", "den", "ibn", "bin", "bint",
+    ]
+
+    /// P-WF-4: the little words that are a name of their own where they open one: *Al Gore*, *Van
+    /// Morrison*.
+    internal static let namesWhenFirst: Set<String> = ["al", "van", "del", "des", "den", "der"]
+
+    /// P-WF-5: how the rank of each numeral after a name is said, from "the First" (REQ-WF-9,
+    /// D-491).
+    internal static let ordinals: [(word: String, sound: String)] = [
+        ("First", "ðə ˈfɝst"), ("Second", "ðə ˈsɛkənd"), ("Third", "ðə ˈθɝd"),
+        ("Fourth", "ðə ˈfɔɹθ"), ("Fifth", "ðə ˈfɪfθ"), ("Sixth", "ðə ˈsɪksθ"),
+        ("Seventh", "ðə ˈsɛvənθ"), ("Eighth", "ði ˈeɪtθ"), ("Ninth", "ðə ˈnaɪnθ"),
+        ("Tenth", "ðə ˈtɛnθ"), ("Eleventh", "ði ɪˈlɛvənθ"), ("Twelfth", "ðə ˈtwɛlfθ"),
+        ("Thirteenth", "ðə ˌθɝˈtinθ"), ("Fourteenth", "ðə ˌfɔɹˈtinθ"),
+        ("Fifteenth", "ðə ˌfɪfˈtinθ"), ("Sixteenth", "ðə ˌsɪkˈstinθ"),
+        ("Seventeenth", "ðə ˌsɛvənˈtinθ"), ("Eighteenth", "ði ˌeɪˈtinθ"),
+        ("Nineteenth", "ðə ˌnaɪnˈtinθ"), ("Twentieth", "ðə ˈtwɛntiəθ"),
+        ("Twenty-first", "ðə ˌtwɛntiˈfɝst"), ("Twenty-second", "ðə ˌtwɛntiˈsɛkənd"),
+        ("Twenty-third", "ðə ˌtwɛntiˈθɝd"),
+    ]
+
+    /// P-WF-5: names whose last letter is said as a letter, by their search keys (D-491).
+    internal static let namesWithLetters: Set<String> = ["malcolmx", "lilnasx"]
 
     /// P-CONF-4: a derived pronunciation's confidence, as a share of its base's.
     internal static let inflectionConfidence = 0.9

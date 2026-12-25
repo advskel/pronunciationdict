@@ -20,6 +20,9 @@ internal struct NameLists: Sendable {
             let key = SpellingKeys.searchKey(entry.name)
             index[key, default: NameRanks()].surname = min(
                 index[key]?.surname ?? entry.rank, entry.rank)
+            // REQ-MRG-14: of two names with one key, the more common one's share.
+            let known = index[key]?.asianShare
+            index[key]?.asianShare = known ?? entry.asianShare
         }
         for entry in givenNames {
             let key = SpellingKeys.searchKey(entry.name)
