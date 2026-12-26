@@ -2716,17 +2716,18 @@ milestone begins; until then the spec describes the app as it is.
   for the whole run where the present form would take 1 GB. A file that
   was checked once is known by its hash, so that the tests of
   `data/generated/` stay under a minute.
-- [ ] **The pilot:** the 283 test names; the 600 full names of planning,
+- [x] **The pilot:** the 283 test names; the 600 full names of planning,
   put in git with what the guide says; then 10,000 names from every
   group and region and 3,000 people. 50 names and 20 people drawn at
   random, with pictures of the new cards, go to the owner.
 - [ ] **A dictionary of full size** for a test: all names of the list
   with stand-in sounds, never committed, timed on the Mac and on the
-  owner's iPhone before the large run.
+  owner's iPhone before the large run. *On the Mac: suggestions p95 12.8
+  to 13.1 ms (December 26, 2026). The iPhone waits for the owner.*
 - [x] **The build:** the whole dictionary with the pilot's names. The
   20,000 most popular searches, slips in common words, the evaluation,
   and `compare`, each before and after, every change explained.
-- [ ] Data Sources, `licenses/`, `data/sources.json`, the `/generate`
+- [x] Data Sources, `licenses/`, `data/sources.json`, the `/generate`
   skill, `docs/history.md`, `README.md`, `TODO.md`, and `CLAUDE.md`
   follow.
 
@@ -2819,8 +2820,8 @@ JMnedict's license asks of every later update (D-496).
 
 ### M35 — Every missing name: the run
 
-**Goal:** 5,582,647 names and 285,180 well-known people are asked, and
-the dictionary holds them.
+**Goal:** the 5,553,416 names and 278,255 well-known people that M34's
+pilot left are asked, and the dictionary holds them.
 
 **Spec:** `08` §2, §3 and `05` §5, as M34 left them; D-494 to D-503.
 
@@ -2833,6 +2834,11 @@ the dictionary holds them.
   with the hidden names' score for each region of the world.
 - [ ] The lines without an answer asked a last time, then listed in the
   report with those that the AI calls no name.
+- [ ] **A build that fits the Mac:** at full size `build` was stopped after
+  42 minutes, at 33 GB of swap on 24 GB of memory (M34). It keeps every
+  name as an entry until the end; the names of the direct calls have to
+  go into `rare_name` without that. Before the run, with M34's
+  stand-ins (`data/work/m34/scripts/standin.py`).
 - [ ] **The build:** the whole dictionary, compared with M34's as M34
   compared its own; the budgets on the Mac and the owner's iPhone; 100
   new cards read. The file is committed at most three times, since each

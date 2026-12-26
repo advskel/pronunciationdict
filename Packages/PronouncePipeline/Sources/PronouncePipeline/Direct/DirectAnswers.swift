@@ -1,5 +1,6 @@
 import Foundation
 import PronounceKit
+import Synchronization
 
 /// The saved answers of a direct list, in the short form, `data/direct/<list>/` (REQ-GEN-12).
 internal struct DirectAnswers: Sendable {
@@ -154,24 +155,45 @@ internal struct DirectAnswers: Sendable {
 
     /// The records of every name with a sound, none of them reviewed (REQ-GEN-7).
     ///
+    /// Each file is read on its own, on every core: the checks take a tenth of a millisecond for a
+    /// line, and there will be millions (D-494).
+    ///
     /// - Returns: The records, in the order they were asked.
     /// - Throws: `PipelineError.unreadableFile` for a line that the checks refuse.
     internal func records() throws(PipelineError) -> [Record] {
+        let files = files()
+        let results = Mutex<[Result<[Record], PipelineError>]>(
+            Array(repeating: .success([]), count: files.count))
+        DispatchQueue.concurrentPerform(iterations: files.count) { index in
+            let result = Result { () throws(PipelineError) in try records(of: files[index]) }
+            results.withLock { $0[index] = result }
+        }
         var records: [Record] = []
-        for file in files() {
-            for line in try lines(of: file) {
-                let name = ShortAnswer.name(of: line)
-                switch ShortAnswer.read(line, for: name) {
-                case .noName:
-                    continue
+        for result in results.withLock(\.self) {
+            records += try result.get()
+        }
+        return records
+    }
 
-                case .record(let record):
-                    records.append(ChunkCheck.unreviewed(record, detail: ""))
+    /// The records of one file.
+    ///
+    /// - Parameter file: The file.
+    /// - Returns: The records, in the file's order.
+    /// - Throws: `PipelineError`, as `records()` does.
+    private func records(of file: URL) throws(PipelineError) -> [Record] {
+        var records: [Record] = []
+        for line in try lines(of: file) {
+            let name = ShortAnswer.name(of: line)
+            switch ShortAnswer.read(line, for: name) {
+            case .noName:
+                continue
 
-                case .refused:
-                    guard line == Self.unanswered(name) else {
-                        throw .unreadableFile(file: file.path, reason: "a refused line: \(line)")
-                    }
+            case .record(let record):
+                records.append(ChunkCheck.unreviewed(record, detail: ""))
+
+            case .refused:
+                guard line == Self.unanswered(name) else {
+                    throw .unreadableFile(file: file.path, reason: "a refused line: \(line)")
                 }
             }
         }
