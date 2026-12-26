@@ -2723,7 +2723,10 @@ milestone begins; until then the spec describes the app as it is.
 - [ ] **A dictionary of full size** for a test: all names of the list
   with stand-in sounds, never committed, timed on the Mac and on the
   owner's iPhone before the large run. *On the Mac: suggestions p95 12.8
-  to 13.1 ms (December 26, 2026). The iPhone waits for the owner.*
+  to 13.1 ms (December 26, 2026). On the owner's iPhone, in one night: full size 17.06 ms, the pilot's
+  dictionary 16.47, and M33's app 16.65, which had taken 12.79 the day
+  before; so the phone was slower and the size costs about half a
+  millisecond, but the limit of 16 is not shown to hold. To be run again.*
 - [x] **The build:** the whole dictionary with the pilot's names. The
   20,000 most popular searches, slips in common words, the evaluation,
   and `compare`, each before and after, every change explained.
