@@ -341,7 +341,7 @@ files in git, and the documents.
 - [ ] **M22** Release — in progress; build 12 is uploaded and the dictionary is in release `v1.0` (2026-12-23); next are the TestFlight check of build 12, new screenshots and a screen recording, the reply to App Review, and the submission, which wait for the owner (`docs/release.md`)
 - [x] **M32** Names from around the world — 2026-12-24, commit "M32: names from around the world"
 - [x] **M33** Chinese names, full names, and corrections — 2026-12-25, commit "M33: Chinese names, full names, and corrections"
-- [ ] **M34** Every missing name: the code and a pilot
+- [x] **M34** Every missing name: the code and a pilot — 2026-12-26, last code commit `017ae71b`
 - [ ] **R8** Review: names from around the world, full names, and every missing name (M32 to M34) *(review)*
 - [ ] **M35** Every missing name: the run
 - [ ] **M23** Bring your own key for AI answers (after version 1)
@@ -2720,13 +2720,12 @@ milestone begins; until then the spec describes the app as it is.
   put in git with what the guide says; then 10,000 names from every
   group and region and 3,000 people. 50 names and 20 people drawn at
   random, with pictures of the new cards, go to the owner.
-- [ ] **A dictionary of full size** for a test: all names of the list
+- [x] **A dictionary of full size** for a test: all names of the list
   with stand-in sounds, never committed, timed on the Mac and on the
-  owner's iPhone before the large run. *On the Mac: suggestions p95 12.8
-  to 13.1 ms (December 26, 2026). On the owner's iPhone, in one night: full size 17.06 ms, the pilot's
-  dictionary 16.47, and M33's app 16.65, which had taken 12.79 the day
-  before; so the phone was slower and the size costs about half a
-  millisecond, but the limit of 16 is not shown to hold. To be run again.*
+  owner's iPhone before the large run. *Suggestions p95 12.8 to 13.1 ms
+  on the Mac, and 15.91 ms of 16 on the iPhone (build 19, December 26,
+  2026): it holds, with almost nothing to spare. Builds 15 to 18 lacked
+  two of the Release build's settings and do not count.*
 - [x] **The build:** the whole dictionary with the pilot's names. The
   20,000 most popular searches, slips in common words, the evaluation,
   and `compare`, each before and after, every change explained.
@@ -2842,6 +2841,10 @@ pilot left are asked, and the dictionary holds them.
   name as an entry until the end; the names of the direct calls have to
   go into `rare_name` without that. Before the run, with M34's
   stand-ins (`data/work/m34/scripts/standin.py`).
+- [ ] **Faster suggestions for several words:** at full size they take
+  p95 17.04 ms on the owner's iPhone, and all suggestions together 15.91
+  of 16 (build 19), too close for the real names to be sure of it. Time
+  each step first, on the Mac and then on the phone.
 - [ ] **The build:** the whole dictionary, compared with M34's as M34
   compared its own; the budgets on the Mac and the owner's iPhone; 100
   new cards read. The file is committed at most three times, since each

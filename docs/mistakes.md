@@ -89,3 +89,11 @@ is ever written here (D-434).
   longer applied: descriptions and a sound were gone. The comparison after the build caught it before the commit.
   **Instead:** before offering a rule about spellings, list every entry it would change, and look for each among the
   files keyed by spelling (`data/review/`, `data/categories/`, `data/overrides.jsonl`).
+- **Four builds for the iPhone lacked two of build 14's settings, and the phone got the blame.** Builds 15 to 18 were
+  made without `SWIFT_COMPILATION_MODE=wholemodule` and `GCC_OPTIMIZATION_LEVEL=s`; `docs/release.md` says only "with
+  the Release build's optimization", and I wrote the command from that. They took p95 16.3 to 17.1 ms where build 14
+  took 12.79. The build made to compare, M33's code, had the same fault, so it seemed to prove the phone slower; I
+  told the owner so and wrote it in three documents. The owner ran the check three times more than needed. It was
+  also logged here only when the owner asked, a run later.
+  **Instead:** build for the phone only with `.claude/scripts/phone-build.sh`. Before a timing is explained by the
+  phone, run the very build that was measured before, not a new one of the same code, and compare the two commands.
