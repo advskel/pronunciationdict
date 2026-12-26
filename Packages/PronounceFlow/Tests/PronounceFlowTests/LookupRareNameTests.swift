@@ -105,4 +105,40 @@ internal struct LookupRareNameTests {
         let keys = [Self.row("Zhenyi", 20), Self.row("Zhenyu", 120)]
         #expect(try await Self.offered("Zhenyi", from: ["generated"], keys: keys).isEmpty)
     }
+
+    @Test(arguments: [
+        ("siences", false, false), ("sienced", false, false), ("Sience's", false, true),
+        ("siences", true, true),
+    ])
+    internal func `REQ-WF-1 D-504 a rare name has a possessive and no other form`(
+        typed: String, isListed: Bool, isBuilt: Bool
+    ) async throws {
+        let name = try TestEntries.entry(
+            "Sience", .name, [TestEntries.american("ˈsaɪəns", ["generated"])])
+        // No key near the query, so that nothing is corrected.
+        let keys = [Self.row("Sience", 1, isListed: isListed), Self.row("Zebra", 100)]
+        let reader = StubReader(["sience": [name]], error: nil, keys: keys)
+        let keyList = KeyListLoader()
+        await keyList.start(reading: reader)
+        let outcome = try await Lookup(reader: reader, keyList: keyList)
+            .outcome(for: typed, correcting: true, turnedDown: [])
+        #expect(outcome.entries.map(\.spelling) == (isBuilt ? [typed] : []))
+    }
+
+    @Test
+    internal func `REQ-WF-1 D-504 a word from a source has its forms beside a rare name`()
+        async throws
+    {
+        let name = try TestEntries.entry(
+            "Zorb", .name, [TestEntries.american("zɔɹp", ["generated"])])
+        let word = try TestEntries.entry(
+            "zorb", .word, [TestEntries.american("zɔɹb", ["wiktionary"])])
+        let reader = StubReader(
+            ["zorb": [name, word]], error: nil, keys: [Self.row("zorb", 1, isListed: false)])
+        let keyList = KeyListLoader()
+        await keyList.start(reading: reader)
+        let outcome = try await Lookup(reader: reader, keyList: keyList)
+            .outcome(for: "zorbs", correcting: true, turnedDown: [])
+        #expect(outcome.entries.first?.pronunciations.map(\.ipa) == ["zɔɹbz"])
+    }
 }

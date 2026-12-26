@@ -176,3 +176,4 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | 2026-12-25 | M34's first rules: a surname on its own card (REQ-UI-9, D-498), the hint above a rare name (REQ-FLOW-3, REQ-READ-7, P-SRCH-13, D-497), and three more marks in a native form (REQ-IPA-9, REQ-ENT-10, REQ-REC-3, D-499). |
 | 2026-12-25 | A table of its own for rare names, schema version 5 (REQ-DB-1, -2, -11, REQ-READ-1, -6, -7, -8, REQ-SRCH-2, D-494). |
 | 2026-12-25 | Names asked by direct calls (REQ-GEN-12, P-GEN-13, D-501, D-502), the test of full names (REQ-GEN-13), the lists of well-known people and of missing names (REQ-GEN-14, -15, P-GEN-14, REQ-IDX-5, D-494, D-495), and the tables of names they come from (REQ-SRC-5, D-496). |
+| 2026-12-26 | D-504 added, with the owner: a rare name has no plural or past tense (REQ-WF-1). |

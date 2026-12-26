@@ -79,7 +79,9 @@ extension Lookup {
     {
         var basesRead: [(base: InflectionBase, entries: [Entry])] = []
         for base in InflectionBase.candidates(of: typed) {
-            basesRead.append((base, try await exact.entries(for: base.text)))
+            let entries = try await exact.entries(for: base.text)
+            basesRead.append(
+                (base, await withoutRareNames(entries, base: base.text, typed: typed)))
         }
         return await WordForms.inflection(
             of: typed, bases: basesRead, skipsGeneratedOnly: skipsGeneratedOnly)
