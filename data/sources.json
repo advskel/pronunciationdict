@@ -1,6 +1,5 @@
 {
   "date": "2026-12-25",
-  "revision": 2,
   "sources": [
     {
       "code": "override",
@@ -400,6 +399,86 @@
       ]
     },
     {
+      "code": "wikidata_known",
+      "name": "Wikidata people with articles in ten or more Wikipedias",
+      "url": "https://www.wikidata.org/",
+      "version": "query answered 2026-12-25 by QLever",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0: the descriptions of well-known people",
+      "files": [
+        {
+          "name": "names-en-2026-12-25.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fh+%3Fn+%3Fl+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wikibase%3Asitelinks+%3Fn+.+FILTER%28%3Fn+%3E%3D+10%29+%3Fh+rdfs%3Alabel+%3Fl+.+FILTER%28LANG%28%3Fl%29%3D%22en%22%29+%7D&action=tsv_export",
+          "sha256": "111e12ab235a8273e8cf31b47d6dec45703df8b8ca418be51797a78d06c2357d"
+        },
+        {
+          "name": "names-mul-2026-12-25.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fh+%3Fn+%3Fl+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wikibase%3Asitelinks+%3Fn+.+FILTER%28%3Fn+%3E%3D+10%29+%3Fh+rdfs%3Alabel+%3Fl+.+FILTER%28LANG%28%3Fl%29%3D%22mul%22%29+%7D&action=tsv_export",
+          "sha256": "858bfeaa76dbb43c5632b8241e9d0403d4397ff39fd52b3e71f92f0e44d91b9c"
+        },
+        {
+          "name": "about-2026-12-25.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fh+%3Fd+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wikibase%3Asitelinks+%3Fn+.+FILTER%28%3Fn+%3E%3D+10%29+%3Fh+schema%3Adescription+%3Fd+.+FILTER%28LANG%28%3Fd%29%3D%22en%22%29+%7D&action=tsv_export",
+          "sha256": "f79c8f5ad9eb250817f9ff6ff017511ef6c0f03b7326cd0959580409bbdadc14"
+        },
+        {
+          "name": "titles-2026-12-25.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fh+%3Ft+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wikibase%3Asitelinks+%3Fn+.+FILTER%28%3Fn+%3E%3D+10%29+%3Fa+schema%3Aabout+%3Fh+%3B+schema%3AisPartOf+%3Chttps%3A%2F%2Fen.wikipedia.org%2F%3E+%3B+schema%3Aname+%3Ft+.+%7D&action=tsv_export",
+          "sha256": "ef4a1d296dc5c92476806058423e5071ee6bfb276d4f6e68cc8c1d6b7fb1c209"
+        },
+        {
+          "name": "countries-2026-12-25.tsv",
+          "url": "https://qlever.dev/api/wikidata?query=PREFIX+wd%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fentity%2F%3E+PREFIX+wdt%3A+%3Chttp%3A%2F%2Fwww.wikidata.org%2Fprop%2Fdirect%2F%3E+PREFIX+wikibase%3A+%3Chttp%3A%2F%2Fwikiba.se%2Fontology%23%3E+PREFIX+rdfs%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23%3E+PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E+SELECT+%3Fh+%3Fc+%3Fl+WHERE+%7B+%3Fh+wdt%3AP31+wd%3AQ5+%3B+wikibase%3Asitelinks+%3Fn+.+FILTER%28%3Fn+%3E%3D+10%29+%3Fh+wdt%3AP27+%3Fc+.+%3Fc+rdfs%3Alabel+%3Fl+.+FILTER%28LANG%28%3Fl%29%3D%22en%22%29+%7D&action=tsv_export",
+          "sha256": "fa2f7eccf6dc72d534c6385f14d35509e8f8a8fc7e0f99f5212bac534df1a16f"
+        }
+      ]
+    },
+    {
+      "code": "wikidata_everyone",
+      "name": "Wikidata's names, counted",
+      "url": "https://www.wikidata.org/",
+      "version": "the names of every person and every name item, asked of QLever 2026-12-25 and counted",
+      "license": "CC0-1.0",
+      "credit": "Wikidata, under CC0 1.0: which names people bear, how many people, and in which countries",
+      "files": [
+        {
+          "name": "names-2026-12-26.tsv.gz",
+          "url": "https://qlever.dev/api/wikidata",
+          "sha256": "e22099e32b8cdcdb1064f6175e8d30d8f49f9f67494aec599aa53e9ef65bcd2b"
+        }
+      ]
+    },
+    {
+      "code": "jmnedict",
+      "name": "JMnedict",
+      "url": "https://www.edrdg.org/enamdict/enamdict_doc.html",
+      "version": "2026-12-25",
+      "license": "CC-BY-SA-4.0",
+      "credit": "JMnedict, the property of the Electronic Dictionary Research and Development Group (edrdg.org), used in conformance with the Group's license, CC BY-SA 4.0: Japanese names, written in Latin letters, and their characters",
+      "files": [
+        {
+          "name": "JMnedict-2026-12-25.xml.gz",
+          "url": "https://www.edrdg.org/pub/Nihongo/JMnedict.xml.gz",
+          "sha256": "121b33703b8a8fc26457ab425522a6ec89d413b28a274b87853908c67a6bef54"
+        }
+      ]
+    },
+    {
+      "code": "openalex",
+      "name": "OpenAlex",
+      "url": "https://openalex.org/",
+      "version": "the author files of October 14, 2026, counted",
+      "license": "CC0-1.0",
+      "credit": "OpenAlex, by OurResearch, under CC0 1.0: which names the authors of scholarly works bear, how many of them, and in which countries; nothing about any one author",
+      "files": [
+        {
+          "name": "names-2026-10-14.tsv.gz",
+          "url": "https://openalex.s3.amazonaws.com/data/jsonl/authors/manifest.json",
+          "sha256": "94766c301ed1cabfb71f0c28e4b4e786e9a21705b0728c0fa159f313c43f8d25"
+        }
+      ]
+    },
+    {
       "code": "wikidata_universes",
       "name": "Wikidata fictional names by universe",
       "url": "https://www.wikidata.org/",
@@ -529,5 +608,6 @@
         }
       ]
     }
-  ]
+  ],
+  "revision": 3
 }

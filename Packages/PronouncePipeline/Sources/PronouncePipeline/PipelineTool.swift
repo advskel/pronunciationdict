@@ -18,7 +18,8 @@ internal struct PipelineTool: AsyncParsableCommand {
             FetchCommand.self, ImportCommand.self, BuildCommand.self, FixtureCommand.self,
             ReportCommand.self, CategoriesCommand.self, CheckCategoriesCommand.self,
             ReviewCommand.self, CheckReviewCommand.self, ReviewEvidenceCommand.self,
-            GapsCommand.self, CheckGeneratedCommand.self, EvaluateCommand.self,
+            AskCommand.self, ListNamesCommand.self, GapsCommand.self, CheckGeneratedCommand.self,
+            EvaluateCommand.self,
             CompareCommand.self,
         ]
     )

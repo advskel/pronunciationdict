@@ -116,14 +116,27 @@ public struct KeyMatcher: Sendable {
     public func correctionMatches(of query: String, count: Int, skipping: Set<String> = [])
         -> [KeyMatch]
     {
-        let key = SpellingKeys.searchKey(query)
-        let edits = Self.allowedEdits(for: query)
+        wholeKeyMatches(
+            of: query, edits: Self.allowedEdits(for: query), count: count, skipping: skipping)
+    }
+
+    /// The whole keys within some edits of a query, best first.
+    ///
+    /// - Parameters:
+    ///   - query: What the user submitted.
+    ///   - edits: The most edits; the fewer, the faster.
+    ///   - count: The most matches to return.
+    ///   - skipping: Keys to leave out.
+    /// - Returns: The matches; none for no edits.
+    internal func wholeKeyMatches(
+        of query: String, edits: Int, count: Int, skipping: Set<String>
+    ) -> [KeyMatch] {
         guard edits > 0, count > 0 else {
             return []
         }
         var walk = TypoWalk(
             list: list,
-            query: key.unicodeScalars.map(\.value),
+            query: SpellingKeys.searchKey(query).unicodeScalars.map(\.value),
             edits: edits,
             picks: MatchPicks(list: list, capacity: count, skipping: skipping),
             wholeKeys: true

@@ -1,7 +1,7 @@
 ---
 name: generate
-description: Run chunks of bulk AI answers end to end (D-322, D-343) - gaps, one pronunciation-generator subagent per chunk with up to P-GEN-9 at once, check-generated, and a commit for each accepted chunk; or the chunks of the category pass (REQ-CAT-6) or of a list of the review (REQ-REV). Use when the user types /generate.
-argument-hint: "[categories, or review [list]] [count of chunks, or all; default 1]"
+description: Run chunks of bulk AI answers end to end (D-322, D-343) - gaps, one pronunciation-generator subagent per chunk with up to P-GEN-9 at once, check-generated, and a commit for each accepted chunk; the chunks of the category pass (REQ-CAT-6) or of a list of the review (REQ-REV); or the direct calls for missing names and well-known people (REQ-GEN-12). Use when the user types /generate.
+argument-hint: "[categories, review [list], or direct [list]] [count of chunks, or all; default 1]"
 model: claude-opus-5-6
 effort: medium
 ---
@@ -12,8 +12,8 @@ one, depending on the version of Claude Code (PLAN.md §2.0). -->
 Run **$ARGUMENTS** chunks of AI answers (blank means 1), up to P-GEN-9 (100) at once, as D-322,
 D-343, D-344, and REQ-GEN-1 to -6 say. This skill also takes `all`, its own shorthand for no
 count: keep going until `gaps` has no gaps left, the weekly limit cuts the run off, or P-GEN-8
-stops it (step 3), whichever comes first. `categories`, or `review` with or without a list, before
-the count picks another kind of chunk (the last two sections). Any other argument that is not a
+stops it (step 3), whichever comes first. `categories`, `review`, or `direct`, the last two with or without a
+list, before the count picks another kind of chunk (the last three sections). Any other argument that is not a
 whole number from 1 is refused in one line, before the power gate. Commands run from the
 repository's root; `pp` below is
 `swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline`.
@@ -134,3 +134,23 @@ the chunks are those of `05` §4.2, run as the category pass's are, with these d
   `say` each chunk's `.seen` file, which names the lines it covered (REQ-REV-14). The tests to pass
   first are those of `--filter ReviewData` (D-469, which the body names with REQ-REV-3).
 - An answer that names the AI's maker or its model (D-312) has that part taken out by hand.
+
+## Direct calls
+
+With `direct` as the first word (`/generate direct known-people all`; no list means `known-people`,
+then `missing-names`), the names of REQ-GEN-14 and -15 are asked by `pp ask`, which starts `claude -p`
+for each chunk; no subagent and no workflow is used.
+
+1. Run the power gate, as above. Tell the owner the share of the week's limit at which the run will
+   stop: 80% unless they named another (P-GEN-13).
+2. When `data/work/direct/<list>.tsv` is missing, or older than the last build, write it with
+   `pp list-names <list>`.
+3. Run `pp ask <list> --chunks <n>`, without `--chunks` for `all`, in the background, and with
+   `--share <percent>` when the owner named a share. It checks and saves each chunk by itself, and says
+   why it stopped. Started again, it goes on where it stopped.
+4. When it stops, run `swift test --package-path Packages/PronouncePipeline --filter DirectData`. When
+   it passes, commit `data/direct/` alone, on `main`, in one commit for the run, with the message
+   `AI answers: <list>, chunks <first> to <last>` and a body naming REQ-GEN-12 and the counts. It needs
+   no `make check` (D-322). Never push.
+5. A chunk refused for its hidden names stops the run: report its hidden names and their answers, and
+   do not lower the mark.

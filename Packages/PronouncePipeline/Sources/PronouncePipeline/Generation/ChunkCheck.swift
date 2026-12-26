@@ -117,7 +117,7 @@ internal struct ChunkCheck: Sendable {
     ///   - match: Its match.
     ///   - kinds: The kinds it may have.
     /// - Returns: The record, or nil when the answer is invalid.
-    private static func record(_ answer: String, match: GapMatch, kinds: Set<EntryKind>)
+    internal static func record(_ answer: String, match: GapMatch, kinds: Set<EntryKind>)
         -> Record?
     {
         guard let record = try? AnswerCheck.check(lines: [answer], query: match.key).first else {
@@ -133,7 +133,7 @@ internal struct ChunkCheck: Sendable {
     ///   - record: The record.
     ///   - detail: The whole name its line gives, or no text.
     /// - Returns: The same record, not reviewed.
-    private static func unreviewed(_ record: Record, detail: String) -> Record {
+    internal static func unreviewed(_ record: Record, detail: String) -> Record {
         let pronunciations = record.pronunciations.map { pronunciation in
             RecordPronunciation(
                 ipa: pronunciation.ipa,

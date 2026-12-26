@@ -30,7 +30,7 @@ thirteen sources:
 - a hand-checked override list;
 - this project's own table of pinyin syllables, for Chinese names;
 - AI answers for the words, names (nearly half a million from around the
-  world), and places the others lack, and in
+  world, and more to come), well-known people, and places the others lack, and in
   place of a few thousand pronunciations that two AI reviews agreed are
   wrong in a source, made in bulk, checked against hidden known words,
   and marked "May be wrong".
@@ -41,7 +41,9 @@ and town populations, and, to choose what the AI answers, the FDA's
 approved drugs and Wikidata's brands, US natural features and counties,
 food and drink, fiction and myth, people's names, and fictional names
 with the world each is from (with MTGJSON's, and a list of this
-project's own). Wikidata also describes the brands.
+project's own), and the names that Wikidata's people, OpenAlex's
+authors, and JMnedict's Japanese names add. Wikidata also describes the
+brands and the well-known people.
 
 The app suggests words and names while you type, forgiving typos, looks
 a word up, shows a card for each way it is said with everything it

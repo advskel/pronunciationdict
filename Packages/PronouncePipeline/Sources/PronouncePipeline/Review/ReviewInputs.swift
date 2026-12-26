@@ -24,6 +24,9 @@ internal struct ReviewInputs: Sendable {
     /// The names that the answers of `world-names` add (REQ-REV-17, D-476).
     internal var worldNames = AddedNames.empty
 
+    /// The search keys of the names of the direct calls, which get no second look (D-503).
+    internal var unreviewedKeys: Set<String> = []
+
     /// Reads the accepted answers of a folder.
     ///
     /// - Parameters:

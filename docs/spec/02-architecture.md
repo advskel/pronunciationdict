@@ -62,6 +62,7 @@ data/
   drops.tsv                  hand-checked pronunciations the merge removes from their source (D-188)
   pinyin.tsv                 hand-checked Chinese names that nothing marks as such (REQ-MRG-14, D-485)
   generated/                 bulk AI answers and their instructions
+  direct/                    answers of the direct calls, in the short form (REQ-GEN-12)
   categories/                the AI pass's kinds, its instructions, and the series' names (REQ-CAT)
   review/                    the AI review's answers and instructions (REQ-REV)
   fictional-names.tsv        fictional names listed by hand (D-403)

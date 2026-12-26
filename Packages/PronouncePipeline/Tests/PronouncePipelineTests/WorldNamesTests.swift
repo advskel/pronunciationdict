@@ -220,6 +220,19 @@ internal struct WorldNamesTests {
     }
 
     @Test
+    internal func `REQ-GEN-12 D-503 a name of the direct calls gets no second look`() throws {
+        let name = try MergeFixture.name("generated", "Nasywa", ["nɑˈsiwə"])
+        var merger = Merger(names: MergeFixture.names, wordRanks: [:])
+        merger.reviewed.worldNames = AddedNames(spellings: ["Nasywa"])
+        merger.reviewed.answers = SpellingAnswers([], seen: [])
+        #expect(try merger.merge([name]).spellings.sayLines.map(\.subject) == ["Nasywa"])
+        merger.reviewed.unreviewedKeys = ["nasywa"]
+        let merged = try merger.merge([name])
+        #expect(merged.spellings.sayLines.isEmpty)
+        #expect(merged.entries.map(\.entry.spelling) == ["Nasywa"])
+    }
+
+    @Test
     internal func `REQ-MRG-12 D-470 an added name replaces the word of a longer name`() throws {
         let records = try [
             MergeFixture.specific(

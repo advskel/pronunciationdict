@@ -21,7 +21,11 @@ narrative universe and its Pokémon species (CC0 1.0) and MTGJSON's card types (
 `gaps` and the category step take fictional names and their series (D-403). Wikidata's descriptions of
 brands and businesses (CC0 1.0), not in git either, are in the dictionary: a brand's card shows one
 (D-399). So are Wikidata's native spellings of given names and family names (CC0 1.0), which a name's card
-shows (D-475); its answers about people's names only choose what to generate (D-470). The full credit lines are in
+shows (D-475); its answers about people's names only choose what to generate (D-470). So do the names of
+Wikidata's people and of OpenAlex's authors (CC0 1.0), counted without anything about any one of them
+(D-494, D-496). Its descriptions of well-known people (CC0 1.0) are on their cards (D-495), and
+JMnedict's characters (CC BY-SA 4.0, the Electronic Dictionary Research and Development Group) on those
+of Japanese names (D-496); neither is in git by itself. The full credit lines are in
 `data/sources.json`.
 
 "Converted" below means changed into the dictionary's American English IPA
@@ -45,6 +49,7 @@ shows (D-475); its answers about people's names only choose what to generate (D-
 | `data/pinyin.tsv` | CC BY-SA 4.0, as part of the dictionary's making | This project ("Pinyin rules") | Written by hand (D-485): the names that nothing marks as Chinese, or that are shared with other languages, which the table of pinyin syllables says (REQ-MRG-14); it holds no pronunciation |
 | `data/eval/testset.jsonl` | CC BY-SA 4.0 | This project; its short quotes are from the published sources each item names and links | Written for the evaluation and checked against two published sources an item (D-287); each quote is a pronunciation copied as the source prints it |
 | `data/eval/foreign-names.jsonl` | CC BY-SA 4.0 | Say How? (Library of Congress), the VOA Pronunciation Guide, and Wikipedia, by its contributors | 283 names of foreign people that two of the three say alike, each with their pronunciations converted (REQ-GEN-11, D-477) |
+| `data/eval/foreign-people.jsonl` | Public domain | VOA Pronunciation Guide, Voice of America | 600 foreign people whose whole name the guide says, its respellings converted to IPA (REQ-GEN-13, D-495) |
 | `data/eval/results/` | CC BY-SA 4.0 | This project; the answers are the engines' and the generator's (the small model's weights are credited in Licenses); the reports and score tables are ours | Written by `evaluate` (REQ-EVAL-4); the files of each dictionary source written by `evaluate --source` (D-296) have rows of their own below |
 | `data/eval/results/2026-12-19/misaki_gold.jsonl` | Apache 2.0 | Misaki pronunciation dictionaries by hexgrad | The source's records for the test items, cut from the import of `us_gold.json`: pronunciations converted; this is a changed file (Apache 2.0 §4(b)), with our scores beside them |
 | `data/eval/results/2026-12-19/misaki_gold.tsv` | Apache 2.0 | Misaki pronunciation dictionaries by hexgrad | The source's records for the test items, cut from the import of `us_gold.json`: pronunciations converted; this is a changed file (Apache 2.0 §4(b)), with our scores beside them |
@@ -66,6 +71,10 @@ shows (D-475); its answers about people's names only choose what to generate (D-
 | `data/eval/results/2026-12-19/moby.tsv` | Public domain | Moby Pronunciator II by Grady Ward, Project Gutenberg ebook 3205 | The source's records for the test items, cut from the import: Moby's symbols converted to IPA, with our scores beside them |
 | `data/generated/INSTRUCTIONS.md` | CC BY-SA 4.0 | This project | Written for the bulk generator (REQ-GEN-3, D-295) |
 | `data/generated/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project ("AI answers": made by an AI model for this dictionary, not checked by a person, D-312) | Generated in bulk, checked by `check-generated`, and saved not reviewed (REQ-GEN-4, REQ-GEN-5); the log records how each chunk was made |
+| `data/direct/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project ("AI answers": made by an AI model for this dictionary, not checked by a person, D-312) | Answers of the direct calls in their short form, with the instructions and the logs (REQ-GEN-12); the rows below are the files that are no answers |
+| `data/direct/missing-names-hidden.tsv` | CC BY-SA 4.0 | Say How? (Library of Congress), the VOA Pronunciation Guide, Wikipedia, and Wiktionary, by their contributors, and the dictionaries of `data/sources.json` | Names whose sound is known, cut from the dictionary, each with its pronunciations converted (REQ-GEN-12) |
+| `data/direct/known-people-hidden.tsv` | CC BY-SA 4.0 | Say How? (Library of Congress), the VOA Pronunciation Guide, and Wikipedia, by its contributors | Full names whose sound is known, cut from the dictionary, each with its pronunciations converted (REQ-GEN-12) |
+| `data/direct/west.tsv` | CC BY-SA 4.0 | This project | The countries of the West and Latin America, whose names are asked last (D-494), written by hand |
 | `data/categories/INSTRUCTIONS.md` | CC BY-SA 4.0 | This project | Written for the category pass (REQ-CAT-6, D-399) |
 | `data/categories/` | CC BY-SA 4.0, as part of the dictionary (REQ-LIC-2) | This project: made by an AI model for this dictionary, not checked by a person (D-399, D-406) | Which kind of thing each spelling is, its capitals, and short descriptions, checked by `check-categories`; the pronunciations it quotes are the dictionary's own |
 | `data/review/INSTRUCTIONS.md` | CC BY-SA 4.0 | This project | Written for the review (REQ-REV-2, D-432) |

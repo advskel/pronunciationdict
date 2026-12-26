@@ -130,7 +130,9 @@ internal struct InnerWords {
             known.formUnion(EntryKey.keys(of: entry).map(\.key))
         }
         var holders: [String: [Holder]] = [:]
-        for entry in entries {
+        // D-495: a well-known person whom only the AI says gives no word, or the names' own answers
+        // would get a second sound from it, now and then before their own.
+        for entry in entries where !evidence.isKnownPerson(entry) {
             for holder in Self.holders(in: entry) {
                 let key = SpellingKeys.searchKey(holder.word)
                 if key.count >= PipelineConstants.shortestInnerWord, !known.contains(key) {

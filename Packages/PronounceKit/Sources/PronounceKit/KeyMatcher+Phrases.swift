@@ -72,12 +72,18 @@ extension KeyMatcher {
     public func commonNeighbors(of query: String, popularity: Int) -> [KeyMatch] {
         let key = Array(SpellingKeys.searchKey(query))
         let isPinyin = PinyinReading(clearly: query) != nil
-        let near = correctionMatches(of: query, count: KitConstants.rareNameMatches)
-            .filter { match in
-                list.popularity(at: match.index) >= popularity + KitConstants.rareNameMargin
-                    && Self.isOneEdit(key, Array(self.key(of: match)))
-                    && !(isPinyin && PinyinReading(clearly: match.text) != nil)
-            }
+        // P-DEV-4: only one edit is asked for, since every rare name waits for this.
+        let near = wholeKeyMatches(
+            of: query,
+            edits: min(1, Self.allowedEdits(for: query)),
+            count: KitConstants.rareNameMatches,
+            skipping: []
+        )
+        .filter { match in
+            list.popularity(at: match.index) >= popularity + KitConstants.rareNameMargin
+                && Self.isOneEdit(key, Array(self.key(of: match)))
+                && !(isPinyin && PinyinReading(clearly: match.text) != nil)
+        }
         return Array(near.prefix(KitConstants.didYouMeanCount))
     }
 }

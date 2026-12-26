@@ -41,6 +41,11 @@ extension Merger {
         if wordRanks[key] == nil, origin.rare.contains(SpellingKeys.searchKey(entry.spelling)) {
             return false
         }
+        // D-495: a well-known person's whole name is found while typing by the text index, and
+        // stays out of the list in memory, as a rare name does.
+        if evidence.isKnownPerson(entry) {
+            return false
+        }
         return entry.kind != .name || popularity >= PipelineConstants.listedNamePopularity
     }
 

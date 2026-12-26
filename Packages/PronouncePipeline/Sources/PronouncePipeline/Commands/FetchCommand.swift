@@ -34,7 +34,11 @@ internal struct FetchCommand: AsyncParsableCommand {
     internal var source: String?
 
     /// Whether to crawl a new Wikipedia snapshot (D-155).
-    @Flag(help: "Crawl a new Wikipedia snapshot (with the source wikipedia), about an hour.")
+    @Flag(
+        help: """
+            Make a new snapshot: of wikipedia, about an hour, or of openalex, whose 74 GB are \
+            counted and not kept.
+            """)
     internal var crawl = false
 
     /// The repository's folder.
@@ -61,6 +65,10 @@ internal struct FetchCommand: AsyncParsableCommand {
     {
         let folder = URL(fileURLWithPath: root)
         if crawl {
+            if let table = try await nameTable(transport: transport, pause: pause, date: date) {
+                print("wrote \(table.path), SHA-256 \(table.sha256). Pin it in the manifest.")
+                return
+            }
             guard source.map(SourceCode.init) == PipelineConstants.wikipedia else {
                 throw .unknownSource(
                     code: source ?? "", known: [PipelineConstants.wikipedia.rawValue])
@@ -94,6 +102,39 @@ internal struct FetchCommand: AsyncParsableCommand {
                     throw .missingInput(path)
                 }
             }
+        }
+    }
+
+    /// Makes a new table of names, when the source is one of the two that have such a table
+    /// (D-494, D-496).
+    ///
+    /// - Parameters:
+    ///   - transport: Does the network's work.
+    ///   - pause: Waits between two requests.
+    ///   - date: The date, for the file's name.
+    /// - Returns: The table's path and hash, or nil for another source.
+    /// - Throws: `PipelineError` when a download fails or a file cannot be read or written.
+    private func nameTable(transport: any Transport, pause: any Pause, date: String)
+        async throws(PipelineError) -> (path: String, sha256: String)?
+    {
+        let folder = URL(fileURLWithPath: root)
+        switch source.map(SourceCode.init) {
+        case PipelineConstants.wikidataEveryone:
+            return try await WikidataPeopleCrawler(
+                transport: transport, pause: pause, root: folder, date: date
+            ) { print($0) }
+            .crawl()
+
+        case PipelineConstants.openAlex:
+            return try await OpenAlexCrawler(
+                transport: transport,
+                root: folder,
+                filesAtOnce: PipelineConstants.openAlexFilesAtOnce
+            ) { print($0) }
+            .crawl()
+
+        default:
+            return nil
         }
     }
 }

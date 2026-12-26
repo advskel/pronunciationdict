@@ -26,6 +26,31 @@ internal struct InnerWordsTests {
     }
 
     @Test
+    internal func `REQ-MRG-12 D-495 a well-known person of the AI gives no word and is not listed`()
+        throws
+    {
+        let name = "Akhsarbek Abaev"
+        let other = "Benedikt Orlovac"
+        var merger = Merger(names: MergeFixture.names, wordRanks: [:])
+        merger.evidence.knownPeople = [ExactText(SpellingKeys.mergeKey(name))]
+        let result = try merger.merge([
+            try MergeFixture.specific(
+                "generated", name, .person, ["ɑkˌsɑɹbɛk ɑˈbaɪəf"], context: name),
+            try MergeFixture.name("generated", "Abaev", ["əˈbɑjɛf"]),
+            // A person of the older lists still gives words, and is listed.
+            try MergeFixture.specific(
+                "generated", other, .person, ["ˈbɛnəˌdɪkt ˈɔɹləˌvɑts"], context: other),
+        ])
+        let abaev = try #require(MergeFixture.entry(result, "Abaev", .name))
+        #expect(abaev.pronunciations.map(\.ipa) == ["əˈbɑjɛf"])
+        #expect(abaev.detail == nil)
+        #expect(MergeFixture.entry(result, "Akhsarbek", .name) == nil)
+        #expect(result.searchKeys.first { $0.key == "akhsarbekabaev" }?.isListed == false)
+        #expect(MergeFixture.entry(result, "Orlovac", .name) != nil)
+        #expect(result.searchKeys.first { $0.key == "benediktorlovac" }?.isListed == true)
+    }
+
+    @Test
     internal func `D-401 the best source's longer name gives the kind, and all give the sound`()
         throws
     {

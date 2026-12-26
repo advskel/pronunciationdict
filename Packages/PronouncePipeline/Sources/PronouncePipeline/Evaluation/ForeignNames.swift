@@ -44,7 +44,10 @@ internal struct ForeignNames {
     internal func score(_ lines: [String]) -> [String] {
         var answers: [String: Record] = [:]
         for line in lines {
-            if let match = ChunkCheck.match(of: line),
+            let name = ShortAnswer.name(of: line)
+            if case .record(let record) = ShortAnswer.read(line, for: name) {
+                answers[SpellingKeys.searchKey(name)] = record
+            } else if let match = ChunkCheck.match(of: line),
                 let record = try? AnswerCheck.check(lines: [line], query: match.key).first
             {
                 answers[match.key] = record

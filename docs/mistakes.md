@@ -61,3 +61,26 @@ is ever written here (D-434).
   names another first sound (*Math*, *Arena*), which only the comparison of every entry with the last dictionary showed.
   **Instead:** before changing shared code, `grep` for every package that uses it, `PronouncePipeline` included; and
   compare every entry and sound of a new dictionary with the last one's, not only a list of searches.
+- **A background run was taken for finished when it had failed.** The command ended in `echo` and `tail`, so its exit
+  code was 0 although 11 of OpenAlex's 517 files were missing; and names with a tab or a line break inside broke the
+  table at the very end of the run.
+  **Instead:** end a background command with `exit $rc`, the code of the run itself, and read its log before using what
+  it made. A reader of foreign text splits at every kind of white space, and one file goes through the whole path,
+  the joining included, before the long run starts.
+- **A list left out thirty times what the owner had decided.** The rule for slips was written from the summary ("one
+  letter from a common name") and not from D-494 and planning's script: it dropped 507,816 names, not 17,934.
+  **Instead:** reread the decision's own text before coding a rule, and compare every count with the plan's.
+- **Full names fed the single names.** The pilot's 3,000 people went through the merge as any entry of several words
+  does, so `InnerWords` cut their names into words: 511 names got the detail "part of …", and some a second sound
+  before their own. No test showed it; comparing every entry with the last dictionary did.
+  **Instead:** when a new kind of record joins the merge, list every step that reads the records of its shape (words
+  cut out, native forms, the key list, the category step) and decide for each before the first build. Compare every
+  entry after the build, not only the counts.
+- **`try?` lost 484 of 2,999 people without a word.** An answer may name only a language, which a `name` may do and a
+  `person` may not; `try? Record(…)` dropped such a person whole. At full size it would have lost about 45,000.
+  **Instead:** never write `try?` where a record is made from an accepted answer: throw, so that the build stops. After
+  a build, count the answers that went in against the entries that came out.
+- **The hint above a rare name cost 11 ms of every lookup of one,** and nobody timed it: it looked two letters away
+  and then kept what was one letter away. The suggestion benchmark does not see it, since it runs after submitting.
+  **Instead:** time the whole lookup, not only the suggestions, whenever a step is added to it (P-DEV-4), with the kind
+  of query that takes the new step.

@@ -159,8 +159,10 @@ rank, says where that sound stands (D-485, D-487).
 | P-GEN-8 | Rejections of one chunk in a row before `/generate` stops | 3 (D-322) |
 | P-GEN-9 | Chunks `/generate` runs at once, each with its own generator subagent | 100 (D-343, D-344) |
 | P-GEN-10 | The canaries of a `fictional-names` chunk that are `fiction` or `myth`, at least (REQ-GEN-2, D-423) | 3 |
-| P-GEN-11 | Close American forms (P-EVAL-3) with which the run of `world-names` starts by itself (REQ-GEN-11, D-477) | 201 of the 283 test names, 71% |
+| P-GEN-11 | Close American forms (P-EVAL-3) with which the run of `world-names` starts by itself (REQ-GEN-11, D-477) | 201 of the 283 test names, 71%; for `known-people` 830 of the 1,304 words of 600 full names (REQ-GEN-13) |
 | P-GEN-12 | Words of people's names in `world-names` (REQ-GEN-1, D-470) | of 3 or more letters, each in the names of at least 2 people, or in the title of an English Wikipedia article about a well-known person, one in 10 or more Wikipedias; and of people without a family name on Wikidata only the words borne mostly in countries where fewer than 40% have one |
+| P-GEN-13 | Direct calls (REQ-GEN-12, REQ-GEN-14) | `missing-names`: Claude Sonnet 5.6 at low effort, 500 names a call, 7 of 10 hidden names close (P-EVAL-3); `known-people`: Claude Opus 5.6 at medium effort, 300 people a call, 2 of 10, since a whole name is close only when each of its words is; a line asked at most 3 times; 40 calls at once; the run stops at 80% of the week's limit unless told otherwise; at most 2 countries beside a name, and 9 words in a full name (D-501, D-502) |
+| P-GEN-14 | Missing names (REQ-GEN-15) | of 3 to 25 letters; a name of one person is left out when it is one slip (two letters that change places, one left out, one doubled, a neighbor on the keyboard, or another vowel, never the first letter alone) from a listed key of 5 letters or more with a popularity (P-SRCH-7) of at least 110; a second country is given when it has at least a third of the first's bearers (D-494) |
 
 ## 10. Evaluation (P-EVAL)
 

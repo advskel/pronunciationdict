@@ -22,6 +22,9 @@ internal struct CategoryEvidence: Sendable {
     /// the key list unless the word frequency list has them (REQ-IDX-5, D-446).
     internal var headwordAnswers: Set<String> = []
 
+    /// The merge keys of the well-known people of the direct calls (REQ-GEN-14, D-495).
+    internal var knownPeople: Set<ExactText> = []
+
     /// The one-word fictional names that gain a `fiction` meaning, by merge key (REQ-CAT-7).
     internal var fictionalNames: [ExactText: FictionalName] = [:]
 
@@ -68,5 +71,15 @@ internal struct CategoryEvidence: Sendable {
                 }
             }
         }
+    }
+
+    /// Whether an entry is a well-known person of the direct calls whom only the AI answers say
+    /// (D-495).
+    ///
+    /// - Parameter entry: The entry.
+    /// - Returns: True when it is.
+    internal func isKnownPerson(_ entry: Entry) -> Bool {
+        entry.kind == .person && entry.isGeneratedOnly
+            && knownPeople.contains(ExactText(SpellingKeys.mergeKey(entry.spelling)))
     }
 }

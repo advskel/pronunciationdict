@@ -66,8 +66,7 @@ repository, and the budgets (M22).
   *50* are not, and *5* gives "5′". Reading such a query out in the lookup would answer them (R4,
   S-27; R7-12).
 - The generator's instructions, a later version (D-366 (t), (u)): say how to answer Roman numerals
-  (25 of 74 read as numbers) and misspellings (answered as the intended word, so misspelled Census
-  names such as *Wiliam* and *Jospeh* became entries that stop the correction to the real name; M34
-  shows the right name above such an entry, D-497) (R4, S-31, S-32).
+  (25 of 74 read as numbers) and misspellings (answered as the intended word; since M34 the card of
+  such a Census name, *Wiliam* or *Jospeh*, has "Did you mean" with the real name above it, D-497) (R4, S-31, S-32).
 - One place name, one stress (D-366 (w)): 427 AI place names are written with other stress marks
   or sounds in different states, 34 of them with other sounds (R4, S-34).

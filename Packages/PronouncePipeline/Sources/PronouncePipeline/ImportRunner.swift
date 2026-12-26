@@ -15,6 +15,11 @@ internal struct ImportRunner {
         "It is a list, not a source: only `gaps` reads it, to choose what to generate "
         + "(D-386, D-389), so nothing is imported."
 
+    /// Said of a list that only the direct calls and their answers use (D-494, D-495).
+    private static let directOnly =
+        "It is a list, not a source: `list-names` reads it to choose what to ask, and nothing is "
+        + "imported."
+
     /// The report's test lists, which only the coverage table reads (D-116).
     private static let testListCodes = [
         PipelineConstants.testSurnames, PipelineConstants.testGivenNames,
@@ -122,6 +127,20 @@ internal struct ImportRunner {
             // D-470: people's names, read as `gaps` reads them.
             let lines = try ListSource(root: root, headwords: .empty).lines(of: .worldNames)
             return ["\(code): \(lines.count) names read. \(Self.gapsOnly)"]
+
+        case PipelineConstants.wikidataKnown:
+            let people = try KnownPeople(root: root, manifest: manifest).people
+            return ["\(code): \(people.count) people read. \(Self.directOnly)"]
+
+        case PipelineConstants.wikidataEveryone, PipelineConstants.openAlex:
+            let file = try RawFile.checked(code, root: root, manifest: manifest)
+            let names = try NameTally(url: file.url, path: file.path).counts
+            return ["\(code): \(names.count) names read. \(Self.directOnly)"]
+
+        case PipelineConstants.jmnedict:
+            let file = try RawFile.checked(code, root: root, manifest: manifest)
+            let names = try JapaneseNames(url: file.url, path: file.path).characters
+            return ["\(code): \(names.count) names read. \(Self.directOnly)"]
 
         default:
             return []

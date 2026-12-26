@@ -43,9 +43,11 @@ internal enum PipelineConstants {
 
     /// The lists the merge uses, which get rows in the `source` table after the pronunciation
     /// sources (D-117), the Census list of places among them since the build orders places by
-    /// it (D-362), and Wikidata's descriptions of brands, which cards show (D-399).
+    /// it (D-362), Wikidata's descriptions of brands and of well-known people, which cards show
+    /// (D-399, D-495), and the names that OpenAlex and JMnedict add (D-496).
     internal static let mergeLists = [
         censusLastNames, censusFirstNames, wordFrequency, usPlaces, wikidataBrandFacts,
+        wikidataKnown, jmnedict, openAlex,
     ]
 
     /// D-117: the rank of the first list the merge uses in the `source` table, after P-SRC's

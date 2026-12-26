@@ -106,6 +106,9 @@ internal struct ReviewStep {
             !entry.sense.isEmpty && entry.detail == nil
         }
         outcome.controls = candidates.picked()
+        outcome.sayLines.removeAll { line in
+            inputs.unreviewedKeys.contains(SpellingKeys.searchKey(line.subject))
+        }
         Self.sort(&outcome)
         return outcome
     }

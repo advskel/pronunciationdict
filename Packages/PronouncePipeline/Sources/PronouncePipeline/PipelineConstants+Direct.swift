@@ -1,0 +1,103 @@
+import PronounceKit
+
+/// The parameters of the direct calls (REQ-GEN-12, P-GEN-13, D-501, D-502).
+extension PipelineConstants {
+    /// P-GEN-13: the model that answers `missing-names` (D-501).
+    internal static let directNamesModel = "claude-sonnet-5-6"
+
+    /// P-GEN-13: its effort.
+    internal static let directNamesEffort = "low"
+
+    /// P-GEN-13: the names in one call, the hidden ones not counted.
+    internal static let directNamesPerCall = 500
+
+    /// P-GEN-13: the model that answers `known-people` (D-501).
+    internal static let directPeopleModel = "claude-opus-5-6"
+
+    /// P-GEN-13: its effort.
+    internal static let directPeopleEffort = "medium"
+
+    /// P-GEN-13: the people in one call, the hidden ones not counted.
+    internal static let directPeoplePerCall = 300
+
+    /// P-GEN-13: the hidden names in each call.
+    internal static let directHiddenPerCall = 10
+
+    /// P-GEN-13: the hidden names of a call of names that must be close.
+    internal static let directNamesFewestClose = 7
+
+    /// P-GEN-13: the hidden names of a call of people that must be close, fewer since a whole
+    /// name is close only when each of its words is.
+    internal static let directPeopleFewestClose = 2
+
+    /// P-GEN-13: how often a line is asked before it is left out and listed.
+    internal static let directTries = 3
+
+    /// P-GEN-13: the calls that run at once.
+    internal static let directCallsAtOnce = 40
+
+    /// P-GEN-13: the used share of the week's limit at which the run stops, unless told otherwise.
+    internal static let directShare = 0.80
+
+    /// The most tokens a call may write, more than any chunk needs.
+    internal static let directOutputTokens = "128000"
+
+    /// P-GEN-11: the words of the 600 people's names that must be close.
+    internal static let fewestClosePeopleWords = 830
+
+    /// The test of full names.
+    internal static let foreignPeoplePath = "data/eval/foreign-people.jsonl"
+
+    /// Where the lists of direct calls wait, one file each (`05` §1).
+    internal static let directListFolder = "data/work/direct"
+
+    /// The instructions, the hidden names, and the accepted answers of the direct calls.
+    internal static let directFolder = "data/direct"
+
+    /// P-GEN-13: the most countries named beside a name.
+    internal static let directCountries = 2
+
+    /// P-GEN-13: the most words of a full name that is asked.
+    internal static let directPeopleMostWords = 9
+
+    /// The countries of the West and of Latin America, whose names are asked last (D-494).
+    internal static let westPath = "\(directFolder)/west.tsv"
+
+    /// Wikidata's people with articles in ten or more Wikipedias (D-495).
+    internal static let wikidataKnown = SourceCode(rawValue: "wikidata_known")
+
+    /// P-GEN-13: a second country is named when the first has at most this many times its people.
+    internal static let directCountryShare = 3
+
+    /// P-GEN-14: the letters that a missing name has.
+    internal static let missingNameLetters = 3...25
+
+    /// P-GEN-14: the popularity (P-SRCH-7) of a word so common that a name of one person, one slip
+    /// from it, is taken for the slip.
+    internal static let commonWordPopularity = 110
+
+    /// P-GEN-14: the fewest letters of such a word.
+    internal static let commonWordLetters = 5
+
+    /// Wikidata's people and names, every one, as QLever answered (D-494).
+    internal static let wikidataEveryone = SourceCode(rawValue: "wikidata_everyone")
+
+    /// The dictionary of Japanese names (D-496).
+    internal static let jmnedict = SourceCode(rawValue: "jmnedict")
+
+    /// The server that answers questions about Wikidata.
+    internal static let qlever = "https://qlever.dev/api/wikidata"
+
+    /// The prefixes of a question to it.
+    internal static let wikidataPrefixes =
+        "PREFIX wd: <http://www.wikidata.org/entity/> "
+        + "PREFIX wdt: <http://www.wikidata.org/prop/direct/> "
+        + "PREFIX wikibase: <http://wikiba.se/ontology#> "
+        + "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> "
+
+    /// The seconds between two questions, since the server is a university's and free.
+    internal static let qleverPauseSeconds = 30
+
+    /// How much of an answer's end is searched for an error.
+    internal static let qleverErrorBytes = 2_000
+}

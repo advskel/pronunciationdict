@@ -231,7 +231,7 @@ internal struct ReportPartsTests {
         #expect(
             merge.map(\.rawValue) == [
                 "census_last_names", "census_first_names", "word_frequency", "us_places",
-                "wikidata_brand_facts",
+                "wikidata_brand_facts", "wikidata_known", "jmnedict", "openalex",
             ])
         let tests: [SourceCode] = [
             PipelineConstants.testSurnames, PipelineConstants.testGivenNames,

@@ -48,8 +48,8 @@ internal struct PipelineToolTests {
         #expect(
             names == [
                 "fetch", "import", "build", "fixture", "report", "categories", "check-categories",
-                "review", "check-review", "review-evidence", "gaps", "check-generated",
-                "evaluate", "compare",
+                "review", "check-review", "review-evidence", "ask", "list-names", "gaps",
+                "check-generated", "evaluate", "compare",
             ])
         #expect(PipelineTool.configuration.commandName == "pronounce-pipeline")
     }
@@ -130,7 +130,9 @@ internal struct PipelineToolTests {
             let text = try String(
                 contentsOf: sources.appendingPathComponent(path), encoding: .utf8)
             read += 1
-            for pattern in forbidden {
+            // This file asks Wikidata in SPARQL, whose queries begin as SQL's do (REQ-SRC-5).
+            let isSPARQL = path.hasSuffix("/WikidataPeopleCrawler.swift")
+            for pattern in forbidden where !(isSPARQL && pattern == "SELECT ") {
                 #expect(!text.contains(pattern), "\(path) has \(pattern)")
             }
         }

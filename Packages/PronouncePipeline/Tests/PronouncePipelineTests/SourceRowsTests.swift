@@ -19,12 +19,16 @@ internal struct SourceRowsTests {
     }
 
     @Test
-    internal func `D-362 the places, then the brand facts, have the last source rows`()
+    internal func `D-362 D-496 the lists of places and names have the last source rows`()
         throws
     {
         let manifest = try Manifest.read(root: EvaluationTests.repository)
         let rows = SourceRows.rows(of: manifest)
-        let added = [PipelineConstants.usPlaces, PipelineConstants.wikidataBrandFacts]
+        let added = [
+            PipelineConstants.usPlaces, PipelineConstants.wikidataBrandFacts,
+            PipelineConstants.wikidataKnown, PipelineConstants.jmnedict,
+            PipelineConstants.openAlex,
+        ]
         #expect(rows.suffix(added.count).map(\.code) == added)
         for code in added {
             let row = try #require(rows.first { $0.code == code })
@@ -32,6 +36,6 @@ internal struct SourceRowsTests {
             #expect(row.credit == listed.credit)
         }
         let lists = rows.filter { PipelineConstants.mergeLists.contains($0.code) }
-        #expect(lists.map(\.rank) == [14, 15, 16, 17, 18])
+        #expect(lists.map(\.rank) == [14, 15, 16, 17, 18, 19, 20, 21])
     }
 }

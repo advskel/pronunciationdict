@@ -2674,7 +2674,7 @@ in pinyin, which M33's table says without the AI.
 -11, REQ-EVAL-1); `09` §2; D-494 to D-503. The rules change when the
 milestone begins; until then the spec describes the app as it is.
 
-- [ ] The rules of D-494 to D-503 written, with their values in `00`.
+- [x] The rules of D-494 to D-503 written, with their values in `00`.
 - [x] **The card** (D-498): a surname or given name that has a card of
   its own stays on it, with all its sounds. *T'ang* stays with *Tang*.
 - [x] **The hint** (D-497): a name that only the AI gives, one letter
@@ -2688,7 +2688,7 @@ milestone begins; until then the spec describes the app as it is.
   which takes the file from 257 MB to about 170. They are found when
   typed whole; while typing, they are read only when fewer than eight
   other suggestions begin with the typed letters.
-- [ ] **The list of names** (D-494, D-496): pinned answers of Wikidata,
+- [x] **The list of names** (D-494, D-496): pinned answers of Wikidata,
   a table made from OpenAlex's public files that keeps name words with
   their counts by country and nothing about any author, and JMnedict's
   Japanese names with their characters. Broken spellings, initials,
@@ -2696,23 +2696,23 @@ milestone begins; until then the spec describes the app as it is.
   are left out. The well-known come first, then names of two or more
   people, then of one; the Western and Latin American ones come after
   all others, in the same order.
-- [ ] **The list of people** (D-495), each with Wikidata's description,
+- [x] **The list of people** (D-495), each with Wikidata's description,
   as entries that suggestions find by their beginning. A person the app
   has under another spelling (*Dostoevsky*) gets no second entry.
-- [ ] **The instructions,** version 8: one for names and one for full
+- [x] **The instructions,** version 8: one for names and one for full
   names, answered in the short form `name|American|language|written|own`,
   with the bearers' country as a hint and "no name" as an answer.
   Planning's drafts are in `data/work/m34/models/`.
-- [ ] **The command for direct calls** (D-502): it starts `claude -p` for
+- [x] **The command for direct calls** (D-502): it starts `claude -p` for
   each chunk with the model of its list (D-501), no tools, and none of
   the project's files; checks each answer as `check-generated` does;
   asks again for lines that are missing or refused; reads from each call
   how much of the week's limit is used, and stops at the share it was
   given; and goes on where it stopped. The names reach the model as
   data, never as part of a command.
-- [ ] **Hidden names** for chunks of 500, and the mark a chunk must
+- [x] **Hidden names** for chunks of 500, and the mark a chunk must
   reach, set from the pilot so that a good chunk is hardly ever refused.
-- [ ] **The accepted answers in git,** in the short form, about 0.2 GB
+- [x] **The accepted answers in git,** in the short form, about 0.2 GB
   for the whole run where the present form would take 1 GB. A file that
   was checked once is known by its hash, so that the tests of
   `data/generated/` stay under a minute.
@@ -2723,7 +2723,7 @@ milestone begins; until then the spec describes the app as it is.
 - [ ] **A dictionary of full size** for a test: all names of the list
   with stand-in sounds, never committed, timed on the Mac and on the
   owner's iPhone before the large run.
-- [ ] **The build:** the whole dictionary with the pilot's names. The
+- [x] **The build:** the whole dictionary with the pilot's names. The
   20,000 most popular searches, slips in common words, the evaluation,
   and `compare`, each before and after, every change explained.
 - [ ] Data Sources, `licenses/`, `data/sources.json`, the `/generate`

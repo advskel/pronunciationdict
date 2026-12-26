@@ -43,6 +43,10 @@ internal struct EvaluateCommand: AsyncParsableCommand {
     @Flag(help: "Score --records against the foreign names of data/eval/foreign-names.jsonl.")
     internal var foreign = false
 
+    /// Scores full names.
+    @Flag(help: "Score --records against the people of data/eval/foreign-people.jsonl.")
+    internal var people = false
+
     /// The name to keep answers under.
     @Option(help: "The name to keep --answers or --records under; by default the file's name.")
     internal var name: String?
@@ -75,8 +79,8 @@ internal struct EvaluateCommand: AsyncParsableCommand {
         guard [engine, answers, source, records].count(where: { $0 != nil }) == 1 else {
             throw ValidationError("Give one of --engine, --answers, --records, and --source.")
         }
-        guard !foreign || records != nil else {
-            throw ValidationError("--foreign needs --records.")
+        guard !(foreign || people) || records != nil else {
+            throw ValidationError("--foreign and --people need --records.")
         }
         if source == SourceCode.override.rawValue {
             // D-296: most override lines share their sources with the set.
@@ -95,14 +99,18 @@ internal struct EvaluateCommand: AsyncParsableCommand {
         let lines: [String]
         if let source {
             lines = try runner.evaluate(source: source)
-        } else if let records, foreign {
+        } else if let records, foreign || people {
             guard let data = FileManager.default.contents(atPath: records),
                 let text = String(data: data, encoding: .utf8)
             else {
                 throw PipelineError.missingInput(records)
             }
-            lines = try ForeignNames(root: URL(fileURLWithPath: root))
-                .score(text.split(separator: "\n").map(String.init))
+            let given = text.split(separator: "\n").map(String.init)
+            let folder = URL(fileURLWithPath: root)
+            lines =
+                try people
+                ? ForeignPeople(root: folder).score(given)
+                : ForeignNames(root: folder).score(given)
         } else if let records {
             let file = URL(fileURLWithPath: records)
             lines = try runner.evaluate(

@@ -153,10 +153,18 @@ internal struct BuildRunner {
             merger.evaluation = try EvaluationSet.read(root: root)
         }
         let chunks = try AcceptedChunks.read(root: root)
+        // D-494: the missing names are added as those of `world-names` are.
+        let missing = try DirectAnswers(list: .missingNames, root: root).answeredNames()
         merger.reviewed.worldNames = AddedNames(
-            spellings: chunks.spellings(answeredBy: .worldNames))
+            spellings: chunks.spellings(answeredBy: .worldNames) + missing)
+        merger.reviewed.unreviewedKeys = Set(
+            missing.map(SpellingKeys.searchKey))
         merger.evidence = try categoryEvidence(
             manifest: manifest, imported: imported, chunks: chunks)
+        // D-495: the people of the direct calls, by name.
+        let people = try DirectAnswers(list: .knownPeople, root: root).answeredNames()
+        merger.evidence.knownPeople = Set(
+            people.map { ExactText(SpellingKeys.mergeKey($0)) })
         return merger
     }
 
