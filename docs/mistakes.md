@@ -84,3 +84,8 @@ is ever written here (D-434).
   and then kept what was one letter away. The suggestion benchmark does not see it, since it runs after submitting.
   **Instead:** time the whole lookup, not only the suggestions, whenever a step is added to it (P-DEV-4), with the kind
   of query that takes the new step.
+- **A spelling rule offered for one word changed 33.** I proposed D-505 to the owner from *smørrebrød* alone. As first
+  written it renamed *fiance*, *nee*, and *Danang* too, and what the review had said of them, kept by spelling, no
+  longer applied: descriptions and a sound were gone. The comparison after the build caught it before the commit.
+  **Instead:** before offering a rule about spellings, list every entry it would change, and look for each among the
+  files keyed by spelling (`data/review/`, `data/categories/`, `data/overrides.jsonl`).

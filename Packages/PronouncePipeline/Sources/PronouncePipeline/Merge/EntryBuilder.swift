@@ -110,9 +110,9 @@ internal enum EntryBuilder {
     ///
     /// It comes from the highest-ranked case-aware source, or with none from the highest-ranked
     /// source, where a `name` is capitalized. Of that source's spellings: the one with fewer
-    /// capitals, then the one given with the first pronunciation, then the first in code-point
-    /// order. Spellings are told apart as exact text, so the choice does not depend on which
-    /// arrived first (R1-47).
+    /// capitals, then the one given with the first pronunciation, then the one of the word's own
+    /// language, then the first in code-point order. Spellings are told apart as exact text, so
+    /// the choice does not depend on which arrived first (R1-47).
     ///
     /// A `name` starts with a capital (D-224). Of all its case-aware sources' spellings that
     /// start with one, it takes the one with the fewest capitals, whatever its source's rank, so
@@ -193,8 +193,9 @@ internal enum EntryBuilder {
     ///
     /// Of that source's spellings: one in capitals only that the other case-aware sources give
     /// while they give none of its others; of *I* and *i*, *I*; then the one with fewer
-    /// capitals, then one given with the entry's first pronunciation, then the first in
-    /// code-point order.
+    /// capitals, then one given with the entry's first pronunciation, then, when each has
+    /// an accent, the one of the word's own language (D-505), then the first in code-point
+    /// order.
     ///
     /// - Parameters:
     ///   - pool: The pronunciations whose spellings are candidates.
@@ -207,6 +208,7 @@ internal enum EntryBuilder {
         }
         let inFirst = spellings(first)
         let candidates = spellings(pool)
+        let native = nativeSpellings(among: candidates, pool: pool, bestRank: bestRank)
         if let evident = evidentCapitals(
             among: candidates, caseAware: pool.filter(\.profile.isCaseAware), bestRank: bestRank)
         {
@@ -227,9 +229,39 @@ internal enum EntryBuilder {
             if given.0 != given.1 {
                 return given.0
             }
+            // D-505: *smørrebrød*, as Danish writes it, before *smörrebröd*.
+            let own = (
+                native.contains(ExactText(lhs.text.lowercased())),
+                native.contains(ExactText(rhs.text.lowercased()))
+            )
+            if own.0 != own.1 {
+                return own.0
+            }
             return lhs.text.precedesInCodePoints(rhs.text)
         }?
         .text ?? ""
+    }
+
+    /// What the best source writes in the word's own language, in small letters, when each of its
+    /// spellings has an accent or a special letter (REQ-MRG-8, D-505).
+    ///
+    /// With a plain spelling among them there is none, so *fiance* and *Sanchez* stay as they
+    /// are: the review's answers are kept by spelling.
+    ///
+    /// - Parameters:
+    ///   - candidates: The best source's spellings.
+    ///   - pool: The pronunciations whose spellings are candidates.
+    ///   - bestRank: The best source's rank.
+    /// - Returns: The native spellings, or none.
+    private static func nativeSpellings(
+        among candidates: Set<ExactText>, pool: [MergeUnit], bestRank: Int
+    ) -> Set<ExactText> {
+        guard candidates.allSatisfy({ !SpellingForm.accents(of: $0.text).isEmpty }) else {
+            return []
+        }
+        let written = pool.filter { $0.profile.rank == bestRank }
+            .compactMap(\.pronunciation.written)
+        return Set(written.map { ExactText($0.text.lowercased()) })
     }
 
     /// The spelling in capitals only that the entry's other case-aware sources give, and none of

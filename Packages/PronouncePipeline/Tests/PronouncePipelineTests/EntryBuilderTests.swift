@@ -189,4 +189,28 @@ internal struct EntryBuilderTests {
         #expect(CommonSpellings.empty.plainForm(of: "Cháng") == nil)
         #expect(CommonSpellings(words: ["chang"]).plainForm(of: "Chang") == nil)
     }
+
+    @Test
+    internal func `REQ-MRG-8 D-505 of two spellings, the one of the word's own language`() throws {
+        let danish = try #require(LanguageTag("da"))
+        let original = RecordPronunciation(
+            ipa: "smœrəbrøːˀð",
+            language: danish,
+            label: .original,
+            written: NativeSpelling("smørrebrød")
+        )
+        let answer = try MergeFixture.word("generated", "smorrebrod", ["ˈsmɔɹəˌbɹɑd"])
+        let spelled = { (spellings: [String]) in
+            let records = try spellings.map { spelling in
+                MergeFixture.make(
+                    "wiktionary",
+                    try Record(spelling: spelling, kind: .word, pronunciations: [original]))
+            }
+            return try MergeFixture.merge(records + [answer]).entries.map(\.entry.spelling)
+        }
+        #expect(try spelled(["smörrebröd", "smørrebrød"]) == ["smørrebrød"])
+        #expect(try spelled(["smørrebrød", "smörrebröd"]) == ["smørrebrød"])
+        // A plain spelling among them stays.
+        #expect(try spelled(["smørrebrød", "smorrebrod"]) == ["smorrebrod"])
+    }
 }
