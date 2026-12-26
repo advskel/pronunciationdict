@@ -85,6 +85,20 @@ internal struct KeyFailingReader: EntryReading {
         []
     }
 
+    /// No rare names.
+    ///
+    /// - Returns: None.
+    internal func rareKeys(startingWith _: String, limit _: Int) -> [SearchKeyRow] {
+        []
+    }
+
+    /// No keys that are not listed.
+    ///
+    /// - Returns: False.
+    internal func hasUnlistedKey(startingWith _: String) -> Bool {
+        false
+    }
+
     /// No popularity.
     ///
     /// - Returns: Nil.

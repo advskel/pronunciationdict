@@ -11,6 +11,9 @@ internal struct StubReader: EntryReading {
     /// The search keys, in key order.
     internal let keys: [SearchKeyRow]
 
+    /// The rare names' keys, best first.
+    internal var rare: [SearchKeyRow] = []
+
     /// What every full-text read gives.
     internal let fullText: [Entry]
 
@@ -116,6 +119,32 @@ internal struct StubReader: EntryReading {
         Array(
             try searchKeys(startingWith: prefix, limit: keys.count).filter { !$0.isListed }
                 .prefix(limit))
+    }
+
+    /// The rare names' keys that start with some text, or the stub's error.
+    ///
+    /// - Parameters:
+    ///   - prefix: The text.
+    ///   - limit: The most rows.
+    /// - Returns: The rows.
+    /// - Throws: The stub's error, if it has one.
+    internal func rareKeys(startingWith prefix: String, limit: Int) throws(DictionaryReadError)
+        -> [SearchKeyRow]
+    {
+        if let error {
+            throw error
+        }
+        return Array(rare.filter { $0.key.hasPrefix(prefix) }.prefix(limit))
+    }
+
+    /// Whether a key that is not listed starts with some text, or the stub's error.
+    ///
+    /// - Parameter prefix: The text.
+    /// - Returns: True when one does.
+    /// - Throws: The stub's error, if it has one.
+    internal func hasUnlistedKey(startingWith prefix: String) throws(DictionaryReadError) -> Bool {
+        let unlisted = try unlistedSearchKeys(startingWith: prefix, limit: 1)
+        return try unlisted.isEmpty ? !rareKeys(startingWith: prefix, limit: 1).isEmpty : true
     }
 
     /// The popularity of one key, listed or not.

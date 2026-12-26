@@ -100,6 +100,10 @@ CREATE TABLE pron_source (
 CREATE TABLE search_key (
   key TEXT PRIMARY KEY, popularity INTEGER NOT NULL, display TEXT NOT NULL,
   listed INTEGER NOT NULL DEFAULT 1) WITHOUT ROWID;
+CREATE TABLE rare_name (
+  key TEXT PRIMARY KEY, spelling TEXT, popularity INTEGER NOT NULL, detail TEXT,
+  ipa TEXT NOT NULL, confidence REAL, lang TEXT, native_ipa TEXT, written TEXT,
+  traditional TEXT, native_sources TEXT, native_reviewed INTEGER NOT NULL) WITHOUT ROWID;
 CREATE VIRTUAL TABLE entry_fts USING fts5(
   spelling, context, content='',
   tokenize='unicode61 remove_diacritics 2', prefix='2 3');
@@ -108,7 +112,7 @@ CREATE VIRTUAL TABLE entry_fts USING fts5(
 | ID | Rule |
 |---|---|
 | REQ-DB-1 | The dictionary is one file, `dictionary.sqlite`, with the schema above. `entry.sense` is null, or the codes of the sense's tags in order, joined by ", ". `pron.ipa` is empty for a native form without a sound, and `written` and `traditional` are null where there is none (REQ-ENT-10). The app opens it read-only. |
-| REQ-DB-2 | `meta` holds `schema_version` (4, since `pron` has `written` and `traditional`, D-472; 3 brought `sense`, D-430; 2 brought `listed` and `detail_ai`, D-404, D-406), `data_version` (the source manifest's `date`, or its date, a period, and its `revision` on a second change that day: `2026-12-16`, `2026-12-16.2`, D-97, D-212), `license` (`CC-BY-SA-4.0`), `entry_count`, and `pron_count`. |
+| REQ-DB-2 | `meta` holds `schema_version` (5, since rare names have a table of their own, REQ-DB-11; 4 brought `written` and `traditional`, D-472; 3 brought `sense`, D-430; 2 brought `listed` and `detail_ai`, D-404, D-406), `data_version` (the source manifest's `date`, or its date, a period, and its `revision` on a second change that day: `2026-12-16`, `2026-12-16.2`, D-97, D-212), `license` (`CC-BY-SA-4.0`), `entry_count`, and `pron_count`, which count the rare names too. |
 | REQ-DB-3 | The app refuses a file whose `schema_version` it does not support, and says so in plain words (`06` §4). |
 | REQ-DB-4 | `entry_key` holds every search key of every entry (`05` §5). `entry.sort` orders the entries that share a key. `pron.position` orders the pronunciations of an entry. |
 | REQ-DB-5 | `search_key` has one row for each distinct key, with its popularity (P-SRCH-7), the text a suggestion shows for it, and `listed`: 0 when every entry of the key is a `name` that only `generated` gives, with or without the table of pinyin (`pinyin`), and the key's popularity is under P-SRCH-11, or when only the AI answers for the list `headwords` give the key and the word frequency list lacks it (D-446), which keeps it out of the key list in memory (REQ-IDX-5, D-404, D-407), else 1. |
@@ -117,6 +121,7 @@ CREATE VIRTUAL TABLE entry_fts USING fts5(
 | REQ-DB-8 | The file has no size limit (D-471). The build's report gives its size (REQ-OUT-1). |
 | REQ-DB-9 | The file is stored in git through Git LFS at `App/Resources/dictionary.sqlite` (D-30), committed by every milestone that rebuilds it (D-122). A small fixture dictionary with the same schema, `data/fixtures/dictionary.sqlite`, built from fixture records and lists in plain git, serves tests and previews: one records file for each source, three small lists that stand in for the name lists and the word frequency list (D-119), and a small manifest of its own for its `source` rows and data version (D-123). |
 | REQ-DB-10 | `pron_source.ref` holds a source's own reference for a pronunciation, and is empty when the source gives none. For Wikipedia it is the article's title, which the app links to (REQ-UI-13, `09` §2). A pronunciation that one source gives through several references has a row for each (D-7, D-92). |
+| REQ-DB-11 | **Rare names** (D-494). `rare_name` holds, in one short row each, the names that only the AI answers give and that are not in the key list (REQ-DB-5), in place of rows in `entry`, `entry_key`, `pron`, `pron_source`, and `search_key`. `spelling` is null when it is the key with a capital. `ipa` holds the American pronunciations, joined by "\|"; `confidence` is theirs when it is not P-CONF-3's for `generated`; `lang`, `native_ipa`, `written`, and `traditional` are the native form (REQ-ENT-10); `native_sources` holds the codes of its sources, joined by spaces, when they are not `generated` alone, and `native_reviewed` whether one besides it gives the form. The writer makes such a row only for a `name` that has one key, is the only entry of that key, is not in `entry_fts`, and comes back from the row exactly as it was; any other stays an `entry`, so nothing is lost by the table. |
 
 ## 4. Reading the dictionary (REQ-READ)
 
@@ -130,13 +135,14 @@ picks its canaries (D-319, D-366).
 
 | ID | Read | Returns |
 |---|---|---|
-| REQ-READ-1 | Entries for a search key | each entry with its pronunciations and their sources, each source with its references (REQ-DB-10), in `sort` and `position` order |
+| REQ-READ-1 | Entries for a search key | each entry, a rare name (REQ-DB-11) as any other, with its pronunciations and their sources, each source with its references (REQ-DB-10), in `sort` and `position` order |
 | REQ-READ-2 | The listed search keys | every `search_key` row whose `listed` is 1 (REQ-DB-5), in key order, whole or in pages after a given key, for the in-memory key list (`07` §2, D-283, D-404); the pipeline can also read every row |
 | REQ-READ-3 | Full-text match | entries whose spelling and context together contain every word of the query (its tokens, REQ-KEY-5) as a prefix, in `sort` order (D-91) |
 | REQ-READ-4 | Sources | every `source` row, for the data sources screen |
 | REQ-READ-5 | The dictionary's facts, read once when it is opened | the `meta` values: a file of another schema version is refused (REQ-DB-3), and the others, such as `data_version` for About (REQ-UI-20), are kept for the app (D-93) |
-| REQ-READ-6 | Search keys by prefix | the `search_key` rows whose key starts with given text, most popular first, then shortest, then by code points, at most a given number: the suggestions until the key list is in memory (REQ-SRCH-1, D-235); and, once it is, the same for the keys that are not listed (REQ-SRCH-2, D-404) |
-| REQ-READ-7 | The popularity of one search key | the row of `search_key` with that key, listed or not, or none (REQ-FLOW-3, D-497) |
+| REQ-READ-6 | Search keys by prefix | the `search_key` rows whose key starts with given text, most popular first, then shortest, then by code points, at most a given number: the suggestions until the key list is in memory (REQ-SRCH-1, D-235); and, once it is, the same for the keys that are not listed (REQ-SRCH-2, D-404). The rare names (REQ-DB-11) follow all others, in the same order, and have a read of their own |
+| REQ-READ-7 | The popularity of one search key | that of the row of `search_key` or `rare_name` with the key, or none (REQ-FLOW-3, D-497) |
+| REQ-READ-8 | Whether a key that is not listed starts with given text | yes or no, the rare names included (REQ-SRCH-4, D-404) |
 
 ## 5. The phone's own data (REQ-USR)
 

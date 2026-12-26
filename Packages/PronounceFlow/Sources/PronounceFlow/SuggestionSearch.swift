@@ -32,9 +32,9 @@ internal struct SuggestionSearch: Sendable {
     ///
     /// With the key list loaded: the keys that start with the text, those of the list and those
     /// only the dictionary has, ranked together (D-404); then, for two or more words,
-    /// the full-text matches, which count as exact (D-237); then the keys within the allowed
-    /// edits. Before it is loaded, only the keys that start with the text, read from the
-    /// dictionary (REQ-SRCH-1, D-235).
+    /// the full-text matches, which count as exact (D-237); then the rare names that start with it
+    /// (REQ-DB-11); then the keys within the allowed edits. Before it is loaded, only the keys that
+    /// start with the text, read from the dictionary (REQ-SRCH-1, D-235).
     ///
     /// - Parameter text: What the user typed.
     /// - Returns: The texts, best first; none for a text whose search key is empty.
@@ -68,6 +68,11 @@ internal struct SuggestionSearch: Sendable {
             // D-423: a fictional entry's context is its series, which names something else.
             let shown = entries.map { $0.isPlain ? $0.spelling : $0.context }
             texts = Array(Self.distinct(texts + shown).prefix(count))
+        }
+        if texts.count < count {
+            // With room for the texts already listed, which the read cannot leave out.
+            let rare = try await reader.rareKeys(startingWith: key, limit: count)
+            texts = Array(Self.distinct(texts + rare.map(\.display)).prefix(count))
         }
         if texts.count < count, !Task.isCancelled {
             texts += matcher.typoMatches(of: text, count: count - texts.count, skipping: Set(texts))

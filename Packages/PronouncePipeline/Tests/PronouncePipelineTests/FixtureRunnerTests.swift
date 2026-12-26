@@ -47,7 +47,7 @@ internal struct FixtureRunnerTests {
             !(String(bytes: head, encoding: .utf8) ?? "").hasPrefix("version https://git-lfs"),
             "App/Resources/dictionary.sqlite is a Git LFS pointer; run `git lfs pull`")
         let reader = try DictionaryReader(url: url)
-        #expect(reader.facts.schemaVersion == 4)
+        #expect(reader.facts.schemaVersion == 5)
         #expect(reader.facts.entryCount > 0)
     }
 

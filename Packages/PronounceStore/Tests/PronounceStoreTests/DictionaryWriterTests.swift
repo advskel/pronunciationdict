@@ -78,7 +78,7 @@ internal struct DictionaryWriterTests {
                 sql: """
                     SELECT sql FROM sqlite_master WHERE name IN (
                         'meta', 'source', 'entry', 'entry_key', 'pron', 'pron_entry',
-                        'pron_source', 'search_key', 'entry_fts') ORDER BY rowid
+                        'pron_source', 'search_key', 'rare_name', 'entry_fts') ORDER BY rowid
                     """)
         }
         let spec = try Self.specStatements()
@@ -116,7 +116,7 @@ internal struct DictionaryWriterTests {
         #expect(
             meta == [
                 "data_version=2026-12-13", "entry_count=9", "license=CC-BY-SA-4.0", "pron_count=10",
-                "schema_version=4",
+                "schema_version=5",
             ])
     }
 

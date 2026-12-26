@@ -10,7 +10,6 @@ extension EntryReading {
     /// - Returns: True when a key that is not listed starts with its search key.
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
     internal func startsUnlistedKey(_ word: String) async throws(DictionaryReadError) -> Bool {
-        let key = SpellingKeys.searchKey(word)
-        return try await !unlistedSearchKeys(startingWith: key, limit: 1).isEmpty
+        try await hasUnlistedKey(startingWith: SpellingKeys.searchKey(word))
     }
 }

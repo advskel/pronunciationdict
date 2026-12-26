@@ -56,3 +56,8 @@ is ever written here (D-434).
   **Instead:** run the count first and copy the number from its output. A sentence with "only", "every", or "none"
   needs a query that would have shown the exception. **Planning notes count too:** in M34's, "no first sound changes"
   and "the rule would answer *Wiliam*" stood without a query, and both were wrong.
+- **A rule of the app's cards changed what the review's answers do.** M34's first part changed `CardShare` (D-498) and
+  passed the gate, but `ReviewCards` in the pipeline builds its questions with the same code. The next build gave 26
+  names another first sound (*Math*, *Arena*), which only the comparison of every entry with the last dictionary showed.
+  **Instead:** before changing shared code, `grep` for every package that uses it, `PronouncePipeline` included; and
+  compare every entry and sound of a new dictionary with the last one's, not only a list of searches.

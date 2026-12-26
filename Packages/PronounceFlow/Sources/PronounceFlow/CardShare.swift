@@ -48,13 +48,17 @@ internal struct CardShare {
     /// off a card that only words in small letters make, with that sound on its own card: *Yang*,
     /// YAHNG and also YANG, is not on the card of *yang* (D-498).
     ///
-    /// - Parameter entries: The entries, in `sort` order.
+    /// - Parameters:
+    ///   - entries: The entries, in `sort` order.
+    ///   - sharesNames: Whether a name is on the card of a small word all the same (before D-498).
     /// - Returns: The shares, in no order.
-    internal static func shares(of entries: [Entry]) -> [Self] {
+    internal static func shares(of entries: [Entry], sharesNames: Bool) -> [Self] {
         let groups = Dictionary(grouping: entries.indices) { index in
             SpellingKeys.cardKey(entries[index].spelling)
         }
-        return groups.flatMap { shares(ofGroup: $0.value, cardKey: $0.key, in: entries) }
+        return groups.flatMap { cardKey, group in
+            shares(ofGroup: group, cardKey: cardKey, in: entries, sharesNames: sharesNames)
+        }
     }
 
     /// The shares of the entries that have one card key.
@@ -63,10 +67,11 @@ internal struct CardShare {
     ///   - group: The entries' places, in order.
     ///   - cardKey: The card key.
     ///   - entries: The result's entries.
+    ///   - sharesNames: Whether a name is on the card of a small word all the same.
     /// - Returns: The shares, in no order.
-    private static func shares(ofGroup group: [Int], cardKey: String, in entries: [Entry])
-        -> [Self]
-    {
+    private static func shares(
+        ofGroup group: [Int], cardKey: String, in entries: [Entry], sharesNames: Bool
+    ) -> [Self] {
         // D-215, D-464: two forms are the same sound as the forms of the whole group link them, and
         // so are two that read the same.
         let keys = SameSoundKey.readingKeys(
@@ -82,7 +87,7 @@ internal struct CardShare {
             let pronunciations = entries[index].pronunciations
             let isPlainName = entries[index].kind == .name && entries[index].context.isEmpty
             // D-498: a name's own card is one that something other than a small word makes too.
-            let open = isPlainName ? named : carded
+            let open = isPlainName && !sharesNames ? named : carded
             let parts = Dictionary(grouping: pronunciations.indices) { place in
                 let own = pronunciations[place].americanIPA.flatMap { keys[$0] }.map(Sound.first)
                 guard let own, carded.contains(own) else {

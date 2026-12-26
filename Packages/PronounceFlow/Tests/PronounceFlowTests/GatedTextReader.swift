@@ -67,6 +67,28 @@ internal actor GatedTextReader: EntryReading {
         try base.unlistedSearchKeys(startingWith: prefix, limit: limit)
     }
 
+    /// The rare names' keys that start with some text, as the base reader gives it.
+    ///
+    /// - Parameters:
+    ///   - prefix: The text.
+    ///   - limit: The most rows.
+    /// - Returns: The rows.
+    /// - Throws: The base reader's error, if it has one.
+    internal func rareKeys(startingWith prefix: String, limit: Int) throws(DictionaryReadError)
+        -> [SearchKeyRow]
+    {
+        try base.rareKeys(startingWith: prefix, limit: limit)
+    }
+
+    /// Whether a key that is not listed starts with some text, as the base reader gives it.
+    ///
+    /// - Parameter prefix: The text.
+    /// - Returns: True when one does.
+    /// - Throws: The base reader's error, if it has one.
+    internal func hasUnlistedKey(startingWith prefix: String) throws(DictionaryReadError) -> Bool {
+        try base.hasUnlistedKey(startingWith: prefix)
+    }
+
     /// The popularity of one key, as the base reader gives it.
     ///
     /// - Parameter key: The key.

@@ -153,6 +153,30 @@ internal struct SuggestionSearchTests {
     }
 
     @Test
+    internal func `REQ-SRCH-2 rare names fill the places that nothing else takes`() async throws {
+        var reader = StubReader([:], error: nil, keys: Self.keys)
+        reader.rare = ["Johnsa", "Johnsb"].map { name in
+            SearchKeyRow(key: name.lowercased(), popularity: 79, display: name, isListed: false)
+        }
+        let search = SuggestionSearch(reader: reader, keyList: try Self.loaded(Self.keys))
+        // They follow what begins so, however popular, and come before what needs an edit.
+        let few = try await search.suggestions(for: "johns")
+        #expect(few.firstIndex(of: "Johnsa") == few.firstIndex(of: "johns").map { $0 + 1 })
+        #expect(few.contains("Johnsb"))
+        #expect(few.count <= FlowConstants.suggestionCount)
+        // Eight others that begin so leave no place.
+        let many = (0..<FlowConstants.suggestionCount).map { number in
+            SearchKeyRow(key: "johnsx\(number)", popularity: 1, display: "Johnsx\(number)")
+        }
+        reader = StubReader([:], error: nil, keys: many)
+        reader.rare = [
+            SearchKeyRow(key: "johnsa", popularity: 79, display: "Johnsa", isListed: false)
+        ]
+        let full = SuggestionSearch(reader: reader, keyList: try Self.loaded(many))
+        #expect(try await !full.suggestions(for: "johns").contains("Johnsa"))
+    }
+
+    @Test
     internal func `REQ-IDX-5 an unlisted word is found whole and by its beginning, not by a typo`()
         async throws
     {

@@ -18,6 +18,7 @@ public enum DictionaryCheck {
         ("pron", "id"),
         ("pron_source", "pron_id, source_id, ref"),
         ("search_key", "key"),
+        ("rare_name", "key"),
     ]
 
     /// The full-text table's row sizes, compared after its words.
@@ -41,12 +42,21 @@ public enum DictionaryCheck {
                 }
                 found += try spellings(database, without: "entry_key").map { "\($0) has no key" }
                 found += try damagedEntries(database)
+                let rare = try RareName.rows(database, "ORDER BY key", arguments: [])
+                let names = rare.map { name in Result { try name.entry() } }
+                found += names.compactMap { name in
+                    if case .failure(let error) = name { "\(error)" } else { nil }
+                }
                 let entries = try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM entry") ?? 0
                 let prons = try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM pron") ?? 0
-                if entries != facts.entryCount || prons != facts.pronCount {
+                let allEntries = entries + rare.count
+                let allProns = names.reduce(prons) { count, name in
+                    count + ((try? name.get())?.pronunciations.count ?? 0)
+                }
+                if allEntries != facts.entryCount || allProns != facts.pronCount {
                     found.append(
                         "meta counts \(facts.entryCount) entries and \(facts.pronCount) "
-                            + "pronunciations, but the file has \(entries) and \(prons)")
+                            + "pronunciations, but the file has \(allEntries) and \(allProns)")
                 }
                 return found
             }

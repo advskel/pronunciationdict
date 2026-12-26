@@ -2682,7 +2682,7 @@ milestone begins; until then the spec describes the app as it is.
   you mean …" above it.
 - [x] **Three more marks in a native form** (D-499), and the names of
   Wiktionary that they give back their sound or spelling.
-- [ ] **A table for rare names,** schema version 5: one short row for
+- [x] **A table for rare names,** schema version 5: one short row for
   each name that only the AI gives and that few people have, in place of
   an entry with its rows in five tables. Today's 521,560 move into it,
   which takes the file from 257 MB to about 170. They are found when

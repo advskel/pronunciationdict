@@ -43,6 +43,24 @@ public protocol EntryReading: Sendable {
     func unlistedSearchKeys(startingWith prefix: String, limit: Int)
         async throws(DictionaryReadError) -> [SearchKeyRow]
 
+    /// The rare names' keys that start with some text, in the same order (REQ-READ-6, REQ-DB-11).
+    ///
+    /// - Parameters:
+    ///   - prefix: The start of a search key.
+    ///   - limit: The most rows.
+    /// - Returns: The rows.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    func rareKeys(startingWith prefix: String, limit: Int) async throws(DictionaryReadError)
+        -> [SearchKeyRow]
+
+    /// Whether a key the in-memory key list does not have starts with some text (REQ-READ-8,
+    /// D-404).
+    ///
+    /// - Parameter prefix: The start of a search key.
+    /// - Returns: True when one does, a rare name's included.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    func hasUnlistedKey(startingWith prefix: String) async throws(DictionaryReadError) -> Bool
+
     /// The popularity of one search key, listed or not (REQ-READ-7, D-497).
     ///
     /// - Parameter key: A search key (REQ-KEY-1).

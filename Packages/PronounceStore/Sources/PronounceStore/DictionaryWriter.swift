@@ -128,6 +128,28 @@ public enum DictionaryWriter {
         }
     }
 
+    /// The entries that a row of `rare_name` holds whole, by their key (REQ-DB-11).
+    ///
+    /// - Parameter contents: What the dictionary holds, already checked.
+    /// - Returns: The rows.
+    private static func rareNames(in contents: DictionaryContents) -> [StoredKey: RareName] {
+        var entriesPerKey: [StoredKey: Int] = [:]
+        for key in contents.entries.flatMap(\.keys) {
+            entriesPerKey[StoredKey(key), default: 0] += 1
+        }
+        // The check found each key once.
+        let rows = Dictionary(
+            uniqueKeysWithValues: contents.searchKeys.map { (StoredKey($0.key), $0) })
+        var found: [StoredKey: RareName] = [:]
+        for item in contents.entries where item.keys.count == 1 {
+            let key = StoredKey(item.keys[0])
+            if entriesPerKey[key] == 1, let row = rows[key], let name = RareName(item, row: row) {
+                found[key] = name
+            }
+        }
+        return found
+    }
+
     /// Inserts every row, in the fixed order of REQ-DB-7.
     ///
     /// - Parameters:
@@ -158,8 +180,10 @@ public enum DictionaryWriter {
                 ]
             )
         }
+        let rare = rareNames(in: contents)
         var pronCount = 0
-        for (index, item) in contents.entries.sorted(by: { $0.sort < $1.sort }).enumerated() {
+        let common = contents.entries.filter { rare[StoredKey($0.keys[0])] == nil }
+        for (index, item) in common.sorted(by: { $0.sort < $1.sort }).enumerated() {
             let entryID = index + 1
             try insert(item, rowID: entryID, into: database)
             pronCount = try insertPronunciations(
@@ -171,18 +195,35 @@ public enum DictionaryWriter {
             )
         }
         for row in contents.searchKeys.sorted(by: { StoredKey($0.key) < StoredKey($1.key) }) {
+            if let name = rare[StoredKey(row.key)] {
+                try name.insert(into: database)
+                continue
+            }
             try database.execute(
                 sql: """
                     INSERT INTO search_key (key, popularity, display, listed) VALUES (?, ?, ?, ?)
                     """,
                 arguments: [row.key, row.popularity, row.display, row.isListed])
         }
+        try insertFacts(of: contents, into: database)
+    }
+
+    /// Inserts the `meta` rows (REQ-DB-2); the counts are of every entry, the rare names' too.
+    ///
+    /// - Parameters:
+    ///   - contents: What the dictionary holds.
+    ///   - database: The new file's connection.
+    /// - Throws: An error of SQLite.
+    private static func insertFacts(of contents: DictionaryContents, into database: Database)
+        throws
+    {
         let meta = [
             StoreConstants.schemaVersionKey: String(StoreConstants.schemaVersion),
             StoreConstants.dataVersionKey: contents.dataVersion,
             StoreConstants.licenseKey: StoreConstants.license,
             StoreConstants.entryCountKey: String(contents.entries.count),
-            StoreConstants.pronCountKey: String(pronCount),
+            StoreConstants.pronCountKey: String(
+                contents.entries.reduce(0) { $0 + $1.entry.pronunciations.count }),
         ]
         for (key, value) in meta.sorted(by: { $0.key < $1.key }) {
             try database.execute(

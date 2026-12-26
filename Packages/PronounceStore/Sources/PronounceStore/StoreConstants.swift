@@ -8,7 +8,11 @@ internal enum StoreConstants {
 
     /// REQ-DB-2: the schema version this code writes and the only one it reads (REQ-DB-3); 4
     /// since `pron` has `written` and `traditional` (D-472).
-    internal static let schemaVersion = 4
+    internal static let schemaVersion = 5
+
+    /// P-CONF-3: the confidence of an AI answer, which a row of `rare_name` leaves out
+    /// (REQ-DB-11).
+    internal static let rareNameConfidence = 0.9
 
     /// REQ-DB-2: the license of the whole dictionary (D-22).
     internal static let license = "CC-BY-SA-4.0"

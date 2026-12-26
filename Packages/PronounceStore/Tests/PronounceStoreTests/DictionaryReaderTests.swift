@@ -207,7 +207,7 @@ internal struct DictionaryReaderTests {
         #expect(
             facts
                 == (try DictionaryFacts(meta: [
-                    "schema_version": "4", "data_version": "2026-12-13",
+                    "schema_version": "5", "data_version": "2026-12-13",
                     "license": "CC-BY-SA-4.0", "entry_count": "9", "pron_count": "10",
                 ])))
         #expect(facts.dataVersion == "2026-12-13")
@@ -234,7 +234,7 @@ internal struct DictionaryReaderTests {
             Issue.record("a database without meta opened")
             return
         }
-        for version in ["3", "5"] {
+        for version in ["4", "6"] {
             let url = try Self.changed(
                 "UPDATE meta SET value = '\(version)' WHERE key = 'schema_version'")
             #expect(Self.error(opening: url) == .unsupportedSchemaVersion(version))
@@ -247,7 +247,7 @@ internal struct DictionaryReaderTests {
 
     @Test
     internal func `REQ-DB-3 only a higher schema version counts as newer`() {
-        #expect(DictionaryReadError.unsupportedSchemaVersion("5").isNewerSchemaVersion)
+        #expect(DictionaryReadError.unsupportedSchemaVersion("6").isNewerSchemaVersion)
         #expect(!DictionaryReadError.unsupportedSchemaVersion("0").isNewerSchemaVersion)
         #expect(!DictionaryReadError.unsupportedSchemaVersion("x").isNewerSchemaVersion)
         #expect(!DictionaryReadError.missing("/nowhere").isNewerSchemaVersion)

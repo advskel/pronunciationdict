@@ -54,6 +54,23 @@ internal struct WordPrefixReader: EntryReading {
                 limit))
     }
 
+    /// The rare names' keys that start with some text, of which this one has none.
+    ///
+    /// - Returns: None.
+    internal func rareKeys(startingWith _: String, limit _: Int)
+        -> [SearchKeyRow]
+    {
+        []
+    }
+
+    /// Whether a key that is not listed starts with some text, of which this one has none.
+    ///
+    /// - Parameter prefix: The text.
+    /// - Returns: True when one does.
+    internal func hasUnlistedKey(startingWith prefix: String) -> Bool {
+        !unlistedSearchKeys(startingWith: prefix, limit: 1).isEmpty
+    }
+
     /// The popularity of one key, listed or not.
     ///
     /// - Parameter key: The key.

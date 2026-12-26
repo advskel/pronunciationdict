@@ -43,6 +43,12 @@ internal enum DictionarySchema {
             listed INTEGER NOT NULL DEFAULT 1) WITHOUT ROWID
         """,
         """
+        CREATE TABLE rare_name (
+            key TEXT PRIMARY KEY, spelling TEXT, popularity INTEGER NOT NULL, detail TEXT,
+            ipa TEXT NOT NULL, confidence REAL, lang TEXT, native_ipa TEXT, written TEXT,
+            traditional TEXT, native_sources TEXT, native_reviewed INTEGER NOT NULL) WITHOUT ROWID
+        """,
+        """
         CREATE VIRTUAL TABLE entry_fts USING fts5(
             spelling, context, content='',
             tokenize='unicode61 remove_diacritics 2', prefix='2 3')

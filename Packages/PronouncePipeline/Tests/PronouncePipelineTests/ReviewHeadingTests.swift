@@ -62,6 +62,20 @@ internal struct ReviewHeadingTests {
     }
 
     @Test
+    internal func `REQ-REV-5 D-498 a line lists a name where its answer found it (math)`() throws {
+        let entries = try [
+            SpellingReviewFixture.use(
+                "math", [("mæθ", ["cmudict"])], detail: "the study of numbers", sense: [.noun]),
+            SpellingReviewFixture.use(
+                "math", [("mʌt", ["wiktionary"])], detail: "a mowing", sense: [.noun]),
+            SpellingReviewFixture.entry(
+                "Math", .name, [("mɑt", ["generated"]), ("mæθ", ["generated"])]),
+        ]
+        // The app shows the name on its own card, but the line was asked with it on the word's.
+        #expect(SpellingReviewFixture.spelling(entries).cards.shown == [0, 2, 1])
+    }
+
+    @Test
     internal func `REQ-REV-5 a meaning that is spelled otherwise says so`() throws {
         let resign = SpellingReviewFixture.spelling(try Self.resign()).question
         #expect(Set(resign.meanings.map(\.spelling)) == ["re-sign", ""])

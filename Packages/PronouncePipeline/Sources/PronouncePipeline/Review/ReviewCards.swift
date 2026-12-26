@@ -17,7 +17,10 @@ internal struct ReviewCards: Sendable {
                 version: "",
                 credit: ""
             )
-        })
+        },
+        // D-498 changed the app's cards after the review's answers were given.
+        sharesNames: true
+    )
 
     /// The entries that stand on a card, as places in the group's entries, in the cards' order.
     internal let shown: [Int]
