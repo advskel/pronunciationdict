@@ -73,6 +73,29 @@ internal struct NativeSpellingTests {
     }
 
     @Test
+    internal func `D-499 the invisible joiners stand inside a native spelling alone`() throws {
+        let form = { (text: String) in
+            #""lang": "fa", "label": "original", "tags": [], "written": ""# + text + #"""#
+        }
+        // Persian *Hosseinzadeh* is written with U+200C, and a joiner is kept as it is.
+        let record = try RecordReader.read(Self.line(form(#"حسین\u200Cزاده"#)))
+        #expect(record.pronunciations.last?.written?.text == "حسین\u{200C}زاده")
+        #expect(Self.error(Self.line(form(#"حسین\u200Dزاده"#))) == nil)
+        // At an end, twice over, or alone it says nothing, and other marks stay refused.
+        for text in [
+            #"حسین\u200C"#, #"\u200Dحسین"#, #"ح\u200C\u200Dس"#, #"\u200C"#, #"ح\u200Bس"#,
+            #"ح \u200C"#,
+        ] {
+            #expect(Self.error(Self.line(form(text))) != nil, "\(text)")
+        }
+        // Nowhere else.
+        let spelling =
+            #"{"spelling": "We\u200Ci", "kind": "name", "prons": [{"ipa": "weɪ", "#
+            + #""lang": "en-US", "tags": []}]}"#
+        #expect(Self.error(spelling) != nil)
+    }
+
+    @Test
     internal func `D-474 only Chinese is written in simplified characters`() throws {
         let spelling = { (word: String, code: String) throws in
             NativeSpelling.simplified(word, language: try #require(LanguageTag(code)))

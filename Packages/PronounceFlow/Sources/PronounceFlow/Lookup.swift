@@ -124,7 +124,8 @@ internal struct Lookup: Sendable {
             didYouMean: didYouMean)
     }
 
-    /// Step 1: the entries of the query's search key (REQ-READ-1, REQ-FLOW-4), after a name built
+    /// Step 1: the entries of the query's search key (REQ-READ-1, REQ-FLOW-4), with what a rare
+    /// name may have been meant as above them (REQ-FLOW-3, D-497), after a name built
     /// from words that they divide otherwise (REQ-FLOW-12), or the possessive in their place
     /// (REQ-FLOW-9).
     ///
@@ -144,7 +145,8 @@ internal struct Lookup: Sendable {
             return built
         }
         let entries = try await possessive(typed, found: found).map { [$0] } ?? found
-        return LookupOutcome(entries: entries, typed: typed, correction: nil, didYouMean: [])
+        let meant = isOneWord ? try await commonNeighbors(of: typed, entries: entries) : []
+        return LookupOutcome(entries: entries, typed: typed, correction: nil, didYouMean: meant)
     }
 
     /// Step 2 for several words: an entry named so, a slip in a phrase, or the name as typed

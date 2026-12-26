@@ -73,6 +73,19 @@ extension DictionaryReaderTests {
     }
 
     @Test
+    internal func `REQ-READ-7 a key's popularity is read whether or not it is listed`()
+        async throws
+    {
+        let url = try Self.changed(
+            "UPDATE search_key SET listed = 0, popularity = 41 WHERE key = 'jordan'")
+        let reader = try DictionaryReader(url: url)
+        #expect(try await reader.popularity(ofKey: "jordan") == 41)
+        let listed = try #require(try await reader.searchKeys().first(where: \.isListed))
+        #expect(try await reader.popularity(ofKey: listed.key) == listed.popularity)
+        #expect(try await reader.popularity(ofKey: "jord") == nil)
+    }
+
+    @Test
     internal func `REQ-DB-6 a fictional name is not found by its series`() async throws {
         let entry = try Entry(
             spelling: "Pikachu",

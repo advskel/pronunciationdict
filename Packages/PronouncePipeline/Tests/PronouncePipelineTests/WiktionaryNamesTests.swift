@@ -92,8 +92,8 @@ internal struct WiktionaryNamesTests {
                 Self.line("Nguyen", "cs", "Czech surnames", ["[ˈŋɡuɪjɛn]"]),
                 Self.line("Nguyễn", "vi", "Vietnamese surnames", ["[ŋwiən˦ˀ˥]", "[ŋwiəŋ˧˨]"]),
             ])
-        // The first has the superscript ˀ, which REQ-IPA-9 refuses (D-151).
-        #expect(forms == ["vi Nguyễn ŋwiəŋ˧˨"])
+        // The first, of Hanoi, has the superscript ˀ (REQ-IPA-9, D-499).
+        #expect(forms == ["vi Nguyễn ŋwiən˦ˀ˥"])
     }
 
     @Test

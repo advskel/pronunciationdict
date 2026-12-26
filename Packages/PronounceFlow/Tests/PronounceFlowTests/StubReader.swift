@@ -118,6 +118,18 @@ internal struct StubReader: EntryReading {
                 .prefix(limit))
     }
 
+    /// The popularity of one key, listed or not.
+    ///
+    /// - Parameter key: The key.
+    /// - Returns: Its popularity, or nil.
+    /// - Throws: The stub's error, if it has one.
+    internal func popularity(ofKey key: String) throws(DictionaryReadError) -> Int? {
+        if let error {
+            throw error
+        }
+        return keys.first { $0.key == key }?.popularity
+    }
+
     /// The stub's full-text matches, or its error.
     ///
     /// - Parameters:

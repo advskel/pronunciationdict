@@ -25,9 +25,10 @@ internal enum OriginalIPACharacters {
     /// They are its superscript letters, stress, length, rhoticity, the tone letters, downstep
     /// and upstep, global rise and fall, the syllable dot, and the linking mark. The breaks |
     /// and ‖ are refused (D-151). Each counts as a character of its own toward P-ENT-6: tʰ is
-    /// two (D-151).
+    /// two (D-151). ˀ, a catch in the throat, is not on the chart: Vietnamese needs it, as in
+    /// *Nguyễn* ŋwiən˦ˀ˥ (D-499).
     private static let marks: Set<Unicode.Scalar> = Set(
-        "ʰʱʲʷˠˤⁿˡʼˈˌːˑ˞˥˦˧˨˩ꜛꜜ↗↘.‿".unicodeScalars)
+        "ʰʱʲʷˠˤˀⁿˡʼˈˌːˑ˞˥˦˧˨˩ꜛꜜ↗↘.‿".unicodeScalars)
 
     /// The chart's combining diacritics, including its tone marks and the tie bars.
     private static let diacritics: Set<Unicode.Scalar> = [

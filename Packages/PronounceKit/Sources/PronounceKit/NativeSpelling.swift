@@ -11,6 +11,10 @@ public struct NativeSpelling: Sendable, Hashable {
     /// It is for Chinese alone: it would also change the characters that Japanese keeps (高橋).
     private static let simplifying = StringTransform("Hant-Hans")
 
+    /// The two invisible joiners, U+200C and U+200D, which some scripts are written with: Persian
+    /// حسین‌زاده (*Hosseinzadeh*) needs the first (D-499).
+    private static let joiners: Set<Unicode.Scalar> = ["\u{200C}", "\u{200D}"]
+
     /// The spelling; for Chinese in simplified characters where the traditional form is given too.
     public let text: String
 
@@ -48,12 +52,21 @@ public struct NativeSpelling: Sendable, Hashable {
 
     /// Checks one of the two texts.
     ///
+    /// A joiner is allowed here alone, and only between two other characters (D-499).
+    ///
     /// - Parameters:
     ///   - text: The text.
     ///   - field: The field it is in.
     /// - Throws: `EntryError` for text that breaks a rule or is too long.
     private static func check(_ text: String, field: String) throws(EntryError) {
-        try Entry.checkText(text, field: field)
+        let scalars = text.unicodeScalars
+        let runs = scalars.split(omittingEmptySubsequences: false, whereSeparator: joiners.contains)
+        guard runs.count == 1 || !runs.contains(where: \.isEmpty) else {
+            throw .controlCharacter(field)
+        }
+        var visible = String.UnicodeScalarView()
+        visible.append(contentsOf: scalars.filter { !joiners.contains($0) })
+        try Entry.checkText(String(visible), field: field)
         guard text.count <= KitConstants.longestNativeSpelling else {
             throw .invalidNativeForm(field)
         }

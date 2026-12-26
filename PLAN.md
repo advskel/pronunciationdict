@@ -2675,12 +2675,12 @@ in pinyin, which M33's table says without the AI.
 milestone begins; until then the spec describes the app as it is.
 
 - [ ] The rules of D-494 to D-503 written, with their values in `00`.
-- [ ] **The card** (D-498): a surname or given name that has a card of
+- [x] **The card** (D-498): a surname or given name that has a card of
   its own stays on it, with all its sounds. *T'ang* stays with *Tang*.
-- [ ] **The hint** (D-497): a name that only the AI gives, one letter
+- [x] **The hint** (D-497): a name that only the AI gives, one letter
   from a word or name at least ten times as common, is shown with "Did
   you mean …" above it.
-- [ ] **Three more marks in a native form** (D-499), and the names of
+- [x] **Three more marks in a native form** (D-499), and the names of
   Wiktionary that they give back their sound or spelling.
 - [ ] **A table for rare names,** schema version 5: one short row for
   each name that only the AI gives and that few people have, in place of

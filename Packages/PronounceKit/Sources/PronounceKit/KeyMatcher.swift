@@ -7,7 +7,7 @@
 /// separately, so that full-text matches can stand between them (D-237).
 public struct KeyMatcher: Sendable {
     /// The keys.
-    private let list: SearchKeyList
+    internal let list: SearchKeyList
 
     /// Makes a matcher over a key list.
     ///

@@ -366,8 +366,9 @@ p b t d k f v z h m n l w are themselves. ɡ is g, θ is th, ð is th with a lin
 
 A pronunciation in another language is stored as its source gives it:
 the current IPA chart's letters and diacritics, its marks for stress,
-length, and tone, the syllable dot, and the linking mark, with one space
-between words (D-82), `|` and `‖` refused (D-151); in Unicode NFC,
+length, and tone, the syllable dot, and the linking mark, and ˀ (U+02C0),
+a catch in the throat, which Vietnamese needs (D-499: *Nguyễn*,
+ŋwiən˦ˀ˥), with one space between words (D-82), `|` and `‖` refused (D-151); in Unicode NFC,
 without slashes or brackets, and at most P-ENT-6 characters (D-83). Any other character rejects it, and the
 pipeline counts rejections by symbol (`05` §6), so this list grows from
 evidence. It is not normalized, never respelled, and never spoken

@@ -120,6 +120,7 @@ rank, says where that sound stands (D-485, D-487).
 | P-SRCH-10 | Search keys read at once while the key list loads (REQ-READ-2) | 4,096 (D-276) |
 | P-SRCH-11 | Popularity from which a name that only the AI answers give is listed (REQ-IDX-5, D-404, D-407) | 80, about the 14,600th in a frequency list |
 | P-SRCH-12 | A slip in a phrase of known words (REQ-FLOW-13, D-489) | the right word is at least 20 more popular (P-SRCH-7) than the typed one, about three times as frequent, and has at least 3 letters; of a last word cut short, at least 2 letters were typed; the 20 best whole keys near the query and the 20 best that begin with it are looked through |
+| P-SRCH-13 | What a rare name may have been meant as (REQ-FLOW-3, D-497) | a listed key one edit away (REQ-SRCH-3) whose popularity (P-SRCH-7) is at least 42 higher, about ten times as frequent; none that is clearly pinyin for a name that is (D-488); the 200 best whole keys near the name are looked through |
 
 ## 7. Word forms (P-WF)
 

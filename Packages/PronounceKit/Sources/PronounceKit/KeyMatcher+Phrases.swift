@@ -1,4 +1,5 @@
-/// What makes a query of known words a slip in a common phrase (REQ-FLOW-13, P-SRCH-12, D-489).
+/// What makes a query of known words a slip in a common phrase (REQ-FLOW-13, P-SRCH-12, D-489),
+/// and a rare name one in a common word or name (REQ-FLOW-3, P-SRCH-13, D-497).
 extension KeyMatcher {
     /// Whether two words are one edit apart: a letter inserted, deleted, or substituted, or two
     /// neighbors swapped (REQ-SRCH-3).
@@ -57,5 +58,26 @@ extension KeyMatcher {
         let least = KitConstants.popularityRange.lowerBound
         let gain = (popularity(ofKey: right) ?? least) - (popularity(ofKey: word) ?? least)
         return (isSlip || isCut) && gain >= KitConstants.phraseSlipMargin ? gain : nil
+    }
+
+    /// The much more common words and names that a rare name is one edit from, best first, up to
+    /// P-SRCH-6: *William* for *Wiliam*.
+    ///
+    /// A Chinese name one letter from another is another name (D-488).
+    ///
+    /// - Parameters:
+    ///   - query: The name as typed.
+    ///   - popularity: The name's own popularity (P-SRCH-7).
+    /// - Returns: The matches; none for a name about as common as every one near it.
+    public func commonNeighbors(of query: String, popularity: Int) -> [KeyMatch] {
+        let key = Array(SpellingKeys.searchKey(query))
+        let isPinyin = PinyinReading(clearly: query) != nil
+        let near = correctionMatches(of: query, count: KitConstants.rareNameMatches)
+            .filter { match in
+                list.popularity(at: match.index) >= popularity + KitConstants.rareNameMargin
+                    && Self.isOneEdit(key, Array(self.key(of: match)))
+                    && !(isPinyin && PinyinReading(clearly: match.text) != nil)
+            }
+        return Array(near.prefix(KitConstants.didYouMeanCount))
     }
 }

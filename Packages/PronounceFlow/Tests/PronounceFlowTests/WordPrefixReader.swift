@@ -54,6 +54,14 @@ internal struct WordPrefixReader: EntryReading {
                 limit))
     }
 
+    /// The popularity of one key, listed or not.
+    ///
+    /// - Parameter key: The key.
+    /// - Returns: Its popularity, or nil.
+    internal func popularity(ofKey key: String) -> Int? {
+        keys.first { $0.key == key }?.popularity
+    }
+
     /// The entries in which every word of a query starts a word of the spelling or the context.
     ///
     /// - Parameters:

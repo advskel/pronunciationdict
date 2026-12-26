@@ -18,7 +18,7 @@ record format live in `PronounceKit` (D-84). All database code lives in
 | REQ-ENT-7 | An entry with an original-language pronunciation shows both forms: its `en-US` pronunciations are labeled `american` and the other is labeled `original`. Any kind of entry can have one; there is no loanword kind (A-1). |
 | REQ-ENT-8 | Only IPA is stored. A respelling, or a speech form (`03` §8), is stored nowhere (D-342). |
 | REQ-ENT-9 | A **plain entry** stands for its spelling alone: it has an empty context, or it is a `fiction` entry, whose context is only its series. The lookup builds plurals, possessives, compounds, and phrases from plain entries only, whatever their kind (`07` §3, D-398). |
-| REQ-ENT-10 | **The native form** (D-472 to D-474). An original-language pronunciation says how the entry's own language writes and says it: its `lang`; `written`, the spelling there, in that language's own script and with its accents; `traditional`, for Chinese alone, the same in traditional characters, given only with a `written` in simplified ones and only where it differs; and its `ipa`. Each but the language may be missing: what is not known is left out, never guessed (D-473). `written` and `traditional` keep the text rules of REQ-REC-3 and P-ENT-10. A name with several spellings in a language has a pronunciation for each, since each has its own sound (*Wei*, 魏, 韦, 伟). A form with the language alone is for a `name` only. An `en-US` pronunciation has neither and always has its `ipa`. |
+| REQ-ENT-10 | **The native form** (D-472 to D-474). An original-language pronunciation says how the entry's own language writes and says it: its `lang`; `written`, the spelling there, in that language's own script and with its accents; `traditional`, for Chinese alone, the same in traditional characters, given only with a `written` in simplified ones and only where it differs; and its `ipa`. Each but the language may be missing: what is not known is left out, never guessed (D-473). `written` and `traditional` keep the text rules of REQ-REC-3 and P-ENT-10, but may hold the invisible joiners U+200C and U+200D between two other characters, as Persian حسین‌زاده (*Hosseinzadeh*) does (D-499). A name with several spellings in a language has a pronunciation for each, since each has its own sound (*Wei*, 魏, 韦, 伟). A form with the language alone is for a `name` only. An `en-US` pronunciation has neither and always has its `ipa`. |
 
 ## 2. The record format (REQ-REC)
 
@@ -60,7 +60,7 @@ within a file, or a line that is not one JSON object; text that is
 empty (an empty `context` on a `word` or `name` excepted), has a space
 at either end, or holds a line break, another control character, or an
 invisible format character (Unicode's category Cf, such as U+200B,
-D-164); a
+D-164), the two joiners of a native spelling excepted (REQ-ENT-10); a
 spelling whose search key is empty (REQ-KEY-2); the same pronunciation
 twice in one record (the same `ipa`, `lang`, and `written`); the same tag twice on
 one pronunciation; a `lang` that is not a well-formed BCP 47 tag in its
@@ -136,6 +136,7 @@ picks its canaries (D-319, D-366).
 | REQ-READ-4 | Sources | every `source` row, for the data sources screen |
 | REQ-READ-5 | The dictionary's facts, read once when it is opened | the `meta` values: a file of another schema version is refused (REQ-DB-3), and the others, such as `data_version` for About (REQ-UI-20), are kept for the app (D-93) |
 | REQ-READ-6 | Search keys by prefix | the `search_key` rows whose key starts with given text, most popular first, then shortest, then by code points, at most a given number: the suggestions until the key list is in memory (REQ-SRCH-1, D-235); and, once it is, the same for the keys that are not listed (REQ-SRCH-2, D-404) |
+| REQ-READ-7 | The popularity of one search key | the row of `search_key` with that key, listed or not, or none (REQ-FLOW-3, D-497) |
 
 ## 5. The phone's own data (REQ-USR)
 

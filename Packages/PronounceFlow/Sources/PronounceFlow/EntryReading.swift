@@ -43,6 +43,13 @@ public protocol EntryReading: Sendable {
     func unlistedSearchKeys(startingWith prefix: String, limit: Int)
         async throws(DictionaryReadError) -> [SearchKeyRow]
 
+    /// The popularity of one search key, listed or not (REQ-READ-7, D-497).
+    ///
+    /// - Parameter key: A search key (REQ-KEY-1).
+    /// - Returns: Its popularity, or nil when the dictionary has no such key.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    func popularity(ofKey key: String) async throws(DictionaryReadError) -> Int?
+
     /// The entries whose spelling and context hold every word of a query as a prefix, in `sort`
     /// order (REQ-READ-3).
     ///

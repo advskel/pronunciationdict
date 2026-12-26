@@ -28,6 +28,10 @@ internal struct CardShare {
     /// order, by the entry's place among the result's.
     private var shown: [Int: [Int]] = [:]
 
+    /// The places of the names that have the card's sound too, but show it on their own card
+    /// (D-498).
+    private var absent: Set<Int> = []
+
     /// Makes an empty share.
     ///
     /// - Parameter cardKey: The card key of its entries' spellings.
@@ -40,7 +44,9 @@ internal struct CardShare {
     ///
     /// Entries whose spellings have one card key are a group. In a group each sound that is some
     /// entry's first American English pronunciation has a card, and a pronunciation goes on the
-    /// card of its own sound, else on the card of its entry's first.
+    /// card of its own sound, else on the card of its entry's first. A surname or given name stays
+    /// off a card that only words in small letters make, with that sound on its own card: *Yang*,
+    /// YAHNG and also YANG, is not on the card of *yang* (D-498).
     ///
     /// - Parameter entries: The entries, in `sort` order.
     /// - Returns: The shares, in no order.
@@ -70,12 +76,23 @@ internal struct CardShare {
             return first.flatMap { keys[$0] }.map(Sound.first) ?? .entry(index)
         }
         let carded = Set(homes)
+        let named = Set(zip(group, homes).filter { !isSmallWord(entries[$0.0]) }.map(\.1))
         var shares: [Sound: Self] = [:]
         for (index, home) in zip(group, homes) {
             let pronunciations = entries[index].pronunciations
+            let isPlainName = entries[index].kind == .name && entries[index].context.isEmpty
+            // D-498: a name's own card is one that something other than a small word makes too.
+            let open = isPlainName ? named : carded
             let parts = Dictionary(grouping: pronunciations.indices) { place in
                 let own = pronunciations[place].americanIPA.flatMap { keys[$0] }.map(Sound.first)
-                return own.flatMap { carded.contains($0) ? $0 : nil } ?? home
+                guard let own, carded.contains(own) else {
+                    return home
+                }
+                if !open.contains(own) {
+                    shares[own, default: Self(cardKey: cardKey)].absent.insert(index)
+                    return home
+                }
+                return own
             }
             for (sound, places) in parts {
                 shares[sound, default: Self(cardKey: cardKey)].shown[index] = places
@@ -83,6 +100,15 @@ internal struct CardShare {
             shares[home]?.owners.append(index)
         }
         return Array(shares.values)
+    }
+
+    /// Whether an entry is a word in small letters, without a context (D-498).
+    ///
+    /// - Parameter entry: The entry.
+    /// - Returns: True for *yang*, false for *Yang* and for the word *Yankee*.
+    private static func isSmallWord(_ entry: Entry) -> Bool {
+        entry.kind == .word && entry.context.isEmpty
+            && entry.spelling == entry.spelling.lowercased()
     }
 
     /// The cards' shares without those that would only repeat an earlier card: their sounds, and
@@ -111,6 +137,7 @@ internal struct CardShare {
                 // D-463: each entry has its pronunciations in its own order, so the first one's
                 // first is the card's own sound.
                 kept[place].shown.merge(share.shown) { ($0 + $1).sorted() }
+                kept[place].absent.formUnion(share.absent)
             } else {
                 kept.append(share)
             }
@@ -211,6 +238,9 @@ internal struct CardShare {
     /// *viz.* beside *viz*, must also have no sound that the earlier cards lack: *secondhand* has
     /// one that *second hand* has not, and keeps its card.
     ///
+    /// A name that keeps the card's sound on its own card counts as on it: *T'ang* stays with
+    /// *Tang* (D-498).
+    ///
     /// - Parameters:
     ///   - earlier: The earlier card's share.
     ///   - kept: Every earlier card's share.
@@ -224,7 +254,8 @@ internal struct CardShare {
         else {
             return false
         }
-        let (mine, named) = (shown.keys.map { entries[$0] }, earlier.shown.keys.map { entries[$0] })
+        let mine = shown.keys.map { entries[$0] }
+        let named = earlier.absent.union(earlier.shown.keys).map { entries[$0] }
         guard mine.allSatisfy({ entry in named.contains { Self.names(entry, as: $0) } }) else {
             return false
         }

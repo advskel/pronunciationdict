@@ -217,6 +217,13 @@ internal enum KitConstants {
     /// P-SRCH-12: the fewest letters typed of a phrase's last word that is cut short.
     internal static let shortestCutWord = 2
 
+    /// P-SRCH-13: how much more popular a word or name must be than the rare name typed to be
+    /// offered above it, 42, ten times as frequent (P-SRCH-7, D-497).
+    internal static let rareNameMargin = 42
+
+    /// P-SRCH-13: how many whole keys near a rare name are looked through for them.
+    internal static let rareNameMatches = 200
+
     /// P-SRCH-5: how much more popular a match at most 0.5 dearer must be to stop an automatic
     /// correction, 42, ten times as frequent (P-SRCH-7, D-307).
     internal static let automaticCorrectionRivalMargin = 42

@@ -101,6 +101,15 @@ internal final class KeyListProbeReader: EntryReading {
         try base.unlistedSearchKeys(startingWith: prefix, limit: limit)
     }
 
+    /// The popularity of one key, as the base reader gives it.
+    ///
+    /// - Parameter key: The key.
+    /// - Returns: Its popularity, or nil.
+    /// - Throws: The base reader's error, if it has one.
+    internal func popularity(ofKey key: String) throws(DictionaryReadError) -> Int? {
+        try base.popularity(ofKey: key)
+    }
+
     /// The full-text matches, as the base reader gives them.
     ///
     /// - Parameters:

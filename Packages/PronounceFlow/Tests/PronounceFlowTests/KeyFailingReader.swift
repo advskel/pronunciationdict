@@ -85,6 +85,13 @@ internal struct KeyFailingReader: EntryReading {
         []
     }
 
+    /// No popularity.
+    ///
+    /// - Returns: Nil.
+    internal func popularity(ofKey _: String) -> Int? {
+        nil
+    }
+
     /// No full-text matches.
     ///
     /// - Returns: None.

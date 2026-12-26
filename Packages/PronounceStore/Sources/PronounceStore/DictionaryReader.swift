@@ -160,6 +160,20 @@ public final class DictionaryReader: Sendable {
         try await prefixRows(prefix, condition: "AND NOT listed", limit: limit)
     }
 
+    /// The popularity of one search key, listed or not (REQ-READ-7, D-497).
+    ///
+    /// - Parameter key: A search key (REQ-KEY-1).
+    /// - Returns: Its popularity, or nil when the file has no such key.
+    /// - Throws: `DictionaryReadError.damaged` for a value of the wrong type,
+    ///   `DictionaryReadError.cancelled`, or `DictionaryReadError.database`.
+    public func popularity(ofKey key: String) async throws(DictionaryReadError) -> Int? {
+        try await searchKeyRows(
+            sql: "SELECT key, popularity, display, listed FROM search_key WHERE key = ?",
+            arguments: [key]
+        )
+        .first?.popularity
+    }
+
     /// The `search_key` rows whose key starts with some text and that meet a condition, in
     /// REQ-READ-6's order.
     ///

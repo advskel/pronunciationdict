@@ -13,7 +13,7 @@ internal struct OriginalIPATests {
         "ʈɖɟɡɢʔɱɳɲɴʙʀɾɽɸʃʒʂʐʝɣʁʕɦɬɮʋɹɻɰɭʎʟʘɓɗʄɠʛʍɥʜʢʡɕʑɺɧɫ" + "ɨʉɯɪʏʊɘɵɤəɛɜɞʌɔɐɶɑɒɚɝ"
 
     /// The chart's marks that stand on their own, written out here (R1-61).
-    private static let marks = "ʰʱʲʷˠˤⁿˡʼˈˌːˑ˞˥˦˧˨˩ꜛꜜ↗↘.‿"
+    private static let marks = "ʰʱʲʷˠˤˀⁿˡʼˈˌːˑ˞˥˦˧˨˩ꜛꜜ↗↘.‿"
 
     /// The chart's combining diacritics, with its tone marks and the tie bars (R1-61).
     private static let diacritics: [Unicode.Scalar] = [
@@ -50,7 +50,9 @@ internal struct OriginalIPATests {
     @Test
     internal func `REQ-IPA-9 a source's string is kept as given`() throws {
         // Each is in NFC already, so nothing may change, scalar for scalar (R1-60).
-        for text in ["vɛʁsɑj", "la ˈxoʝa", "batɔ̃ ʁuʒ", "ˈʃpɛːtsl̩", "ʁɑ̃.de.vu", "t͡ɕʰi˥˩"] {
+        for text in [
+            "vɛʁsɑj", "la ˈxoʝa", "batɔ̃ ʁuʒ", "ˈʃpɛːtsl̩", "ʁɑ̃.de.vu", "t͡ɕʰi˥˩", "ŋwiən˦ˀ˥",
+        ] {
             #expect(
                 Self.codePoints(text) == Self.codePoints(text.precomposedStringWithCanonicalMapping)
             )
@@ -98,7 +100,7 @@ internal struct OriginalIPATests {
 
     @Test
     internal func `D-82 every mark and diacritic of the chart passes after a letter (R1-61)`() {
-        #expect(Self.marks.unicodeScalars.count == 25)
+        #expect(Self.marks.unicodeScalars.count == 26)
         for mark in Self.marks {
             #expect(Self.error("a\(mark)") == nil, "\(mark)")
         }
@@ -128,7 +130,7 @@ internal struct OriginalIPATests {
         #expect(Self.error("pa, ri") == .disallowedSymbol(","))
         #expect(Self.error("a\u{00A0}b") == .disallowedSymbol("\u{00A0}"))
         #expect(Self.error("a:") == .disallowedSymbol(":"))
-        #expect(Self.error("aˀ") == .disallowedSymbol("ˀ"))
+        #expect(Self.error("aˢ") == .disallowedSymbol("ˢ"))
     }
 
     @Test
