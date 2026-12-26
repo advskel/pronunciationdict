@@ -10,6 +10,20 @@ tool used wrongly, a rule of the repository passed over. A fault in the app is a
 (`docs/reviews/`), and a gap in the spec a question (`OPEN_QUESTIONS.md`). No line of a private reference dictionary
 is ever written here (D-434).
 
+## M34's planning (December 25, 2026)
+
+- **A costly step was put to the owner by how much it changes, not by whether the change is right.** The question said
+  that a second AI changes 3.0% of the sounds, and the owner chose it for 2.7 million names and people. Tested
+  afterwards against published guides, it had turned as many right sounds wrong as wrong ones right, so the owner had
+  to be asked again.
+  **Instead:** before a step is offered, measure on items whose right answer is known (`data/eval/`, a guide in
+  `data/work/`) how many it puts right and how many it spoils, and give the owner both numbers. "It changed n%" is no
+  reason for it.
+- **A large run was planned at the cost of the last one.** The plan spoke of 38,800 batches and one to four weeks. The
+  owner asked whether a cheaper model would do, and a test for a few dollars found a way that costs a ninth.
+  **Instead:** before a run of more than about 100 batches, try the cheaper model, a shorter answer, and a direct call
+  in place of a subagent on the test names, and price each from the tokens it used.
+
 ## M33 (December 25, 2026)
 
 - **The gate was started on a tree that failed lint.** A comment line had 102 characters. `make lint` ran right
@@ -21,6 +35,9 @@ is ever written here (D-434).
   same, without `PLAN.md`. The correction then changed M32's row, which ends in the same words, and was caught in the
   diff. **So, for every command and not only checks:** a step that relies on the one before is joined with `&&`, a
   commit above all; and an edit by script names the row it means and stops unless it finds exactly one.
+  **And in M34's planning:** eight calls to a model were started after the script that writes their instructions had
+  failed; only the missing file kept them from being asked for nothing. **So** a command of more than one step begins
+  with `set -e`, in scratch work too.
 - **A long run was started without looking at the battery.** The power gate runs once, when a command begins, and the
   Mac ran out hours later, in the middle of the gate.
   **Instead:** run `.claude/scripts/power-gate.sh` again before each run of more than ten minutes (a dictionary build,
@@ -37,4 +54,5 @@ is ever written here (D-434).
 - **A figure was written into the history before it was checked.** It said that only *maxune* was no longer corrected;
   the count then showed *dixue* too.
   **Instead:** run the count first and copy the number from its output. A sentence with "only", "every", or "none"
-  needs a query that would have shown the exception.
+  needs a query that would have shown the exception. **Planning notes count too:** in M34's, "no first sound changes"
+  and "the rule would answer *Wiliam*" stood without a query, and both were wrong.

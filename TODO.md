@@ -30,6 +30,8 @@ repository, and the budgets (M22).
       into the override list (REQ-GEN-8).
 - [ ] Refresh the Wikipedia and Wiktionary snapshots and rebuild the
       dictionary.
+- [ ] From M34 on: take the newest JMnedict with every update of the app. Its license asks an app to
+      keep up with it (D-496).
 - [ ] Save every raw input of each released dictionary, each new snapshot and
       every other download, as a compressed archive in iCloud Drive,
       `pronunciation-dict/snapshots` (D-66, D-370). The owner copies it there in
@@ -65,7 +67,7 @@ repository, and the budgets (M22).
   S-27; R7-12).
 - The generator's instructions, a later version (D-366 (t), (u)): say how to answer Roman numerals
   (25 of 74 read as numbers) and misspellings (answered as the intended word, so misspelled Census
-  names such as *Wiliam* and *Jospeh* became entries that stop the correction to the real name) (R4,
-  S-31, S-32).
+  names such as *Wiliam* and *Jospeh* became entries that stop the correction to the real name; M34
+  shows the right name above such an entry, D-497) (R4, S-31, S-32).
 - One place name, one stress (D-366 (w)): 427 AI place names are written with other stress marks
   or sounds in different states, 34 of them with other sounds (R4, S-34).

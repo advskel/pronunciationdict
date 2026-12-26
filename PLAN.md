@@ -10,7 +10,7 @@ is right.
 - **One milestone at a time, in the order of §5,** each in its own
   session. A milestone is done when the gate passes (§3) and it is
   committed. The next one does not start before that.
-- **Two kinds of milestone.** A build milestone (`M0` to `M33`) adds one
+- **Two kinds of milestone.** A build milestone (`M0` to `M35`) adds one
   increment and its tests. A review milestone (`R1` to `R8`) adds no
   feature: it reviews the whole codebase (§4).
 - **The order** (D-46). The core logic, the dictionary file, and a first
@@ -18,9 +18,9 @@ is right.
   on that dictionary. The remaining sources follow, so that search and
   the models are built and timed against the full dictionary. Then come
   the evaluation, bulk AI answers, and the release. After the release,
-  M23 adds answers from a service the user holds a key for (D-71). M32,
-  M33, and their review R8 go on while M22 waits for Apple and the owner
-  (D-478).
+  M23 adds answers from a service the user holds a key for (D-71). M32
+  to M34, their review R8, and then M35, the large run of M34's names
+  (D-500), go on while M22 waits for Apple and the owner (D-478).
 - **Milestone IDs are the "Needed by" values** in `OPEN_QUESTIONS.md`.
 - **Progress is tracked with checkboxes.** §5 has one box for each
   milestone: add "— in progress" when it starts; tick it and add
@@ -341,7 +341,9 @@ files in git, and the documents.
 - [ ] **M22** Release — in progress; build 12 is uploaded and the dictionary is in release `v1.0` (2026-12-23); next are the TestFlight check of build 12, new screenshots and a screen recording, the reply to App Review, and the submission, which wait for the owner (`docs/release.md`)
 - [x] **M32** Names from around the world — 2026-12-24, commit "M32: names from around the world"
 - [x] **M33** Chinese names, full names, and corrections — 2026-12-25, commit "M33: Chinese names, full names, and corrections"
-- [ ] **R8** Review: names from around the world, and full names (M32, M33) *(review)*
+- [ ] **M34** Every missing name: the code and a pilot
+- [ ] **R8** Review: names from around the world, full names, and every missing name (M32 to M34) *(review)*
+- [ ] **M35** Every missing name: the run
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -2633,22 +2635,239 @@ longer say where the mark stood.
 
 **Exit:** the boxes of §2.3.
 
-### R8 — Review: names from around the world, and full names (M32, M33)
+### M34 — Every missing name: the code and a pilot
 
-Per §4, over everything M32 and M33 touched and whatever it reaches, then
-the last build on the owner's iPhone. Special attention: a native form in the wrong
+**Goal:** the app can take every name that the world's people bear, and
+a pilot shows how good the new names will be. Two faults go with it: a
+surname on the card of a word, and a typo that is itself a rare name.
+The names themselves come with M35, after the review (D-500).
+
+| Typed | Today | After |
+|---|---|---|
+| *yang* | one card, YANG, for the word and the surname | the word, YANG, then the surname, YAHNG, also YANG |
+| *villa* | one card, VIL-uh | the word, then the surname, VEE-uh, also VIL-uh |
+| *wiliam* | the rare name *Wiliam* alone | *Wiliam*, with "Did you mean William?" above it |
+| *Nguyễn* | its sound in Huế | its sound in Hanoi, [ŋwiən˦ˀ˥] |
+| *Khwarizmi*, *Nasywa* | a guess | the AI's answer, with the native form |
+| *Karl Marx* | built from its two words | his entry: the sound of the whole name, and who he is |
+
+The last two rows hold in M34 for the names of the pilot, and for all
+others after M35.
+
+What is missing, counted in planning (the lists and scripts are in
+`data/work/m34/` on the owner's Mac, outside git):
+
+| Names borne mostly | by someone with a Wikipedia article | by 2 or more people | by one person | no bearer known | To ask |
+|---|---|---|---|---|---|
+| outside the West | 208,854 | 936,485 | 1,070,724 | 1,333 | 2,217,396 |
+| in a country no source gives | 73,059 | 259,779 | 1,480,457 | 46,310 | 1,859,605 |
+| in the West and Latin America | 218,911 | 719,361 | 538,794 | | 1,477,066 |
+
+Besides these, 28,580 names that only JMnedict has, 285,180 well-known
+people without an entry (76,724 from outside the West), and 63,110 names
+in pinyin, which M33's table says without the AI.
+
+**Spec:** `00` §3, P-DEV-3, -6, P-GEN-1 to -5, -9, -11, -12, P-SRCH-5,
+-11; `02` §2; `03` §6 (REQ-IPA-9); `04` §1 to §4 (REQ-REC-3, REQ-DB-1,
+-2, REQ-READ-6); `05` §1 to §5 (REQ-SRC-1 to -3, REQ-IDX-5); `06` §3, §7
+(REQ-UI-9, -19); `07` §1, §2 (REQ-FLOW-3); `08` §2, §3 (REQ-GEN-1 to -5,
+-11, REQ-EVAL-1); `09` §2; D-494 to D-503. The rules change when the
+milestone begins; until then the spec describes the app as it is.
+
+- [ ] The rules of D-494 to D-503 written, with their values in `00`.
+- [ ] **The card** (D-498): a surname or given name that has a card of
+  its own stays on it, with all its sounds. *T'ang* stays with *Tang*.
+- [ ] **The hint** (D-497): a name that only the AI gives, one letter
+  from a word or name at least ten times as common, is shown with "Did
+  you mean …" above it.
+- [ ] **Three more marks in a native form** (D-499), and the names of
+  Wiktionary that they give back their sound or spelling.
+- [ ] **A table for rare names,** schema version 5: one short row for
+  each name that only the AI gives and that few people have, in place of
+  an entry with its rows in five tables. Today's 521,560 move into it,
+  which takes the file from 257 MB to about 170. They are found when
+  typed whole; while typing, they are read only when fewer than eight
+  other suggestions begin with the typed letters.
+- [ ] **The list of names** (D-494, D-496): pinned answers of Wikidata,
+  a table made from OpenAlex's public files that keeps name words with
+  their counts by country and nothing about any author, and JMnedict's
+  Japanese names with their characters. Broken spellings, initials,
+  names in pinyin, and names of one person one letter from a common word
+  are left out. The well-known come first, then names of two or more
+  people, then of one; the Western and Latin American ones come after
+  all others, in the same order.
+- [ ] **The list of people** (D-495), each with Wikidata's description,
+  as entries that suggestions find by their beginning. A person the app
+  has under another spelling (*Dostoevsky*) gets no second entry.
+- [ ] **The instructions,** version 8: one for names and one for full
+  names, answered in the short form `name|American|language|written|own`,
+  with the bearers' country as a hint and "no name" as an answer.
+  Planning's drafts are in `data/work/m34/models/`.
+- [ ] **The command for direct calls** (D-502): it starts `claude -p` for
+  each chunk with the model of its list (D-501), no tools, and none of
+  the project's files; checks each answer as `check-generated` does;
+  asks again for lines that are missing or refused; reads from each call
+  how much of the week's limit is used, and stops at the share it was
+  given; and goes on where it stopped. The names reach the model as
+  data, never as part of a command.
+- [ ] **Hidden names** for chunks of 500, and the mark a chunk must
+  reach, set from the pilot so that a good chunk is hardly ever refused.
+- [ ] **The accepted answers in git,** in the short form, about 0.2 GB
+  for the whole run where the present form would take 1 GB. A file that
+  was checked once is known by its hash, so that the tests of
+  `data/generated/` stay under a minute.
+- [ ] **The pilot:** the 283 test names; the 600 full names of planning,
+  put in git with what the guide says; then 10,000 names from every
+  group and region and 3,000 people. 50 names and 20 people drawn at
+  random, with pictures of the new cards, go to the owner.
+- [ ] **A dictionary of full size** for a test: all names of the list
+  with stand-in sounds, never committed, timed on the Mac and on the
+  owner's iPhone before the large run.
+- [ ] **The build:** the whole dictionary with the pilot's names. The
+  20,000 most popular searches, slips in common words, the evaluation,
+  and `compare`, each before and after, every change explained.
+- [ ] Data Sources, `licenses/`, `data/sources.json`, the `/generate`
+  skill, `docs/history.md`, `README.md`, `TODO.md`, and `CLAUDE.md`
+  follow.
+
+**Done when:** Sonnet has at least 201 of the 283 test names right
+(P-GEN-11; 212 to 218 in planning), and Opus at least 830 of the 1,304
+words of the 600 full names (861 to 866); at most 2 of 100 lines of the
+pilot are left without an answer after being asked again; the dictionary
+of full size stays within P-DEV-3 and P-DEV-6 on the owner's iPhone; no
+entry, sound, or first place of today's dictionary is lost without a
+reason, and of the 20,000 most popular searches only those change that
+D-497, D-498, or D-499 explains; the first sound is right for at least
+374 of the evaluation set's 430, and for at least 398 when unstressed
+vowels may differ a little, as today; and every one-letter slip that is
+corrected today still leads to the right word, by itself or by the hint,
+but where the name typed is itself almost as common.
+
+**Tests:** the list: a name of one bearer, of two, and of someone with an
+article; *SchrderMayra*, *Margatet*, an initial, a name in pinyin, one
+the app has; a Japanese name with characters, one in katakana, and one of
+no known kind; the order of the groups. The short form: every field, each
+one missing, a wrong number of fields, "no name", a symbol of another
+language in the American field, a native spelling in the wrong script, a
+line answered twice, and an answer that ends after two lines. The
+command, against a stand-in for `claude`: the model and effort of each
+list, no tools, a name with quotes and a semicolon, missing lines asked
+again, a stop at the share, at the limit, and at a failure, and going on
+after each. The table: a round trip of every field, a rare name typed
+whole, with accents, and by its beginning, eight others before it, one
+with the key of an entry, and a file of schema 4 refused. A person with a
+description, and one the app has under another spelling. The hint on
+*wiliam* and *Zainib*, none for a name that a dictionary gives or whose
+neighbor is less than ten times as common, and two that could be meant.
+*yang*, *Yang*, *villa*, *T'ang*, and *vivat*. ˀ and both joiners in a
+native form, and refused elsewhere. Data Sources with both new sources.
+
+**Decisions:** settled in planning on December 25, 2026: D-494 to D-503
+(O-288, O-289, O-299 to O-308). The agent's own choices, which the owner
+can overturn before the start: the table for rare names, and that today's
+move into it; rare names in suggestions only when fewer than eight
+others fit, the better known first; calls of 500 names or 300 people, 40
+at once, stopping at 80% of the week's limit unless told otherwise; ten
+hidden names in a call; at most two countries as the hint; a line asked
+three times in all, then left out and listed; "no name" left out and
+listed; JMnedict's characters before the AI's, and none of its names in
+katakana, which are foreign, or of no known kind; well-known people not
+in the key list, so that it stays under 30 MB; the hint for today's
+18,800 rare names one letter from a much more common word too; and the
+older lists of `/generate` left with their subagents.
+
+**Setup:** the owner's: the week's limit, 97% used when planning ended,
+which starts again on Monday, December 28, 2026, at 20:00 PST; the 50
+names, 20 people, and pictures looked at; and a test build with the
+dictionary of full size on the iPhone, with the Timing check run once.
+The agent's: OpenAlex's public files read once from its server, 74 GB in
+about 40 minutes, keeping only the counts; about 50 questions to QLever,
+1.9 GB; and JMnedict's file.
+
+**Manual verification:** on the phone: *yang*, *Yang*, *villa*, *sun*,
+*wiliam*, *jospeh*, *wrigth*, *Nguyễn*, *Khwarizmi*, *Nasywa*, *Karl
+Marx*, and ten names of the owner's own; the Timing check.
+
+**Not in this milestone:** the large run (M35); a second look at the new
+names (D-503); the Russian list (D-496); typing a name in another
+script; and hearing the native sound (D-334).
+
+**Exit:** the boxes of §2.3.
+
+### R8 — Review: names from around the world, full names, and every missing name (M32 to M34)
+
+Per §4, over everything M32 to M34 touched and whatever it reaches, then
+the last build on the owner's iPhone. It comes before the large run of
+M35, so what it finds in how names are asked, checked, stored, or shown
+is put right before millions of them are made (D-500). Special attention: a native form in the wrong
 language or script, or on an English name; a sound beside a spelling it
 does not belong to; an American form that does not fit the native one;
 everyday words that now stand beside a name (*he*, *dieter*); lines too
 long for a small iPhone or the largest text; the licenses and pinned
 downloads of the new data; a name of another language that the table of
-pinyin says; and a query of several words that no longer finds its entry.
+pinyin says; a query of several words that no longer finds its entry; the
+command that starts another program with names from outside, and what it
+does with an answer that is not one; a rare name that hides an entry, or
+an entry that hides a rare name; a hint where none belongs; and what
+JMnedict's license asks of every later update (D-496).
 
 - [ ] `docs/reviews/R8.md` written and presented
 - [ ] Approved fixes made with regression tests; the gate green
 - [ ] After the owner's test, each at the owner's word: the push, the new
   build on TestFlight, and version 1.0's first update, with the numbers of its
   listing and the dictionary attached to a release (REQ-LIC-3)
+
+### M35 — Every missing name: the run
+
+**Goal:** 5,582,647 names and 285,180 well-known people are asked, and
+the dictionary holds them.
+
+**Spec:** `08` §2, §3 and `05` §5, as M34 left them; D-494 to D-503.
+
+- [ ] **The run,** by M34's command, after R8's fixes: people and names
+  from outside the West and of unknown countries first, then the Western
+  and Latin American ones, each group with the well-known first. It can
+  stop after any group. The first hour shows how much of the week's
+  limit a million names take, and the owner hears it.
+- [ ] A look at 50 answers of each group as it is done, drawn at random,
+  with the hidden names' score for each region of the world.
+- [ ] The lines without an answer asked a last time, then listed in the
+  report with those that the AI calls no name.
+- [ ] **The build:** the whole dictionary, compared with M34's as M34
+  compared its own; the budgets on the Mac and the owner's iPhone; 100
+  new cards read. The file is committed at most three times, since each
+  version takes about half a gigabyte of the 10 that Git LFS gives.
+- [ ] Data Sources, `licenses/DATA.md`, `docs/history.md`, `README.md`,
+  `TODO.md`, and `CLAUDE.md` follow.
+
+**Done when:** every name and person of the lists has an accepted answer
+or stands in the report with the reason; the hidden names of the whole
+run are right as often as in the pilot, within 3 of 100; nothing that
+M34's dictionary had is lost without a reason; the evaluation's figures
+are at least M34's; and P-DEV-3 and P-DEV-6 hold on the owner's iPhone.
+
+**Tests:** those of M34, on the full data; the report's counts against
+the lists.
+
+**Decisions:** none known. The share of the week's limit is the owner's
+to say when it begins; the agent suggests 80%.
+
+**Setup:** the owner's: about half of one week's limit (D-502; if the
+limit counts by price), best begun soon after it starts again; the
+iPhone at the end; and, before a release with this dictionary, the new
+raw inputs copied to iCloud Drive (D-370). About 12,100 calls, 284 hours
+one after another, 7 hours with 40 at once.
+
+**Manual verification:** on the phone: ten names of the owner's own from
+each part of the world, *Khwarizmi*, *Harthacanute*, *Verdezoto*,
+*Yamukai*, *Zainib*, *wrigth*, *Karl Marx*, *Lionel Messi*, *Mother
+Teresa*, and *Abebe Bikila*; the Timing check; and the app's size in
+Settings.
+
+**Not in this milestone:** new code, but for what the run shows to be
+wrong.
+
+**Exit:** the boxes of §2.3.
 
 ### M23 — Bring your own key for AI answers (after version 1)
 
@@ -2731,25 +2950,25 @@ against the code.
 | Spec | Milestones |
 |---|---|
 | `00` parameters | each in the milestone that first uses it; the provisional ones settled in M19 |
-| REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15, M21, and M25 (-9), M8 and M22 (-10), M15 and M22 (-12), M32 (-4) |
+| REQ-PROD-1 to -12 | the product as a whole: M2 and M8 (-1), M5 to M12 (-2, -11), M3 and M8 (-3), M9 (-4), M6 and M8 (-5), M8, M13, and M16 (-6), M13 and M14 (-7), M16 and M17 (-8), M15, M21, and M25 (-9), M8 and M22 (-10), M15 and M22 (-12), M32 (-4), M34 and M35 (-4) |
 | REQ-ARCH-1 to -7 | M0 (-1, -3, -5), M2 (-1, -6), M4 (-6, as does each new package), M8 (-4, -5), M17 (-7); -2 in every milestone and review |
 | REQ-DEV-1 to -10 | M0 (-1 to -7, -10), M7 (-8), M12 (-9), M13 (-9), M22 (-9), M32 (-9, no size limit, D-471) |
-| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243); M31 (REQ-RSP-5, D-443, D-451); R7 (REQ-IPA-11, D-459); M32 (REQ-IPA-9, D-472); M33 (REQ-IPA-7, REQ-SYL-3, -4, D-492) |
+| REQ-KEY, REQ-IPA, REQ-SYL, REQ-RSP | M2; M10 (P-KEY-2's ʻokina, D-164); M14 (REQ-IPA-10 for built pronunciations, D-243); M31 (REQ-RSP-5, D-443, D-451); R7 (REQ-IPA-11, D-459); M32 (REQ-IPA-9, D-472); M33 (REQ-IPA-7, REQ-SYL-3, -4, D-492); M34 (REQ-IPA-9, D-499) |
 | REQ-SPK-1 to -3 | M25 |
 | REQ-CONV-1 to -7 | M3 (-1 to -3), M9 (-1), M10 (-1, -4), M11 (-5, -6), M33 (-7, the table of pinyin, D-485, D-486) |
-| REQ-ENT-1 to -9, REQ-REC-1 to -3 | M3; M26 (REQ-ENT-1, -2, -9); M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164); M30 (REQ-ENT-1, -2, -5); R7 (REQ-ENT-2, D-458); M32 (REQ-ENT-3, -7, REQ-REC-1 to -3, the native form) |
-| REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8), M30 (-1, -2, schema version 3), M32 (-1, -2, schema version 4; -8, D-471) |
-| REQ-READ-1 to -6 | M4 (-1 to -5), M13 (-6, D-235) |
+| REQ-ENT-1 to -9, REQ-REC-1 to -3 | M3; M26 (REQ-ENT-1, -2, -9); M4 (-3, the references of D-92); M10 (REQ-REC-2, -3: the field `ref` and format characters, D-158, D-164); M30 (REQ-ENT-1, -2, -5); R7 (REQ-ENT-2, D-458); M32 (REQ-ENT-3, -7, REQ-REC-1 to -3, the native form); M34 (REQ-REC-3, D-499) |
+| REQ-DB-1 to -10 | M4 (-1 to -7, -10), M7 (-7, -8, -9), M8 (-3), M10 (-10), M12 (-8), M22 (-8), M30 (-1, -2, schema version 3), M32 (-1, -2, schema version 4; -8, D-471), M34 (-1, -2, schema version 5) |
+| REQ-READ-1 to -6 | M4 (-1 to -5), M13 (-6, D-235), M34 (-6, the rare names) |
 | REQ-USR-1 to -7 | M15 (-1 to -7), M16 (-3), M30 (-2, -5), R7 (-2, D-463) |
 | REQ-PIPE-1 to -4 | M5 (-1, -3, -4), M7 (-2, -3), M11 (-1) |
-| REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2), M32 (-1, -3, native spellings from Wikidata), M33 (-1, the source `pinyin`) |
+| REQ-SRC-1 to -4 | M5 (-1 to -4), M1 (-2, -4), M7 (-1), M9 (-1), M10 (-1, -2, -4), M11 (-1, -2), M20 (-1), M22 (-2), M32 (-1, -3, native spellings from Wikidata), M33 (-1, the source `pinyin`), M34 (-1 to -3, OpenAlex and JMnedict, D-496) |
 | REQ-IMP-1 to -5 | M5 (-1 to -3), M6 (-5), M7 (-2), M10 (-4), M11 (-4) |
-| REQ-MRG-1 to -14, REQ-IDX-1 to -5 | M6; M26 (REQ-MRG-11, -12; REQ-IDX-1 to -3), M27 (REQ-IDX-5); M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363); M31 (REQ-MRG-3, REQ-IDX-3, -5); R7 (REQ-MRG-6 to -8, REQ-IDX-4, D-457, D-459); M32 (REQ-MRG-7); M33 (REQ-MRG-3, -10, the Chinese names, D-487) |
+| REQ-MRG-1 to -14, REQ-IDX-1 to -5 | M6; M26 (REQ-MRG-11, -12; REQ-IDX-1 to -3), M27 (REQ-IDX-5); M10 (REQ-MRG-2, references, D-158); M13 (REQ-IDX-4, D-238); R2 (REQ-MRG-10, D-188); R4 (REQ-MRG-3, D-360; REQ-IDX-3, D-362; REQ-IDX-4, D-363); M31 (REQ-MRG-3, REQ-IDX-3, -5); R7 (REQ-MRG-6 to -8, REQ-IDX-4, D-457, D-459); M32 (REQ-MRG-7); M33 (REQ-MRG-3, -10, the Chinese names, D-487); M34 (REQ-IDX-5, the rare names and well-known people) |
 | REQ-OUT-1 to -4 | M7 (-1 to -4), M9 (-3), M10 (-2, the infobox kinds), M12 (-1, -2), M32 (-1, D-471) |
-| REQ-UI-1 to -32 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31), M22 (-24, -32), M30 (-9 to -15, -17 to -19, -27), M31 (-10, -11, -14, -17, -19, -27), R7 (-9, -11, -14, D-463, D-464), M32 (-11, -12, -19, D-472 to D-474) |
+| REQ-UI-1 to -32 | M8 (-1, -2, -4, -5, -8 to -12, -16, -23), M10 (-11, -13), M12 (-12), M13 (-3, -6, -24), M14 (-12, -15), M15 (-1, -7, -13, -14, -17 to -20), M16 (-12, -16), M21 (-3, -4, -25 to -27), M1 (-21; -22 removed by D-70), M25 (-17, -21, -22 back by D-333, -28 to -31), M22 (-24, -32), M30 (-9 to -15, -17 to -19, -27), M31 (-10, -11, -14, -17, -19, -27), R7 (-9, -11, -14, D-463, D-464), M32 (-11, -12, -19, D-472 to D-474), M34 (-9, D-498; -19) |
 | REQ-A11Y-1 to -4 | M8 (-1 to -3), and built into each app milestone after it; M21 (-1 to -4), checked as a whole; M25 (-1, -2, -4, the Listen button); M32 (-1, a native spelling) |
 | REQ-UITEST-1 to -6 (`06` §8, flow tests 1 to 6) | M8 (1), M14 (2), M16 (3), M15 (4), M17 (5), M25 (6) |
-| REQ-FLOW-1 to -13 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7), M26 (-9), R6 (-10), R7 (-4, D-460), M33 (-3, -5, -11 to -13, D-489) |
+| REQ-FLOW-1 to -13 | M8 (-1, -2, -4, -7, -8), M14 (-3, -5, -6), M16 (-7), M26 (-9), R6 (-10), R7 (-4, D-460), M33 (-3, -5, -11 to -13, D-489), M34 (-3, D-497) |
 | REQ-SRCH-1 to -5 | M13 (-1, -2, -3, -5), M14 (-4), M33 (-4, D-490) |
 | REQ-WF-1 to -9 | M14; M30 (-1, -3); R7 (-3); M33 (-5, -7 to -9, D-488, D-491) |
 | REQ-FB-1 to -11 | M16 (-1, -2, -5, -7, -9), M17 (-3, -5, -6, -8, -10, -11), M19 (-10); -4 was removed by D-49 |
@@ -2757,14 +2976,14 @@ against the code.
 | REQ-ANS-1 to -6 | M16 (-1 to -5), M20 (-6) |
 | REQ-CAT-1 to -8 | M28; M29 (-7); R6 (D-415, D-421, D-423, D-425) |
 | REQ-REV-1 to -15 | M30 (-1 to -4, the noun and verb check), M31 (-5 to -15: the order, the descriptions, the second look, the doubtful pronunciations), R7 (-3 to -5, -7, -8, -10, -12, -13, -15, D-455 to D-458, D-465), M32 (-5, -7, -10, -15, the new names, D-476) |
-| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names), M31 (-1, -4, the missing words), R7 (-1, the missing initialisms, D-461), M32 (-1, -2, -4, -5, the names from around the world), M33 (-1, `gaps` after the new lookup) |
-| REQ-EVAL-1 to -7 | M18 (-1, -3, -4), M19 (-2, -5, -6), M29 (-1, -5), M31 (-7), R7 (-7, D-462), M32 (-1, the test of D-477) |
+| REQ-GEN-1 to -10 | M19 (-3, -9), M20 (-1 to -10), R4 (-2, -4, D-351, D-352), M29 (-1 to -5, the fictional names), M31 (-1, -4, the missing words), R7 (-1, the missing initialisms, D-461), M32 (-1, -2, -4, -5, the names from around the world), M33 (-1, `gaps` after the new lookup), M34 (-1 to -5, -11, the direct calls and the pilot), M35 (the run) |
+| REQ-EVAL-1 to -7 | M18 (-1, -3, -4), M19 (-2, -5, -6), M29 (-1, -5), M31 (-7), R7 (-7, D-462), M32 (-1, the test of D-477), M34 (-1, the full names) |
 | REQ-LIC-1 to -6 | M0 (-1), M7 (-2), M15 (-4), M21 (-1, D-332), M22 (-2, -3, -4); -5 in every milestone that adds a source or a package; R2 (-6, D-205) |
 | REQ-PRIV-1 to -6 | M8 (-2, -3, -6), M15 (-5), M25 (-2, speech), M22 (-1, -4) |
 | REQ-SEC-1 to -5 | M0 (-2), M4 (-2, -3, -4), M5 (-5), M8 (-3, -4), M11 (-5), M15 (-3), M22 (-1); -1 and -2 in every review |
-| `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated`; M28 `categories`, `check-categories`; M30 `review`, `check-review`; M31 `compare`, `review-evidence`, and `fetch evidence` |
-| `05` §3 sources | M5 `amepd`, `cmudict`, `misaki_gold`, `misaki_silver`; M7 and M12 `override`; M9 `wiktionary`; M10 `wikipedia`; M11 `sayhow`, `voa`, `moby`; M20 `generated`; M33 `pinyin` |
-| `07` §1 lookup steps | M8 step 1; M14 steps 2 to 5; M16 steps 6 and 7; M17 Apple's on-phone model in step 7; M33 the order for several words, and unknown words in pinyin |
+| `05` §1 commands | M5 `fetch`, `import`; M7 `build`, `fixture`, `report`; M18 `evaluate`; M20 `gaps`, `check-generated`; M28 `categories`, `check-categories`; M30 `review`, `check-review`; M31 `compare`, `review-evidence`, and `fetch evidence`; M34 the command for direct calls |
+| `05` §3 sources | M5 `amepd`, `cmudict`, `misaki_gold`, `misaki_silver`; M7 and M12 `override`; M9 `wiktionary`; M10 `wikipedia`; M11 `sayhow`, `voa`, `moby`; M20 `generated`; M33 `pinyin`; M34 `openalex`, `jmnedict` |
+| `07` §1 lookup steps | M8 step 1; M14 steps 2 to 5; M16 steps 6 and 7; M17 Apple's on-phone model in step 7; M33 the order for several words, and unknown words in pinyin; M34 the hint above a rare name |
 
 ## Change log
 
@@ -2833,3 +3052,4 @@ against the code.
 | 2026-12-24 | §2.3: SwiftLint's analyzer rules run on the changed packages before the full gate, as format and lint do, at the owner's word: M32's first gate failed after 20 minutes on six of their findings and nothing else. |
 | 2026-12-24 | M33, Chinese names, full names, and corrections, planned with the owner after build 13 on the iPhone (D-485 to D-492). The owner found *Balgyn* and well-known people of Chinese history missing, saw how many names each language still lacks, and chose to add none, but to fix how the app says the names it has: every name in pinyin by one table, a full name as it was typed, fewer corrections by themselves, and a syllable cut. It is not started. It is proposed before R8, which would then review M32 and M33 together. |
 | 2026-12-25 | M33 done. The hand list has 921 rows instead of about 450, since it also names the characters, gods, and places that only the AI said; the drop list's rows for Chinese names are applied to the finished entries (REQ-MRG-10). The dictionary is data version 2026-12-25, 256.5 MB. R8 is next. On the owner's iPhone (build 14) suggestions take p95 12.79 ms of 16. |
+| 2026-12-25 | M34, every missing name, and M35, its large run, planned with the owner (D-494 to D-503); R8, between them, now reviews M32 to M34. Planning counted 5,554,067 missing names of real people and 285,180 well-known people without an entry, and the owner chose all of them. Asked by the owner whether a cheaper model would do, planning tested four: Claude Sonnet 5.6 is as good as Claude Opus 5.6 on names, direct calls with short answers cost about a quarter of what subagents do with the same model, and the second look of M32 gains nothing that can be measured, so the whole run takes about half of one week's limit, where M32's way would take over four weeks. Neither is started: M34 begins at the owner's word. |

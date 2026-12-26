@@ -25,7 +25,4 @@ None is open.
 Each was found in planning or in a review, as its row says, and has a
 suggested answer; none is settled.
 
-| ID | Question | Needed by |
-|---|---|---|
-| O-288 | **May a native pronunciation hold the mark ˀ?** The line under a name's large pronunciation shows how its own language says it. Our list of accepted sound symbols (REQ-IPA-9 in `03` §6) leaves out ˀ, a small raised mark for a catch in the throat, because it is not on the official chart (D-151). Vietnamese and Danish names use it: Wiktionary's Hanoi pronunciation of *Nguyễn* is [ŋwiən˦ˀ˥], so the app now takes the next one it lists, from Huế, [ŋwiəŋ˧˨]. 41 of Wiktionary's names begin with such a pronunciation. *Suggested: accept ˀ.* It changes no other pronunciation. | R8 |
-| O-289 | **May a native spelling hold the invisible joiners?** A card shows how a name's own language writes it. Persian separates two parts of a name with an invisible character, the zero-width non-joiner (U+200C: حسین‌زاده, *Hosseinzadeh*), and Sinhala and Malayalam join letters with another (U+200D). The rule for every text in the dictionary refuses invisible characters (REQ-REC-3, D-164), so 35 of Wiktionary's names lose their native spelling, and the AI is told to write a space instead, which Persians also do. *Suggested: allow these two characters in a native spelling, and nowhere else.* | R8 |
+None is open.
