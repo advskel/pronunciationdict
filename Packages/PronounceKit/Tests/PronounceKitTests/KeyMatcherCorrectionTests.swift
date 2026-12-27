@@ -110,6 +110,15 @@ internal struct KeyMatcherCorrectionTests {
     }
 
     @Test
+    internal func `D-506 atore is corrected to store, whose first letter is beside a`() throws {
+        // The dictionary's popularities; *Attore*, a letter undoubled, costs 0.5 as well.
+        let keys = ["store": 128, "attore": 64, "afore": 55, "adore": 85]
+        #expect(try Self.automatic("atore", keys) == "store")
+        let matcher = KeyMatcher(list: try Self.list(keys))
+        #expect(matcher.typoMatches(of: "atore", count: 1).map(\.text) == ["store"])
+    }
+
+    @Test
     internal func `P-SRCH-6 step 4 offers at most three Did you mean words`() throws {
         let keys = ["koch": 100, "ketch": 100, "kutch": 100, "katch": 100]
         let correction = KeyMatcher(list: try Self.list(keys)).correction(of: "kotch")

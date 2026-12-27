@@ -64,8 +64,9 @@ extension KeyMatcherTests {
         // A typed letter deleted after the same letter, and another deleted.
         #expect(try points("sttart", "start") == 0.5)
         #expect(try points("stmart", "start") == 1.0)
-        // A changed first letter adds 0.5, once: d is beside s, p is not.
-        #expect(try points("dtart", "start") == 1.0)
+        // A changed first letter adds 0.5, once, but for a slip to a neighboring key (D-506):
+        // d is beside s, p is not.
+        #expect(try points("dtart", "start") == 0.5)
         #expect(try points("ptart", "start") == 1.5)
     }
 

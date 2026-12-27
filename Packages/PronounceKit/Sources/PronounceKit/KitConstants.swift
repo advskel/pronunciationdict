@@ -187,7 +187,8 @@ internal enum KitConstants {
     /// substitution between neighboring keys, or a doubled or undoubled letter.
     internal static let cheapEditCost = 1
 
-    /// P-SRCH-4: what a changed first letter adds, once, 0.5, in half-points (D-236).
+    /// P-SRCH-4: what a changed first letter adds, once, 0.5, in half-points (D-236); a slip to a
+    /// neighboring key adds nothing (D-506).
     internal static let firstLetterCost = 1
 
     /// P-SRCH-5: the highest cost of an automatic correction, 1.0, in half-points.

@@ -73,10 +73,8 @@ internal struct ReferenceDistance {
             }
         }
         var cheapest = Self.unreachable
-        let penalty = letters[0] == typed[0] ? 0 : KitConstants.firstLetterCost
         for length in lengths {
-            cheapest = min(
-                cheapest, (table[typed.count][length].min() ?? Self.unreachable) + penalty)
+            cheapest = min(cheapest, table[typed.count][length].min() ?? Self.unreachable)
         }
         return cheapest < Self.unreachable ? cheapest : nil
     }
@@ -95,9 +93,13 @@ internal struct ReferenceDistance {
         var cost = Self.unreachable
         let full = KitConstants.editCost
         let cheap = KitConstants.cheapEditCost
+        // P-SRCH-4: added by the edit that makes the key's first letter, if it is another; a slip
+        // to a neighboring key adds nothing (D-506).
+        let changed = letters[0] == typed[0] ? 0 : KitConstants.firstLetterCost
+        let first = length == 1 ? changed : 0
         if edits > 0, length > 0 {
             let doubled = length > 1 && letters[length - 1 - 1] == letters[length - 1]
-            cost = min(cost, table[count][length - 1][edits - 1] + (doubled ? cheap : full))
+            cost = min(cost, table[count][length - 1][edits - 1] + (doubled ? cheap : full) + first)
         }
         if edits > 0, count > 0 {
             // P-SRCH-4: one of two same letters deleted, the second, after the typed first.
@@ -108,18 +110,21 @@ internal struct ReferenceDistance {
         if count > 0, length > 0 {
             let pair = (typed[count - 1], letters[length - 1])
             if pair.0 == pair.1 {
-                cost = min(cost, table[count - 1][length - 1][edits])
+                cost = min(cost, table[count - 1][length - 1][edits] + first)
             } else if edits > 0 {
                 let near =
                     KitConstants.keyboardNeighbors[Character(pair.0)]?
                     .unicodeScalars.contains(pair.1) == true
-                cost = min(cost, table[count - 1][length - 1][edits - 1] + (near ? cheap : full))
+                let price = near ? cheap : full
+                let added = near && count == 1 ? 0 : first
+                cost = min(cost, table[count - 1][length - 1][edits - 1] + price + added)
             }
         }
         if edits > 0, count > 1, length > 1, typed[count - 1] == letters[length - 1 - 1],
             typed[count - 1 - 1] == letters[length - 1], typed[count - 1] != typed[count - 1 - 1]
         {
-            cost = min(cost, table[count - 1 - 1][length - 1 - 1][edits - 1] + cheap)
+            let added = length == 1 + 1 ? changed : 0
+            cost = min(cost, table[count - 1 - 1][length - 1 - 1][edits - 1] + cheap + added)
         }
         return min(cost, Self.unreachable)
     }

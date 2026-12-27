@@ -49,9 +49,23 @@ internal struct KeyMatcherTests {
     internal func `D-236 a changed first letter adds half a point, once`() throws {
         #expect(try Self.cost("owrcester", "worcester") == 2)
         #expect(try Self.cost("porcester", "worcester") == 3)
-        #expect(try Self.cost("eorcester", "worcester") == 2)
+        #expect(try Self.cost("eorcester", "worcester") == 1)
         #expect(try Self.cost("wworcester", "worcester") == 1)
         #expect(try Self.cost("orcester", "worcester") == 3)
+    }
+
+    @Test
+    internal func `D-506 only a slip of the first letter itself to a neighboring key is free`()
+        throws
+    {
+        #expect(try Self.cost("atore", "store") == 1)
+        // The first letters s and a are neighbors here too, but by a swap, by a letter left out,
+        // and by one typed too many.
+        #expect(try Self.cost("astore", "satore") == 2)
+        #expect(try Self.cost("atore", "satore") == 3)
+        #expect(try Self.cost("satore", "atore") == 3)
+        // A second edit costs what it does elsewhere.
+        #expect(try Self.cost("atoer", "store") == 2)
     }
 
     @Test

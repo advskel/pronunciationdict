@@ -2825,7 +2825,8 @@ JMnedict's license asks of every later update (D-496).
 **Goal:** the 5,553,416 names and 278,255 well-known people that M34's
 pilot left are asked, and the dictionary holds them.
 
-**Spec:** `08` §2, §3 and `05` §5, as M34 left them; D-494 to D-503.
+**Spec:** `08` §2, §3 and `05` §5, as M34 left them; D-494 to D-503; `07`
+§2 (D-507).
 
 - [ ] **The run,** by M34's command, after R8's fixes: people and names
   from outside the West and of unknown countries first, then the Western
@@ -2844,7 +2845,15 @@ pilot left are asked, and the dictionary holds them.
 - [ ] **Faster suggestions for several words:** at full size they take
   p95 17.04 ms on the owner's iPhone, and all suggestions together 15.91
   of 16 (build 19), too close for the real names to be sure of it. Time
-  each step first, on the Mac and then on the phone.
+  each step first, on the Mac and then on the phone. The walk over the
+  keys (`TypoWalk`) has to gain about an eighth for the next box too,
+  for long single names as well as for several words.
+- [ ] **A letter typed two places from where it belongs** counts as one
+  edit of cost 1.0 (D-507): *lechitin* suggests *lecithin* first. Only
+  once the search is faster. REQ-SRCH-3 and P-SRCH-4 are changed with it;
+  whether P-SRCH-12 and -13, which ask for one edit, take it too is
+  asked in M35's planning. Tried on December 26, 2026: p95 14.9 ms
+  instead of 13.3 on the Mac, and no more real names replaced.
 - [ ] **The build:** the whole dictionary, compared with M34's as M34
   compared its own; the budgets on the Mac and the owner's iPhone; 100
   new cards read. The file is committed at most three times, since each
@@ -2859,9 +2868,11 @@ M34's dictionary had is lost without a reason; the evaluation's figures
 are at least M34's; and P-DEV-3 and P-DEV-6 hold on the owner's iPhone.
 
 **Tests:** those of M34, on the full data; the report's counts against
-the lists.
+the lists; D-507's cost, against the plain reference of the matcher's
+tests.
 
-**Decisions:** none known. The share of the week's limit is the owner's
+**Decisions:** whether D-507 holds for a slip in a phrase and for the hint
+above a rare name (P-SRCH-12, -13). The share of the week's limit is the owner's
 to say when it begins; the agent suggests 80%.
 
 **Setup:** the owner's: about half of one week's limit (D-502; if the
@@ -2872,12 +2883,12 @@ one after another, 7 hours with 40 at once.
 
 **Manual verification:** on the phone: ten names of the owner's own from
 each part of the world, *Khwarizmi*, *Harthacanute*, *Verdezoto*,
-*Yamukai*, *Zainib*, *wrigth*, *Karl Marx*, *Lionel Messi*, *Mother
-Teresa*, and *Abebe Bikila*; the Timing check; and the app's size in
-Settings.
+*Yamukai*, *Zainib*, *wrigth*, *lechitin*, *Karl Marx*, *Lionel Messi*,
+*Mother Teresa*, and *Abebe Bikila*; the Timing check; and the app's size
+in Settings.
 
-**Not in this milestone:** new code, but for what the run shows to be
-wrong.
+**Not in this milestone:** new code, but for the boxes above and what the
+run shows to be wrong.
 
 **Exit:** the boxes of §2.3.
 
@@ -3065,3 +3076,4 @@ against the code.
 | 2026-12-24 | M33, Chinese names, full names, and corrections, planned with the owner after build 13 on the iPhone (D-485 to D-492). The owner found *Balgyn* and well-known people of Chinese history missing, saw how many names each language still lacks, and chose to add none, but to fix how the app says the names it has: every name in pinyin by one table, a full name as it was typed, fewer corrections by themselves, and a syllable cut. It is not started. It is proposed before R8, which would then review M32 and M33 together. |
 | 2026-12-25 | M33 done. The hand list has 921 rows instead of about 450, since it also names the characters, gods, and places that only the AI said; the drop list's rows for Chinese names are applied to the finished entries (REQ-MRG-10). The dictionary is data version 2026-12-25, 256.5 MB. R8 is next. On the owner's iPhone (build 14) suggestions take p95 12.79 ms of 16. |
 | 2026-12-25 | M34, every missing name, and M35, its large run, planned with the owner (D-494 to D-503); R8, between them, now reviews M32 to M34. Planning counted 5,554,067 missing names of real people and 285,180 well-known people without an entry, and the owner chose all of them. Asked by the owner whether a cheaper model would do, planning tested four: Claude Sonnet 5.6 is as good as Claude Opus 5.6 on names, direct calls with short answers cost about a quarter of what subagents do with the same model, and the second look of M32 gains nothing that can be measured, so the whole run takes about half of one week's limit, where M32's way would take over four weeks. Neither is started: M34 begins at the owner's word. |
+| 2026-12-26 | Outside a milestone, at the owner's word: a slip of the first letter to a neighboring key costs no more than elsewhere (D-506), found with *atore*. M35 gains a box for a letter typed two places from where it belongs (D-507, *lechitin*), after its box for a faster search. |

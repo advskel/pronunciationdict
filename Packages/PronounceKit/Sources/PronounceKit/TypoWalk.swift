@@ -44,6 +44,9 @@ internal struct TypoWalk {
     /// What deleting each of the query's code points costs: less after the same letter.
     private let deletionCosts: [Int]
 
+    /// What the path's first letter adds where it is not the query's (P-SRCH-4).
+    private var firstLetterCost = 0
+
     /// The number of cells in a column.
     private let cellCount: Int
 
@@ -125,7 +128,7 @@ internal struct TypoWalk {
             }
         }
         lowests = [0]
-        visit(0..<list.count, byteOffset: 0, depth: 0, best: Self.unreachable, penalty: 0)
+        visit(0..<list.count, byteOffset: 0, depth: 0, best: Self.unreachable)
         return isCancelled ? [] : picks.matches
     }
 
@@ -164,10 +167,7 @@ internal struct TypoWalk {
     ///   - depth: The length of the path in code points.
     ///   - best: The cheapest cost of a beginning on the path, the first letter's included; for
     ///     whole keys, the cost of the whole query into exactly the path.
-    ///   - penalty: What the first letter adds (P-SRCH-4).
-    private mutating func visit(
-        _ range: Range<Int>, byteOffset: Int, depth: Int, best: Int, penalty: Int
-    ) {
+    private mutating func visit(_ range: Range<Int>, byteOffset: Int, depth: Int, best: Int) {
         var start = range.lowerBound
         if start < range.upperBound, list.keyByteCount(at: start) == byteOffset {
             consider(start..<start + 1, cost: best)
@@ -176,17 +176,11 @@ internal struct TypoWalk {
         while start < range.upperBound, !checkCancelled() {
             let point = list.codePoint(at: start, offset: byteOffset)
             let end = childEnd(from: start, in: range, byteOffset: byteOffset, width: point.length)
-            let childPenalty =
-                depth == 0 && point.value != query[0] ? KitConstants.firstLetterCost : penalty
             let (whole, lowest) = fillColumn(depth + 1, letter: point.value)
-            let childBest =
-                wholeKeys
-                ? min(whole, Self.unreachable - childPenalty) + childPenalty
-                : min(best, whole + childPenalty)
+            let childBest = wholeKeys ? whole : min(best, whole)
             // A swap reaches back past this column to the one before, so that one bounds
             // deeper costs too.
-            let reachable =
-                min(lowest, lowests[depth] + KitConstants.cheapEditCost) + childPenalty
+            let reachable = min(lowest, lowests[depth] + KitConstants.cheapEditCost)
             if let worst = picks.worstCost, min(childBest, reachable) > worst {
                 // Nothing here can rank among the picks.
             } else if wholeKeys {
@@ -197,8 +191,7 @@ internal struct TypoWalk {
                         start..<end,
                         byteOffset: byteOffset + point.length,
                         depth: depth + 1,
-                        best: childBest,
-                        penalty: childPenalty
+                        best: childBest
                     )
                 }
             } else if reachable < childBest {
@@ -207,8 +200,7 @@ internal struct TypoWalk {
                     start..<end,
                     byteOffset: byteOffset + point.length,
                     depth: depth + 1,
-                    best: childBest,
-                    penalty: childPenalty
+                    best: childBest
                 )
             } else {
                 consider(start..<end, cost: childBest)
@@ -277,6 +269,9 @@ internal struct TypoWalk {
             columns.append(
                 contentsOf: repeatElement(Self.unreachable, count: needed - columns.count))
         }
+        if depth == 1 {
+            firstLetterCost = letter == query[0] ? 0 : KitConstants.firstLetterCost
+        }
         let pathLast = depth > 1 ? path[depth - 1 - 1] : nil
         // P-SRCH-4: a letter inserted beside the same letter is a cheap edit.
         let insertion =
@@ -316,9 +311,11 @@ internal struct TypoWalk {
         -> Int
     {
         let previous = depth - 1
+        // P-SRCH-4: every way into the first column changes the first letter, or keeps it.
+        let first = previous == 0 ? firstLetterCost : 0
         var cost = Self.unreachable
         if used > 0 {
-            cost = min(cost, value(previous, count, used - 1) + insertion)
+            cost = min(cost, value(previous, count, used - 1) + insertion + first)
         }
         guard count > 0 else {
             return cost
@@ -328,11 +325,13 @@ internal struct TypoWalk {
             cost = min(cost, value(depth, count - 1, used - 1) + deletionCosts[count - 1])
         }
         if typed == letter {
-            cost = min(cost, value(previous, count - 1, used))
+            cost = min(cost, value(previous, count - 1, used) + first)
         } else if used > 0 {
+            let isSlip = Self.areNeighbors(typed, letter)
+            // D-506: a slip from the first letter to a neighboring key adds nothing.
             let substitution =
-                Self.areNeighbors(typed, letter)
-                ? KitConstants.cheapEditCost : KitConstants.editCost
+                (isSlip ? KitConstants.cheapEditCost : KitConstants.editCost)
+                + (isSlip && count == 1 ? 0 : first)
             cost = min(cost, value(previous, count - 1, used - 1) + substitution)
         }
         // REQ-SRCH-3: a swap of two neighboring letters.
@@ -341,7 +340,7 @@ internal struct TypoWalk {
             query[beforeLast] == letter, letter != typed
         {
             let swap = value(previous - 1, beforeLast, used - 1) + KitConstants.cheapEditCost
-            cost = min(cost, swap)
+            cost = min(cost, swap + (previous == 1 ? firstLetterCost : 0))
         }
         return min(cost, Self.unreachable)
     }

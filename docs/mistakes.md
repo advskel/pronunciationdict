@@ -10,6 +10,15 @@ tool used wrongly, a rule of the repository passed over. A fault in the app is a
 (`docs/reviews/`), and a gap in the spec a question (`OPEN_QUESTIONS.md`). No line of a private reference dictionary
 is ever written here (D-434).
 
+## Outside a milestone: a test of two typo rules (December 26, 2026)
+
+- **A long test was started without being timed.** It ran 99 minutes on one of 14 cores and wrote its results only at
+  the end, so when the owner asked how far it was, nobody could say. A sample timed afterwards showed that the whole
+  would have taken over four hours. It was stopped and its work lost.
+  **Instead:** before a run of more than a few minutes, time about 1/400 of it and work out the total. Take the
+  smallest sample that answers the question, split it over the cores (a speed test runs alone), write results as it
+  goes, and tell the owner the expected time at the start.
+
 ## M34's planning (December 25, 2026)
 
 - **A costly step was put to the owner by how much it changes, not by whether the change is right.** The question said
