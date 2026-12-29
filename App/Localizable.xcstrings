@@ -493,6 +493,18 @@
         }
       }
     },
+    "Fast" : {
+      "comment" : "D-528: a speaking speed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast"
+          }
+        }
+      }
+    },
     "Favorites" : {
       "comment" : "D-257: the Favorites button and title",
       "extractionState" : "manual",
@@ -697,14 +709,26 @@
         }
       }
     },
-    "On-phone guess, may be wrong" : {
-      "comment" : "D-431: the warning on a guess",
+    "Normal" : {
+      "comment" : "D-528: a speaking speed",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On-phone guess, may be wrong"
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "Not in the dictionary. This pronunciation is an AI guess and may be wrong." : {
+      "comment" : "D-529: the warning on a guess",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in the dictionary. This pronunciation is an AI guess and may be wrong."
           }
         }
       }
@@ -937,6 +961,18 @@
         }
       }
     },
+    "Slow" : {
+      "comment" : "D-528: a speaking speed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slow"
+          }
+        }
+      }
+    },
     "Small on-phone model" : {
       "comment" : "D-259: the small model, as a guess's source",
       "extractionState" : "manual",
@@ -993,6 +1029,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sources: %@"
+          }
+        }
+      }
+    },
+    "Speaking speed" : {
+      "comment" : "D-528: how fast the Listen button speaks",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speaking speed"
           }
         }
       }
@@ -1149,6 +1197,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type a word or a name, then tap Search."
+          }
+        }
+      }
+    },
+    "Very slow" : {
+      "comment" : "D-528: a speaking speed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Very slow"
           }
         }
       }

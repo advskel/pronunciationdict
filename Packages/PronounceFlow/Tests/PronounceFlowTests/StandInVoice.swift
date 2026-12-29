@@ -9,6 +9,9 @@ internal final class StandInVoice: SpeechVoice {
     /// The texts it was asked to say.
     internal private(set) var spoken: [SpokenText] = []
 
+    /// How fast it was asked to say each.
+    internal private(set) var speeds: [SpeechSpeed] = []
+
     /// Whether the phone it stands in for has a US English voice.
     internal var hasAmericanVoice: Bool
 
@@ -26,9 +29,12 @@ internal final class StandInVoice: SpeechVoice {
 
     /// Keeps a text.
     ///
-    /// - Parameter text: The text.
-    internal func speak(_ text: SpokenText) {
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - speed: How fast.
+    internal func speak(_ text: SpokenText, at speed: SpeechSpeed) {
         spoken.append(text)
+        speeds.append(speed)
         log.append("speak " + text.pairs.joined(separator: " "))
     }
 

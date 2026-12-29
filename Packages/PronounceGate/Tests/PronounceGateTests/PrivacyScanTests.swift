@@ -181,7 +181,9 @@ internal struct PrivacyScanTests {
     }
 
     @Test
-    internal func `D-357 the app carries a privacy manifest that declares nothing`() throws {
+    internal func `D-357 the app carries a privacy manifest that declares its settings alone`()
+        throws
+    {
         // App/ is a synchronized folder of the app target, so the file lands in the app bundle.
         let url = RepositoryRulesTests.root.appendingPathComponent("App/PrivacyInfo.xcprivacy")
         let data = try Data(contentsOf: url)
@@ -189,9 +191,14 @@ internal struct PrivacyScanTests {
             try PropertyListSerialization.propertyList(from: data, format: nil)
                 as? [String: Any])
         #expect(manifest["NSPrivacyTracking"] as? Bool == false)
-        for key in [
-            "NSPrivacyTrackingDomains", "NSPrivacyCollectedDataTypes", "NSPrivacyAccessedAPITypes",
-        ] {
+        // REQ-USR-5: the speaking speed is the app's own, kept in `UserDefaults` for it alone.
+        let used = try #require(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        #expect(
+            used.map { $0["NSPrivacyAccessedAPIType"] as? String } == [
+                "NSPrivacyAccessedAPICategoryUserDefaults"
+            ])
+        #expect(used.first?["NSPrivacyAccessedAPITypeReasons"] as? [String] == ["CA92.1"])
+        for key in ["NSPrivacyTrackingDomains", "NSPrivacyCollectedDataTypes"] {
             let list = manifest[key] as? [Any]
             #expect(list?.isEmpty == true, "\(key) is \(String(describing: manifest[key]))")
         }

@@ -62,7 +62,9 @@ internal struct RepositoryRulesTests {
         // D-430, D-431: clear cards.
         "noun", "verb", "adjective", "adverb", "past tense", "past participle", "present tense",
         "determiner", "pronoun", "preposition", "interjection", "conjunction", "numeral",
-        "also %@", "Also said", "AI answer, may be wrong", "On-phone guess, may be wrong",
+        "also %@", "Also said", "AI answer, may be wrong",
+        "Not in the dictionary. This pronunciation is an AI guess and may be wrong.",
+        "Speaking speed", "Very slow", "Slow", "Normal", "Fast",
         "Sources", "Done",
         "With the model's weights, bart_g2p.safetensors, from "
             + "PeterReid/graphemes_to_phonemes_en_us on Hugging Face, also under the Apache "

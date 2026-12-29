@@ -24,7 +24,8 @@ internal struct PronunciationDictApp: App {
 
     /// The player that speaks a pronunciation with the system's US English voice, one at a time
     /// across every window (REQ-UI-28, REQ-UI-29, D-340).
-    @State private var speech = SpeechPlayer(voice: SystemSpeechVoice())
+    @State private var speech = SpeechPlayer(
+        voice: SystemSpeechVoice(), settings: .standard)
 
     /// The app's windows, each with a search screen of its own (REQ-UI-1, R1-24).
     internal var body: some Scene {

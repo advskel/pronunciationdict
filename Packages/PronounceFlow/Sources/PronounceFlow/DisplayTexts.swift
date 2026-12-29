@@ -78,7 +78,8 @@ public enum DisplayTexts {
 
         case (.mayBeWrong, .guess):
             LocalizedStringResource(
-                "On-phone guess, may be wrong", comment: "D-431: the warning on a guess")
+                "Not in the dictionary. This pronunciation is an AI guess and may be wrong.",
+                comment: "D-529: the warning on a guess")
 
         case (.mayBeWrong, _):
             LocalizedStringResource(

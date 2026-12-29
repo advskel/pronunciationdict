@@ -4,8 +4,8 @@ import PronounceKit
 
 /// The system's US English voice (P-ENT-4), speaking each word from its speech form.
 ///
-/// It speaks at the voice's normal rate, given each word's speech form as its IPA (REQ-UI-28,
-/// D-333). Nothing leaves the phone (REQ-PRIV-2).
+/// It speaks at the rate that the user chose (REQ-UI-33), given each word's speech form as its IPA
+/// (REQ-UI-28, D-333). Nothing leaves the phone (REQ-PRIV-2).
 ///
 /// It plays when the phone is set to silent, lowering other apps' audio and pausing spoken
 /// audio while it speaks, and gives the audio back when a word ends (REQ-UI-30, D-337).
@@ -39,8 +39,10 @@ public final class SystemSpeechVoice: SpeechVoice {
 
     /// Says a text, each part's speech form given as its IPA (REQ-SPK-2).
     ///
-    /// - Parameter text: The text.
-    public func speak(_ text: SpokenText) {
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - speed: How fast.
+    public func speak(_ text: SpokenText, at speed: SpeechSpeed) {
         guard let voice = Self.americanVoice() else {
             return
         }
@@ -52,6 +54,7 @@ public final class SystemSpeechVoice: SpeechVoice {
         }
         let utterance = AVSpeechUtterance(attributedString: attributed)
         utterance.voice = voice
+        utterance.rate = speed.rate
         AudioSessionUse.begin()
         synthesizer.speak(utterance)
     }

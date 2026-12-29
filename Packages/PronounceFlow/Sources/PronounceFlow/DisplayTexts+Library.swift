@@ -76,6 +76,12 @@ extension DisplayTexts {
         LocalizedStringResource("Remove", comment: "D-257: removes a favorite")
     }
 
+    /// D-528: Settings' row for how fast the Listen button speaks (REQ-UI-33).
+    public static var speakingSpeed: LocalizedStringResource {
+        LocalizedStringResource(
+            "Speaking speed", comment: "D-528: how fast the Listen button speaks")
+    }
+
     /// D-257: the button that clears the history, and its confirmation's button.
     public static var clearHistory: LocalizedStringResource {
         LocalizedStringResource("Clear History", comment: "D-257: Settings' Clear History")
@@ -176,6 +182,26 @@ extension DisplayTexts {
             License 2.0.
             """,
             comment: "D-281: the weights bundled with swift-bart-g2p, on Licenses")
+    }
+
+    /// The name of a speaking speed (REQ-UI-33).
+    ///
+    /// - Parameter speed: The speed.
+    /// - Returns: The name.
+    public static func name(of speed: SpeechSpeed) -> LocalizedStringResource {
+        switch speed {
+        case .slowest:
+            LocalizedStringResource("Very slow", comment: "D-528: a speaking speed")
+
+        case .slow:
+            LocalizedStringResource("Slow", comment: "D-528: a speaking speed")
+
+        case .normal:
+            LocalizedStringResource("Normal", comment: "D-528: a speaking speed")
+
+        case .fast:
+            LocalizedStringResource("Fast", comment: "D-528: a speaking speed")
+        }
     }
 
     /// A source's license line on Data Sources, its license named in words (REQ-UI-19, D-257).

@@ -106,7 +106,9 @@ internal struct DisplayTextsTests {
             try Self.shown(DisplayTexts.text(of: .mayBeWrong, on: Self.pronunciation(label)))
         }
         #expect(try warning(.aiAnswer) == "AI answer, may be wrong")
-        #expect(try warning(.guess) == "On-phone guess, may be wrong")
+        #expect(
+            try warning(.guess)
+                == "Not in the dictionary. This pronunciation is an AI guess and may be wrong.")
         let italian = Self.pronunciation(.original, try #require(LanguageTag("it")))
         #expect(
             try Self.shown(DisplayTexts.text(of: .mayBeWrong, on: italian)) == "May be wrong")

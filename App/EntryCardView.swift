@@ -68,10 +68,13 @@ internal struct EntryCardView: View {
         }
     }
 
-    /// The Sources button, then the star, which keeps its place at the card's right edge.
+    /// The Sources button, unless the card is a guess (D-529), then the star, which keeps its place
+    /// at the card's right edge.
     private var headerButtons: some View {
         HStack(alignment: .firstTextBaseline, spacing: Self.buttonSpace) {
-            iconButton(DisplayTexts.sources, icon: Self.sourcesIcon) { showsCardSources = true }
+            if card.hasSources {
+                iconButton(DisplayTexts.sources, icon: Self.sourcesIcon) { showsCardSources = true }
+            }
             iconButton(
                 isFavorite ? DisplayTexts.removeFromFavorites : DisplayTexts.addToFavorites,
                 icon: isFavorite ? "star.fill" : "star",
@@ -108,7 +111,9 @@ internal struct EntryCardView: View {
             favoriteButton
             copyButton
             shareLink
-            sourcesButton
+            if card.hasSources {
+                sourcesButton
+            }
         }
         .sheet(isPresented: $showsCardSources) {
             CardSourcesScreen(card: card)

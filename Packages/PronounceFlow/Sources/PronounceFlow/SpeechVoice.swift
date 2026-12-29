@@ -11,6 +11,8 @@ public protocol SpeechVoice: AnyObject {
 
     /// Says a text from its start.
     ///
-    /// - Parameter text: The text, with each part's speech form.
-    func speak(_ text: SpokenText)
+    /// - Parameters:
+    ///   - text: The text, with each part's speech form.
+    ///   - speed: How fast (REQ-UI-33).
+    func speak(_ text: SpokenText, at speed: SpeechSpeed)
 }

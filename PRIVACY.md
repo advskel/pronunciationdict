@@ -20,7 +20,8 @@ server.
 - **Speech.** The Listen button uses your device's own voice; the sound is
   made on the device.
 - **What the app keeps.** Your recent searches, your favorites, and the app's
-  saved guesses are stored in the app's own storage on your device. Like any
+  saved guesses, and the speaking speed you choose, are stored in the app's own
+  storage on your device. Like any
   app's data, they are included in your device's own backups (iCloud Backup or
   a computer) if you back up your device; those backups are yours, and the
   developer cannot read them.

@@ -100,7 +100,9 @@ internal struct SearchModelGuessTests {
         #expect(DisplayTexts.sourceLabel(of: pronunciation).runs.allSatisfy { $0.link == nil })
         #expect(
             String(localized: DisplayTexts.text(of: .mayBeWrong, on: pronunciation))
-                == "On-phone guess, may be wrong")
+                == "Not in the dictionary. This pronunciation is an AI guess and may be wrong.")
+        // D-529: no source gave it, so there is no Sources button.
+        #expect(!card.hasSources)
         #expect(log.all == ["zxqvort"])
         // REQ-SAVE-1, step 6: the second time, the saved answer shows without asking.
         model.query = "zxqvort"

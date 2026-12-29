@@ -44,6 +44,10 @@ public struct EntryCard: Sendable, Hashable {
         pronunciations.dropFirst().filter { !$0.language.isAmericanEnglish }
     }
 
+    /// Whether the card has a Sources button (REQ-UI-14): not one that the dictionary says nothing
+    /// of, whose every sound is a guess, since no source gave it (D-529).
+    public var hasSources: Bool { pronunciations.contains { $0.label != .guess } }
+
     /// Whether the card has a sound besides its own, which "Also said" heads (REQ-UI-11): a native
     /// line without one, "Slovak name", stands without the heading (D-473).
     public var saysMore: Bool { pronunciations.dropFirst().contains { !$0.ipa.isEmpty } }

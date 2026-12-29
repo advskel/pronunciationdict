@@ -1,8 +1,8 @@
 import PronounceFlow
 import SwiftUI
 
-/// Settings: Clear History, and the ways to Data Sources, Licenses, and About (REQ-UI-18 to -20,
-/// D-257).
+/// Settings: the speaking speed (REQ-UI-33), Clear History, and the ways to Data Sources, Licenses,
+/// and About (REQ-UI-18 to -20, D-257).
 internal struct SettingsScreen: View {
     /// The search screen's state, for its data, sources, and data version.
     internal let model: SearchModel
@@ -10,10 +10,15 @@ internal struct SettingsScreen: View {
     /// Whether Clear History is asking first.
     @State private var asksToClear = false
 
+    /// The player that speaks a pronunciation, which keeps the speed.
+    @Environment(SpeechPlayer.self)
+    private var speech
+
     /// The screen.
     internal var body: some View {
         NavigationStack {
             List {
+                speedSection
                 clearSection
                 creditsSection
                 #if DEBUG
@@ -40,6 +45,20 @@ internal struct SettingsScreen: View {
                 #endif
             }
             .navigationTitle(Text(DisplayTexts.settings))
+        }
+    }
+
+    /// How fast the Listen button speaks (REQ-UI-33, D-528).
+    private var speedSection: some View {
+        @Bindable var player = speech
+        return Section {
+            Picker(selection: $player.speed) {
+                ForEach(SpeechSpeed.choices, id: \.self) { speed in
+                    Text(DisplayTexts.name(of: speed))
+                }
+            } label: {
+                Text(DisplayTexts.speakingSpeed)
+            }
         }
     }
 

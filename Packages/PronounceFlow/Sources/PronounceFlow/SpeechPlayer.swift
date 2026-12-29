@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import PronounceKit
 
@@ -9,11 +10,27 @@ public final class SpeechPlayer {
     /// The voice that speaks.
     private let voice: any SpeechVoice
 
-    /// Makes a player that speaks through a voice.
+    /// Where the speed is kept (REQ-USR-5).
+    private let settings: UserDefaults
+
+    /// How fast it speaks, kept as soon as it is chosen (REQ-UI-33).
+    public var speed: SpeechSpeed {
+        didSet {
+            settings.set(speed.rawValue, forKey: FlowConstants.speechSpeedSetting)
+        }
+    }
+
+    /// Makes a player that speaks through a voice, at the speed chosen last.
     ///
-    /// - Parameter voice: The system's voice, or a stand-in.
-    public init(voice: any SpeechVoice) {
+    /// - Parameters:
+    ///   - voice: The system's voice, or a stand-in.
+    ///   - settings: Where the speed is kept: the app's own settings, or a test's.
+    public init(voice: any SpeechVoice, settings: UserDefaults) {
         self.voice = voice
+        self.settings = settings
+        speed =
+            settings.string(forKey: FlowConstants.speechSpeedSetting)
+            .flatMap(SpeechSpeed.init(rawValue:)) ?? .normal
     }
 
     /// Whether a pronunciation has a Listen button: it is American English and the phone has a
@@ -42,7 +59,7 @@ public final class SpeechPlayer {
             return
         }
         voice.stop()
-        voice.speak(SpokenText(spelling: spelling, parts: parts))
+        voice.speak(SpokenText(spelling: spelling, parts: parts), at: speed)
     }
 
     /// Lets the player go with the app.

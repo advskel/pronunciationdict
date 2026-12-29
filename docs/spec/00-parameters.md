@@ -212,6 +212,7 @@ rank, says where that sound stands (D-485, D-487).
 | P-UI-2 | Other American English sounds a card lists before "N more" (REQ-UI-11) | 4 |
 | P-UI-3 | Usages written in plain words (REQ-MRG-6, D-437) | "strong form", "stressed form", "stressed": "when stressed"; "weak form", "unstressed form", "unstressed": "when unstressed"; "prevocalic", "weak form before vowels": "before vowels"; "weak form before consonants": "before consonants"; "rhotic": left out |
 | P-UI-4 | *Removed by D-440.* It was the strength of the accent color behind a tinted tag | |
+| P-UI-6 | Speaking speeds (REQ-UI-33, D-528), as rates of the system's speech from 0 to 1 | very slow 0.25; slow 0.38; normal 0.5, the system's default and the setting's; fast 0.55 |
 | P-UI-5 | Text styles of a card, the system's own, which follow Dynamic Type (REQ-UI-27, D-441) | Its spelling: large title, or the first of title and title 2 that fits on one line, and title 2 on several lines when none does; its own pronunciation's respelling: title 2 in bold; its tags, what stands beside and under them, and the notes: footnote. A favorite's spelling: title 2 |
 
 ## 15. Merge and categories (P-MRG, P-CAT)
