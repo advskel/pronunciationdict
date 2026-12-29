@@ -8,9 +8,9 @@ internal struct ListNamesCommand: AsyncParsableCommand {
         commandName: "list-names",
         abstract: "List what the last build lacks of a list, in data/work/direct/<list>.tsv.",
         discussion: """
-            One name a line, with at most two countries of its bearers, in the order to ask: \
-            those from outside the West first, then of unknown countries, then the Western and \
-            Latin American ones.
+            One name a line, with at most two countries of its bearers (four for a person), in \
+            the order to ask: those from outside the West first, then of unknown countries, then \
+            the Western and Latin American ones.
             """
     )
 

@@ -337,6 +337,18 @@
         }
       }
     },
+    "CC0 1.0 (public domain)" : {
+      "comment" : "D-257: the license CC0-1.0",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CC0 1.0 (public domain)"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "comment" : "D-257: keeps the history",
       "extractionState" : "manual",

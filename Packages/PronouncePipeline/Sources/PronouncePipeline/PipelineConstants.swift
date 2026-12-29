@@ -105,6 +105,10 @@ internal enum PipelineConstants {
     /// The full list of disagreements, from the repository's root (D-118).
     internal static let disagreementsPath = "data/out/disagreements.tsv"
 
+    /// The entries that the merge's last step spells otherwise, from the repository's root
+    /// (REQ-OUT-2, D-508).
+    internal static let accentsPath = "data/out/accents.tsv"
+
     /// The fixture's folder, from the repository's root (D-119).
     internal static let fixturesFolder = "data/fixtures"
 
@@ -307,6 +311,20 @@ internal enum PipelineConstants {
     /// The text that separates a place from its region in a context, as in "Peabody,
     /// Massachusetts" (P-ENT-5, REQ-IDX-1, D-114).
     internal static let regionSeparator = ", "
+
+    /// The state whose name is also a country's (REQ-IDX-1, D-518).
+    internal static let stateAndCountry = "Georgia"
+
+    /// How the name of a fort begins, and of the towns that grew from one (REQ-IDX-1, D-521).
+    internal static let fort = "Fort "
+
+    /// The short way to write it.
+    internal static let shortFort = "Ft "
+
+    /// Places whose names hold a state's and are not in it (REQ-IDX-1, D-518).
+    internal static let placesNamedAsStates = [
+        "Baja California", "Baltimore/Washington", "Washington, D.C.",
+    ]
 
     /// P-KEY-4: the postal abbreviation of each US state and of the District of Columbia, by the
     /// name a context gives it.

@@ -56,6 +56,17 @@ internal struct KeyMatcherCorrectionTests {
             in: matcher.correctionMatches(of: query, count: 2))?.text
     }
 
+    /// The texts a query offers as "Did you mean".
+    ///
+    /// - Parameters:
+    ///   - query: The query.
+    ///   - keys: The keys and their popularity.
+    /// - Returns: The texts, in order.
+    /// - Throws: `SearchKeyListError` for an empty key.
+    private static func offered(_ query: String, _ keys: [String: Int]) throws -> [String] {
+        KeyMatcher(list: try list(keys)).correction(of: query).didYouMean.map(\.text)
+    }
+
     @Test
     internal func `REQ-SRCH-4 typo correction compares whole keys, not beginnings`() throws {
         let keys = ["worcester": 82, "worcesterma": 64, "worcestershire": 90]
@@ -125,6 +136,112 @@ internal struct KeyMatcherCorrectionTests {
         #expect(correction.automatic == nil)
         #expect(correction.didYouMean.map(\.text) == ["koch", "katch", "ketch"])
         #expect(KitConstants.didYouMeanCount == 3)
+    }
+
+    @Test
+    internal func `REQ-SRCH-4 D-521 the correction and what is offered come from one walk`()
+        throws
+    {
+        let keys = [
+            "water": 200, "watt": 90, "wart": 80, "warr": 70, "wafer": 100, "wat": 100,
+            "wade": 130, "worcester": 82,
+        ]
+        let matcher = KeyMatcher(list: try Self.list(keys))
+        for query in ["watr", "wtaer", "wate", "zzzz", "wa", "worcseter", "Watr", "water"] {
+            for skipping: Set<String> in [
+                [], ["water"], ["watt", "wart"], ["watt", "wart", "warr"],
+            ] {
+                let near = matcher.nearest(to: query, skipping: skipping)
+                #expect(
+                    matcher.correction(of: query, among: near)
+                        == matcher.correction(of: query, skipping: skipping),
+                    "\(query) \(skipping)")
+                #expect(near.allSatisfy { !skipping.contains($0.text) }, "\(query) \(skipping)")
+            }
+        }
+        // *watr*: three slips of 0.5, and the far more popular *water* a letter short, 1.0.
+        let correction = matcher.correction(of: "watr")
+        #expect(correction.automatic == nil)
+        #expect(correction.didYouMean.map(\.text) == ["watt", "wart", "water"])
+        // The query's own key is never held, and a text turned down is left out of the offer.
+        #expect(matcher.nearest(to: "water").map(\.text).contains("water") == false)
+        #expect(
+            matcher.correction(of: "watr", skipping: ["water"]).didYouMean.map(\.text)
+                == ["watt", "wart", "warr"])
+    }
+
+    @Test(arguments: [19, 20])
+    internal func `P-SRCH-5 D-521 the twenty best whole keys near a query are looked through`(
+        slips: Int
+    ) throws {
+        #expect(KitConstants.correctionMatches == 20)
+        // Thirty keys that are a slip to a neighboring key, 0.5 each, from the query, and *sdfh*,
+        // a letter short, 1.0, which is far more popular than they are.
+        let query = "sdfgh"
+        let letters = Array(query)
+        var all: [String] = []
+        for (place, letter) in letters.enumerated() {
+            for neighbor in KitConstants.keyboardNeighbors[letter] ?? "" {
+                var slipped = letters
+                slipped[place] = neighbor
+                all.append(String(slipped))
+            }
+        }
+        #expect(all.count == 30)
+        var keys = Dictionary(uniqueKeysWithValues: all.prefix(slips).map { ($0, 100) })
+        keys["sdfh"] = 255
+        let matcher = KeyMatcher(list: try Self.list(keys))
+        let near = matcher.nearest(to: query)
+        #expect(near.count == 20)
+        let offered = matcher.correction(of: query).didYouMean.map(\.text)
+        let best = near.prefix(3).map(\.text)
+        if slips == 19 {
+            // *sdfh* is the twentieth: it is looked at, and takes the place of the first of the
+            // three, which is as popular as the others are.
+            #expect(near.last?.text == "sdfh")
+            #expect(offered == Array(best.dropFirst()) + ["sdfh"])
+        } else {
+            // *sdfh* is the twenty-first, and is not seen.
+            #expect(!near.map(\.text).contains("sdfh"))
+            #expect(offered == best)
+        }
+    }
+
+    @Test(arguments: [(111, false), (112, true), (113, true), (255, true)])
+    internal func `D-307 D-521 a match 0.5 dearer takes the place of the least popular of three`(
+        popularity: Int, takesPlace: Bool
+    ) throws {
+        // *warr* is the least popular of the three best, 70; *water* costs 1.0 and the best 0.5.
+        let keys = ["watt": 90, "wart": 80, "warr": 70, "water": popularity]
+        #expect(
+            try Self.offered("watr", keys)
+                == (takesPlace ? ["watt", "wart", "water"] : ["watt", "wart", "warr"]))
+    }
+
+    @Test
+    internal func `D-307 D-521 a match 1.0 dearer than the best takes no place`() throws {
+        // *gatr* is a changed first letter and a letter off the keyboard's neighbors: 1.5.
+        let keys = ["watt": 90, "wart": 80, "warr": 70, "gatr": 255]
+        let matcher = KeyMatcher(list: try Self.list(keys))
+        #expect(matcher.nearest(to: "watr").map(\.cost) == [1, 1, 1, 3])
+        #expect(try Self.offered("watr", keys) == ["watt", "wart", "warr"])
+    }
+
+    @Test
+    internal func `D-307 D-521 the least popular of the three goes, wherever it stands`() throws {
+        // The three best by cost are *wart*, *watt*, and *water*; *watt* is the least popular.
+        let keys = ["wart": 50, "watt": 40, "water": 200, "wat": 100]
+        #expect(try Self.offered("watr", keys) == ["wart", "water", "wat"])
+        // Of several that may take its place, the most popular does.
+        let several = ["watt": 90, "wart": 80, "warr": 70, "water": 200, "wat": 220]
+        #expect(try Self.offered("watr", several) == ["watt", "wart", "wat"])
+    }
+
+    @Test
+    internal func `D-307 D-521 fewer than three matches are all offered as they are`() throws {
+        #expect(try Self.offered("watr", ["watt": 90, "wart": 80]) == ["watt", "wart"])
+        #expect(try Self.offered("watr", ["water": 200]) == ["water"])
+        #expect(try Self.offered("watr", ["worcester": 82]).isEmpty)
     }
 
     @Test

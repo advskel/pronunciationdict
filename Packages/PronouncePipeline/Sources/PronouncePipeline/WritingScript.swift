@@ -15,12 +15,20 @@ internal enum WritingScript {
 
     /// Further scripts that a language is written in besides its main one.
     private static let further: [String: Set<String>] = [
-        "az": ["Arab", "Cyrl"], "crh": ["Cyrl"], "ha": ["Arab"], "kk": ["Arab", "Latn"],
-        "ks": ["Deva"], "ku": ["Arab"], "ky": ["Arab"], "lad": ["Latn"], "mn": ["Mong"],
-        "ms": ["Arab"], "pa": ["Arab"], "sat": ["Latn"], "sd": ["Deva"], "sh": ["Cyrl", "Latn"],
-        "tg": ["Arab"], "tk": ["Cyrl"], "tt": ["Latn"], "ug": ["Cyrl"], "uz": ["Arab", "Cyrl"],
-        "yi": ["Latn"], "za": ["Hani"],
+        "az": ["Arab", "Cyrl"], "cr": ["Latn"], "crh": ["Cyrl"], "dv": ["Arab"], "ha": ["Arab"],
+        "iu": ["Latn"], "jv": ["Java"], "kk": ["Arab", "Latn"], "ks": ["Deva"], "ku": ["Arab"],
+        "ky": ["Arab"], "lad": ["Latn"], "lzz": ["Geor"], "mn": ["Mong"], "mni": ["Mtei"],
+        "ms": ["Arab"], "oj": ["Latn"], "pa": ["Arab"], "sat": ["Latn"], "sd": ["Deva"],
+        "sh": ["Cyrl", "Latn"], "shi": ["Latn"], "tg": ["Arab"], "tk": ["Cyrl"], "tru": ["Syrc"],
+        "tt": ["Latn"], "tzm": ["Tfng"], "ug": ["Cyrl"], "uz": ["Arab", "Cyrl"], "yi": ["Latn"],
+        "za": ["Hani"],
     ]
+
+    /// The language of Arabic.
+    private static let arabic = "ar"
+
+    /// The letters of the Arabic script that Persian or Urdu has and Arabic does not.
+    private static let notArabic: Set<Unicode.Scalar> = ["ک", "ی", "گ", "چ", "پ", "ژ"]
 
     /// The scripts of a language's writing.
     ///
@@ -51,6 +59,20 @@ internal enum WritingScript {
         let other = "[\\p{L}--[\(own)\\p{sc=Zyyy}\\p{sc=Zinh}]]"
         return text.range(of: "[\(own)]", options: .regularExpression) != nil
             && text.range(of: other, options: .regularExpression) == nil
+    }
+
+    /// Whether a text is written as a language writes: in its scripts, and Arabic without the
+    /// letters that only Persian or Urdu has (REQ-ENT-10).
+    ///
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - language: The language.
+    /// - Returns: True for اكبر in Arabic, false for اکبر, which is Persian; false too for a
+    ///   language whose scripts the system does not know.
+    internal static func isWritten(_ text: String, in language: LanguageTag) -> Bool {
+        isWritten(text, in: scripts(of: language))
+            && !(language.languageSubtag == arabic
+                && text.unicodeScalars.contains(where: notArabic.contains))
     }
 
     /// Whether a text has a Latin letter.

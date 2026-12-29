@@ -111,7 +111,8 @@ internal struct KnownPeople {
                 KnownPerson(
                     name: person.name,
                     about: abouts[person.item] ?? "",
-                    countries: Array(own.prefix(PipelineConstants.directCountries)),
+                    countries: Array(
+                        Self.once(own).prefix(PipelineConstants.directPeopleCountries)),
                     articles: person.articles,
                     area: .first(of: own.map(world.area(name:)))
                 ))
@@ -137,8 +138,9 @@ internal struct KnownPeople {
                 continue
             }
             // The answers write a quotation mark of a nickname as \".
-            let label = WikidataTable.label(row[WikidataTable.third]).text
-                .replacing("\\\"", with: "\"")
+            let label = NameLetters.prepared(
+                WikidataTable.label(row[WikidataTable.third]).text
+                    .replacing("\\\"", with: "\""))
             let bare = WikidataTable.bare(label)
             if isAskable(bare) {
                 found.append(Person(item: item, name: bare, articles: articles))
@@ -148,6 +150,15 @@ internal struct KnownPeople {
             one.articles == other.articles
                 ? one.name.precedesInCodePoints(other.name) : one.articles > other.articles
         }
+    }
+
+    /// The countries of a person, each once, in the order of the file (R8-21).
+    ///
+    /// - Parameter countries: The countries, a country perhaps more than once.
+    /// - Returns: Each country at its first place.
+    private static func once(_ countries: [String]) -> [String] {
+        var seen: Set<String> = []
+        return countries.filter { seen.insert($0).inserted }
     }
 
     /// The text of each item's first row.
@@ -161,8 +172,8 @@ internal struct KnownPeople {
         return Dictionary(pairs) { first, _ in first }
     }
 
-    /// Whether a label is a name that the model can be asked: in Latin letters, without a bar or a
-    /// digit, and of at most P-GEN-13's words.
+    /// Whether a label is a name that the model can be asked: in Latin letters alone, without a
+    /// bar or a digit, and of at most P-GEN-13's words (R8-32).
     ///
     /// - Parameter name: The label.
     /// - Returns: True when it is.
@@ -171,7 +182,8 @@ internal struct KnownPeople {
         return !key.isEmpty && !name.contains("|") && !name.contains(where: \.isNumber)
             && name.split(separator: " ").count <= PipelineConstants.directPeopleMostWords
             && key.unicodeScalars.contains { ("a"..."z").contains($0) }
-            && WritingScript.hasLatin(name)
+            && WritingScript.hasLatin(name) && NameLetters.isLatin(name)
+            && !NameLetters.isTitle(name)
     }
 
     /// The people that the dictionary lacks, under their own name and their article's title.

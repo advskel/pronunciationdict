@@ -84,31 +84,31 @@ internal struct WordFormsBasesTests {
     @Test
     internal func `D-353 an AI-only base is passed over only when asked`() async throws {
         let cmudict = SourceCode(rawValue: "cmudict")
-        let adres = try Self.entry("Adres", .name, "ˈɑdɹɛs", [.generated])
-        let entries = ["adres": [adres]]
+        let indya = try Self.entry("Indya", .name, "ˈɪndjə", [.generated])
+        let entries = ["indya": [indya]]
         var asked = 0
         let built = await WordForms.inflection(
-            of: "adress", bases: Self.bases(of: "adress", entries)
+            of: "indyas", bases: Self.bases(of: "indyas", entries)
         ) {
             asked += 1
             return false
         }
-        #expect(built?.detail == "from Adres")
+        #expect(built?.detail == "from Indya")
         #expect(asked == 1)
         let passed = await WordForms.inflection(
-            of: "adress", bases: Self.bases(of: "adress", entries)
+            of: "indyas", bases: Self.bases(of: "indyas", entries)
         ) { true }
         #expect(passed == nil)
         // A sourced entry of the same base is used instead, and nobody is asked for it.
-        let sourced = try Self.entry("adres", .name, "ˈædɹɛs", [cmudict])
+        let sourced = try Self.entry("indya", .name, "ˈɪndiə", [cmudict])
         asked = 0
         let other = await WordForms.inflection(
-            of: "adress", bases: Self.bases(of: "adress", ["adres": [sourced, adres]])
+            of: "indyas", bases: Self.bases(of: "indyas", ["indya": [sourced, indya]])
         ) {
             asked += 1
             return true
         }
-        #expect(other?.pronunciations.first?.ipa == "ˈædɹɛsɪz")
+        #expect(other?.pronunciations.first?.ipa == "ˈɪndiəz")
         #expect(asked == 0)
     }
 
@@ -152,6 +152,80 @@ internal struct WordFormsBasesTests {
         #expect(WordForms.compoundPart(in: [abbreviation, brand], typed: "hud") == nil)
         // D-277: typed as it is spelled, an abbreviation is meant.
         #expect(WordForms.compoundPart(in: [abbreviation, word], typed: "HUD") == abbreviation)
+    }
+
+    @Test(arguments: [("Wades", "from Wade"), ("Wade's", "from Wade"), ("wades", "from Wade")])
+    internal func `REQ-WF-1 D-513 a name takes the endings of a noun`(
+        query: String, detail: String
+    ) async throws {
+        let name = try Self.entry("Wade", .name, "weɪd", [SourceCode(rawValue: "cmudict")])
+        let derived = await WordForms.inflection(
+            of: query, bases: Self.bases(of: query, ["Wade": [name], "wade": [name]])
+        ) { false }
+        #expect(derived?.detail == detail)
+        #expect(derived?.kind == .name)
+    }
+
+    @Test(arguments: ["Waded", "Wading", "wading"])
+    internal func `REQ-WF-1 D-513 a name takes no past tense and no -ing`(
+        query: String
+    ) async throws {
+        let cmudict = SourceCode(rawValue: "cmudict")
+        let name = try Self.entry("Wade", .name, "weɪd", [cmudict])
+        let entries = ["Wade": [name], "wade": [name]]
+        let none = await WordForms.inflection(
+            of: query, bases: Self.bases(of: query, entries)
+        ) { false }
+        #expect(none == nil)
+        // Any other kind takes them.
+        for kind in [EntryKind.word, .brand, .fiction, .person] {
+            let other = try Self.entry("Wade", kind, "weɪd", [cmudict])
+            let derived = await WordForms.inflection(
+                of: query, bases: Self.bases(of: query, ["Wade": [other], "wade": [other]])
+            ) { false }
+            #expect(derived?.detail == "from Wade", "\(kind)")
+        }
+    }
+
+    @Test
+    internal func `REQ-WF-1 D-513 a word beside a name is the base of a past tense`() async throws {
+        let cmudict = SourceCode(rawValue: "cmudict")
+        let name = try Self.entry("Wade", .name, "weɪd", [cmudict])
+        let word = try Self.entry("wade", .word, "weɪd", [cmudict])
+        let derived = await WordForms.inflection(
+            of: "Waded", bases: Self.bases(of: "Waded", ["Wade": [name, word]])
+        ) { false }
+        #expect(derived?.kind == .word)
+        #expect(derived?.pronunciations.map(\.ipa) == ["ˈweɪdɪd"])
+    }
+
+    @Test
+    internal func `REQ-WF-1 D-513 a name only the AI gave is not asked about for a past tense`()
+        async throws
+    {
+        let indya = try Self.entry("Indya", .name, "ˈɪndjə", [.generated])
+        let entries = ["indya": [indya]]
+        var asked = 0
+        let past = await WordForms.inflection(
+            of: "indyaed", bases: Self.bases(of: "indyaed", entries)
+        ) {
+            asked += 1
+            return true
+        }
+        #expect(past == nil)
+        let found = WordForms.inflection(
+            of: "indyaed", bases: Self.bases(of: "indyaed", entries), skippingGeneratedOnly: false)
+        #expect(found.entry == nil)
+        #expect(!found.metGeneratedOnly)
+        // The plural of the same name is built, and asks.
+        let plural = await WordForms.inflection(
+            of: "indyas", bases: Self.bases(of: "indyas", entries)
+        ) {
+            asked += 1
+            return false
+        }
+        #expect(plural?.detail == "from Indya")
+        #expect(asked == 1)
     }
 
     @Test

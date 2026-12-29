@@ -93,7 +93,10 @@ internal struct Lookup: Sendable {
             }
             if let derived {
                 return LookupOutcome(
-                    entries: [derived], typed: typed, correction: nil, didYouMean: [])
+                    entries: [derived],
+                    typed: typed,
+                    correction: nil,
+                    didYouMean: try await meantInstead(of: typed, turnedDown: turnedDown))
             }
         }
         // Step 4 (REQ-SRCH-4): it ends the lookup only when it corrects automatically.
@@ -163,11 +166,15 @@ internal struct Lookup: Sendable {
     private func answer(
         _ typed: String, words: [String], correcting: Bool, turnedDown: Set<String>
     ) async throws(DictionaryReadError) -> LookupOutcome? {
-        let matches = try await reader.fullTextMatches(for: typed, limit: nil)
-        if !SpellingKeys.isOneWordForWordForms(typed),
-            let answer = try await phrase(
+        let matches = try await reader.fullTextMatches(
+            for: typed, limit: FlowConstants.fullTextMatchesRead)
+        let isJoined = SpellingKeys.isOneWordForWordForms(typed)
+        let answer =
+            isJoined
+            ? try await hyphenated(typed, matches: matches, turnedDown: turnedDown)
+            : try await phrase(
                 typed, matches: matches, correcting: correcting, turnedDown: turnedDown)
-        {
+        if let answer {
             return answer
         }
         if !matches.isEmpty {
@@ -272,7 +279,8 @@ internal struct Lookup: Sendable {
         guard let shown = try await correctedText(typed, words: words, automatic: false) else {
             return nil
         }
-        let matches = try await reader.fullTextMatches(for: shown, limit: nil)
+        let matches = try await reader.fullTextMatches(
+            for: shown, limit: FlowConstants.fullTextMatchesRead)
         guard !matches.isEmpty else {
             return nil
         }

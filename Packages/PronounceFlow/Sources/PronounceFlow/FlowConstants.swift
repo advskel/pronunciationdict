@@ -16,6 +16,9 @@ internal enum FlowConstants {
     /// REQ-UI-13, D-159: the address an article's title follows.
     internal static let wikipediaArticleBase = "https://en.wikipedia.org/wiki/"
 
+    /// P-SRCH-14: the most full-text matches read of a submitted query (REQ-FLOW-5, D-521).
+    internal static let fullTextMatchesRead = 500
+
     /// P-SRCH-10: the search keys read at once while the key list loads (REQ-READ-2, D-276).
     internal static let keyListPageSize = 4_096
 
@@ -48,4 +51,7 @@ internal enum FlowConstants {
 
     /// D-257: the code of the BSD 2-Clause License.
     internal static let bsdLicense = "BSD-2-Clause"
+
+    /// D-257: the code of CC0 1.0, the license of Wikidata and OpenAlex (`09` §2, R8-39).
+    internal static let ccZeroLicense = "CC0-1.0"
 }

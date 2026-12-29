@@ -146,11 +146,30 @@ for each chunk; no subagent and no workflow is used.
 2. When `data/work/direct/<list>.tsv` is missing, or older than the last build, write it with
    `pp list-names <list>`.
 3. Run `pp ask <list> --chunks <n>`, without `--chunks` for `all`, in the background, and with
-   `--share <percent>` when the owner named a share. It checks and saves each chunk by itself, and says
-   why it stopped. Started again, it goes on where it stopped.
-4. When it stops, run `swift test --package-path Packages/PronouncePipeline --filter DirectData`. When
-   it passes, commit `data/direct/` alone, on `main`, in one commit for the run, with the message
+   `--share <percent>` when the owner named a share. It writes each line of progress at once, checks and
+   saves each chunk by itself, and gets past a bad call or chunk alone (D-519, P-GEN-13): a failed call,
+   or one that takes longer than 15 minutes, is made up to 3 times, and a chunk that still fails, or whose
+   hidden names are too often wrong, is put aside with nothing kept. Its names are asked in the next run.
+   To stop it by hand, send its process one interrupt or terminate signal and wait: it starts nothing
+   new and keeps the answers of the calls under way. A second signal ends those calls, and their
+   answers are lost.
+4. When it ends, its last line is `done` or `stopped: <reason>`, after the list of the chunks put aside.
+   Whatever the reason, what was saved is whole; do step 5 first, then:
+   - **`done`, with chunks put aside:** without `--chunks`, run it once more for their names. What is
+     put aside again waits for the owner. With `--chunks`, the next run asks them.
+   - **The share or the limit is reached:** report it. Go on only after the limit has reset, or when the
+     owner names a higher share.
+   - **5 chunks in a row put aside:** look at the reasons. For failed calls, the exit status and the last
+     line of the error output say what to repair (the network, the sign-in, the program); then start
+     it again. For hidden names, see step 6.
+   - **3 chunks in a row told no used share:** the program no longer says how much of the week's limit is
+     used, so nothing would stop the run at the share. Report it, and do not start it again before the
+     reading of the limit (`DirectLimit`) is repaired.
+   - **A file that the log has no line for, with later files after it:** the log lost lines. Restore
+     `log.jsonl`; remove no file.
+5. Run `swift test --package-path Packages/PronouncePipeline --filter DirectData`. When it passes, commit
+   `data/direct/` alone, on `main`, in one commit for the run, with the message
    `AI answers: <list>, chunks <first> to <last>` and a body naming REQ-GEN-12 and the counts. It needs
    no `make check` (D-322). Never push.
-5. A chunk refused for its hidden names stops the run: report its hidden names and their answers, and
-   do not lower the mark.
+6. Report how many chunks were put aside and why. The run prints the hidden names of a chunk put aside
+   for them, each with its answer and the accepted sounds: report those too, and do not lower the mark.

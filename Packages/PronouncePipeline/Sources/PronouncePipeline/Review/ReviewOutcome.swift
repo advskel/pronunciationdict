@@ -33,6 +33,10 @@ internal struct ReviewOutcome: Sendable, Hashable {
     /// shows (REQ-IDX-4, D-457).
     internal var leading: [String: String] = [:]
 
+    /// The sounds that stay beside another in the spelling under review, by its search key, until
+    /// its last round is done.
+    internal var pairs: [String: [SoundPair]] = [:]
+
     /// How many changes and doubtful pronunciations no second reviewer was asked about yet.
     internal var openQuestions: Int { counts.waiting + soundLines.count }
 }

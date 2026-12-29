@@ -90,9 +90,22 @@ internal struct DisplayTextsLibraryTests {
         #expect(try DisplayTextsTests.filled("%@ (may be wrong)", "a") == "a (may be wrong)")
     }
 
+    @Test
+    internal func `REQ-UI-19 an address in a credit is a link, and nothing else is`() {
+        let credit = "used under the Group's license (https://example.org/licence.html), *plain*"
+        let text = DisplayTexts.credit(credit)
+        #expect(String(text.characters) == credit)
+        let links = text.runs.compactMap { run in
+            run.link.map { ($0.absoluteString, String(text[run.range].characters)) }
+        }
+        #expect(links.map(\.0) == ["https://example.org/licence.html"])
+        #expect(links.map(\.1) == ["https://example.org/licence.html"])
+        #expect(DisplayTexts.credit("edrdg.org").runs.allSatisfy { $0.link == nil })
+    }
+
     @Test(arguments: [
         ("CC-BY-SA-4.0", "CC BY-SA 4.0"), ("Apache-2.0", "Apache License 2.0"),
-        ("BSD-2-Clause", "BSD 2-Clause License"),
+        ("BSD-2-Clause", "BSD 2-Clause License"), ("CC0-1.0", "CC0 1.0 (public domain)"),
         ("Public domain (US government work)", "Public domain (US government work)"),
     ])
     internal func `D-257 each license is named in words`(_ code: String, _ name: String) throws {

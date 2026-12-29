@@ -22,8 +22,15 @@ internal final class KeyListProbeReader: EntryReading {
     /// The most rows each page read asked for.
     private let limits = Mutex<[Int]>([])
 
+    /// The most entries each full-text read asked for, nil for no limit.
+    private let textLimits = Mutex<[Int?]>([])
+
     /// The most rows each page read asked for, in the reads' order.
     internal var pageLimits: [Int] { limits.withLock { $0 } }
+
+    /// The most entries each full-text read asked for, in the reads' order; nil for no limit
+    /// (P-SRCH-14).
+    internal var fullTextLimits: [Int?] { textLimits.withLock { $0 } }
 
     /// How often the key list's first page was read: once for each load.
     internal var loads: Int { firstPages.withLock { $0 } }
@@ -132,7 +139,7 @@ internal final class KeyListProbeReader: EntryReading {
         try base.popularity(ofKey: key)
     }
 
-    /// The full-text matches, as the base reader gives them.
+    /// The full-text matches, as the base reader gives them, and the limit asked for, counted.
     ///
     /// - Parameters:
     ///   - query: The query.
@@ -142,7 +149,8 @@ internal final class KeyListProbeReader: EntryReading {
     internal func fullTextMatches(for query: String, limit: Int?) throws(DictionaryReadError)
         -> [Entry]
     {
-        try base.fullTextMatches(for: query, limit: limit)
+        textLimits.withLock { $0.append(limit) }
+        return try base.fullTextMatches(for: query, limit: limit)
     }
 
     /// Lets the stand-in go when the test does.

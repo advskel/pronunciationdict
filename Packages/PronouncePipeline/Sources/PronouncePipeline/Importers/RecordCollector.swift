@@ -47,13 +47,14 @@ internal struct RecordCollector {
     /// Adds one original-language pronunciation, labeled `original` (REQ-ENT-7, D-148).
     ///
     /// - Parameters:
-    ///   - ipa: The pronunciation, already checked as original-language IPA (`03` §6).
+    ///   - ipa: The pronunciation, already checked as original-language IPA (`03` §6), or nil when
+    ///     only the spelling is known (REQ-ENT-10).
     ///   - language: Its language.
     ///   - written: How that language writes the word (D-472).
     ///   - spelling: The spelling.
     ///   - kind: The kind.
     internal mutating func addOriginal(
-        _ ipa: OriginalIPA,
+        _ ipa: OriginalIPA?,
         language: LanguageTag,
         written: NativeSpelling,
         spelling: String,
@@ -64,12 +65,13 @@ internal struct RecordCollector {
         if list.isEmpty {
             order.append(key)
         }
-        guard !list.contains(where: { $0.ipa == ipa.text && $0.language == language }) else {
+        let text = ipa?.text ?? ""
+        guard !list.contains(where: { $0.ipa == text && $0.language == language }) else {
             return
         }
         list.append(
             CollectedPronunciation(
-                ipa: ipa.text, language: language, written: written, tags: []))
+                ipa: text, language: language, written: written, tags: []))
         pronunciations[key] = list
     }
 

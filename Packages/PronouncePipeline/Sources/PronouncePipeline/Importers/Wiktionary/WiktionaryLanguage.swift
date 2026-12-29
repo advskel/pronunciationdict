@@ -16,6 +16,21 @@ internal enum WiktionaryLanguage {
     /// The length of a region subtag of digits, such as `419`.
     private static let regionDigits = 3
 
+    /// The end of Wiktionary's codes for the reconstructed languages, as in `gem-pro`.
+    private static let reconstructed = "-pro"
+
+    /// Whether a language is one that people grow up with, whose names can be native forms and be
+    /// asked about (D-475, REQ-GEN-1).
+    ///
+    /// - Parameter code: The code of Wiktionary's.
+    /// - Returns: False for a dead, made-up, or reconstructed language, such as `la` and `gem-pro`;
+    ///   true for `oc-pro`, the Provençal of today, whose first subtag is no family but a language.
+    internal static func isLiving(_ code: String) -> Bool {
+        let isFamily = code.prefix { $0 != separator }.count == languageLengths.upperBound
+        return !WiktionaryTags.notLiving.contains(code)
+            && !(isFamily && code.hasSuffix(reconstructed))
+    }
+
     /// The codes a source word is looked up under: the code as written, its entry in P-SRC-1's
     /// table, then the same for its part before the first hyphen (D-148, D-219).
     ///

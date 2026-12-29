@@ -15,6 +15,9 @@ internal struct ImportedSources {
     /// Where the names come from, as Wiktionary's English entries say (D-475).
     internal let nameOrigins: NameOrigins
 
+    /// The names that Wiktionary only reconstructs (D-521).
+    internal let reconstructedNames: Set<ExactText>
+
     /// What Wiktionary's pages say of its headwords' meanings (REQ-REV-1).
     internal let headwords: HeadwordMeanings
 }

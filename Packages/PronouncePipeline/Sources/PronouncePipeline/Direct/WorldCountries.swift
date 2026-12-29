@@ -8,6 +8,15 @@ internal struct WorldCountries: Sendable {
     /// What Wikidata gives as the country of someone without one.
     internal static let noCountry = "statelessness"
 
+    /// The countries that ended, which Wikidata still gives as the country of many people, by their
+    /// codes (R8-21, P-GEN-13).
+    ///
+    /// The system's list names each of them as the country that followed (SU as Russia), so they
+    /// are named by hand, as China is.
+    private static let former: [String: String] = [
+        "SU": "Soviet Union", "DD": "East Germany", "YU": "Yugoslavia", "CS": "Czechoslovakia",
+    ]
+
     /// The codes of the West.
     private let codes: Set<String>
 
@@ -31,9 +40,21 @@ internal struct WorldCountries: Sendable {
     /// - Returns: The name in English.
     internal static func name(of country: String) -> String {
         // Foundation calls China "China mainland".
-        country == "CN"
-            ? "China"
-            : Locale(identifier: "en_US_POSIX").localizedString(forRegionCode: country) ?? country
+        if country == "CN" {
+            return "China"
+        }
+        return former[country]
+            ?? Locale(identifier: "en_US_POSIX").localizedString(forRegionCode: country)
+            ?? country
+    }
+
+    /// The countries of a line, each named once, in their order (R8-21).
+    ///
+    /// - Parameter countries: Their names.
+    /// - Returns: The names, joined for the line.
+    internal static func line(of countries: [String]) -> String {
+        var seen: Set<String> = []
+        return countries.filter { seen.insert($0).inserted }.joined(separator: ", ")
     }
 
     /// The part of the world of a country.

@@ -87,3 +87,34 @@
 {"spelling": "Sokka", "kind": "fiction", "context": "Avatar: The Last Airbender", "prons": [{"ipa": "ˈsɑkə", "lang": "en-US", "tags": []}]}
 {"spelling": "Evangelion", "kind": "fiction", "context": "Neon Genesis Evangelion", "prons": [{"ipa": "ˌɛvænˈɡɛliɑn", "lang": "en-US", "tags": []}]}
 {"spelling": "Batman", "kind": "fiction", "context": "DC Comics", "prons": [{"ipa": "ˈbætˌmæn", "lang": "en-US", "tags": []}]}
+{"spelling": "0", "kind": "word", "prons": [{"ipa": "ˈzɪɹoʊ", "lang": "en-US", "tags": []}]}
+{"spelling": "1", "kind": "word", "prons": [{"ipa": "wʌn", "lang": "en-US", "tags": []}]}
+{"spelling": "2", "kind": "word", "prons": [{"ipa": "tu", "lang": "en-US", "tags": []}]}
+{"spelling": "3", "kind": "word", "prons": [{"ipa": "θɹi", "lang": "en-US", "tags": []}]}
+{"spelling": "4", "kind": "word", "prons": [{"ipa": "fɔɹ", "lang": "en-US", "tags": []}]}
+{"spelling": "5", "kind": "word", "prons": [{"ipa": "faɪv", "lang": "en-US", "tags": []}]}
+{"spelling": "6", "kind": "word", "prons": [{"ipa": "sɪks", "lang": "en-US", "tags": []}]}
+{"spelling": "7", "kind": "word", "prons": [{"ipa": "ˈsɛvən", "lang": "en-US", "tags": []}]}
+{"spelling": "8", "kind": "word", "prons": [{"ipa": "eɪt", "lang": "en-US", "tags": []}]}
+{"spelling": "9", "kind": "word", "prons": [{"ipa": "naɪn", "lang": "en-US", "tags": []}]}
+{"spelling": "10", "kind": "word", "prons": [{"ipa": "tɛn", "lang": "en-US", "tags": []}]}
+{"spelling": "11", "kind": "word", "prons": [{"ipa": "ɪˈlɛvən", "lang": "en-US", "tags": []}]}
+{"spelling": "12", "kind": "word", "prons": [{"ipa": "twɛlv", "lang": "en-US", "tags": []}]}
+{"spelling": "13", "kind": "word", "prons": [{"ipa": "ˌθɝˈtin", "lang": "en-US", "tags": []}]}
+{"spelling": "14", "kind": "word", "prons": [{"ipa": "ˌfɔɹˈtin", "lang": "en-US", "tags": []}]}
+{"spelling": "15", "kind": "word", "prons": [{"ipa": "ˌfɪfˈtin", "lang": "en-US", "tags": []}]}
+{"spelling": "16", "kind": "word", "prons": [{"ipa": "ˌsɪkˈstin", "lang": "en-US", "tags": []}]}
+{"spelling": "17", "kind": "word", "prons": [{"ipa": "ˌsɛvənˈtin", "lang": "en-US", "tags": []}]}
+{"spelling": "18", "kind": "word", "prons": [{"ipa": "ˌeɪˈtin", "lang": "en-US", "tags": []}]}
+{"spelling": "19", "kind": "word", "prons": [{"ipa": "ˌnaɪnˈtin", "lang": "en-US", "tags": []}]}
+{"spelling": "20", "kind": "word", "prons": [{"ipa": "ˈtwɛnti", "lang": "en-US", "tags": []}]}
+{"spelling": "30", "kind": "word", "prons": [{"ipa": "ˈθɝti", "lang": "en-US", "tags": []}]}
+{"spelling": "40", "kind": "word", "prons": [{"ipa": "ˈfɔɹti", "lang": "en-US", "tags": []}]}
+{"spelling": "50", "kind": "word", "prons": [{"ipa": "ˈfɪfti", "lang": "en-US", "tags": []}]}
+{"spelling": "60", "kind": "word", "prons": [{"ipa": "ˈsɪksti", "lang": "en-US", "tags": []}]}
+{"spelling": "70", "kind": "word", "prons": [{"ipa": "ˈsɛvənti", "lang": "en-US", "tags": []}]}
+{"spelling": "80", "kind": "word", "prons": [{"ipa": "ˈeɪti", "lang": "en-US", "tags": []}]}
+{"spelling": "90", "kind": "word", "prons": [{"ipa": "ˈnaɪnti", "lang": "en-US", "tags": []}]}
+{"spelling": "100", "kind": "word", "prons": [{"ipa": "ˌwʌn ˈhʌndɹəd", "lang": "en-US", "tags": []}, {"ipa": "ə ˈhʌndɹəd", "lang": "en-US", "tags": []}]}
+{"spelling": "1000", "kind": "word", "prons": [{"ipa": "ˌwʌn ˈθaʊzənd", "lang": "en-US", "tags": []}, {"ipa": "ə ˈθaʊzənd", "lang": "en-US", "tags": []}]}
+{"spelling": "bin Laden", "kind": "person", "context": "Osama bin Laden", "prons": [{"ipa": "bɪn ˈlɑdən", "lang": "en-US", "tags": []}]}

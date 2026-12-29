@@ -39,6 +39,30 @@ extension PipelineConstants {
     /// P-GEN-13: the used share of the week's limit at which the run stops, unless told otherwise.
     internal static let directShare = 0.80
 
+    /// P-GEN-13: the seconds to wait before a failed call is made a second time (D-519).
+    internal static let directFirstPause = 30
+
+    /// P-GEN-13: the seconds to wait before a failed call is made a third time (D-519).
+    internal static let directSecondPause = 120
+
+    /// P-GEN-13: the pauses in order, so a call is made at most three times (D-519).
+    internal static let directPauses = [directFirstPause, directSecondPause]
+
+    /// P-GEN-13: the seconds after which a call is ended and counts as failed, 15 minutes (D-519).
+    internal static let directCallSeconds = 900
+
+    /// The seconds that a call told to end has before it is ended by force.
+    internal static let directEndSeconds = 10
+
+    /// P-GEN-13: the chunks put aside in a row that stop the run (D-519).
+    internal static let directMostAside = 5
+
+    /// P-GEN-13: the finished chunks in a row without a used share that stop the run.
+    internal static let directMostSilent = 3
+
+    /// P-GEN-13: the most characters of an answer line.
+    internal static let directAnswerCharacters = 400
+
     /// The most tokens a call may write, more than any chunk needs.
     internal static let directOutputTokens = "128000"
 
@@ -56,6 +80,10 @@ extension PipelineConstants {
 
     /// P-GEN-13: the most countries named beside a name.
     internal static let directCountries = 2
+
+    /// P-GEN-13: the most countries named beside a person, whose citizenships a source lists in no
+    /// order of weight (R8-21).
+    internal static let directPeopleCountries = 4
 
     /// P-GEN-13: the most words of a full name that is asked.
     internal static let directPeopleMostWords = 9

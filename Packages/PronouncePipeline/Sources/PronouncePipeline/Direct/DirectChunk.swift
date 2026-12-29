@@ -27,6 +27,20 @@ internal struct DirectChunk: Sendable {
         }
     }
 
+    /// Each hidden name with its answer and the accepted sounds, for a chunk put aside.
+    internal var hiddenAnswers: [String] {
+        hidden.map { name in
+            let line = answers[ExactText(name.question.name)]?.line(for: name.question.name)
+            return "\(line ?? "\(name.question.name): no valid answer"); "
+                + "accepted: \(name.accepted.joined(separator: ", "))"
+        }
+    }
+
+    /// The names it holds, by the first and the last.
+    internal var span: String {
+        "\(questions.first?.name ?? "") to \(questions.last?.name ?? "")"
+    }
+
     /// The lines to keep, in the list's order, for the names that have an answer.
     internal var kept: [String] {
         questions.compactMap { answers[ExactText($0.name)]?.line(for: $0.name) }

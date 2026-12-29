@@ -64,7 +64,7 @@ internal struct ReviewDataTests {
     /// - Parameter list: The list.
     /// - Returns: The chunks; none for a list not asked yet.
     /// - Throws: An error if a file cannot be read.
-    private static func chunks<Answer: Decodable>(of list: ReviewList) throws
+    internal static func chunks<Answer: Decodable>(of list: ReviewList) throws
         -> [(name: String, answers: [Answer])]
     {
         try ReviewChunkName.accepted(list, in: folder).map { name in

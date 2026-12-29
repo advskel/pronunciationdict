@@ -11,7 +11,9 @@ internal struct AskCommand: AsyncParsableCommand {
             Reads data/work/direct/<list>.tsv, a name and the countries of its bearers a line, \
             and asks the names that have no saved answer. It stops at the end, after --chunks \
             calls' worth, or when --share of the week's limit is used, and goes on from there \
-            the next time.
+            the next time. A failed call is made again, and a chunk that stays bad is put aside \
+            for the next run. An interrupt (Ctrl-C) waits for the calls under way; a second one \
+            ends them.
             """
     )
 
@@ -43,6 +45,17 @@ internal struct AskCommand: AsyncParsableCommand {
     @Option(help: "The repository's folder.")
     internal var root = "."
 
+    /// Writes a line of progress at once, also when the output goes to a file, which `print` would
+    /// hold back (REQ-GEN-12, D-519).
+    ///
+    /// - Parameters:
+    ///   - line: The line.
+    ///   - output: Where it goes.
+    internal static func say(_ line: String, to output: FileHandle) {
+        // Without a reader the run still goes on, since its answers are in files.
+        try? output.write(contentsOf: Data("\(line)\n".utf8))
+    }
+
     /// Checks the options.
     ///
     /// - Throws: `ValidationError` for an unknown list or a number out of range.
@@ -63,6 +76,11 @@ internal struct AskCommand: AsyncParsableCommand {
         guard let asked = DirectList(rawValue: list) else {
             return
         }
+        let stop = DirectStop()
+        let signals = StopSignals {
+            Self.say(stop.interrupt(), to: .standardOutput)
+        }
+        defer { signals.cancel() }
         let folder = URL(fileURLWithPath: root)
         let empty = FileManager.default.temporaryDirectory
             .appendingPathComponent("pronounce-ask-\(UUID().uuidString)")
@@ -71,11 +89,12 @@ internal struct AskCommand: AsyncParsableCommand {
         let runner = try DirectRunner(
             list: asked,
             root: folder,
-            call: ClaudeCall(program: program, folder: empty),
+            call: ClaudeCall(program: program, folder: empty, stop: stop),
             date: date ?? EvaluateCommand.today,
             share: Double(share) / 100,
-            callsAtOnce: atOnce
-        ) { print($0) }
+            callsAtOnce: atOnce,
+            stop: stop
+        ) { Self.say($0, to: .standardOutput) }
         let questions = DirectQuestion.list(
             try DirectRunner.text(
                 "\(PipelineConstants.directListFolder)/\(asked.rawValue).tsv", root: folder))

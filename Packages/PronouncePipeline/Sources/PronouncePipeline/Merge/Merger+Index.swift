@@ -62,11 +62,13 @@ extension Merger {
         var indexed: [IndexedEntry] = []
         var rows: [String: SearchKeyRow] = [:]
         for (sort, entry) in entries.enumerated() {
-            let keys = EntryKey.keys(of: entry)
+            let keys =
+                EntryKey.keys(of: entry) + EntryKey.fortKeys(of: entry)
+                + EntryKey.stateKeys(of: entry, towns: placePopulations)
             indexed.append(IndexedEntry(entry: entry, sort: sort, keys: keys.map(\.key)))
             let figure = Popularity.figure(of: entry, names: names, wordRanks: wordRanks)
             for key in keys {
-                let own = key.isFromSpelling ? entry.spelling : entry.context
+                let own = key.text
                 // REQ-IDX-4: the text in the form of the meaning that the review puts first
                 // (D-457), else the one spelled as the key, else the plainest one, else a name's
                 // over a possessive; of equals, the first in sort order (D-226, D-238).
@@ -86,7 +88,8 @@ extension Merger {
                 let popularity = max(rows[key.key]?.popularity ?? figure, figure)
                 let isListed =
                     rows[key.key]?.isListed == true
-                    || lists(entry, key: key.key, popularity: popularity, origin: origin)
+                    || (!key.isAlias
+                        && lists(entry, key: key.key, popularity: popularity, origin: origin))
                 rows[key.key] = SearchKeyRow(
                     key: key.key, popularity: popularity, display: display, isListed: isListed)
             }

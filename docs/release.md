@@ -26,10 +26,10 @@ Debug-only Timing check in a Debug build compiled with the Release build's optim
 
 | Budget | Limit | Measured | Where |
 |---|---|---|---|
-| P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 12.49, 12.88, and 13.25 ms in three rounds over 6,310 queries (p99 14.21 to 15.11, worst 17.65) at data version 2026-12-23.3, with 551,348 listed keys: met; in the first round two words 12.94, long names the dictionary lacks 12.47 (13.90 from letter 8). R7's 555,996 keys (0.8% more) were timed on the Mac only, where they take p95 11.99 ms, as M31's do. M32's 555,692 take p95 12.21 ms on the Mac, 12.32 before it by the same check; on the iPhone they are not timed yet. It was 15.44 ms at 2026-12-22 and 20.46 ms at 2026-12-20.6 (D-392), before the key list lost the rare AI-only names (D-404) | iPhone 16 Pro Max, Timing check |
+| P-DEV-3 suggestions, p95 | 50 ms on an A12; 16 ms on the 16 Pro Max | 12.49, 12.88, and 13.25 ms in three rounds over 6,310 queries (p99 14.21 to 15.11, worst 17.65) at data version 2026-12-23.3, with 551,348 listed keys: met; in the first round two words 12.94, long names the dictionary lacks 12.47 (13.90 from letter 8). R7's 555,996 keys (0.8% more) were timed on the Mac only, where they take p95 11.99 ms, as M31's do. M32's 555,692 take p95 12.21 ms on the Mac, 12.32 before it by the same check; M33's, as many, take 12.79 ms on the iPhone (worst 15.86, build 14), and a dictionary of full size 15.91 (build 19, M34). R8's 555,766 take 12.60 ms on the Mac, as M34's did (12.5). It was 15.44 ms at 2026-12-22 and 20.46 ms at 2026-12-20.6 (D-392), before the key list lost the rare AI-only names (D-404) | iPhone 16 Pro Max, Timing check |
 | P-DEV-4 exact lookup to results | 100 ms on an A12; 32 ms on the 16 Pro Max | at 2026-12-22: lookup alone 0.24 ms (p95 of 128); submit to first card, the median of three tries for each of ten searches: 25.1 to 44.7 ms (*Massachusetts* 25.1, *Smith* 26.1, *Pikachu* 26.2, *photosynthesis* 27.9, *Colorado* 33.9, *bass* 36.3, *Lima* 36.7, *Koch* 43.5, *gnocchi* 44.0, *Worcester* 44.7): four of the ten meet the stand-in, and all but *Worcester* are faster than the version before M26 measured the same way (30.4 to 53.6 ms; `docs/reviews/R6.md`). At 2026-12-20.2: 28.0 to 37.4 ms on other searches (D-380) | iPhone 16 Pro Max, the Debug line |
-| P-DEV-5 dictionary file | 150 MB until D-471, none since | version 1.0 (build 12): 143,425,536 bytes, 779,833 entries, 797,197 search keys (data version 2026-12-23.7); the first update, with M32's names: 256,282,624 bytes, 1,261,849 entries, 1,263,594 search keys (2026-12-24) | Mac |
-| P-DEV-6 key list in memory | 30 MB | 18,415,456 bytes (18.4 MB) for 551,348 keys at data version 2026-12-23.3, loaded in 289 to 352 ms; 18,431,840 bytes for R7's 555,996 and M32's 555,692, on the Mac | iPhone 16 Pro Max, Timing check |
+| P-DEV-5 dictionary file | 150 MB until D-471, none since | version 1.0 (build 12): 143,425,536 bytes, 779,833 entries, 797,197 search keys (data version 2026-12-23.7); the first update, as R8 left it: 171,343,872 bytes, 1,274,623 entries, 668,289 search keys, and 611,487 rare names in a table of their own (2026-12-29); 256,282,624 bytes with M32's names before that table (2026-12-24) | Mac |
+| P-DEV-6 key list in memory | 30 MB | 18,415,456 bytes (18.4 MB) for 551,348 keys at data version 2026-12-23.3, loaded in 289 to 352 ms; 18,431,840 bytes for R7's 555,996, M32's 555,692, and R8's 555,766, on the Mac | iPhone 16 Pro Max, Timing check |
 
 ## Apple's standard license (D-356)
 
@@ -128,6 +128,18 @@ Store Connect with a new screen recording attached. It names neither Anthropic n
 > The dictionary is published under CC BY-SA 4.0 with the app's open-source code at github.com/advskel/pronunciationdict. Entries for public figures hold the name, its pronunciation, and at most the short description from their Wikipedia article, some with years of birth and death. Names from books, films, and games are listed as words to pronounce, with the title they come from.
 >
 > 7. In-App Purchase: none. The app is free, with no purchases, subscriptions, or ads.
+
+**For the first update** (M32 to M34 and R8, and M35 when it is done) the notes above are no longer right, and are written
+again before it is submitted, against its build:
+
+- Item 2 says "about 780,000 entries"; the dictionary of 2026-12-29 has 1,274,623.
+- Item 4 says that the AI wrote "347,000 entries in all" and descriptions "none of a person". It gives the only sound of
+  824,217 of today's entries, since most names from around the world are its, and M35 adds about 5.8 million. It
+  wrote no description of a person still: those of well-known people are Wikidata's (D-495).
+- Item 6 says that an entry for a public figure holds "at most the short description from their Wikipedia article";
+  3,000 people of M34's pilot, and 278,000 with M35, have Wikidata's. It lacks JMnedict (CC BY-SA 4.0), whose characters
+  Japanese names show, and OpenAlex (CC0), whose authors' names were only counted.
+- Item 3 can name what is new: *Erdős* with its Hungarian form, "henry viii", and a full name built from its words.
 
 The notes of build 1 and 2 were five sentences: no sign-in, three example words, the corrected
 misspelling, the made-up word, and the links in Settings.

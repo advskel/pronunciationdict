@@ -10,10 +10,20 @@ internal struct NameOrigins: Sendable, Equatable {
     /// Origins of no name, which let every form through.
     internal static let unknown = Self()
 
-    /// The words that make another language of the name after them: "Old French" is not French.
+    /// The words that make another language of the name after them: "Old French" is not French,
+    /// and "Koine Greek" is not Greek (D-516).
+    ///
+    /// "Biblical" is not one, so that *Michael* and *David* keep Hebrew.
     private static let otherStages: Set<Substring> = [
-        "ancient", "classical", "early", "late", "low", "middle", "old", "primitive", "proto",
-        "vulgar",
+        "ancient", "archaic", "byzantine", "classical", "early", "hellenistic", "koine", "late",
+        "low", "medieval", "middle", "mycenaean", "old", "primitive", "proto", "vulgar",
+    ]
+
+    /// The words that may stand between such a word and the language's name, as in "Old High
+    /// German" and "Early New High German" (D-516); alone they leave the language what it is.
+    private static let stageParts: Set<Substring> = [
+        "central", "church", "east", "eastern", "high", "modern", "new", "north", "northern",
+        "south", "southern", "west", "western",
     ]
 
     /// Further names a language goes by in Wiktionary's text, under the code that stands for it.
@@ -54,10 +64,17 @@ internal struct NameOrigins: Sendable, Equatable {
         return names.contains { name in
             let wanted = Self.words(of: name)
             return words.indices.contains { start in
-                words[start...].starts(with: wanted)
-                    && (start == 0 || !Self.otherStages.contains(words[start - 1]))
+                words[start...].starts(with: wanted) && !Self.isOfOtherStage(words[..<start])
             }
         }
+    }
+
+    /// Whether the words before a language's name make it an earlier stage of the language (D-516).
+    ///
+    /// - Parameter words: The words before the name.
+    /// - Returns: True after "Old" and "Early New High", false after "Swiss" and "Biblical".
+    private static func isOfOtherStage(_ words: ArraySlice<Substring>) -> Bool {
+        words.last { !stageParts.contains($0) }.map(otherStages.contains) ?? false
     }
 
     /// Takes in what an English entry says of a name.
@@ -97,6 +114,10 @@ internal struct NameOrigins: Sendable, Equatable {
     ///   - key: The name's search key.
     /// - Returns: True when it may.
     internal func allow(_ language: LanguageTag, forKey key: String) -> Bool {
-        texts[key].map { Self.isNamed(language, in: $0) } ?? true
+        guard PipelineConstants.passingOrigins[key]?.contains(language.languageSubtag) != true
+        else {
+            return false
+        }
+        return texts[key].map { Self.isNamed(language, in: $0) } ?? true
     }
 }

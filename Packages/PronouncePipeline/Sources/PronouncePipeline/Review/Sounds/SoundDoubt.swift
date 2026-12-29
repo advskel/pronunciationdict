@@ -31,6 +31,25 @@ internal struct SoundDoubt: Sendable {
                 || PipelineConstants.handChecked.isDisjoint(with: sources))
     }
 
+    /// Our sound and the first reviewer's, where the second finds both right and names the other
+    /// first, as the more usual one (D-509): only where ours is one that is as often wrong as
+    /// right, that of CMUdict's family, or for a name that of the AI answers.
+    ///
+    /// - Parameter answer: The second reviewer's answer.
+    /// - Returns: The pair, or nil when ours stays alone or goes.
+    internal func pair(by answer: SoundAnswer) -> SoundPair? {
+        let ours = question.doubted
+        let own = entry.pronunciations.first { $0.isSound(ours) }
+        guard let own, own.isGuessed || (entry.kind == .name && own.isAnswer),
+            let proposed = question.proposed, answer.right.first == proposed,
+            answer.right.contains(ours)
+        else {
+            return nil
+        }
+        return SoundPair(
+            ours: ours, theirs: proposed, isTheirsFirst: true, spelling: entry.spelling)
+    }
+
     /// The change that both reviewers' answers ask for.
     ///
     /// - Parameter answer: The second reviewer's answer.

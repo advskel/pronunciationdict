@@ -42,6 +42,26 @@ internal struct ReviewSpelling: Sendable {
         return answer.order.filter(shown.contains)
     }
 
+    /// The order that an answer finds right as the cards showed it, where they no longer do by
+    /// themselves (D-521): a name that only the AI gives stood first for being spelled as the
+    /// query, and now does only where the entries say so.
+    ///
+    /// No second reviewer is needed, since it is no change of what was shown.
+    ///
+    /// - Parameter answer: The answer.
+    /// - Returns: The order to put the entries in, or nil where the cards still show it so.
+    internal func confirmedOrder(by answer: SpellingAnswer) -> ReviewChange? {
+        let named = order(by: answer)
+        let shown = cards.shown.map { group.places[$0] }
+        guard let first = named.first.flatMap({ group.places.firstIndex(of: $0) }),
+            Array(shown.prefix(named.count)) == named, group.entries[first].isNameFromAIAlone,
+            group.entries.first?.kind != .name
+        else {
+            return nil
+        }
+        return .order(named)
+    }
+
     /// The changes an accepted answer asks for, each with its question (REQ-REV-10).
     ///
     /// - Parameter answer: The answer about these entries.

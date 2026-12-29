@@ -96,6 +96,35 @@ internal struct DescriptionStepTests {
     }
 
     @Test
+    internal func `REQ-REV-8 an answer about cafe is found for the café of the dictionary (D-508)`()
+    {
+        let key = { (spelling: String) in
+            DescriptionKey(
+                spelling: spelling, kind: "word", context: "", description: "Small eatery")
+        }
+        let answer = { (spelling: String, judgment: DescriptionJudgment) in
+            DescriptionAnswer(
+                spelling: spelling,
+                kind: "word",
+                context: "",
+                description: "Small eatery",
+                judgment: judgment,
+                correction: nil,
+                link: nil,
+                said: nil
+            )
+        }
+        let answers = DescriptionAnswers(contexts: [answer("cafe", .open)], searches: [])
+        #expect(answers.isLeftOpen(key("café")) && answers.isLeftOpen(key("cafe")))
+        #expect(answers.answer(for: key("café"))?.answer.spelling == "cafe")
+        // The answer about the very spelling comes first, and another description has none.
+        let both = DescriptionAnswers(
+            contexts: [answer("cafe", .open), answer("café", .confirmed)], searches: [])
+        #expect(both.answer(for: key("café"))?.answer.spelling == "café")
+        #expect(both.answer(for: key("cafes")) == nil)
+    }
+
+    @Test
     internal func `REQ-REV-10 a correction waits for the second reviewer`() throws {
         let answers = [Self.answer(.corrected, to: "Massif in Austria")]
         let waiting = try Self.apply(answers)

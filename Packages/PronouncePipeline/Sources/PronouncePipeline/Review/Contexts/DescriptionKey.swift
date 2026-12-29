@@ -10,6 +10,22 @@ internal struct DescriptionKey: Hashable, Sendable {
     /// text.
     private let texts: [ExactText]
 
+    /// The key of the same description of the plain spelling: the merge gives a word its accent
+    /// after the answers are applied, and the dictionary has *café* for the *cafe* of an answer
+    /// (D-508).
+    internal var withoutAccents: Self {
+        Self(
+            texts: texts.prefix(1).map { ExactText(SpellingKeys.withoutAccents($0.text)) }
+                + texts.dropFirst())
+    }
+
+    /// Makes a key of its texts.
+    ///
+    /// - Parameter texts: The texts.
+    private init(texts: [ExactText]) {
+        self.texts = texts
+    }
+
     /// Makes the key of an entry's description.
     ///
     /// - Parameters:

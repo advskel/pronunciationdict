@@ -155,17 +155,57 @@ public struct KeyMatcher: Sendable {
     ///   - skipping: Texts that are not given, such as a correction turned down (D-249, D-285).
     /// - Returns: The correction, if any, and the "Did you mean" words.
     public func correction(of query: String, skipping: Set<String> = []) -> TypoCorrection {
-        // P-SRCH-6, with one match more, so that P-SRCH-5 sees a tie (D-307, D-353).
-        let matches = correctionMatches(
-            of: query, count: KitConstants.didYouMeanCount + 1, skipping: skipping)
-        let automatic = automaticCorrection(in: matches)
+        correction(of: query, among: nearest(to: query, skipping: skipping))
+    }
+
+    /// The whole keys near a query, the best P-SRCH-5 of them, from which its correction, what is
+    /// offered, and the phrase it may be a slip in are picked: one walk over the list for all.
+    ///
+    /// - Parameters:
+    ///   - query: What the user submitted.
+    ///   - skipping: Texts already turned down, which are never held (REQ-FLOW-6).
+    /// - Returns: The matches, best first.
+    public func nearest(to query: String, skipping: Set<String> = []) -> [KeyMatch] {
+        correctionMatches(of: query, count: KitConstants.correctionMatches, skipping: skipping)
+    }
+
+    /// The correction of a query among the whole keys near it.
+    ///
+    /// - Parameters:
+    ///   - query: What the user submitted.
+    ///   - near: The keys near it, as `nearest(to:skipping:)` gives them.
+    /// - Returns: The correction, if P-SRCH-5 allows one, and what is offered.
+    public func correction(of query: String, among near: [KeyMatch]) -> TypoCorrection {
+        let automatic = automaticCorrection(in: near)
         // D-488: a Chinese name one letter from another is another name: *Zhenyi* is no *Zhenyu*.
         let isAnotherName =
             automatic.flatMap { PinyinReading(clearly: $0.text) } != nil
             && PinyinReading(clearly: query) != nil
         return TypoCorrection(
-            automatic: isAnotherName ? nil : automatic,
-            didYouMean: Array(matches.prefix(KitConstants.didYouMeanCount)))
+            automatic: isAnotherName ? nil : automatic, didYouMean: offered(near))
+    }
+
+    /// What is offered of some matches (P-SRCH-6): the best, but the least popular of them gives
+    /// way to the most popular match at most 0.5 dearer than the best, when that is at least 42
+    /// more popular, as D-307 has it: *water* for "watr", not *wart* (REQ-SRCH-4, D-521).
+    ///
+    /// - Parameter matches: The matches, best first.
+    /// - Returns: At most P-SRCH-6 of them.
+    internal func offered(_ matches: [KeyMatch]) -> [KeyMatch] {
+        let popularity = { (match: KeyMatch) in list.popularity(at: match.index) }
+        var best = Array(matches.prefix(KitConstants.didYouMeanCount))
+        guard let first = best.first,
+            let least = best.indices.min(by: { popularity(best[$0]) < popularity(best[$1]) }),
+            let meant = matches.dropFirst(best.count)
+                .filter({ $0.cost <= first.cost + KitConstants.automaticCorrectionRivalCost })
+                .max(by: { popularity($0) < popularity($1) }),
+            popularity(meant)
+                >= popularity(best[least]) + KitConstants.automaticCorrectionRivalMargin
+        else {
+            return best
+        }
+        best.remove(at: least)
+        return best + [meant]
     }
 
     /// The match to correct to automatically, if P-SRCH-5 allows one: the best match's cost is

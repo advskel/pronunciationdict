@@ -37,7 +37,7 @@ internal struct DisplayTextsCatalogTests {
     /// text it then reads as.
     private static var patterns: [(LocalizedStringResource, String)] {
         let codes = [SmallModelEngine.code, AppleModelEngine.code]
-        let licenses = ["CC-BY-SA-4.0", "Apache-2.0", "BSD-2-Clause"]
+        let licenses = ["CC-BY-SA-4.0", "Apache-2.0", "BSD-2-Clause", "CC0-1.0"]
         let fixed: [(LocalizedStringResource, String)] = [
             (DisplayTexts.originalLabel("Italian"), "Italian (original)"),
             (DisplayTexts.languageNameText("Slovak"), "Slovak name"),
@@ -80,7 +80,9 @@ internal struct DisplayTextsCatalogTests {
         let engines = zip(codes, engineNames).compactMap { code, name in
             DisplayTexts.engineNameText(of: code).map { ($0, name) }
         }
-        let licenseNames = ["CC BY-SA 4.0", "Apache License 2.0", "BSD 2-Clause License"]
+        let licenseNames = [
+            "CC BY-SA 4.0", "Apache License 2.0", "BSD 2-Clause License", "CC0 1.0 (public domain)",
+        ]
         let names = zip(licenses, licenseNames).compactMap { code, name in
             DisplayTexts.licenseNameText(of: code).map { ($0, name) }
         }

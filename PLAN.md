@@ -342,7 +342,7 @@ files in git, and the documents.
 - [x] **M32** Names from around the world — 2026-12-24, commit "M32: names from around the world"
 - [x] **M33** Chinese names, full names, and corrections — 2026-12-25, commit "M33: Chinese names, full names, and corrections"
 - [x] **M34** Every missing name: the code and a pilot — 2026-12-26, last code commit `017ae71b`
-- [ ] **R8** Review: names from around the world, full names, and every missing name (M32 to M34) *(review)*
+- [x] **R8** Review: names from around the world, full names, and every missing name (M32 to M34) *(review)* — 2026-12-29, commit "R8: review fixes"
 - [ ] **M35** Every missing name: the run
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
@@ -2814,11 +2814,15 @@ does with an answer that is not one; a rare name that hides an entry, or
 an entry that hides a rare name; a hint where none belongs; and what
 JMnedict's license asks of every later update (D-496).
 
-- [ ] `docs/reviews/R8.md` written and presented
-- [ ] Everyday words with their accents (D-508), built with the fixes: *café*,
+- [x] `docs/reviews/R8.md` written and presented: 45 findings, 13 of them large
+- [x] Everyday words with their accents (D-508), built with the fixes: *café*,
   *fiancé*, *résumé* beside *resume*; every changed spelling listed, and no
-  description, kind, or sound of theirs lost
-- [ ] Approved fixes made with regression tests; the gate green
+  description, kind, or sound of theirs lost. *106 words have one now, and
+  names have theirs as English text writes them (D-512); `build` lists each in
+  `data/out/accents.tsv`*
+- [x] Approved fixes made with regression tests; the gate green. *All but R8-34,
+  which M35's planning takes; what the owner chose for R8-11 is built but for a
+  part that contradicts itself (O-311)*
 - [ ] After the owner's test, each at the owner's word: the push, the new
   build on TestFlight, and version 1.0's first update, with the numbers of its
   listing and the dictionary attached to a release (REQ-LIC-3)
@@ -2833,12 +2837,17 @@ the last build, since its license asks every update to carry it (D-496).
 
 ### M35 — Every missing name: the run
 
-**Goal:** the 5,553,416 names and 278,255 well-known people that M34's
-pilot left are asked, and the dictionary holds them.
+**Goal:** the 5,562,892 names and 278,253 well-known people that M34's
+pilot left are asked, and the dictionary holds them. (R8 put the lists right:
+9,400 double names came in, D-520, and misread and doubled ones went.)
 
-**Spec:** `08` §2, §3 and `05` §5, as M34 left them; D-494 to D-503; `07`
-§2 (D-507).
+**Spec:** `08` §2, §3 and `05` §5, as M34 and R8 left them; D-494 to D-503,
+D-519 to D-521; `07` §2 (D-507).
 
+- [ ] **The leaders spelled in two ways** (R8-34), before the run: 361 people
+  whom the app has with a guide's sound would be asked again under another
+  spelling (*Sergei* and *Sergey Lavrov*). Planning brings the list of pairs
+  and asks what becomes of them; `docs/reviews/R8.md` has the finding.
 - [ ] **The run,** by M34's command, after R8's fixes: people and names
   from outside the West and of unknown countries first, then the Western
   and Latin American ones, each group with the well-known first. It can
@@ -2883,7 +2892,9 @@ the lists; D-507's cost, against the plain reference of the matcher's
 tests.
 
 **Decisions:** whether D-507 holds for a slip in a phrase and for the hint
-above a rare name (P-SRCH-12, -13). The share of the week's limit is the owner's
+above a rare name (P-SRCH-12, -13); what becomes of the 361 leaders of R8-34; and
+O-311, from which share of its bearers a spelling of Wikidata counts for an English
+name, if it is not answered before. The share of the week's limit is the owner's
 to say when it begins; the agent suggests 80%.
 
 **Setup:** the owner's: about half of one week's limit (D-502; if the
@@ -3089,3 +3100,4 @@ against the code.
 | 2026-12-25 | M34, every missing name, and M35, its large run, planned with the owner (D-494 to D-503); R8, between them, now reviews M32 to M34. Planning counted 5,554,067 missing names of real people and 285,180 well-known people without an entry, and the owner chose all of them. Asked by the owner whether a cheaper model would do, planning tested four: Claude Sonnet 5.6 is as good as Claude Opus 5.6 on names, direct calls with short answers cost about a quarter of what subagents do with the same model, and the second look of M32 gains nothing that can be measured, so the whole run takes about half of one week's limit, where M32's way would take over four weeks. Neither is started: M34 begins at the owner's word. |
 | 2026-12-26 | Outside a milestone, at the owner's word: a slip of the first letter to a neighboring key costs no more than elsewhere (D-506), found with *atore*. M35 gains a box for a letter typed two places from where it belongs (D-507, *lechitin*), after its box for a faster search. |
 | 2026-12-28 | R8 planned with the owner: everyday words get their accents where many people write them so (D-508), a box of its own built with the fixes; the last build carries the newest JMnedict, and build 21 goes on the iPhone. A copy built from the same inputs is the committed dictionary byte for byte; it took 14.5 minutes and 18 GB of memory. |
+| 2026-12-29 | R8 done: 45 findings, 44 of them fixed, with D-508 to D-521. M35 gains a box for the 361 leaders spelled in two ways (R8-34), and its lists are right for the run: 5,562,892 names, 9,400 double ones among them, and 278,253 people. The review sees its lines as they were when its answers were given, so a change to a card keeps an older form for it. |

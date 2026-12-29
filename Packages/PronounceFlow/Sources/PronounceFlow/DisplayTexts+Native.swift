@@ -60,7 +60,12 @@ extension DisplayTexts {
     }
 
     /// What VoiceOver reads of a native line, each an element of its own: a spelling in its own
-    /// language, and "IPA, ta̠ka̠ha̠ɕi" for a sound (REQ-A11Y-1).
+    /// language, a Chinese one's traditional form after it, and "IPA, ta̠ka̠ha̠ɕi" for a sound
+    /// (REQ-A11Y-1).
+    ///
+    /// A spelling is marked with the language that the visible line marks it with, a Chinese one
+    /// as simplified and its traditional form as traditional (D-474), so that the voice reads
+    /// each as its characters are drawn. Two elements can be equal, such as two forms' sounds.
     ///
     /// - Parameter pronunciation: An original-language pronunciation.
     /// - Returns: The texts, in order.
@@ -70,9 +75,11 @@ extension DisplayTexts {
         pronunciation.natives.flatMap { form in
             var parts: [AttributedString] = []
             if let spelling = form.spelling {
-                var text = AttributedString(spelling.text)
-                text.languageIdentifier = pronunciation.language.code
-                parts.append(text)
+                parts.append(
+                    spoken(spelling.text, language: spellingLanguage(of: pronunciation.language)))
+                if let other = spelling.traditional {
+                    parts.append(spoken(other, language: traditional))
+                }
             }
             if !form.ipa.isEmpty {
                 parts.append(AttributedString(spokenIPA(form.ipa)))
@@ -93,14 +100,34 @@ extension DisplayTexts {
         guard let spelling = form.spelling else {
             return sound
         }
-        let isChinese = language.languageSubtag == chinese
-        var text = native(spelling.text, language: isChinese ? simplified : language.code)
+        var text = native(spelling.text, language: spellingLanguage(of: language))
         if let other = spelling.traditional {
             text = placing([text, native(other, language: traditional)]) { texts in
                 explainedUse(texts[0], texts[1])
             }
         }
         return form.ipa.isEmpty ? text : placing([text, sound]) { nativeSoundText($0[0], $0[1]) }
+    }
+
+    /// The language that marks a native spelling: a Chinese one is in simplified characters where
+    /// its traditional form is given too (D-474), any other in its own language.
+    ///
+    /// - Parameter language: The pronunciation's language.
+    /// - Returns: The language's code.
+    private static func spellingLanguage(of language: LanguageTag) -> String {
+        language.languageSubtag == chinese ? simplified : language.code
+    }
+
+    /// A native spelling as VoiceOver reads it, marked with its language.
+    ///
+    /// - Parameters:
+    ///   - text: The spelling.
+    ///   - language: The language's code.
+    /// - Returns: The text.
+    private static func spoken(_ text: String, language: String) -> AttributedString {
+        var marked = AttributedString(text)
+        marked.languageIdentifier = language
+        return marked
     }
 
     /// A native spelling, marked with its language and kept in its place.

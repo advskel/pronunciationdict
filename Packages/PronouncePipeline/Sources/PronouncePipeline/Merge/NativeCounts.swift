@@ -3,6 +3,12 @@ internal struct NativeCounts: Sendable, Hashable {
     /// Those of names whose English entry names no such language (D-475).
     internal var ofOtherOrigin = 0
 
+    /// Those of another name, which a mark of the name's own parts from it (D-521).
+    internal var ofOtherName = 0
+
+    /// Those of Wikidata's that two reviewers struck out (REQ-REV-16).
+    internal var struckOut = 0
+
     /// Those of the AI's that a source says otherwise.
     internal var overruled = 0
 

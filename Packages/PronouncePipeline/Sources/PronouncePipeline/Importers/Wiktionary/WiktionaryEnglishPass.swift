@@ -224,7 +224,8 @@ internal struct WiktionaryEnglishPass {
             headwords: HeadwordMeanings(readings: readings),
             nativeNames: native.records,
             nameOrigins: names.origins,
-            latinNames: names.latinNames
+            latinNames: names.latinNames,
+            reconstructedNames: names.reconstructedNames
         )
     }
 }

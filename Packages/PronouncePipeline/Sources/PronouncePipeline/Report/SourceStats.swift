@@ -19,4 +19,22 @@ internal struct SourceStats {
     /// The infobox names of Wikipedia's articles, with their counts and kinds (D-167); empty for
     /// every other source.
     internal var infoboxes: [String: InfoboxTally] = [:]
+
+    /// The figures of a source's import.
+    ///
+    /// - Parameters:
+    ///   - result: What the import gave.
+    ///   - code: The source's code.
+    /// - Returns: The figures.
+    internal static func figures(of result: ImportResult, code: String) -> Self {
+        var stats = Self(
+            code: code,
+            rowsRead: result.rowsRead,
+            recordsWritten: result.records.count + result.nativeNames.count,
+            rejects: result.rejects,
+            nullsSkipped: result.nullsSkipped
+        )
+        stats.infoboxes = result.infoboxes
+        return stats
+    }
 }

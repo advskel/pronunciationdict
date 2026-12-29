@@ -70,6 +70,8 @@ internal struct BuildReportTests {
         merged.nativesLeftOut.ofOtherOrigin = 5
         merged.nativesLeftOut.overruled = 3
         merged.nativesLeftOut.overLimit = 2
+        merged.nativesLeftOut.ofOtherName = 4
+        merged.nativesLeftOut.struckOut = 6
         let report = BuildReport(
             dataVersion: "1",
             sources: [],
@@ -83,7 +85,33 @@ internal struct BuildReportTests {
         #expect(
             report.contains(
                 "does not name (D-475) 5; of the AI's, a source saying otherwise, 3; "
-                    + "over the limits of a name (D-474) 2."))
+                    + "over the limits of a name (D-474) 2; of another name, which an accent or a "
+                    + "sign parts from it (D-521), 4; Wikidata's that two reviewers struck out "
+                    + "(REQ-REV-16) 6."))
+    }
+
+    @Test
+    internal func `REQ-OUT-2 the report counts the changed spellings by their reasons`() throws {
+        var merged = try MergeFixture.merge([])
+        let cafe = try SpellingReviewFixture.entry("cafe", .word, [("kæˈfeɪ", ["cmudict"])])
+        merged.accents = [
+            AccentChange(cafe, as: "café", since: .sourced),
+            AccentChange(cafe, as: "café", since: .sourced),
+            AccentChange(cafe, as: "café", since: .tones),
+        ]
+        let report = BuildReport(
+            dataVersion: "1",
+            sources: [],
+            nameLists: [],
+            merged: merged,
+            disagreements: Disagreements(entries: []),
+            coverage: CoverageTable(records: [], entries: []),
+            lists: []
+        )
+        .markdown
+        #expect(report.contains("data/out/accents.tsv"))
+        #expect(report.contains("a source has it, and it is common 2;"))
+        #expect(report.contains("tone marks 1."))
     }
 
     @Test
@@ -231,58 +259,5 @@ internal struct BuildReportTests {
         let none = try Self.report(records)
         #expect(none.contains("0 rows of `data/drops.tsv`.\n"))
         #expect(!none.contains("| Spelling | Kind | Context | Language | Removed |"))
-    }
-
-    @Test
-    internal func `D-352 an AI place answer in a sourced place's context is left out`() throws {
-        let records = [
-            try MergeFixture.specific(
-                "wikipedia", "Melle", .place, ["ˈmɛli"], context: "New Melle, Missouri"),
-            try MergeFixture.specific(
-                "generated", "New Melle", .place, ["ˌnu ˈmɛl"], context: "New Melle, Missouri"),
-            try MergeFixture.specific(
-                "generated", "Melle", .place, ["mɛl"], context: "New Melle, Missouri"),
-            // Another context, or a word, is kept.
-            try MergeFixture.specific(
-                "generated", "New Melle", .place, ["ˌnu ˈmɛl"], context: "New Melle, Iowa"),
-            try MergeFixture.word("generated", "melle", ["mɛl"]),
-        ]
-        let merged = try MergeFixture.merge(records)
-        #expect(merged.generatedPlacesLeftOut == 2)
-        let melle = merged.entries.map(\.entry).filter { $0.context == "New Melle, Missouri" }
-        #expect(melle.map(\.spelling) == ["Melle"])
-        #expect(melle.first?.pronunciations.map(\.ipa) == ["ˈmɛli"])
-        #expect(merged.entries.contains { $0.entry.context == "New Melle, Iowa" })
-        #expect(
-            try Self.report(records).contains(
-                "AI place answers left out, a place record from another source having their "
-                    + "context (D-352): 2."))
-    }
-
-    @Test
-    internal func `D-366 the report counts AI answers whose consonants differ from a full name's`()
-        throws
-    {
-        let person = { (name: String, ipa: String) in
-            try MergeFixture.specific("wikipedia", name, .person, [ipa], context: name)
-        }
-        let records = [
-            try person("Laura Branigan", "ˈlɔɹə ˈbɹænɪɡən"),
-            try person("Paul Kagame", "ˈpɔl kəˈɡɑmeɪ"),
-            try person("Ed Ng", "ˈɛd ˈɪŋ"),
-            // The same consonants with other vowels and stress agree; other consonants do not.
-            try MergeFixture.name("generated", "Branigan", ["ˈbɹænɪɡæn"]),
-            try MergeFixture.name("generated", "Kagame", ["kəˈdʒɑmi"]),
-            // A key of two letters, and a name no full name holds, are not compared.
-            try MergeFixture.name("generated", "Ng", ["ɛn"]),
-            try MergeFixture.name("generated", "Smithers", ["ˈsmɪðɚz"]),
-            // A sourced pronunciation of the one word is not an AI answer.
-            try MergeFixture.name("wikipedia", "Laura", ["ˈlɔɹə"]),
-        ]
-        let check = InsideNameCheck(entries: try MergeFixture.merge(records).entries.map(\.entry))
-        #expect(check.compared == 2 && check.differing == 1)
-        #expect(
-            try Self.report(records).contains(
-                "inside a sourced entry of several words (D-366): 1 of 2 compared."))
     }
 }

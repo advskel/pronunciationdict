@@ -41,4 +41,27 @@ extension Pronunciation {
             builtFromKeptVowels: keepsVowelsBeforeR
         )
     }
+
+    /// The pronunciation of another language with another native spelling, or without one
+    /// (REQ-MRG-8, REQ-MRG-13).
+    ///
+    /// - Parameter written: The spelling, or nil where it is the entry's own.
+    /// - Returns: The pronunciation; itself for an American one, which has none.
+    /// - Throws: `EntryError` when it would break a rule of `04` §1.
+    internal func with(written: NativeSpelling?) throws(EntryError) -> Self {
+        guard !language.isAmericanEnglish else {
+            return self
+        }
+        return try Self(
+            ipa: ipa,
+            language: language,
+            label: label,
+            sources: sources,
+            confidence: confidence,
+            note: note,
+            reviewed: reviewed,
+            references: references,
+            written: written
+        )
+    }
 }

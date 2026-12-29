@@ -49,6 +49,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
     /// (D-475).
     case noLatinSpelling
 
+    /// An AI answer for a title or for several names at once, such as *Aliyeva/Alieva* (D-521).
+    case noName
+
     /// The original language's code is neither BCP 47 nor in P-SRC-1's table: the code
     /// (D-219).
     case nonstandardLanguage(String)
@@ -58,7 +61,6 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
 
     /// The notation reader refused the pronunciation (`03` §3).
     case notation(NotationError)
-
     /// An untagged pronunciation carries a note, so it is not untagged (D-140).
     case notedUntagged
 
@@ -172,6 +174,9 @@ internal enum RejectReason: Error, Equatable, CustomStringConvertible {
 
         case .notation(let error):
             Self.reason(for: error)
+
+        case .noName:
+            "no name, but a title or several names (D-521)"
 
         case .notedUntagged:
             "untagged with a note (D-140)"

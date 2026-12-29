@@ -59,7 +59,9 @@ internal struct MissingNames {
     internal init(tables: [NameTally], japanese: some Sequence<String>, rows: [SearchKeyRow]) {
         let keys = Set(rows.map(\.key))
         var found: [String: BorneName] = [:]
-        for (spelling, count) in tables.lazy.flatMap(\.counts) {
+        for (written, count) in tables.lazy.flatMap(\.counts) {
+            // Composed, and without a Greek or Cyrillic letter that looks Latin (R8-32).
+            let spelling = NameLetters.prepared(written)
             let key = SpellingKeys.searchKey(spelling)
             if !keys.contains(key) {
                 if found[key] == nil {

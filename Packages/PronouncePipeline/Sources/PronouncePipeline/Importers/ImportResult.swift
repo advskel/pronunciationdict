@@ -44,6 +44,10 @@ internal struct ImportResult {
     /// source but Wiktionary.
     internal var latinNames: Set<ExactText> = []
 
+    /// The names in Latin letters that nobody ever wrote (D-521); empty for every source but
+    /// Wiktionary.
+    internal var reconstructedNames: Set<ExactText> = []
+
     /// The infobox names of Wikipedia's articles, with their counts and kinds, for the report
     /// (D-167); empty for every source but Wikipedia.
     internal var infoboxes: [String: InfoboxTally] = [:]

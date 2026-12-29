@@ -60,21 +60,21 @@ internal struct LookupCorrectionTests {
         SearchKeyRow(key: key, popularity: popularity, display: display)
     }
 
-    /// A lookup on a stand-in dictionary with *address* and the AI surname *Adres* (R4-42).
+    /// A lookup on a stand-in dictionary with *things* and the AI surname *Thign* (R4-42).
     ///
-    /// - Parameter withAddress: Whether *address* is there.
+    /// - Parameter withThings: Whether *things* is there.
     /// - Returns: The lookup, with its key list loaded.
     /// - Throws: `EntryError` for a broken rule.
-    private static func adressLookup(withAddress: Bool) async throws -> Lookup {
-        let address = try TestEntries.entry(
-            "address", .word, [TestEntries.american("ˈædɹɛs", ["cmudict"])])
-        let adres = try TestEntries.entry(
-            "Adres", .name, [TestEntries.american("ˈɑdɹɛs", ["generated"])])
+    private static func thignsLookup(withThings: Bool) async throws -> Lookup {
+        let things = try TestEntries.entry(
+            "things", .word, [TestEntries.american("θɪŋz", ["cmudict"])])
+        let thign = try TestEntries.entry(
+            "Thign", .name, [TestEntries.american("θaɪn", ["generated"])])
         let rows =
-            (withAddress ? [Self.row("address", 150, "address")] : [])
-            + [Self.row("adres", 60, "Adres")]
+            [Self.row("thign", 60, "Thign")]
+            + (withThings ? [Self.row("things", 150, "things")] : [])
         let reader = StubReader(
-            withAddress ? ["address": [address], "adres": [adres]] : ["adres": [adres]],
+            withThings ? ["things": [things], "thign": [thign]] : ["thign": [thign]],
             error: nil,
             keys: rows
         )
@@ -158,20 +158,20 @@ internal struct LookupCorrectionTests {
     internal func `D-353 step 3 builds nothing from an AI-only base when step 4 corrects`()
         async throws
     {
-        // *address* and *Adres* tie at 0.5 for *adress*; *address* is 90 more popular, so
-        // step 4 corrects to it, and step 3 does not build "adress, from Adres".
-        let lookup = try await Self.adressLookup(withAddress: true)
-        let outcome = try await lookup.outcome(for: "adress", correcting: true, turnedDown: [])
-        #expect(outcome.entries.map(\.spelling) == ["address"])
-        #expect(outcome.correction == SearchCorrection(shown: "address", typed: "adress"))
+        // *thigns* is *things* with two letters swapped, 90 more popular than *Thign*, so step 4
+        // corrects to it, and step 3 does not build "thigns, from Thign".
+        let lookup = try await Self.thignsLookup(withThings: true)
+        let outcome = try await lookup.outcome(for: "thigns", correcting: true, turnedDown: [])
+        #expect(outcome.entries.map(\.spelling) == ["things"])
+        #expect(outcome.correction == SearchCorrection(shown: "things", typed: "thigns"))
         // After "Search instead" step 4 corrects nothing, so step 3 builds from the AI answer.
         let asTyped = try await lookup.outcome(
-            for: "adress", correcting: false, turnedDown: ["address"])
-        #expect(asTyped.entries.first?.detail == "from Adres")
-        // With nothing to correct to (*Adres* is under P-SRCH-5's 64), step 3 builds from it.
-        let alone = try await Self.adressLookup(withAddress: false)
-        let built = try await alone.outcome(for: "adress", correcting: true, turnedDown: [])
-        #expect(built.entries.first?.detail == "from Adres")
+            for: "thigns", correcting: false, turnedDown: ["things"])
+        #expect(asTyped.entries.first?.detail == "from Thign")
+        // With nothing to correct to (*Thign* is under P-SRCH-5's 64), step 3 builds from it.
+        let alone = try await Self.thignsLookup(withThings: false)
+        let built = try await alone.outcome(for: "thigns", correcting: true, turnedDown: [])
+        #expect(built.entries.first?.detail == "from Thign")
         #expect(built.correction == nil)
     }
 

@@ -18,8 +18,8 @@ internal struct ReviewCards: Sendable {
                 credit: ""
             )
         },
-        // D-498 changed the app's cards after the review's answers were given.
-        sharesNames: true
+        // D-498 and D-521 changed the app's cards after the review's answers were given.
+        isForReview: true
     )
 
     /// The entries that stand on a card, as places in the group's entries, in the cards' order.

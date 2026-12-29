@@ -1,4 +1,5 @@
 import Foundation
+import PronounceKit
 
 /// The Wiktionary importer's second pass: the entries of the source words the English entries
 /// borrow from.
@@ -40,6 +41,9 @@ internal struct WiktionarySourcePass {
         }
         var word = found[target] ?? WiktionarySourceWord(ipa: nil, romanizations: [])
         word.romanizations += entry.romanizations
+        if language == JapaneseReading.language {
+            word.readings += entry.sounds.compactMap(\.ipa)
+        }
         if word.ipa == nil {
             let transcriptions = entry.sounds.compactMap(\.ipa)
             // D-149: the first between slashes, or the first between brackets.

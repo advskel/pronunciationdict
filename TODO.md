@@ -62,9 +62,9 @@ repository, and the budgets (M22).
   languages have the same fault, but their AI answers no longer say where the mark stood.
 - Vowelless queries (D-345, D-461): about 50 of the 100,000 most frequent words have no vowel
   letter and still no answer, such as *jpg*, *phds*, and *llcs* (322 before R7; sounds such as *shh*
-  are left out on purpose). Numbers in digits are patchy: *3* and *100* are there, *7*, *10*, and
-  *50* are not, and *5* gives "5′". Reading such a query out in the lookup would answer them (R4,
-  S-27; R7-12).
+  are left out on purpose). Of the numbers in digits 0 to 20, the tens, 100, and 1,000 are there since
+  R8 (D-521); others, such as *21* and *365*, are not. Reading such a query out in the lookup would
+  answer them (R4, S-27; R7-12).
 - The generator's instructions, a later version (D-366 (t), (u)): say how to answer Roman numerals
   (25 of 74 read as numbers) and misspellings (answered as the intended word; since M34 the card of
   such a Census name, *Wiliam* or *Jospeh*, has "Did you mean" with the real name above it, D-497) (R4, S-31, S-32).

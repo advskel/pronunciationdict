@@ -36,8 +36,10 @@ internal enum QueryMatch: Sendable {
         if (spellings + contexts + heads + both).contains(where: { $0.sorted() == sorted }) {
             return .namedSo
         }
+        // A place may be spelled with one word of its name: *Lauderdale*, Fort Lauderdale (D-521).
         if entry.kind == .place,
-            zip(spellings, contexts).contains(where: { isPlace($0, in: $1, typed: typed) })
+            zip(spellings + heads, contexts + contexts)
+                .contains(where: { isPlace($0, in: $1, typed: typed) })
         {
             return .placeInRegion
         }
@@ -78,14 +80,14 @@ internal enum QueryMatch: Sendable {
     /// Whether a query is a place's name with the start of its region.
     ///
     /// - Parameters:
-    ///   - spelling: The place's words.
+    ///   - spelling: The place's words, those of its spelling or of its whole name.
     ///   - context: Its context's words.
     ///   - typed: The query's words.
     /// - Returns: True for "peabody ma" and Peabody, Massachusetts.
     private static func isPlace(_ spelling: [String], in context: [String], typed: [String])
         -> Bool
     {
-        guard typed.count > spelling.count, typed.starts(with: spelling) else {
+        guard !spelling.isEmpty, typed.count > spelling.count, typed.starts(with: spelling) else {
             return false
         }
         var region = context

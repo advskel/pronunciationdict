@@ -10,6 +10,41 @@ tool used wrongly, a rule of the repository passed over. A fault in the app is a
 (`docs/reviews/`), and a gap in the spec a question (`OPEN_QUESTIONS.md`). No line of a private reference dictionary
 is ever written here (D-434).
 
+## R8 (December 28, 2026)
+
+- **A check of popular searches typed them as the dictionary writes them, not as people do.** M32 to M34 each compared
+  the first card of the 20,000 most popular searches, taken from the texts of the suggestions, so *don't* was typed with
+  its apostrophe. Typed without it, "dont", "theres", "theyre", "youll", and "aint" have begun with a rare surname since
+  M32, and "eg" and "ie" with a name too; nobody saw it.
+  **Instead:** run such a list three ways: as written, in small letters, and in small letters without apostrophes,
+  accents, and periods.
+- **A rule that corrects was never tried on ordinary phrases.** M33 tried its rule for a slip in a phrase on slips
+  ("ice crean") and on the names of well-known people. Of 2,890 plain pairs such as "dry wine" it turns 116 into
+  another phrase: *dry-fine*, "big bed" into *big bad*, and "bin laden" into *big-laden*.
+  **Instead:** a rule that changes what was typed is also run over a few thousand queries that are right as they are, and
+  every change there is a fault.
+- **A run of 30,000 lookups was started without timing one,** though the first entry below asks it. It would have taken a
+  quarter of an hour with the Mac busy; stopped after five minutes, and 4,000 gave the answer.
+  **Instead:** the first command of any loop over more than 1,000 items is the same loop over 100, with `time`.
+- **An example in a question to the owner was false.** The question on English names with a foreign line (R8-11) offered
+  "at least one in ten of the name's bearers" and said that *Michael* would keep Hebrew. Nobody had looked: 70 of
+  63,225 people named Michael have it. The owner chose what cannot be built as chosen, and O-311 asks again.
+  **Instead:** before a rule is put to the owner, run it over the data, and check each example that the question names
+  against the result, those that are to stay as well as those that go.
+- **Two counts given to the owner left out the rare names.** "Up to 735 names lose their accent" and "1,070 names lost
+  the American way" were counted in the table `entry`; `rare_name` holds 617,260 more names. With them it is 1,552 and
+  4,228.
+  **Instead:** a count of names reads both tables. The comparison script of R8, `docs/prep/scripts/r8b/cmp_dict.py`, does.
+- **Three rules reached more than they were made for, and samples by popularity did not show it.** The key of a city
+  with its state gave *CA* the key "caca", so that word would have found California; the two sounds of the surname
+  *Youngman* went to the phrase *young man* too, YUNG-muhn; and "c.s. lewis" was SEEZ, since CMUdict writes the plural of
+  the letter C as *c.s*, which the tests' small dictionary did not have. All three were found late, after a build or
+  two of a quarter of an hour each.
+  **Instead:** after a trial build list, whole and not by sample, what a rule can reach besides its target: every search
+  key that an entry of another spelling already had, every entry of several words that begins with another sound, and
+  every name whose native line changed its first language. And run each finding's own examples on the real
+  dictionary, since a test's stand-in has only what its author thought of.
+
 ## Outside a milestone: a test of two typo rules (December 26, 2026)
 
 - **A long test was started without being timed.** It ran 99 minutes on one of 14 cores and wrote its results only at
@@ -70,6 +105,10 @@ is ever written here (D-434).
   names another first sound (*Math*, *Arena*), which only the comparison of every entry with the last dictionary showed.
   **Instead:** before changing shared code, `grep` for every package that uses it, `PronouncePipeline` included; and
   compare every entry and sound of a new dictionary with the last one's, not only a list of searches.
+  **Again in R8:** a new rule of `EntryOrder` (D-521) and new rules for native forms (D-515) changed what the review's
+  answers saw, and the trial build lost 193 orders and asked 243 changes anew. **So** any change to what a card shows or
+  in which order gets an older form for the review (`CardBuilder(isForReview:)`, `NativeForms.View.review`), and the
+  first number read in a build's report is "covered before their entries changed", which stays 0.
 - **A background run was taken for finished when it had failed.** The command ended in `echo` and `tail`, so its exit
   code was 0 although 11 of OpenAlex's 517 files were missing; and names with a tab or a line break inside broke the
   table at the very end of the run.

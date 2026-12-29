@@ -37,16 +37,12 @@ extension ReviewStep {
     /// - Returns: True when it is.
     private func isAskedForNearest(_ entry: Entry, key: String) -> Bool {
         let isGenerated = { (sources: [SourceCode]) in sources == [PipelineConstants.generated] }
-        guard entry.kind == .name,
-            entry.pronunciations.filter(\.language.isAmericanEnglish)
-                .allSatisfy({ isGenerated($0.sources) })
-        else {
-            return false
-        }
-        return inputs.worldNames.contains(key: key)
-            || entry.pronunciations.contains { form in
-                !form.language.isAmericanEnglish && !form.ipa.isEmpty && !isGenerated(form.sources)
-            }
+        return entry.isNameFromAIAlone
+            && (inputs.worldNames.contains(key: key)
+                || entry.pronunciations.contains { form in
+                    !form.language.isAmericanEnglish && !form.ipa.isEmpty
+                        && !isGenerated(form.sources)
+                })
     }
 
     /// The names from around the world among a spelling's meanings, each asked by itself for the
@@ -60,18 +56,32 @@ extension ReviewStep {
     /// - Returns: The entries.
     internal func nearest(in entries: [Entry], key: String, outcome: inout ReviewOutcome) -> [Entry]
     {
-        guard entries.contains(where: { isAskedForNearest($0, key: key) }) else {
+        var names: [Int: ReviewSpelling] = [:]
+        for index in entries.indices where entries[index].isNameFromAIAlone {
+            let alone = spelling(key: key, entries: [entries[index]], round: .nearest)
+            // An answer stays when a later import takes back the native sound that led to it.
+            if isAskedForNearest(entries[index], key: key) || inputs.answers.covers(alone.question)
+            {
+                names[index] = alone
+            }
+        }
+        guard !names.isEmpty else {
             return entries
         }
         let whole = spelling(key: key, entries: entries, round: .first)
         var doubts: [SettledDoubt] = []
-        for index in whole.cards.shown where isAskedForNearest(entries[index], key: key) {
-            let alone = spelling(key: key, entries: [entries[index]], round: .nearest)
+        for index in whole.cards.shown {
+            guard let alone = names[index] else {
+                continue
+            }
             if !inputs.answers.covers(alone.question) {
                 Self.ask(about: alone, in: &outcome)
             } else if let answer = inputs.answers.answer(to: alone.question) {
+                let isOlder = !inputs.worldNames.contains(entries[index])
+                let isAmerican = facts.names.ranks(of: entries[index].spelling) != nil
                 doubts += settled(alone.heard(by: answer), of: alone, outcome: &outcome)
                     .map { $0.moved(to: whole.group.places[index]) }
+                    .map { isOlder ? $0.keepingBoth(isAmerican: isAmerican) : $0 }
             }
         }
         return doubts.isEmpty

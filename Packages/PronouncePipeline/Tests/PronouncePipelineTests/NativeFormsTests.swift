@@ -7,18 +7,18 @@ import Testing
 /// Tests of how the merge settles an entry's native forms (REQ-MRG-13, D-472 to D-475).
 internal struct NativeFormsTests {
     /// One native form of a test: its language, its spelling, the traditional one, and its sound.
-    private struct Form {
+    internal struct Form {
         /// The language's code.
-        let code: String
+        internal let code: String
 
         /// The spelling, if any.
-        var written: String?
+        internal var written: String?
 
         /// The spelling in traditional characters, if any.
-        var traditional: String?
+        internal var traditional: String?
 
         /// The sound, or no text.
-        var ipa = ""
+        internal var ipa = ""
     }
 
     /// Makes a record with an American pronunciation and native forms.
@@ -31,12 +31,12 @@ internal struct NativeFormsTests {
     ///   - kind: The kind.
     /// - Returns: The record.
     /// - Throws: `RecordError` for a record that breaks a rule.
-    private static func record(
+    internal static func record(
         _ source: String,
         _ spelling: String,
         _ ipa: [String],
         _ forms: [Form],
-        kind: EntryKind = .name
+        kind: EntryKind
     ) throws -> SourcedRecord {
         let natives = try forms.map { form in
             RecordPronunciation(
@@ -55,6 +55,21 @@ internal struct NativeFormsTests {
             ))
     }
 
+    /// Makes a name's record with an American pronunciation and native forms.
+    ///
+    /// - Parameters:
+    ///   - source: The source's code.
+    ///   - spelling: The spelling.
+    ///   - ipa: The American pronunciations.
+    ///   - forms: The native forms.
+    /// - Returns: The record.
+    /// - Throws: `RecordError` for a record that breaks a rule.
+    internal static func record(
+        _ source: String, _ spelling: String, _ ipa: [String], _ forms: [Form]
+    ) throws -> SourcedRecord {
+        try record(source, spelling, ipa, forms, kind: .name)
+    }
+
     /// An entry's native forms, each as its language, spelling, traditional spelling, and sound.
     ///
     /// - Parameters:
@@ -63,8 +78,8 @@ internal struct NativeFormsTests {
     ///   - kind: The kind.
     /// - Returns: The forms, in the entry's order.
     /// - Throws: An error when the merge fails or makes no such entry.
-    private static func forms(
-        _ records: [SourcedRecord], _ spelling: String, kind: EntryKind = .name
+    internal static func forms(
+        _ records: [SourcedRecord], _ spelling: String, kind: EntryKind
     ) throws -> [String] {
         let entry = try #require(
             MergeFixture.entry(try MergeFixture.merge(records), spelling, kind))
@@ -74,6 +89,19 @@ internal struct NativeFormsTests {
                 form.ipa,
             ].joined(separator: " ").trimmingCharacters(in: .whitespaces)
         }
+    }
+
+    /// A name's native forms, as the other function gives them.
+    ///
+    /// - Parameters:
+    ///   - records: The records of the name.
+    ///   - spelling: The spelling.
+    /// - Returns: The forms, in the entry's order.
+    /// - Throws: An error when the merge fails or makes no such name.
+    internal static func forms(
+        _ records: [SourcedRecord], _ spelling: String
+    ) throws -> [String] {
+        try forms(records, spelling, kind: .name)
     }
 
     @Test
@@ -167,7 +195,9 @@ internal struct NativeFormsTests {
         )
         let otherLanguage = try Self.record(
             "wikidata", "Rizwan", [], [Form(code: "ur", written: "رضوان")])
-        #expect(try Self.forms([generated, otherLanguage], "Rizwan") == ["ur رضوان -"])
+        // A source says the name in American English, so the AI's language says nothing of it.
+        let said = try Self.record("wikipedia", "Rizwan", ["ɹɪzˈwɑn"], [])
+        #expect(try Self.forms([said, generated, otherLanguage], "Rizwan") == ["ur رضوان -"])
         let otherSpelling = try Self.record(
             "wikidata", "Rizwan", [], [Form(code: "ar", written: "رِضوان")])
         #expect(
@@ -202,7 +232,11 @@ internal struct NativeFormsTests {
         #expect(
             try Self.forms([american, languages], "Wei") == ["ru Вэй -", "zh 魏 -", "ko 웨이 -"])
         let limits = NativeForms(
-            of: try MergeFixture.units([american, spellings]), spelling: "Wei", kind: .name)
+            of: try MergeFixture.units([american, spellings]),
+            spelling: "Wei",
+            kind: .name,
+            view: .card
+        )
         #expect(limits.overLimit == 1)
     }
 

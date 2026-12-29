@@ -58,6 +58,42 @@ internal struct MissingNamesTests {
     }
 
     @Test
+    internal func `REQ-GEN-15 a spelling is composed and made Latin when asked`() throws {
+        let names = MissingNames(
+            tables: [
+                try Self.tally([
+                    "Najaf\u{043E}v|3|AZ:3", "Najafov|2|AZ:2", "Ro\u{0308}mler|2|DE:2",
+                    "R\u{00F6}mler|1|DE:1", "\u{0391}rdaguler|5|TR:5",
+                ])
+            ],
+            japanese: [],
+            rows: []
+        )
+        let (asked, left) = names.toAsk(world: Self.world)
+        #expect(asked.map(\.spelling).sorted() == ["Ardaguler", "Najafov", "R\u{00F6}mler"])
+        #expect(asked.map(\.count.people).sorted() == [3, 5, 5])
+        #expect(left.isEmpty)
+    }
+
+    @Test
+    internal func `D-520 a double name joins the list, and one with an initial does not`() throws {
+        let names = MissingNames(
+            tables: [
+                try Self.tally([
+                    "Sophie-Marie|9|FR:9", "Georges-\u{00C9}mile|4|FR:4", "Seok-bok|3|KR:3",
+                    "J-Marie|8|FR:8",
+                ])
+            ],
+            japanese: [],
+            rows: []
+        )
+        let (asked, left) = names.toAsk(world: Self.world)
+        #expect(
+            asked.map(\.spelling) == ["Sophie-Marie", "Georges-\u{00C9}mile", "Seok-bok"])
+        #expect(left == [.fault(.short): 1])
+    }
+
+    @Test
     internal func `REQ-GEN-15 a name in pinyin is left to the table, but not one of elsewhere`()
         throws
     {
@@ -75,6 +111,11 @@ internal struct MissingNamesTests {
         ("D\u{E2}Hoore", .brokenText), ("Bnrsl", .noVowel), ("Annna", .letterThrice),
         ("Иван", .script), ("Ab", .short), (String(repeating: "abc", count: 9), .long),
         ("McDonald", nil), ("AbdulAziz", nil), ("O'Brien", nil), ("Nguyễn", nil), ("Ágnes", nil),
+        // R8-32: ə is a vowel, ß is itself and no ss, and a wrong reading of the first letter.
+        ("Əhməd", nil), ("Weißschuh", nil), ("Voßschmidt", nil), ("Weissschuh", .letterThrice),
+        ("Maßßßa", .letterThrice), ("Ãœnal", .brokenText), ("Ãžorvaldur", .brokenText),
+        ("Ä°pek", .brokenText), ("Äijälä", nil), ("Ärzte", nil), ("Åberg", nil),
+        ("Ó\u{2019}Briain", nil), ("O\u{02B9}zbek", nil), ("Aʿli", nil), ("Hawaiʻi", nil),
     ])
     internal func `REQ-GEN-15 a spelling that no name has is not asked`(
         spelling: String, fault: NameFault?
@@ -90,13 +131,28 @@ internal struct MissingNamesTests {
     }
 
     @Test(arguments: [
-        ("やむかい", "yamukai"), ("サトウ", "sato"), ("ゆうき", "yuki"), ("はっとり", "hattori"),
-        ("しゅんいち", "shunichi"), ("きょうこ", "kyoko"), ("いっちょう", "itcho"), ("山", nil),
+        ("やむかい", "矢向", "yamukai"), ("サトウ", "佐藤", "sato"), ("ゆうき", "結城", "yuki"),
+        ("はっとり", "服部", "hattori"), ("しゅんいち", "俊一", "shunichi"),
+        ("きょうこ", "京子", "kyoko"), ("いっちょう", "一丁", "itcho"), ("山", "山", nil),
     ])
     internal func `D-496 a Japanese name is written in Latin letters as passports write it`(
-        kana: String, letters: String?
+        kana: String, written: String, letters: String?
     ) {
-        #expect(KanaReading.letters(of: kana) == letters)
+        #expect(KanaReading.letters(of: kana, written: written) == letters)
+    }
+
+    @Test(arguments: [
+        ("そのうち", "園内", "sonouchi"), ("とようら", "豊浦", "toyoura"),
+        ("いけのうえ", "池上", "ikenoue"), ("おおうち", "大内", "ouchi"),
+        ("つるうら", "鶴浦", "tsuruura"), ("おおうみ", "大海", "oumi"),
+        // The u of a first character, or one that no later character opens, is a long vowel.
+        ("おうち", "内", "ochi"), ("そのうた", "園内", "sonota"), ("こうだ", "高田", "koda"),
+        ("ゆうこ", "優子", "yuko"),
+    ])
+    internal func `D-496 a u that begins the second part of a name is not made short`(
+        kana: String, written: String, letters: String
+    ) {
+        #expect(KanaReading.letters(of: kana, written: written) == letters)
     }
 
     @Test

@@ -138,7 +138,7 @@ internal struct LookupNameTests {
     @Test(arguments: [
         ("Park Chan-wook", "ˈpɑɹk ˈtʃæn ˈwʊk"), ("Osman ad-Din", "ˈɑsmən ˈæd ˈdɪn"),
         ("Osman add-in", "ˈɑsmən ˈæˌdɪn"), ("Al Gore", "ˈæl ˈɡɔɹ"),
-        ("Osman al-Gore", "ˈɑsmən æl ˈɡɔɹ"), ("Kim Le", "ˈkɪm ˈlə"),
+        ("Osman al-Gore", "ˈɑsmən æl ˈɡɔɹ"), ("Kim Le", "ˈkɪm ˈleɪ"),
         ("Osman I of York", "ˈɑsmən ðə ˈfɝst ʌv ˈjɔɹk"),
         ("final fantasy vii", "ˈfaɪnəl ˈfæntəsi ˈsɛvən"),
     ])

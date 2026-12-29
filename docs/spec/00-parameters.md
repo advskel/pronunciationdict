@@ -119,8 +119,9 @@ rank, says where that sound stands (D-485, D-487).
 | P-SRCH-9 | Neighboring keys on a QWERTY keyboard (P-SRCH-4, D-236): the keys that touch, left and right in a row and above and below | q: w a; w: q e a s; e: w r s d; r: e t d f; t: r y f g; y: t u g h; u: y i h j; i: u o j k; o: i p k l; p: o l; a: q w s z; s: w e a d z x; d: e r s f x c; f: r t d g c v; g: t y f h v b; h: y u g j b n; j: u i h k n m; k: i o j l m; l: o p k; z: a s x; x: z c s d; c: x v d f; v: c b f g; b: v n g h; n: b m h j; m: n j k. Digits and other letters have none |
 | P-SRCH-10 | Search keys read at once while the key list loads (REQ-READ-2) | 4,096 (D-276) |
 | P-SRCH-11 | Popularity from which a name that only the AI answers give is listed (REQ-IDX-5, D-404, D-407) | 80, about the 14,600th in a frequency list |
-| P-SRCH-12 | A slip in a phrase of known words (REQ-FLOW-13, D-489) | the right word is at least 20 more popular (P-SRCH-7) than the typed one, about three times as frequent, and has at least 3 letters; of a last word cut short, at least 2 letters were typed; the 20 best whole keys near the query and the 20 best that begin with it are looked through |
+| P-SRCH-12 | A slip in a phrase of known words (REQ-FLOW-13, D-489, D-510) | the typed word is under 80 in popularity (P-SRCH-7); the right word is at least 20 more popular than it, about three times as frequent, and has at least 3 letters; of a last word cut short, at least 2 letters were typed; the 20 best whole keys near the query and the 20 best that begin with it are looked through |
 | P-SRCH-13 | What a rare name may have been meant as (REQ-FLOW-3, D-497) | a listed key one edit away (REQ-SRCH-3) whose popularity (P-SRCH-7) is at least 42 higher, about ten times as frequent; none that is clearly pinyin for a name that is (D-488); the 200 best whole keys near the name are looked through |
+| P-SRCH-14 | Most full-text matches read of a submitted query (REQ-FLOW-5, D-521) | 500 |
 
 ## 7. Word forms (P-WF)
 
@@ -130,7 +131,9 @@ rank, says where that sound stands (D-485, D-487).
 | P-WF-2 | Shortest part of a compound | 3 letters |
 | P-WF-3 | Pronunciations carried over from a base | the first 2 |
 | P-WF-4 | Little words of a name, which take no stress in one (REQ-WF-8, D-491) | of, the, and, a, an, de, du, da, di, del, della, des, la, le, el, al, von, van, der, den, ibn, bin, bint; never the last word, and al, van, del, des, den, and der not where they open the name (*Al Gore*, *Van Morrison*) |
-| P-WF-5 | Numerals after a name, said as its rank (REQ-WF-9, D-491) | I to XXIII, "the First" to "the Twenty-third"; the single letters I, V, and X only at the end or before "of", "the", or a comma; *Malcolm X* and *Lil Nas X* keep their letter |
+| P-WF-5 | Numerals after a name, said as its rank (REQ-WF-9, D-491) | I to XXIII, "the First" to "the Twenty-third"; the single letters I, V, and X only at the end or before "of", "the", or a comma; *Malcolm X*, *Lil Nas X*, and *Jamie xx* keep their letters. After any other word "one" to "twenty-three", for a numeral of at least two letters (D-511) |
+| P-WF-6 | Names of popes and kings that are mainly another word, after which a numeral is a rank (REQ-WF-9, D-511) | Basil, Carol, Christian, Clement, Innocent, Paschal, Rama, Seti, Severus, Urban |
+| P-WF-7 | Words that are no name beside a name (REQ-WF-5, D-517) | the function words of `KitConstants.functionWords`: the articles, pronouns, prepositions, conjunctions, auxiliaries, and the like, 105 of them; and a word whose key has a popularity (P-SRCH-7) of 110 or more, when only the AI answers give the name |
 
 ## 8. Models (P-FB)
 
@@ -161,8 +164,8 @@ rank, says where that sound stands (D-485, D-487).
 | P-GEN-10 | The canaries of a `fictional-names` chunk that are `fiction` or `myth`, at least (REQ-GEN-2, D-423) | 3 |
 | P-GEN-11 | Close American forms (P-EVAL-3) with which the run of `world-names` starts by itself (REQ-GEN-11, D-477) | 201 of the 283 test names, 71%; for `known-people` 830 of the 1,304 words of 600 full names (REQ-GEN-13) |
 | P-GEN-12 | Words of people's names in `world-names` (REQ-GEN-1, D-470) | of 3 or more letters, each in the names of at least 2 people, or in the title of an English Wikipedia article about a well-known person, one in 10 or more Wikipedias; and of people without a family name on Wikidata only the words borne mostly in countries where fewer than 40% have one |
-| P-GEN-13 | Direct calls (REQ-GEN-12, REQ-GEN-14) | `missing-names`: Claude Sonnet 5.6 at low effort, 500 names a call, 7 of 10 hidden names close (P-EVAL-3); `known-people`: Claude Opus 5.6 at medium effort, 300 people a call, 2 of 10, since a whole name is close only when each of its words is; a line asked at most 3 times; 40 calls at once; the run stops at 80% of the week's limit unless told otherwise; at most 2 countries beside a name, and 9 words in a full name (D-501, D-502) |
-| P-GEN-14 | Missing names (REQ-GEN-15) | of 3 to 25 letters; a name of one person is left out when it is one slip (two letters that change places, one left out, one doubled, a neighbor on the keyboard, or another vowel, never the first letter alone) from a listed key of 5 letters or more with a popularity (P-SRCH-7) of at least 110; a second country is given when it has at least a third of the first's bearers (D-494) |
+| P-GEN-13 | Direct calls (REQ-GEN-12, REQ-GEN-14) | `missing-names`: Claude Sonnet 5.6 at low effort, 500 names a call, 7 of 10 hidden names close (P-EVAL-3); `known-people`: Claude Opus 5.6 at medium effort, 300 people a call, 2 of 10, since a whole name is close only when each of its words is; a line asked at most 3 times; an answer line of at most 400 characters; a failed call made at most 3 times, after 30 seconds and then 2 minutes; a call ended after 15 minutes; the run stops after 5 chunks in a row put aside, or 3 finished ones in a row without a used share; 40 calls at once; the run stops at 80% of the week's limit unless told otherwise; at most 2 countries beside a name and 4 beside a person, and 9 words in a full name (D-501, D-502, D-519) |
+| P-GEN-14 | Missing names (REQ-GEN-15) | of 3 to 25 letters, and of 2 or more in each part that a hyphen parts; a name of one person is left out when it is one slip (two letters that change places, one left out, one doubled, a neighbor on the keyboard, or another vowel, never the first letter alone) from a listed key of 5 letters or more with a popularity (P-SRCH-7) of at least 110; a second country is given when it has at least a third of the first's bearers (D-494) |
 
 ## 10. Evaluation (P-EVAL)
 
@@ -218,6 +221,7 @@ rank, says where that sound stands (D-485, D-487).
 | P-MRG-1 | Contractions, which are never left out as possessives (REQ-MRG-11, REQ-FLOW-10, D-400) | he's, here's, how's, it's, let's, she's, that's, there's, this's, what's, when's, where's, who's, why's |
 | P-MRG-2 | Shortest word cut out of a longer name (REQ-MRG-12, D-401) | 3 letters |
 | P-MRG-3 | Most frequent words of the word frequency list that say how a name is written, with or without its accent (REQ-MRG-8, D-455) | 50,000 |
+| P-MRG-4 | How often English text has the accented spelling of a word or a name that is shown with it, beside the plain one (REQ-MRG-8, D-508, D-512) | at least a quarter as often, 60 of the word frequency list's centibels: about one text in five; a name whose plain spelling another language writes as its own at least half as often, 30 of them; three words stay plain all the same: *electricite*, which the list misspells, *ese*, and *estadio*. The 5,000 most common last names of the 2020 Census stay plain where their letters are a `word` |
 | P-CAT-1 | Popular spellings the AI pass is asked about whatever their kind (REQ-CAT-3) | the 20,000 most popular search keys, and those of the P-GEN-7 most frequent words that the dictionary has only as a `name`, such as *Germany* and *areas*, which are surnames in the Census lists |
 | P-CAT-2 | Lines in a category chunk, without its hidden lines | 200 |
 | P-CAT-3 | Hidden lines of known kind in a category chunk | 10; in a chunk of spellings at most 5 are ordinary words, the rest names (REQ-CAT-6) |

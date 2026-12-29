@@ -358,6 +358,10 @@ extension DisplayTexts {
             LocalizedStringResource(
                 "BSD 2-Clause License", comment: "D-257: the license BSD-2-Clause")
 
+        case FlowConstants.ccZeroLicense:
+            LocalizedStringResource(
+                "CC0 1.0 (public domain)", comment: "D-257: the license CC0-1.0")
+
         default:
             nil
         }

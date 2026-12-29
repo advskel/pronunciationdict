@@ -35,4 +35,8 @@ internal struct DirectLogLine: Codable, Equatable, Sendable {
 
     /// The hidden names with a close answer.
     internal let closeHidden: Int
+
+    /// The used share of the week's limit that the chunk's last call told, from 0 to 1; nil in the
+    /// lines before December 28, 2026, and when no call told it.
+    internal let usedShare: Double?
 }

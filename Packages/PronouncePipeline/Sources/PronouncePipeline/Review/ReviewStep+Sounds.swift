@@ -46,6 +46,9 @@ extension ReviewStep {
         if let change = doubt.change(by: answer) {
             settled.fate = .changed
             settled.change = change
+        } else if let pair = doubt.pair(by: answer) {
+            settled.fate = .both
+            settled.pair = pair
         } else if answer.right.contains(doubt.question.doubted) {
             settled.fate = .right
         } else if answer.right.isEmpty, let own = answer.own {
@@ -127,5 +130,35 @@ extension ReviewStep {
             kept[0].change = nil
         }
         return kept
+    }
+
+    /// Makes changes, counts them, and lists what became of the doubtful pronunciations.
+    ///
+    /// - Parameters:
+    ///   - changes: The changes two reviewers agree on, but for those of a pronunciation.
+    ///   - doubts: The doubtful pronunciations with theirs.
+    ///   - spelling: The spelling.
+    ///   - outcome: What to count and list in.
+    /// - Returns: The spelling with the changes.
+    internal func make(
+        _ changes: [ReviewChange],
+        settling doubts: [SettledDoubt],
+        in spelling: ReviewSpelling,
+        outcome: inout ReviewOutcome
+    ) -> ReviewApplication {
+        var application = ReviewApplication(spelling, ordinaryWords: ordinaryWords)
+        application.make(changes + doubts.compactMap(\.change))
+        application.changeHidden(at: spelling.hidden)
+        for change in application.made {
+            outcome.counts.made[change.name, default: 0] += 1
+        }
+        outcome.counts.impossible += application.unmade.count
+        outcome.pairs[spelling.group.key, default: []] += doubts.compactMap(\.pair)
+        for settled in doubts {
+            // One that could not be made changed nothing.
+            let isUnmade = settled.change.map(application.unmade.contains) == true
+            outcome.measure.list(settled.doubt, fate: isUnmade ? .unsettled : settled.fate)
+        }
+        return application
     }
 }

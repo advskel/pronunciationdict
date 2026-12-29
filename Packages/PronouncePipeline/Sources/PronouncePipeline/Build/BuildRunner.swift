@@ -67,7 +67,7 @@ internal struct BuildRunner {
         let wordFile = try RawFile.read(
             PipelineConstants.wordFrequency.rawValue, root: root, manifest: manifest)
         let words = try WordFrequencyList.read(wordFile.bytes, file: wordFile.path)
-        names.commonSpellings = CommonSpellings(words: words.words)
+        names.commonSpellings = CommonSpellings(words: words.words, rarities: words.rarities)
         let lists = try TestLists.read(words: words, root: root, manifest: manifest)
         let merged = try merger(
             names: names, wordRanks: words.ranks, imported: imported, manifest: manifest
@@ -130,6 +130,7 @@ internal struct BuildRunner {
             nameOrigins: imported.nameOrigins,
             drops: try DropList.read(root: root)
         )
+        merger.reconstructedNames = imported.reconstructedNames
         merger.chineseNames = try ChineseNames.read(root: root)
         merger.placePopulations = try placePopulations(manifest: manifest)
         merger.categories = try CategoryAnswers.read(
@@ -229,6 +230,7 @@ internal struct BuildRunner {
         var ordinaryWords: Set<ExactText> = []
         var headwords = HeadwordMeanings()
         var nameOrigins = NameOrigins.unknown
+        var reconstructedNames: Set<ExactText> = []
         let importer = ImportRunner(root: root)
         var stats: [SourceStats] = []
         var records: [SourcedRecord] = []
@@ -239,16 +241,9 @@ internal struct BuildRunner {
             if source.code == PipelineConstants.wiktionary.rawValue {
                 headwords = result.headwords
                 nameOrigins = result.nameOrigins
+                reconstructedNames = result.reconstructedNames
             }
-            var sourceStats = SourceStats(
-                code: source.code,
-                rowsRead: result.rowsRead,
-                recordsWritten: result.records.count + result.nativeNames.count,
-                rejects: result.rejects,
-                nullsSkipped: result.nullsSkipped
-            )
-            sourceStats.infoboxes = result.infoboxes
-            stats.append(sourceStats)
+            stats.append(.figures(of: result, code: source.code))
             let code = SourceCode(rawValue: source.code)
             records += result.records.map { SourcedRecord(source: code, record: $0) }
             records += result.nativeNames.map { record in
@@ -271,6 +266,7 @@ internal struct BuildRunner {
             personalNames: personalNames,
             ordinaryWords: ordinaryWords,
             nameOrigins: nameOrigins,
+            reconstructedNames: reconstructedNames,
             headwords: headwords
         )
     }
@@ -297,7 +293,8 @@ internal struct BuildRunner {
             to: root.appendingPathComponent(PipelineConstants.senseControlsPath))
     }
 
-    /// Writes the report and the full list of disagreements to `data/out/` (REQ-OUT-2, D-118).
+    /// Writes the report, the full list of disagreements, and the changed spellings to `data/out/`
+    /// (REQ-OUT-2, D-118, D-508).
     ///
     /// - Parameter report: The report.
     /// - Throws: `PipelineError.writeFailed`.
@@ -309,5 +306,8 @@ internal struct BuildRunner {
         try SafeFile.write(
             Data(lines.joined().utf8),
             to: root.appendingPathComponent(PipelineConstants.disagreementsPath))
+        try SafeFile.write(
+            Data(AccentChange.text(report.merged.accents).utf8),
+            to: root.appendingPathComponent(PipelineConstants.accentsPath))
     }
 }

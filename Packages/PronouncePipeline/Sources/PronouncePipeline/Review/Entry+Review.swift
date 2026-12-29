@@ -263,17 +263,45 @@ extension Entry {
             throw .noPronunciations
         }
         let isKept = { (sound: Pronunciation) in !sound.isSound(ipa) && !sound.isSound(other) }
-        let chosen =
-            if let own = Self.sound(other, of: [self]) {
-                own
-            } else if let known = Self.sound(other, of: others) {
-                try known.withoutOwner()
-            } else {
-                try Pronunciation.reviewers(other)
-            }
+        let chosen = try given(other, from: others)
         return try with(
             pronunciations[..<index].filter(isKept) + [chosen]
                 + pronunciations[index...].filter(isKept))
+    }
+
+    /// The entry with a reviewer's sound beside its own (REQ-REV-15, D-509, D-514).
+    ///
+    /// - Parameters:
+    ///   - pair: The two sounds.
+    ///   - others: The spelling's entries.
+    /// - Returns: The entry.
+    /// - Throws: `EntryError` when it lacks its own, or would break a rule.
+    internal func with(_ pair: SoundPair, from others: [Entry]) throws(EntryError) -> Entry {
+        let theirs = try given(pair.theirs, from: others)
+        var sounds = pronunciations.filter { !$0.isSound(pair.theirs) }
+        guard let place = sounds.firstIndex(where: { $0.isSound(pair.ours) }) else {
+            throw .noPronunciations
+        }
+        sounds.insert(theirs, at: pair.isTheirsFirst ? place : place + 1)
+        return try with(sounds)
+    }
+
+    /// A sound that reviewers give the entry: its own, if it has that one already; else that of
+    /// another entry of the spelling, with its sources; else the reviewers' own, which is the AI's.
+    ///
+    /// - Parameters:
+    ///   - ipa: The sound.
+    ///   - others: The spelling's entries.
+    /// - Returns: The pronunciation.
+    /// - Throws: `EntryError` when it would break a rule.
+    private func given(_ ipa: String, from others: [Entry]) throws(EntryError) -> Pronunciation {
+        if let own = Self.sound(ipa, of: [self]) {
+            return own
+        }
+        if let known = Self.sound(ipa, of: others) {
+            return try known.withoutOwner()
+        }
+        return try Pronunciation.reviewers(ipa)
     }
 
     /// The entry with other pronunciations.

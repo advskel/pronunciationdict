@@ -48,6 +48,7 @@ internal struct RepositoryRulesTests {
             + "license (CC BY-SA 4.0), and anyone may download it.",
         "Download the dictionary", "This app's code", "Source code", "Privacy policy",
         "License: %@", "CC BY-SA 4.0", "Apache License 2.0", "BSD 2-Clause License",
+        "CC0 1.0 (public domain)",
         "App version %@ (%@)", "Dictionary version %@", "%@: %@", "%@ (%@): %@",
         "%@ (may be wrong)",
         // REQ-UI-10, REQ-UI-11, D-396, D-406: what a card names.

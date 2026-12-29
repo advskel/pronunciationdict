@@ -250,7 +250,7 @@ internal enum WikidataImporter {
                 rejects.append(reject(.unnamedLanguage(language.code)))
                 continue
             }
-            guard WritingScript.isWritten(text, in: WritingScript.scripts(of: language)) else {
+            guard WritingScript.isWritten(text, in: language) else {
                 rejects.append(reject(.otherScript(language.code)))
                 continue
             }

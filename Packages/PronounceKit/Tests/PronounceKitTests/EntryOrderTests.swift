@@ -26,6 +26,32 @@ internal struct EntryOrderTests {
         }
     }
 
+    /// An entry whose one sound comes from some sources.
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - kind: The kind.
+    ///   - sources: The codes of the sources that give the sound.
+    /// - Returns: The entry.
+    /// - Throws: `EntryError`.
+    private static func entry(_ spelling: String, _ kind: EntryKind, _ sources: [String]) throws
+        -> Entry
+    {
+        try Entry(
+            spelling: spelling,
+            kind: kind,
+            pronunciations: [
+                try Pronunciation(
+                    ipa: "dɑnt",
+                    language: .americanEnglish,
+                    label: .common,
+                    sources: sources.map(SourceCode.init(rawValue:)),
+                    confidence: 1
+                )
+            ]
+        )
+    }
+
     @Test
     internal func `REQ-FLOW-4 a query in small letters keeps the order given`() throws {
         let entries = try Self.entries([
@@ -65,6 +91,74 @@ internal struct EntryOrderTests {
         #expect(EntryOrder.places(of: entries, typed: "Résumé") == [3, 2, 0, 1])
     }
 
+    @Test(arguments: [EntryKind.word, .place, .brand])
+    internal func `REQ-FLOW-4 D-521 a rare name gives way in small letters to a non-name`(
+        first: EntryKind
+    ) throws {
+        // The apostrophe parts *don't* from "dont", so only *Dont* is spelled so.
+        let entries = [
+            try Self.entry("don't", first, ["cmudict"]),
+            try Self.entry("Dont", .name, ["generated"]),
+        ]
+        #expect(EntryOrder.places(of: entries, typed: "dont") == [0, 1])
+        #expect(EntryOrder.places(of: entries, typed: "  dont ") == [0, 1])
+        // Nothing is left out: the name follows.
+        #expect(Set(EntryOrder.places(of: entries, typed: "dont")) == [0, 1])
+    }
+
+    @Test(arguments: [
+        ["cmudict"], ["generated", "cmudict"], ["generated", "pinyin"], ["pinyin"],
+    ])
+    internal func `REQ-FLOW-4 D-521 a name that a source gives comes first in small letters`(
+        sources: [String]
+    ) throws {
+        let entries = [
+            try Self.entry("don't", .word, ["cmudict"]), try Self.entry("Dont", .name, sources),
+        ]
+        #expect(EntryOrder.places(of: entries, typed: "dont") == [1, 0])
+    }
+
+    @Test(arguments: ["Dont", "DONT", "dOnt", " Dont "])
+    internal func `REQ-FLOW-4 D-521 a rare name comes first for a query with a capital`(
+        typed: String
+    ) throws {
+        let entries = [
+            try Self.entry("don't", .word, ["cmudict"]),
+            try Self.entry("Dont", .name, ["generated"]),
+        ]
+        #expect(EntryOrder.places(of: entries, typed: typed) == [1, 0])
+    }
+
+    @Test
+    internal func `REQ-FLOW-4 D-521 a rare name comes first when the first entry is a name`()
+        throws
+    {
+        let names = [
+            try Self.entry("Don't", .name, ["cmudict"]),
+            try Self.entry("don't", .word, ["cmudict"]),
+            try Self.entry("Dont", .name, ["generated"]),
+        ]
+        #expect(EntryOrder.places(of: names, typed: "dont") == [2, 0, 1])
+        // The same entries with a word first: the rare name stays where it was given.
+        let word = [
+            try Self.entry("don't", .word, ["cmudict"]),
+            try Self.entry("Don't", .name, ["cmudict"]),
+            try Self.entry("Dont", .name, ["generated"]),
+        ]
+        #expect(EntryOrder.places(of: word, typed: "dont") == [0, 1, 2])
+    }
+
+    @Test
+    internal func `REQ-FLOW-4 D-521 only a rare name gives way, not a word the AI gave`() throws {
+        let entries = [
+            try Self.entry("don't", .word, ["cmudict"]),
+            try Self.entry("Dont", .name, ["generated"]),
+            try Self.entry("dont", .word, ["generated"]),
+            try Self.entry("DONT", .name, ["generated"]),
+        ]
+        #expect(EntryOrder.places(of: entries, typed: "dont") == [2, 0, 1, 3])
+    }
+
     @Test
     internal func `D-460 the most of the typed words come first`() throws {
         let entries = try Self.entries([
@@ -76,5 +170,30 @@ internal struct EntryOrderTests {
         // A query of one word leaves the rest as they are, and so does a word typed twice.
         #expect(EntryOrder.places(of: entries, typed: "jolie") == [4, 0, 1, 2, 3])
         #expect(EntryOrder.places(of: entries, typed: "Pago Pago") == [0, 1, 2, 3, 4])
+    }
+
+    @Test
+    internal func `REQ-REV-12 D-521 the review's cards put a rare name first, as they did`() throws
+    {
+        let entries = [
+            try Self.entry("don't", .word, ["cmudict"]),
+            try Self.entry("Dont", .name, ["generated"]),
+        ]
+        #expect(EntryOrder.places(of: entries, typed: "dont", rareNamesLead: true) == [1, 0])
+        #expect(EntryOrder.places(of: entries, typed: "dont", rareNamesLead: false) == [0, 1])
+    }
+
+    @Test
+    internal func `REQ-FLOW-4 D-521 of two alike the one that only spaces part comes first`() throws
+    {
+        let entries = try Self.entries([
+            ("X'box", .place), ("Xbox", .brand), ("Box", .name), ("X Box Live", .brand),
+        ])
+        #expect(EntryOrder.places(of: entries, typed: "x box") == [3, 2, 1, 0])
+        #expect(EntryOrder.places(of: entries, typed: "X  Box") == [3, 2, 1, 0])
+        #expect(EntryOrder.places(of: entries, typed: "xbox") == [1, 0, 2, 3])
+        // An accent that the text lacks parts nothing.
+        let cafe = try Self.entries([("Ca'fe", .place), ("café", .word)])
+        #expect(EntryOrder.places(of: cafe, typed: "ca fe") == [1, 0])
     }
 }

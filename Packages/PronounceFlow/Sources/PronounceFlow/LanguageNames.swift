@@ -9,6 +9,13 @@ public enum LanguageNames {
     /// The length of an extended language subtag (RFC 5646 §2.2.2).
     private static let extlangLength = 3
 
+    /// The first subtags that an extended language subtag can follow, as the registry of RFC 5646
+    /// lists them; after any other, such as `gem` in Wiktionary's `gem-pro` (Proto-Germanic), three
+    /// small letters are no language.
+    private static let extlangPrefixes: Set<Substring> = [
+        "ar", "kok", "lv", "ms", "sgn", "sw", "uz", "zh",
+    ]
+
     /// The English name of a language, without region or script.
     ///
     /// - Parameter language: The language.
@@ -37,11 +44,14 @@ public enum LanguageNames {
     /// - Returns: The language's code.
     private static func languageCode(of language: LanguageTag) -> String {
         let subtags = language.code.split(separator: "-")
+        guard let first = subtags.first, extlangPrefixes.contains(first) else {
+            return String(subtags.first ?? "")
+        }
         // In canonical case, only an extended language subtag is three small letters after the
         // first subtag: a script has four letters, and a region is capitals or digits.
         let extlangs = subtags.dropFirst().prefix { subtag in
             subtag.count == extlangLength && subtag.allSatisfy { $0.isASCII && $0.isLowercase }
         }
-        return String(extlangs.last ?? subtags[0])
+        return String(extlangs.last ?? first)
     }
 }

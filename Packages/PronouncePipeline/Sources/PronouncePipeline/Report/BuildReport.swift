@@ -46,6 +46,13 @@ internal struct BuildReport {
         return lines.joined(separator: "\n") + "\n"
     }
 
+    /// How many entries got an accent or lost one, by the reason.
+    private var accentCounts: String {
+        let counts = Dictionary(grouping: merged.accents, by: \.reason).mapValues(\.count)
+        return AccentChange.Reason.allCases.map { "\($0.rawValue) \(counts[$0] ?? 0)" }
+            .joined(separator: "; ")
+    }
+
     /// Counts values, ordered by count, then by value in code-point order.
     ///
     /// - Parameter values: The values.
@@ -152,6 +159,46 @@ internal struct BuildReport {
         ]
     }
 
+    /// What the merge left out, set apart, or spelled otherwise, each as a sentence.
+    ///
+    /// - Returns: The lines.
+    private func leftOutLines() -> [String] {
+        [
+            "",
+            "Original-language pronunciations left out, their entry having no American one "
+                + "(D-150): \(merged.originalsLeftOut).",
+            "",
+            "Native forms left out (REQ-MRG-13): of a language that the name's English entry does "
+                + "not name (D-475) \(merged.nativesLeftOut.ofOtherOrigin); of the AI's, a source "
+                + "saying otherwise, \(merged.nativesLeftOut.overruled); over the limits of a name "
+                + "(D-474) \(merged.nativesLeftOut.overLimit); of another name, which an accent or "
+                + "a sign parts from it (D-521), \(merged.nativesLeftOut.ofOtherName); Wikidata's "
+                + "that two reviewers struck out (REQ-REV-16) \(merged.nativesLeftOut.struckOut).",
+            "",
+            "Entries spelled as English text spells them at the end (REQ-MRG-8, D-508, D-512), "
+                + "listed in \(PipelineConstants.accentsPath): \(accentCounts).",
+            "",
+            "Chinese names said by the pinyin table (REQ-MRG-14): first \(merged.pinyin.first), "
+                + "after the name's own sound \(merged.pinyin.second); names with a Chinese form "
+                + "that are not pinyin \(merged.pinyin.unread); sounds only the AI gave that it "
+                + "replaced \(merged.pinyin.replaced).",
+            "",
+            "Entries that stand apart from another of their merge key and kind, sharing no "
+                + "American pronunciation with it: in capitals only (D-189) "
+                + "\(merged.capitalsApart); with accents (D-227) \(merged.accentsApart).",
+            "",
+            "AI place answers left out, a place record from another source having their "
+                + "context (D-352): \(merged.generatedPlacesLeftOut).",
+            "",
+            "AI answers left out for names that Wiktionary only reconstructs (D-521): "
+                + "\(merged.unwrittenNamesLeftOut).",
+            "",
+            "AI answers of one word whose consonants differ from the same name standing as a "
+                + "word inside a sourced entry of several words (D-366): "
+                + "\(insideNames.differing) of \(insideNames.compared) compared.",
+        ]
+    }
+
     /// The merge's section: entries by kind, in the order of P-ENT-1 (R1-54), pronunciations by
     /// label and by number of source families, what was left out or set apart, and what the
     /// drop list removed.
@@ -177,33 +224,7 @@ internal struct BuildReport {
         for count in Set(families).sorted() {
             lines.append("- \(count): \(families.count { $0 == count })")
         }
-        lines += [
-            "",
-            "Original-language pronunciations left out, their entry having no American one "
-                + "(D-150): \(merged.originalsLeftOut).",
-            "",
-            "Native forms left out (REQ-MRG-13): of a language that the name's English entry does "
-                + "not name (D-475) \(merged.nativesLeftOut.ofOtherOrigin); of the AI's, a source "
-                + "saying otherwise, \(merged.nativesLeftOut.overruled); over the limits of a name "
-                + "(D-474) \(merged.nativesLeftOut.overLimit).",
-            "",
-            "Chinese names said by the pinyin table (REQ-MRG-14): first \(merged.pinyin.first), "
-                + "after the name's own sound \(merged.pinyin.second); names with a Chinese form "
-                + "that are not pinyin \(merged.pinyin.unread); sounds only the AI gave that it "
-                + "replaced \(merged.pinyin.replaced).",
-            "",
-            "Entries that stand apart from another of their merge key and kind, sharing no "
-                + "American pronunciation with it: in capitals only (D-189) "
-                + "\(merged.capitalsApart); with accents (D-227) \(merged.accentsApart).",
-            "",
-            "AI place answers left out, a place record from another source having their "
-                + "context (D-352): \(merged.generatedPlacesLeftOut).",
-            "",
-            "AI answers of one word whose consonants differ from the same name standing as a "
-                + "word inside a sourced entry of several words (D-366): "
-                + "\(insideNames.differing) of \(insideNames.compared) compared.",
-        ]
-        return lines + [""] + reviewSection() + dropSection()
+        return lines + leftOutLines() + [""] + reviewSection() + dropSection()
     }
 
     /// The drop list's section: every row with the pronunciation it removed and each source

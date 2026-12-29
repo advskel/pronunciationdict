@@ -61,16 +61,64 @@ extension Lookup {
             return nil
         }
         let matcher = await self.matcher()
-        if correcting, let matcher, let slip = try await slip(in: typed, matcher: matcher) {
+        // One walk over the key list gives both (P-SRCH-5, P-SRCH-12).
+        let near = matcher?.nearest(to: typed) ?? []
+        if correcting, let matcher,
+            let slip = try await slip(in: typed, near: near, matcher: matcher)
+        {
             return slip
         }
-        // REQ-SRCH-4: a look-alike is only offered.
-        let offered = matcher?.correction(of: typed, skipping: turnedDown).didYouMean ?? []
         return LookupOutcome(
             entries: [built.entry] + ways.filter { $0.way == .everyWord }.map(\.entry),
             typed: typed,
             correction: nil,
-            didYouMean: offered.map(\.text)
+            didYouMean: offered(near, for: typed, turnedDown: turnedDown, by: matcher)
+        )
+    }
+
+    /// The look-alikes of a query that is answered as typed, which are only offered (REQ-SRCH-4).
+    ///
+    /// - Parameters:
+    ///   - near: The whole keys near the query.
+    ///   - typed: The query as typed.
+    ///   - turnedDown: The texts left out (D-285).
+    ///   - matcher: The key list's matcher, or nil when the list failed to load.
+    /// - Returns: Their display texts, best first.
+    private func offered(
+        _ near: [KeyMatch], for typed: String, turnedDown: Set<String>, by matcher: KeyMatcher?
+    ) -> [String] {
+        let left = near.filter { !turnedDown.contains($0.text) }
+        return matcher?.correction(of: typed, among: left).didYouMean.map(\.text) ?? []
+    }
+
+    /// The answer for a single hyphenated name that no entry is named: the name said from its parts
+    /// (REQ-WF-10, D-520), then the entries that have all of them, as for a name of several words.
+    ///
+    /// - Parameters:
+    ///   - typed: The query as typed.
+    ///   - matches: Its full-text matches.
+    ///   - turnedDown: The texts left out of "Did you mean" (D-285).
+    /// - Returns: The answer, or nil when an entry is named so or some part is no name.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    internal func hyphenated(_ typed: String, matches: [Entry], turnedDown: Set<String>)
+        async throws(DictionaryReadError) -> LookupOutcome?
+    {
+        let words = SpellingKeys.tokens(typed)
+        let ways = matches.map { (entry: $0, way: QueryMatch.of($0, to: words)) }
+        // Hyphens join the words in their order: *Newton-John* is not John Newton.
+        let named = ways.filter { way in
+            way.way == .namedSo && SpellingKeys.tokens(way.entry.spelling) == words
+        }
+        guard named.isEmpty, let built = try await doubleName(of: typed) else {
+            return nil
+        }
+        let matcher = await self.matcher()
+        let near = matcher?.nearest(to: typed) ?? []
+        return LookupOutcome(
+            entries: [built.entry] + ways.filter { $0.way == .everyWord }.map(\.entry),
+            typed: typed,
+            correction: nil,
+            didYouMean: offered(near, for: typed, turnedDown: turnedDown, by: matcher)
         )
     }
 
@@ -79,15 +127,16 @@ extension Lookup {
     ///
     /// - Parameters:
     ///   - typed: The query as typed.
+    ///   - near: The whole keys near it.
     ///   - matcher: The key list's matcher.
     /// - Returns: The phrase as a correction, or nil.
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
-    private func slip(in typed: String, matcher: KeyMatcher) async throws(DictionaryReadError)
-        -> LookupOutcome?
+    private func slip(in typed: String, near: [KeyMatch], matcher: KeyMatcher)
+        async throws(DictionaryReadError) -> LookupOutcome?
     {
         let words = SpellingKeys.tokens(typed)
         var best: (gain: Int, outcome: LookupOutcome)?
-        for match in matcher.phraseCandidates(for: typed) {
+        for match in matcher.phraseCandidates(for: typed, near: near) {
             let entries = try await reader.entries(forKey: matcher.key(of: match))
             for entry in entries where Self.isPhraseWithoutBearer(entry) {
                 if let gain = matcher.phraseSlipGain(

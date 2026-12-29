@@ -1,12 +1,16 @@
 /// A word that a one-word query may be an inflection of, with the ending taken off (REQ-WF-1).
 public struct InflectionBase: Sendable, Hashable {
-    /// D-244's order of the endings taken off.
+    /// The ways an ending comes off, in the order they are tried (REQ-WF-1, D-244), each only
+    /// where English has it (D-513): "adamss" is no plural of *Adams*, and "richardd" no past
+    /// tense.
     private static let rules: [InflectionRule] = [
-        InflectionRule(suffix: "s", replacement: "", ending: .plural, undoublesStem: false),
+        InflectionRule(suffix: "s", replacement: "", ending: .plural, undoublesStem: false)
+            .never(after: ["s", "x", "z", "ch", "sh"]),
         InflectionRule(suffix: "es", replacement: "", ending: .plural, undoublesStem: false),
         InflectionRule(suffix: "ies", replacement: "y", ending: .plural, undoublesStem: false),
         InflectionRule(possessiveOf: .plural),
-        InflectionRule(suffix: "d", replacement: "", ending: .past, undoublesStem: false),
+        InflectionRule(suffix: "d", replacement: "", ending: .past, undoublesStem: false)
+            .only(after: ["e"]),
         InflectionRule(suffix: "ed", replacement: "", ending: .past, undoublesStem: true),
         InflectionRule(suffix: "ied", replacement: "y", ending: .past, undoublesStem: false),
         InflectionRule(suffix: "ing", replacement: "e", ending: .ing, undoublesStem: false),

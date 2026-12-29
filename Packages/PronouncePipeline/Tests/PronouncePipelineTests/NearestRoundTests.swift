@@ -16,8 +16,8 @@ internal struct NearestRoundTests {
     ///   - native: The source of the native sound, or nil for none.
     /// - Returns: The entry.
     /// - Throws: `EntryError`.
-    private static func name(
-        _ spelling: String, _ sounds: [(String, [String])], native: String? = nil
+    internal static func name(
+        _ spelling: String, _ sounds: [(String, [String])], native: String?
     ) throws -> Entry {
         let entry = try SpellingReviewFixture.entry(
             spelling, .name, sounds, context: "", detail: nil)
@@ -34,6 +34,17 @@ internal struct NearestRoundTests {
         )
         return try Entry(
             spelling: spelling, kind: .name, pronunciations: entry.pronunciations + [original])
+    }
+
+    /// A name's entry without a native sound.
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - sounds: The American pronunciations, each with its sources.
+    /// - Returns: The entry.
+    /// - Throws: `EntryError`.
+    private static func name(_ spelling: String, _ sounds: [(String, [String])]) throws -> Entry {
+        try name(spelling, sounds, native: nil)
     }
 
     /// The review with nothing answered.
@@ -60,13 +71,18 @@ internal struct NearestRoundTests {
     ///   - entries: The entries.
     ///   - answers: The accepted answers of `order` and `say`.
     ///   - world: The spellings that `world-names` answers.
+    ///   - sounds: What the second reviewers said of the doubtful sounds.
     /// - Returns: The outcome.
     private static func apply(
-        _ entries: [Entry], _ answers: [SpellingAnswer], world: [String]
+        _ entries: [Entry],
+        _ answers: [SpellingAnswer],
+        world: [String],
+        sounds: SoundAnswers = .empty
     ) -> ReviewOutcome {
         var inputs = ReviewInputs(
             answers: SpellingAnswers(answers, seen: []), looks: .empty, definitions: .empty)
         inputs.worldNames = AddedNames(spellings: world)
+        inputs.sounds = sounds
         return ReviewStep(
             inputs: inputs,
             popularity: [:],
@@ -76,6 +92,33 @@ internal struct NearestRoundTests {
             phraseWords: PhraseWords(entries)
         )
         .apply(to: entries)
+    }
+
+    /// The entries of one name after every round of `say`, its first sound found right and the last
+    /// one's reviewer saying it otherwise, and the second reviewer's answer about that.
+    ///
+    /// - Parameters:
+    ///   - entry: The name.
+    ///   - nearest: How the reviewer of the last round says it.
+    ///   - right: The sounds that the second reviewer finds right, the more usual first.
+    ///   - world: The spellings that `world-names` answers.
+    /// - Returns: The entries.
+    /// - Throws: An error when no round is asked.
+    internal static func nearest(
+        _ entry: Entry, _ nearest: String, right: [String], world: [String]
+    ) throws -> [Entry] {
+        var answers: [SpellingAnswer] = []
+        // The first round of an older name shows no mark; that of a new one is the last.
+        while let line = apply([entry], answers, world: world).sayLines.first {
+            answers.append(said(line, line.line(number: 1).contains(mark) ? nearest : nil))
+        }
+        let asked = apply([entry], answers, world: world)
+        let question = try #require(asked.soundLines.first).question
+        let known = SoundAnswers([
+            SoundAnswer(
+                identity: question.identity, spelling: question.spelling, right: right, own: nil)
+        ])
+        return apply([entry], answers, world: world, sounds: known).entries
     }
 
     /// The answer to a line of `say` that says a name so.
@@ -136,6 +179,25 @@ internal struct NearestRoundTests {
             [entry], [Self.said(first, nil), Self.said(again, "ˈɡɑnsəlvəs")], world: [])
         #expect(outcome.sayLines.isEmpty)
         #expect(outcome.soundLines.count == 1)
+    }
+
+    @Test
+    internal func `REQ-REV-17 an answer stays when an import takes back the native sound (D-521)`()
+        throws
+    {
+        // *Amane* had the sound of 周 read in Chinese, for which it was asked once more.
+        let sounds = [("ɡənˈsɑlvəs", ["generated"])]
+        let before = try Self.name("Goncalves", sounds, native: "wiktionary")
+        let after = try Self.name("Goncalves", sounds)
+        let first = Self.said(try #require(Self.apply([before], [], world: []).sayLines.first), nil)
+        let line = try #require(Self.apply([before], [first], world: []).sayLines.first)
+        let answers = [first, Self.said(line, "ˈɡɑnsəlvəs")]
+        for entry in [before, after] {
+            let outcome = Self.apply([entry], answers, world: [])
+            #expect(outcome.sayLines.isEmpty && outcome.soundLines.count == 1)
+        }
+        // One without such an answer is asked nothing more.
+        #expect(Self.apply([after], [first], world: []).sayLines.isEmpty)
     }
 
     @Test(arguments: [("cmudict", "wiktionary"), ("generated", "generated")])

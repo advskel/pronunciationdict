@@ -232,4 +232,35 @@ internal struct OneCardTests {
             Self.respellings(TestEntries.cards(viz + [more], typed: "viz"))
                 == [["VIZ"], ["VIZH"], ["VIZ", "VĪZ"]])
     }
+
+    @Test
+    internal func `REQ-REV-12 the review's cards are those its answers were asked about (D-521)`()
+        throws
+    {
+        let review = CardBuilder(sources: TestEntries.sources, isForReview: true)
+        // D-521: *Dont*, which only the AI gives, stood before the word.
+        let word = try TestEntries.said("don't", .word, ["doʊnt"])
+        let name = try Pronunciation(
+            ipa: "dɑnt",
+            language: .americanEnglish,
+            label: .aiAnswer,
+            sources: [.generated],
+            confidence: 0.5,
+            reviewed: false
+        )
+        let rare = try Entry(spelling: "Dont", kind: .name, pronunciations: [name])
+        let entries = [word, rare]
+        #expect(Self.respellings(review.cards(for: entries, typed: "dont")).first == ["DAHNT"])
+        #expect(Self.respellings(TestEntries.cards(entries, typed: "dont")).first == ["DOHNT"])
+        // D-498: a surname was on the card of the small word that is said as it can be.
+        let yang = try [
+            TestEntries.said("yang", .word, ["jæŋ"]),
+            TestEntries.said("Yang", .name, ["jɑŋ", "jæŋ"], "", detail: "surname"),
+        ]
+        #expect(
+            Self.respellings(review.cards(for: yang, typed: "yang")) == [["YANG", "YAHNG"]])
+        #expect(
+            Self.respellings(TestEntries.cards(yang, typed: "yang"))
+                == [["YANG"], ["YAHNG", "YANG"]])
+    }
 }

@@ -20,10 +20,16 @@ internal enum GeneratedImporter {
         var records = try AcceptedChunks.read(root: root).records
         records += try names(root: root)
         records += try people(root: root)
+        // D-521: the lists refuse such a name today, but some were asked and answered.
+        let isNoName = { (record: Record) in
+            record.kind == .name && NameLetters.isNoName(record.spelling)
+        }
         return ImportResult(
             rowsRead: records.count,
-            records: records,
-            rejects: [],
+            records: records.filter { !isNoName($0) },
+            rejects: records.filter(isNoName).map { record in
+                RejectedRow(location: record.spelling, reason: .noName, text: record.spelling)
+            },
             nullsSkipped: 0,
             flapsWithoutT: []
         )

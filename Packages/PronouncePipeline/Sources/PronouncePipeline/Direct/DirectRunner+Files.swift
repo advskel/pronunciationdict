@@ -12,6 +12,7 @@ extension DirectRunner {
     ///   - date: The date, for the log.
     ///   - share: The used share of the week's limit at which the run stops.
     ///   - callsAtOnce: The calls at once.
+    ///   - stop: What may stop the run from outside.
     ///   - report: Says what happened.
     /// - Throws: `PipelineError` when a file is missing or has no version.
     internal init(
@@ -21,6 +22,7 @@ extension DirectRunner {
         date: String,
         share: Double,
         callsAtOnce: Int,
+        stop: DirectStop,
         report: @escaping @Sendable (String) -> Void
     ) throws(PipelineError) {
         let folder = PipelineConstants.directFolder
@@ -36,6 +38,10 @@ extension DirectRunner {
         ask = { lines throws(PipelineError) in
             try await call.ask(lines, of: list, instructions: instructions)
         }
+        pause = { seconds in
+            await stop.pause(seconds) { try? await Task.sleep(for: $0) }
+        }
+        self.stop = stop
         self.report = report
     }
 

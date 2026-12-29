@@ -14,6 +14,10 @@ internal struct WordFrequencyList: Equatable {
     /// The words, most frequent first; words of one frequency in the file's order.
     internal let words: [String]
 
+    /// How rare each word is, in the file's centibels, hundredths of a factor of ten below every
+    /// word of a text (D-508); none for a list made without the file.
+    internal var rarities: [Int] = []
+
     /// Each word with its rank, its place in the list, 1 the most frequent (D-115).
     internal var ranked: [NameListEntry] {
         words.enumerated().map { index, word in
@@ -50,7 +54,8 @@ internal struct WordFrequencyList: Equatable {
             throw .unreadableFile(file: file, reason: "no header naming the format cB")
         }
         var collected: [String] = []
-        for bucket in items.dropFirst() {
+        var levels: [Int] = []
+        for (rarity, bucket) in items.dropFirst().enumerated() {
             guard case .array(let values) = bucket else {
                 throw .unreadableFile(file: file, reason: "a frequency that is not a list")
             }
@@ -59,9 +64,10 @@ internal struct WordFrequencyList: Equatable {
                     throw .unreadableFile(file: file, reason: "a word that is not a text")
                 }
                 collected.append(word)
+                levels.append(rarity)
             }
         }
-        return Self(words: collected)
+        return Self(words: collected, rarities: levels)
     }
 
     /// Indexes ranks by search key: a key takes the best rank of the words that fold to it, as

@@ -125,6 +125,19 @@ internal struct WikidataImporterTests {
         #expect(result.rejects.map(\.reason) == [.otherScript("hy")])
     }
 
+    @Test(arguments: ["اکبر", "احمدی", "گ", "چ", "پ", "ژ"])
+    internal func `REQ-ENT-10 a letter of Persian or Urdu alone is not Arabic`(_ text: String)
+        throws
+    {
+        let native = [["Q1", "\"\(text)\"@ar", "ar"], ["Q1", "\"\(text)\"@fa", "fa"]]
+        let forms = try Self.forms(names: [["Q1", "\"Akbar\"@en", "2"]], native: native)
+        #expect(forms == ["Akbar": ["fa \(text)"]])
+        #expect(
+            try Self.forms(
+                names: [["Q1", "\"Akbar\"@en", "2"]], native: [["Q1", "\"أكبر\"@ar", "ar"]])
+                == ["Akbar": ["ar أكبر"]])
+    }
+
     @Test
     internal func `REQ-ANS-3 a language's scripts are those it is written in`() throws {
         let scripts = { (code: String) in

@@ -218,6 +218,10 @@ internal enum KitConstants {
     /// P-SRCH-12: the fewest letters typed of a phrase's last word that is cut short.
     internal static let shortestCutWord = 2
 
+    /// P-SRCH-12: the popularity from which a word typed in a phrase is a common one, which is
+    /// taken for no slip: *wine* in "dry wine" (D-510).
+    internal static let commonPhraseWord = 80
+
     /// P-SRCH-13: how much more popular a word or name must be than the rare name typed to be
     /// offered above it, 42, ten times as frequent (P-SRCH-7, D-497).
     internal static let rareNameMargin = 42
@@ -228,6 +232,10 @@ internal enum KitConstants {
     /// P-SRCH-5: how much more popular a match at most 0.5 dearer must be to stop an automatic
     /// correction, 42, ten times as frequent (P-SRCH-7, D-307).
     internal static let automaticCorrectionRivalMargin = 42
+
+    /// P-SRCH-5: how many whole keys near a query are looked through for its correction and for
+    /// what is offered (REQ-SRCH-4, D-521).
+    internal static let correctionMatches = 20
 
     /// P-SRCH-5: how much dearer a match that stops an automatic correction may be, 0.5, in
     /// half-points (D-307).
@@ -271,8 +279,45 @@ internal enum KitConstants {
         ("Twenty-third", "ðə ˌtwɛntiˈθɝd"),
     ]
 
-    /// P-WF-5: names whose last letter is said as a letter, by their search keys (D-491).
-    internal static let namesWithLetters: Set<String> = ["malcolmx", "lilnasx"]
+    /// P-WF-5: how the number of each numeral after any other word is said, from "one" (REQ-WF-9,
+    /// D-511).
+    internal static let cardinals: [(word: String, sound: String)] = [
+        ("one", "ˈwʌn"), ("two", "ˈtu"), ("three", "ˈθɹi"), ("four", "ˈfɔɹ"), ("five", "ˈfaɪv"),
+        ("six", "ˈsɪks"), ("seven", "ˈsɛvən"), ("eight", "ˈeɪt"), ("nine", "ˈnaɪn"),
+        ("ten", "ˈtɛn"), ("eleven", "ɪˈlɛvən"), ("twelve", "ˈtwɛlv"), ("thirteen", "ˌθɝˈtin"),
+        ("fourteen", "ˌfɔɹˈtin"), ("fifteen", "ˌfɪfˈtin"), ("sixteen", "ˌsɪkˈstin"),
+        ("seventeen", "ˌsɛvənˈtin"), ("eighteen", "ˌeɪˈtin"), ("nineteen", "ˌnaɪnˈtin"),
+        ("twenty", "ˈtwɛnti"), ("twenty-one", "ˌtwɛntiˈwʌn"), ("twenty-two", "ˌtwɛntiˈtu"),
+        ("twenty-three", "ˌtwɛntiˈθɹi"),
+    ]
+
+    /// P-WF-5: names whose last letters are said as letters, by their search keys (D-491).
+    internal static let namesWithLetters: Set<String> = ["jamiexx", "lilnasx", "malcolmx"]
+
+    /// P-WF-6: the names of popes and kings that are everyday words first, by their search keys,
+    /// after which a numeral is a rank all the same (REQ-WF-9, D-511).
+    internal static let regnalNames: Set<String> = [
+        "basil", "carol", "christian", "clement", "innocent", "paschal", "rama", "seti",
+        "severus", "urban",
+    ]
+
+    /// P-WF-7: the words that are never a name beside a name, *my* in "my cousin vinny"
+    /// (REQ-WF-5, D-517).
+    internal static let functionWords: Set<String> = [
+        "a", "about", "after", "all", "am", "an", "and", "any", "are", "as", "at", "be", "been",
+        "before", "being", "but", "by", "can", "could", "did", "do", "does", "down", "each",
+        "even", "for", "from", "had", "has", "have", "he", "her", "here", "him", "his", "how", "i",
+        "if", "in", "into", "is", "it", "its", "just", "many", "may", "me", "more", "most", "much",
+        "must", "my", "no", "nor", "not", "now", "of", "off", "on", "one", "or", "our", "out",
+        "over", "own", "shall", "she", "should", "so", "some", "such", "than", "that", "the",
+        "their", "them", "then", "there", "these", "they", "this", "those", "to", "too", "two",
+        "under", "up", "us", "very", "was", "we", "were", "what", "when", "where", "which", "while",
+        "who", "whom", "whose", "why", "with", "would", "you", "your",
+    ]
+
+    /// P-WF-7: the popularity from which a word is an everyday one beside a name too, when only the
+    /// AI answers give the name that is spelled so: *make*, but not *gal* (REQ-WF-5, D-517).
+    internal static let commonWordBesideName = 110
 
     /// P-CONF-4: a derived pronunciation's confidence, as a share of its base's.
     internal static let inflectionConfidence = 0.9

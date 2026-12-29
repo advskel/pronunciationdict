@@ -1,3 +1,5 @@
+import PronounceKit
+
 /// Why a spelling is no name to ask (D-494).
 internal enum NameFault: String, CaseIterable, Sendable {
     /// Letters that a wrong reading of the bytes made, as in *SobociÅski* and *DâHoore*, the mark
@@ -24,7 +26,20 @@ internal enum NameFault: String, CaseIterable, Sendable {
     case short = "too short"
 
     /// The letters that can carry a syllable.
-    private static let vowels: Set<Character> = ["a", "e", "i", "o", "u", "y"]
+    private static let vowels: Set<Character> = ["a", "e", "i", "o", "u", "y", "\u{0259}"]
+
+    /// The fewest letters of a word of a double name: a single letter is an initial.
+    private static let fewestPartLetters = 2
+
+    /// The first letters that a wrong reading of UTF-8 bytes as Windows-1252 makes of the lead byte
+    /// of a letter: *Ã*, *Ä*, *Å*, and *Â* (R8-32).
+    private static let misreadLeads: Set<Unicode.Scalar> = ["\u{C2}", "\u{C3}", "\u{C4}", "\u{C5}"]
+
+    /// The characters that a wrong reading makes of the next byte: those of Latin-1 after the
+    /// no-break space, and those that Windows-1252 has in the place of the controls, but for the
+    /// quotation marks, which Irish names such as *Ó’Briain* have.
+    private static let misreadFollows: Set<Unicode.Scalar> = Set(
+        "¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿€‚ƒ„…†‡ˆ‰Š‹ŒŽ•–—˜™š›œžŸ".unicodeScalars)
 
     /// What may stand before a capital letter inside a name: *McDonald*, *DeSouza*, *AbdulAziz*.
     private static let beginnings: Set<String> = [
@@ -37,7 +52,7 @@ internal enum NameFault: String, CaseIterable, Sendable {
     /// The marks that part a name, after which a capital letter stands.
     private static let marks: Set<Character> = [
         "'", "\u{2019}", "\u{2018}", "\u{02BB}", "\u{02BC}", "\u{02BD}", "\u{02BE}", "\u{02BF}",
-        "`", "\u{B4}",
+        "`", "\u{B4}", "\u{02B9}",
     ]
 
     /// The mark that stands for a letter that was lost, and the one between an answer's fields.
@@ -60,31 +75,75 @@ internal enum NameFault: String, CaseIterable, Sendable {
         }) {
             return .brokenText
         }
-        if hasCapitalInside(spelling) {
+        // A hyphen begins a new word, which is tested as a word is (D-520).
+        let words = spelling.split(
+            omittingEmptySubsequences: false, whereSeparator: SpellingKeys.isHyphen
+        )
+        .map(String.init)
+        if words.contains(where: beginsMisread) {
+            return .brokenText
+        }
+        for word in words where hasCapitalInside(word) {
             // English names join words with plain capitals; other capitals come from broken text.
-            let letters = Array(spelling.dropFirst())
+            let letters = Array(word.dropFirst())
             let isBroken = letters.indices.contains { place in
                 letters[place].isUppercase
                     && (!letters[place].isASCII || (place > 0 && letters[place - 1] == "\u{E2}"))
             }
             return isBroken ? .brokenText : .capitalInside
         }
-        if spelling.contains(where: { !marks.contains($0) && !WritingScript.hasLatin(String($0)) })
-        {
+        let isOther = { (character: Character) in
+            !marks.contains(character) && !SpellingKeys.isHyphen(character)
+                && !WritingScript.hasLatin(String(character))
+        }
+        if spelling.contains(where: isOther) {
             return .script
         }
-        if !key.contains(where: vowels.contains) {
+        let keys = words.map(SpellingKeys.searchKey)
+        let isDouble = words.count > 1
+        // A part of a double name that is a single letter is left out below, as too short.
+        let hasNoVowel = { (key: String) in
+            (!isDouble || key.count >= fewestPartLetters) && !key.contains(where: vowels.contains)
+        }
+        if keys.contains(where: hasNoVowel) {
             return .noVowel
         }
-        let letters = Array(key.utf8)
-        let pairs = zip(letters, letters.dropFirst()).map { $0 == $1 }
-        if zip(pairs, pairs.dropFirst()).contains(where: { $0 && $1 }) {
+        if words.contains(where: hasLetterThrice) {
             return .letterThrice
         }
-        if letters.count > PipelineConstants.missingNameLetters.upperBound {
+        let letters = key.utf8.count
+        if letters > PipelineConstants.missingNameLetters.upperBound {
             return .long
         }
-        return letters.count < PipelineConstants.missingNameLetters.lowerBound ? .short : nil
+        let hasInitial = isDouble && keys.contains { key in key.count < fewestPartLetters }
+        return letters < PipelineConstants.missingNameLetters.lowerBound || hasInitial
+            ? .short : nil
+    }
+
+    /// Whether a word begins with letters that a wrong reading of the bytes of its first letter
+    /// makes, as *Ãœnal* does for *Ünal*.
+    ///
+    /// - Parameter word: The word.
+    /// - Returns: True when it does.
+    private static func beginsMisread(_ word: String) -> Bool {
+        var scalars = word.unicodeScalars.makeIterator()
+        guard let lead = scalars.next(), let follow = scalars.next() else {
+            return false
+        }
+        return misreadLeads.contains(lead) && misreadFollows.contains(follow)
+    }
+
+    /// Whether a word has a letter three times in a row, *ß* being itself and not *ss*.
+    ///
+    /// - Parameter word: The word.
+    /// - Returns: True when it does.
+    private static func hasLetterThrice(_ word: String) -> Bool {
+        let pieces = word.split(separator: "\u{DF}", omittingEmptySubsequences: false)
+        let letters = Array(
+            pieces.map { piece in SpellingKeys.searchKey(String(piece)) }
+                .joined(separator: "\u{DF}"))
+        let pairs = zip(letters, letters.dropFirst()).map { $0 == $1 }
+        return zip(pairs, pairs.dropFirst()).contains { $0 && $1 }
     }
 
     /// Whether a capital letter stands inside a word, but after one of the usual beginnings.

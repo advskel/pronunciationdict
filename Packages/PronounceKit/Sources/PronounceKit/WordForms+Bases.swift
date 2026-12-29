@@ -154,7 +154,11 @@ extension WordForms {
         var metGeneratedOnly = false
         for isLast in [false, true] {
             for (base, all) in bases {
-                let entries = all.filter { $0.isPlain && isTakenLast($0) == isLast }
+                // D-513: a name takes only the endings of a noun.
+                let entries = all.filter { entry in
+                    entry.isPlain && isTakenLast(entry) == isLast
+                        && (base.ending == .plural || entry.kind != .name)
+                }
                 metGeneratedOnly = metGeneratedOnly || entries.first?.isGeneratedOnly == true
                 // D-353: the first from a source other than the AI answers.
                 let entry =

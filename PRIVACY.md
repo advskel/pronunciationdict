@@ -28,9 +28,10 @@ server.
 
 ## Network
 
-The app makes no network requests of its own. Links to Wikipedia, to this
-repository, to the dictionary download, or to this policy open in your
-browser, under that site's own policy.
+The app makes no network requests of its own. Links to a Wikipedia article, to
+this repository, to the dictionary download and its license, to this policy, and
+to the web site of each data source listed in Data Sources open in your browser,
+under that site's own policy.
 
 ## Deleting your data
 

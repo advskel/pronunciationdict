@@ -23,7 +23,7 @@ internal struct DictionaryBuilder {
     /// - Returns: The file's size in bytes.
     /// - Throws: `PipelineError.writeFailed` when it cannot be written or moved, `.badManifest`
     ///   when a pronunciation's source has no manifest entry (D-117), and `.checkFailed` when
-    ///   the written file breaks a rule of REQ-OUT-1 or is too large.
+    ///   the written file breaks a rule of REQ-OUT-1.
     internal func build(_ contents: DictionaryContents, to target: URL) throws(PipelineError)
         -> Int
     {
@@ -46,8 +46,7 @@ internal struct DictionaryBuilder {
     /// - Returns: The file's size in bytes.
     /// - Throws: `PipelineError.writeFailed` when it cannot be written or moved, `.badManifest`
     ///   when a pronunciation's source has no manifest entry (D-117), `.checkFailed` when the
-    ///   written file breaks a rule of REQ-OUT-1 or is too large, and whatever
-    ///   `beforeInstalling` throws.
+    ///   written file breaks a rule of REQ-OUT-1, and whatever `beforeInstalling` throws.
     internal func build(
         _ contents: DictionaryContents,
         to target: URL,

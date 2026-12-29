@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-29",
   "sources": [
     {
       "code": "override",
@@ -452,14 +452,14 @@
       "code": "jmnedict",
       "name": "JMnedict",
       "url": "https://www.edrdg.org/enamdict/enamdict_doc.html",
-      "version": "2026-12-25",
+      "version": "2026-12-29",
       "license": "CC-BY-SA-4.0",
-      "credit": "JMnedict, the property of the Electronic Dictionary Research and Development Group (edrdg.org), used in conformance with the Group's license, CC BY-SA 4.0: Japanese names, written in Latin letters, and their characters",
+      "credit": "JMnedict, the property of the Electronic Dictionary Research and Development Group (edrdg.org), used in conformance with the Group's license (https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0: Japanese names, written in Latin letters, and their characters",
       "files": [
         {
-          "name": "JMnedict-2026-12-25.xml.gz",
+          "name": "JMnedict-2026-12-29.xml.gz",
           "url": "https://www.edrdg.org/pub/Nihongo/JMnedict.xml.gz",
-          "sha256": "121b33703b8a8fc26457ab425522a6ec89d413b28a274b87853908c67a6bef54"
+          "sha256": "fdae05c8ad5ef40808f9ce0b24360509f40262c7f0e6278484d0d21c89d89e76"
         }
       ]
     },
@@ -608,6 +608,5 @@
         }
       ]
     }
-  ],
-  "revision": 4
+  ]
 }

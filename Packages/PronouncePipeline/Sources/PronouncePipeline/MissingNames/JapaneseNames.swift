@@ -33,8 +33,10 @@ internal struct JapaneseNames: Sendable {
                 isPerson = isPerson || Self.kinds.contains(String(kind.dropFirst().dropLast()))
             } else if text == "</entry>" {
                 for reading in readings where isPerson {
-                    if let letters = KanaReading.letters(of: reading), !letters.isEmpty {
-                        for name in written where found[letters]?.contains(name) != true {
+                    for name in written {
+                        if let letters = KanaReading.letters(of: reading, written: name),
+                            !letters.isEmpty, found[letters]?.contains(name) != true
+                        {
                             found[letters, default: []].append(name)
                         }
                     }

@@ -153,17 +153,22 @@ extension Lookup {
         let plain = found.filter(\.isPlain)
         // REQ-KEY-1: a sign typed beside the word, as in "nice job?", is no part of it.
         let bare = Self.keyed(word[...])
+        // D-460: a word typed without an accent says nothing of accents, so the *pate* of "duck
+        // pate" may be *pâté*, whichever the review put first.
+        let written = { (entry: Entry) in SpellingKeys.compared(entry.spelling, with: word) }
         let asTyped = plain.filter { entry in
-            [word, bare].contains { SpellingKeys.sameIgnoringCase(entry.spelling, $0) }
+            [word, bare].contains { SpellingKeys.sameIgnoringCase(written(entry), $0) }
         }
         let small =
             word == word.lowercased()
-            ? asTyped.first { $0.spelling == word } ?? asTyped.first { $0.spelling == bare } : nil
+            ? asTyped.first { written($0) == word } ?? asTyped.first { written($0) == bare } : nil
         // D-277: of the main kind's, IT typed so is the abbreviation, though *it* sorts first
         // (REQ-IDX-3).
         let exact = asTyped.first { entry in
-            entry.kind == asTyped.first?.kind && [word, bare].contains(entry.spelling)
+            entry.kind == asTyped.first?.kind && [word, bare].contains(written(entry))
         }
-        return small ?? exact ?? asTyped.first ?? plain.first
+        // D-521: the search key drops the sign of *+2*, which is no 2.
+        let isNumber = bare.allSatisfy(\.isNumber)
+        return small ?? exact ?? asTyped.first ?? (isNumber ? nil : plain.first)
     }
 }

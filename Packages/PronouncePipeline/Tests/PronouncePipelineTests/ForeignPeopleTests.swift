@@ -35,4 +35,36 @@ internal struct ForeignPeopleTests {
                 "Kazi Ann: ˈkɑziæn, not ˈkɑzi ˈæn",
             ])
     }
+
+    @Test
+    internal func `REQ-GEN-13 the guide's own sound for each person scores every word`() throws {
+        let people = try ForeignPeople(root: EvaluationTests.repository)
+        let lines = people.items.map { item in "\(item.spelling)|\(item.accepted[0])|||" }
+        let scored = people.score(lines)
+        // R8-44: a word with no mark of stress is compared by its sounds, and is right.
+        #expect(
+            scored.first?.hasPrefix("1304 of 1304 words close")
+                == true && scored.first?.contains("600 of 600 whole names") == true,
+            "\(scored.prefix(4))")
+        #expect(scored.count == 1)
+    }
+
+    @Test
+    internal func `REQ-GEN-13 a word without a mark of stress is right with its sounds alone`() {
+        let people = ForeignPeople(items: [
+            ForeignNames.Item(
+                spelling: "Junichiro Koizumi",
+                person: "A",
+                accepted: ["dʒuˈnitʃɪɹoʊ koʊizumi"])
+        ])
+        let right = [
+            "Junichiro Koizumi|dʒuˈnitʃɪɹoʊ ˌkoʊiˈzumi|||",
+            "Junichiro Koizumi|dʒuˈnitʃɪɹoʊ koʊizumi|||",
+        ]
+        let wrong = "Junichiro Koizumi|dʒuˈnitʃɪɹoʊ ˌkoʊiˈzumə|||"
+        for line in right {
+            #expect(people.score([line]).first?.hasPrefix("2 of 2 words close") == true, "\(line)")
+        }
+        #expect(people.score([wrong]).first?.hasPrefix("1 of 2 words close") == true)
+    }
 }

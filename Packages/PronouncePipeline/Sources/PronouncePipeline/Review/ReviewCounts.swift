@@ -18,6 +18,10 @@ internal struct ReviewCounts: Sendable, Hashable {
     /// How many agreed changes could not be made (REQ-ENT-2).
     internal var impossible = 0
 
+    /// How many answers for names from around the world have the spelling of a name that the review
+    /// had made already, which stays as it is (REQ-REV-17).
+    internal var namesKnown = 0
+
     /// How many uses of split words have nothing that tells them from the others (REQ-REV-13).
     internal var unexplained = 0
 }

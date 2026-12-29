@@ -10,18 +10,19 @@ public struct CardBuilder: Sendable {
     /// Each source's name, from the dictionary's `source` table (REQ-READ-4).
     private let names: [SourceCode: String]
 
-    /// Whether a surname or given name goes on the card of a small word with its sound too, as
-    /// before D-498.
-    private let sharesNames: Bool
+    /// Whether the cards are those that the review's accepted answers were asked about: a surname
+    /// or given name goes on the card of a small word with its sound too, as before D-498, and a
+    /// rare name spelled as the text comes before the others, as before D-521.
+    private let isForReview: Bool
 
     /// Makes a builder for a dictionary's sources.
     ///
     /// - Parameters:
     ///   - sources: Every source, in rank order.
-    ///   - sharesNames: Whether a name goes on the card of a small word too. The app's cards never
-    ///     do it (D-498); the review's do, since its accepted answers were asked about such cards.
-    public init(sources: [DictionarySource], sharesNames: Bool = false) {
-        self.sharesNames = sharesNames
+    ///   - isForReview: Whether to make the cards that the review's accepted answers were asked
+    ///     about, by the rules before D-498 and D-521; the app's cards never are.
+    public init(sources: [DictionarySource], isForReview: Bool = false) {
+        self.isForReview = isForReview
         var rankOf: [SourceCode: Int] = [:]
         var nameOf: [SourceCode: String] = [:]
         for source in sources {
@@ -168,10 +169,11 @@ public struct CardBuilder: Sendable {
     public func cards(for found: [Entry], typed text: String) -> [EntryCard] {
         let entries = Self.telling(found)
         var places = Array(repeating: entries.count, count: entries.count)
-        for (place, index) in EntryOrder.places(of: entries, typed: text).enumerated() {
+        let order = EntryOrder.places(of: entries, typed: text, rareNamesLead: isForReview)
+        for (place, index) in order.enumerated() {
             places[index] = place
         }
-        let shares = CardShare.shares(of: entries, sharesNames: sharesNames).map { share in
+        let shares = CardShare.shares(of: entries, sharesNames: isForReview).map { share in
             (share: share, place: share.owners.map { places[$0] }.min() ?? entries.count)
         }
         let ordered = shares.sorted { $0.place < $1.place }.map(\.share)

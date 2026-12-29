@@ -82,6 +82,40 @@ internal struct EntryTests {
         }
     }
 
+    /// An entry whose American pronunciations come from some sources, one pronunciation for each
+    /// list.
+    ///
+    /// - Parameters:
+    ///   - kind: The kind.
+    ///   - sources: The source codes of each American pronunciation.
+    ///   - original: Whether a Wiktionary original in another language is there too.
+    /// - Returns: The entry, spelled *Dont*.
+    /// - Throws: `EntryError` for a broken rule.
+    private static func sounded(
+        _ kind: EntryKind, _ sources: [[String]], original: Bool = false
+    ) throws -> Entry {
+        var pronunciations = try sources.enumerated().map { place, codes in
+            try Pronunciation(
+                ipa: place == 0 ? "dɑnt" : "dɔnt",
+                language: .americanEnglish,
+                label: place == 0 ? .common : .also,
+                sources: codes.map(SourceCode.init(rawValue:)),
+                confidence: 0.9
+            )
+        }
+        if original {
+            pronunciations.append(
+                try Pronunciation(
+                    ipa: "dɔnt",
+                    language: try #require(LanguageTag("nl")),
+                    label: .original,
+                    sources: [SourceCode(rawValue: "wiktionary")],
+                    confidence: 0.9
+                ))
+        }
+        return try Entry(spelling: "Dont", kind: kind, pronunciations: pronunciations)
+    }
+
     @Test
     internal func `REQ-ENT-1 an entry is a spelling in a context`() throws {
         let entry = try Entry(
@@ -230,5 +264,30 @@ internal struct EntryTests {
         #expect(try !isBare("St. John's", .place, ""))
         #expect(try !isBare("months", .word, ""))
         #expect(try !isBare("s", .word, ""))
+    }
+
+    @Test(arguments: [
+        // Only the AI answers give it: a rare name, which gives way to an entry of another kind.
+        (EntryKind.name, [["generated"]], false, true),
+        (.name, [["generated"], ["generated"]], false, true),
+        // A Wiktionary original beside the AI's American sound does not make a source of it.
+        (.name, [["generated"]], true, true),
+        // Any source of an American sound gives the name, in any of its pronunciations.
+        (.name, [["cmudict"]], false, false),
+        (.name, [["generated", "cmudict"]], false, false),
+        (.name, [["generated"], ["wikipedia"]], false, false),
+        // The table of pinyin is no AI answer: a Chinese name is no rare name.
+        (.name, [["pinyin"]], false, false),
+        (.name, [["generated", "pinyin"]], false, false),
+        // Only a `name` can be one.
+        (.word, [["generated"]], false, false),
+        (.place, [["generated"]], false, false),
+        (.brand, [["generated"]], false, false),
+    ])
+    internal func `D-521 an entry is a name from the AI alone when no source gives its sound`(
+        kind: EntryKind, sources: [[String]], original: Bool, isFromAIAlone: Bool
+    ) throws {
+        let entry = try Self.sounded(kind, sources, original: original)
+        #expect(entry.isNameFromAIAlone == isFromAIAlone)
     }
 }

@@ -30,7 +30,14 @@ internal struct WiktionaryEntry: Decodable, Sendable {
 
         /// The inflected and other forms.
         case forms = "forms"
+
+        /// The page's title, where it is not the headword.
+        case originalTitle = "original_title"
     }
+
+    /// How the title of a page begins that holds a word nobody wrote down, which its descendants
+    /// let one work out.
+    private static let reconstruction = "Reconstruction:"
 
     /// The headword as Wiktionary spells it.
     internal let word: String
@@ -65,6 +72,9 @@ internal struct WiktionaryEntry: Decodable, Sendable {
     /// The forms Wiktionary tags as romanizations.
     internal let romanizations: [String]
 
+    /// Whether Wiktionary only reconstructs the word, such as the Proto-Germanic *Agiþewaz*.
+    internal let isReconstructed: Bool
+
     /// Decodes the fields the importer reads.
     ///
     /// - Parameter decoder: The decoder.
@@ -87,5 +97,7 @@ internal struct WiktionaryEntry: Decodable, Sendable {
         etymology = try container.decodeIfPresent(String.self, forKey: .etymologyText) ?? ""
         let forms = try container.decodeIfPresent([WiktionaryForm].self, forKey: .forms) ?? []
         romanizations = forms.filter { $0.tags.contains(WiktionaryTags.romanization) }.map(\.form)
+        let title = try container.decodeIfPresent(String.self, forKey: .originalTitle)
+        isReconstructed = title?.hasPrefix(Self.reconstruction) == true
     }
 }

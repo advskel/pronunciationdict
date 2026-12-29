@@ -23,14 +23,16 @@ extension KeyMatcher {
             || Array(one.dropFirst()) == other || one == Array(other.dropFirst())
     }
 
-    /// The keys that may be the phrase a query of known words is a slip in, P-SRCH-12 near it and
-    /// as many that begin with it.
+    /// The keys that may be the phrase a query of known words is a slip in: those near it, and
+    /// P-SRCH-12 that begin with it.
     ///
-    /// - Parameter query: What the user submitted.
+    /// - Parameters:
+    ///   - query: What the user submitted.
+    ///   - near: The whole keys near it, as `nearest(to:)` gives them.
     /// - Returns: The matches.
-    public func phraseCandidates(for query: String) -> [KeyMatch] {
+    public func phraseCandidates(for query: String, near: [KeyMatch]) -> [KeyMatch] {
         let count = KitConstants.phraseSlipMatches
-        return correctionMatches(of: query, count: count) + prefixMatches(of: query, count: count)
+        return near.prefix(count) + prefixMatches(of: query, count: count)
     }
 
     /// How much more popular a phrase's own word is than the word typed for it, when the phrase is
@@ -41,11 +43,11 @@ extension KeyMatcher {
     ///   - typed: The query's words, folded (REQ-KEY-5).
     ///   - phrase: The phrase's.
     /// - Returns: The difference in popularity, at least P-SRCH-12, or nil when the query is no
-    ///   slip in the phrase.
+    ///   slip in the phrase; a numeral is none: "mark ii" is not *Mark VII*.
     public func phraseSlipGain(of typed: [String], to phrase: [String]) -> Int? {
         let changed = zip(typed, phrase).enumerated().filter { $0.element.0 != $0.element.1 }
         guard typed.count == phrase.count, typed.count > 1, changed.count == 1,
-            let (place, (word, right)) = changed.first
+            let (place, (word, right)) = changed.first, !NameNumeral.isNumeral(word)
         else {
             return nil
         }
@@ -56,8 +58,11 @@ extension KeyMatcher {
             place == typed.count - 1 && word.count >= KitConstants.shortestCutWord
             && right.hasPrefix(word)
         let least = KitConstants.popularityRange.lowerBound
-        let gain = (popularity(ofKey: right) ?? least) - (popularity(ofKey: word) ?? least)
-        return (isSlip || isCut) && gain >= KitConstants.phraseSlipMargin ? gain : nil
+        let known = popularity(ofKey: word) ?? least
+        let gain = (popularity(ofKey: right) ?? least) - known
+        // D-510: a common word is what was meant, *wine* and not *fine* in "dry wine".
+        return (isSlip || isCut) && known < KitConstants.commonPhraseWord
+            && gain >= KitConstants.phraseSlipMargin ? gain : nil
     }
 
     /// The much more common words and names that a rare name is one edit from, best first, up to
@@ -84,6 +89,6 @@ extension KeyMatcher {
                 && Self.isOneEdit(key, Array(self.key(of: match)))
                 && !(isPinyin && PinyinReading(clearly: match.text) != nil)
         }
-        return Array(near.prefix(KitConstants.didYouMeanCount))
+        return offered(near)
     }
 }

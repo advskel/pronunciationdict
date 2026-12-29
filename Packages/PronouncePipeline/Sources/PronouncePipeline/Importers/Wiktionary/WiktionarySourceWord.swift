@@ -6,4 +6,8 @@ internal struct WiktionarySourceWord: Sendable {
 
     /// The romanizations its entries give.
     internal var romanizations: [String]
+
+    /// Every transcription of its entries, in order, for a Japanese word, whose characters can have
+    /// several readings; none for one of another language.
+    internal var readings: [String] = []
 }

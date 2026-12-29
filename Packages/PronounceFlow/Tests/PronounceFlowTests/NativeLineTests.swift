@@ -1,4 +1,5 @@
 import Foundation
+import PronounceKit
 import Testing
 
 @testable import PronounceFlow
@@ -25,6 +26,31 @@ internal struct NativeLineTests {
     private static func text(_ pronunciation: CardPronunciation) -> String {
         String(DisplayTexts.nativeLine(of: pronunciation).characters)
             .filter { !isolates.contains($0) }
+    }
+
+    /// An original-language pronunciation made of native forms.
+    ///
+    /// - Parameters:
+    ///   - language: The language's code.
+    ///   - natives: The forms.
+    /// - Returns: The pronunciation.
+    /// - Throws: An error if the code is not a language tag.
+    private static func line(_ language: String, _ natives: [NativeForm]) throws
+        -> CardPronunciation
+    {
+        CardPronunciation(
+            label: .original,
+            ipa: natives.first?.ipa ?? "",
+            respelling: nil,
+            americanIPA: nil,
+            language: try #require(LanguageTag(language)),
+            note: nil,
+            sources: [],
+            sourceNames: [],
+            references: [],
+            flags: [],
+            natives: natives
+        )
     }
 
     @Test
@@ -90,6 +116,58 @@ internal struct NativeLineTests {
         #expect(parts.map { String($0.characters) } == ["حكيم", "IPA, ħaˈkiːm"])
         #expect(parts.first?.languageIdentifier == "ar")
         #expect(parts.last?.languageIdentifier == nil)
+    }
+
+    @Test
+    internal func `REQ-A11Y-1 a Chinese name's traditional form is an element of its own (R8-38)`()
+        async throws
+    {
+        // D-474: the voice reads the simplified and the traditional characters as they are drawn.
+        let line = try #require(try await Self.card("wei").originals.first)
+        let parts = DisplayTexts.spokenNativeParts(of: line)
+        #expect(parts.map { String($0.characters) } == ["魏", "韦", "韋", "伟", "偉"])
+        #expect(
+            parts.map(\.languageIdentifier)
+                == ["zh-Hans", "zh-Hans", "zh-Hant", "zh-Hans", "zh-Hant"])
+        // The traditional form comes before the sound of its spelling.
+        let sounded = try Self.line(
+            "zh", [NativeForm(spelling: NativeSpelling("韦", traditional: "韋"), ipa: "weɪ̯˧˥")])
+        let sounds = DisplayTexts.spokenNativeParts(of: sounded)
+        #expect(sounds.map { String($0.characters) } == ["韦", "韋", "IPA, weɪ̯˧˥"])
+        #expect(sounds.map(\.languageIdentifier) == ["zh-Hans", "zh-Hant", nil])
+    }
+
+    @Test
+    internal func `REQ-A11Y-1 what is read marks each spelling as the visible line does (R8-38)`()
+        throws
+    {
+        // Chinese in two scripts, and Cantonese, which is written in them too: the same marks.
+        for language in ["zh", "yue"] {
+            let line = try Self.line(
+                language,
+                [NativeForm(spelling: NativeSpelling("韦", traditional: "韋"), ipa: "weɪ̯˧˥")])
+            let spoken = DisplayTexts.spokenNativeParts(of: line).compactMap(\.languageIdentifier)
+            let drawn = DisplayTexts.nativeLine(of: line).runs.compactMap(\.languageIdentifier)
+            #expect(!spoken.isEmpty && spoken == drawn, "\(language): \(spoken) and \(drawn)")
+        }
+    }
+
+    @Test
+    internal func `REQ-A11Y-1 two forms of one sound are two elements each, equal in text (R8-38)`()
+        throws
+    {
+        // 安倍 and 安部 are both said a̠be̞. Read as two equal elements, so the screen must
+        // identify an element by its place, as the gate's test of the view holds.
+        let line = try Self.line(
+            "ja",
+            [
+                NativeForm(spelling: NativeSpelling("安倍"), ipa: "a̠be̞"),
+                NativeForm(spelling: NativeSpelling("安部"), ipa: "a̠be̞"),
+            ])
+        let parts = DisplayTexts.spokenNativeParts(of: line)
+        #expect(parts.map { String($0.characters) } == ["安倍", "IPA, a̠be̞", "安部", "IPA, a̠be̞"])
+        #expect(parts[1] == parts[3])
+        #expect(parts.map(\.languageIdentifier) == ["ja", nil, "ja", nil])
     }
 
     @Test

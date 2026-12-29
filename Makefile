@@ -171,6 +171,13 @@ define fault
 	fi
 endef
 
+# What the app lane's output holds for a fault that is an unused value (R8). Xcode prints the
+# compiler's error line, but under load, in about one run of twenty, it leaves the text out and says
+# only that a command "failed with exit code 1 but produced no further output", and then names the
+# command: the SwiftCompile of the fault's own file. That line is the fault's too, and no other
+# failure of the build names a compile of `Fault.swift`.
+FAULT_XCODE_ERROR := 'Fault.swift.*error:.*never used|^SwiftCompile .*/Fault.swift \(in target'
+
 # The faults are written with printf, one line of Swift for each argument.
 FAULT_SOURCES := Packages/PronouncePipeline/Sources/PronouncePipeline
 FAULT_TESTS := Packages/PronouncePipeline/Tests/PronouncePipelineTests
@@ -194,12 +201,13 @@ FAULT_UNTESTED = { printf '%s\n' '/// A fault.' 'internal enum Fault {' '    ///
 	printf '%s\n' '    }' '}'; }
 
 # The inputs the gate pins: the data version and the committed dictionary against data/sources.json,
-# the override list, and the drop list (D-212, D-228, D-282), and the resolved versions
-# (REQ-SEC-2). The copy is under the repository's `.build/`, so git still reads the last commit
-# there. Each fault first puts back the last commit's pinned inputs where it needs a known start.
+# the override list, the drop list, and the list of Chinese names (D-212, D-228, D-282, R8-22), and
+# the resolved versions (REQ-SEC-2). The copy is under the repository's `.build/`, so git still reads
+# the last commit there. Each fault first puts back the last commit's pinned inputs where it needs a
+# known start.
 FAULT_LAST_MANIFEST := git show HEAD:data/sources.json > data/sources.json
 FAULT_LAST_INPUTS := $(FAULT_LAST_MANIFEST) && git show HEAD:data/overrides.jsonl > data/overrides.jsonl \
-	&& git show HEAD:data/drops.tsv > data/drops.tsv
+	&& git show HEAD:data/drops.tsv > data/drops.tsv && git show HEAD:data/pinyin.tsv > data/pinyin.tsv
 # A drop-list row for a pronunciation the committed dictionary has: the override of Quincy.
 FAULT_DROP_ROW := 'Quincy\tplace\tQuincy, Massachusetts\ten-US\tˈkwɪnzi\toverride\tA fault\thttps://example.com/\t2026-12-19'
 
@@ -214,6 +222,10 @@ check-faults-inputs: $(GATE_TOOL) ## Plant a fault in each pinned input and see 
 		sed -i '' 's/ˈkwɪnzi/ˈkwɪnsi/' data/overrides.jsonl)
 	$(call fault,a drop-list pronunciation still in the dictionary,test-PronouncePipeline,'ˈkwɪnzi. which data/drops.tsv removes from Quincy. is in the dictionary', \
 		printf '%b\n' $(FAULT_DROP_ROW) >> data/drops.tsv)
+	$(call fault,a changed list of Chinese names under the last data version,test-PronouncePipeline,'data/pinyin.tsv.* changed since the last commit. and the data version is still', \
+		$(FAULT_LAST_INPUTS) && sed -i '' '2s/unmarked$$/shared/' data/pinyin.tsv)
+	$(call fault,a row of the list of Chinese names that names no entry,test-PronouncePipeline,'D-485 every row of the list of Chinese names.*(failed|recorded an issue)', \
+		printf '%b\n' 'Xyzzyqwx\tname\t\tunmarked' >> data/pinyin.tsv)
 	$(call fault,a review answer with a symbol no pronunciation has,test-PronouncePipeline,'REQ-REV-3 every accepted answer.*(failed|recorded an issue)', \
 		sed -i '' 's/ˈæfɛkt/ˈæfɛkq/' data/review/senses-*.jsonl)
 	@# One fault in each later list of the review (REQ-REV-3, R7-40).
@@ -229,6 +241,13 @@ check-faults-inputs: $(GATE_TOOL) ## Plant a fault in each pinned input and see 
 		sed -i '' 's/"id":"/&x/' data/review/looks-1.jsonl)
 	$(call fault,a sound of sounds that is no pronunciation,test-PronouncePipeline,'REQ-REV-15 every accepted.*isStored', \
 		sed -i '' 's/"right":\["/&q/' data/review/sounds-1.jsonl)
+	$(call fault,an answer of natives with a language that is no language,test-PronouncePipeline,'REQ-REV-16 every accepted.*isNativeForm', \
+		sed -i '' 's/"lang":"zh"/"lang":"zz9"/' data/review/natives-1.jsonl)
+	@# A line of a direct list that no check accepts, with its file's hash put right in the log (R8-23).
+	$(call fault,a line of direct answers that no check accepts,test-PronouncePipeline,'REQ-GEN-12 every line of the files read.*(failed|recorded an issue)', \
+		sed -i '' '1s/ˌwɑɹɪnˈtʃɔn/ˌwɑɹɪnˈtʃqn/' data/direct/missing-names/00001.txt && \
+		sed -i '' "/missing-names\/00001/s/[0-9a-f]\{64\}/$$(shasum -a 256 data/direct/missing-names/00001.txt | cut -d' ' -f1)/" \
+		data/direct/missing-names/log.jsonl)
 	$(call fault,a missing resolved-versions file,test-PronounceStore,'a resolved file is required', \
 		rm Packages/PronounceStore/Package.resolved)
 	@echo "check-faults-inputs: every planted fault was caught"
@@ -243,11 +262,11 @@ check-faults: $(GATE_TOOL) check-faults-inputs ## Plant a fault for each check a
 		'    internal static func twice(value: Int) -> Int { value + value }' '}' > $(FAULT_SOURCES)/Fault.swift)
 	$(call fault,a compiler warning in a package,test-PronounceKit,'Fault.swift.*error:.*never used', \
 		printf '%s\n' $(FAULT_UNUSED) > $(FAULT_KIT)/Fault.swift)
-	$(call fault,a compiler warning in the app,app,'Fault.swift.*error:.*never used', \
+	$(call fault,a compiler warning in the app,app,$(FAULT_XCODE_ERROR), \
 		printf '%s\n' $(FAULT_UNUSED) > App/Fault.swift)
-	$(call fault,a compiler warning in the app's Release-only code,app,'Fault.swift.*error:.*never used', \
+	$(call fault,a compiler warning in the app's Release-only code,app,$(FAULT_XCODE_ERROR), \
 		printf '%s\n' '$(HASH)if !DEBUG' $(FAULT_UNUSED) '$(HASH)endif' > App/Fault.swift)
-	$(call fault,a compiler warning in a package the app links,app,'Fault.swift.*error:.*never used', \
+	$(call fault,a compiler warning in a package the app links,app,$(FAULT_XCODE_ERROR), \
 		printf '%s\n' $(FAULT_UNUSED) > $(FAULT_KIT)/Fault.swift)
 	$(call fault,an unused import,analyze-PronouncePipeline,'Fault.swift.*unused_import', \
 		printf '%s\n' 'import Foundation' '' '/// A fault.' 'internal enum Fault {}' \

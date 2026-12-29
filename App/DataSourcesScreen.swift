@@ -56,7 +56,7 @@ internal struct DataSourcesScreen: View {
             Text(verbatim: DisplayTexts.licenseLine(of: source.license))
                 .font(.subheadline)
             if !source.credit.isEmpty {
-                Text(verbatim: source.credit)
+                Text(DisplayTexts.credit(source.credit))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

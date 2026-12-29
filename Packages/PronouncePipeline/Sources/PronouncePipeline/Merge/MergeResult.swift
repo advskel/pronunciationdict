@@ -16,6 +16,9 @@ internal struct MergeResult: Sendable, Hashable {
     /// The native forms left out (REQ-MRG-13).
     internal var nativesLeftOut = NativeCounts()
 
+    /// The entries whose spelling got an accent or lost one at the end (REQ-MRG-8, D-508, D-512).
+    internal var accents: [AccentChange] = []
+
     /// What the step of the pinyin table did (REQ-MRG-14).
     internal var pinyin = PinyinCounts()
 
@@ -32,6 +35,9 @@ internal struct MergeResult: Sendable, Hashable {
     /// How many AI place answers were left out because a place record from another source has
     /// their context (D-352).
     internal var generatedPlacesLeftOut = 0
+
+    /// How many AI answers were left out because nobody ever wrote the name (D-521).
+    internal var unwrittenNamesLeftOut = 0
 
     /// How many possessives were left out because the lookup answers them (REQ-MRG-11, D-400).
     internal var possessivesLeftOut = 0

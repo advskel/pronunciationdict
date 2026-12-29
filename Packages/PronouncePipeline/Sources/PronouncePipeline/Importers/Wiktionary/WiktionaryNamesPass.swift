@@ -48,6 +48,16 @@ internal struct WiktionaryNamesPass {
     /// that are not only a form of another, which `gaps` may ask about (REQ-GEN-1, D-470).
     internal private(set) var latinNames: Set<ExactText> = []
 
+    /// The names in Latin letters that Wiktionary reconstructs, whatever else has them.
+    private var reconstructed: Set<ExactText> = []
+
+    /// Those that some language wrote, living or not.
+    private var attested: Set<ExactText> = []
+
+    /// The names in Latin letters that Wiktionary only reconstructs: nobody ever wrote
+    /// *Agiþewaz* or *Werkingetorix*, so an AI's answer for one names nothing (D-521).
+    internal var reconstructedNames: Set<ExactText> { reconstructed.subtracting(attested) }
+
     /// The spellings in Latin letters, in the order they first appeared.
     private var order: [ExactText] = []
 
@@ -64,19 +74,27 @@ internal struct WiktionaryNamesPass {
             && key.filter(\.isLetter).unicodeScalars.allSatisfy { ("a"..."z").contains($0) }
     }
 
-    /// The first transcription that `03` §6 accepts.
+    /// The first transcription that `03` §6 accepts, in Japanese the first that says the name.
     ///
-    /// - Parameter entry: The entry.
+    /// - Parameters:
+    ///   - entry: The entry.
+    ///   - spelling: The name in Latin letters.
+    ///   - language: The entry's language.
     /// - Returns: The sound, or no text when none is accepted.
-    private static func sound(of entry: WiktionaryEntry) -> String {
-        for transcription in entry.sounds.compactMap(\.ipa) {
-            if let text = WiktionaryImporter.undelimited(transcription),
-                let ipa = try? OriginalIPA(text)
-            {
-                return ipa.text
-            }
+    private static func sound(
+        of entry: WiktionaryEntry, as spelling: String, language: LanguageTag
+    ) -> String {
+        let accepted = entry.sounds.compactMap(\.ipa).filter { transcription in
+            WiktionaryImporter.undelimited(transcription).map { text in
+                (try? OriginalIPA(text)) != nil
+            } ?? false
         }
-        return ""
+        let chosen =
+            language.languageSubtag == JapaneseReading.language
+            ? JapaneseReading.choose(from: accepted, saying: spelling, written: entry.word)
+            : accepted.first
+        return chosen.flatMap(WiktionaryImporter.undelimited)
+            .flatMap { try? OriginalIPA($0) }?.text ?? ""
     }
 
     /// Reads one line.
@@ -101,8 +119,16 @@ internal struct WiktionaryNamesPass {
             }
             return
         }
-        if !entry.isOnlyForm, Self.isLatin(entry.word), !WiktionaryTags.notLiving.contains(code) {
-            latinNames.insert(ExactText(entry.word))
+        if Self.isLatin(entry.word) {
+            let name = ExactText(entry.word)
+            if entry.isReconstructed {
+                reconstructed.insert(name)
+            } else {
+                attested.insert(name)
+                if !entry.isOnlyForm, WiktionaryLanguage.isLiving(code) {
+                    latinNames.insert(name)
+                }
+            }
         }
         if code == WiktionaryTags.english {
             origins.add(
@@ -111,7 +137,7 @@ internal struct WiktionaryNamesPass {
         }
         // Another language's way to write a foreign name is not that name's native form.
         guard !categories.allSatisfy({ $0.contains(WiktionaryTags.rendering) }),
-            !WiktionaryTags.notLiving.contains(code)
+            WiktionaryLanguage.isLiving(code)
         else {
             return
         }
@@ -141,13 +167,22 @@ internal struct WiktionaryNamesPass {
             rejects.append(reject(.noLatinSpelling))
             return
         }
+        // Arabic's section has the Hebrew letters of Judeo-Arabic (*Yusuf*, יוסף). A language whose
+        // scripts the system does not know keeps its spelling.
+        guard
+            WritingScript.scripts(of: language).isEmpty
+                || WritingScript.isWritten(entry.word, in: language)
+        else {
+            rejects.append(reject(.otherScript(language.code)))
+            return
+        }
         let written = NativeSpelling.simplified(entry.word, language: language)
         let form = Form(language: language, written: ExactText(written.text))
         let key = ExactText(spelling)
         if forms[key] == nil {
             order.append(key)
         }
-        let ipa = Self.sound(of: entry)
+        let ipa = Self.sound(of: entry, as: spelling, language: language)
         guard let index = forms[key]?.firstIndex(where: { $0.form == form }) else {
             forms[key, default: []].append(Sounded(form: form, written: written, ipa: ipa))
             return

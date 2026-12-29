@@ -18,7 +18,7 @@ extension ListNamesCommand {
         let people = try KnownPeople(root: root, manifest: manifest)
         let missing = people.missing(from: keys)
         let rows = missing.map { person in
-            DirectQuestion(name: person.name, hint: person.countries.joined(separator: ", ")).row
+            DirectQuestion(name: person.name, hint: WorldCountries.line(of: person.countries)).row
         }
         let report = [
             "\(missing.count) of \(people.people.count) people",
@@ -55,7 +55,7 @@ extension ListNamesCommand {
         let lines = names.map { name in
             let countries = name.mainCountries.map(WorldCountries.name(of:))
             return DirectQuestion(
-                name: name.spelling, hint: countries.joined(separator: ", ")
+                name: name.spelling, hint: WorldCountries.line(of: countries)
             ).row
         }
         let western = names.count { name in

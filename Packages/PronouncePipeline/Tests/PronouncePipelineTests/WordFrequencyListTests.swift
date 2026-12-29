@@ -15,6 +15,8 @@ internal struct WordFrequencyListTests {
         let list = try WordFrequencyList.read(file, file: "large_en.msgpack.gz")
         #expect(list.words == ["the", "to", "and", "00", "its", "it's", "café", "♪"])
         #expect(list.ranked.map(\.rank) == Array(1...8))
+        // P-MRG-4: how rare each is, in centibels, is the place of its bucket.
+        #expect(list.rarities == [0, 1, 1, 2, 2, 2, 3, 3])
     }
 
     @Test

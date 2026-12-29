@@ -36,8 +36,8 @@ internal struct FetchCommand: AsyncParsableCommand {
     /// Whether to crawl a new Wikipedia snapshot (D-155).
     @Flag(
         help: """
-            Make a new snapshot: of wikipedia, about an hour, or of openalex, whose 74 GB are \
-            counted and not kept.
+            Make a new snapshot: of wikipedia, about an hour, of openalex, whose 74 GB are \
+            counted and not kept, or of wikidata_everyone.
             """)
     internal var crawl = false
 

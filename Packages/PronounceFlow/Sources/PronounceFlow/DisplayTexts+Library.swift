@@ -186,7 +186,22 @@ extension DisplayTexts {
         String(localized: licenseText(licenseName(of: code)))
     }
 
-    /// A license named in words: the three codes the manifest uses, and any other as stored
+    /// A source's credit as plain text, in which a web address is a link (REQ-UI-19, REQ-SEC-4):
+    /// JMnedict's license asks for one to its page (`09` §2).
+    ///
+    /// - Parameter credit: The credit as stored.
+    /// - Returns: The text.
+    public static func credit(_ credit: String) -> AttributedString {
+        var text = AttributedString(credit)
+        for address in credit.matches(of: /https:\/\/[^\s,;()]+/).map(\.output) {
+            if let url = URL(string: String(address)), let range = text.range(of: address) {
+                text[range].link = url
+            }
+        }
+        return text
+    }
+
+    /// A license named in words: the four codes of the `source` table, and any other as stored
     /// (D-257).
     ///
     /// - Parameter code: The license as stored.

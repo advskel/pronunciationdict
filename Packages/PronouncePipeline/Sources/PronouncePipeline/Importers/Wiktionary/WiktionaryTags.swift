@@ -185,6 +185,9 @@ internal enum WiktionaryTags {
 
     /// D-475: the codes of the extract's languages that nobody grows up with any more, or that
     /// were made up, whose names are no native form.
+    ///
+    /// The codes with a hyphen are Wiktionary's own, for languages without an ISO code; those of
+    /// reconstructed languages are known by their end (`WiktionaryLanguage.isLiving`).
     internal static let notLiving: Set<String> = [
         "ae", "akk", "ang", "arc", "axm", "chg", "cmg", "cop", "cu", "dlm", "dum", "egy", "enm",
         "eo", "ett", "fos", "frm", "fro", "gmh", "gmy", "goh", "got", "grc", "ia", "ie", "io",
@@ -193,6 +196,10 @@ internal enum WiktionaryTags {
         "sa", "sga", "spx", "syc", "tpw", "txb", "txh", "uby", "uga", "vo", "wlm", "xag", "xbc",
         "xcl", "xdc", "xga", "xlc", "xld", "xln", "xlp", "xlu", "xly", "xmr", "xng", "xpg", "xpi",
         "xpr", "xpu", "xvn", "yol",
+        "cel-gau", "crp-cpr", "dra-okn", "dra-ote", "egx-dem", "gmq-osw", "gmw-fin", "gmw-jdt",
+        "inc-mas", "inc-obn", "inc-ogu", "mis-phi", "pra-niy", "roa-ole", "roa-opt", "sai-cnr",
+        "trk-oat", "xme-old", "zle-ono", "zle-ort", "zls-chs", "zlw-ocs", "zlw-opl", "zlw-osk",
+        "zlw-slv",
     ]
 
     /// D-148: the "borrowed from" templates.

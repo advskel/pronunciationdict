@@ -77,6 +77,9 @@ extension ReviewStep {
             reviewed.entries = nearest(
                 in: reviewed.entries, key: spelling.group.key, outcome: &outcome)
         }
+        // D-509, D-514: once no round is left to ask, whose questions show the sounds.
+        reviewed.entries = SoundPair.apply(
+            outcome.pairs.removeValue(forKey: spelling.group.key) ?? [], to: reviewed.entries)
         let ordered = behindPersons(reviewed.entries)
         if ordered.first != reviewed.entries.first, reviewed.leading != nil {
             reviewed.leading = ordered.first?.spelling
@@ -146,15 +149,26 @@ extension ReviewStep {
         let names = Set(
             reviewed.entries.filter { $0.kind == .name }.map { ExactText($0.spelling) })
         let new = added.filter { !names.contains(ExactText($0.spelling)) }
+        outcome.counts.namesKnown += added.count - new.count
         guard !new.isEmpty else {
             return
         }
         // REQ-MRG-12: a word inside a longer name needs no entry of its own beside a name.
-        reviewed.entries.removeAll { entry in
+        let isInner = { (entry: Entry) in
             !entry.isDetailFromAI
                 && entry.detail?.hasPrefix(PipelineConstants.innerWordDetail) == true
         }
+        let inner = reviewed.entries.filter(isInner)
+        reviewed.entries.removeAll(where: isInner)
         reviewed.entries += new
+        // D-521: one that a source says stays, the *miny* of "eeny, meeny, miny, moe", but the
+        // question is asked without it, as it was.
+        defer {
+            reviewed.entries.insert(
+                contentsOf: inner.filter { !$0.isGeneratedOnly },
+                at: reviewed.entries.firstIndex(where: inputs.worldNames.contains)
+                    ?? reviewed.entries.endIndex)
+        }
         guard reviewed.isSettled else {
             return
         }
@@ -364,35 +378,6 @@ extension ReviewStep {
         where look(at: proposed, outcome: &outcome) == .agreed {
             changes.append(proposed.change)
         }
-        return changes
-    }
-
-    /// Makes changes, counts them, and lists what became of the doubtful pronunciations.
-    ///
-    /// - Parameters:
-    ///   - changes: The changes two reviewers agree on, but for those of a pronunciation.
-    ///   - doubts: The doubtful pronunciations with theirs.
-    ///   - spelling: The spelling.
-    ///   - outcome: What to count and list in.
-    /// - Returns: The spelling with the changes.
-    internal func make(
-        _ changes: [ReviewChange],
-        settling doubts: [SettledDoubt],
-        in spelling: ReviewSpelling,
-        outcome: inout ReviewOutcome
-    ) -> ReviewApplication {
-        var application = ReviewApplication(spelling, ordinaryWords: ordinaryWords)
-        application.make(changes + doubts.compactMap(\.change))
-        application.changeHidden(at: spelling.hidden)
-        for change in application.made {
-            outcome.counts.made[change.name, default: 0] += 1
-        }
-        outcome.counts.impossible += application.unmade.count
-        for settled in doubts {
-            // One that could not be made changed nothing.
-            let isUnmade = settled.change.map(application.unmade.contains) == true
-            outcome.measure.list(settled.doubt, fate: isUnmade ? .unsettled : settled.fate)
-        }
-        return application
+        return changes + [spelling.confirmedOrder(by: answer)].compactMap(\.self)
     }
 }

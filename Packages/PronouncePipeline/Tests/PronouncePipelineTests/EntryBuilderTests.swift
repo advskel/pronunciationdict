@@ -161,7 +161,8 @@ internal struct EntryBuilderTests {
     @Test
     internal func `REQ-MRG-8 a name loses an accent that people do not write (D-455)`() throws {
         var names = NameLists(surnames: [], givenNames: [])
-        names.commonSpellings = CommonSpellings(words: ["Chang", "jose", "jesus", "pate", "José"])
+        names.commonSpellings = CommonSpellings(
+            words: ["Chang", "jose", "jesus", "pate", "José"], rarities: [])
         let result = try Merger(names: names, wordRanks: [:]).merge([
             try MergeFixture.name("wikipedia", "Cháng", ["tʃæŋ"]),
             // Written both ways, and by nobody without the accent.
@@ -181,13 +182,17 @@ internal struct EntryBuilderTests {
     @Test
     internal func `P-MRG-3 a plain spelling counts among the 50,000 most frequent words`() {
         let words = (0..<49_999).map { "word\($0)" }
-        #expect(CommonSpellings(words: words + ["chang"]).plainForm(of: "Cháng") == "Chang")
-        #expect(CommonSpellings(words: words + ["x", "chang"]).plainForm(of: "Cháng") == nil)
+        #expect(
+            CommonSpellings(words: words + ["chang"], rarities: []).plainForm(of: "Cháng")
+                == "Chang")
+        #expect(
+            CommonSpellings(words: words + ["x", "chang"], rarities: []).plainForm(of: "Cháng")
+                == nil)
         // The accented form counts wherever it stands.
-        let both = CommonSpellings(words: ["chang"] + words + ["x", "cháng"])
+        let both = CommonSpellings(words: ["chang"] + words + ["x", "cháng"], rarities: [])
         #expect(both.plainForm(of: "Cháng") == nil)
         #expect(CommonSpellings.empty.plainForm(of: "Cháng") == nil)
-        #expect(CommonSpellings(words: ["chang"]).plainForm(of: "Chang") == nil)
+        #expect(CommonSpellings(words: ["chang"], rarities: []).plainForm(of: "Chang") == nil)
     }
 
     @Test

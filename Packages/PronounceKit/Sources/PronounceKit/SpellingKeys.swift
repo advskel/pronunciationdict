@@ -130,6 +130,18 @@ public enum SpellingKeys {
         unmarked(spelling.filter { $0 != KitConstants.okina })
     }
 
+    /// A spelling in Unicode's canonical composition: *Ro* with a combining diaeresis and *mler*
+    /// is *Römler* (R8-32).
+    ///
+    /// The pipeline writes the spelling of a name that way, so that the answer to it, written in
+    /// the usual form, is taken for the same name. The search key is the same for both.
+    ///
+    /// - Parameter spelling: A spelling.
+    /// - Returns: The spelling with each letter and the marks on it composed where Unicode does.
+    public static func composed(_ spelling: String) -> String {
+        spelling.precomposedStringWithCanonicalMapping
+    }
+
     /// A text without the characters at its end that a search key ignores, such as a period or a
     /// question mark, so that they do not hide its ending (REQ-KEY-1, R3-12, R6-32).
     ///

@@ -37,7 +37,7 @@ internal enum EntryBuilder {
         // REQ-MRG-13: the native forms, once the spelling they are told from is known.
         merged =
             merged.filter(\.isAmerican)
-            + NativeForms(of: units, spelling: spelling, kind: entryID.kind).merged
+            + NativeForms(of: units, spelling: spelling, kind: entryID.kind, view: .review).merged
         let labels = labels(of: merged)
         let sourced =
             detail(of: telling)
@@ -146,6 +146,25 @@ internal enum EntryBuilder {
         let fewest = capitalized.map { capitalCount($0.spelling) }.min() ?? 0
         return chosenSpelling(
             among: capitalized.filter { capitalCount($0.spelling) == fewest }, first: first)
+    }
+
+    /// A `name` as its sources write it, with every accent, which `written` can take off (D-455).
+    ///
+    /// - Parameters:
+    ///   - entryID: What makes it one entry.
+    ///   - units: The pronunciations that joined it.
+    ///   - given: The capitals the category step gives it, if any.
+    /// - Returns: The spelling.
+    internal static func ownSpelling(of entryID: EntryID, units: [MergeUnit], given: String?)
+        -> String
+    {
+        let own = units.filter { !$0.isBehind }
+        let telling = own.isEmpty ? units : own
+        let groups = SoundGroups.grouping(units)
+        let merged = MergedPronunciation.ordered(
+            groups.values.map(MergedPronunciation.init), hasContext: !entryID.context.isEmpty)
+        return capitalizingFirstLetter(
+            given ?? spelling(of: entryID, units: telling, merged: merged))
     }
 
     /// A `name` as it is written (REQ-MRG-8): with a capital at its start, whatever gives it

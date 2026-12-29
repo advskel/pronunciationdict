@@ -41,6 +41,38 @@ internal struct ForeignPeople {
         return try? AmericanIPA(String(letters))
     }
 
+    /// The sounds of a word without its marks of stress.
+    ///
+    /// - Parameter word: The word's sound.
+    /// - Returns: The sound, which is the same for a guide that marks no stress and an answer
+    ///   that does.
+    private static func plain(_ word: Substring) -> String {
+        String(word.filter { !stresses.contains($0) })
+    }
+
+    /// Whether an answer for a word is close to what the guides say of it.
+    ///
+    /// A word of the guide's with more than one syllable and no mark of stress at all is no
+    /// American IPA, so it is compared by its sounds alone: the answer's, whatever its stress, must
+    /// be the same (R8-44).
+    ///
+    /// - Parameters:
+    ///   - answer: The answer's word.
+    ///   - words: The guides' words for the same place.
+    /// - Returns: True when it is close to one of them.
+    private static func isClose(_ answer: Substring, to words: [Substring]) -> Bool {
+        let sounds = words.compactMap(alone)
+        if let heard = alone(answer), !sounds.isEmpty,
+            PronunciationScore(answer: heard, accepted: sounds).isClose
+        {
+            return true
+        }
+        return words.contains { word in
+            alone(word) == nil && !word.contains(where: stresses.contains)
+                && plain(word) == plain(answer)
+        }
+    }
+
     /// Scores answers word by word, since a guide and the model often differ in one word only.
     ///
     /// - Parameter lines: Answers in the short form.
@@ -64,13 +96,10 @@ internal struct ForeignPeople {
                 parts.count != count
                 ? 0
                 : parts.indices.count { place in
-                    let sounds = accepted.compactMap { sound in
-                        sound.count == count ? Self.alone(sound[place]) : nil
-                    }
-                    guard let answer = Self.alone(parts[place]), !sounds.isEmpty else {
-                        return false
-                    }
-                    return PronunciationScore(answer: answer, accepted: sounds).isClose
+                    Self.isClose(
+                        parts[place],
+                        to: accepted.compactMap { $0.count == count ? $0[place] : nil }
+                    )
                 }
             words += count
             close += right

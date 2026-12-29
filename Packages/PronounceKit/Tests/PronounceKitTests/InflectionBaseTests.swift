@@ -60,6 +60,99 @@ internal struct InflectionBaseTests {
         #expect(Self.bases("boys'.") == ["boy +s"])
     }
 
+    @Test(
+        arguments: [
+            // After s, x, z, ch, and sh a bare s is no ending, in any case.
+            ("adamss", []), ("ADAMSS", []), ("glasss", []), ("foxs", []), ("FOXS", []),
+            ("buzzs", []), ("churchs", []), ("Churchs", []), ("CHURCHS", []), ("dishs", []),
+            ("DISHS", []),
+            // After any other letter it is, a lone c or h included.
+            ("cats", ["cat +s"]), ("tics", ["tic +s"]), ("sleuths", ["sleuth +s"]),
+            ("bahs", ["bah +s"]), ("Adams", ["Adam +s"]), ("ADAMS", ["ADAM +s"]),
+            ("ladys", ["lady +s"]), ("maybes", ["maybe +s", "mayb +s"]),
+        ] as [(String, [String])])
+    internal func `REQ-WF-1 D-513 a bare s is taken off only where English has one`(
+        query: String, bases: [String]
+    ) {
+        #expect(Self.bases(query) == bases)
+    }
+
+    @Test(
+        arguments: [
+            // The plural of such a word is its stem and es, whatever the stem ends in.
+            ("boxes", ["boxe +s", "box +s"]), ("churches", ["churche +s", "church +s"]),
+            ("dishes", ["dishe +s", "dish +s"]), ("buzzes", ["buzze +s", "buzz +s"]),
+            ("classes", ["classe +s", "class +s"]), ("ADAMSES", ["ADAMSE +s", "ADAMS +s"]),
+        ] as [(String, [String])])
+    internal func `REQ-WF-1 D-513 es is taken off after any letter`(
+        query: String, bases: [String]
+    ) {
+        #expect(Self.bases(query) == bases)
+    }
+
+    @Test(
+        arguments: [
+            // A bare d is no ending but after an e, in any case.
+            ("richardd", []), ("RICHARDD", []), ("Tomd", []), ("adamd", []), ("sandd", []),
+            ("freed", ["free +d", "fre +d"]), ("FREED", ["FREE +d", "FRE +d"]),
+            ("Wade", []), ("agreed", ["agree +d", "agre +d"]), ("based", ["base +d", "bas +d"]),
+            ("jumped", ["jumpe +d", "jump +d"]),
+            ("hurried", ["hurrie +d", "hurri +d", "hurry +d"]),
+        ] as [(String, [String])])
+    internal func `REQ-WF-1 D-513 a bare d is taken off only after an e`(
+        query: String, bases: [String]
+    ) {
+        #expect(Self.bases(query) == bases)
+    }
+
+    @Test
+    internal func `REQ-WF-1 D-513 of every letter before it only an e lets a bare d come off`() {
+        for letter in "abcdefghijklmnopqrstuvwxyz" {
+            let expected = letter == "e" ? ["tome +d", "tom +d"] : []
+            #expect(Self.bases("tom\(letter)d") == expected, "\(letter)")
+        }
+    }
+
+    @Test
+    internal func `REQ-WF-1 D-513 of every letter only s, x, z, ch, and sh stop a bare s`() {
+        for letter in "abcdefghijklmnopqrstuvwxyz" {
+            let expected: [String]
+            switch letter {
+            case "s", "x", "z":
+                expected = []
+
+            case "e":
+                expected = ["tome +s", "tom +s"]
+
+            default:
+                expected = ["tom\(letter) +s"]
+            }
+            #expect(Self.bases("tom\(letter)s") == expected, "\(letter)")
+        }
+        // Two letters: ch and sh stop it, in any case, and no other pair that ends in h does.
+        for pair in ["ch", "sh", "CH", "Sh"] {
+            #expect(Self.bases("tom\(pair)s").isEmpty, "\(pair)")
+        }
+        for pair in ["th", "ph", "gh", "wh", "kh", "ck", "sc"] {
+            #expect(Self.bases("tom\(pair)s") == ["tom\(pair) +s"], "\(pair)")
+        }
+    }
+
+    @Test(
+        arguments: [
+            // An apostrophe typed before the ending says that it is one all the same.
+            ("Tom'd", ["Tom +d"]), ("Tom\u{2019}d", ["Tom +d"]), ("tom'd", ["tom +d"]),
+            ("Tomd", []), ("Marx's", ["Marx +s"]),
+            ("Marx\u{2019}s", ["Marx +s"]), ("Marxs", []), ("Marx'", []),
+            // A base of less than three letters is none, with or without it: *OK'd*.
+            ("OK'd", []),
+        ] as [(String, [String])])
+    internal func `REQ-WF-1 D-513 an apostrophe typed before the ending says it is one`(
+        query: String, bases: [String]
+    ) {
+        #expect(Self.bases(query) == bases)
+    }
+
     @Test
     internal func `P-WF-1 a base has at least three letters`() {
         #expect(Self.bases("cats") == ["cat +s"])

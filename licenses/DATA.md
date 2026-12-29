@@ -24,9 +24,9 @@ brands and businesses (CC0 1.0), not in git either, are in the dictionary: a bra
 shows (D-475); its answers about people's names only choose what to generate (D-470). So do the names of
 Wikidata's people and of OpenAlex's authors (CC0 1.0), counted without anything about any one of them
 (D-494, D-496). Its descriptions of well-known people (CC0 1.0) are on their cards (D-495), and
-JMnedict's characters (CC BY-SA 4.0, the Electronic Dictionary Research and Development Group) on those
-of Japanese names (D-496); neither is in git by itself. The full credit lines are in
-`data/sources.json`.
+JMnedict's characters (CC BY-SA 4.0, the Electronic Dictionary Research and Development Group, whose
+license page is www.edrdg.org/edrdg/licence.html) on those of Japanese names (D-496); neither is in
+git by itself. The full credit lines are in `data/sources.json`.
 
 "Converted" below means changed into the dictionary's American English IPA
 (`docs/spec/03-pronunciation.md`); "cut" means a few entries or lines kept out of many.

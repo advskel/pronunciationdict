@@ -1,5 +1,5 @@
-/// Asks a list by direct calls until its end, a number of chunks, or a share of the week's limit
-/// (REQ-GEN-12, D-502).
+/// Asks a list by direct calls until its end, a number of chunks, or a share of the week's limit;
+/// a bad call or chunk does not end it (REQ-GEN-12, D-502, D-519).
 internal struct DirectRunner: Sendable {
     /// Asks some lines and gives the reply.
     internal typealias Ask =
@@ -10,17 +10,18 @@ internal struct DirectRunner: Sendable {
         /// Its answers are good.
         case kept(DirectChunk)
 
-        /// Its hidden names were wrong too often, so nothing of it is kept.
-        case rejected(close: Int)
+        /// Nothing of it is kept, for a reason, with more lines to print about it; whether every
+        /// call of it gave an answer.
+        case aside(String, details: [String], isFinished: Bool)
 
-        /// A call failed or a limit is reached, so the run stops.
-        case stopped(String)
+        /// The limit is reached, so the run stops.
+        case atLimit
     }
 
     /// What a chunk gave, with the used share of the limit that its last call told.
     private struct Outcome: Sendable {
-        /// Its number.
-        let number: Int
+        /// Its names, by the first and the last.
+        let span: String
 
         /// How it ended.
         let ending: Ending
@@ -50,8 +51,14 @@ internal struct DirectRunner: Sendable {
     /// The calls at once.
     internal let callsAtOnce: Int
 
+    /// What stops the run from outside, and tells the chunks under way that it stops.
+    internal let stop: DirectStop
+
     /// Makes a call.
     internal let ask: Ask
+
+    /// Waits some seconds before a failed call is made again; a stop cuts it short.
+    internal let pause: @Sendable (_ seconds: Int) async -> Void
 
     /// Says what happened.
     internal let report: @Sendable (String) -> Void
@@ -63,94 +70,141 @@ internal struct DirectRunner: Sendable {
     /// - Parameters:
     ///   - questions: The list.
     ///   - count: The most chunks, or nil for all.
-    /// - Throws: `PipelineError` when a file cannot be read or written.
+    /// - Throws: `PipelineError` when a file cannot be read.
     internal func run(_ questions: [DirectQuestion], count: Int?) async throws(PipelineError) {
+        if let removed = try answers.removeUnlogged() {
+            report("\(removed) had no line in the log: removed, and its names are asked again")
+        }
         let done = try answers.askedNames()
         let left = questions.filter { !done.contains(ExactText($0.name)) }
-        var starts = Array(stride(from: 0, to: left.count, by: list.linesPerCall))
         report("\(list.rawValue): \(left.count) of \(questions.count) names to ask")
-        starts = Array(starts.prefix(count ?? starts.count))
-        let first = try answers.nextNumber()
-        let chunks = starts.enumerated().map { place, start in
-            (
-                number: first + place,
-                chunk: DirectChunk(
-                    questions: Array(left[start..<min(start + list.linesPerCall, left.count)]),
-                    hidden: hiddenNames(for: first + place))
-            )
-        }
-        var waiting = chunks[...]
-        var stop: String?
-        let outcome = await withTaskGroup(
-            of: Result<Outcome, PipelineError>.self, returning: Result<Void, PipelineError>.self
-        ) { group in
+        var waiting = chunks(of: left, count: count)[...]
+        // A chunk gets its number when it is saved, so that no failure leaves a gap.
+        var number = try answers.nextNumber()
+        var tally = DirectTally()
+        await withTaskGroup(of: Result<Outcome, PipelineError>.self) { group in
             var running = 0
             var room = 1
             while true {
-                while stop == nil, running < room, let next = waiting.popFirst() {
+                while !stop.isStopping, running < room, let chunk = waiting.popFirst() {
                     running += 1
                     group.addTask {
                         do throws(PipelineError) {
-                            return .success(try await finish(next.chunk, number: next.number))
+                            return .success(try await finish(chunk))
                         } catch {
                             return .failure(error)
                         }
                     }
                 }
                 guard let result = await group.next() else {
-                    return .success(())
+                    return
                 }
                 running -= 1
                 room = callsAtOnce
+                noteInterrupt(in: &tally)
                 do throws(PipelineError) {
-                    stop = try note(try result.get()) ?? stop
+                    try note(try result.get(), number: &number, tally: &tally)
                 } catch {
                     // The calls under way end first, and keep what they have.
-                    stop = stop ?? error.description
+                    tally.stop(error.description)
+                }
+                if tally.stopReason != nil {
+                    stop.stop()
                 }
             }
         }
-        try outcome.get()
-        report(stop.map { "stopped: \($0)" } ?? "done")
+        noteInterrupt(in: &tally)
+        reportEnd(tally)
     }
 
-    /// The hidden names of a chunk, others for each, the same whenever it is asked.
+    /// Parts the names into chunks.
     ///
-    /// - Parameter number: The chunk's number.
+    /// Each chunk's hidden names are chosen by its place in the run, counted on from the files
+    /// already saved, so that chunks differ.
+    ///
+    /// - Parameters:
+    ///   - names: The names to ask.
+    ///   - count: The most chunks, or nil for all.
+    /// - Returns: The chunks, in the names' order.
+    private func chunks(of names: [DirectQuestion], count: Int?) -> [DirectChunk] {
+        let saved = answers.files().count
+        let starts = Array(stride(from: 0, to: names.count, by: list.linesPerCall))
+        return starts.prefix(count ?? starts.count).enumerated().map { place, start in
+            DirectChunk(
+                questions: Array(names[start..<min(start + list.linesPerCall, names.count)]),
+                hidden: hiddenNames(at: saved + place))
+        }
+    }
+
+    /// The hidden names of a chunk, others for each.
+    ///
+    /// - Parameter place: The chunk's place.
     /// - Returns: P-GEN-13's number of them.
-    private func hiddenNames(for number: Int) -> [HiddenName] {
+    private func hiddenNames(at place: Int) -> [HiddenName] {
         let count = min(PipelineConstants.directHiddenPerCall, hidden.count)
-        return (0..<count).map { hidden[(number * count + $0) % hidden.count] }
+        return (0..<count).map { hidden[(place * count + $0) % hidden.count] }
     }
 
-    /// Reports a chunk and logs it.
+    /// Makes a signal the reason of the stop, unless there is one already.
     ///
-    /// - Parameter outcome: What it gave.
-    /// - Returns: Why the run stops, or nil when it goes on.
+    /// - Parameter tally: The run's counts.
+    private func noteInterrupt(in tally: inout DirectTally) {
+        if stop.isInterrupted {
+            tally.stop("a signal asked for it")
+        }
+    }
+
+    /// Reports the chunks put aside, then why the run ended.
+    ///
+    /// - Parameter tally: The run's counts.
+    private func reportEnd(_ tally: DirectTally) {
+        if !tally.aside.isEmpty {
+            report("put aside, to be asked in the next run: \(tally.aside.count) chunks")
+            for chunk in tally.aside {
+                report("  \(chunk)")
+            }
+        }
+        report(tally.stopReason.map { "stopped: \($0)" } ?? "done")
+    }
+
+    /// Reports a chunk, saves and logs it when it is good, and counts it.
+    ///
+    /// - Parameters:
+    ///   - outcome: What it gave.
+    ///   - number: The next number, which a saved chunk takes.
+    ///   - tally: The run's counts.
     /// - Throws: `PipelineError.writeFailed`.
-    private func note(_ outcome: Outcome) throws(PipelineError) -> String? {
-        let used = outcome.usedShare.map { "\(Int(($0 * 100).rounded()))% of the week used" } ?? ""
+    private func note(_ outcome: Outcome, number: inout Int, tally: inout DirectTally)
+        throws(PipelineError)
+    {
+        let used = outcome.usedShare.map(DirectTally.text) ?? "no used share told"
+        var isFinished = true
         switch outcome.ending {
         case .kept(let chunk):
-            let line = logLine(
-                chunk, number: outcome.number, hash: try answers.save(chunk, number: outcome.number)
-            )
+            let hash = try answers.save(chunk, number: number)
+            let line = logLine(chunk, number: number, hash: hash, usedShare: outcome.usedShare)
             try answers.log(line)
+            // Only now: a file whose line could not be written is written over by the next chunk.
+            number += 1
+            tally.countKept()
             report(
                 "\(line.chunk): \(line.kept) kept, \(line.noNames) no name, "
                     + "\(line.unanswered) without an answer, "
                     + "\(line.closeHidden) of \(line.hidden) hidden names close; \(used)")
 
-        case .rejected(let close):
-            return "a chunk had only \(close) hidden names close (P-GEN-13); nothing of it is kept"
+        case .aside(let reason, let details, let allAnswered):
+            isFinished = allAnswered
+            report("put aside, \(outcome.span): \(reason); \(used)")
+            for detail in details {
+                report("  \(detail)")
+            }
+            tally.countAside("\(outcome.span): \(reason)")
 
-        case .stopped(let reason):
-            return reason
+        case .atLimit:
+            isFinished = false
+            tally.stop("the limit is reached")
         }
-        guard let usedShare = outcome.usedShare, usedShare >= share else {
-            return nil
-        }
-        return "the share of the week's limit is reached, \(used)"
+        tally.countShare(outcome.usedShare, mark: share, isFinished: isFinished)
     }
 
     /// The log's line of a chunk.
@@ -159,8 +213,11 @@ internal struct DirectRunner: Sendable {
     ///   - chunk: The chunk.
     ///   - number: Its number.
     ///   - hash: The hash of its file.
+    ///   - usedShare: The used share of the limit that its last call told.
     /// - Returns: The line.
-    private func logLine(_ chunk: DirectChunk, number: Int, hash: String) -> DirectLogLine {
+    private func logLine(
+        _ chunk: DirectChunk, number: Int, hash: String, usedShare: Double?
+    ) -> DirectLogLine {
         DirectLogLine(
             chunk: answers.name(of: number),
             model: list.model,
@@ -173,36 +230,62 @@ internal struct DirectRunner: Sendable {
             unanswered: chunk.unanswered.count,
             sha256: hash,
             hidden: chunk.hidden.count,
-            closeHidden: chunk.closeHidden)
+            closeHidden: chunk.closeHidden,
+            usedShare: usedShare)
     }
 
     /// Asks a chunk up to P-GEN-13's times, each time what is still missing.
     ///
-    /// - Parameters:
-    ///   - chunk: The chunk.
-    ///   - number: Its number.
+    /// - Parameter chunk: The chunk.
     /// - Returns: How it ended.
     /// - Throws: `PipelineError` when a call cannot be started.
-    private func finish(_ chunk: DirectChunk, number: Int) async throws(PipelineError) -> Outcome {
+    private func finish(_ chunk: DirectChunk) async throws(PipelineError) -> Outcome {
         var chunk = chunk
         var usedShare: Double?
         for _ in 0..<PipelineConstants.directTries where !chunk.open.isEmpty {
-            let reply = try await ask(chunk.open.map(\.text))
+            let reply = try await reply(to: chunk.open.map(\.text))
             usedShare = reply.usedShare ?? usedShare
             guard reply.isComplete else {
+                let reason = "a call gave no answer: \(reply.failure ?? "no reason told")"
                 return Outcome(
-                    number: number,
-                    ending: .stopped(
-                        reply.isAtLimit ? "the limit is reached" : "a call gave no answer"),
+                    span: chunk.span,
+                    ending: reply.isAtLimit
+                        ? .atLimit : .aside(reason, details: [], isFinished: false),
                     usedShare: usedShare)
             }
             chunk.take(reply.lines)
         }
         let needed = min(list.fewestClose, chunk.hidden.count)
         guard chunk.closeHidden >= needed else {
+            let reason = "only \(chunk.closeHidden) of \(chunk.hidden.count) hidden names close"
             return Outcome(
-                number: number, ending: .rejected(close: chunk.closeHidden), usedShare: usedShare)
+                span: chunk.span,
+                ending: .aside(reason, details: chunk.hiddenAnswers, isFinished: true),
+                usedShare: usedShare)
         }
-        return Outcome(number: number, ending: .kept(chunk), usedShare: usedShare)
+        return Outcome(span: chunk.span, ending: .kept(chunk), usedShare: usedShare)
+    }
+
+    /// Makes a call, and makes it again after each pause of P-GEN-13 while it gives no whole
+    /// answer; not at a reached limit, nor once the run stops (D-519).
+    ///
+    /// - Parameter lines: The lines to ask.
+    /// - Returns: The last call's reply, with the last used share told.
+    /// - Throws: `PipelineError` when a call cannot be started.
+    private func reply(to lines: [String]) async throws(PipelineError) -> DirectReply {
+        var reply = try await ask(lines)
+        for seconds in PipelineConstants.directPauses {
+            guard !reply.isComplete, !reply.isAtLimit, !stop.isStopping else {
+                break
+            }
+            await pause(seconds)
+            guard !stop.isStopping else {
+                break
+            }
+            let usedShare = reply.usedShare
+            reply = try await ask(lines)
+            reply.usedShare = reply.usedShare ?? usedShare
+        }
+        return reply
     }
 }

@@ -80,6 +80,12 @@ public struct Entry: Sendable, Hashable {
         }
     }
 
+    /// Whether the entry is a `name` that only the AI answers give, not the table of pinyin: a rare
+    /// name, which gives way to an entry of another kind (REQ-FLOW-3, REQ-FLOW-4, REQ-WF-1).
+    public var isNameFromAIAlone: Bool {
+        kind == .name && isGeneratedOnly && pinyinPronunciation == nil
+    }
+
     /// Makes an entry, checking the rules of `04` §1 and the text rules of REQ-REC-3, so that the
     /// model refuses what a record refuses (R1-20).
     ///

@@ -15,6 +15,9 @@ extension Pronunciation {
         }
     }
 
+    /// Whether only the AI answers give the pronunciation.
+    internal var isAnswer: Bool { sources == [PipelineConstants.generated] }
+
     /// Whether only Moby gives the pronunciation, whose phrases say some words as nobody does
     /// (REQ-REV-15, D-466).
     internal var isMobysAlone: Bool { sources == [PipelineConstants.moby] }

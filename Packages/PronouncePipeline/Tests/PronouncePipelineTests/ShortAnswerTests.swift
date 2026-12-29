@@ -69,6 +69,15 @@ internal struct ShortAnswerTests {
         #expect(ShortAnswer.read(line, for: "Ishiguro") == .refused)
     }
 
+    @Test(arguments: [(399, true), (400, true), (401, false)])
+    internal func `P-GEN-13 a line of more than 400 characters is refused`(
+        length: Int, isRead: Bool
+    ) {
+        let line = "Ishiguro|ˌɪʃɪˈɡʊɹoʊ|ja|石黒|iɕiɡɯɾo"
+        let long = line + String(repeating: " ", count: length - line.count)
+        #expect((Self.record(long, "Ishiguro") != nil) == isRead)
+    }
+
     @Test(arguments: [
         ("Katumbu|kəˈtumbu|sw||", true), ("Aniwada|ˌɑniˈwɑdə|||", true), ("Xqz|-|||", false),
         ("Savcı|?|||", false),

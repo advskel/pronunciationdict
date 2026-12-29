@@ -12,6 +12,12 @@ internal struct InflectionRule: Sendable {
     /// Whether the stem with a doubled final consonant undone follows the stem itself.
     private let undoublesStem: Bool
 
+    /// The letters the stem must end in, one of them; none when any will do.
+    private var onlyAfter: [String] = []
+
+    /// The letters the stem may not end in.
+    private var neverAfter: [String] = []
+
     /// The ending taken off.
     internal let ending: InflectionEnding
 
@@ -23,10 +29,7 @@ internal struct InflectionRule: Sendable {
     ///   - ending: The ending.
     ///   - undoublesStem: Whether a doubled final consonant is also undone.
     internal init(
-        suffix: String,
-        replacement: String,
-        ending: InflectionEnding,
-        undoublesStem: Bool
+        suffix: String, replacement: String, ending: InflectionEnding, undoublesStem: Bool
     ) {
         self.suffix = suffix
         self.replacement = replacement
@@ -81,10 +84,50 @@ internal struct InflectionRule: Sendable {
             return []
         }
         let stem = Array(word.dropLast(taken))
+        guard possessive || allows(stem) else {
+            return []
+        }
         var stems = [stem + Array(replacement)]
         if undoublesStem {
             stems += Self.undoubled(stem)
         }
         return stems
+    }
+
+    /// The same rule, but only for a stem that ends in some letters, as a bare d follows an e alone
+    /// (D-513).
+    ///
+    /// - Parameter ends: The letters, one of which the stem must end in.
+    /// - Returns: The rule.
+    internal func only(after ends: [String]) -> Self {
+        var rule = self
+        rule.onlyAfter = ends
+        return rule
+    }
+
+    /// The same rule, but for no stem that ends in some letters, as a bare s follows no other s
+    /// (D-513).
+    ///
+    /// - Parameter ends: The letters, none of which the stem may end in.
+    /// - Returns: The rule.
+    internal func never(after ends: [String]) -> Self {
+        var rule = self
+        rule.neverAfter = ends
+        return rule
+    }
+
+    /// Whether English adds the suffix to a stem (D-513).
+    ///
+    /// An apostrophe typed before the suffix says that it is one whatever the stem: *OK'd*.
+    ///
+    /// - Parameter stem: The stem, as typed.
+    /// - Returns: True when it does.
+    private func allows(_ stem: [Character]) -> Bool {
+        if let last = stem.last, SpellingKeys.isApostrophe(last) {
+            return true
+        }
+        let end = String(stem).lowercased()
+        return (onlyAfter.isEmpty || onlyAfter.contains(where: end.hasSuffix))
+            && !neverAfter.contains(where: end.hasSuffix)
     }
 }

@@ -40,6 +40,17 @@ internal struct EntryDraft: Sendable {
     /// The entry as it stands.
     internal private(set) var entry: Entry
 
+    /// How its sources spell it: with the accents that the entry's spelling leaves out where the
+    /// word frequency list has it plain (REQ-MRG-8, D-455).
+    internal var ownSpelling: String {
+        // Most names have no accent anywhere, and nothing was taken off them.
+        let hasAccent = units.contains { unit in
+            SpellingKeys.withoutAccents(unit.spelling) != unit.spelling
+        }
+        return entryID.kind == .name && hasAccent
+            ? EntryBuilder.ownSpelling(of: entryID, units: units, given: spelling) : entry.spelling
+    }
+
     /// The entry's sounds: its American pronunciations, in order.
     internal var sounds: [AmericanIPA] {
         entry.pronunciations.compactMap(\.americanIPA)

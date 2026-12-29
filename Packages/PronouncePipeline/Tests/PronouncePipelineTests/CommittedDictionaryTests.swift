@@ -10,7 +10,7 @@ import Testing
 /// D-212, D-228, D-282).
 ///
 /// The gate has no time for a full build, so these are the cheap checks that a change to the
-/// manifest, the override list, or the drop list was followed by one.
+/// manifest, the override list, the drop list, or the list of Chinese names was followed by one.
 internal struct CommittedDictionaryTests {
     /// The repository's folder, found from this file's place in it.
     private static let repository = URL(fileURLWithPath: #filePath)
@@ -26,10 +26,10 @@ internal struct CommittedDictionaryTests {
 
     /// The inputs that are pinned in git and whose change moves the data version: the manifest,
     /// with every source's version and hashes (D-97), the override list (D-183), and the drop
-    /// list (D-188).
+    /// list (D-188), and the list of Chinese names (REQ-SRC-1, D-485).
     private static let pinnedInputs = [
         PipelineConstants.manifestPath, PipelineConstants.overridesPath,
-        PipelineConstants.dropListPath,
+        PipelineConstants.dropListPath, PipelineConstants.chineseListPath,
     ]
 
     /// What to do when a check of the committed dictionary fails.
@@ -202,6 +202,40 @@ internal struct CommittedDictionaryTests {
             \(changed.joined(separator: ", ")) changed since the last commit, and the data \
             version is still \(last.dataVersion): set a later `date` in data/sources.json, or \
             the next `revision` for a change on the same day (D-97, D-183, D-188, D-212, D-282)
+            """)
+    }
+
+    @Test
+    internal func `D-485 every row of the list of Chinese names names an entry of the dictionary`()
+        async throws
+    {
+        let text = try String(
+            contentsOf: Self.repository.appendingPathComponent(PipelineConstants.chineseListPath),
+            encoding: .utf8)
+        let rows = text.split(separator: "\n").dropFirst().map { line in
+            line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+        }
+        #expect(!rows.isEmpty)
+        let reader = try DictionaryReader(url: Self.dictionary)
+        var found: Set<[String]> = []
+        for row in rows {
+            let entries = try await reader.entries(forKey: SpellingKeys.searchKey(row[0]))
+            // The merge reads the list before it takes the tone marks off a name (D-512).
+            let isListed = entries.contains { entry in
+                [entry.kind.code, entry.context] == Array(row[1...2])
+                    && [row[0], SpellingKeys.withoutTones(row[0])].map(ExactText.init)
+                        .contains(ExactText(entry.spelling))
+            }
+            if isListed {
+                found.insert(row)
+            }
+        }
+        let missing = rows.first { !found.contains($0) }
+        #expect(
+            missing == nil,
+            """
+            the row \(missing ?? []) of data/pinyin.tsv names no entry of the committed dictionary \
+            by its spelling, kind, and context: \(Self.remedy)
             """)
     }
 

@@ -34,13 +34,17 @@ internal struct NativeLineView: View {
     /// The line.
     ///
     /// VoiceOver reads the label, each spelling in its own language, and each sound as
-    /// elements of their own (REQ-A11Y-1).
+    /// elements of their own (REQ-A11Y-1). An element is identified by its place and not by its
+    /// text, since two forms can have the same sound (R8-38).
     internal var body: some View {
         Text(line)
             .accessibilityRepresentation {
                 VStack {
                     Text(verbatim: DisplayTexts.nativeLabel(of: pronunciation))
-                    ForEach(DisplayTexts.spokenNativeParts(of: pronunciation), id: \.self) { part in
+                    ForEach(
+                        Array(DisplayTexts.spokenNativeParts(of: pronunciation).enumerated()),
+                        id: \.offset
+                    ) { _, part in
                         Text(part)
                     }
                 }

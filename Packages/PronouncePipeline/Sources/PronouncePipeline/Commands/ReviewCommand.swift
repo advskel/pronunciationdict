@@ -15,7 +15,7 @@ internal struct ReviewCommand: ParsableCommand {
     )
 
     /// The list.
-    @Argument(help: "The list: contexts, looks, order, say, search, senses, or sounds.")
+    @Argument(help: "The list: contexts, looks, natives, order, say, search, senses, or sounds.")
     internal var list: String
 
     /// How many new chunks to write.

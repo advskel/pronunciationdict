@@ -25,6 +25,9 @@ internal struct DirectEvent: Decodable, Sendable {
     /// The model's whole text, if the event ends a call that did not fail.
     internal let text: String?
 
+    /// What went wrong, if the event ends a call that failed and says it.
+    internal let failure: String?
+
     /// Reads an event.
     ///
     /// - Parameter decoder: The decoder.
@@ -34,8 +37,8 @@ internal struct DirectEvent: Decodable, Sendable {
         limit = try fields.decodeIfPresent(DirectLimit.self, forKey: .limit)
         let isResult = try fields.decode(String.self, forKey: .kind) == Self.resultKind
         let failed = try isResult && fields.decode(Bool.self, forKey: .failed)
-        text =
-            isResult && !failed
-            ? try fields.decodeIfPresent(String.self, forKey: .text) : nil
+        let result = isResult ? try fields.decodeIfPresent(String.self, forKey: .text) : nil
+        text = failed ? nil : result
+        failure = failed ? result : nil
     }
 }

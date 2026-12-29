@@ -64,9 +64,10 @@ internal struct LookupPhraseTests {
         #expect(try await Self.built("nice job") == ["word", "from nice + job", "ˈnaɪs ˈdʒɑb"])
         // A sign beside a word is no part of it.
         #expect(try await Self.built("(nice job?)") == ["word", "from nice + job", "ˈnaɪs ˈdʒɑb"])
-        // Without an entry in small letters, the first plain entry stands.
+        // Without an entry in small letters, the first plain entry stands; and beside a word that
+        // is only a name, the other is said as a name too (D-517).
         #expect(
-            try await Self.built("luca job") == ["name", "from Luca + job", "ˈlukə ˈdʒɑb"])
+            try await Self.built("luca job") == ["name", "from Luca + Job", "ˈlukə ˈdʒoʊb"])
     }
 
     @Test

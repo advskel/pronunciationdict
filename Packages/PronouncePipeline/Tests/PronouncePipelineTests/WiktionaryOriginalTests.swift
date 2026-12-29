@@ -1,3 +1,4 @@
+import Foundation
 import PronounceKit
 import Testing
 
@@ -42,6 +43,38 @@ internal struct WiktionaryOriginalTests {
         return row.reason
     }
 
+    /// The original of a borrowed Japanese word, whose entries the second pass reads.
+    ///
+    /// - Parameters:
+    ///   - spelling: The English spelling.
+    ///   - word: The Japanese word.
+    ///   - entries: Its entries, each a romanization and its sounds.
+    /// - Returns: The outcome.
+    private static func japanese(
+        _ spelling: String, _ word: String, _ entries: [(roman: String, sounds: [String])]
+    ) -> WiktionaryOriginal.Outcome {
+        let target = WiktionaryTarget(language: "ja", word: word)
+        var pass = WiktionarySourcePass(targets: [target])
+        for entry in entries {
+            let sounds = entry.sounds.map { #"{"ipa": "\#($0)"}"# }.joined(separator: ", ")
+            pass.read(
+                Data(
+                    (#"{"forms": [{"form": "\#(entry.roman)", "tags": ["romanization"]}], "#
+                        + #""sounds": [\#(sounds)], "word": "\#(word)", "lang": "Japanese", "#
+                        + #""lang_code": "ja"}"#).utf8))
+        }
+        let key = CollectedKey(spelling: spelling, kind: .name)
+        let reading = WiktionaryReading(
+            spelling: spelling,
+            kind: .name,
+            partOfSpeech: "name",
+            etymology: 1,
+            pronunciations: [],
+            link: WiktionaryLink(language: "ja", word: word, romanizations: [spelling])
+        )
+        return WiktionaryOriginal.find(for: key, in: [reading], sources: pass.found)
+    }
+
     @Test
     internal func `A-8 a source word's transcription is the original`() {
         guard
@@ -51,7 +84,7 @@ internal struct WiktionaryOriginalTests {
             Issue.record("no original found")
             return
         }
-        #expect(ipa.text == "ˈɲɔk.ki" && language.code == "it")
+        #expect(ipa?.text == "ˈɲɔk.ki" && language.code == "it")
         #expect(spelling == NativeSpelling("gnocchi"))
     }
 
@@ -78,5 +111,34 @@ internal struct WiktionaryOriginalTests {
         // D-366: a private-use language subtag is refused.
         #expect(
             Self.reason(Self.outcome(language: "qaa", ipa: "/ˈnɔki/")) == .originalLanguage("qaa"))
+    }
+
+    @Test
+    internal func `D-149 a Japanese original is the reading that says the spelling`() {
+        let outcome = Self.japanese(
+            "Fujimoto", "藤本", [("tōhon", ["[to̞ːhõ̞ɴ]"]), ("Fujimoto", ["[ɸɯ̟ʑimo̞to̞]"])])
+        guard case .found(let ipa, _, let spelling) = outcome else {
+            Issue.record("no original found")
+            return
+        }
+        #expect(ipa?.text == "ɸɯ̟ʑimo̞to̞")
+        #expect(spelling == NativeSpelling("藤本"))
+    }
+
+    @Test
+    internal func `REQ-ENT-10 a Japanese original without its own reading keeps its spelling`()
+        throws
+    {
+        let outcome = Self.japanese("Taira", "平", [("hira", ["[çiɾa̠]"]), ("Taira", [])])
+        guard case .found(let ipa, let language, let spelling) = outcome else {
+            Issue.record("no original found")
+            return
+        }
+        #expect(ipa == nil)
+        var collector = RecordCollector()
+        collector.addOriginal(
+            ipa, language: language, written: spelling, spelling: "Taira", kind: .name)
+        let form = try #require(collector.records().records.first?.pronunciations.first)
+        #expect(form.ipa.isEmpty && form.written == NativeSpelling("平"))
     }
 }

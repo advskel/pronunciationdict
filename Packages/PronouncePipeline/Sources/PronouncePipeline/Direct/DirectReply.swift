@@ -18,6 +18,9 @@ internal struct DirectReply: Equatable, Sendable {
     /// Whether the call gave a text.
     internal var isComplete = false
 
+    /// Why the call gave no text, if it did not.
+    internal var failure: String?
+
     /// Reads what `claude` prints, one event a line.
     ///
     /// - Parameter output: The output, as `stream-json`.
@@ -29,6 +32,7 @@ internal struct DirectReply: Equatable, Sendable {
             }
             usedShare = event.limit?.usedShare ?? usedShare
             isAtLimit = isAtLimit || event.limit?.isReached == true
+            failure = event.failure ?? failure
             if let text = event.text {
                 isComplete = true
                 let written = text.split(whereSeparator: \.isNewline)

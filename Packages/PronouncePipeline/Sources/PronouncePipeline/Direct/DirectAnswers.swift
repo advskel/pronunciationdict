@@ -101,6 +101,41 @@ internal struct DirectAnswers: Sendable {
         return number + 1
     }
 
+    /// Removes the last file when the log has no line for it: the program was ended between the
+    /// two, so its names are asked again (REQ-GEN-12).
+    ///
+    /// Only the last file can lack its line for that reason. Any other means that the log itself
+    /// lost lines, and then nothing is removed.
+    ///
+    /// - Returns: The removed chunk's name, or nil when every file has its line.
+    /// - Throws: `PipelineError.unreadableFile` when an earlier file has no line.
+    internal func removeUnlogged() throws(PipelineError) -> String? {
+        let logged = Set(try logLines().map(\.chunk))
+        let files = files()
+        let unlogged = files.filter { !logged.contains(name(of: $0)) }
+        guard let file = unlogged.first else {
+            return nil
+        }
+        guard file == files.last else {
+            throw .unreadableFile(
+                file: file.path, reason: "the log has no line for it, though later files exist")
+        }
+        do {
+            try FileManager.default.removeItem(at: file)
+        } catch {
+            throw .writeFailed(path: file.path, reason: error.localizedDescription)
+        }
+        return name(of: file)
+    }
+
+    /// The name in the log of a file's chunk.
+    ///
+    /// - Parameter file: The file.
+    /// - Returns: Such as `missing-names/00001`.
+    private func name(of file: URL) -> String {
+        "\(list.rawValue)/\(file.deletingPathExtension().lastPathComponent)"
+    }
+
     /// A chunk's name in the log.
     ///
     /// - Parameter number: Its number.
@@ -180,7 +215,7 @@ internal struct DirectAnswers: Sendable {
     /// - Parameter file: The file.
     /// - Returns: The records, in the file's order.
     /// - Throws: `PipelineError`, as `records()` does.
-    private func records(of file: URL) throws(PipelineError) -> [Record] {
+    internal func records(of file: URL) throws(PipelineError) -> [Record] {
         var records: [Record] = []
         for line in try lines(of: file) {
             let name = ShortAnswer.name(of: line)

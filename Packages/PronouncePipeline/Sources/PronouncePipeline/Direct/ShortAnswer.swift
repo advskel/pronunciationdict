@@ -43,6 +43,10 @@ internal enum ShortAnswer: Equatable, Sendable {
     ///   - name: The name asked.
     /// - Returns: What it says.
     internal static func read(_ line: String, for name: String) -> Self {
+        // A run-on line is no answer (P-GEN-13).
+        guard line.count <= PipelineConstants.directAnswerCharacters else {
+            return .refused
+        }
         let fields = line.components(separatedBy: separator).map(\.trimmingSpaces)
         guard fields.count == fieldCount, fields[0] == name else {
             return .refused

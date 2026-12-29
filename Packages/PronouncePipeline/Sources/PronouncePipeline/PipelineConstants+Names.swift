@@ -52,6 +52,41 @@ extension PipelineConstants {
     /// (REQ-MRG-8, D-455).
     internal static let commonSpellingsConsidered = 50_000
 
+    /// P-MRG-4: how much rarer than the plain spelling the accented one of a word or a name may be
+    /// in English text, in centibels: at least a quarter as frequent, about one text in five
+    /// (REQ-MRG-8, D-508, D-512).
+    internal static let accentMargin = 60
+
+    /// The letter that no romanization has, so that a name with it is another than its plain
+    /// spelling in any other script (REQ-MRG-8, D-521).
+    internal static let letterOfLatinAlone: Character = "ñ"
+
+    /// P-MRG-4: how much rarer the accented spelling of a name may be where another language writes
+    /// the plain one, in centibels: at least half as frequent (REQ-MRG-8, D-512).
+    internal static let sharedNameMargin = 30
+
+    /// P-MRG-4: the words that stay plain though a rule would give them an accent: the word
+    /// frequency list misspells the French *électricité*, *estadio* is Spanish, and only Portuguese
+    /// writes it with one, and the Mexican *ese* is seldom written *ése* (D-508).
+    internal static let plainWords: Set<String> = ["electricite", "ese", "estadio"]
+
+    /// P-MRG-4: the last names of the 2020 Census, by rank, that are written plain though a source
+    /// gives them an accent and their letters are an everyday word: *Begum*, not *Begüm* (D-512).
+    internal static let plainSurnameRank = 5_000
+
+    /// The names whose English entry in Wiktionary speaks of a language only in passing, by search
+    /// key, with the languages (REQ-MRG-13, D-516).
+    ///
+    /// *Jason* has "a Greek rendering of Joshua", *Amber* is from the Arabic word for ambergris,
+    /// and *Arnold* is compared with other languages' names. What those languages write is the
+    /// English name in their letters: Τζέισον.
+    internal static let passingOrigins: [String: Set<String>] = [
+        "amber": ["ar"], "arnold": ["ru"], "jason": ["el"],
+    ]
+
+    /// The languages whose names English text writes without their accents (REQ-MRG-8, D-512).
+    internal static let plainInEnglish: Set<String> = ["ja", "vi", "zh"]
+
     /// `05` §3 (R2-35): templates whose names do not start or end with "infobox" but which are
     /// infoboxes.
     internal static let boxInfoboxes: Set<String> = [

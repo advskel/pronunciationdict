@@ -34,6 +34,9 @@ internal struct MergeUnit: Sendable {
     /// Whether it is an answer of `world-names`, which adds a name and changes nothing (D-470).
     internal var isAddedName = false
 
+    /// Whether it is a native form that only the search key gives the name (D-475).
+    internal var isPlaced = false
+
     /// Whether it is of a language that an English entry says the name comes from (D-482).
     internal var isOfOrigin = false
 }

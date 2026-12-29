@@ -24,6 +24,23 @@ public struct NameWord: Sendable, Hashable {
         }
     }
 
+    /// The letters of initials typed without spaces, *C.S.* of *C.S. Lewis*, each a word (D-521);
+    /// none for any other word.
+    public var initials: [Self] {
+        let letters = text.split(whereSeparator: SpellingKeys.isPeriod)
+        guard letters.count > 1, letters.allSatisfy({ $0.count == 1 && $0.first?.isLetter == true })
+        else {
+            return []
+        }
+        return letters.enumerated().map { place, letter in
+            Self(
+                text: String(letter),
+                isBeforeBreak: place == letters.count - 1 && isBeforeBreak,
+                isBeforeHyphen: place == letters.count - 1 && isBeforeHyphen
+            )
+        }
+    }
+
     /// Makes a word.
     ///
     /// - Parameters:
@@ -53,6 +70,20 @@ public struct NameWord: Sendable, Hashable {
             words.append(Self(text: last.text))
         }
         return words
+    }
+
+    /// Whether a word may be said as the name spelled so beside a word that is only a name: *gal*
+    /// in "gal gadot", but not *my* or *make* (REQ-WF-5, P-WF-7, D-517).
+    ///
+    /// - Parameters:
+    ///   - word: The word as typed.
+    ///   - name: The plain `name` entry spelled so.
+    ///   - popularity: The popularity of the word's key, or nil when the dictionary has none.
+    /// - Returns: False for a function word, and for a common word whose name only the AI gives.
+    public static func isName(_ word: String, as name: Entry, popularity: Int?) -> Bool {
+        !KitConstants.functionWords.contains(SpellingKeys.searchKey(word))
+            && (!name.isNameFromAIAlone
+                || popularity ?? 0 < KitConstants.commonWordBesideName)
     }
 
     /// Whether a word of a name is a little one, which takes no stress (REQ-WF-8, P-WF-4,

@@ -186,4 +186,30 @@ internal struct ImportRunnerTests {
         let expected = "census_last_names: 7 names read, 0 rows rejected "
         #expect(lines == [expected + "(data/work/census_last_names.rejects.tsv)"])
     }
+
+    @Test
+    internal func `REQ-IMP-2 an AI's answer for a title or several names is rejected (D-521)`()
+        throws
+    {
+        let root = try TemporaryRoot()
+        // A brand may have the sign.
+        let answers: [(String, EntryKind)] = [
+            ("Alieva", .name), ("Aliyeva/Alieva", .name), ("J:son", .name), ("AC/DC", .brand),
+        ]
+        let lines = try answers.map { spelling, kind in
+            RecordWriter.line(
+                for: try Record(
+                    spelling: spelling,
+                    kind: kind,
+                    pronunciations: [RecordPronunciation(ipa: "ɑ")]
+                ))
+        }
+        try root.write(
+            Data(lines.joined(separator: "\n").utf8), to: "data/generated/world-names-1.jsonl")
+        let result = try GeneratedImporter.importChunks(root: root.url)
+        #expect(result.records.map(\.spelling) == ["Alieva", "J:son", "AC/DC"])
+        #expect(result.rowsRead == 4)
+        #expect(result.rejects.map(\.reason.description) == [RejectReason.noName.description])
+        #expect(result.rejects.map(\.text) == ["Aliyeva/Alieva"])
+    }
 }

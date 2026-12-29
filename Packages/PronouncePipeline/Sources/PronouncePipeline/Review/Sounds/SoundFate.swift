@@ -1,6 +1,10 @@
 /// What became of a pronunciation of ours that the first reviewer doubts or says otherwise
 /// (REQ-REV-14, REQ-REV-15).
 internal enum SoundFate: String, Sendable, Hashable, CaseIterable {
+    /// The reviewers find another sound right too, and more usual or nearer to the native one, so
+    /// both are shown (D-509, D-514).
+    case both = "both"
+
     /// Two reviewers agree that it is wrong, so it was left out or replaced.
     case changed = "changed"
 

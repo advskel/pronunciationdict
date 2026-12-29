@@ -45,6 +45,55 @@ internal struct QueryMatchTests {
     }
 
     @Test(arguments: [
+        "fort lauderdale flor", "fort lauderdale fl", "fort lauderdale f", "lauderdale flor",
+        "lauderdale f",
+    ])
+    internal func `REQ-FLOW-11 D-521 the start of a state finds a place spelled by a later word`(
+        query: String
+    ) throws {
+        #expect(
+            try way("Lauderdale", .place, "Fort Lauderdale, Florida", query) == .placeInRegion)
+    }
+
+    @Test
+    internal func `REQ-FLOW-11 D-521 a place typed with every word of its context is named so`()
+        throws
+    {
+        let name = try way(
+            "Lauderdale", .place, "Fort Lauderdale, Florida", "fort lauderdale florida")
+        #expect(name == .namedSo)
+    }
+
+    @Test(arguments: [
+        // Another state, a word of no part of its name, and its state before its name.
+        "fort lauderdale texas", "fort lauderdale flx", "fort lauderdale florida x",
+        "flor lauderdale", "lauderdale texas", "fort flor",
+    ])
+    internal func `REQ-FLOW-11 D-521 a place is not found by a word that is none of its state's`(
+        query: String
+    ) throws {
+        let way = try way("Lauderdale", .place, "Fort Lauderdale, Florida", query)
+        #expect(way != .placeInRegion)
+    }
+
+    @Test(arguments: [EntryKind.person, .name, .word, .brand, .fiction])
+    internal func `REQ-FLOW-11 D-521 only a place is found by the start of its state`(
+        kind: EntryKind
+    ) throws {
+        let way = try way("Lauderdale", kind, "Fort Lauderdale, Florida", "fort lauderdale flor")
+        #expect(way != .placeInRegion)
+    }
+
+    @Test(arguments: ["flor lauderdale", "florida lauderdale", "flor", "f lauderdale"])
+    internal func `REQ-FLOW-11 D-521 a context without a head names no place`(query: String)
+        throws
+    {
+        // Nothing comes before the parenthesis, so no part of the name is typed first.
+        let way = try way("Lauderdale", .place, "(Florida Lauderdale)", query)
+        #expect(way != .placeInRegion)
+    }
+
+    @Test(arguments: [
         ("Delano Roosevelt", "Franklin D. Roosevelt", "franklin roosevelt", QueryMatch.everyWord),
         ("Delano Roosevelt", "Franklin Delano Roosevelt", "franklin roosevelt", .everyWord),
         ("van Gogh", "Vincent van Gogh", "vincent gogh", .everyWord),
