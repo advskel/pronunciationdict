@@ -179,3 +179,4 @@ Start with `01`. Read `00` whenever a rule cites a `P-` value.
 | 2026-12-26 | D-504 added, with the owner: a rare name has no plural or past tense (REQ-WF-1). |
 | 2026-12-26 | D-505 added, with the owner: of two spellings of one source, the one of the word's own language (REQ-MRG-8). |
 | 2026-12-26 | D-506 and D-507 added, with the owner: a slip of the first letter to a neighboring key costs no more than elsewhere (P-SRCH-4), and a letter two places from where it belongs is one edit from M35 on. |
+| 2026-12-28 | D-508 added in R8's planning, with the owner: an everyday word is shown with its accent where many people write it so (*café*, *résumé*), names and places not. It answers O-310. REQ-MRG-8 and `00` change when it is built, with R8's fixes. |
