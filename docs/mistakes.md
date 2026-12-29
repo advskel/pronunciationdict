@@ -10,6 +10,14 @@ tool used wrongly, a rule of the repository passed over. A fault in the app is a
 (`docs/reviews/`), and a gap in the spec a question (`OPEN_QUESTIONS.md`). No line of a private reference dictionary
 is ever written here (D-434).
 
+## M35's planning (December 29, 2026)
+
+- **A comparison of 18,600 searches was started without timing a hundred,** the third time after December 26 and R8. The older
+  trial code that it compared with copied its state at every step and took ten times as long as the code it stood for, so
+  the command ran into its ten-minute limit and was stopped; 250 searches of each kind gave the answer in three minutes.
+  **Instead:** a script or a test that loops takes a limit from its first version on (`ZZ_LIMIT`, `--chunks`, `head -100`), and
+  its first run uses it. "It is only a test in a copy" is no exception.
+
 ## R8 (December 28, 2026)
 
 - **A check of popular searches typed them as the dictionary writes them, not as people do.** M32 to M34 each compared
