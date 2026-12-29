@@ -73,6 +73,25 @@ internal struct DirectAnswers: Sendable {
         return names
     }
 
+    /// The names that were asked and have no answer in any file, for a last asking (REQ-GEN-12).
+    ///
+    /// - Returns: The names; not one that a later file answers or calls no name.
+    /// - Throws: `PipelineError.missingInput`.
+    internal func unansweredNames() throws(PipelineError) -> Set<ExactText> {
+        var open: Set<ExactText> = []
+        for file in files() {
+            for line in try lines(of: file) {
+                let name = ShortAnswer.name(of: line)
+                if line == Self.unanswered(name) {
+                    open.insert(ExactText(name))
+                } else if !open.isEmpty {
+                    open.remove(ExactText(name))
+                }
+            }
+        }
+        return open
+    }
+
     /// The names with an answer, in the files' order, without the checks of `records()`, which take
     /// minutes on millions of answers.
     ///
@@ -200,7 +219,9 @@ internal struct DirectAnswers: Sendable {
         let results = Mutex<[Result<[Record], PipelineError>]>(
             Array(repeating: .success([]), count: files.count))
         DispatchQueue.concurrentPerform(iterations: files.count) { index in
-            let result = Result { () throws(PipelineError) in try records(of: files[index]) }
+            let result = autoreleasepool {
+                Result { () throws(PipelineError) in try records(of: files[index]) }
+            }
             results.withLock { $0[index] = result }
         }
         var records: [Record] = []

@@ -5,7 +5,7 @@
 /// be skipped is never held (D-237).
 internal struct MatchPicks {
     /// The list the matches come from.
-    private let list: SearchKeyList
+    internal let list: SearchKeyList
 
     /// The most matches held.
     private let capacity: Int

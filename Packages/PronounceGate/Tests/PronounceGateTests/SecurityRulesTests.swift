@@ -27,6 +27,17 @@ internal struct SecurityRulesTests {
     /// The file git keeps beside a secrets file as a model, which holds none.
     private static let secretsExample = ".env.example"
 
+    /// Whether a text has a match of a pattern, by Foundation's engine, which reads the hundreds of
+    /// megabytes of AI answers several times faster than `Regex` does (M35).
+    ///
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - pattern: The pattern.
+    /// - Returns: True when it has one.
+    private static func holds(_ text: String, _ pattern: NSRegularExpression) -> Bool {
+        pattern.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+    }
+
     /// The files git holds.
     ///
     /// - Returns: Each file's path from the repository's folder.
@@ -204,7 +215,7 @@ internal struct SecurityRulesTests {
         let files = try Self.trackedFiles()
         #expect(files.count > 1)
         let names = try Regex(Self.secretFilePattern)
-        let secret = try Regex(Self.secretPattern)
+        let secret = try NSRegularExpression(pattern: Self.secretPattern)
         for path in files {
             #expect(
                 path.hasSuffix(Self.secretsExample) || !path.contains(names),
@@ -212,10 +223,11 @@ internal struct SecurityRulesTests {
             // A file that is not UTF-8 text, such as the dictionary, holds no key a person
             // could have pasted.
             let url = RepositoryRulesTests.root.appendingPathComponent(path)
-            guard let text = try? String(contentsOf: url, encoding: .utf8) else {
-                continue
+            let isClean = autoreleasepool {
+                (try? String(contentsOf: url, encoding: .utf8))
+                    .map { !Self.holds($0, secret) } ?? true
             }
-            #expect(!text.contains(secret), "\(path) holds what looks like a key or a token")
+            #expect(isClean, "\(path) holds what looks like a key or a token")
         }
     }
 
@@ -234,13 +246,13 @@ internal struct SecurityRulesTests {
         samples.append("xoxb-" + run(12))
         samples.append("AIza" + run(35))
         samples.append("hf_" + run(34))
-        let secret = try Regex(Self.secretPattern)
+        let secret = try NSRegularExpression(pattern: Self.secretPattern)
         for sample in samples {
-            #expect(sample.contains(secret), "not seen: \(sample)")
+            #expect(Self.holds(sample, secret), "not seen: \(sample)")
         }
         let left = ["risk-free", "task-list-of-the-week", "AKIA", "ghp_short", "skip-this"]
         for sample in left {
-            #expect(!sample.contains(secret), "taken wrongly: \(sample)")
+            #expect(!Self.holds(sample, secret), "taken wrongly: \(sample)")
         }
         let names = try Regex(Self.secretFilePattern)
         for path in [".env", "App/.env.local", "keys/dev.p8", "cert.pem"] {

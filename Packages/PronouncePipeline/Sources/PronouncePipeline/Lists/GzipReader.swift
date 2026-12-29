@@ -37,7 +37,8 @@ internal struct GzipReader {
         }
         let read: Data
         do {
-            read = try handle.read(upToCount: chunk) ?? Data()
+            // Without a pool of its own each chunk would stay until the program ends (M35).
+            read = try autoreleasepool { try handle.read(upToCount: chunk) ?? Data() }
         } catch {
             throw .unreadableFile(file: path, reason: error.localizedDescription)
         }
@@ -109,7 +110,9 @@ internal struct GzipReader {
             }
             inflated += UInt64(written)
             if written > 0 {
-                try emit(Data(output[0..<written]))
+                try autoreleasepool { () throws(PipelineError) in
+                    try emit(Data(output[0..<written]))
+                }
             }
             bytes.removeFirst(used)
             let isStuck = used == 0 && written == 0 && status == COMPRESSION_STATUS_OK

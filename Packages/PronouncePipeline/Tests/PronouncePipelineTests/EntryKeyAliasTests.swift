@@ -108,7 +108,11 @@ internal struct EntryKeyAliasTests {
             try Self.place("Worth", nil, context: "Fort Worth, Texas"),
         ]
         let result = Merger(names: MergeFixture.names, wordRanks: [:])
-            .index(entries, origin: KeyOrigin(rare: [], sourced: []), leading: [:])
+            .index(
+                SamePeopleStep.Outcome(entries: entries, further: [:]),
+                origin: KeyOrigin(rare: [], sourced: []),
+                leading: [:]
+            )
         let rows = Dictionary(uniqueKeysWithValues: result.searchKeys.map { ($0.key, $0) })
         for (key, display) in [
             ("bostonmassachusetts", "Boston, Massachusetts"),

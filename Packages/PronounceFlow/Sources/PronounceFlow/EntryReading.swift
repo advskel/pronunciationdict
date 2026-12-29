@@ -11,6 +11,12 @@ public protocol EntryReading: Sendable {
     /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
     func entries(forKey key: String) async throws(DictionaryReadError) -> [Entry]
 
+    /// How much the listed search keys take, for the in-memory key list (REQ-READ-2, P-DEV-6).
+    ///
+    /// - Returns: The size.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    func keyListSize() async throws(DictionaryReadError) -> KeyListSize
+
     /// One page of the listed search keys in key order, for the in-memory key list (REQ-READ-2,
     /// D-404).
     ///

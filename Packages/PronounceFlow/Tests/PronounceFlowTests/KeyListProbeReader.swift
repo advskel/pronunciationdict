@@ -56,6 +56,11 @@ internal final class KeyListProbeReader: EntryReading {
         try base.entries(forKey: key)
     }
 
+    /// No size, so that the key list grows.
+    ///
+    /// - Returns: A size of nothing.
+    internal func keyListSize() -> KeyListSize { KeyListSize() }
+
     /// A page of the key list, counted, or the failure the test asked for; the first page
     /// waits for the test's signal when there is a gate.
     ///

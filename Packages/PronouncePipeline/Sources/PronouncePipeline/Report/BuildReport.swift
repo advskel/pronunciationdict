@@ -33,11 +33,12 @@ internal struct BuildReport {
 
     /// The report's text.
     internal var markdown: String {
+        let prons = merged.entries.reduce(0) { $0 + $1.entry.pronunciations.count }
         var lines = [
             "# Build report", "",
-            "Data version \(dataVersion): \(merged.entries.count) entries, "
-                + "\(merged.entries.reduce(0) { $0 + $1.entry.pronunciations.count }) "
-                + "pronunciations, \(merged.searchKeys.count) search keys.",
+            "Data version \(dataVersion): \(merged.entries.count + rare.names) entries, "
+                + "\(prons + rare.pronunciations) "
+                + "pronunciations, \(merged.searchKeys.count + rare.names) search keys.",
             "",
         ]
         lines += sourceSection() + mergeSection() + disagreementSection()
@@ -46,19 +47,34 @@ internal struct BuildReport {
         return lines.joined(separator: "\n") + "\n"
     }
 
+    /// The names that were merged in batches, which no entry of the merge's result is.
+    private var rare: RareTotals { merged.rare }
+
+    /// The native forms left out, those of the names merged in batches too.
+    private var nativesLeftOut: NativeCounts {
+        var counts = merged.nativesLeftOut
+        counts.add(rare.nativesLeftOut)
+        return counts
+    }
+
     /// How many entries got an accent or lost one, by the reason.
     private var accentCounts: String {
-        let counts = Dictionary(grouping: merged.accents, by: \.reason).mapValues(\.count)
+        let counts = Dictionary(grouping: merged.accents + rare.accents, by: \.reason)
+            .mapValues(\.count)
         return AccentChange.Reason.allCases.map { "\($0.rawValue) \(counts[$0] ?? 0)" }
             .joined(separator: "; ")
     }
 
     /// Counts values, ordered by count, then by value in code-point order.
     ///
-    /// - Parameter values: The values.
+    /// - Parameters:
+    ///   - values: The values.
+    ///   - others: Counts of further values.
     /// - Returns: Each value with its count.
-    private static func counted(_ values: [String]) -> [(value: String, count: Int)] {
-        var counts: [String: Int] = [:]
+    private static func counted(_ values: [String], adding others: [String: Int] = [:])
+        -> [(value: String, count: Int)]
+    {
+        var counts = others
         for value in values {
             counts[value, default: 0] += 1
         }
@@ -169,11 +185,11 @@ internal struct BuildReport {
                 + "(D-150): \(merged.originalsLeftOut).",
             "",
             "Native forms left out (REQ-MRG-13): of a language that the name's English entry does "
-                + "not name (D-475) \(merged.nativesLeftOut.ofOtherOrigin); of the AI's, a source "
-                + "saying otherwise, \(merged.nativesLeftOut.overruled); over the limits of a name "
-                + "(D-474) \(merged.nativesLeftOut.overLimit); of another name, which an accent or "
-                + "a sign parts from it (D-521), \(merged.nativesLeftOut.ofOtherName); Wikidata's "
-                + "that two reviewers struck out (REQ-REV-16) \(merged.nativesLeftOut.struckOut).",
+                + "not name (D-475) \(nativesLeftOut.ofOtherOrigin); of the AI's, a source "
+                + "saying otherwise, \(nativesLeftOut.overruled); over the limits of a name "
+                + "(D-474) \(nativesLeftOut.overLimit); of another name, which an accent or "
+                + "a sign parts from it (D-521), \(nativesLeftOut.ofOtherName); Wikidata's "
+                + "that two reviewers struck out (REQ-REV-16) \(nativesLeftOut.struckOut).",
             "",
             "Entries spelled as English text spells them at the end (REQ-MRG-8, D-508, D-512), "
                 + "listed in \(PipelineConstants.accentsPath): \(accentCounts).",
@@ -185,13 +201,14 @@ internal struct BuildReport {
             "",
             "Entries that stand apart from another of their merge key and kind, sharing no "
                 + "American pronunciation with it: in capitals only (D-189) "
-                + "\(merged.capitalsApart); with accents (D-227) \(merged.accentsApart).",
+                + "\(merged.capitalsApart + rare.capitalsApart); with accents (D-227) "
+                + "\(merged.accentsApart + rare.accentsApart).",
             "",
             "AI place answers left out, a place record from another source having their "
                 + "context (D-352): \(merged.generatedPlacesLeftOut).",
             "",
             "AI answers left out for names that Wiktionary only reconstructs (D-521): "
-                + "\(merged.unwrittenNamesLeftOut).",
+                + "\(merged.unwrittenNamesLeftOut + rare.unwrittenNamesLeftOut).",
             "",
             "AI answers of one word whose consonants differ from the same name standing as a "
                 + "word inside a sourced entry of several words (D-366): "
@@ -209,20 +226,21 @@ internal struct BuildReport {
         let prons = entries.flatMap(\.pronunciations)
         var lines = ["## Merge", "", "### Entries by kind", ""]
         for kind in EntryKind.allCases.sorted() {
-            lines.append("- \(kind.code): \(entries.count { $0.kind == kind })")
+            let others = kind == .name ? rare.names : 0
+            lines.append("- \(kind.code): \(entries.count { $0.kind == kind } + others)")
         }
         lines += ["", "### The end of the merge", ""] + endOfMergeLines()
         lines += ["", "### Pronunciations by label", ""]
-        for (label, count) in Self.counted(prons.map(\.label.code)) {
+        for (label, count) in Self.counted(prons.map(\.label.code), adding: rare.labels) {
             lines.append("- \(label): \(count)")
         }
         lines += ["", "### Pronunciations by number of source families", ""]
-        let families = prons.map { pron in
-            Set(pron.sources.map { PipelineConstants.sourceProfiles[$0]?.family ?? $0.rawValue })
-                .count
+        var families = rare.families
+        for pron in prons {
+            families[pron.familyCount, default: 0] += 1
         }
-        for count in Set(families).sorted() {
-            lines.append("- \(count): \(families.count { $0 == count })")
+        for (count, number) in families.sorted(by: { $0.key < $1.key }) {
+            lines.append("- \(count): \(number)")
         }
         return lines + leftOutLines() + [""] + reviewSection() + dropSection()
     }

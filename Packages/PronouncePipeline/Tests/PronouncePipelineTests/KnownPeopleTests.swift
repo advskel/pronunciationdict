@@ -52,6 +52,41 @@ internal struct KnownPeopleTests {
         )
     }
 
+    /// A dictionary with some entries.
+    ///
+    /// - Parameters:
+    ///   - people: The search keys of its persons.
+    ///   - names: The spellings of its names and myths.
+    ///   - others: The search keys of its other entries.
+    /// - Returns: What it has.
+    private static func taken(
+        people: Set<String> = [], names: [String] = [], others: Set<String> = []
+    ) -> TakenNames {
+        TakenNames(
+            keys: people.union(others).union(names.map(SpellingKeys.searchKey)),
+            personKeys: people,
+            spellings: names)
+    }
+
+    /// The people of some labels, all with an article in English.
+    ///
+    /// - Parameter labels: The labels, with the titles of the articles.
+    /// - Returns: The list, in the labels' order.
+    /// - Throws: An error for a broken row.
+    private static func people(_ labels: [(label: String, title: String)]) throws -> KnownPeople {
+        KnownPeople(
+            names: [
+                try table(
+                    labels.enumerated().map { "\($0)|\(99 - $0)|\"\($1.label)\"@en" }, columns: 3)
+            ],
+            about: try other(),
+            titles: try table(
+                labels.enumerated().map { "\($0)|\"\($1.title)\"@en" }, columns: 2),
+            countries: try table(["99|<c>|\"Spain\"@en"], columns: 3),
+            world: WorldCountries(text: "")
+        )
+    }
+
     /// A table of two columns with a row about nobody of the test.
     ///
     /// - Returns: The table.
@@ -137,16 +172,55 @@ internal struct KnownPeopleTests {
         #expect(
             people.people.map(\.name) == ["Arda G\u{00FC}ler", "R\u{00F6}mler Smith", "Ivan Nae"])
         #expect(
-            people.missing(from: ["ardaguler"]).map(\.name) == ["R\u{00F6}mler Smith", "Ivan Nae"])
+            people.missing(from: Self.taken(people: ["ardaguler"])).map(\.name) == [
+                "R\u{00F6}mler Smith", "Ivan Nae",
+            ])
     }
 
     @Test
     internal func `REQ-GEN-14 a person whom the app has under another spelling is not asked`()
         throws
     {
-        let missing = try Self.people().missing(from: ["fyodordostoevsky", "johnsmith"])
+        let missing = try Self.people().missing(
+            from: Self.taken(people: ["fyodordostoevsky", "johnsmith"]))
         // Those from outside the West come first, whatever their fame (D-494).
         #expect(missing.map(\.name) == ["Abebe Bikila", #""Weird Al" Yankovic"#, "Karl Marx"])
+    }
+
+    @Test
+    internal func `REQ-GEN-14 only the person or a name of the words keeps someone off the list`()
+        throws
+    {
+        let people = try Self.people([
+            ("Anne Frank", "Anne Frank"), ("Xavi Hernández", "Xavi"),
+            ("Jesus Christ", "Jesus"), ("Sting", "Sting"), ("Zheng-He", "Zheng He"),
+            ("Li Bai", "Li Bai"), ("Rosa Parks", "Rosa Parks"),
+        ])
+        let missing = people.missing(
+            from: Self.taken(
+                people: ["rosaparks"],
+                names: ["Xavi", "jesus christ", "Zhéng He", "Libai"],
+                others: ["annefrank", "sting"]))
+        // The asteroid Annefrank, the name Xavi, and the rare name Libai are other things.
+        #expect(missing.map(\.name) == ["Anne Frank", "Xavi Hernández", "Li Bai"])
+    }
+
+    @Test
+    internal func `REQ-GEN-14 a numbered title is not asked but stays in the label (D-526)`()
+        throws
+    {
+        let duke = "Arthur Wellesley, 1st Duke of Wellington"
+        let people = try Self.people([
+            (duke, duke), ("50 Cent", "50 Cent"), ("Ivan 3 May 1901", "Ivan"),
+            ("John XXIII 23", "John XXIII"), ("William Thomson, 1st Baron Kelvin", "Lord Kelvin"),
+        ])
+        #expect(
+            people.people.map(\.name) == ["Arthur Wellesley", "50 Cent", "William Thomson"])
+        #expect(people.people.first?.label == duke)
+        // Under the whole label or the article's title the app may have the person already.
+        let missing = people.missing(
+            from: Self.taken(people: [SpellingKeys.searchKey(duke), "lordkelvin"]))
+        #expect(missing.map(\.name) == ["50 Cent"])
     }
 
     @Test(arguments: [("fr||", 1), ("ru|Иван Петров|", 2), ("||", 1)])
@@ -160,7 +234,7 @@ internal struct KnownPeopleTests {
             Issue.record("the answer is refused")
             return
         }
-        let person = try GeneratedImporter.person(answer, about: "painter")
+        let person = try GeneratedImporter.person(answer, label: name, about: "painter")
         #expect(person.kind == .person)
         #expect(person.context == name)
         #expect(person.detail == "painter")
@@ -175,7 +249,8 @@ internal struct KnownPeopleTests {
             kind: .name,
             pronunciations: [RecordPronunciation(ipa: "ˌivɑn ˈpɛtɹɔf")])
         #expect(throws: PipelineError.self) {
-            try GeneratedImporter.person(answer, about: "a line\nbreak")
+            try GeneratedImporter.person(
+                answer, label: answer.spelling, about: "a line\nbreak")
         }
     }
 }

@@ -1,3 +1,5 @@
+import Foundation
+
 /// Everything the writer puts into a dictionary file (`04` §3).
 public struct DictionaryContents: Sendable, Hashable {
     /// The source manifest's data version, its date or its date and revision, written as
@@ -12,6 +14,10 @@ public struct DictionaryContents: Sendable, Hashable {
 
     /// One row for each distinct key of the entries, in any order (REQ-DB-5).
     public let searchKeys: [SearchKeyRow]
+
+    /// Where a `RareNameFile` holds further names, none of whose keys an entry has, or nil when
+    /// every name is among the entries (REQ-DB-11).
+    public var rareNames: URL?
 
     /// Makes the contents of a dictionary.
     ///

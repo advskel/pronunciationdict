@@ -2,6 +2,15 @@
 ///
 /// Only the indentation inside each statement differs from `04` §3, to suit the linters.
 internal enum DictionarySchema {
+    /// The statement that creates the table of rare names, which a file of its own has too while
+    /// they are gathered (REQ-DB-11).
+    internal static let rareNameTable = """
+        CREATE TABLE rare_name (
+            key TEXT PRIMARY KEY, spelling TEXT, popularity INTEGER NOT NULL, detail TEXT,
+            ipa TEXT NOT NULL, confidence REAL, lang TEXT, native_ipa TEXT, written TEXT,
+            traditional TEXT, native_sources TEXT, native_reviewed INTEGER NOT NULL) WITHOUT ROWID
+        """
+
     /// The statements that create the schema, in order.
     internal static let statements: [String] = [
         "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID",
@@ -42,12 +51,7 @@ internal enum DictionarySchema {
             key TEXT PRIMARY KEY, popularity INTEGER NOT NULL, display TEXT NOT NULL,
             listed INTEGER NOT NULL DEFAULT 1) WITHOUT ROWID
         """,
-        """
-        CREATE TABLE rare_name (
-            key TEXT PRIMARY KEY, spelling TEXT, popularity INTEGER NOT NULL, detail TEXT,
-            ipa TEXT NOT NULL, confidence REAL, lang TEXT, native_ipa TEXT, written TEXT,
-            traditional TEXT, native_sources TEXT, native_reviewed INTEGER NOT NULL) WITHOUT ROWID
-        """,
+        rareNameTable,
         """
         CREATE VIRTUAL TABLE entry_fts USING fts5(
             spelling, context, content='',

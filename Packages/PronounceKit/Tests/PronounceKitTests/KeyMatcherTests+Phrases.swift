@@ -55,6 +55,9 @@ extension KeyMatcherTests {
             (["ice", "crean"], ["ice", "cream"]), (["ice", "crem"], ["ice", "cream"]),
             (["ice", "creaam"], ["ice", "cream"]), (["ice", "craem"], ["ice", "cream"]),
             (["ice", "xream"], ["ice", "cream"]),
+            // One typed two places from where it belongs, to either side, at each place (D-524).
+            (["ice", "recam"], ["ice", "cream"]), (["ice", "ecram"], ["ice", "cream"]),
+            (["ice", "cearm"], ["ice", "cream"]), (["ice", "crmea"], ["ice", "cream"]),
             // The word may be any of them.
             (["crean", "ice"], ["cream", "ice"]), (["a", "crean", "b"], ["a", "cream", "b"]),
         ] as [([String], [String])])
@@ -63,6 +66,7 @@ extension KeyMatcherTests {
     ) throws {
         let keys = [
             "ice": 150, "cream": 200, "crean": 3, "crem": 3, "creaam": 3, "craem": 3, "xream": 3,
+            "recam": 3, "ecram": 3, "cearm": 3, "crmea": 3,
             "a": 99, "b": 99,
         ]
         #expect(try Self.gain(typed, phrase, keys) == 197)
@@ -71,7 +75,8 @@ extension KeyMatcherTests {
     @Test(
         arguments: [
             // Two edits, and nothing in common.
-            (["ice", "crxan"], ["ice", "cream"]), (["ice", "cat"], ["ice", "cream"]),
+            (["ice", "crxan"], ["ice", "cream"]), (["ice", "reamc"], ["ice", "cream"]),
+            (["ice", "cat"], ["ice", "cream"]),
             // Two words changed, a word more, one word, and none.
             (["ace", "crean"], ["ice", "cream"]), (["ice", "crean", "x"], ["ice", "cream"]),
             (["crean"], ["cream"]), ([], []),
@@ -150,5 +155,15 @@ extension KeyMatcherTests {
         let keys = ["mark": 150, "aa": 5, "aaa": 200, "ii": 5, "iii": 200]
         #expect(try Self.gain(["mark", "aa"], ["mark", "aaa"], keys) == 195)
         #expect(try Self.gain(["mark", "ii"], ["mark", "iii"], keys) == nil)
+    }
+
+    @Test
+    internal func `P-SRCH-13 a letter two places off is a slip for the hint too (D-524)`() throws {
+        let matcher = KeyMatcher(
+            list: try Self.list(["adolfo": 120, "aldo": 130, "alfonso": 130, "adolf": 125]))
+        #expect(matcher.commonNeighbors(of: "Aldofo", popularity: 20).map(\.text) == ["adolfo"])
+        #expect(matcher.commonNeighbors(of: "Aldofo", popularity: 79).isEmpty)
+        // Two slips are none.
+        #expect(matcher.commonNeighbors(of: "Aldofu", popularity: 20).isEmpty)
     }
 }

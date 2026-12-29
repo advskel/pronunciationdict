@@ -343,7 +343,7 @@ files in git, and the documents.
 - [x] **M33** Chinese names, full names, and corrections — 2026-12-25, commit "M33: Chinese names, full names, and corrections"
 - [x] **M34** Every missing name: the code and a pilot — 2026-12-26, last code commit `017ae71b`
 - [x] **R8** Review: names from around the world, full names, and every missing name (M32 to M34) *(review)* — 2026-12-29, commit "R8: review fixes"
-- [ ] **M35** Every missing name: the run
+- [ ] **M35** Every missing name: the run — in progress since December 29, 2026
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -2871,11 +2871,11 @@ done):
 | `build`, peak memory | 18.7 GB | 16.5 GB with all the people in it |
 | Three chunks of names by `ask` | | 1,500 answers, none missing, 29 of 30 hidden names close |
 
-- [ ] **The list of people** (D-523, D-526), first, since the run needs it:
+- [x] **The list of people** (D-523, D-526), first, since the run needs it:
   someone is left out only when the dictionary has the person, or a name
   or a myth of the very words; a numbered title is dropped for the
   question and kept in the context; a digit is no fault any more. The
-  table `data/direct/same-people.tsv` names the 368 people whom a guide
+  table `data/direct/same-people.tsv` names the 365 people whom a guide
   says under another spelling and the 103 whom the app has under their
   article's title, each pair read once more. Then both lists are written.
 - [ ] **The run** (D-527), by M34's command, from a folder of its own and
@@ -2890,25 +2890,25 @@ done):
   world, but the hidden names have no country.)
 - [ ] The lines without an answer asked a last time, by a new option of
   `ask`, then listed in the report with those that the AI calls no name.
-- [ ] **A search several times faster:** once every edit is used up, the
+- [x] **A search several times faster:** once every edit is used up, the
   walk over the keys (`TypoWalk`) looks only at the few letters that go
   on with the query, and no longer at every key beside them. It has to
   give the matches it gives today.
-- [ ] **A letter typed two places from where it belongs** counts as one
+- [x] **A letter typed two places from where it belongs** counts as one
   edit of cost 1.0 (D-507): in suggestions and corrections, in a phrase,
   and for the hint above a rare name (D-524).
-- [ ] **The well-known people in the search** (D-525): a popularity by the
+- [x] **The well-known people in the search** (D-525): a popularity by the
   number of Wikipedias, all of them in the key list, whose room is
   reserved once, and the person's text for a key that a rare name has too.
-- [ ] **One card for a person in two spellings** (D-523), joined after the
+- [x] **One card for a person in two spellings** (D-523), joined after the
   review, whose answers know an entry by its spelling.
-- [ ] **A build that fits the Mac:** what is read is freed as it goes
+- [x] **A build that fits the Mac:** what is read is freed as it goes
   (nothing drains an autorelease pool today, which costs 6 GB in
   Wiktionary's import alone); the names go through the same merge in
   batches and into `rare_name`, but for the about 80,000 that need an
   entry; the check of the written file reads one row at a time. With
   today's answers the file has to come out byte for byte.
-- [ ] Two faults that planning found: the well-known people wait for a
+- [x] Two faults that planning found: the well-known people wait for a
   second look by the review, 281,000 lines, though D-503 gives them none;
   and the gate's scan for secrets, two to four minutes today, would take
   twice as long with the new answers.
@@ -3162,3 +3162,4 @@ against the code.
 | 2026-12-28 | R8 planned with the owner: everyday words get their accents where many people write them so (D-508), a box of its own built with the fixes; the last build carries the newest JMnedict, and build 21 goes on the iPhone. A copy built from the same inputs is the committed dictionary byte for byte; it took 14.5 minutes and 18 GB of memory. |
 | 2026-12-29 | R8 done: 45 findings, 44 of them fixed, with D-508 to D-521. M35 gains a box for the 361 leaders spelled in two ways (R8-34), and its lists are right for the run: 5,562,892 names, 9,400 double ones among them, and 278,253 people. The review sees its lines as they were when its answers were given, so a change to a card keeps an older form for it. |
 | 2026-12-29 | M35 planned with the owner (D-523 to D-527). The run no longer waits for the build that fits the Mac and for the faster search: both were tried in planning, and it starts beside them. New boxes for what planning found while testing at full size: the well-known people would have hidden each other in the suggestions and their misspelled names gone unnoticed, 3,771 of them were left out of the list by its rule, they waited for a second look that they are not to get, and the gate's scan for secrets would have taken twice as long. The leaders spelled in two ways are 368, not 361, and get one card. |
+| 2026-12-29 | M35, part 1, built beside the run: the search, the people, and the build in batches. 365 people of the guides and not 368 have one card, since three pairs were two people each. The run takes about twice the share of the week that planning said (a million names, 15%), so at the owner's 80% (D-527) about 1.4 million Western names will wait for the next week. |

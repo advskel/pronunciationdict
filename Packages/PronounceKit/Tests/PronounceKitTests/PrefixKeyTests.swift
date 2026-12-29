@@ -39,7 +39,6 @@ internal struct PrefixKeyTests {
         var list = SearchKeyList()
         try list.append(key: "zelda", popularity: 90, display: "Zelda")
         try list.append(key: "zeldas", popularity: 95, display: "Zeldas")
-        list.finish()
         let matcher = KeyMatcher(list: list)
         #expect(
             matcher.prefixKeys(of: "Zel", count: 5) == [

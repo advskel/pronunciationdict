@@ -15,6 +15,17 @@ internal struct NativeCounts: Sendable, Hashable {
     /// Those over the limits of a name, and spellings that few bearers use (P-ENT-8, P-ENT-9).
     internal var overLimit = 0
 
+    /// Adds another count.
+    ///
+    /// - Parameter other: The other count.
+    internal mutating func add(_ other: Self) {
+        ofOtherOrigin += other.ofOtherOrigin
+        ofOtherName += other.ofOtherName
+        struckOut += other.struckOut
+        overruled += other.overruled
+        overLimit += other.overLimit
+    }
+
     /// Adds what settling an entry's forms left out.
     ///
     /// - Parameter forms: The entry's forms.

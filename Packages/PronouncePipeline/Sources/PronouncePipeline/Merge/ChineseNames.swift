@@ -18,6 +18,11 @@ internal struct ChineseNames: Sendable, Hashable {
     /// The line of each entry listed, from 1, by its spelling, kind, and context.
     private let lines: [ExactText: Int]
 
+    /// The spellings that it lists.
+    internal var spellings: [String] {
+        lines.keys.compactMap { $0.text.split(separator: "\t").first.map(String.init) }
+    }
+
     /// Reads the list of a repository.
     ///
     /// - Parameter root: The repository's folder.

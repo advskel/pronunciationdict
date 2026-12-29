@@ -49,9 +49,9 @@ public actor KeyListLoader {
         async -> LoadedKeyList?
     {
         let elapsed = clock.start()
-        var list = SearchKeyList()
         var last: String?
         do {
+            var list = SearchKeyList(reserving: try await reader.keyListSize())
             while true {
                 // P-SRCH-10: one page at a time, so other reads run between them.
                 let page = try await reader.searchKeys(after: last, limit: pageSize)
@@ -63,13 +63,12 @@ public actor KeyListLoader {
                 }
                 last = page.last?.key
             }
+            return LoadedKeyList(list: list, loadTime: elapsed())
         } catch {
             // A damaged dictionary shows itself on the lookups; the suggestions keep using
             // REQ-READ-6.
             return nil
         }
-        list.finish()
-        return LoadedKeyList(list: list, loadTime: elapsed())
     }
 
     /// Starts the load, unless it is under way or done.

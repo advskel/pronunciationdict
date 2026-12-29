@@ -92,14 +92,12 @@ public struct KeyMatcher: Sendable {
         guard edits > 0, count > 0 else {
             return []
         }
-        var walk = TypoWalk(
-            list: list,
-            query: key.unicodeScalars.map(\.value),
+        return TypoWalk.matches(
+            of: key.unicodeScalars.map(\.value),
             edits: edits,
             picks: MatchPicks(list: list, capacity: count, skipping: skipping),
             wholeKeys: false
         )
-        return walk.run()
     }
 
     /// The whole keys within the edits P-SRCH-3 allows of a query's whole search key, for typo
@@ -134,14 +132,12 @@ public struct KeyMatcher: Sendable {
         guard edits > 0, count > 0 else {
             return []
         }
-        var walk = TypoWalk(
-            list: list,
-            query: SpellingKeys.searchKey(query).unicodeScalars.map(\.value),
+        return TypoWalk.matches(
+            of: SpellingKeys.searchKey(query).unicodeScalars.map(\.value),
             edits: edits,
             picks: MatchPicks(list: list, capacity: count, skipping: skipping),
             wholeKeys: true
         )
-        return walk.run()
     }
 
     /// Step 4 for a submitted query: its whole-key matches, the automatic correction P-SRCH-5
@@ -191,7 +187,7 @@ public struct KeyMatcher: Sendable {
     ///
     /// - Parameter matches: The matches, best first.
     /// - Returns: At most P-SRCH-6 of them.
-    internal func offered(_ matches: [KeyMatch]) -> [KeyMatch] {
+    public func offered(_ matches: [KeyMatch]) -> [KeyMatch] {
         let popularity = { (match: KeyMatch) in list.popularity(at: match.index) }
         var best = Array(matches.prefix(KitConstants.didYouMeanCount))
         guard let first = best.first,

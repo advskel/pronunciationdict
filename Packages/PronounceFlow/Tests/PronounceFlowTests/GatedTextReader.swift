@@ -28,6 +28,11 @@ internal actor GatedTextReader: EntryReading {
         try base.entries(forKey: key)
     }
 
+    /// No size, so that the key list grows.
+    ///
+    /// - Returns: A size of nothing.
+    internal func keyListSize() -> KeyListSize { KeyListSize() }
+
     /// A page of the key list, as the base reader gives it.
     ///
     /// - Parameters:

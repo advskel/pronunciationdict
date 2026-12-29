@@ -45,7 +45,33 @@ extension Lookup {
         else {
             return []
         }
-        return matcher.commonNeighbors(of: typed, popularity: popularity).map(\.text)
+        let near = try await withoutWholeNames(
+            matcher.commonNeighbors(of: typed, popularity: popularity), matcher: matcher)
+        return matcher.offered(near).map(\.text)
+    }
+
+    /// Matches without the people whose whole name has several words: *Karlmarks*, a name of one
+    /// word, is no slip in *Karl Marx* (P-SRCH-13, D-525).
+    ///
+    /// - Parameters:
+    ///   - matches: The matches, best first.
+    ///   - matcher: The matcher that gave them.
+    /// - Returns: The others, in the same order.
+    /// - Throws: `DictionaryReadError` when the dictionary cannot be read.
+    private func withoutWholeNames(_ matches: [KeyMatch], matcher: KeyMatcher)
+        async throws(DictionaryReadError) -> [KeyMatch]
+    {
+        var kept: [KeyMatch] = []
+        for match in matches {
+            let isPerson =
+                match.text.contains(" ")
+                ? try await reader.entries(forKey: matcher.key(of: match))
+                    .allSatisfy { $0.kind == .person || $0.isNameFromAIAlone } : false
+            if !isPerson {
+                kept.append(match)
+            }
+        }
+        return kept
     }
 
     /// The much more common words and names that a word may have been meant as for which step 3
@@ -69,7 +95,9 @@ extension Lookup {
             let key = SpellingKeys.searchKey(base.text)
             known = max(known, try await reader.popularity(ofKey: key) ?? 0)
         }
-        return matcher.commonNeighbors(of: typed, popularity: known)
+        let near = try await withoutWholeNames(
+            matcher.commonNeighbors(of: typed, popularity: known), matcher: matcher)
+        return matcher.offered(near)
             .filter { !turnedDown.contains($0.text) }
             .map(\.text)
     }

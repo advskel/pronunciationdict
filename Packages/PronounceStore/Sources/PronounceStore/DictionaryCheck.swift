@@ -5,6 +5,18 @@ import GRDB
 /// app (D-120): the build's checks (REQ-OUT-1) and the comparison of two files by their schema
 /// and rows (REQ-DB-7, D-94).
 public enum DictionaryCheck {
+    /// What the rows of `rare_name` hold.
+    private struct RareNames {
+        /// How many there are.
+        var count = 0
+
+        /// How many pronunciations they have.
+        var pronunciations = 0
+
+        /// Why some are refused.
+        var problems: [String] = []
+    }
+
     /// The tables compared, each with the columns that order its rows.
     ///
     /// The full-text table is compared through its words (`indexWords`) and then through
@@ -42,17 +54,12 @@ public enum DictionaryCheck {
                 }
                 found += try spellings(database, without: "entry_key").map { "\($0) has no key" }
                 found += try damagedEntries(database)
-                let rare = try RareName.rows(database, "ORDER BY key", arguments: [])
-                let names = rare.map { name in Result { try name.entry() } }
-                found += names.compactMap { name in
-                    if case .failure(let error) = name { "\(error)" } else { nil }
-                }
+                let rare = try rareNames(database)
+                found += rare.problems
                 let entries = try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM entry") ?? 0
                 let prons = try Int.fetchOne(database, sql: "SELECT COUNT(*) FROM pron") ?? 0
                 let allEntries = entries + rare.count
-                let allProns = names.reduce(prons) { count, name in
-                    count + ((try? name.get())?.pronunciations.count ?? 0)
-                }
+                let allProns = prons + rare.pronunciations
                 if allEntries != facts.entryCount || allProns != facts.pronCount {
                     found.append(
                         "meta counts \(facts.entryCount) entries and \(facts.pronCount) "
@@ -63,6 +70,30 @@ public enum DictionaryCheck {
         } catch {
             throw .database(String(describing: error))
         }
+    }
+
+    /// Reads every rare name through the entry model, one row at a time, since there are millions
+    /// (REQ-OUT-1, REQ-DB-11).
+    ///
+    /// - Parameter database: The connection.
+    /// - Returns: How many there are, how many pronunciations they have, and why each that the
+    ///   entry model refuses is refused, in key order.
+    /// - Throws: `DictionaryReadError.damaged` for a value of the wrong type, or an error of
+    ///   SQLite.
+    private static func rareNames(_ database: Database) throws -> RareNames {
+        var names = RareNames()
+        let rows = try Row.fetchCursor(
+            database, sql: "SELECT \(RareName.columns) FROM rare_name ORDER BY key")
+        while let row = try rows.next() {
+            names.count += 1
+            let name = try RareName(row: row)
+            do {
+                names.pronunciations += try name.entry().pronunciations.count
+            } catch {
+                names.problems.append("\(error)")
+            }
+        }
+        return names
     }
 
     /// The spellings of the entries that no row of a table refers to (REQ-OUT-1).
@@ -149,8 +180,8 @@ public enum DictionaryCheck {
     private static func tableLines(_ database: Database, table: String, order: String) throws
         -> [String]
     {
-        let rows = try Row.fetchAll(database, sql: "SELECT * FROM \(table) ORDER BY \(order)")
-        return rows.map { "\(table): " + line(of: $0) }
+        let rows = try Row.fetchCursor(database, sql: "SELECT * FROM \(table) ORDER BY \(order)")
+        return try Array(rows.map { "\(table): " + line(of: $0) })
     }
 
     /// Each word of the full-text index, with its row, column, and place, one line each in that

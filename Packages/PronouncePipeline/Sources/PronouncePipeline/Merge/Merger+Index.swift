@@ -30,21 +30,24 @@ extension Merger {
     ///
     /// - Parameters:
     ///   - entry: The entry.
-    ///   - key: The search key.
+    ///   - own: The key.
     ///   - popularity: The key's popularity.
     ///   - origin: What gave the entries.
     /// - Returns: True when it does.
-    private func lists(_ entry: Entry, key: String, popularity: Int, origin: KeyOrigin) -> Bool {
+    private func lists(_ entry: Entry, key own: EntryKey, popularity: Int, origin: KeyOrigin)
+        -> Bool
+    {
+        let key = own.key
         guard entry.isGeneratedOnly, !origin.sourced.contains(key) else {
             return true
         }
         if wordRanks[key] == nil, origin.rare.contains(SpellingKeys.searchKey(entry.spelling)) {
             return false
         }
-        // D-495: a well-known person's whole name is found while typing by the text index, and
-        // stays out of the list in memory, as a rare name does.
+        // D-525: a well-known person's name, with which slips are compared; the numbered title of
+        // another is found by the text index alone.
         if evidence.isKnownPerson(entry) {
-            return false
+            return own.isFromSpelling
         }
         return entry.kind != .name || popularity >= PipelineConstants.listedNamePopularity
     }
@@ -52,49 +55,70 @@ extension Merger {
     /// Gives sorted entries their places, keys, and search-key rows (REQ-IDX-1 to -5).
     ///
     /// - Parameters:
-    ///   - entries: The entries, in `sort` order.
+    ///   - people: The entries, in `sort` order, with the further spellings of some people.
     ///   - origin: What gave the entries.
     ///   - leading: The spelling of the meaning that the review puts first, by search key.
     /// - Returns: The merge's result.
-    internal func index(_ entries: [Entry], origin: KeyOrigin, leading: [String: String])
-        -> MergeResult
-    {
+    internal func index(
+        _ people: SamePeopleStep.Outcome, origin: KeyOrigin, leading: [String: String]
+    ) -> MergeResult {
         var indexed: [IndexedEntry] = []
         var rows: [String: SearchKeyRow] = [:]
-        for (sort, entry) in entries.enumerated() {
-            let keys =
-                EntryKey.keys(of: entry) + EntryKey.fortKeys(of: entry)
-                + EntryKey.stateKeys(of: entry, towns: placePopulations)
+        // The keys whose text is so far a person's, and a name's that only the AI gives.
+        var ofPeople: Set<String> = []
+        var ofRareNames: Set<String> = []
+        for (sort, entry) in people.entries.enumerated() {
+            let keys = keys(of: entry, further: people.further[sort] ?? [])
             indexed.append(IndexedEntry(entry: entry, sort: sort, keys: keys.map(\.key)))
-            let figure = Popularity.figure(of: entry, names: names, wordRanks: wordRanks)
+            let plain = Popularity.figure(of: entry, names: names, wordRanks: wordRanks)
+            let isRareName = entry.isNameFromAIAlone
             for key in keys {
-                let own = key.text
-                // REQ-IDX-4: the text in the form of the meaning that the review puts first
-                // (D-457), else the one spelled as the key, else the plainest one, else a name's
-                // over a possessive; of equals, the first in sort order (D-226, D-238).
+                let figure = max(plain, fame.figure(of: key, from: entry) ?? plain)
                 let choice = DisplayText(key: key.key, leading: leading[key.key])
-                var display = rows[key.key]?.display ?? own
-                let isName = key.isFromSpelling && entry.kind == .name
-                if choice.isBetter(own, than: display, isName: isName) {
-                    display = own
+                var display = rows[key.key]?.display ?? key.text
+                if entry.kind == .person, ofRareNames.contains(key.key) {
+                    // D-525: the person, not the rare name of the same letters.
+                    display = key.text
+                    ofRareNames.remove(key.key)
+                } else if !isRareName || !ofPeople.contains(key.key) {
+                    display = choice.best(for: key, of: entry, over: display)
                 }
-                // D-302: when the context gives the key too, it is weighed as well.
-                if key.isFromSpelling, !entry.context.isEmpty,
-                    SpellingKeys.searchKey(entry.context) == key.key,
-                    choice.isBetter(entry.context, than: display, isName: false)
-                {
-                    display = entry.context
+                if rows[key.key] == nil, isRareName {
+                    ofRareNames.insert(key.key)
+                } else if !isRareName {
+                    ofRareNames.remove(key.key)
+                }
+                if entry.kind == .person {
+                    ofPeople.insert(key.key)
                 }
                 let popularity = max(rows[key.key]?.popularity ?? figure, figure)
                 let isListed =
                     rows[key.key]?.isListed == true
                     || (!key.isAlias
-                        && lists(entry, key: key.key, popularity: popularity, origin: origin))
+                        && lists(entry, key: key, popularity: popularity, origin: origin))
                 rows[key.key] = SearchKeyRow(
                     key: key.key, popularity: popularity, display: display, isListed: isListed)
             }
         }
         let searchKeys = rows.values.sorted { $0.key.precedesInCodePoints($1.key) }
         return MergeResult(entries: indexed, searchKeys: searchKeys)
+    }
+
+    /// Every key of an entry, each once (REQ-IDX-1).
+    ///
+    /// - Parameters:
+    ///   - entry: The entry.
+    ///   - spellings: The further spellings that find a person (REQ-MRG-15).
+    /// - Returns: The keys.
+    private func keys(of entry: Entry, further spellings: [String]) -> [EntryKey] {
+        var keys =
+            EntryKey.keys(of: entry) + EntryKey.fortKeys(of: entry)
+            + EntryKey.stateKeys(of: entry, towns: placePopulations)
+        let shown = entry.context.isEmpty ? entry.spelling : entry.context
+        for key in spellings.map(SpellingKeys.searchKey)
+        where !keys.contains(where: { $0.key == key }) {
+            keys.append(EntryKey(key: key, isFromSpelling: false, text: shown, isAlias: true))
+        }
+        return keys
     }
 }

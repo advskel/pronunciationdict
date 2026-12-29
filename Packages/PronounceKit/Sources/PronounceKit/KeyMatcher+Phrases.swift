@@ -1,8 +1,8 @@
 /// What makes a query of known words a slip in a common phrase (REQ-FLOW-13, P-SRCH-12, D-489),
 /// and a rare name one in a common word or name (REQ-FLOW-3, P-SRCH-13, D-497).
 extension KeyMatcher {
-    /// Whether two words are one edit apart: a letter inserted, deleted, or substituted, or two
-    /// neighbors swapped (REQ-SRCH-3).
+    /// Whether two words are one edit apart: a letter inserted, deleted, or substituted, two
+    /// neighbors swapped, or a letter typed two places from where it belongs (REQ-SRCH-3, D-524).
     ///
     /// - Parameters:
     ///   - first: One word's letters.
@@ -19,8 +19,27 @@ extension KeyMatcher {
         if swapped.count > 1 {
             swapped.swapAt(0, 1)
         }
-        return swapped == other || one.dropFirst() == other.dropFirst()
+        return swapped == other || isMoved(one, other) || one.dropFirst() == other.dropFirst()
             || Array(one.dropFirst()) == other || one == Array(other.dropFirst())
+    }
+
+    /// Whether one of a word's first three letters stands two places from where it does in the
+    /// other word, the rest being the same (D-524).
+    ///
+    /// - Parameters:
+    ///   - first: One word's letters.
+    ///   - second: The other's.
+    /// - Returns: True for *chit* and *hitc*, but not for a swap of neighbors.
+    private static func isMoved(_ first: [Character], _ second: [Character]) -> Bool {
+        let count = TypoColumns.turned
+        guard first.count == second.count, first.count >= count,
+            first.dropFirst(count) == second.dropFirst(count)
+        else {
+            return false
+        }
+        let one = first.prefix(count)
+        let other = second.prefix(count)
+        return one.dropFirst() + one.prefix(1) == other || one.suffix(1) + one.dropLast() == other
     }
 
     /// The keys that may be the phrase a query of known words is a slip in: those near it, and
@@ -65,8 +84,8 @@ extension KeyMatcher {
             && gain >= KitConstants.phraseSlipMargin ? gain : nil
     }
 
-    /// The much more common words and names that a rare name is one edit from, best first, up to
-    /// P-SRCH-6: *William* for *Wiliam*.
+    /// The much more common words and names that a rare name is one edit from, best first:
+    /// *William* for *Wiliam*. `offered(_:)` picks those that are shown.
     ///
     /// A Chinese name one letter from another is another name (D-488).
     ///
@@ -78,7 +97,7 @@ extension KeyMatcher {
         let key = Array(SpellingKeys.searchKey(query))
         let isPinyin = PinyinReading(clearly: query) != nil
         // P-DEV-4: only one edit is asked for, since every rare name waits for this.
-        let near = wholeKeyMatches(
+        return wholeKeyMatches(
             of: query,
             edits: min(1, Self.allowedEdits(for: query)),
             count: KitConstants.rareNameMatches,
@@ -89,6 +108,5 @@ extension KeyMatcher {
                 && Self.isOneEdit(key, Array(self.key(of: match)))
                 && !(isPinyin && PinyinReading(clearly: match.text) != nil)
         }
-        return offered(near)
     }
 }

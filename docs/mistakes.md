@@ -10,6 +10,25 @@ tool used wrongly, a rule of the repository passed over. A fault in the app is a
 (`docs/reviews/`), and a gap in the spec a question (`OPEN_QUESTIONS.md`). No line of a private reference dictionary
 is ever written here (D-434).
 
+## M35 (December 29, 2026)
+
+- **Three pairs of the list of same people were two people,** though planning had read all 376 twice: *Sergei Ivanov*, the
+  minister, and Sergey Ivanov, a painter; *Yelena Sokolova* and *Elena Sokolova*; and two Greek politicians named Pangalos.
+  The reading looked at the names and countries only. A comparison of each guide's country with Wikidata's description, and
+  a search for the guide's spelling among Wikidata's own labels, found them in a minute.
+  **Instead:** a list of pairs is read with every fact that both sides have beside it, and each left side is looked up among
+  the right side's names first.
+
+- **The week's limit was put at twice its size.** Planning took "$5,200 a week" from M34 and never checked it against a share
+  that rose. In the run a percent of the week lasts 135 calls of names, $26 at list price, so a million names take 15% and not
+  8, and the whole list does not fit into the 80% that the owner chose on the wrong figure.
+  **Instead:** before a run is put to the owner as a share of the limit, make priced calls until the share moves by a percent
+  or two while nothing else asks, and work out the whole from that.
+
+- **The gate was started in the same message as the edit it was to check,** before the edit's own result was seen: it did not
+  compile, and the gate had to be stopped. **Instead:** a gate, a build, or an analyzer is started only in a message of its
+  own, after the targeted checks of the last edit were read.
+
 ## M35's planning (December 29, 2026)
 
 - **A comparison of 18,600 searches was started without timing a hundred,** the third time after December 26 and R8. The older

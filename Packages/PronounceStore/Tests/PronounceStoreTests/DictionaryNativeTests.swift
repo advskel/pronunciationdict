@@ -55,4 +55,14 @@ internal struct DictionaryNativeTests {
         #expect(try await reader.keys(ofKind: .word).contains("icecream"))
         #expect(try await reader.keys(ofKind: .medicine).isEmpty)
     }
+
+    @Test
+    internal func `REQ-GEN-14 the spellings of a kind are those of its entries only`()
+        async throws
+    {
+        let reader = try DictionaryReaderTests.sample()
+        #expect(try await reader.spellings(ofKind: .name).contains("Peabody"))
+        #expect(try await !reader.spellings(ofKind: .name).contains("ice cream"))
+        #expect(try await reader.spellings(ofKind: .medicine).isEmpty)
+    }
 }

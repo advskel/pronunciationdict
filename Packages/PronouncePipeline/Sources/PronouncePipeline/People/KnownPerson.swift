@@ -1,7 +1,11 @@
 /// A well-known person whose full name is asked (D-495).
 internal struct KnownPerson: Equatable, Sendable {
-    /// The name.
+    /// The name that is asked.
     internal let name: String
+
+    /// Wikidata's label, the context of the person's entry: the name, or the name and a title
+    /// with a number, *Arthur Wellesley, 1st Duke of Wellington* (D-526).
+    internal let label: String
 
     /// Wikidata's English description, or empty when it has none (D-406).
     internal let about: String

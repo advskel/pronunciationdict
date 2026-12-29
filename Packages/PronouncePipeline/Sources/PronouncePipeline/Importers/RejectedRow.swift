@@ -1,3 +1,5 @@
+import PronounceKit
+
 /// One row an importer rejected or skipped, for the log of `05` §1 (REQ-IMP-2).
 internal struct RejectedRow: Equatable {
     /// The log's first line: the names of its columns.
@@ -17,5 +19,13 @@ internal struct RejectedRow: Equatable {
         [location, reason.description, reason.symbol ?? "", text]
             .map { $0.replacing("\t", with: " ").replacing("\n", with: " ") }
             .joined(separator: "\t")
+    }
+
+    /// The row of an AI answer for a title or several names (D-521).
+    ///
+    /// - Parameter record: The answer.
+    /// - Returns: The row.
+    internal static func noName(_ record: Record) -> Self {
+        Self(location: record.spelling, reason: .noName, text: record.spelling)
     }
 }

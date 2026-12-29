@@ -34,6 +34,19 @@ extension DictionaryReader {
         }
     }
 
+    /// The spellings of a kind's entries, for the pipeline (REQ-GEN-14, D-526); not those of the
+    /// rare names, each a single word.
+    ///
+    /// - Parameter kind: The kind.
+    /// - Returns: The spellings, one for each entry.
+    /// - Throws: `DictionaryReadError.cancelled` or `DictionaryReadError.database`.
+    public func spellings(ofKind kind: EntryKind) async throws(DictionaryReadError) -> [String] {
+        try await read { database in
+            try String.fetchAll(
+                database, sql: "SELECT spelling FROM entry WHERE kind = ?", arguments: [kind.code])
+        }
+    }
+
     /// Every `search_key` row, in key order, those not listed too, for the pipeline (REQ-READ-2);
     /// the app reads the listed ones in pages.
     ///
@@ -46,6 +59,29 @@ extension DictionaryReader {
             arguments: [])
         let rare = try await rareRows("ORDER BY key", arguments: [])
         return (rows + rare).sorted { StoredKey($0.key) < StoredKey($1.key) }
+    }
+
+    /// How much the listed search keys take, so that the key list takes its memory once
+    /// (REQ-READ-2, P-DEV-6).
+    ///
+    /// - Returns: The size.
+    /// - Throws: `DictionaryReadError.cancelled` or `DictionaryReadError.database`.
+    public func keyListSize() async throws(DictionaryReadError) -> KeyListSize {
+        try await read { database in
+            let row = try Row.fetchOne(
+                database,
+                sql: """
+                    SELECT COUNT(*) AS keys, SUM(length(CAST(key AS BLOB))) AS key_bytes,
+                        SUM(CASE WHEN display = key THEN 0
+                            ELSE length(CAST(display AS BLOB)) END) AS display_bytes
+                    FROM search_key WHERE listed
+                    """)
+            return KeyListSize(
+                count: row?["keys"] ?? 0,
+                keyBytes: row?["key_bytes"] ?? 0,
+                displayBytes: row?["display_bytes"] ?? 0
+            )
+        }
     }
 
     /// One page of the `search_key` rows in key order, so that the key list loads in short

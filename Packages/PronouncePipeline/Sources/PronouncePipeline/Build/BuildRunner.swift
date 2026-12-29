@@ -14,6 +14,11 @@ internal struct BuildRunner {
     /// The builder that writes the file, whose check a test may replace.
     internal var builder = DictionaryBuilder()
 
+    /// How many files of missing names go into a batch, or nil to merge every name with the rest,
+    /// which gives the same dictionary and, with millions of them, needs more memory than the Mac
+    /// has (REQ-DB-7, D-494).
+    internal var filesPerBatch: Int? = RareNameBuild.filesPerBatch
+
     /// What a name list gave, for the report: its rows, its names, and the rows that could not
     /// be read (REQ-IMP-2, R1-51).
     ///
@@ -69,28 +74,51 @@ internal struct BuildRunner {
         let words = try WordFrequencyList.read(wordFile.bytes, file: wordFile.path)
         names.commonSpellings = CommonSpellings(words: words.words, rarities: words.rarities)
         let lists = try TestLists.read(words: words, root: root, manifest: manifest)
-        let merged = try merger(
-            names: names, wordRanks: words.ranks, imported: imported, manifest: manifest
+        let merger = try merger(
+            names: names, wordRanks: words.ranks, imported: imported, manifest: manifest)
+        let gathering = try RareNameGathering(
+            root: root,
+            merger: merger,
+            records: imported.records,
+            lists: lists,
+            filesPerBatch: filesPerBatch
         )
-        .merge(imported.records)
-        let contents = DictionaryContents(
+        defer { gathering.remove() }
+        let merged = try gathering.merged()
+        var contents = DictionaryContents(
             dataVersion: manifest.dataVersion,
             sources: SourceRows.rows(of: manifest),
             entries: merged.entries,
             searchKeys: merged.searchKeys
         )
+        contents.rareNames = gathering.url
         let report = BuildReport(
             dataVersion: manifest.dataVersion,
-            sources: imported.stats,
+            sources: gathering.stats(imported.stats),
             nameLists: [
                 Self.stats(of: surnames, code: PipelineConstants.censusLastNames),
                 Self.stats(of: givenNames, code: PipelineConstants.censusFirstNames),
             ],
             merged: merged,
             disagreements: Disagreements(entries: merged.entries),
-            coverage: CoverageTable(records: imported.records, entries: merged.entries),
+            coverage: CoverageTable(
+                records: gathering.records, entries: merged.entries, rare: merged.rare.tested),
             lists: lists
         )
+        return try install(contents, report: report)
+    }
+
+    /// Writes the dictionary, and with it the report and what is left to ask.
+    ///
+    /// - Parameters:
+    ///   - contents: What the dictionary holds.
+    ///   - report: The report, with the merge's result.
+    /// - Returns: The lines to print.
+    /// - Throws: `PipelineError`, as `run()` does.
+    private func install(_ contents: DictionaryContents, report: BuildReport) throws(PipelineError)
+        -> [String]
+    {
+        let merged = report.merged
         let target = root.appendingPathComponent(PipelineConstants.dictionaryPath)
         let size = try builder.build(contents, to: target) {
             () throws(PipelineError) in
@@ -103,8 +131,9 @@ internal struct BuildRunner {
                     proposals: merged.spellings.proposals + merged.descriptions.proposals)
         }
         return [
-            "\(PipelineConstants.dictionaryPath): \(merged.entries.count) entries, "
-                + "\(size) bytes, data version \(manifest.dataVersion)",
+            "\(PipelineConstants.dictionaryPath): "
+                + "\(merged.entries.count + merged.rare.names) entries, \(size) bytes, "
+                + "data version \(contents.dataVersion)",
             "report: \(PipelineConstants.reportPath); disagreements: "
                 + "\(PipelineConstants.disagreementsPath)",
         ]
@@ -154,19 +183,37 @@ internal struct BuildRunner {
             merger.evaluation = try EvaluationSet.read(root: root)
         }
         let chunks = try AcceptedChunks.read(root: root)
-        // D-494: the missing names are added as those of `world-names` are.
-        let missing = try DirectAnswers(list: .missingNames, root: root).answeredNames()
         merger.reviewed.worldNames = AddedNames(
-            spellings: chunks.spellings(answeredBy: .worldNames) + missing)
-        merger.reviewed.unreviewedKeys = Set(
-            missing.map(SpellingKeys.searchKey))
+            spellings: chunks.spellings(answeredBy: .worldNames))
         merger.evidence = try categoryEvidence(
             manifest: manifest, imported: imported, chunks: chunks)
         // D-495: the people of the direct calls, by name.
         let people = try DirectAnswers(list: .knownPeople, root: root).answeredNames()
         merger.evidence.knownPeople = Set(
             people.map { ExactText(SpellingKeys.mergeKey($0)) })
+        try addPeople(to: &merger, manifest: manifest)
         return merger
+    }
+
+    /// Gives the merge what Wikidata says of the well-known people: how well known they are
+    /// (D-525), and whom the app has under two spellings (D-523).
+    ///
+    /// - Parameters:
+    ///   - merger: The merge.
+    ///   - manifest: The manifest.
+    /// - Throws: `PipelineError` when a listed file is missing, unreadable, or invalid.
+    private func addPeople(to merger: inout Merger, manifest: Manifest) throws(PipelineError) {
+        let code = PipelineConstants.wikidataKnown.rawValue
+        guard manifest.sources.contains(where: { $0.code == code }) else {
+            return
+        }
+        let known = try KnownPeople(root: root, manifest: manifest)
+        merger.fame = known.fame
+        let table = try SamePeople.read(root: root)
+        let names = Set(table.rows.map { ExactText($0.name) })
+        let facts = known.people.map { (ExactText($0.name), $0) }.filter { names.contains($0.0) }
+        merger.samePeople = SamePeopleStep(
+            people: table, facts: Dictionary(facts) { first, _ in first })
     }
 
     /// The population of each place of the Census list, by its context, "<Name>, <State>",
@@ -307,7 +354,8 @@ internal struct BuildRunner {
             Data(lines.joined().utf8),
             to: root.appendingPathComponent(PipelineConstants.disagreementsPath))
         try SafeFile.write(
-            Data(AccentChange.text(report.merged.accents).utf8),
+            Data(
+                AccentChange.text(report.merged.accents + report.merged.rare.accents).utf8),
             to: root.appendingPathComponent(PipelineConstants.accentsPath))
     }
 }

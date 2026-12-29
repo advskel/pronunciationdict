@@ -126,7 +126,9 @@ internal struct InnerWords {
         -> [EntryDraft]
     {
         var known: Set<String> = []
-        for entry in others + entries {
+        // D-526: the actor Wu Jing has the letters of *Wujing*, a word of *Sha Wujing*, and is no
+        // entry of that word.
+        for entry in others + entries where !evidence.isKnownPerson(entry) {
             known.formUnion(EntryKey.keys(of: entry).map(\.key))
         }
         var holders: [String: [Holder]] = [:]

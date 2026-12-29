@@ -21,6 +21,11 @@ internal struct WordPrefixReader: EntryReading {
         return []
     }
 
+    /// No size, so that the key list grows.
+    ///
+    /// - Returns: A size of nothing.
+    internal func keyListSize() -> KeyListSize { KeyListSize() }
+
     /// A page of the keys after one.
     ///
     /// - Parameters:

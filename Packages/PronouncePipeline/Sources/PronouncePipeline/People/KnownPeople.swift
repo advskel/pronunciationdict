@@ -37,8 +37,11 @@ internal struct KnownPeople {
         /// The item.
         let item: Substring
 
-        /// The label, without what parentheses hold.
+        /// The name that is asked, without what parentheses hold.
         let name: String
+
+        /// The whole label, with a title that the name leaves out (D-526).
+        let label: String
 
         /// The Wikipedias with an article about the person.
         let articles: Int
@@ -47,9 +50,23 @@ internal struct KnownPeople {
     /// The people, the best known first, each name once.
     internal let people: [KnownPerson]
 
-    /// The searches that find the person's English article, by the person's name: another
-    /// spelling the app may have the person under.
-    private let otherKeys: [ExactText: String]
+    /// The searches that find the person's whole label and English article, by the person's
+    /// name: other spellings the app may have the person under.
+    private let otherKeys: [ExactText: [String]]
+
+    /// How well known they are, by the search keys of their names, labels, and articles' titles
+    /// (D-525).
+    internal var fame: Fame {
+        var articles: [String: Int] = [:]
+        for person in people {
+            let keys =
+                [SpellingKeys.searchKey(person.name)] + (otherKeys[ExactText(person.name)] ?? [])
+            for key in keys where !key.isEmpty {
+                articles[key] = max(articles[key] ?? 0, person.articles)
+            }
+        }
+        return Fame(articles: articles)
+    }
 
     /// Reads the answers from `data/raw/`.
     ///
@@ -103,22 +120,23 @@ internal struct KnownPeople {
         }
         var keys: Set<String> = []
         var found: [KnownPerson] = []
-        var others: [ExactText: String] = [:]
-        for person in Self.sorted(names)
+        var others: [ExactText: [String]] = [:]
+        for person in Self.sorted(names, titles: titled)
         where keys.insert(SpellingKeys.searchKey(person.name)).inserted {
             let own = lands[person.item] ?? []
             found.append(
                 KnownPerson(
                     name: person.name,
+                    label: person.label,
                     about: abouts[person.item] ?? "",
                     countries: Array(
                         Self.once(own).prefix(PipelineConstants.directPeopleCountries)),
                     articles: person.articles,
                     area: .first(of: own.map(world.area(name:)))
                 ))
-            if let title = titled[person.item] {
-                others[ExactText(person.name)] = SpellingKeys.searchKey(WikidataTable.bare(title))
-            }
+            others[ExactText(person.name)] =
+                ([person.label] + (titled[person.item].map { [WikidataTable.bare($0)] } ?? []))
+                .map(SpellingKeys.searchKey)
         }
         people = found
         otherKeys = others
@@ -126,9 +144,13 @@ internal struct KnownPeople {
 
     /// The people of some answers, the best known first.
     ///
-    /// - Parameter tables: The labels, in the order in which a person's is taken.
+    /// - Parameters:
+    ///   - tables: The labels, in the order in which a person's is taken.
+    ///   - titles: The titles of the English articles, by item.
     /// - Returns: Each person once, with a name that can be asked.
-    private static func sorted(_ tables: [WikidataTable]) -> [Person] {
+    private static func sorted(_ tables: [WikidataTable], titles: [Substring: String])
+        -> [Person]
+    {
         var seen: Set<Substring> = []
         var found: [Person] = []
         for row in tables.flatMap(\.rows) {
@@ -142,8 +164,10 @@ internal struct KnownPeople {
                 WikidataTable.label(row[WikidataTable.third]).text
                     .replacing("\\\"", with: "\""))
             let bare = WikidataTable.bare(label)
-            if isAskable(bare) {
-                found.append(Person(item: item, name: bare, articles: articles))
+            if let name = askedName(bare, title: titles[item].map(WikidataTable.bare)),
+                isAskable(name)
+            {
+                found.append(Person(item: item, name: name, label: bare, articles: articles))
             }
         }
         return found.sorted { one, other in
@@ -172,29 +196,59 @@ internal struct KnownPeople {
         return Dictionary(pairs) { first, _ in first }
     }
 
+    /// The name to ask for a label: the label itself, but for one with a digit (D-526).
+    ///
+    /// A title after a comma is left out when only it has the digit, as in *Arthur Wellesley, 1st
+    /// Duke of Wellington*. Another digit is part of the name when the person's English article
+    /// is titled so, as *50 Cent* is; else the label holds a date or a number, and is not asked.
+    ///
+    /// - Parameters:
+    ///   - label: The label, without what parentheses hold.
+    ///   - title: The title of the English article, without the same.
+    /// - Returns: The name, or nil when the label is none.
+    internal static func askedName(_ label: String, title: String?) -> String? {
+        guard label.contains(where: \.isNumber) else {
+            return label
+        }
+        let name = String(label.prefix { $0 != "," })
+        if name != label, !name.contains(where: \.isNumber) {
+            return name.trimmingSpaces
+        }
+        return label == title ? label : nil
+    }
+
     /// Whether a label is a name that the model can be asked: in Latin letters alone, without a
-    /// bar or a digit, and of at most P-GEN-13's words (R8-32).
+    /// bar, and of at most P-GEN-13's words (R8-32).
     ///
     /// - Parameter name: The label.
     /// - Returns: True when it is.
     internal static func isAskable(_ name: String) -> Bool {
         let key = SpellingKeys.searchKey(name)
-        return !key.isEmpty && !name.contains("|") && !name.contains(where: \.isNumber)
+        return !key.isEmpty && !name.contains("|")
             && name.split(separator: " ").count <= PipelineConstants.directPeopleMostWords
             && key.unicodeScalars.contains { ("a"..."z").contains($0) }
             && WritingScript.hasLatin(name) && NameLetters.isLatin(name)
             && !NameLetters.isTitle(name)
     }
 
-    /// The people that the dictionary lacks, under their own name and their article's title.
+    /// The people that the dictionary lacks (D-526).
     ///
-    /// - Parameter keys: The dictionary's search keys.
+    /// Someone is left out when the dictionary has a person of the name's, the label's, or the
+    /// article title's letters, or a name or a myth of the very words; not for another entry of
+    /// these letters, as the asteroid *Annefrank* is. A name of one word is left out for any.
+    ///
+    /// - Parameter dictionary: What the last build has.
     /// - Returns: The people, those from outside the West first, then of unknown countries, each
     ///   part with the best known first.
-    internal func missing(from keys: Set<String>) -> [KnownPerson] {
+    internal func missing(from dictionary: TakenNames) -> [KnownPerson] {
         let missing = people.filter { person in
-            !keys.contains(SpellingKeys.searchKey(person.name))
-                && !(otherKeys[ExactText(person.name)].map(keys.contains) ?? false)
+            let keys =
+                [SpellingKeys.searchKey(person.name)] + (otherKeys[ExactText(person.name)] ?? [])
+            let words = TakenNames.words(of: person.name)
+            return words.contains(" ")
+                ? !keys.contains(where: dictionary.personKeys.contains)
+                    && !dictionary.names.contains(words)
+                : !keys.contains(where: dictionary.keys.contains)
         }
         return [WorldArea.other, .unknown, .west].flatMap { area in
             missing.filter { $0.area == area }

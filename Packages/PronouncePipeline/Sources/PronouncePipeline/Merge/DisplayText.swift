@@ -38,6 +38,28 @@ internal struct DisplayText: Sendable {
         return count
     }
 
+    /// The text of a key once an entry is weighed: REQ-IDX-4's text in the form of the meaning that
+    /// the review puts first (D-457), else the one spelled as the key, else the plainest one, else
+    /// a name's over a possessive; of equals, the first in sort order (D-226, D-238).
+    ///
+    /// - Parameters:
+    ///   - own: The entry's key.
+    ///   - entry: The entry.
+    ///   - current: The text chosen so far.
+    /// - Returns: The text.
+    internal func best(for own: EntryKey, of entry: Entry, over current: String) -> String {
+        let isName = own.isFromSpelling && entry.kind == .name
+        let best = isBetter(own.text, than: current, isName: isName) ? own.text : current
+        // D-302: when the context gives the key too, it is weighed as well.
+        guard own.isFromSpelling, !entry.context.isEmpty,
+            SpellingKeys.searchKey(entry.context) == key,
+            isBetter(entry.context, than: best, isName: false)
+        else {
+            return best
+        }
+        return entry.context
+    }
+
     /// Whether one text is a better display text than another: the one that is, but for its
     /// capitals, the spelling of the meaning that the review puts first; else the one spelled
     /// exactly as the key; else that very spelling, with its capitals; else the one with fewer

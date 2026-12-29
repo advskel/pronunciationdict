@@ -164,10 +164,20 @@ internal struct KeyMatcherTests {
         }
         let list = try Self.list(keys)
         let matcher = KeyMatcher(list: list)
-        for _ in 0..<60 {
+        let spellings = keys.keys.sorted().filter { $0.count > 3 }
+        for round in 0..<100 {
             let length = Int.random(in: 3...6, using: &generator)
-            let query = String(
-                (0..<length).map { _ in letters.randomElement(using: &generator) ?? "a" })
+            var typed = (0..<length).map { _ in letters.randomElement(using: &generator) ?? "a" }
+            if round.isMultiple(of: 2), let key = spellings.randomElement(using: &generator) {
+                // A key with one letter typed two places too late, and perhaps one more slip.
+                typed = Array(key)
+                let place = Int.random(in: 0..<typed.count - 2, using: &generator)
+                typed.insert(typed.remove(at: place), at: place + 2)
+                if round.isMultiple(of: 4) {
+                    typed[Int.random(in: typed.indices, using: &generator)] = "a"
+                }
+            }
+            let query = String(typed)
             let walked =
                 wholeKeys
                 ? matcher.correctionMatches(of: query, count: list.count)

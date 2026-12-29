@@ -9,14 +9,14 @@ extension ListNamesCommand {
     /// - Parameters:
     ///   - root: The repository's folder.
     ///   - manifest: The manifest.
-    ///   - keys: The search keys of the last build.
+    ///   - taken: What the last build has.
     /// - Returns: The rows, and what to say of them.
     /// - Throws: `PipelineError` when a pinned file is missing or broken.
-    internal static func people(root: URL, manifest: Manifest, keys: Set<String>)
+    internal static func people(root: URL, manifest: Manifest, taken: TakenNames)
         throws(PipelineError) -> (rows: [String], report: [String])
     {
         let people = try KnownPeople(root: root, manifest: manifest)
-        let missing = people.missing(from: keys)
+        let missing = people.missing(from: taken)
         let rows = missing.map { person in
             DirectQuestion(name: person.name, hint: WorldCountries.line(of: person.countries)).row
         }

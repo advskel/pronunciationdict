@@ -37,12 +37,15 @@ internal struct ListNamesCommand: AsyncParsableCommand {
     /// - Throws: `PipelineError` when a source or the dictionary is missing.
     internal func run() async throws {
         let folder = URL(fileURLWithPath: root)
-        let rows = try await DirectRunner.searchKeys(root: folder)
         let manifest = try Manifest.read(root: folder)
         let (lines, report) =
             DirectList(rawValue: list) == .missingNames
-            ? try Self.names(root: folder, manifest: manifest, rows: rows)
-            : try Self.people(root: folder, manifest: manifest, keys: Set(rows.map(\.key)))
+            ? try Self.names(
+                root: folder,
+                manifest: manifest,
+                rows: try await DirectRunner.searchKeys(root: folder))
+            : try Self.people(
+                root: folder, manifest: manifest, taken: try await TakenNames(root: folder))
         let path = "\(PipelineConstants.directListFolder)/\(list).tsv"
         try SafeFile.write(
             Data(lines.map { $0 + "\n" }.joined().utf8), to: folder.appendingPathComponent(path))

@@ -33,6 +33,10 @@ extension Merger {
         /// is.
         let leads: Bool
 
+        /// For a well-known person whom only the AI says, the Wikipedias with an article; nil for
+        /// every other entry.
+        let articles: Int?
+
         /// How near its context is to its spelling.
         let nearness: Nearness
 
@@ -46,6 +50,10 @@ extension Merger {
         func precedes(_ other: Self) -> Bool {
             if rank != other.rank {
                 return rank < other.rank
+            }
+            if entry.kind == .person, other.entry.kind == .person, articles != other.articles {
+                // D-525: the text index gives these last, the best known first.
+                return other.articles.map { $0 < articles ?? .max } ?? false
             }
             if !place.hasSameSpelling(as: other.place) {
                 return place.precedes(other.place)
@@ -154,6 +162,7 @@ extension Merger {
                 rank: rank,
                 isBare: entry.isBare && entry.kind != .person,
                 leads: rank == 0 && isMainSound,
+                articles: evidence.isKnownPerson(entry) ? fame.articles(about: entry) : nil,
                 nearness: Self.nearness(of: entry),
                 sensePlace: draft.review?.place ?? 0
             )

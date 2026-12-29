@@ -61,6 +61,11 @@ internal struct KeyFailingReader: EntryReading {
         return entriesByKey[key] ?? []
     }
 
+    /// No size, so that the key list grows.
+    ///
+    /// - Returns: A size of nothing.
+    internal func keyListSize() -> KeyListSize { KeyListSize() }
+
     /// The reader's search keys after a key, in pages.
     ///
     /// - Parameters:

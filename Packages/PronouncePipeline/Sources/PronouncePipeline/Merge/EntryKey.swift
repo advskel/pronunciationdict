@@ -65,6 +65,39 @@ internal struct EntryKey: Sendable, Hashable {
         return keys
     }
 
+    /// Every search key that an entry made of a record may have, and perhaps one more (REQ-IDX-1).
+    ///
+    /// - Parameter record: The record.
+    /// - Returns: The keys.
+    internal static func texts(of record: Record) -> Set<String> {
+        var found: Set<String> = []
+        for own in [record.spelling, record.context] where !own.isEmpty {
+            found.insert(SpellingKeys.searchKey(own))
+            found.formUnion([SpellingKeys.alternateKey(own)].compactMap(\.self))
+        }
+        guard record.kind == .place else {
+            return found
+        }
+        var places = [record.spelling, record.context]
+        if !record.context.contains(PipelineConstants.regionSeparator),
+            let named = record.detail.flatMap(state(namedIn:))
+        {
+            places.append(record.spelling + PipelineConstants.regionSeparator + named)
+        }
+        for place in places {
+            var written = [place]
+            if place.hasPrefix(PipelineConstants.fort) {
+                written.append(
+                    PipelineConstants.shortFort + place.dropFirst(PipelineConstants.fort.count))
+            }
+            for full in written {
+                found.insert(SpellingKeys.searchKey(full))
+                found.formUnion([placeAlias(of: full)].compactMap(\.self))
+            }
+        }
+        return found
+    }
+
     /// The key of a US place with its state's postal abbreviation, so "peabody ma" finds
     /// Peabody, Massachusetts (REQ-IDX-1, P-KEY-4, D-114).
     ///

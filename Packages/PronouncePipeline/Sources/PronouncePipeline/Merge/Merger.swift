@@ -71,6 +71,16 @@ internal struct Merger: Sendable {
     /// The accepted answers of the review's lists `order`, `say`, and `looks` (REQ-REV-12).
     internal var reviewed = ReviewInputs.empty
 
+    /// How well known the people are (REQ-IDX-2, D-525).
+    internal var fame = Fame.empty
+
+    /// The people whom the app has under two spellings (REQ-MRG-15).
+    internal var samePeople = SamePeopleStep(people: .empty, facts: [:])
+
+    /// Wikidata's native spellings that two reviewers struck out (REQ-REV-16), beside those of the
+    /// answers above, for a merge without the answers.
+    internal var struckOut: Set<String> = []
+
     /// The evaluation set, whose same-spelling words are the review's hidden lines (REQ-REV-2).
     internal var evaluation: [EvaluationItem] = []
 
@@ -139,8 +149,8 @@ internal struct Merger: Sendable {
         let forms = drafts.map(\.entryID.form)
         drafts = EntryPlace.inOrder(drafts)
         // D-470: these are added at the end, so that they change nothing of the others.
-        let added = drafts.filter(\.isAddedName)
-        drafts.removeAll(where: \.isAddedName)
+        let added = drafts.filter(isAdded)
+        drafts.removeAll(where: isAdded)
         // REQ-MRG-11, D-400: the lookup answers these from the entries that stay.
         let possessives = PossessiveFilter.leftOut(
             among: drafts.map(\.entry), keeping: Set(evidence.possessiveBrands.keys))
@@ -152,8 +162,7 @@ internal struct Merger: Sendable {
         let addedWords = try inner.drafts(
             from: added.map(\.entry), beside: every.map(\.entry))
         // D-398: no kind changes a figure, so the figures are known before the category step.
-        let popularity = Popularity.figures(
-            of: every + added + addedWords, names: names, wordRanks: wordRanks)
+        let popularity = figures(of: every + added + addedWords)
         var outcome = try categorized(every, popularity: popularity)
         try inner.settle(&outcome, answers: categories)
         let controls = CategoryControls(
@@ -189,19 +198,6 @@ internal struct Merger: Sendable {
         result.controls = controls
         result.categoryCounts = outcome.counts
         return result
-    }
-
-    /// Whether a record is the AI's answer for a name from around the world that Wiktionary only
-    /// reconstructs, such as the Proto-Germanic *Agiþewaz*: it was asked when the importer took it
-    /// for a name of a living language, and nobody ever wrote it (D-521).
-    ///
-    /// - Parameter sourced: The record with its source.
-    /// - Returns: False for an answer of another list, and for a name that a United States list
-    ///   has, such as the surname *Wider*.
-    private func isUnwritten(_ sourced: SourcedRecord) -> Bool {
-        reconstructedNames.contains(ExactText(sourced.record.spelling))
-            && reviewed.worldNames.contains(sourced.record, source: sourced.source)
-            && names.ranks(of: sourced.record.spelling) == nil
     }
 
     /// Places records in entries, leaves out what the drop list names, and joins the pronunciations
@@ -276,7 +272,8 @@ internal struct Merger: Sendable {
                 evaluation: evaluation
             ),
             ordinaryWords: evidence.ordinaryWords,
-            phraseWords: PhraseWords(known)
+            phraseWords: PhraseWords(known),
+            evidence: evidence
         )
         .apply(to: known)
         spellings.entries = cuts.restored(spellings.entries)
@@ -292,9 +289,10 @@ internal struct Merger: Sendable {
         var pinyin = PinyinStep(list: chineseNames, names: names, drops: drops)
         let said = try pinyin.apply(to: written)
         // REQ-MRG-8, D-508, D-512: the last that changes an entry, which answers know by spelling.
-        let spelled = try accents.apply(to: said)
+        // REQ-MRG-15: after the review too, for the same reason.
+        let joined = try samePeople.apply(to: try accents.apply(to: said))
         var result = index(
-            spelled, origin: origin, leading: accents.respelled(spellings.leading))
+            joined, origin: origin, leading: accents.respelled(spellings.leading))
         result.accents = accents.changes
         result.nativesLeftOut = told.leftOut
         result.pinyin = pinyin.counts

@@ -26,6 +26,10 @@ public enum DictionaryWriter {
         }
         do {
             let queue = try DatabaseQueue(path: url.path)
+            if let names = contents.rareNames {
+                try queue.writeWithoutTransaction { try RareNameFile.attach(names, to: $0) }
+            }
+            // REQ-DB-7: one transaction, since the file counts them.
             try queue.write { database in
                 for statement in DictionarySchema.statements {
                     try database.execute(sql: statement)
@@ -33,10 +37,15 @@ public enum DictionaryWriter {
                 try insert(contents, sourceIDs: sourceIDs, into: database)
             }
             try queue.writeWithoutTransaction { database in
+                if contents.rareNames != nil {
+                    try RareNameFile.detach(from: database)
+                }
                 try database.execute(sql: "INSERT INTO entry_fts(entry_fts) VALUES('optimize')")
                 try database.execute(sql: "VACUUM")
             }
             try queue.close()
+        } catch let error as DictionaryWriteError {
+            throw error
         } catch {
             throw .database(String(describing: error))
         }
@@ -128,28 +137,6 @@ public enum DictionaryWriter {
         }
     }
 
-    /// The entries that a row of `rare_name` holds whole, by their key (REQ-DB-11).
-    ///
-    /// - Parameter contents: What the dictionary holds, already checked.
-    /// - Returns: The rows.
-    private static func rareNames(in contents: DictionaryContents) -> [StoredKey: RareName] {
-        var entriesPerKey: [StoredKey: Int] = [:]
-        for key in contents.entries.flatMap(\.keys) {
-            entriesPerKey[StoredKey(key), default: 0] += 1
-        }
-        // The check found each key once.
-        let rows = Dictionary(
-            uniqueKeysWithValues: contents.searchKeys.map { (StoredKey($0.key), $0) })
-        var found: [StoredKey: RareName] = [:]
-        for item in contents.entries where item.keys.count == 1 {
-            let key = StoredKey(item.keys[0])
-            if entriesPerKey[key] == 1, let row = rows[key], let name = RareName(item, row: row) {
-                found[key] = name
-            }
-        }
-        return found
-    }
-
     /// Inserts every row, in the fixed order of REQ-DB-7.
     ///
     /// - Parameters:
@@ -180,7 +167,7 @@ public enum DictionaryWriter {
                 ]
             )
         }
-        let rare = rareNames(in: contents)
+        let rare = RareNameFile.rows(of: contents.entries, searchKeys: contents.searchKeys)
         var pronCount = 0
         let common = contents.entries.filter { rare[StoredKey($0.keys[0])] == nil }
         for (index, item) in common.sorted(by: { $0.sort < $1.sort }).enumerated() {
@@ -205,25 +192,28 @@ public enum DictionaryWriter {
                     """,
                 arguments: [row.key, row.popularity, row.display, row.isListed])
         }
-        try insertFacts(of: contents, into: database)
+        let gathered = try contents.rareNames.map { _ in try RareNameFile.copy(into: database) }
+        try insertFacts(of: contents, gathered: gathered, into: database)
     }
 
     /// Inserts the `meta` rows (REQ-DB-2); the counts are of every entry, the rare names' too.
     ///
     /// - Parameters:
     ///   - contents: What the dictionary holds.
+    ///   - gathered: What the file of rare names held, if there is one.
     ///   - database: The new file's connection.
     /// - Throws: An error of SQLite.
-    private static func insertFacts(of contents: DictionaryContents, into database: Database)
-        throws
-    {
+    private static func insertFacts(
+        of contents: DictionaryContents, gathered: RareNameFile.Totals?, into database: Database
+    ) throws {
+        let prons = contents.entries.reduce(0) { $0 + $1.entry.pronunciations.count }
         let meta = [
             StoreConstants.schemaVersionKey: String(StoreConstants.schemaVersion),
             StoreConstants.dataVersionKey: contents.dataVersion,
             StoreConstants.licenseKey: StoreConstants.license,
-            StoreConstants.entryCountKey: String(contents.entries.count),
-            StoreConstants.pronCountKey: String(
-                contents.entries.reduce(0) { $0 + $1.entry.pronunciations.count }),
+            StoreConstants.entryCountKey: String(
+                contents.entries.count + (gathered?.names ?? 0)),
+            StoreConstants.pronCountKey: String(prons + (gathered?.pronunciations ?? 0)),
         ]
         for (key, value) in meta.sorted(by: { $0.key < $1.key }) {
             try database.execute(
@@ -233,8 +223,11 @@ public enum DictionaryWriter {
 
     /// Inserts one entry, its keys, and its full-text row (REQ-DB-4, REQ-DB-6).
     ///
+    /// Its `sort` is its row id, its place among the entries, so that no rare name, wherever it
+    /// was gathered, changes it (REQ-DB-7).
+    ///
     /// - Parameters:
-    ///   - item: The entry with its `sort` and keys.
+    ///   - item: The entry with its keys.
     ///   - rowID: The entry's row id.
     ///   - database: The new file's connection.
     /// - Throws: An error of SQLite.
@@ -247,7 +240,7 @@ public enum DictionaryWriter {
                 """,
             arguments: [
                 rowID, entry.spelling, entry.kind.code, entry.context, entry.detail,
-                entry.isDetailFromAI, PronunciationTag.text(of: entry.sense), item.sort,
+                entry.isDetailFromAI, PronunciationTag.text(of: entry.sense), rowID,
             ]
         )
         for key in Set(item.keys.map(StoredKey.init)).sorted().map(\.text) {

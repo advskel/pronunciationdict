@@ -20,6 +20,9 @@ internal struct ReviewStep {
     /// How each word of a phrase is said alone (D-466).
     internal let phraseWords: PhraseWords
 
+    /// What tells the well-known people of the direct calls, who get no second look (D-503).
+    internal var evidence = CategoryEvidence()
+
     /// Lists a spelling among those to ask about.
     ///
     /// - Parameters:
@@ -82,7 +85,10 @@ internal struct ReviewStep {
         var candidates = ReviewControlCandidates(facts: facts, entries: entries)
         // What stands in place of an entry; an entry without a line here stays.
         var replaced: [Int: [Entry]] = [:]
-        let groups = Dictionary(grouping: entries.indices) { index in
+        // D-526: the hero Song Jiang has the letters of the place *Songjiang*, whose answer knows
+        // that spelling without him.
+        let asked = entries.indices.filter { !evidence.isKnownPerson(entries[$0]) }
+        let groups = Dictionary(grouping: asked) { index in
             SpellingKeys.searchKey(entries[index].spelling)
         }
         for (key, places) in groups {

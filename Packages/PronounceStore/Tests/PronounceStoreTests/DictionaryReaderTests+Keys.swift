@@ -21,6 +21,20 @@ extension DictionaryReaderTests {
     }
 
     @Test
+    internal func `REQ-READ-2 the size of the listed keys is that of their bytes`() async throws {
+        let reader = try Self.sample()
+        let listed = try await reader.searchKeys(after: nil, limit: Int.max)
+        let texts = listed.filter { $0.display != $0.key }.map(\.display.utf8.count)
+        #expect(!texts.isEmpty)
+        #expect(
+            try await reader.keyListSize()
+                == KeyListSize(
+                    count: listed.count,
+                    keyBytes: listed.map(\.key.utf8.count).reduce(0, +),
+                    displayBytes: texts.reduce(0, +)))
+    }
+
+    @Test
     internal func `REQ-READ-6 keys by prefix, most popular, then shortest, then code points`()
         async throws
     {

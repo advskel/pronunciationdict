@@ -36,15 +36,29 @@ internal struct CoverageTable {
     /// The sources that gave a record, in rank order: what the `all` column holds.
     private let sources: [SourceCode]
 
-    /// Makes the columns from the records and the merged entries.
+    /// Makes the columns from the records and the merged entries, none of them merged in batches.
     ///
     /// - Parameters:
     ///   - records: Every record with its source.
     ///   - entries: The merged entries.
     internal init(records: [SourcedRecord], entries: [IndexedEntry]) {
+        self.init(records: records, entries: entries, rare: [])
+    }
+
+    /// Makes the columns from the records and the merged entries.
+    ///
+    /// - Parameters:
+    ///   - records: Every record with its source.
+    ///   - entries: The merged entries.
+    ///   - rare: The spellings of the names merged in batches that a test list asks about.
+    internal init(records: [SourcedRecord], entries: [IndexedEntry], rare: Set<String>) {
         var bySource: [SourceCode: Set<String>] = [:]
         for sourced in records {
             bySource[sourced.source, default: []].insert(sourced.record.spelling.lowercased())
+        }
+        if !rare.isEmpty {
+            // Only the AI gives these names.
+            bySource[PipelineConstants.generated, default: []].formUnion(rare)
         }
         let ranked = PipelineConstants.sourcesByRank.filter { bySource[$0] != nil }
         var built = ranked.map { (title: $0.rawValue, spellings: bySource[$0] ?? []) }
@@ -68,10 +82,27 @@ internal struct CoverageTable {
             let union = measured.reduce(into: Set<String>()) { $0.formUnion(bySource[$1] ?? []) }
             built.append((title: Self.fiveTitle, spellings: union))
         }
-        let all = Set(entries.map { $0.entry.spelling.lowercased() })
+        let all = Set(entries.map { $0.entry.spelling.lowercased() }).union(rare)
         built.append((title: Self.allTitle, spellings: all))
         columns = built
         sources = ranked
+    }
+
+    /// The spellings that some lists ask about, and the words of their places, in small letters.
+    ///
+    /// - Parameter lists: The lists.
+    /// - Returns: The spellings.
+    internal static func asked(by lists: [TestList]) -> Set<String> {
+        var asked: Set<String> = []
+        for list in lists {
+            for item in list.items.map({ $0.lowercased() }) {
+                asked.insert(item)
+                if list.isPlace {
+                    asked.formUnion(item.split { wordSeparators.contains($0) }.map(String.init))
+                }
+            }
+        }
+        return asked
     }
 
     /// The family of a source (P-SRC).

@@ -126,6 +126,32 @@ internal struct ReferenceDistance {
             let added = length == 1 + 1 ? changed : 0
             cost = min(cost, table[count - 1 - 1][length - 1 - 1][edits - 1] + cheap + added)
         }
-        return min(cost, Self.unreachable)
+        return min(cost, moved(count, length, edits, changed: changed), Self.unreachable)
+    }
+
+    /// The cost of a cell by one letter typed two places from where it belongs (D-507).
+    ///
+    /// - Parameters:
+    ///   - count: How many of the query's code points.
+    ///   - length: How many of the key's.
+    ///   - edits: How many edits.
+    ///   - changed: What a changed first letter adds.
+    /// - Returns: The cost, or unreachable when the last three letters are no such slip.
+    private func moved(_ count: Int, _ length: Int, _ edits: Int, changed: Int) -> Int {
+        let turned = 3
+        guard edits > 0, count >= turned, length >= turned else {
+            return Self.unreachable
+        }
+        let slip = Array(typed[count - turned..<count])
+        let right = Array(letters[length - turned..<length])
+        // The first letter typed last, or the last typed first.
+        guard
+            slip == Array(right.dropFirst()) + right.prefix(1)
+                || slip == right.suffix(1) + Array(right.dropLast())
+        else {
+            return Self.unreachable
+        }
+        return table[count - turned][length - turned][edits - 1] + KitConstants.editCost
+            + (length == turned ? changed : 0)
     }
 }

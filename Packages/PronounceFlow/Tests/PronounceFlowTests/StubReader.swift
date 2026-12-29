@@ -72,6 +72,11 @@ internal struct StubReader: EntryReading {
         return entriesByKey[key] ?? []
     }
 
+    /// No size, so that the key list grows.
+    ///
+    /// - Returns: A size of nothing.
+    internal func keyListSize() -> KeyListSize { KeyListSize() }
+
     /// A page of the stub's keys after one.
     ///
     /// - Parameters:

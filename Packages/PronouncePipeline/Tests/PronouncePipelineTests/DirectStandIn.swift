@@ -25,6 +25,9 @@ internal struct DirectStandIn {
     /// The most chunks.
     internal var chunks: Int?
 
+    /// Whether the names without an answer are asked once more.
+    internal var isLastAsking = false
+
     /// The calls at once.
     internal var callsAtOnce = 2
 
@@ -157,7 +160,7 @@ internal struct DirectStandIn {
             pause: { log.add(pause: $0) },
             report: { log.add(report: $0) }
         )
-        try await runner.run(Self.questions(count), count: chunks)
+        try await runner.run(Self.questions(count), count: chunks, isLastAsking: isLastAsking)
         return log
     }
 }

@@ -37,9 +37,16 @@ public struct SearchKeyList: Sendable {
             + (keyStarts.capacity + displayStarts.capacity) * MemoryLayout<UInt32>.stride
     }
 
-    /// Makes an empty list.
-    public init() {
-        // The stored properties start empty.
+    /// Makes an empty list with room for its keys, taken once: a list that grows is copied again
+    /// and again, and holds up to a third more than it needs (P-DEV-6).
+    ///
+    /// - Parameter size: How much the list will hold; one that is too small only grows.
+    public init(reserving size: KeyListSize = KeyListSize()) {
+        keyBytes.reserveCapacity(size.keyBytes)
+        keyStarts.reserveCapacity(size.count + 1)
+        popularities.reserveCapacity(size.count)
+        displayBytes.reserveCapacity(size.displayBytes)
+        displayStarts.reserveCapacity(size.count + 1)
     }
 
     /// Adds a key after the last one.
@@ -66,15 +73,6 @@ public struct SearchKeyList: Sendable {
             displayBytes.append(contentsOf: display.utf8)
         }
         displayStarts.append(UInt32(displayBytes.count))
-    }
-
-    /// Frees the room kept for more keys, once the last is added.
-    public mutating func finish() {
-        keyBytes = keyBytes.withUnsafeBufferPointer { Array($0) }
-        keyStarts = keyStarts.withUnsafeBufferPointer { Array($0) }
-        popularities = popularities.withUnsafeBufferPointer { Array($0) }
-        displayBytes = displayBytes.withUnsafeBufferPointer { Array($0) }
-        displayStarts = displayStarts.withUnsafeBufferPointer { Array($0) }
     }
 
     /// The key at a place in the list.
@@ -115,22 +113,16 @@ public struct SearchKeyList: Sendable {
         keyBytes[Int(keyStarts[index])..<Int(keyStarts[index + 1])]
     }
 
-    /// The length in bytes of the key at a place.
+    /// Gives the bytes of every key to a search, without a copy.
     ///
-    /// - Parameter index: The place.
-    /// - Returns: The length.
-    internal func keyByteCount(at index: Int) -> Int {
-        Int(keyStarts[index + 1] &- keyStarts[index])
-    }
-
-    /// One byte of the key at a place.
-    ///
-    /// - Parameters:
-    ///   - index: The place.
-    ///   - offset: The byte's offset, inside the key.
-    /// - Returns: The byte.
-    internal func keyByte(at index: Int, offset: Int) -> UInt8 {
-        keyBytes[Int(keyStarts[index]) + offset]
+    /// - Parameter body: The search.
+    /// - Returns: What the search returns.
+    internal func withKeyBytes<Result>(_ body: (KeyBytes) -> Result) -> Result {
+        keyBytes.withUnsafeBufferPointer { bytes in
+            keyStarts.withUnsafeBufferPointer { starts in
+                body(KeyBytes(bytes: bytes, starts: starts))
+            }
+        }
     }
 
     /// The number of code points in the key at a place in the list, its length for ranking

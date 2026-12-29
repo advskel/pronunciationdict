@@ -33,6 +33,10 @@ internal struct AskCommand: AsyncParsableCommand {
     @Option(help: "How many calls run at once.")
     internal var atOnce = PipelineConstants.directCallsAtOnce
 
+    /// Whether to ask those without an answer.
+    @Flag(help: "Ask once more only the names that were asked before and have no answer.")
+    internal var unanswered = false
+
     /// The program to call.
     @Option(help: "The program to call.")
     internal var program = "claude"
@@ -98,6 +102,6 @@ internal struct AskCommand: AsyncParsableCommand {
         let questions = DirectQuestion.list(
             try DirectRunner.text(
                 "\(PipelineConstants.directListFolder)/\(asked.rawValue).tsv", root: folder))
-        try await runner.run(questions, count: chunks)
+        try await runner.run(questions, count: chunks, isLastAsking: unanswered)
     }
 }

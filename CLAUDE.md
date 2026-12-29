@@ -80,7 +80,7 @@ swift run  --package-path Packages/PronouncePipeline pronounce-pipeline fetch [s
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline fetch wikipedia --crawl   # a new Wikipedia snapshot, about an hour (D-155); pin its hash in data/sources.json
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline fetch openalex --crawl   # new counts of name words from 74 GB of OpenAlex's files, about half an hour; goes on where it stopped; also `fetch wikidata_everyone --crawl` (REQ-SRC-5)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline import <source>    # data/work/<source>.jsonl and .rejects.tsv; wiktionary streams 3 GB, about 5 minutes in release
-swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline build   # App/Resources/dictionary.sqlite, data/out/report.md; about 15 minutes and 18 GB of memory
+swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline build   # App/Resources/dictionary.sqlite, data/out/report.md; about 16 minutes and 12 to 16 GB of memory; the missing names in batches
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline fixture   # data/fixtures/dictionary.sqlite, from the files beside it; commit both after changing a fixture record
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline report    # prints the last build's report
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline evaluate --engine small-model   # scores the small model on data/eval/testset.jsonl into data/eval/results/<date>/
@@ -94,7 +94,7 @@ swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --h
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --unanswered <chunk>   # a waiting chunk's lines no part answers yet, after a cut-off (D-314)
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-generated <chunk>   # judges a chunk's parts (P-GEN-4); accepted: data/generated/<chunk>.jsonl and log.jsonl
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline list-names <list>   # after a build: missing-names or known-people, what the direct calls still have to ask, under data/work/direct/ (REQ-GEN-14, -15)
-swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline ask <list>   # asks the AI for a list in direct calls, checks and keeps the answers in data/direct/ (REQ-GEN-12); --help for the share of the week it may use
+swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline ask <list>   # asks the AI for a list in direct calls, checks and keeps the answers in data/direct/ (REQ-GEN-12); --help for the share of the week it may use, --unanswered for a last asking
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline categories --count <n>   # after a build: chunks of what it left to sort into kinds, under data/work/categories/ (REQ-CAT-6); --unanswered <chunk> for a waiting one
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-categories <chunk>   # judges a chunk's kinds (P-CAT-4); accepted: data/categories/<chunk>.jsonl and log.jsonl
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline review senses --count <n>   # after a build: chunks of words whose sounds to sort by part of speech, under data/work/review/ (REQ-REV-2)

@@ -75,6 +75,9 @@ extension PipelineConstants {
     /// Where the lists of direct calls wait, one file each (`05` §1).
     internal static let directListFolder = "data/work/direct"
 
+    /// The rare names of a build under way, removed at its end (REQ-DB-11).
+    internal static let rareNamesPath = "\(workFolder)/rare-names.sqlite"
+
     /// The instructions, the hidden names, and the accepted answers of the direct calls.
     internal static let directFolder = "data/direct"
 
@@ -93,6 +96,21 @@ extension PipelineConstants {
 
     /// Wikidata's people with articles in ten or more Wikipedias (D-495).
     internal static let wikidataKnown = SourceCode(rawValue: "wikidata_known")
+
+    /// D-495: the fewest Wikipedias with an article about a well-known person.
+    internal static let knownArticles = 10
+
+    /// P-SRCH-7: how much more popular ten times as many Wikipedias make a person (D-525).
+    internal static let famePerDecade = 30.0
+
+    /// P-SRCH-7: the most popular that a person is, under the 110 of a common word (D-525).
+    internal static let mostFame = 109
+
+    /// The people whom the app has under another spelling than Wikidata (D-523).
+    internal static let samePeoplePath = "\(directFolder)/same-people.tsv"
+
+    /// The columns of that table.
+    internal static let samePeopleColumns = ["name", "app", "reason"]
 
     /// P-GEN-13: a second country is named when the first has at most this many times its people.
     internal static let directCountryShare = 3

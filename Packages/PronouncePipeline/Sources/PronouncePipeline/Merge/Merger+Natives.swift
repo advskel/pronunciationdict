@@ -25,7 +25,7 @@ extension Merger {
         return NativePlacer(
             records: native,
             origins: nameOrigins,
-            struckOut: reviewed.natives.struckOut(by: reviewed.looks)
+            struckOut: struckOut.union(reviewed.natives.struckOut(by: reviewed.looks))
         )
     }
 

@@ -63,20 +63,24 @@ internal struct DirectRunner: Sendable {
     /// Says what happened.
     internal let report: @Sendable (String) -> Void
 
-    /// Asks the names that have no answer yet, in the list's order.
+    /// Asks the names that no file has yet, in the list's order, or once more those that were
+    /// asked and have no answer.
     ///
     /// The first chunk goes alone, so that a limit already used up costs one call.
     ///
     /// - Parameters:
     ///   - questions: The list.
     ///   - count: The most chunks, or nil for all.
+    ///   - isLastAsking: Whether to ask those without an answer.
     /// - Throws: `PipelineError` when a file cannot be read.
-    internal func run(_ questions: [DirectQuestion], count: Int?) async throws(PipelineError) {
+    internal func run(_ questions: [DirectQuestion], count: Int?, isLastAsking: Bool)
+        async throws(PipelineError)
+    {
         if let removed = try answers.removeUnlogged() {
             report("\(removed) had no line in the log: removed, and its names are asked again")
         }
-        let done = try answers.askedNames()
-        let left = questions.filter { !done.contains(ExactText($0.name)) }
+        let known = isLastAsking ? try answers.unansweredNames() : try answers.askedNames()
+        let left = questions.filter { known.contains(ExactText($0.name)) == isLastAsking }
         report("\(list.rawValue): \(left.count) of \(questions.count) names to ask")
         var waiting = chunks(of: left, count: count)[...]
         // A chunk gets its number when it is saved, so that no failure leaves a gap.

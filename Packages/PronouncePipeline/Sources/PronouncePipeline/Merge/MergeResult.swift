@@ -9,6 +9,10 @@ internal struct MergeResult: Sendable, Hashable {
     /// One row for each distinct key, in key order (REQ-DB-5).
     internal let searchKeys: [SearchKeyRow]
 
+    /// What was merged in batches and is in a file of rare names instead of the entries
+    /// (REQ-DB-11).
+    internal var rare = RareTotals()
+
     /// How many original-language pronunciations were left out because their entry has no
     /// American pronunciation (A-8, D-150).
     internal var originalsLeftOut = 0

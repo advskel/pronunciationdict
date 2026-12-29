@@ -92,6 +92,15 @@ internal enum ShortAnswer: Equatable, Sendable {
         (line.components(separatedBy: separator).first ?? "").trimmingSpaces
     }
 
+    /// The language of the native form that a saved line gives.
+    ///
+    /// - Parameter line: The line, already checked when it was saved.
+    /// - Returns: Its tag, or nothing.
+    internal static func language(of line: String) -> String {
+        let fields = line.components(separatedBy: separator)
+        return fields.count == fieldCount ? fields[languagePlace].trimmingSpaces : ""
+    }
+
     /// Whether a saved line gives a pronunciation.
     ///
     /// - Parameter line: The line, already checked when it was saved.

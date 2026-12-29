@@ -82,9 +82,40 @@ extension KeyMatcherTests {
 
     @Test
     internal func `REQ-SRCH-3 a letter takes part in at most one edit (D-285)`() throws {
-        // Two swaps sharing the n would cost 1.0; one deletion and one insertion cost 2.0.
-        let matcher = KeyMatcher(list: try Self.list(["testing": 100]))
-        #expect(matcher.correctionMatches(of: "tesntig", count: 1).map(\.cost) == [4])
+        // A swap and a slip of the swapped t to r would cost 1.0; a t left out and a second r typed
+        // cost 1.5.
+        let matcher = KeyMatcher(list: try Self.list(["start": 100]))
+        #expect(matcher.correctionMatches(of: "sarrt", count: 1).map(\.cost) == [3])
+    }
+
+    @Test(
+        arguments: [
+            // Two places to the right and to the left, at a word's end and in its middle.
+            (["lechitin", "lecithin"], 2), (["tesntig", "testing"], 2), (["wrigth", "wright"], 1),
+            (["aldofo", "adolfo"], 2), (["worcesert", "worcester"], 2),
+            // Its first letter changes too, once.
+            (["orwcester", "worcester"], 3), (["rwocester", "worcester"], 3),
+            // Three places are two edits, or two moves.
+            (["worctere", "worcester"], nil), (["lehitcin", "lecithin"], 4),
+            // Beside a swap, and beside a letter left out.
+            (["lechitni", "lecithin"], 3), (["lechitn", "lecithin"], 4),
+        ] as [([String], Int?)])
+    internal func `P-SRCH-4 a letter typed two places from where it belongs costs 1.0 (D-507)`(
+        words: [String], cost: Int?
+    ) throws {
+        let matcher = KeyMatcher(list: try Self.list([words[1]: 100]))
+        #expect(matcher.correctionMatches(of: words[0], count: 1).first?.cost == cost)
+        #expect(ReferenceDistance.cost(of: words[0], wholeKey: words[1]) == cost)
+    }
+
+    @Test
+    internal func `D-507 a moved letter is one edit, so three letters may have one`() throws {
+        let matcher = KeyMatcher(list: try Self.list(["cat": 100, "tack": 90]))
+        // "atc" is *cat* with its c typed last, at 1.0, and a changed first letter.
+        #expect(matcher.correctionMatches(of: "atc", count: 1).map(\.text) == ["cat"])
+        #expect(matcher.correctionMatches(of: "atc", count: 1).map(\.cost) == [3])
+        // As the beginning of a key too: *tack* costs a letter left out.
+        #expect(matcher.typoMatches(of: "act", count: 2).map(\.cost) == [2, 3])
     }
 
     @Test
@@ -95,13 +126,20 @@ extension KeyMatcherTests {
             let key = "abcdf" + String(repeating: "0", count: 4 - number.count) + number
             try list.append(key: key, popularity: 1, display: key)
         }
+        var numbers = SearchKeyList()
+        for index in 0..<2_000 {
+            let key = "0000" + String(UnicodeScalar(UInt32(0x4E00 + index)) ?? "x")
+            try numbers.append(key: key, popularity: 1, display: key)
+        }
         let matcher = KeyMatcher(list: list)
         #expect(matcher.typoMatches(of: "abcdg", count: 2_000).count == 1_500)
+        let whole = KeyMatcher(list: numbers)
+        #expect(whole.correctionMatches(of: "0000", count: 2_000).count > 1_024)
         let cancelled = await Task {
             withUnsafeCurrentTask { task in task?.cancel() }
             return (
                 matcher.typoMatches(of: "abcdg", count: 2_000),
-                matcher.correctionMatches(of: "abcdf000", count: 2_000)
+                whole.correctionMatches(of: "0000", count: 2_000)
             )
         }.value
         #expect(cancelled.0.isEmpty)

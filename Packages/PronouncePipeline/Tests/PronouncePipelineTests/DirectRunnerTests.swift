@@ -58,6 +58,18 @@ internal struct DirectRunnerTests {
         #expect(try DirectStandIn.saved(in: root.url).last == "Balaaa|?|||")
         let second = try await DirectStandIn().run(20, in: root.url, answer: without)
         #expect(second.calls.isEmpty)
+        // Only a run for them asks it once more, and an answer ends that.
+        let last = try await DirectStandIn(isLastAsking: true).run(20, in: root.url) { lines, _ in
+            DirectStandIn.reply(lines.map(DirectStandIn.answer))
+        }
+        #expect(last.calls.map(\.count) == [11])
+        let answers = DirectAnswers(list: .missingNames, root: root.url)
+        #expect(try answers.unansweredNames().isEmpty)
+        #expect(try answers.records().count == 20)
+        let none = try await DirectStandIn(isLastAsking: true).run(20, in: root.url) { lines, _ in
+            DirectStandIn.reply(lines.map(DirectStandIn.answer))
+        }
+        #expect(none.calls.isEmpty)
     }
 
     @Test
