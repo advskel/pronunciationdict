@@ -2822,7 +2822,7 @@ JMnedict's license asks of every later update (D-496).
   `data/out/accents.tsv`*
 - [x] Approved fixes made with regression tests; the gate green. *All but R8-34,
   which M35's planning takes; what the owner chose for R8-11 is built but for a
-  part that contradicts itself (O-311)*
+  part that contradicted itself, which the owner has since dropped (D-522)*
 - [ ] After the owner's test, each at the owner's word: the push, the new
   build on TestFlight, and version 1.0's first update, with the numbers of its
   listing and the dictionary attached to a release (REQ-LIC-3)
@@ -2892,9 +2892,7 @@ the lists; D-507's cost, against the plain reference of the matcher's
 tests.
 
 **Decisions:** whether D-507 holds for a slip in a phrase and for the hint
-above a rare name (P-SRCH-12, -13); what becomes of the 361 leaders of R8-34; and
-O-311, from which share of its bearers a spelling of Wikidata counts for an English
-name, if it is not answered before. The share of the week's limit is the owner's
+above a rare name (P-SRCH-12, -13), and what becomes of the 361 leaders of R8-34. The share of the week's limit is the owner's
 to say when it begins; the agent suggests 80%.
 
 **Setup:** the owner's: about half of one week's limit (D-502; if the

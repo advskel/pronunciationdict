@@ -28,7 +28,7 @@ is ever written here (D-434).
   **Instead:** the first command of any loop over more than 1,000 items is the same loop over 100, with `time`.
 - **An example in a question to the owner was false.** The question on English names with a foreign line (R8-11) offered
   "at least one in ten of the name's bearers" and said that *Michael* would keep Hebrew. Nobody had looked: 70 of
-  63,225 people named Michael have it. The owner chose what cannot be built as chosen, and O-311 asks again.
+  63,225 people named Michael have it. The owner chose what cannot be built as chosen, and had to be asked again (D-522).
   **Instead:** before a rule is put to the owner, run it over the data, and check each example that the question names
   against the result, those that are to stay as well as those that go.
 - **Two counts given to the owner left out the rare names.** "Up to 735 names lose their accent" and "1,070 names lost
