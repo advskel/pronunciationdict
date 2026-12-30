@@ -13,7 +13,11 @@ internal struct SamePeopleStep {
         internal let entries: [Entry]
 
         /// The further spellings that find an entry, by its place.
-        internal let further: [Int: [String]]
+        internal var further: [Int: [String]]
+
+        /// The title of the article about a person whom Wikidata names otherwise, by the entry's
+        /// place: a name as well known as its own (REQ-MRG-16).
+        internal var titles: [Int: String] = [:]
 
         /// The search keys that an entry does not get from its context, by its place, since the
         /// whole name has an entry that says more (REQ-MRG-16).

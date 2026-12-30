@@ -44,14 +44,28 @@ internal enum GeneratedImporter {
         guard !answers.isEmpty else {
             return []
         }
-        let people = try KnownPeople(root: root, manifest: Manifest.read(root: root)).people
-        let known = Dictionary(people.map { (ExactText($0.name), $0) }) { first, _ in first }
+        let people = try KnownPeople(root: root, manifest: Manifest.read(root: root))
+        let known = Dictionary(people.people.map { (ExactText($0.name), $0) }) { first, _ in first }
+        let spellings = ArticleSpelling(
+            of: answers.map(\.spelling),
+            titles: people.titles,
+            people: Set(known.keys),
+            except: try SamePeople.read(root: root)
+        )
         var records: [Record] = []
-        for answer in answers {
-            let person = known[ExactText(answer.spelling)]
+        for answer in answers where !spellings.replaced.contains(ExactText(answer.spelling)) {
+            let spelling = spellings.spelling(of: answer.spelling)
+            let person =
+                known[ExactText(answer.spelling)]
+                ?? spellings.asked[ExactText(spelling)].flatMap { known[ExactText($0)] }
+            let isWhole = person.map { ExactText($0.label) == ExactText($0.name) } ?? true
             records.append(
                 try Self.person(
-                    answer, label: person?.label ?? answer.spelling, about: person?.about ?? ""))
+                    answer,
+                    spelled: spelling,
+                    label: isWhole ? spelling : person?.label ?? spelling,
+                    about: person?.about ?? ""
+                ))
         }
         return records
     }
@@ -63,17 +77,18 @@ internal enum GeneratedImporter {
     ///
     /// - Parameters:
     ///   - answer: The answer, a `name`.
+    ///   - spelling: How the person is spelled (D-537).
     ///   - label: Wikidata's label, the context: the name, perhaps with a title (D-526).
     ///   - about: Wikidata's description; empty when it has none.
     /// - Returns: The record.
     /// - Throws: `PipelineError.mergeFailed` for one that breaks a rule, so that none is lost
     ///   unseen.
-    internal static func person(_ answer: Record, label: String, about: String)
-        throws(PipelineError) -> Record
-    {
+    internal static func person(
+        _ answer: Record, spelled spelling: String, label: String, about: String
+    ) throws(PipelineError) -> Record {
         do {
             return try Record(
-                spelling: answer.spelling,
+                spelling: spelling,
                 kind: .person,
                 pronunciations: answer.pronunciations.filter { said in
                     !said.ipa.isEmpty || said.written != nil

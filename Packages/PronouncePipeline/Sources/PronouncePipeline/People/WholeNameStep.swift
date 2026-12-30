@@ -8,25 +8,18 @@ import PronounceKit
 /// name, *Symere Bysil* of Lil Uzi Vert, stays beside it. Like `SamePeopleStep`, it comes after the
 /// review, whose answers know an entry by its spelling and its sounds.
 internal struct WholeNameStep {
-    /// A name that the AI says whole.
-    private struct Whole {
-        /// The place of its entry.
-        let place: Int
-
-        /// The search keys by which the person is known: the name, the label, and the title of the
-        /// English article.
-        let keys: Set<String>
-    }
-
     /// The mark of the main stress.
     private static let main = "ˈ"
 
     /// The mark of a secondary stress.
     private static let secondary = "ˌ"
 
-    /// The label and the English article's title of each person of Wikidata, as search keys, by
-    /// name.
-    internal let otherKeys: [ExactText: [String]]
+    /// The title of the English article about each person of Wikidata, by name.
+    internal let articles: [ExactText: String]
+
+    /// The name by which a person was asked, by the spelling that is shown, where the two differ
+    /// (D-537).
+    internal let asked: [ExactText: String]
 
     /// What tells the well-known people whom only the AI says.
     internal let evidence: CategoryEvidence
@@ -68,44 +61,60 @@ internal struct WholeNameStep {
         return isLast ? String(sound) : String(sound.replacing(main, with: secondary))
     }
 
+    /// The texts by which a source may know a person, each as it is in small letters: the name, the
+    /// label, and the title of the article, with its parentheses, since *Jim Jordan (actor)* is not
+    /// the best known Jim Jordan.
+    ///
+    /// - Parameter entry: The whole name.
+    /// - Returns: The texts.
+    private func texts(of entry: Entry) -> [String] {
+        [entry.spelling, entry.context, articles[ExactText(entry.spelling)] ?? ""]
+            .filter { !$0.isEmpty }
+            .map(SpellingKeys.mergeKey)
+    }
+
     /// Applies the step.
     ///
     /// - Parameter outcome: The entries, in `sort` order, with their further spellings.
     /// - Returns: The same with the whole names fitted; each part of one without the whole name's
     ///   keys.
     internal func apply(to outcome: SamePeopleStep.Outcome) -> SamePeopleStep.Outcome {
+        var outcome = outcome
         var entries = outcome.entries
-        var further = outcome.further
-        var covered = outcome.covered
-        var wholes: [String: Whole] = [:]
+        var wholes: [ExactText: Int] = [:]
         for (place, entry) in entries.enumerated() where evidence.isKnownPerson(entry) {
-            let keys = Set(
-                [entry.spelling, entry.context].map(SpellingKeys.searchKey)
-                    + (otherKeys[ExactText(entry.spelling)] ?? []))
-            for key in keys where wholes[key] == nil {
-                wholes[key] = Whole(place: place, keys: keys)
+            if let name = asked[ExactText(entry.spelling)] {
+                outcome.further[place, default: []].append(name)
+            }
+            for text in texts(of: entry) where wholes[ExactText(text)] == nil {
+                wholes[ExactText(text)] = place
             }
         }
         for (place, entry) in entries.enumerated()
         where entry.kind == .person && !entry.context.isEmpty && !evidence.isKnownPerson(entry) {
-            let name = WikidataTable.bare(entry.context)
-            guard let whole = wholes[SpellingKeys.searchKey(name)] else {
+            guard let whole = wholes[ExactText(SpellingKeys.mergeKey(entry.context))] else {
                 continue
             }
-            // Also found by the article's title, when Wikidata spells the person otherwise.
-            if SpellingKeys.searchKey(name)
-                != SpellingKeys.searchKey(entries[whole.place].spelling),
-                further[whole.place]?.contains(name) != true
-            {
-                further[whole.place, default: []].append(name)
+            let title = WikidataTable.bare(entry.context)
+            // The article's title is as good a name, where Wikidata spells the person otherwise.
+            if SpellingKeys.searchKey(title) != SpellingKeys.searchKey(entries[whole].spelling) {
+                outcome.titles[whole] = title
             }
-            entries[whole.place] = fitted(entries[whole.place], to: entry)
+            entries[whole] = fitted(entries[whole], to: entry)
             let part = Self.words(of: entry.spelling)
-            if Self.start(of: part, in: Self.words(of: name)) != nil {
-                covered[place, default: []].formUnion(whole.keys)
+            if Self.start(of: part, in: Self.words(of: title)) != nil {
+                let own = entries[whole]
+                let names = [
+                    title, own.spelling, own.context, asked[ExactText(own.spelling)] ?? "",
+                ]
+                outcome.covered[place, default: []].formUnion(names.map(SpellingKeys.searchKey))
             }
         }
-        return SamePeopleStep.Outcome(entries: entries, further: further, covered: covered)
+        return SamePeopleStep.Outcome(
+            entries: entries,
+            further: outcome.further,
+            titles: outcome.titles,
+            covered: outcome.covered)
     }
 
     /// A whole name with what a source says of the person.

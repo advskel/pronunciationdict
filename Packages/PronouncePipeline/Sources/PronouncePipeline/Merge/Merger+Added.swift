@@ -3,6 +3,12 @@ import PronounceKit
 /// The names from around the world and the well-known people of the direct calls, which the merge
 /// adds at its end (D-470, D-526).
 extension Merger {
+    /// Fits the whole names of well-known people to what the sources say of them (REQ-MRG-16).
+    internal var wholeNames: WholeNameStep {
+        WholeNameStep(
+            articles: articlesOfPeople, asked: spellingsOfPeople.asked, evidence: evidence)
+    }
+
     /// Whether an entry is added at the end, so that it changes nothing of the others: *Hanaya
     /// Yohei*, a chef, says nothing of the restaurants named after him.
     ///

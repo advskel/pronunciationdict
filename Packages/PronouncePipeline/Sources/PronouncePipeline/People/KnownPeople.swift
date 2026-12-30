@@ -52,7 +52,10 @@ internal struct KnownPeople {
 
     /// The searches that find the person's whole label and English article, by the person's
     /// name: other spellings the app may have the person under.
-    internal let otherKeys: [ExactText: [String]]
+    private let otherKeys: [ExactText: [String]]
+
+    /// The title of each person's English article, whole, by the person's name (REQ-MRG-16).
+    internal let titles: [ExactText: String]
 
     /// How well known they are, by the search keys of their names, labels, and articles' titles
     /// (D-525).
@@ -121,6 +124,7 @@ internal struct KnownPeople {
         var keys: Set<String> = []
         var found: [KnownPerson] = []
         var others: [ExactText: [String]] = [:]
+        var articles: [ExactText: String] = [:]
         for person in Self.sorted(names, titles: titled)
         where keys.insert(SpellingKeys.searchKey(person.name)).inserted {
             let own = lands[person.item] ?? []
@@ -134,12 +138,14 @@ internal struct KnownPeople {
                     articles: person.articles,
                     area: .first(of: own.map(world.area(name:)))
                 ))
+            articles[ExactText(person.name)] = titled[person.item]
             others[ExactText(person.name)] =
                 ([person.label] + (titled[person.item].map { [WikidataTable.bare($0)] } ?? []))
                 .map(SpellingKeys.searchKey)
         }
         people = found
         otherKeys = others
+        self.titles = articles
     }
 
     /// The people of some answers, the best known first.

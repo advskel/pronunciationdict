@@ -99,8 +99,13 @@ internal struct RareNameGathering {
         }
         // The table of same people finds a person by a further spelling, which is a key too.
         let further = merger.samePeople.people.rows.flatMap { [$0.name, $0.known] }
+        // REQ-MRG-16: a whole name is found by the article's title without its parentheses. The
+        // kind does not count, since a `topic` becomes a person only in the category step.
+        let titled = records.map(\.record.context).filter { $0.contains("(") }
+        let titles = titled.map(WikidataTable.bare)
         let listed =
-            merger.drops.rows.map(\.spelling) + merger.chineseNames.spellings + further
+            merger.drops.rows.map(\.spelling) + merger.chineseNames.spellings + further + titles
+            + merger.spellingsOfPeople.asked.values
         return try LoneNames(
             of: names,
             taken: LoneNames.takenKeys(of: records, people: merger.evidence.knownPeople)

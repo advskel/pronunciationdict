@@ -18,8 +18,15 @@ extension ListNamesCommand {
         let people = try KnownPeople(root: root, manifest: manifest)
         let missing = people.missing(from: taken)
         let others = people.otherwiseNamed(in: taken)
+        let slips = ArticleSpelling(
+            of: try DirectAnswers(list: .knownPeople, root: root).answeredNames(),
+            titles: people.titles,
+            people: Set(people.people.map { ExactText($0.name) }),
+            except: try SamePeople.read(root: root)
+        )
+        .toAsk
         let rows =
-            others.map { DirectQuestion(name: $0, hint: "").row }
+            (others + slips.map(\.title)).map { DirectQuestion(name: $0, hint: "").row }
             + missing.map { person in
                 DirectQuestion(
                     name: person.name, hint: WorldCountries.line(of: person.countries)
@@ -30,6 +37,7 @@ extension ListNamesCommand {
             "\(missing.count { $0.area == .other }) from outside the West",
             "\(missing.count { $0.area == .unknown }) of unknown countries",
             "\(others.count) others whom the dictionary says by another name",
+            "\(slips.count) whose name has a slip that changes its sound",
         ]
         return (rows, report)
     }

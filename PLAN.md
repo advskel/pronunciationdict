@@ -2885,7 +2885,8 @@ done):
   from there (8,230), the Western people (660), the Western and Latin
   American names (2,900). It can stop after any part. After the first
   hour the owner hears how much of the week a million names take. *Parts 1
-  to 3 are done; 80% was reached before part 4: 1,477,140 names are left*
+  to 3 are done, and most of part 4 by API credits (D-532): 573,385
+  names are left*
 - [ ] A look at 50 answers of each part as it is done, drawn at random,
   with the part's hidden names. (The plan had asked for each region of the
   world, but the hidden names have no country.)
@@ -3165,3 +3166,4 @@ against the code.
 | 2026-12-29 | M35 planned with the owner (D-523 to D-527). The run no longer waits for the build that fits the Mac and for the faster search: both were tried in planning, and it starts beside them. New boxes for what planning found while testing at full size: the well-known people would have hidden each other in the suggestions and their misspelled names gone unnoticed, 3,771 of them were left out of the list by its rule, they waited for a second look that they are not to get, and the gate's scan for secrets would have taken twice as long. The leaders spelled in two ways are 368, not 361, and get one card. |
 | 2026-12-29 | M35, part 1, built beside the run: the search, the people, and the build in batches. 365 people of the guides and not 368 have one card, since three pairs were two people each. The run takes about twice the share of the week that planning said (a million names, 15%), so at the owner's 80% (D-527) about 1.4 million Western names will wait for the next week. |
 | 2026-12-29 | M35, part 2: the run stopped at 80% of the week's limit with all the people and 4.0 million names answered; the dictionary built with them, and its search on the Mac within every limit. Open: 1,477,140 names, nearly all Western (part 4, at the owner's word), the last asking, and the check on the owner's iPhone. D-530 and D-531 came with it. |
+| 2026-12-30 | M35, part 3: 932,000 more names and 9,200 people by the owner's API credits (D-532 to D-537). 573,385 names are left, at the owner's word; open too are the last asking and the check on the owner's iPhone. |

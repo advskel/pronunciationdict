@@ -12,7 +12,7 @@ internal struct WholeNameTests {
     /// - Parameters:
     ///   - names: The whole names, each with its sounds.
     ///   - records: The sources' records.
-    ///   - titles: The search keys of the article's title, by name.
+    ///   - titles: The article's title, by name.
     /// - Returns: The merge's result.
     /// - Throws: An error for a record that breaks a rule.
     private static func merged(
@@ -21,8 +21,8 @@ internal struct WholeNameTests {
         var merger = Merger(names: MergeFixture.names, wordRanks: [:])
         merger.evidence.knownPeople = Set(
             names.keys.map { ExactText(SpellingKeys.mergeKey($0)) })
-        merger.otherNamesOfPeople = Dictionary(
-            uniqueKeysWithValues: titles.map { (ExactText($0.key), [$0.value]) })
+        merger.articlesOfPeople = Dictionary(
+            uniqueKeysWithValues: titles.map { (ExactText($0.key), $0.value) })
         let answers = try names.sorted { $0.key < $1.key }.map { name, sounds in
             try MergeFixture.specific("generated", name, .person, sounds, context: name)
         }
@@ -119,11 +119,57 @@ internal struct WholeNameTests {
                     context: "Fyodor Dostoevsky"
                 )
             ],
-            titles: ["Fyodor Dostoyevsky": "fyodordostoevsky"]
+            titles: ["Fyodor Dostoyevsky": "Fyodor Dostoevsky"]
         )
         for key in ["fyodordostoevsky", "fyodordostoyevsky"] {
             #expect(Self.found(key, in: result) == ["Fyodor Dostoyevsky"])
         }
         #expect(Self.found("dostoevsky", in: result) == ["Dostoevsky"])
+        // A suggestion shows each as it is typed, and both are compared with slips.
+        for (key, text) in [
+            ("fyodordostoevsky", "Fyodor Dostoevsky"), ("fyodordostoyevsky", "Fyodor Dostoyevsky"),
+        ] {
+            let row = try #require(result.searchKeys.first { $0.key == key })
+            #expect(row.display == text)
+            #expect(row.isListed)
+        }
+    }
+
+    @Test
+    internal func `REQ-MRG-16 a namesake's article says nothing of the best known`() throws {
+        let sources = [("Jim Jordan (actor)", "ˈdʒɝdən"), ("Paul Graham (programmer)", "ɡɹæm")]
+        let result = try Self.merged(
+            ["Jim Jordan": ["ˌdʒɪm ˈdʒɔɹdən"], "Paul Graham": ["ˌpɔl ˈɡɹeɪəm"]],
+            sources.map { title, sound in
+                let surname = title.split(separator: " ")[1]
+                return try MergeFixture.specific(
+                    "wikipedia", String(surname), .person, [sound], context: title)
+            },
+            titles: ["Jim Jordan": "Jim Jordan", "Paul Graham": "Paul Graham (programmer)"]
+        )
+        let jordan = try #require(MergeFixture.entry(result, "Jim Jordan", .person))
+        #expect(jordan.pronunciations.map(\.ipa) == ["ˌdʒɪm ˈdʒɔɹdən"])
+        let graham = try #require(MergeFixture.entry(result, "Paul Graham", .person))
+        #expect(graham.pronunciations.map(\.ipa) == ["ˌpɔl ˈɡɹæm"])
+    }
+
+    @Test
+    internal func `D-537 the name that was asked still finds the person`() throws {
+        var merger = Merger(names: MergeFixture.names, wordRanks: [:])
+        merger.evidence.knownPeople = [ExactText("billie eilish")]
+        merger.spellingsOfPeople = ArticleSpelling(
+            of: ["Billie Eillish"],
+            titles: [ExactText("Billie Eillish"): "Billie Eilish"],
+            people: [],
+            except: .empty
+        )
+        let result = try merger.merge([
+            MergeFixture.specific(
+                "generated", "Billie Eilish", .person, ["ˌbɪli ˈaɪlɪʃ"], context: "Billie Eilish")
+        ])
+        for key in ["billieeilish", "billieeillish"] {
+            #expect(Self.found(key, in: result) == ["Billie Eilish"])
+            #expect(result.searchKeys.first { $0.key == key }?.display == "Billie Eilish")
+        }
     }
 }

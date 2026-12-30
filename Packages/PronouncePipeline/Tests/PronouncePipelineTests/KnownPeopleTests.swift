@@ -259,7 +259,8 @@ internal struct KnownPeopleTests {
             Issue.record("the answer is refused")
             return
         }
-        let person = try GeneratedImporter.person(answer, label: name, about: "painter")
+        let person = try GeneratedImporter.person(
+            answer, spelled: name, label: name, about: "painter")
         #expect(person.kind == .person)
         #expect(person.context == name)
         #expect(person.detail == "painter")
@@ -275,7 +276,7 @@ internal struct KnownPeopleTests {
             pronunciations: [RecordPronunciation(ipa: "ˌivɑn ˈpɛtɹɔf")])
         #expect(throws: PipelineError.self) {
             try GeneratedImporter.person(
-                answer, label: answer.spelling, about: "a line\nbreak")
+                answer, spelled: answer.spelling, label: answer.spelling, about: "a line\nbreak")
         }
     }
 }

@@ -142,4 +142,32 @@ internal struct RareNameBuildTests {
         #expect(found.sorted() == ["Iamblichus", "Jamblichus"])
         #expect(merged.entries.count == 2)
     }
+
+    @Test
+    internal func `REQ-DB-11 a name with the letters of an article's title is not lone`() throws {
+        let root = try TemporaryRoot()
+        try root.write(
+            Data("Johnlie|ˈdʒɑnli|||\nAalbek|ˈɑlbɛk|||\n".utf8),
+            to: "data/direct/missing-names/00001.txt")
+        var merger = Merger(names: MergeFixture.names, wordRanks: [:])
+        merger.evidence.knownPeople = [ExactText("jon lie")]
+        merger.articlesOfPeople = [ExactText("Jon Lie"): "John Lie (professor)"]
+        let gathering = try RareNameGathering(
+            root: root.url,
+            merger: merger,
+            records: [
+                MergeFixture.specific(
+                    "wikipedia", "Lie", .topic, ["li"], context: "John Lie (professor)"),
+                MergeFixture.specific(
+                    "generated", "Jon Lie", .person, ["ˌdʒɑn ˈli"], context: "Jon Lie"),
+            ],
+            lists: [],
+            filesPerBatch: 1
+        )
+        let merged = try gathering.merged()
+        gathering.remove()
+        let found = merged.entries.filter { $0.keys.contains("johnlie") }.map(\.entry.spelling)
+        // It is an entry, though the article was no person's yet when the names were parted.
+        #expect(found == ["Johnlie"])
+    }
 }

@@ -77,14 +77,11 @@ internal struct Merger: Sendable {
     /// The people whom the app has under two spellings (REQ-MRG-15).
     internal var samePeople = SamePeopleStep(people: .empty, facts: [:])
 
-    /// The labels and the English articles' titles of Wikidata's people, as search keys, by name
-    /// (REQ-MRG-16).
-    internal var otherNamesOfPeople: [ExactText: [String]] = [:]
+    /// The titles of the English articles about Wikidata's people, by name (REQ-MRG-16).
+    internal var articlesOfPeople: [ExactText: String] = [:]
 
-    /// Fits the whole names of well-known people to what the sources say of them (REQ-MRG-16).
-    private var wholeNames: WholeNameStep {
-        WholeNameStep(otherKeys: otherNamesOfPeople, evidence: evidence)
-    }
+    /// Which well-known people are spelled as their articles are (D-537).
+    internal var spellingsOfPeople = ArticleSpelling.nobody
 
     /// Wikidata's native spellings that two reviewers struck out (REQ-REV-16), beside those of the
     /// answers above, for a merge without the answers.

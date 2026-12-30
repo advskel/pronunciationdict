@@ -67,8 +67,14 @@ extension Merger {
         var rivals: [String: DisplayRivals] = [:]
         for (sort, entry) in people.entries.enumerated() {
             let covered = people.covered[sort] ?? []
-            let keys = keys(of: entry, further: people.further[sort] ?? [])
+            var keys = keys(of: entry, further: people.further[sort] ?? [])
                 .filter { $0.isFromSpelling || !covered.contains($0.key) }
+            if let title = people.titles[sort] {
+                keys.removeAll { $0.key == SpellingKeys.searchKey(title) }
+                keys.append(
+                    EntryKey(
+                        key: SpellingKeys.searchKey(title), isFromSpelling: false, text: title))
+            }
             indexed.append(IndexedEntry(entry: entry, sort: sort, keys: keys.map(\.key)))
             let plain = Popularity.figure(of: entry, names: names, wordRanks: wordRanks)
             for key in keys {

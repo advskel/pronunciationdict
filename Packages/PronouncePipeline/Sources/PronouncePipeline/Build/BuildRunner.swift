@@ -189,32 +189,9 @@ internal struct BuildRunner {
             manifest: manifest, imported: imported, chunks: chunks)
         // D-495: the people of the direct calls, by name.
         let people = try DirectAnswers(list: .knownPeople, root: root).answeredNames()
-        merger.evidence.knownPeople = Set(
-            people.map { ExactText(SpellingKeys.mergeKey($0)) })
-        try addPeople(to: &merger, manifest: manifest)
+        try addPeople(to: &merger, asked: people, manifest: manifest)
+        merger.evidence.knownPeople = merger.spellingsOfPeople.keys(of: people)
         return merger
-    }
-
-    /// Gives the merge what Wikidata says of the well-known people: how well known they are
-    /// (D-525), and whom the app has under two spellings (D-523).
-    ///
-    /// - Parameters:
-    ///   - merger: The merge.
-    ///   - manifest: The manifest.
-    /// - Throws: `PipelineError` when a listed file is missing, unreadable, or invalid.
-    private func addPeople(to merger: inout Merger, manifest: Manifest) throws(PipelineError) {
-        let code = PipelineConstants.wikidataKnown.rawValue
-        guard manifest.sources.contains(where: { $0.code == code }) else {
-            return
-        }
-        let known = try KnownPeople(root: root, manifest: manifest)
-        merger.fame = known.fame
-        merger.otherNamesOfPeople = known.otherKeys
-        let table = try SamePeople.read(root: root)
-        let names = Set(table.rows.map { ExactText($0.name) })
-        let facts = known.people.map { (ExactText($0.name), $0) }.filter { names.contains($0.0) }
-        merger.samePeople = SamePeopleStep(
-            people: table, facts: Dictionary(facts) { first, _ in first })
     }
 
     /// The population of each place of the Census list, by its context, "<Name>, <State>",

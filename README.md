@@ -5,7 +5,7 @@ to say a word or name, as IPA and as a plain-letter respelling. For example, *Pe
 PEE-buh-dee. American English first.
 
 **Status:** version 1 is being released (M22): M0 to M21 and M24 to M34 and the reviews R1 to R4 and
-R6 to R8 are done. Open are the rest of M22, the last part of M35 (about 1.5 million Western names of its large run), and, after version 1,
+R6 to R8 are done. Open are the rest of M22, the last part of M35 (about 570,000 rare names of its large run), and, after version 1,
 M23 and R5. The early checks' results are in
 [docs/early-checks.md](docs/early-checks.md), and the release's record in
 [docs/release.md](docs/release.md).
@@ -30,7 +30,7 @@ thirteen sources:
 - AmEPD, CMUdict, and Moby Pronunciator II;
 - a hand-checked override list;
 - this project's own table of pinyin syllables, for Chinese names;
-- AI answers for the words, names (more than four million from around the
+- AI answers for the words, names (about five million from around the
   world, and more to come), well-known people, and places the others lack, and in
   place of a few thousand pronunciations that two AI reviews agreed are
   wrong in a source, made in bulk, checked against hidden known words,

@@ -31,7 +31,9 @@ is ever written here (D-434).
 - **The full build stopped at its last step, after 20 minutes, on one name.** The table of same people makes a further
   spelling (*Jamblichus* for Iamblichus) a search key, and the batches did not know it, so a rare name had the same key.
   The trial build had only 400,000 names, and none of them was one of the table's.
-  **Instead:** when a step gives an entry a new key, add it to what `LoneNames` counts as taken, with a test. Before a
+  **Instead:** when a step gives an entry a new key, add it to what `LoneNames` counts as taken, with a test. (It came again
+  a day later, on *johnlie*, since `WholeNameStep` gives a key too and I had not looked here. So: every use of `further`
+  or of a new `EntryKey` in the merge has its line in `RareNameGathering.loneNames`, written in the same change.) Before a
   long build with new answers, compare their keys with the keys that the last dictionary has only by an alias; it takes a minute.
 - **A test run died without a word,** since a new test ran a command that installs signal handlers, beside the suite that
   sends the program real signals. **Instead:** a test that runs `ask` or `ask-batch` whole belongs into `AskCommandTests`,
@@ -45,6 +47,10 @@ is ever written here (D-434).
   they were. There the people's model thought for most of its tokens, and a list written twice was paid for twice.
   **Instead:** after a change of how a model is asked, send one call, read what it wrote and its count of tokens, and
   score it on a test with known answers before the next call goes out.
+- **A second build of 20 minutes failed on the same name,** since I took my first explanation of *johnlie* for proved and
+  tested it with a record that I had made to fit. The real one was a `topic` when the names are parted.
+  **Instead:** before a fix, find the real record that caused the failure (`grep` in `data/work/`, `data/generated/`) and
+  put that one, as it is, into the test. Before a second long run, check the fix against the real data in a minute.
 
 ## M35's planning (December 29, 2026)
 
