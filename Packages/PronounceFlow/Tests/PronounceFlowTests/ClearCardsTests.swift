@@ -48,7 +48,9 @@ internal struct ClearCardsTests {
                 ["Word · noun (fish)", "Name · surname"], ["Word · noun (sound)"],
             ])
         #expect(
-            bass[0].names.map { DisplayTexts.mainTitle(of: $0) } == ["noun (fish)", "surname"])
+            bass[0].names.map { DisplayTexts.mainTitle(of: $0) } == [
+                "noun (fish)", "Bass · surname",
+            ])
         #expect(DisplayTexts.spokenLine(of: bass[0].names[0]) == "Word, noun (fish)")
         #expect(DisplayTexts.copiedLine(of: bass[0]) == "bass (noun): /bæs/, BASS")
         let read = TestEntries.cards([
@@ -78,6 +80,37 @@ internal struct ClearCardsTests {
         #expect(DisplayTexts.spokenLine(of: line) == "Word, \(text)")
         #expect(DisplayTexts.spokenHead(of: line) == "Word, \(text)")
         #expect(DisplayTexts.spokenListButton(for: line, isOpen: true) == "Show less, Word")
+    }
+
+    @Test
+    internal func `D-530 a name on a small word's card shows its capitals beside its tag`() throws {
+        let sound = ["ˈpoʊlɪʃ"]
+        let entries = [
+            try TestEntries.said("polish", .word, sound),
+            try TestEntries.said("Polish", .name, sound, "", detail: "surname"),
+            try TestEntries.said("Polish", .brand, sound),
+            try TestEntries.said("Polish", .place, sound, "Polish Mountain"),
+            try TestEntries.said("POLISH", .fiction, sound, "A Series"),
+        ]
+        let card = try #require(TestEntries.cards(entries).first)
+        #expect(card.spelling == "polish")
+        #expect(
+            card.names.map { DisplayTexts.mainTitle(of: $0) } == [
+                nil, "Polish · surname", "Polish", "Polish Mountain", "POLISH · A Series",
+            ])
+        #expect(
+            card.names.map { DisplayTexts.spokenLine(of: $0) } == [
+                "Word", "Name, Polish, surname", "Brand, Polish", "Place, Polish Mountain",
+                "Fiction, POLISH, A Series",
+            ])
+        #expect(DisplayTexts.headTitle(of: card.names[1]) == "Polish")
+        #expect(DisplayTexts.spokenHead(of: card.names[1]) == "Name, Polish")
+        #expect(DisplayTexts.headTitle(of: card.names[3]) == nil)
+        // A card whose spelling is the name's own does not repeat it, nor does a word say its own.
+        let name = try #require(
+            TestEntries.cards([entries[1], entries[0]], typed: "Polish").first)
+        #expect(name.spelling == "Polish")
+        #expect(name.names.map { DisplayTexts.mainTitle(of: $0) } == ["surname", nil])
     }
 
     @Test

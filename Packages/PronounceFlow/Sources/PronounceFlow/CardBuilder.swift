@@ -141,6 +141,20 @@ public struct CardBuilder: Sendable {
         return String(part)
     }
 
+    /// An entry's spelling when a card shows it with other capitals (REQ-UI-10, D-530).
+    ///
+    /// - Parameters:
+    ///   - entry: The entry.
+    ///   - spelling: The card's spelling.
+    /// - Returns: "Route" for the surname on the card of *route*; nil for a `word`, and for a
+    ///   spelling that is the card's or differs in more than capitals.
+    private static func ownSpelling(of entry: Entry, beside spelling: String) -> String? {
+        let isOther =
+            entry.kind != .word && entry.spelling != spelling
+            && entry.spelling.lowercased() == spelling.lowercased()
+        return isOther ? entry.spelling : nil
+    }
+
     /// The notes of a sound's forms, each once and none that only ends another, with semicolons
     /// between them (REQ-UI-11).
     ///
@@ -218,7 +232,8 @@ public struct CardBuilder: Sendable {
                 detail: builtFrom.isEmpty ? entry.detail : nil,
                 isDetailFromAI: entry.isDetailFromAI,
                 sense: entry.sense,
-                lostLabel: SoundForms.labelLost(by: entry, in: sounds)
+                lostLabel: SoundForms.labelLost(by: entry, in: sounds),
+                spelling: Self.ownSpelling(of: entry, beside: main.spelling)
             )
         }
         // D-431: a guess's `word` says nothing of what it is.

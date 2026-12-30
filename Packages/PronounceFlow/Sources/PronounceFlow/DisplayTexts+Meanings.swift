@@ -48,16 +48,34 @@ extension DisplayTexts {
         return texts.isEmpty ? nil : joinedByCommas(texts)
     }
 
-    /// What stands beside a line's tag: a word's uses, or what names the first meaning
-    /// (REQ-UI-10).
+    /// What stands beside a line's tag: a word's uses, or what names the first meaning, after its
+    /// spelling when the card's has other capitals (REQ-UI-10, D-530).
     ///
     /// - Parameters:
     ///   - line: The kind's meanings.
     ///   - reading: Whether the text is shown or spoken.
-    /// - Returns: The text, such as "Nancy, France" or "noun (fish)"; nil for a meaning that is
-    ///   only its kind.
+    /// - Returns: The text, such as "Nancy, France", "noun (fish)", or "Route · surname"; nil for a
+    ///   meaning that is only its kind and spelled as the card is.
     public static func mainTitle(of line: KindMeanings, _ reading: Reading = .shown) -> String? {
-        uses(of: line, reading) ?? line.meanings.first.flatMap { title(of: $0, reading) }
+        if let uses = uses(of: line, reading) {
+            return uses
+        }
+        guard let first = line.meanings.first else {
+            return nil
+        }
+        let title = title(of: first, reading)
+        guard let spelling = first.spellingBesideTag else {
+            return title
+        }
+        return title.map { title in
+            switch reading {
+            case .shown:
+                String(localized: spelledTitle(spelling, title))
+
+            case .spoken:
+                String(localized: commaJoin(spelling, title))
+            }
+        } ?? spelling
     }
 
     /// What stands under a line's tag: its first meaning's detail, without the years at its end,
@@ -213,14 +231,25 @@ extension DisplayTexts {
             ].compactMap(\.self))
     }
 
-    /// What VoiceOver says at the head of a kind's full list: its kind, and a word's uses
-    /// (REQ-A11Y-1).
+    /// What stands beside the tag at the head of a kind's full list: a word's uses, or the first
+    /// meaning's spelling when the card's has other capitals (REQ-UI-10, D-530).
+    ///
+    /// - Parameters:
+    ///   - line: The kind's meanings.
+    ///   - reading: Whether the text is shown or spoken.
+    /// - Returns: The text, such as "noun (fish)" or "Turkey"; nil when there is none.
+    public static func headTitle(of line: KindMeanings, _ reading: Reading = .shown) -> String? {
+        uses(of: line, reading) ?? line.meanings.first?.spellingBesideTag
+    }
+
+    /// What VoiceOver says at the head of a kind's full list: its kind, and what stands beside its
+    /// tag (REQ-A11Y-1).
     ///
     /// - Parameter line: The kind's meanings.
     /// - Returns: The text, such as "Person" or "Word, noun (fish)".
     public static func spokenHead(of line: KindMeanings) -> String {
         joinedByCommas(
-            [spokenKindName(of: line.kind), uses(of: line, .spoken)].compactMap(\.self))
+            [spokenKindName(of: line.kind), headTitle(of: line, .spoken)].compactMap(\.self))
     }
 
     /// What VoiceOver says for the button that opens or closes a kind's full list: its text, then

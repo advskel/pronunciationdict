@@ -32,6 +32,16 @@ public struct CardMeaning: Sendable, Hashable {
     /// lost to another entry's label, which the meaning says instead (REQ-UI-11); nil for none.
     public let lostLabel: PronunciationLabel?
 
+    /// The meaning's own spelling when it differs from the card's in capitals alone, such as
+    /// "Route", a surname, on the card of *route* (REQ-UI-10, D-530); nil for any other meaning.
+    public let spelling: String?
+
+    /// The spelling to show before what names the meaning: its own, unless that has it already, as
+    /// "Polish Mountain" has *Polish* (REQ-UI-10, D-530); nil when there is none to show.
+    public var spellingBesideTag: String? {
+        spelling.flatMap { title?.contains($0) == true ? nil : $0 }
+    }
+
     /// Whether the detail stands in the context's place: the context is empty, or only the
     /// spelling (REQ-UI-10).
     ///
@@ -82,6 +92,7 @@ public struct CardMeaning: Sendable, Hashable {
     ///   - isDetailFromAI: Whether the AI pass wrote the detail.
     ///   - sense: The parts of speech that go with the sound, for a split word.
     ///   - lostLabel: The label the card's pronunciation lost, if any.
+    ///   - spelling: The meaning's own spelling when it differs from the card's in capitals alone.
     public init(
         kind: EntryKind,
         context: String = "",
@@ -90,7 +101,8 @@ public struct CardMeaning: Sendable, Hashable {
         detail: String? = nil,
         isDetailFromAI: Bool = false,
         sense: [PronunciationTag] = [],
-        lostLabel: PronunciationLabel? = nil
+        lostLabel: PronunciationLabel? = nil,
+        spelling: String? = nil
     ) {
         self.kind = kind
         self.context = context
@@ -100,5 +112,6 @@ public struct CardMeaning: Sendable, Hashable {
         self.isDetailFromAI = isDetailFromAI
         self.sense = sense
         self.lostLabel = lostLabel
+        self.spelling = spelling
     }
 }

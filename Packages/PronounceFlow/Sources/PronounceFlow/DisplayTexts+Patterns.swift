@@ -54,6 +54,21 @@ extension DisplayTexts {
             comment: "REQ-UI-10: a word's part of speech, then which use of the word it is")
     }
 
+    /// REQ-UI-10: a meaning's spelling, whose capitals are not the card's, then what names it
+    /// (D-530).
+    ///
+    /// - Parameters:
+    ///   - spelling: The spelling.
+    ///   - title: What names the meaning.
+    /// - Returns: The text, such as "Route · surname".
+    internal static func spelledTitle(_ spelling: String, _ title: String)
+        -> LocalizedStringResource
+    {
+        LocalizedStringResource(
+            "\(spelling) · \(title)",
+            comment: "REQ-UI-10: a name with its capitals, then what it is, on a small word's card")
+    }
+
     /// REQ-UI-10, REQ-UI-11: two meanings of a line, or two notes, with a semicolon between them.
     ///
     /// - Parameters:

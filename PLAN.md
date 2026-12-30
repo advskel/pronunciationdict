@@ -343,7 +343,7 @@ files in git, and the documents.
 - [x] **M33** Chinese names, full names, and corrections — 2026-12-25, commit "M33: Chinese names, full names, and corrections"
 - [x] **M34** Every missing name: the code and a pilot — 2026-12-26, last code commit `017ae71b`
 - [x] **R8** Review: names from around the world, full names, and every missing name (M32 to M34) *(review)* — 2026-12-29, commit "R8: review fixes"
-- [ ] **M35** Every missing name: the run — in progress since December 29, 2026
+- [ ] **M35** Every missing name: the run — in progress since December 29, 2026; all but the Western names is in
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -2884,7 +2884,8 @@ done):
   outside the West and of unknown countries (about 280 calls), the names
   from there (8,230), the Western people (660), the Western and Latin
   American names (2,900). It can stop after any part. After the first
-  hour the owner hears how much of the week a million names take.
+  hour the owner hears how much of the week a million names take. *Parts 1
+  to 3 are done; 80% was reached before part 4: 1,477,140 names are left*
 - [ ] A look at 50 answers of each part as it is done, drawn at random,
   with the part's hidden names. (The plan had asked for each region of the
   world, but the hidden names have no country.)
@@ -3163,3 +3164,4 @@ against the code.
 | 2026-12-29 | R8 done: 45 findings, 44 of them fixed, with D-508 to D-521. M35 gains a box for the 361 leaders spelled in two ways (R8-34), and its lists are right for the run: 5,562,892 names, 9,400 double ones among them, and 278,253 people. The review sees its lines as they were when its answers were given, so a change to a card keeps an older form for it. |
 | 2026-12-29 | M35 planned with the owner (D-523 to D-527). The run no longer waits for the build that fits the Mac and for the faster search: both were tried in planning, and it starts beside them. New boxes for what planning found while testing at full size: the well-known people would have hidden each other in the suggestions and their misspelled names gone unnoticed, 3,771 of them were left out of the list by its rule, they waited for a second look that they are not to get, and the gate's scan for secrets would have taken twice as long. The leaders spelled in two ways are 368, not 361, and get one card. |
 | 2026-12-29 | M35, part 1, built beside the run: the search, the people, and the build in batches. 365 people of the guides and not 368 have one card, since three pairs were two people each. The run takes about twice the share of the week that planning said (a million names, 15%), so at the owner's 80% (D-527) about 1.4 million Western names will wait for the next week. |
+| 2026-12-29 | M35, part 2: the run stopped at 80% of the week's limit with all the people and 4.0 million names answered; the dictionary built with them, and its search on the Mac within every limit. Open: 1,477,140 names, nearly all Western (part 4, at the owner's word), the last asking, and the check on the owner's iPhone. D-530 and D-531 came with it. |

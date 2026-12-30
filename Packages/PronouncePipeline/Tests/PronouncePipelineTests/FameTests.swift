@@ -84,6 +84,50 @@ internal struct FameTests {
     }
 
     @Test
+    internal func `REQ-IDX-4 a name better known than the person keeps its text (D-531)`() throws {
+        let names = NameLists(
+            surnames: MergeFixture.ranked(["AA", "BB", "CC", "ARACELI", "ZOELEE"]), givenNames: [])
+        var merger = Merger(names: names, wordRanks: [:])
+        // The surname of rank 4 has 230, and its key's two people 64 and 94.
+        merger.fame = Fame(articles: ["araceli": 100, "zoelee": 10])
+        let result = try merger.merge([
+            MergeFixture.name("generated", "Araceli", ["ˌɑɹəˈsɛli"]),
+            MergeFixture.name("generated", "Zoelee", ["ˌzoʊiˈli"]),
+            MergeFixture.specific(
+                "generated", "Ara Celi", .person, ["ˌɑɹə ˈsɛli"], context: "Ara Celi"),
+            MergeFixture.specific(
+                "generated", "Zoe Lee", .person, ["ˌzoʊi ˈli"], context: "Zoe Lee"),
+        ])
+        #expect(try Self.row("araceli", in: result).display == "Araceli")
+        #expect(try Self.row("zoelee", in: result).display == "Zoelee")
+    }
+
+    @Test(arguments: [
+        // A person (P) and a name (N) with their figures, in both orders; then a name between
+        // two people, and two names.
+        ("P94 N1", "undecided kept"), ("N1 P94", "undecided taken"),
+        ("P64 N98", "undecided taken"), ("N98 P64", "undecided kept"),
+        ("N64 P64", "undecided taken"), ("P64 N80 P94 P70", "undecided taken taken undecided"),
+        ("P64 N80 N90", "undecided taken undecided"),
+    ])
+    internal func `REQ-IDX-4 of a person and a name of the AI's the better known is shown (D-531)`(
+        entries: String, verdicts: String
+    ) throws {
+        let person = try MergeFixture.specific(
+            "generated", "Ara Celi", .person, ["ˌɑɹə ˈsɛli"], context: "Ara Celi")
+        let name = try MergeFixture.name("generated", "Araceli", ["ˌɑɹəˈsɛli"])
+        let made = try Merger(names: MergeFixture.names, wordRanks: [:]).merge([person, name])
+        let one = try #require(MergeFixture.entry(made, "Ara Celi", .person))
+        let other = try #require(MergeFixture.entry(made, "Araceli", .name))
+        var rivals = DisplayRivals()
+        let found = try entries.split(separator: " ").map { entry in
+            let figure = try #require(Int(entry.dropFirst()))
+            return "\(rivals.weigh(entry.first == "P" ? one : other, figure: figure))"
+        }
+        #expect(found.joined(separator: " ") == verdicts)
+    }
+
+    @Test
     internal func `REQ-IDX-3 people whom only the AI says come last, the best known first (D-525)`()
         throws
     {

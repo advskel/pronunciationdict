@@ -117,4 +117,29 @@ internal struct RareNameBuildTests {
         #expect(
             LoneNames.takenKeys(of: [person], people: [ExactText("ann aalbek")]) == ["annaalbek"])
     }
+
+    @Test
+    internal func `REQ-DB-11 a name with the letters by which a person is found is not lone`()
+        throws
+    {
+        let root = try TemporaryRoot()
+        try root.write(
+            Data("Jamblichus|dʒæmˈblɪkəs|el||\nAalbek|ˈɑlbɛk|||\n".utf8),
+            to: "data/direct/missing-names/00001.txt")
+        var merger = Merger(names: MergeFixture.names, wordRanks: [:])
+        merger.samePeople = SamePeopleStep(
+            people: try SamePeople.read(
+                "name\tapp\treason\nJamblichus\tIamblichus\ttitle\n", file: "same"),
+            facts: [:])
+        let person = try MergeFixture.specific(
+            "override", "Iamblichus", .person, ["aɪˈæmblɪkəs"], context: "Iamblichus")
+        let gathering = try RareNameGathering(
+            root: root.url, merger: merger, records: [person], lists: [], filesPerBatch: 1)
+        let merged = try gathering.merged()
+        gathering.remove()
+        // Both have the key, so the name is an entry, and no row of `rare_name` has it.
+        let found = merged.entries.filter { $0.keys.contains("jamblichus") }.map(\.entry.spelling)
+        #expect(found.sorted() == ["Iamblichus", "Jamblichus"])
+        #expect(merged.entries.count == 2)
+    }
 }

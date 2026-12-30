@@ -28,6 +28,11 @@ is ever written here (D-434).
 - **The gate was started in the same message as the edit it was to check,** before the edit's own result was seen: it did not
   compile, and the gate had to be stopped. **Instead:** a gate, a build, or an analyzer is started only in a message of its
   own, after the targeted checks of the last edit were read.
+- **The full build stopped at its last step, after 20 minutes, on one name.** The table of same people makes a further
+  spelling (*Jamblichus* for Iamblichus) a search key, and the batches did not know it, so a rare name had the same key.
+  The trial build had only 400,000 names, and none of them was one of the table's.
+  **Instead:** when a step gives an entry a new key, add it to what `LoneNames` counts as taken, with a test. Before a
+  long build with new answers, compare their keys with the keys that the last dictionary has only by an alias; it takes a minute.
 
 ## M35's planning (December 29, 2026)
 

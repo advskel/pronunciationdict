@@ -133,6 +133,18 @@
         }
       }
     },
+    "%@ · %@" : {
+      "comment" : "REQ-UI-10: a name with its capitals, then what it is, on a small word's card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
     "%@, %@" : {
       "comment" : "D-130, D-252: a comma between two parts",
       "extractionState" : "manual",

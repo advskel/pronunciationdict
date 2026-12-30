@@ -43,6 +43,7 @@ internal struct DisplayTextsCatalogTests {
             (DisplayTexts.languageNameText("Slovak"), "Slovak name"),
             (DisplayTexts.nativeSoundText("高橋", "ta̠ka̠ha̠ɕi"), "高橋 ta̠ka̠ha̠ɕi"),
             (DisplayTexts.explainedUse("noun", "fish"), "noun (fish)"),
+            (DisplayTexts.spelledTitle("Route", "surname"), "Route · surname"),
             (DisplayTexts.semicolonJoin("Lima, Ohio", "Lima"), "Lima, Ohio; Lima"),
             (DisplayTexts.moreText("16"), "16 more"),
             (DisplayTexts.alsoText("Lima, Ohio"), "also Lima, Ohio"),

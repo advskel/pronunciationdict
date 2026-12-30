@@ -64,32 +64,25 @@ extension Merger {
     ) -> MergeResult {
         var indexed: [IndexedEntry] = []
         var rows: [String: SearchKeyRow] = [:]
-        // The keys whose text is so far a person's, and a name's that only the AI gives.
-        var ofPeople: Set<String> = []
-        var ofRareNames: Set<String> = []
+        var rivals: [String: DisplayRivals] = [:]
         for (sort, entry) in people.entries.enumerated() {
             let keys = keys(of: entry, further: people.further[sort] ?? [])
             indexed.append(IndexedEntry(entry: entry, sort: sort, keys: keys.map(\.key)))
             let plain = Popularity.figure(of: entry, names: names, wordRanks: wordRanks)
-            let isRareName = entry.isNameFromAIAlone
             for key in keys {
                 let figure = max(plain, fame.figure(of: key, from: entry) ?? plain)
                 let choice = DisplayText(key: key.key, leading: leading[key.key])
                 var display = rows[key.key]?.display ?? key.text
-                if entry.kind == .person, ofRareNames.contains(key.key) {
-                    // D-525: the person, not the rare name of the same letters.
+                // D-525, D-531: of a person and a name that only the AI gives, the better known.
+                switch rivals[key.key, default: DisplayRivals()].weigh(entry, figure: figure) {
+                case .taken:
                     display = key.text
-                    ofRareNames.remove(key.key)
-                } else if !isRareName || !ofPeople.contains(key.key) {
+
+                case .kept:
+                    break
+
+                case .undecided:
                     display = choice.best(for: key, of: entry, over: display)
-                }
-                if rows[key.key] == nil, isRareName {
-                    ofRareNames.insert(key.key)
-                } else if !isRareName {
-                    ofRareNames.remove(key.key)
-                }
-                if entry.kind == .person {
-                    ofPeople.insert(key.key)
                 }
                 let popularity = max(rows[key.key]?.popularity ?? figure, figure)
                 let isListed =

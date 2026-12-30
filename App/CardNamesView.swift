@@ -62,7 +62,7 @@ internal struct CardNamesView: View {
     /// - Returns: The list's view.
     @ViewBuilder
     private func fullList(_ line: KindMeanings) -> some View {
-        TagLineView(tag: DisplayTexts.tag(of: line), title: DisplayTexts.uses(of: line))
+        TagLineView(tag: DisplayTexts.tag(of: line), title: DisplayTexts.headTitle(of: line))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: DisplayTexts.spokenHead(of: line)))
         ForEach(line.meanings, id: \.self) { meaning in

@@ -97,7 +97,10 @@ internal struct RareNameGathering {
                 sound.language.languageSubtag == PipelineConstants.chineseLanguage
             }
         }
-        let listed = merger.drops.rows.map(\.spelling) + merger.chineseNames.spellings
+        // The table of same people finds a person by a further spelling, which is a key too.
+        let further = merger.samePeople.people.rows.flatMap { [$0.name, $0.known] }
+        let listed =
+            merger.drops.rows.map(\.spelling) + merger.chineseNames.spellings + further
         return try LoneNames(
             of: names,
             taken: LoneNames.takenKeys(of: records, people: merger.evidence.knownPeople)
