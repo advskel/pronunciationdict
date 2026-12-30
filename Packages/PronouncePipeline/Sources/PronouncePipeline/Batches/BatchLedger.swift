@@ -14,7 +14,8 @@ internal struct BatchLedger: Sendable {
         /// The IDs of every batch.
         internal var ids: Set<String> = []
 
-        /// The good results that may be taken, by their calls' names, with their batches' IDs.
+        /// The good results that may be taken, and the refusals, which would come again, by their
+        /// calls' names, with their batches' IDs.
         internal var replies: [String: (batchID: String, reply: DirectReply)] = [:]
 
         /// What every result cost, in dollars.
@@ -108,7 +109,9 @@ internal struct BatchLedger: Sendable {
                 for result in try BatchResult.list(data) {
                     contents.spent += result.cost
                     let reply = result.reply
-                    if reply.isComplete, !dropped.contains(Self.line(batchID, result.customId)) {
+                    if reply.isComplete || reply.isRefused,
+                        !dropped.contains(Self.line(batchID, result.customId))
+                    {
                         contents.replies[result.customId] = (batchID, reply)
                     }
                 }

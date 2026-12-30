@@ -137,7 +137,8 @@ public enum WordForms {
     }
 
     /// A `derived` pronunciation built from others: their sources, each once, with their
-    /// references (D-248), kept vowels when any of them keeps them (D-243).
+    /// references (D-248), kept vowels when any of them keeps them (D-243), and reviewed only when
+    /// all of them are, since it is no better than an AI's answer in it (D-535).
     ///
     /// - Parameters:
     ///   - words: The tokens of each word.
@@ -166,7 +167,7 @@ public enum WordForms {
             sources: sources,
             confidence: confidence,
             note: note,
-            reviewed: false,
+            reviewed: parts.allSatisfy(\.reviewed),
             references: Array(Set(parts.flatMap(\.references))),
             builtFromKeptVowels: keepsVowels
         )

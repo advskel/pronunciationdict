@@ -41,6 +41,10 @@ is ever written here (D-434).
   run only the suites I had changed: the test of the tool's command list did not know `ask-batch`.
   **Instead:** send a notification or a report only in a message after the result it tells of has been read; a task that
   "completed" says nothing about its exit status. Before the gate, run every test of each package that changed.
+- **A model asked through another door behaved otherwise.** The settings for `claude -p` went to the server's batches as
+  they were. There the people's model thought for most of its tokens, and a list written twice was paid for twice.
+  **Instead:** after a change of how a model is asked, send one call, read what it wrote and its count of tokens, and
+  score it on a test with known answers before the next call goes out.
 
 ## M35's planning (December 29, 2026)
 

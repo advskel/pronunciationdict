@@ -52,7 +52,7 @@ internal struct KnownPeople {
 
     /// The searches that find the person's whole label and English article, by the person's
     /// name: other spellings the app may have the person under.
-    private let otherKeys: [ExactText: [String]]
+    internal let otherKeys: [ExactText: [String]]
 
     /// How well known they are, by the search keys of their names, labels, and articles' titles
     /// (D-525).
@@ -233,9 +233,10 @@ internal struct KnownPeople {
 
     /// The people that the dictionary lacks (D-526).
     ///
-    /// Someone is left out when the dictionary has a person of the name's, the label's, or the
+    /// Someone is left out when the dictionary says a person of the name's, the label's, or the
     /// article title's letters, or a name or a myth of the very words; not for another entry of
-    /// these letters, as the asteroid *Annefrank* is. A name of one word is left out for any.
+    /// these letters, as the asteroid *Annefrank* is. A name of one word is left out for any. Only
+    /// a spelling counts, not a context (D-534).
     ///
     /// - Parameter dictionary: What the last build has.
     /// - Returns: The people, those from outside the West first, then of unknown countries, each
@@ -252,6 +253,23 @@ internal struct KnownPeople {
         }
         return [WorldArea.other, .unknown, .west].flatMap { area in
             missing.filter { $0.area == area }
+        }
+    }
+
+    /// The names of the people whom the dictionary says by another name, and who are too little
+    /// known for the list, or are listed under another label (D-534).
+    ///
+    /// - Parameter dictionary: What the last build has.
+    /// - Returns: The names that can be asked, but for those of the list's people.
+    internal func otherwiseNamed(in dictionary: TakenNames) -> [String] {
+        let listed = Set(
+            people.flatMap { person in
+                [SpellingKeys.searchKey(person.name)]
+                    + (otherKeys[ExactText(person.name)] ?? [])
+            })
+        return dictionary.otherwiseNamed.filter { name in
+            Self.isAskable(name) && !name.contains(where: \.isNumber)
+                && !listed.contains(SpellingKeys.searchKey(name))
         }
     }
 }

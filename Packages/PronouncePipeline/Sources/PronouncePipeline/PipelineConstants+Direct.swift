@@ -15,7 +15,7 @@ extension PipelineConstants {
     internal static let directPeopleModel = "claude-opus-5-6"
 
     /// P-GEN-13: its effort.
-    internal static let directPeopleEffort = "medium"
+    internal static let directPeopleEffort = "low"
 
     /// P-GEN-13: the people in one call, the hidden ones not counted.
     internal static let directPeoplePerCall = 300

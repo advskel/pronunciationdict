@@ -21,6 +21,9 @@ internal struct DirectRunner: Sendable {
         /// call of it gave an answer.
         case aside(String, details: [String], isFinished: Bool)
 
+        /// Nothing of it is kept, since a filter of the model's refused it.
+        case refused(String)
+
         /// No further call can be made, for a reason, so the run stops.
         case atLimit(String)
     }
@@ -89,6 +92,19 @@ internal struct DirectRunner: Sendable {
     /// - Returns: The number, from the beginning of the name's hash.
     private static func place(of name: String) -> Int {
         Int(Fetcher.sha256(of: Data(name.utf8)).prefix(placeDigits), radix: hexadecimal) ?? 0
+    }
+
+    /// How a chunk ends whose call gave no whole answer.
+    ///
+    /// - Parameter reply: The call's reply.
+    /// - Returns: The ending.
+    private static func ending(of reply: DirectReply) -> Ending {
+        let reason = "a call gave no answer: \(reply.failure ?? "no reason told")"
+        if reply.isAtLimit {
+            return .atLimit(reply.haltReason ?? "the limit is reached")
+        }
+        return reply.isRefused
+            ? .refused(reason) : .aside(reason, details: [], isFinished: false)
     }
 
     /// Asks the names that no file has yet, in the list's order, or once more those that were
@@ -264,6 +280,11 @@ internal struct DirectRunner: Sendable {
             }
             tally.countAside("\(outcome.span): \(reason)")
 
+        case .refused(let reason):
+            isFinished = false
+            report("put aside, \(outcome.span): \(reason)\(used)")
+            tally.countRefused("\(outcome.span): \(reason)")
+
         case .atLimit(let reason):
             isFinished = false
             tally.stop(reason)
@@ -314,13 +335,8 @@ internal struct DirectRunner: Sendable {
             let reply = try await reply(to: chunk.open.map(\.text))
             usedShare = reply.usedShare ?? usedShare
             guard reply.isComplete else {
-                let reason = "a call gave no answer: \(reply.failure ?? "no reason told")"
                 return Outcome(
-                    span: chunk.span,
-                    ending: reply.isAtLimit
-                        ? .atLimit(reply.haltReason ?? "the limit is reached")
-                        : .aside(reason, details: [], isFinished: false),
-                    usedShare: usedShare)
+                    span: chunk.span, ending: Self.ending(of: reply), usedShare: usedShare)
             }
             chunk.take(reply.lines)
         }
@@ -345,7 +361,7 @@ internal struct DirectRunner: Sendable {
     private func reply(to lines: [String]) async throws(PipelineError) -> DirectReply {
         var reply = try await ask(lines)
         for seconds in PipelineConstants.directPauses {
-            guard !reply.isComplete, !reply.isAtLimit, !stop.isStopping else {
+            guard !reply.isComplete, !reply.isAtLimit, !reply.isRefused, !stop.isStopping else {
                 break
             }
             await pause(seconds)

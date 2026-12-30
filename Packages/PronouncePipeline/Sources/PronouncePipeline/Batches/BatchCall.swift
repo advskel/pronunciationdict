@@ -20,20 +20,25 @@ internal struct BatchCall: Sendable {
     /// The call's name, the same for the same question, so that an answer paid for is found again.
     internal let key: String
 
-    /// The most that the call is taken to cost, in dollars (P-GEN-15).
-    internal var estimate: Double {
-        let bytes = instructions.utf8.count + question.utf8.count
-        let written: Int
+    /// The most tokens it may write, so that no call costs more than was reckoned (P-GEN-15).
+    private var mostTokens: Int {
         switch list {
         case .knownPeople:
-            written = PipelineConstants.batchTokensPerPerson
+            lines.count * PipelineConstants.batchTokensPerPerson
+                + PipelineConstants.batchSpareTokensForPeople
 
         case .missingNames:
-            written = PipelineConstants.batchTokensPerName
+            lines.count * PipelineConstants.batchTokensPerName
+                + PipelineConstants.batchSpareTokensForNames
         }
+    }
+
+    /// The most that the call costs, in dollars (P-GEN-15).
+    internal var estimate: Double {
+        let bytes = instructions.utf8.count + question.utf8.count
         return PipelineConstants.batchPrices[list.model]?.cost(
             input: Double(bytes) / PipelineConstants.batchBytesPerToken,
-            output: Double(lines.count * written)) ?? .infinity
+            output: Double(mostTokens)) ?? .infinity
     }
 
     /// The lines as the model gets them, as data.
@@ -45,7 +50,7 @@ internal struct BatchCall: Sendable {
             customId: key,
             params: BatchBody.Message(
                 model: list.model,
-                maxTokens: PipelineConstants.batchOutputTokens,
+                maxTokens: mostTokens,
                 system: instructions,
                 messages: [BatchBody.Turn(role: "user", content: question)],
                 outputConfig: BatchBody.Output(effort: list.effort)

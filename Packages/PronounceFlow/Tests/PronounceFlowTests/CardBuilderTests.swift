@@ -230,4 +230,35 @@ internal struct CardBuilderTests {
         #expect(card.builtFrom == ["Palmer"])
         #expect(Self.cards([palmer]).first?.builtFrom.isEmpty == true)
     }
+
+    @Test(arguments: [
+        ("generated", PronunciationLabel.aiAnswer, false), ("cmudict", .common, true),
+    ])
+    internal func `D-535 a sound built with an AI's answer warns as the answer does`(
+        source: String, label: PronunciationLabel, isReviewed: Bool
+    ) throws {
+        let part = try Entry(
+            spelling: "Woods",
+            kind: .name,
+            pronunciations: [
+                try Pronunciation(
+                    ipa: "wʊdz",
+                    language: .americanEnglish,
+                    label: label,
+                    sources: [SourceCode(rawValue: source)],
+                    confidence: 0.9,
+                    reviewed: isReviewed
+                )
+            ])
+        let first = try TestEntries.said("fire", .word, ["ˈfaɪɚ"])
+        let built = try #require(
+            WordForms.compound(spelling: "firewoods", first: first, second: part))
+        let card = try #require(TestEntries.cards([built]).first)
+        let sound = try #require(card.ownPronunciation)
+        #expect(sound.label == .derived)
+        #expect(sound.flags == (isReviewed ? [] : [.mayBeWrong]))
+        #expect(
+            String(localized: DisplayTexts.text(of: .mayBeWrong, on: sound))
+                == "AI answer, may be wrong")
+    }
 }

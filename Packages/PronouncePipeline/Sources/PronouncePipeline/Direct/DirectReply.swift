@@ -21,6 +21,9 @@ internal struct DirectReply: Equatable, Sendable {
     /// Why the call gave no text, if it did not.
     internal var failure: String?
 
+    /// Whether a filter of the model's refused the question, as it would again (REQ-GEN-16).
+    internal var isRefused = false
+
     /// Why no further call can be made, in place of "the limit is reached" (REQ-GEN-16).
     internal var haltReason: String?
 

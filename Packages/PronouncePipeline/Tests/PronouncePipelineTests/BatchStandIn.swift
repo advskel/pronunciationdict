@@ -41,6 +41,9 @@ internal final class BatchStandIn: Sendable {
         var looksNeeded: Int
     }
 
+    /// The answer that stands for a refusal of the model's.
+    internal static let refusal = "refused"
+
     /// The good status.
     private static let fine = 200
 
@@ -203,10 +206,12 @@ internal final class BatchStandIn: Sendable {
                 "type": "errored", "error": ["error": ["message": "Internal server error"]],
             ]
             if let text = answer(call.lines) {
+                let isRefused = text == Self.refusal
                 result = [
                     "type": "succeeded",
                     "message": [
-                        "model": PipelineConstants.directNamesModel, "stop_reason": "end_turn",
+                        "model": PipelineConstants.directNamesModel,
+                        "stop_reason": isRefused ? "refusal" : "end_turn",
                         "content": [
                             ["type": "thinking", "thinking": ""], ["type": "text", "text": text],
                         ],

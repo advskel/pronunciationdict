@@ -112,7 +112,7 @@ internal struct WordFormsTests {
         #expect(first.label == .derived)
         #expect(first.sources == [Self.cmudict])
         #expect(abs(first.confidence - 0.72) < 1e-9)
-        #expect(!first.reviewed)
+        #expect(first.reviewed)
     }
 
     @Test

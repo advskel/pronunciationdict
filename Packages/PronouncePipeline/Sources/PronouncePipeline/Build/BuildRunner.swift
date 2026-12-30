@@ -209,6 +209,7 @@ internal struct BuildRunner {
         }
         let known = try KnownPeople(root: root, manifest: manifest)
         merger.fame = known.fame
+        merger.otherNamesOfPeople = known.otherKeys
         let table = try SamePeople.read(root: root)
         let names = Set(table.rows.map { ExactText($0.name) })
         let facts = known.people.map { (ExactText($0.name), $0) }.filter { names.contains($0.0) }

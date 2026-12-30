@@ -53,7 +53,7 @@ internal struct ClaudeCallTests {
 
     @Test(arguments: [
         (DirectList.missingNames, "claude-sonnet-5-6", "low"),
-        (DirectList.knownPeople, "claude-opus-5-6", "medium"),
+        (DirectList.knownPeople, "claude-opus-5-6", "low"),
     ])
     internal func `D-501 each list has its model and effort, and no tools`(
         list: DirectList, model: String, effort: String

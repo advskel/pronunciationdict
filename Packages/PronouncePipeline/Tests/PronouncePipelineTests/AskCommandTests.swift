@@ -80,7 +80,7 @@ internal struct AskCommandTests {
             root.url.path,
         ])
         try await command.run(send: { try server.send($0) }, report: { log.add(report: $0) })
-        #expect(log.last.hasPrefix("3 calls, at most $0.2"))
+        #expect(log.last.hasPrefix("3 calls, at most $0."))
         #expect(server.batches.isEmpty && server.headers.isEmpty)
         #expect(throws: (any Error).self) {
             try AskBatchCommand.parse(["missing-names", "--budget", "0"])

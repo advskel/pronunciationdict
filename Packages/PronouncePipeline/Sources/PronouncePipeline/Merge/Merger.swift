@@ -77,6 +77,15 @@ internal struct Merger: Sendable {
     /// The people whom the app has under two spellings (REQ-MRG-15).
     internal var samePeople = SamePeopleStep(people: .empty, facts: [:])
 
+    /// The labels and the English articles' titles of Wikidata's people, as search keys, by name
+    /// (REQ-MRG-16).
+    internal var otherNamesOfPeople: [ExactText: [String]] = [:]
+
+    /// Fits the whole names of well-known people to what the sources say of them (REQ-MRG-16).
+    private var wholeNames: WholeNameStep {
+        WholeNameStep(otherKeys: otherNamesOfPeople, evidence: evidence)
+    }
+
     /// Wikidata's native spellings that two reviewers struck out (REQ-REV-16), beside those of the
     /// answers above, for a merge without the answers.
     internal var struckOut: Set<String> = []
@@ -290,7 +299,8 @@ internal struct Merger: Sendable {
         let said = try pinyin.apply(to: written)
         // REQ-MRG-8, D-508, D-512: the last that changes an entry, which answers know by spelling.
         // REQ-MRG-15: after the review too, for the same reason.
-        let joined = try samePeople.apply(to: try accents.apply(to: said))
+        // REQ-MRG-16: then the whole names, with the sounds that the sources have by then.
+        let joined = wholeNames.apply(to: try samePeople.apply(to: try accents.apply(to: said)))
         var result = index(
             joined, origin: origin, leading: accents.respelled(spellings.leading))
         result.accents = accents.changes

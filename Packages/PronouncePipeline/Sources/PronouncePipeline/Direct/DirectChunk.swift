@@ -68,13 +68,20 @@ internal struct DirectChunk: Sendable {
 
     /// Takes a call's answers: each to a name still open, answered once in the call.
     ///
+    /// A model now and then writes its whole answer and then all of it again, put right: then the
+    /// last answer to a name that passes the checks counts.
+    ///
     /// - Parameter lines: The answer lines.
     internal mutating func take(_ lines: [String]) {
         let asked = Set(open.map { ExactText($0.name) })
+        let first = Set(
+            lines.prefix(asked.count).map(ShortAnswer.name(of:)).map(ExactText.init))
+        let isWrittenAgain = lines.count > asked.count && first == asked
         let named = Dictionary(grouping: lines) { ExactText(ShortAnswer.name(of: $0)) }
-        for (name, found) in named where asked.contains(name) && found.count == 1 {
-            let answer = ShortAnswer.read(found[0], for: name.text)
-            if answer != .refused {
+        for (name, found) in named
+        where asked.contains(name) && (found.count == 1 || isWrittenAgain) {
+            let read = found.map { ShortAnswer.read($0, for: name.text) }
+            if let answer = read.last(where: { $0 != .refused }) {
                 answers[name] = answer
             }
         }

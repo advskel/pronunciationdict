@@ -59,6 +59,13 @@ internal struct BatchResult: Decodable, Sendable {
     /// Why a model stops that has said all.
     private static let wholeReason = "end_turn"
 
+    /// Why a model stops that has written as much as it may.
+    private static let lengthReason = "max_tokens"
+
+    /// Why a model stops when a filter takes the question for something else, a list of rare names
+    /// for a cipher.
+    private static let refusalReason = "refusal"
+
     /// The call's name.
     internal let customId: String
 
@@ -81,11 +88,22 @@ internal struct BatchResult: Decodable, Sendable {
         guard let message = result.message else {
             return DirectReply(failure: result.error?.error?.message ?? "the call \(result.type)")
         }
+        let text = message.content.compactMap(\.text).joined()
+        if message.stopReason == Self.lengthReason {
+            // Its last line may be cut off; what is missing is asked again.
+            let end = text.lastIndex(where: \.isNewline) ?? text.startIndex
+            return DirectReply(text: String(text[..<end]))
+        }
+        if message.stopReason == Self.refusalReason {
+            var refusal = DirectReply(failure: "a filter of the model's refused it")
+            refusal.isRefused = true
+            return refusal
+        }
         guard message.stopReason == Self.wholeReason else {
             return DirectReply(
                 failure: "the model stopped early: \(message.stopReason ?? "no reason told")")
         }
-        return DirectReply(text: message.content.compactMap(\.text).joined())
+        return DirectReply(text: text)
     }
 
     /// Reads a file of results, a line each.

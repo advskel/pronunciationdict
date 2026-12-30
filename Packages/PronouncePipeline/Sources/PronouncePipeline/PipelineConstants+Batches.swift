@@ -12,9 +12,6 @@ extension PipelineConstants {
     /// P-GEN-15: the failed requests in a row after which a run stops, half an hour's worth.
     internal static let batchMostFailures = 30
 
-    /// P-GEN-15: the most tokens a call may write, about three times what a full one needs.
-    internal static let batchOutputTokens = 64_000
-
     /// P-GEN-15: the dollars for a million tokens that Claude Sonnet 5.6 reads in a batch.
     private static let batchNamesInput = 1.0
 
@@ -33,12 +30,17 @@ extension PipelineConstants {
         directPeopleModel: BatchPrice(input: batchPeopleInput, output: batchPeopleOutput),
     ]
 
-    /// P-GEN-15: the tokens that the answer to a name is taken to need, a little over the 30 to 35
-    /// measured.
-    internal static let batchTokensPerName = 38
+    /// P-GEN-15: the most tokens a call may write for each name, of which 30 to 35 were measured.
+    internal static let batchTokensPerName = 48
 
     /// P-GEN-15: the same for a whole name of a person, 63 measured.
-    internal static let batchTokensPerPerson = 68
+    internal static let batchTokensPerPerson = 90
+
+    /// P-GEN-15: the tokens a call of names may write besides, to think.
+    internal static let batchSpareTokensForNames = 2_000
+
+    /// P-GEN-15: the same for a call of people, whose model thinks more.
+    internal static let batchSpareTokensForPeople = 8_000
 
     /// P-GEN-15: the bytes of a question that make a token, as few as rare names were found to.
     internal static let batchBytesPerToken = 1.5

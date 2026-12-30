@@ -47,6 +47,24 @@ extension DictionaryReader {
         }
     }
 
+    /// The spelling and the context of each entry of a kind, for the pipeline (REQ-GEN-14, D-534).
+    ///
+    /// - Parameter kind: The kind.
+    /// - Returns: The pairs, one for each entry; an empty context for none.
+    /// - Throws: `DictionaryReadError.cancelled` or `DictionaryReadError.database`.
+    public func contexts(ofKind kind: EntryKind) async throws(DictionaryReadError)
+        -> [(spelling: String, context: String)]
+    {
+        try await read { database in
+            let rows = try Row.fetchAll(
+                database,
+                sql: "SELECT spelling, context FROM entry WHERE kind = ?",
+                arguments: [kind.code]
+            )
+            return rows.map { (spelling: $0["spelling"], context: $0["context"] ?? "") }
+        }
+    }
+
     /// Every `search_key` row, in key order, those not listed too, for the pipeline (REQ-READ-2);
     /// the app reads the listed ones in pages.
     ///

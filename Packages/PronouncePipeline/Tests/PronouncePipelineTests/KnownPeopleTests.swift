@@ -55,17 +55,21 @@ internal struct KnownPeopleTests {
     /// A dictionary with some entries.
     ///
     /// - Parameters:
-    ///   - people: The search keys of its persons.
+    ///   - people: The spellings of its persons, each with its context after a bar, if it has one.
     ///   - names: The spellings of its names and myths.
-    ///   - others: The search keys of its other entries.
+    ///   - others: The spellings of its other entries.
     /// - Returns: What it has.
     private static func taken(
-        people: Set<String> = [], names: [String] = [], others: Set<String> = []
+        people: [String] = [], names: [String] = [], others: [String] = []
     ) -> TakenNames {
-        TakenNames(
-            keys: people.union(others).union(names.map(SpellingKeys.searchKey)),
-            personKeys: people,
-            spellings: names)
+        let persons = people.map { person in
+            let cells = person.split(separator: "|").map(String.init)
+            return (spelling: cells[0], context: cells.last ?? "")
+        }
+        return TakenNames(
+            spellings: [.person: persons.map(\.spelling), .name: names, .word: others],
+            rareNames: [],
+            people: persons)
     }
 
     /// The people of some labels, all with an article in English.
@@ -172,7 +176,7 @@ internal struct KnownPeopleTests {
         #expect(
             people.people.map(\.name) == ["Arda G\u{00FC}ler", "R\u{00F6}mler Smith", "Ivan Nae"])
         #expect(
-            people.missing(from: Self.taken(people: ["ardaguler"])).map(\.name) == [
+            people.missing(from: Self.taken(people: ["Arda Güler"])).map(\.name) == [
                 "R\u{00F6}mler Smith", "Ivan Nae",
             ])
     }
@@ -182,7 +186,7 @@ internal struct KnownPeopleTests {
         throws
     {
         let missing = try Self.people().missing(
-            from: Self.taken(people: ["fyodordostoevsky", "johnsmith"]))
+            from: Self.taken(people: ["Fyodor Dostoevsky", "John Smith"]))
         // Those from outside the West come first, whatever their fame (D-494).
         #expect(missing.map(\.name) == ["Abebe Bikila", #""Weird Al" Yankovic"#, "Karl Marx"])
     }
@@ -198,11 +202,32 @@ internal struct KnownPeopleTests {
         ])
         let missing = people.missing(
             from: Self.taken(
-                people: ["rosaparks"],
+                people: ["Rosa Parks"],
                 names: ["Xavi", "jesus christ", "Zhéng He", "Libai"],
-                others: ["annefrank", "sting"]))
+                others: ["Annefrank", "sting"]))
         // The asteroid Annefrank, the name Xavi, and the rare name Libai are other things.
         #expect(missing.map(\.name) == ["Anne Frank", "Xavi Hernández", "Li Bai"])
+    }
+
+    @Test
+    internal func `REQ-GEN-14 a person said otherwise or in part is asked (D-534)`() throws {
+        let people = try Self.people([
+            ("Lil Uzi Vert", "Lil Uzi Vert"), ("Markiplier", "Markiplier"),
+            ("Albert Einstein", "Albert Einstein"), ("Rosa Parks", "Rosa Parks"),
+        ])
+        let dictionary = Self.taken(people: [
+            "Symere Bysil|Lil Uzi Vert", "Fischbach|Markiplier", "Einstein|Albert Einstein",
+            "Rosa Parks|Rosa Parks", "Taryn Kloth|Taryn Brasher", "Kloth|Ann Kloth",
+            "Mary Moe|Mary Roe (singer)", "Jo Doe|A/B", "Dee|Cy Coe", "Vella|2022 Elections",
+            "Cy Coe|Cy Coe",
+        ])
+        #expect(
+            people.missing(from: dictionary).map(\.name) == [
+                "Lil Uzi Vert", "Markiplier", "Albert Einstein",
+            ])
+        // Those of no list too, but not where the surname alone is said, nor where another entry
+        // says the name, nor what is no name.
+        #expect(people.otherwiseNamed(in: dictionary) == ["Mary Roe", "Taryn Brasher"])
     }
 
     @Test
@@ -219,7 +244,7 @@ internal struct KnownPeopleTests {
         #expect(people.people.first?.label == duke)
         // Under the whole label or the article's title the app may have the person already.
         let missing = people.missing(
-            from: Self.taken(people: [SpellingKeys.searchKey(duke), "lordkelvin"]))
+            from: Self.taken(people: [duke, "Lord Kelvin"]))
         #expect(missing.map(\.name) == ["50 Cent"])
     }
 

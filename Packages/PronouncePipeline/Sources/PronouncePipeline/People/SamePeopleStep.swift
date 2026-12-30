@@ -14,6 +14,10 @@ internal struct SamePeopleStep {
 
         /// The further spellings that find an entry, by its place.
         internal let further: [Int: [String]]
+
+        /// The search keys that an entry does not get from its context, by its place, since the
+        /// whole name has an entry that says more (REQ-MRG-16).
+        internal var covered: [Int: Set<String>] = [:]
     }
 
     /// The table.

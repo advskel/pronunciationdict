@@ -72,7 +72,7 @@ public enum DisplayTexts {
         -> LocalizedStringResource
     {
         switch (flag, pronunciation.label) {
-        case (.mayBeWrong, .aiAnswer):
+        case (.mayBeWrong, .aiAnswer), (.mayBeWrong, .derived):
             LocalizedStringResource(
                 "AI answer, may be wrong", comment: "D-431: the warning on an AI answer")
 

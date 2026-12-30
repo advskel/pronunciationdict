@@ -32,6 +32,13 @@ internal struct DirectTally: Sendable {
         asideInARow = 0
     }
 
+    /// Counts a chunk that a filter of the model's refused, which says nothing of the others.
+    ///
+    /// - Parameter chunk: The chunk and its reason.
+    internal mutating func countRefused(_ chunk: String) {
+        aside.append(chunk)
+    }
+
     /// Counts a chunk put aside, and stops the run after P-GEN-13's number in a row.
     ///
     /// - Parameter chunk: The chunk and its reason.

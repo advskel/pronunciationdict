@@ -142,13 +142,13 @@ internal struct BatchDeskTests {
         let root = try TemporaryRoot()
         let server = BatchStandIn(looksNeeded: 1, making: [])
         // Room for three calls at the price each is taken to have.
-        let log = try await Self.run(5_000, in: root.url, server: server, budget: 0.35)
+        let log = try await Self.run(5_000, in: root.url, server: server, budget: 0.42)
         #expect(server.calls == 3)
-        #expect(try Self.spent(in: root.url) <= 0.35)
-        #expect(log.last.contains("the budget of $0.35 has no room for another call"))
+        #expect(try Self.spent(in: root.url) <= 0.42)
+        #expect(log.last.contains("the budget of $0.42 has no room for another call"))
         #expect(try DirectStandIn.saved(in: root.url).count == 1_500)
         // What earlier runs spent counts.
-        let again = try await Self.run(5_000, in: root.url, server: server, budget: 0.35)
+        let again = try await Self.run(5_000, in: root.url, server: server, budget: 0.42)
         #expect(server.calls == 3)
         #expect(again.last.contains("$0.30 spent"))
     }
@@ -199,6 +199,50 @@ internal struct BatchDeskTests {
         #expect(try Self.spent(in: root.url) > 0)
         _ = try await Self.run(400, in: root.url, server: wrong)
         #expect(wrong.calls == 2)
+    }
+
+    @Test
+    internal func `REQ-GEN-16 of an answer written twice the last counts`() async throws {
+        let root = try TemporaryRoot()
+        let twice = BatchStandIn { lines in
+            // The first time with a sound that no American says, the second without its end.
+            (lines.map { DirectStandIn.answer($0).replacing("ˈbɑlɡən", with: "ˈbɑlɣən") }
+                + lines.dropLast(3).map(DirectStandIn.answer)).joined(separator: "\n")
+        }
+        _ = try await Self.run(400, in: root.url, server: twice)
+        // The three names without a valid answer are asked again, and no other; and not a third
+        // time, since the very question was paid for.
+        #expect(twice.batches.map { $0.calls.map(\.lines.count) } == [[410], [3]])
+        let saved = try DirectStandIn.saved(in: root.url)
+        #expect(saved.count == 400)
+        #expect(saved.count { $0.contains("|ˈbɑlɡən|") } == 397)
+        let line = """
+            {"custom_id": "say-me-1", "result": {"type": "succeeded", "message": {"model": "m", \
+            "stop_reason": "max_tokens", "content": [{"type": "text", "text": "A|b|||\\nC|d"}], \
+            "usage": {"input_tokens": 1, "output_tokens": 1}}}}
+            """
+        let reply = try #require(try BatchResult.list(Data(line.utf8)).first).reply
+        #expect(reply.isComplete)
+        #expect(reply.lines == ["A|b|||"])
+    }
+
+    @Test
+    internal func `REQ-GEN-16 refused chunks are asked once and do not stop the run`() async throws
+    {
+        let root = try TemporaryRoot()
+        // The first seven chunks of ten: more in a row than would stop a run.
+        let server = BatchStandIn { lines in
+            lines.contains { $0 >= "Balfa" && $0.hasPrefix("Bal") }
+                ? lines.map(DirectStandIn.answer).joined(separator: "\n") : BatchStandIn.refusal
+        }
+        let first = try await Self.run(5_000, in: root.url, server: server)
+        #expect(first.last == "done")
+        #expect(server.calls == 10)
+        let saved = try DirectStandIn.saved(in: root.url).count
+        #expect(saved < 2_500 && saved > 0)
+        #expect(first.reports.contains { $0.contains("a filter of the model's refused it") })
+        _ = try await Self.run(5_000, in: root.url, server: server)
+        #expect(server.calls == 10)
     }
 
     @Test

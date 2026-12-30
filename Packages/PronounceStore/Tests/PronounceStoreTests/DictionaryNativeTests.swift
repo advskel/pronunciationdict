@@ -65,4 +65,15 @@ internal struct DictionaryNativeTests {
         #expect(try await !reader.spellings(ofKind: .name).contains("ice cream"))
         #expect(try await reader.spellings(ofKind: .medicine).isEmpty)
     }
+
+    @Test
+    internal func `REQ-GEN-14 the contexts of a kind stand beside its spellings`() async throws {
+        let reader = try DictionaryReaderTests.sample()
+        for kind in [EntryKind.place, .word] {
+            let pairs = try await reader.contexts(ofKind: kind)
+            #expect(pairs.map(\.spelling) == (try await reader.spellings(ofKind: kind)))
+        }
+        #expect(try await reader.contexts(ofKind: .place).contains { !$0.context.isEmpty })
+        #expect(try await reader.contexts(ofKind: .word).map(\.context).contains(""))
+    }
 }

@@ -27,7 +27,7 @@ internal actor BatchDesk {
     /// Says what happened.
     private let report: @Sendable (String) -> Void
 
-    /// The good answers, by their calls' names, with their batches' IDs.
+    /// The good answers and the refusals, by their calls' names, with their batches' IDs.
     private var replies: [String: (batchID: String, reply: DirectReply)]
 
     /// The batches without results.
@@ -300,8 +300,8 @@ internal actor BatchDesk {
         for result in results {
             left.remove(result.customId)
             let reply = result.reply
-            if reply.isComplete {
-                answered += 1
+            answered += reply.isComplete ? 1 : 0
+            if reply.isComplete || reply.isRefused {
                 replies[result.customId] = (batchID, reply)
             }
             answer(result.customId, reply)

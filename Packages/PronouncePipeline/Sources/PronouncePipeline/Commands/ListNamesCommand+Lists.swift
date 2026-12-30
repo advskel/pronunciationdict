@@ -17,13 +17,19 @@ extension ListNamesCommand {
     {
         let people = try KnownPeople(root: root, manifest: manifest)
         let missing = people.missing(from: taken)
-        let rows = missing.map { person in
-            DirectQuestion(name: person.name, hint: WorldCountries.line(of: person.countries)).row
-        }
+        let others = people.otherwiseNamed(in: taken)
+        let rows =
+            others.map { DirectQuestion(name: $0, hint: "").row }
+            + missing.map { person in
+                DirectQuestion(
+                    name: person.name, hint: WorldCountries.line(of: person.countries)
+                ).row
+            }
         let report = [
             "\(missing.count) of \(people.people.count) people",
             "\(missing.count { $0.area == .other }) from outside the West",
             "\(missing.count { $0.area == .unknown }) of unknown countries",
+            "\(others.count) others whom the dictionary says by another name",
         ]
         return (rows, report)
     }

@@ -141,6 +141,24 @@ public struct CardBuilder: Sendable {
         return String(part)
     }
 
+    /// Whether an American English form rests on an AI's answer alone: the answer itself, a guess,
+    /// or a form that the lookup built with one (D-535).
+    ///
+    /// - Parameter form: The form.
+    /// - Returns: True when it does.
+    private static func isWeak(_ form: Pronunciation) -> Bool {
+        switch form.label {
+        case .aiAnswer, .guess:
+            true
+
+        case .derived:
+            !form.reviewed
+
+        default:
+            false
+        }
+    }
+
     /// An entry's spelling when a card shows it with other capitals (REQ-UI-10, D-530).
     ///
     /// - Parameters:
@@ -309,7 +327,7 @@ public struct CardBuilder: Sendable {
         let isAmerican = sound.forms.allSatisfy(\.language.isAmericanEnglish)
         let isWeak =
             isAmerican
-            ? sound.forms.allSatisfy { $0.label == .aiAnswer || $0.label == .guess }
+            ? sound.forms.allSatisfy(Self.isWeak)
             : sound.forms.contains { form in
                 !sound.forms.contains { other in
                     other.reviewed && other.ipa == form.ipa && other.written == form.written
