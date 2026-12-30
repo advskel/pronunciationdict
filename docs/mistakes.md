@@ -33,6 +33,14 @@ is ever written here (D-434).
   The trial build had only 400,000 names, and none of them was one of the table's.
   **Instead:** when a step gives an entry a new key, add it to what `LoneNames` counts as taken, with a test. Before a
   long build with new answers, compare their keys with the keys that the last dictionary has only by an alias; it takes a minute.
+- **A test run died without a word,** since a new test ran a command that installs signal handlers, beside the suite that
+  sends the program real signals. **Instead:** a test that runs `ask` or `ask-batch` whole belongs into `AskCommandTests`,
+  which runs one at a time. A run that prints no summary is a failed run: look at its exit status.
+- **The owner was told "ready and committed" while the gate had failed.** The notification went out in the same message
+  as the command that was to commit, on the word that the gate's task had "completed". The gate itself failed since I had
+  run only the suites I had changed: the test of the tool's command list did not know `ask-batch`.
+  **Instead:** send a notification or a report only in a message after the result it tells of has been read; a task that
+  "completed" says nothing about its exit status. Before the gate, run every test of each package that changed.
 
 ## M35's planning (December 29, 2026)
 

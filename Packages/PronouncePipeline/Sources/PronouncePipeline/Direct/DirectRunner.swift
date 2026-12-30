@@ -1,9 +1,16 @@
+import Foundation
+
 /// Asks a list by direct calls until its end, a number of chunks, or a share of the week's limit;
 /// a bad call or chunk does not end it (REQ-GEN-12, D-502, D-519).
 internal struct DirectRunner: Sendable {
     /// Asks some lines and gives the reply.
     internal typealias Ask =
         @Sendable (_ lines: [String]) async throws(PipelineError) -> DirectReply
+
+    /// Asks some lines with the list's instructions and gives the reply.
+    internal typealias Call =
+        @Sendable (_ lines: [String], _ instructions: String)
+        async throws(PipelineError) -> DirectReply
 
     /// How a chunk ended.
     private enum Ending: Sendable {
@@ -14,8 +21,8 @@ internal struct DirectRunner: Sendable {
         /// call of it gave an answer.
         case aside(String, details: [String], isFinished: Bool)
 
-        /// The limit is reached, so the run stops.
-        case atLimit
+        /// No further call can be made, for a reason, so the run stops.
+        case atLimit(String)
     }
 
     /// What a chunk gave, with the used share of the limit that its last call told.
@@ -29,6 +36,12 @@ internal struct DirectRunner: Sendable {
         /// The used share.
         let usedShare: Double?
     }
+
+    /// The digits of a name's hash that choose its hidden names.
+    private static let placeDigits = 4
+
+    /// The base in which a hash is written.
+    private static let hexadecimal = 16
 
     /// The list.
     internal let list: DirectList
@@ -45,8 +58,9 @@ internal struct DirectRunner: Sendable {
     /// The date, for the log.
     internal let date: String
 
-    /// The used share of the week's limit at which the run stops.
-    internal let share: Double
+    /// The used share of the week's limit at which the run stops; nil when API credits pay, whose
+    /// budget the calls themselves keep (REQ-GEN-16).
+    internal let share: Double?
 
     /// The calls at once.
     internal let callsAtOnce: Int
@@ -62,6 +76,20 @@ internal struct DirectRunner: Sendable {
 
     /// Says what happened.
     internal let report: @Sendable (String) -> Void
+
+    /// Is told the lines of each call of a chunk whose answers are wrong, so that they are not
+    /// taken again from what was paid for (REQ-GEN-16).
+    internal var forget: @Sendable (_ calls: [[String]]) async -> Void = { _ in
+        // The plan's calls are not kept.
+    }
+
+    /// A number that is the same for a name in every run.
+    ///
+    /// - Parameter name: The name.
+    /// - Returns: The number, from the beginning of the name's hash.
+    private static func place(of name: String) -> Int {
+        Int(Fetcher.sha256(of: Data(name.utf8)).prefix(placeDigits), radix: hexadecimal) ?? 0
+    }
 
     /// Asks the names that no file has yet, in the list's order, or once more those that were
     /// asked and have no answer.
@@ -79,8 +107,7 @@ internal struct DirectRunner: Sendable {
         if let removed = try answers.removeUnlogged() {
             report("\(removed) had no line in the log: removed, and its names are asked again")
         }
-        let known = isLastAsking ? try answers.unansweredNames() : try answers.askedNames()
-        let left = questions.filter { known.contains(ExactText($0.name)) == isLastAsking }
+        let left = try left(of: questions, isLastAsking: isLastAsking)
         report("\(list.rawValue): \(left.count) of \(questions.count) names to ask")
         var waiting = chunks(of: left, count: count)[...]
         // A chunk gets its number when it is saved, so that no failure leaves a gap.
@@ -121,10 +148,40 @@ internal struct DirectRunner: Sendable {
         reportEnd(tally)
     }
 
+    /// The names of a list that a run asks.
+    ///
+    /// - Parameters:
+    ///   - questions: The list.
+    ///   - isLastAsking: Whether to ask those without an answer.
+    /// - Returns: The names, in the list's order.
+    /// - Throws: `PipelineError` when a file cannot be read.
+    private func left(of questions: [DirectQuestion], isLastAsking: Bool) throws(PipelineError)
+        -> [DirectQuestion]
+    {
+        let known = isLastAsking ? try answers.unansweredNames() : try answers.askedNames()
+        return questions.filter { known.contains(ExactText($0.name)) == isLastAsking }
+    }
+
+    /// The lines of the first call of each chunk that a run would make.
+    ///
+    /// - Parameters:
+    ///   - questions: The list.
+    ///   - count: The most chunks, or nil for all.
+    ///   - isLastAsking: Whether to ask those without an answer.
+    /// - Returns: The lines, by chunk.
+    /// - Throws: `PipelineError` when a file cannot be read.
+    internal func calls(_ questions: [DirectQuestion], count: Int?, isLastAsking: Bool)
+        throws(PipelineError) -> [[String]]
+    {
+        chunks(of: try left(of: questions, isLastAsking: isLastAsking), count: count)
+            .map { $0.open.map(\.text) }
+    }
+
     /// Parts the names into chunks.
     ///
     /// Each chunk's hidden names are chosen by its place in the run, counted on from the files
-    /// already saved, so that chunks differ.
+    /// already saved, so that chunks differ. When API credits pay, they are chosen by the first
+    /// name instead, so that a run that goes on asks the very questions that were paid for.
     ///
     /// - Parameters:
     ///   - names: The names to ask.
@@ -136,7 +193,8 @@ internal struct DirectRunner: Sendable {
         return starts.prefix(count ?? starts.count).enumerated().map { place, start in
             DirectChunk(
                 questions: Array(names[start..<min(start + list.linesPerCall, names.count)]),
-                hidden: hiddenNames(at: saved + place))
+                hidden: hiddenNames(
+                    at: share == nil ? Self.place(of: names[start].name) : saved + place))
         }
     }
 
@@ -181,7 +239,9 @@ internal struct DirectRunner: Sendable {
     private func note(_ outcome: Outcome, number: inout Int, tally: inout DirectTally)
         throws(PipelineError)
     {
-        let used = outcome.usedShare.map(DirectTally.text) ?? "no used share told"
+        let used =
+            share == nil
+            ? "" : "; " + (outcome.usedShare.map(DirectTally.text) ?? "no used share told")
         var isFinished = true
         switch outcome.ending {
         case .kept(let chunk):
@@ -194,21 +254,23 @@ internal struct DirectRunner: Sendable {
             report(
                 "\(line.chunk): \(line.kept) kept, \(line.noNames) no name, "
                     + "\(line.unanswered) without an answer, "
-                    + "\(line.closeHidden) of \(line.hidden) hidden names close; \(used)")
+                    + "\(line.closeHidden) of \(line.hidden) hidden names close\(used)")
 
         case .aside(let reason, let details, let allAnswered):
             isFinished = allAnswered
-            report("put aside, \(outcome.span): \(reason); \(used)")
+            report("put aside, \(outcome.span): \(reason)\(used)")
             for detail in details {
                 report("  \(detail)")
             }
             tally.countAside("\(outcome.span): \(reason)")
 
-        case .atLimit:
+        case .atLimit(let reason):
             isFinished = false
-            tally.stop("the limit is reached")
+            tally.stop(reason)
         }
-        tally.countShare(outcome.usedShare, mark: share, isFinished: isFinished)
+        if let share {
+            tally.countShare(outcome.usedShare, mark: share, isFinished: isFinished)
+        }
     }
 
     /// The log's line of a chunk.
@@ -246,7 +308,9 @@ internal struct DirectRunner: Sendable {
     private func finish(_ chunk: DirectChunk) async throws(PipelineError) -> Outcome {
         var chunk = chunk
         var usedShare: Double?
+        var asked: [[String]] = []
         for _ in 0..<PipelineConstants.directTries where !chunk.open.isEmpty {
+            asked.append(chunk.open.map(\.text))
             let reply = try await reply(to: chunk.open.map(\.text))
             usedShare = reply.usedShare ?? usedShare
             guard reply.isComplete else {
@@ -254,13 +318,15 @@ internal struct DirectRunner: Sendable {
                 return Outcome(
                     span: chunk.span,
                     ending: reply.isAtLimit
-                        ? .atLimit : .aside(reason, details: [], isFinished: false),
+                        ? .atLimit(reply.haltReason ?? "the limit is reached")
+                        : .aside(reason, details: [], isFinished: false),
                     usedShare: usedShare)
             }
             chunk.take(reply.lines)
         }
         let needed = min(list.fewestClose, chunk.hidden.count)
         guard chunk.closeHidden >= needed else {
+            await forget(asked)
             let reason = "only \(chunk.closeHidden) of \(chunk.hidden.count) hidden names close"
             return Outcome(
                 span: chunk.span,

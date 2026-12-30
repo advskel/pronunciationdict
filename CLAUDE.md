@@ -95,6 +95,7 @@ swift run  --package-path Packages/PronouncePipeline pronounce-pipeline gaps --u
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-generated <chunk>   # judges a chunk's parts (P-GEN-4); accepted: data/generated/<chunk>.jsonl and log.jsonl
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline list-names <list>   # after a build: missing-names or known-people, what the direct calls still have to ask, under data/work/direct/ (REQ-GEN-14, -15)
 swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline ask <list>   # asks the AI for a list in direct calls, checks and keeps the answers in data/direct/ (REQ-GEN-12); --help for the share of the week it may use, --unanswered for a last asking
+swift run -c release --package-path Packages/PronouncePipeline pronounce-pipeline ask-batch <list> --budget <dollars>   # the same through batches paid with API credits, at half price, after `ant auth login` (REQ-GEN-16); --estimate sends nothing
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline categories --count <n>   # after a build: chunks of what it left to sort into kinds, under data/work/categories/ (REQ-CAT-6); --unanswered <chunk> for a waiting one
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline check-categories <chunk>   # judges a chunk's kinds (P-CAT-4); accepted: data/categories/<chunk>.jsonl and log.jsonl
 swift run  --package-path Packages/PronouncePipeline pronounce-pipeline review senses --count <n>   # after a build: chunks of words whose sounds to sort by part of speech, under data/work/review/ (REQ-REV-2)
@@ -152,7 +153,7 @@ Rules that span components and are easy to break by accident (all from the spec)
 - **One dictionary file,** published as a whole under CC BY-SA 4.0 (D-22) and stored through Git LFS (D-30).
 - **The gate's rules are part of the code.** Every rule of swift-format and SwiftLint is on unless `.swiftlint.yml` lists it as off with its reason (D-53). An exception is one line with its reason. Every declaration outside a function body has a full doc comment; a test named for a requirement ID is exempt (REQ-DEV-4). All tests use Swift Testing; there is no XCTest and no UI test target (D-56). A new package needs a `Tests/.swiftlint.yml` like the others, and a place in the `Makefile`'s `PACKAGES`.
 - **Swift only.** Not used: Python, Rust, MisakiSwift, eSpeak NG (GPL), GovTrack's data.
-- **No server, no cloud model, and no API key anywhere** (D-28, D-35, D-49). The app makes no network request of its own, and every model that answers a query runs on the phone. Bulk AI answers are generated in Claude Code on the owner's subscription.
+- **No server, no cloud model, and no API key anywhere** (D-28, D-35, D-49). The app makes no network request of its own, and every model that answers a query runs on the phone. Bulk AI answers are generated in Claude Code on the owner's subscription, but for missing names that up to $200 of API credits may pay for, signed in by browser (D-532).
 
 ## Xcode project
 

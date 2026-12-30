@@ -26,11 +26,12 @@ SwiftSoup (D-26).
 | `check-generated <chunk>` | Joins the answer parts of one chunk, such as `places-1`, checks them, and saves an accepted chunk with its log line (`08` §2, D-314, D-322). |
 | `list-names <list>` | Writes the list that `ask` works through, `data/work/direct/<list>.tsv` (`08` §2, REQ-GEN-14). |
 | `ask <list>` | Asks a list of names by direct calls of the model and saves the answers in `data/direct/<list>/` (`08` §2, REQ-GEN-12). |
+| `ask-batch <list>` | Asks the same names in batches paid with API credits, within a budget (`08` §2, REQ-GEN-16). |
 | `evaluate` | Scores answers against the test set (`08` §3), or, with `--foreign`, the generator's against the test before `world-names` (REQ-GEN-11), or, with `--people`, against the test of full names (REQ-GEN-13). |
 
 | ID | Rule |
 |---|---|
-| REQ-PIPE-1 | Only `fetch` uses the network, and `ask`, which starts `claude` (REQ-GEN-12). Every other command works offline from `data/raw/` and git. |
+| REQ-PIPE-1 | Only `fetch` uses the network, and `ask`, which starts `claude` (REQ-GEN-12), and `ask-batch` (REQ-GEN-16). Every other command works offline from `data/raw/` and git. |
 | REQ-PIPE-2 | A build is deterministic: the same inputs give the same dictionary bytes with the same SQLite version (REQ-DB-7, D-94). |
 | REQ-PIPE-3 | A command exits with a non-zero status and a plain message when it fails. It never writes a partial dictionary: the file is built beside the target and moved into place at the end. |
 | REQ-PIPE-4 | Shared logic comes from `PronounceKit` and `PronounceStore`. The pipeline has no folding, IPA, or schema code of its own. |

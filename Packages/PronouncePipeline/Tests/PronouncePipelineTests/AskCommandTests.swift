@@ -3,7 +3,8 @@ import Testing
 
 @testable import PronouncePipeline
 
-/// Tests of `ask` itself: its signals, its output, and its folder (REQ-GEN-12, D-519).
+/// Tests of `ask` itself, its signals, its output, and its folder, and of `ask-batch` (REQ-GEN-12,
+/// REQ-GEN-16, D-519).
 ///
 /// One at a time, since a signal's handler belongs to the whole program.
 @Suite(.serialized)
@@ -57,5 +58,33 @@ internal struct AskCommandTests {
         let used = try #require(root.text("folder")).trimmingCharacters(in: .newlines)
         #expect(used.contains("pronounce-ask-"))
         #expect(!FileManager.default.fileExists(atPath: used))
+    }
+
+    @Test
+    internal func `REQ-GEN-16 --estimate sends nothing`() async throws {
+        let root = try TemporaryRoot()
+        let folder = PipelineConstants.directFolder
+        for name in [
+            DirectList.missingNames.instructionsFile, DirectList.missingNames.hiddenFile,
+        ] {
+            let file = EvaluationTests.repository.appendingPathComponent("\(folder)/\(name)")
+            try root.write(try Data(contentsOf: file), to: "\(folder)/\(name)")
+        }
+        let names = DirectStandIn.questions(1_200).map(\.row).joined(separator: "\n")
+        try root.write(
+            Data(names.utf8), to: "\(PipelineConstants.directListFolder)/missing-names.tsv")
+        let server = BatchStandIn(looksNeeded: 1, making: [])
+        let log = DirectRunLog()
+        let command = try AskBatchCommand.parse([
+            "missing-names", "--budget", "200", "--estimate", "--sign-in", "false", "--root",
+            root.url.path,
+        ])
+        try await command.run(send: { try server.send($0) }, report: { log.add(report: $0) })
+        #expect(log.last.hasPrefix("3 calls, at most $0.2"))
+        #expect(server.batches.isEmpty && server.headers.isEmpty)
+        #expect(throws: (any Error).self) {
+            try AskBatchCommand.parse(["missing-names", "--budget", "0"])
+        }
+        #expect(throws: (any Error).self) { try AskBatchCommand.parse(["missing-names"]) }
     }
 }

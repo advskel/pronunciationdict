@@ -21,6 +21,32 @@ internal struct DirectReply: Equatable, Sendable {
     /// Why the call gave no text, if it did not.
     internal var failure: String?
 
+    /// Why no further call can be made, in place of "the limit is reached" (REQ-GEN-16).
+    internal var haltReason: String?
+
+    /// A whole reply.
+    ///
+    /// - Parameter text: The model's text.
+    internal init(text: String) {
+        isComplete = true
+        lines = Self.lines(of: text)
+    }
+
+    /// The reply of a call that failed.
+    ///
+    /// - Parameter failure: Why.
+    internal init(failure: String) {
+        self.failure = failure
+    }
+
+    /// The reply when no further call can be made.
+    ///
+    /// - Parameter haltReason: Why.
+    internal init(haltReason: String) {
+        self.haltReason = haltReason
+        isAtLimit = true
+    }
+
     /// Reads what `claude` prints, one event a line.
     ///
     /// - Parameter output: The output, as `stream-json`.
@@ -35,10 +61,18 @@ internal struct DirectReply: Equatable, Sendable {
             failure = event.failure ?? failure
             if let text = event.text {
                 isComplete = true
-                let written = text.split(whereSeparator: \.isNewline)
-                lines = written.map(String.init)
-                    .filter { !$0.allSatisfy(\.isWhitespace) && !$0.hasPrefix(Self.fence) }
+                lines = Self.lines(of: text)
             }
         }
+    }
+
+    /// The answer lines of a model's text.
+    ///
+    /// - Parameter text: The text.
+    /// - Returns: Its lines, without empty ones and those around a block of code.
+    private static func lines(of text: String) -> [String] {
+        let written = text.split(whereSeparator: \.isNewline)
+        return written.map(String.init)
+            .filter { !$0.allSatisfy(\.isWhitespace) && !$0.hasPrefix(fence) }
     }
 }

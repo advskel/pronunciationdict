@@ -90,10 +90,14 @@ internal struct AskCommand: AsyncParsableCommand {
             .appendingPathComponent("pronounce-ask-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: empty) }
+        let call = ClaudeCall(program: program, folder: empty, stop: stop)
+        let ask: DirectRunner.Call = { lines, instructions throws(PipelineError) in
+            try await call.ask(lines, of: asked, instructions: instructions)
+        }
         let runner = try DirectRunner(
             list: asked,
             root: folder,
-            call: ClaudeCall(program: program, folder: empty, stop: stop),
+            call: ask,
             date: date ?? EvaluateCommand.today,
             share: Double(share) / 100,
             callsAtOnce: atOnce,

@@ -8,9 +8,10 @@ extension DirectRunner {
     /// - Parameters:
     ///   - list: The list.
     ///   - root: The repository's folder.
-    ///   - call: What makes a call.
+    ///   - call: What makes a call, with the list's instructions.
     ///   - date: The date, for the log.
-    ///   - share: The used share of the week's limit at which the run stops.
+    ///   - share: The used share of the week's limit at which the run stops, or nil when API
+    ///     credits pay.
     ///   - callsAtOnce: The calls at once.
     ///   - stop: What may stop the run from outside.
     ///   - report: Says what happened.
@@ -18,9 +19,9 @@ extension DirectRunner {
     internal init(
         list: DirectList,
         root: URL,
-        call: ClaudeCall,
+        call: @escaping Call,
         date: String,
-        share: Double,
+        share: Double?,
         callsAtOnce: Int,
         stop: DirectStop,
         report: @escaping @Sendable (String) -> Void
@@ -36,7 +37,7 @@ extension DirectRunner {
         self.share = share
         self.callsAtOnce = callsAtOnce
         ask = { lines throws(PipelineError) in
-            try await call.ask(lines, of: list, instructions: instructions)
+            try await call(lines, instructions)
         }
         pause = { seconds in
             await stop.pause(seconds) { try? await Task.sleep(for: $0) }
