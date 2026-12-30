@@ -1,6 +1,6 @@
 import Foundation
 
-/// The requests about batches, each signed with the owner's sign-in (REQ-GEN-16).
+/// The requests about batches, each with what opens the owner's account (REQ-GEN-16).
 internal struct BatchServer: Sendable {
     /// Sends a request and gives the answer with its status.
     internal typealias Send = @Sendable (URLRequest) async throws -> (Data, Int)
@@ -52,8 +52,8 @@ internal struct BatchServer: Sendable {
     private static let idCharacters = Set(
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")
 
-    /// Gives a token.
-    internal let token: @Sendable () throws(BatchError) -> String
+    /// Gives what opens the account.
+    internal let credential: @Sendable () throws(BatchError) -> BatchCredential
 
     /// Sends a request.
     internal let send: Send
@@ -148,10 +148,11 @@ internal struct BatchServer: Sendable {
         var request = URLRequest(url: url, timeoutInterval: Self.seconds)
         request.httpMethod = body == nil ? "GET" : "POST"
         request.httpBody = body
-        request.setValue("Bearer \(try token())", forHTTPHeaderField: "Authorization")
+        for (name, value) in try credential().headers {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(PipelineConstants.batchVersion, forHTTPHeaderField: "anthropic-version")
-        request.setValue(PipelineConstants.batchSignInFeature, forHTTPHeaderField: "anthropic-beta")
         let answer: Data
         let status: Int
         do {

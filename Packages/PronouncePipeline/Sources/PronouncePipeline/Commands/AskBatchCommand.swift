@@ -9,11 +9,11 @@ internal struct AskBatchCommand: AsyncParsableCommand {
         abstract: "Ask a list of names in batches paid with API credits, at half the price.",
         discussion: """
             As `ask`, with the same instructions, hidden names, and checks, but through the \
-            server's batches, signed in by `ant auth login`. The first chunk goes alone. \
-            --budget is the most that all batches together may cost, those of earlier runs \
-            included. Batches and results are kept in data/work/direct/batches/: an interrupt \
-            (Ctrl-C) ends the run and not the batches, and the next run takes their answers. \
-            --estimate sends nothing.
+            server's batches, signed in by `ant auth login`, or with an API key that --key-item \
+            names in the Mac's keychain. The first chunk goes alone. --budget is the most that \
+            all batches together may cost, those of earlier runs included. Batches and results \
+            are kept in data/work/direct/batches/: an interrupt (Ctrl-C) ends the run and not the \
+            batches, and the next run takes their answers. --estimate sends nothing.
             """
     )
 
@@ -44,6 +44,10 @@ internal struct AskBatchCommand: AsyncParsableCommand {
     /// The program that keeps the sign-in.
     @Option(help: "The program that keeps the sign-in.")
     internal var signIn = "ant"
+
+    /// The keychain's item with an API key.
+    @Option(help: "The item of the Mac's keychain that holds an API key, in place of a sign-in.")
+    internal var keyItem: String?
 
     /// The date for the log.
     @Option(help: "The date the log records, YYYY-MM-DD; by default today in UTC.")
@@ -86,10 +90,10 @@ internal struct AskBatchCommand: AsyncParsableCommand {
         stop: DirectStop,
         report: @escaping @Sendable (String) -> Void
     ) throws(PipelineError) -> BatchDesk {
-        let account = BatchSignIn(program: signIn)
+        let account = keyItem.map(BatchAccount.keychain(item:)) ?? .signIn(program: signIn)
         return try BatchDesk(
             server: BatchServer(
-                token: { () throws(BatchError) in try account.token() }, send: send),
+                credential: { () throws(BatchError) in try account.credential() }, send: send),
             ledger: BatchLedger(root: URL(fileURLWithPath: root)),
             budget: budget,
             stop: stop,

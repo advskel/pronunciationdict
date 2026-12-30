@@ -31,7 +31,7 @@ internal struct BatchDeskTests {
     ) async throws -> DirectRunLog {
         let log = DirectRunLog()
         let desk = try BatchDesk(
-            server: BatchServer(token: { "token" }, send: { try server.send($0) }),
+            server: BatchServer(credential: { .key("secret") }, send: { try server.send($0) }),
             ledger: BatchLedger(root: root),
             budget: budget,
             stop: stop,
@@ -84,8 +84,12 @@ internal struct BatchDeskTests {
         let lines = try DirectAnswers(list: .missingNames, root: root.url).logLines()
         #expect(lines.allSatisfy { $0.usedShare == nil && $0.closeHidden == 10 })
         #expect(!log.reports.contains { $0.contains("used share") })
-        #expect(server.headers["Authorization"] == "Bearer token")
-        #expect(server.headers["x-api-key"] == nil)
+        #expect(server.headers["x-api-key"] == "secret")
+        #expect(server.headers["Authorization"] == nil)
+        let files = try FileManager.default.subpathsOfDirectory(atPath: root.url.path)
+        #expect(files.count > 5)
+        #expect(!files.contains { root.text($0)?.contains("secret") == true })
+        #expect(!log.reports.contains { $0.contains("secret") })
     }
 
     @Test
@@ -213,12 +217,27 @@ internal struct BatchDeskTests {
     }
 
     @Test
-    internal func `REQ-GEN-16 no token without a sign-in, and what the program says is hidden`()
-        throws
-    {
-        #expect(throws: BatchError.self) { try BatchSignIn(program: "false").token() }
-        #expect(throws: BatchError.self) { try BatchSignIn(program: "no-such-program").token() }
-        // `echo` gives the arguments back, which are no token since they have spaces.
-        #expect(throws: BatchError.self) { try BatchSignIn(program: "echo").token() }
+    internal func `REQ-GEN-16 without a key or a sign-in the owner is told what to do`() throws {
+        for program in ["false", "no-such-program", "echo"] {
+            // `echo` gives the arguments back, which are no token since they have spaces.
+            let error = #expect(throws: BatchError.self) {
+                try BatchAccount.signIn(program: program).credential()
+            }
+            #expect(error?.reason.contains("\(program) auth login") == true)
+        }
+        let error = #expect(throws: BatchError.self) {
+            try BatchAccount.keychain(item: "say-me-no-such-item-\(UUID())").credential()
+        }
+        #expect(error?.reason.contains("add-generic-password") == true)
+    }
+
+    @Test
+    internal func `REQ-GEN-16 a key and a sign-in each have their own headers`() {
+        #expect(BatchCredential.key("a").headers == ["x-api-key": "a"])
+        #expect(
+            BatchCredential.token("b").headers == [
+                "Authorization": "Bearer b",
+                "anthropic-beta": PipelineConstants.batchSignInFeature,
+            ])
     }
 }
