@@ -13,17 +13,20 @@ internal enum FlowConstants {
     /// P-UI-2: the other American English sounds a card lists before its "more" button (REQ-UI-11).
     internal static let otherSoundsShown = 4
 
-    /// P-UI-6: the rate of the slowest speech, on the system's scale from 0 to 1 (D-528).
-    internal static let slowestSpeechRate: Float = 0.25
+    /// P-UI-6: the rate of the slowest speech, the end of the system's scale from 0 to 1 (D-539).
+    ///
+    /// The scale has steps and is flat at its slow end: a word takes 1.8 times as long at 0 as at
+    /// 0.5, 1.5 times at 0.1, and 1.2 times from 0.3 to 0.35.
+    internal static let slowestSpeechRate: Float = 0
 
     /// P-UI-6: the rate of slow speech.
-    internal static let slowSpeechRate: Float = 0.38
+    internal static let slowSpeechRate: Float = 0.1
 
-    /// P-UI-6: the rate of normal speech, the system's default.
-    internal static let normalSpeechRate: Float = 0.5
+    /// P-UI-6: the rate of normal speech, a step or two below the system's default.
+    internal static let normalSpeechRate: Float = 0.32
 
-    /// P-UI-6: the rate of fast speech.
-    internal static let fastSpeechRate: Float = 0.55
+    /// P-UI-6: the rate of fast speech, the system's default.
+    internal static let fastSpeechRate: Float = 0.5
 
     /// REQ-USR-5: the name under which the speed is kept in `UserDefaults`.
     internal static let speechSpeedSetting = "speechSpeed"

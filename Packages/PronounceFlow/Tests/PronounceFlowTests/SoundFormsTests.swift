@@ -266,15 +266,17 @@ internal struct SoundFormsTests {
     }
 
     @Test
-    internal func `REQ-UI-11 only the card's own sound is common`() throws {
+    internal func `REQ-UI-11 what another entry calls common is not common on the card`() throws {
         let common = try TestEntries.american("ɹoʊz", ["cmudict"])
         let other = try TestEntries.american("ɹoʊs", ["cmudict"])
         #expect(
-            try Self.card([[common, other]]).pronunciations.map(\.label) == [.common, .also])
+            try Self.card([[common], [common, other]]).pronunciations.map(\.label) == [
+                .common, .also,
+            ])
         // Beside an original-language pronunciation it is American, not "Also heard".
         let french = try TestEntries.original("ʁoz", "fr", note: nil)
         #expect(
-            try Self.card([[common, other, french]]).pronunciations.map(\.label)
+            try Self.card([[common, french], [common, other]]).pronunciations.map(\.label)
                 == [.common, .american, .original])
     }
 }

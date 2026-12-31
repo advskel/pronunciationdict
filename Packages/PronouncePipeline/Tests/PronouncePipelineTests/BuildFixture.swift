@@ -69,6 +69,9 @@ internal enum BuildFixture {
         try root.write(Data(overrides.utf8), to: "data/overrides.jsonl")
         try root.write(Data(dropList([]).utf8), to: PipelineConstants.dropListPath)
         try root.write(Data(chineseList.utf8), to: PipelineConstants.chineseListPath)
+        try root.write(
+            Data((PipelineConstants.mainSoundsColumns.joined(separator: "\t") + "\n").utf8),
+            to: PipelineConstants.mainSoundsPath)
         return root
     }
 

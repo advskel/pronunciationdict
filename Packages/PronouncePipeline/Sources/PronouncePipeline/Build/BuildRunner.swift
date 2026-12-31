@@ -160,7 +160,9 @@ internal struct BuildRunner {
             drops: try DropList.read(root: root)
         )
         merger.reconstructedNames = imported.reconstructedNames
+        merger.misspellings = imported.misspellings
         merger.chineseNames = try ChineseNames.read(root: root)
+        merger.mainSounds = try MainSounds.read(root: root)
         merger.placePopulations = try placePopulations(manifest: manifest)
         merger.categories = try CategoryAnswers.read(
             folder: root.appendingPathComponent(PipelineConstants.categoriesFolder),
@@ -253,6 +255,7 @@ internal struct BuildRunner {
     private func importEverySource(manifest: Manifest) throws(PipelineError) -> ImportedSources {
         var personalNames: Set<String> = []
         var ordinaryWords: Set<ExactText> = []
+        var misspellings = Misspellings.empty
         var headwords = HeadwordMeanings()
         var nameOrigins = NameOrigins.unknown
         var reconstructedNames: Set<ExactText> = []
@@ -265,6 +268,7 @@ internal struct BuildRunner {
             ordinaryWords.formUnion(result.ordinaryWords)
             if source.code == PipelineConstants.wiktionary.rawValue {
                 headwords = result.headwords
+                misspellings = Misspellings(words: result.misspellings)
                 nameOrigins = result.nameOrigins
                 reconstructedNames = result.reconstructedNames
             }
@@ -290,6 +294,7 @@ internal struct BuildRunner {
             records: records,
             personalNames: personalNames,
             ordinaryWords: ordinaryWords,
+            misspellings: misspellings,
             nameOrigins: nameOrigins,
             reconstructedNames: reconstructedNames,
             headwords: headwords

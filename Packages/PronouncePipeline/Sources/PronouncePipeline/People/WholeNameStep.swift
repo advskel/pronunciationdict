@@ -144,7 +144,9 @@ internal struct WholeNameStep {
         }
         let changed = entry.pronunciations.map { own -> Pronunciation in
             var words = own.ipa.split(separator: " ").map(String.init)
-            guard own.language.isAmericanEnglish, words.count == names.count else {
+            guard own.language.isAmericanEnglish, words.count == names.count,
+                !own.sources.contains(PipelineConstants.override)
+            else {
                 return own
             }
             for (offset, sound) in sounds.enumerated() {

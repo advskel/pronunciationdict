@@ -151,7 +151,7 @@ public struct CardBuilder: Sendable {
         case .aiAnswer, .guess:
             true
 
-        case .derived:
+        case .derived, .derivedMain:
             !form.reviewed
 
         default:
@@ -268,7 +268,7 @@ public struct CardBuilder: Sendable {
                 pronunciation(
                     of: sound,
                     spelling: main.spelling,
-                    whose: index > 0 && namesSeveral
+                    whose: index > 0 && namesSeveral && !sound.label.isMain
                         ? Self.whose(sound, entries: entries, meanings: meanings) : [])
             },
             builtFrom: builtFrom,
@@ -338,7 +338,7 @@ public struct CardBuilder: Sendable {
         }
         // D-126: the override list's answer is checked. D-248: nobody checked a form the lookup
         // built, so it is never marked checked.
-        if sources.contains(.override), sound.label != .derived {
+        if sources.contains(.override), !sound.label.isDerived {
             flags.append(.checked)
         }
         return flags

@@ -94,10 +94,7 @@ internal struct EntryCardView: View {
                     .font(.cardContext)
                     .foregroundStyle(.secondary)
             }
-            if let own = card.ownPronunciation {
-                PronunciationRow(pronunciation: own, spelling: card.spelling)
-                    .padding(.top)
-            }
+            MainSoundsView(card: card)
             if !card.otherSounds.isEmpty || !card.originals.isEmpty {
                 OtherSoundsView(card: card)
                     .padding(.top)

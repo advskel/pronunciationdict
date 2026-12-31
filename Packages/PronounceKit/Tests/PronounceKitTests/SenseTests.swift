@@ -7,14 +7,16 @@ import Testing
 internal struct SenseTests {
     /// An American pronunciation.
     ///
-    /// - Parameter ipa: The IPA.
+    /// - Parameters:
+    ///   - ipa: The IPA.
+    ///   - isFirst: Whether it is its entry's first, which is labeled `common`.
     /// - Returns: The pronunciation.
     /// - Throws: `EntryError` for a broken rule.
-    private static func sound(_ ipa: String) throws -> Pronunciation {
+    private static func sound(_ ipa: String, isFirst: Bool) throws -> Pronunciation {
         try Pronunciation(
             ipa: ipa,
             language: .americanEnglish,
-            label: .common,
+            label: isFirst ? .common : .also,
             sources: [SourceCode(rawValue: "cmudict")],
             confidence: 0.8
         )
@@ -32,7 +34,11 @@ internal struct SenseTests {
         throws -> Entry
     {
         try Entry(
-            spelling: spelling, kind: .word, pronunciations: sounds.map(Self.sound), sense: sense)
+            spelling: spelling,
+            kind: .word,
+            pronunciations: sounds.map { try sound($0, isFirst: $0 == sounds.first) },
+            sense: sense
+        )
     }
 
     /// What step 3 builds.
@@ -66,7 +72,7 @@ internal struct SenseTests {
             try Entry(
                 spelling: "Bow",
                 kind: .name,
-                pronunciations: [Self.sound("boʊ")],
+                pronunciations: [Self.sound("boʊ", isFirst: true)],
                 sense: [.noun]
             )
         }
@@ -74,7 +80,7 @@ internal struct SenseTests {
             try Entry(
                 spelling: "bow",
                 kind: .word,
-                pronunciations: [Self.sound("boʊ")],
+                pronunciations: [Self.sound("boʊ", isFirst: true)],
                 context: "Bow tie",
                 sense: [.noun]
             )

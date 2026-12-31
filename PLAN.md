@@ -343,7 +343,7 @@ files in git, and the documents.
 - [x] **M33** Chinese names, full names, and corrections — 2026-12-25, commit "M33: Chinese names, full names, and corrections"
 - [x] **M34** Every missing name: the code and a pilot — 2026-12-26, last code commit `017ae71b`
 - [x] **R8** Review: names from around the world, full names, and every missing name (M32 to M34) *(review)* — 2026-12-29, commit "R8: review fixes"
-- [ ] **M35** Every missing name: the run — in progress since December 29, 2026; all but the Western names is in
+- [ ] **M35** Every missing name: the run — in progress since December 29, 2026; all is in, the owner's check on the iPhone is left
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -2878,19 +2878,19 @@ done):
   table `data/direct/same-people.tsv` names the 365 people whom a guide
   says under another spelling and the 103 whom the app has under their
   article's title, each pair read once more. Then both lists are written.
-- [ ] **The run** (D-527), by M34's command, from a folder of its own and
+- [x] **The run** (D-527), by M34's command, from a folder of its own and
   a copy of the program, so that neither the gate nor a build disturbs
   it; it stops at 80% of the week's limit. In four parts: the people from
   outside the West and of unknown countries (about 280 calls), the names
   from there (8,230), the Western people (660), the Western and Latin
   American names (2,900). It can stop after any part. After the first
-  hour the owner hears how much of the week a million names take. *Parts 1
-  to 3 are done, and most of part 4 by API credits (D-532): 573,385
-  names are left*
-- [ ] A look at 50 answers of each part as it is done, drawn at random,
+  hour the owner hears how much of the week a million names take. *Done:
+  parts 1 to 3 on December 29, part 4 by API credits (D-532) and on the
+  plan, at the owner's word up to 91% of the week (89% used)*
+- [x] A look at 50 answers of each part as it is done, drawn at random,
   with the part's hidden names. (The plan had asked for each region of the
   world, but the hidden names have no country.)
-- [ ] The lines without an answer asked a last time, by a new option of
+- [x] The lines without an answer asked a last time, by a new option of
   `ask`, then listed in the report with those that the AI calls no name.
 - [x] **A search several times faster:** once every edit is used up, the
   walk over the keys (`TypoWalk`) looks only at the few letters that go
@@ -2914,12 +2914,12 @@ done):
   second look by the review, 281,000 lines, though D-503 gives them none;
   and the gate's scan for secrets, two to four minutes today, would take
   twice as long with the new answers.
-- [ ] **The build:** the whole dictionary, compared with R8's as R8
+- [x] **The build:** the whole dictionary, compared with R8's as R8
   compared its own; the budgets on the Mac and the owner's iPhone; 100
   new cards read. The file is committed at most three times, since each
   version takes about 0.6 GB of the 10 that Git LFS gives, 4.3 of them
   used.
-- [ ] Data Sources, `licenses/DATA.md`, `docs/history.md`, `README.md`,
+- [x] Data Sources, `licenses/DATA.md`, `docs/history.md`, `README.md`,
   `TODO.md`, and `CLAUDE.md` follow.
 
 **Done when:** every name and person of the lists has an accepted answer
@@ -3167,3 +3167,4 @@ against the code.
 | 2026-12-29 | M35, part 1, built beside the run: the search, the people, and the build in batches. 365 people of the guides and not 368 have one card, since three pairs were two people each. The run takes about twice the share of the week that planning said (a million names, 15%), so at the owner's 80% (D-527) about 1.4 million Western names will wait for the next week. |
 | 2026-12-29 | M35, part 2: the run stopped at 80% of the week's limit with all the people and 4.0 million names answered; the dictionary built with them, and its search on the Mac within every limit. Open: 1,477,140 names, nearly all Western (part 4, at the owner's word), the last asking, and the check on the owner's iPhone. D-530 and D-531 came with it. |
 | 2026-12-30 | M35, part 3: 932,000 more names and 9,200 people by the owner's API credits (D-532 to D-537). 573,385 names are left, at the owner's word; open too are the last asking and the check on the owner's iPhone. |
+| 2026-12-30 | M35, part 4: the last 541,885 names, on the plan, and the last asking. With it, at the owner's word: misspellings out (D-538), slower speech (D-539), Leo Tolstoy (D-540), and words with several main sounds (D-541). Open: the check on the owner's iPhone. |

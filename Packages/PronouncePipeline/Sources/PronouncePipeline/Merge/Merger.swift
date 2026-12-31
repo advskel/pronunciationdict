@@ -4,9 +4,8 @@ import PronounceKit
 /// arrive in (`05` §4, §5, REQ-PIPE-2).
 ///
 /// It discards nothing (D-7) but what the drop list names (REQ-MRG-10, D-188), the possessives
-/// the lookup answers without an entry (REQ-MRG-11, D-400), and the original-language
-/// pronunciations of an entry without an American one, which A-8 leaves out and the report
-/// counts (D-150).
+/// the lookup answers without an entry (REQ-MRG-11), misspellings (REQ-MRG-17), and the originals
+/// of an entry without an American pronunciation, which A-8 leaves out (D-150).
 ///
 /// Every choice among records is made by rank and then by code point, and text is compared by
 /// its scalars, so neither the order of the records nor a Dictionary's order shows in the result
@@ -54,6 +53,12 @@ internal struct Merger: Sendable {
 
     /// The entries to be taken as Chinese names (REQ-MRG-14).
     internal var chineseNames = ChineseNames.empty
+
+    /// The words whose main sounds are set by hand (REQ-MRG-18).
+    internal var mainSounds = MainSounds.empty
+
+    /// The spellings that are only a misspelling of another word (REQ-MRG-17).
+    internal var misspellings = Misspellings.empty
 
     /// The population of each US place the Census list has, by its context, "<Name>, <State>",
     /// which orders places of one spelling (D-362); empty when the build has no such list.
@@ -151,23 +156,24 @@ internal struct Merger: Sendable {
     ///   list that matches nothing (REQ-MRG-10).
     internal func merge(_ records: [SourcedRecord]) throws(PipelineError) -> MergeResult {
         let drafted = try drafts(of: records)
-        var drafts = drafted.drafts
+        var drafts = EntryPlace.inOrder(drafted.drafts)
         let forms = drafts.map(\.entryID.form)
-        drafts = EntryPlace.inOrder(drafts)
         // D-470: these are added at the end, so that they change nothing of the others.
         let added = drafts.filter(isAdded)
         drafts.removeAll(where: isAdded)
+        // REQ-MRG-17: before anything is built from an entry or counted.
+        var misspelled = misspellings.remove(from: &drafts, names: names)
         // REQ-MRG-11, D-400: the lookup answers these from the entries that stay.
         let possessives = PossessiveFilter.leftOut(
             among: drafts.map(\.entry), keeping: Set(evidence.possessiveBrands.keys))
         drafts = drafts.indices.filter { !possessives.contains($0) }.map { drafts[$0] }
         // REQ-MRG-12, D-401.
         let inner = InnerWords(names: names, evidence: evidence)
-        let innerWords = try inner.drafts(from: drafts.map(\.entry), beside: [])
+        var innerWords = try inner.drafts(from: drafts.map(\.entry), beside: [])
+        misspelled += misspellings.remove(from: &innerWords, names: names)
         let every = drafts + innerWords
-        let addedWords = try inner.drafts(
-            from: added.map(\.entry), beside: every.map(\.entry))
-        // D-398: no kind changes a figure, so the figures are known before the category step.
+        let addedWords = try inner.drafts(from: added.map(\.entry), beside: every.map(\.entry))
+        // D-398: no kind changes a figure, so they are known before the category step.
         let popularity = figures(of: every + added + addedWords)
         var outcome = try categorized(every, popularity: popularity)
         try inner.settle(&outcome, answers: categories)
@@ -203,7 +209,7 @@ internal struct Merger: Sendable {
         result.questions = outcome.questions
         result.controls = controls
         result.categoryCounts = outcome.counts
-        return result
+        return misspellings.finding(misspelled + result.misspellings, in: result)
     }
 
     /// Places records in entries, leaves out what the drop list names, and joins the pronunciations
@@ -271,12 +277,7 @@ internal struct Merger: Sendable {
         var spellings = ReviewStep(
             inputs: inputs,
             popularity: popularity,
-            facts: ReviewFacts(
-                names: names,
-                wordRanks: wordRanks,
-                placePopulations: placePopulations,
-                evaluation: evaluation
-            ),
+            facts: reviewFacts,
             ordinaryWords: evidence.ordinaryWords,
             phraseWords: PhraseWords(known),
             evidence: evidence
@@ -284,6 +285,7 @@ internal struct Merger: Sendable {
         .apply(to: known)
         spellings.entries = cuts.restored(spellings.entries)
         let later = try descriptionStep.apply(to: &spellings.entries)
+        let misspelled = misspellings.remove(from: &spellings.entries, names: names)
         var accents = AccentStep(
             drafts: outcome.drafts, entries: spellings.entries, names: names)
         // REQ-MRG-13: after the review, which knows the names by the forms they had before.
@@ -293,7 +295,7 @@ internal struct Merger: Sendable {
         let written = try Self.withLettersApart(told.entries)
         // REQ-MRG-14: after the review, whose answers name the sounds that were there before.
         var pinyin = PinyinStep(list: chineseNames, names: names, drops: drops)
-        let said = try pinyin.apply(to: written)
+        let said = try mainSounds.apply(to: try pinyin.apply(to: written))
         // REQ-MRG-8, D-508, D-512: the last that changes an entry, which answers know by spelling.
         // REQ-MRG-15: after the review too, for the same reason.
         // REQ-MRG-16: then the whole names, with the sounds that the sources have by then.
@@ -301,6 +303,7 @@ internal struct Merger: Sendable {
         var result = index(
             joined, origin: origin, leading: accents.respelled(spellings.leading))
         result.accents = accents.changes
+        result.misspellings = misspelled
         result.nativesLeftOut = told.leftOut
         result.pinyin = pinyin.counts
         result.dropped = pinyin.drops.dropped

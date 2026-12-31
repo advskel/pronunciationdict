@@ -118,3 +118,4 @@
 {"spelling": "100", "kind": "word", "prons": [{"ipa": "ˌwʌn ˈhʌndɹəd", "lang": "en-US", "tags": []}, {"ipa": "ə ˈhʌndɹəd", "lang": "en-US", "tags": []}]}
 {"spelling": "1000", "kind": "word", "prons": [{"ipa": "ˌwʌn ˈθaʊzənd", "lang": "en-US", "tags": []}, {"ipa": "ə ˈθaʊzənd", "lang": "en-US", "tags": []}]}
 {"spelling": "bin Laden", "kind": "person", "context": "Osama bin Laden", "prons": [{"ipa": "bɪn ˈlɑdən", "lang": "en-US", "tags": []}]}
+{"spelling": "Leo Tolstoy", "kind": "person", "context": "Leo Tolstoy", "prons": [{"ipa": "ˌlioʊ ˈtoʊlstɔɪ", "lang": "en-US", "tags": []}]}

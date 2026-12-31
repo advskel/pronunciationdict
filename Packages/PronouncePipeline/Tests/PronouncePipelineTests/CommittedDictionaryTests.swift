@@ -26,10 +26,11 @@ internal struct CommittedDictionaryTests {
 
     /// The inputs that are pinned in git and whose change moves the data version: the manifest,
     /// with every source's version and hashes (D-97), the override list (D-183), and the drop
-    /// list (D-188), and the list of Chinese names (REQ-SRC-1, D-485).
+    /// list (D-188), the list of Chinese names (D-485), and the main sounds (D-541, REQ-SRC-1).
     private static let pinnedInputs = [
         PipelineConstants.manifestPath, PipelineConstants.overridesPath,
         PipelineConstants.dropListPath, PipelineConstants.chineseListPath,
+        PipelineConstants.mainSoundsPath,
     ]
 
     /// What to do when a check of the committed dictionary fails.
@@ -237,6 +238,29 @@ internal struct CommittedDictionaryTests {
             the row \(missing ?? []) of data/pinyin.tsv names no entry of the committed dictionary \
             by its spelling, kind, and context: \(Self.remedy)
             """)
+    }
+
+    @Test
+    internal func `D-541 the committed dictionary has the main sounds of each row first`()
+        async throws
+    {
+        let text = try String(
+            contentsOf: Self.repository.appendingPathComponent(PipelineConstants.mainSoundsPath),
+            encoding: .utf8)
+        let rows = text.split(separator: "\n").dropFirst().map { line in
+            line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+        }
+        #expect(!rows.isEmpty)
+        let reader = try DictionaryReader(url: Self.dictionary)
+        for row in rows {
+            let sounds = row[2].components(separatedBy: PipelineConstants.mainSoundsSeparator)
+            let entries = try await reader.entries(forKey: SpellingKeys.searchKey(row[0]))
+            let isThere = entries.contains { entry in
+                entry.pronunciations.prefix(sounds.count).map(\.ipa) == sounds
+                    && entry.pronunciations.filter { $0.label == .common }.map(\.ipa) == sounds
+            }
+            #expect(isThere, "\(row[0]) of data/main-sounds.tsv: \(Self.remedy)")
+        }
     }
 
     @Test

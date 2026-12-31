@@ -46,6 +46,7 @@ internal struct DisplayTextsCatalogTests {
             (DisplayTexts.spelledTitle("Route", "surname"), "Route · surname"),
             (DisplayTexts.semicolonJoin("Lima, Ohio", "Lima"), "Lima, Ohio; Lima"),
             (DisplayTexts.moreText("16"), "16 more"),
+            (DisplayTexts.allCommonText("3"), "All 3 are common in the US"),
             (DisplayTexts.alsoText("Lima, Ohio"), "also Lima, Ohio"),
             (DisplayTexts.localText("Worcester"), "Worcester (local)"),
             (DisplayTexts.ownPronunciationText("Ed Koch"), "Ed Koch (own pronunciation)"),

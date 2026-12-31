@@ -51,6 +51,19 @@ is ever written here (D-434).
   tested it with a record that I had made to fit. The real one was a `topic` when the names are parted.
   **Instead:** before a fix, find the real record that caused the failure (`grep` in `data/work/`, `data/generated/`) and
   put that one, as it is, into the test. Before a second long run, check the fix against the real data in a minute.
+- **A third build of 20 minutes was needed for a rule that its own list had already shown to be short.** The list of 201
+  misspelled entries had *Phillipines* and *Portugese* as places and languages; the rule I wrote left out words and names
+  only, and what the lookup answers without the entry ("befor": *bevor* first) was looked at only after the build.
+  **Instead:** before a build for a rule that takes entries out, go through the list of what it is meant for and say for
+  each kind of entry which line of the rule takes it, and type the spellings into the lookup with those entries deleted
+  from a copy of the dictionary.
+- **A new table's bad line stopped a build after 25 minutes,** since only the merge made pronunciations of its sounds
+  (*ˈmænˌeɪz* is stored as ˈmæˌneɪz). I had checked that each row names an entry, not that each new sound is valid.
+  **Instead:** a table that a person writes is checked whole where it is read, at the start of a build, and a test reads
+  the repository's own file.
+- **A gate of 27 minutes failed on two new texts of the screen,** which the list in `PronounceGate`'s tests did not have.
+  I had run the tests of the packages that I changed, and that one I had not. **Instead:** before every gate, run the
+  tests of `PronounceGate` too: they take seconds, and they check the whole repository, not their own package.
 
 ## M35's planning (December 29, 2026)
 

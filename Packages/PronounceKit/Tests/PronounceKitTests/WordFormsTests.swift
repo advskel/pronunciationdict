@@ -15,7 +15,7 @@ internal struct WordFormsTests {
     /// - Parameters:
     ///   - spelling: The spelling.
     ///   - kind: The kind.
-    ///   - ipas: The pronunciations, labeled `common` from CMUdict with confidence 0.8.
+    ///   - ipas: The pronunciations, the first labeled `common`, from CMUdict with confidence 0.8.
     /// - Returns: The entry.
     /// - Throws: `EntryError` for a broken rule.
     private static func entry(_ spelling: String, _ kind: EntryKind, _ ipas: String...)
@@ -28,7 +28,7 @@ internal struct WordFormsTests {
                 try Pronunciation(
                     ipa: ipa,
                     language: .americanEnglish,
-                    label: .common,
+                    label: ipa == ipas.first ? .common : .also,
                     sources: [cmudict],
                     confidence: 0.8
                 )

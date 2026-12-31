@@ -28,7 +28,13 @@ internal struct SoundForms {
         let originals = grouped(all.filter { !$0.language.isAmericanEnglish }) { pronunciation in
             pronunciation.language.code
         }
+        // REQ-UI-34: the ways to say a word that its entry calls common, when they are several.
+        let called = entries.first?.pronunciations.filter(\.label.isMain) ?? []
+        let main = called.count > 1 ? called : []
         let labeled = american.enumerated().map { index, forms in
+            if let own = main.first(where: forms.contains) {
+                return Self(forms: forms, label: own.label)
+            }
             // REQ-UI-11: what a label becomes when the entries do not agree on it.
             let common: PronunciationLabel = index == 0 ? .common : .also
             let unsettled = originals.isEmpty ? common : .american
@@ -56,7 +62,7 @@ internal struct SoundForms {
 
     /// The label of a sound that is not the card's own: the `local` or `self` that an entry gives
     /// it, the first entry's when they differ, else the one its entries agree on, but never
-    /// `common`, which only the card's own sound is (REQ-UI-11, D-422).
+    /// `common`, which only a card's main sounds are (REQ-UI-11, REQ-UI-34, D-422).
     ///
     /// - Parameters:
     ///   - forms: The sound's forms.

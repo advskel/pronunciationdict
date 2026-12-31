@@ -64,6 +64,13 @@ extension DisplayTexts {
         LocalizedStringResource("Also said", comment: "REQ-UI-11: above a card's other sounds")
     }
 
+    /// REQ-UI-34: under the two main sounds of a card (D-541).
+    public static var bothCommon: LocalizedStringResource {
+        LocalizedStringResource(
+            "Both are common in the US",
+            comment: "REQ-UI-34: under two sounds that are about as common")
+    }
+
     /// D-257: what an empty Favorites says.
     public static var noFavorites: LocalizedStringResource {
         LocalizedStringResource(
@@ -254,7 +261,21 @@ extension DisplayTexts {
         String(localized: dictionaryVersionText(version))
     }
 
-    /// The line Copy puts on the pasteboard and Share sends: the card's first pronunciation only,
+    /// What stands under a card's main sounds when it has several (REQ-UI-34, D-541).
+    ///
+    /// - Parameter card: The card.
+    /// - Returns: The line, which counts them, or nil for a card with one.
+    public static func mainSoundsLine(of card: EntryCard) -> String? {
+        let others = card.mainSounds.dropFirst()
+        guard let second = others.first else {
+            return nil
+        }
+        return second == others.last
+            ? String(localized: bothCommon)
+            : String(localized: allCommonText(card.mainSounds.count.formatted()))
+    }
+
+    /// The line Copy puts on the pasteboard and Share sends: the card's main pronunciations only,
     /// after its spelling, and the context of a card that names one thing, unless it is only the
     /// spelling, or a split word's part of speech (REQ-UI-14, D-252, D-396, D-430).
     ///
@@ -265,7 +286,7 @@ extension DisplayTexts {
         guard let first = card.pronunciations.first else {
             return card.spelling
         }
-        let said = saidPart(of: first)
+        let said = joinedBySemicolons(card.mainSounds.map(saidPart(of:)))
         let named = card.onlyMeaning.flatMap { $0.contextIsSpelling ? nil : $0.context } ?? ""
         // D-430: a word split by its parts of speech says which it is.
         let context =

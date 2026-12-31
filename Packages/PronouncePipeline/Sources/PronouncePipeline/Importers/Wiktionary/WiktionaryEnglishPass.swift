@@ -27,13 +27,19 @@ internal struct WiktionaryEnglishPass {
     /// pronunciation: ordinary words (REQ-CAT-3).
     internal var ordinaryWords: Set<ExactText> = []
 
+    /// The headwords that are only misspellings (REQ-MRG-17).
+    private var misspellings = WiktionaryMisspellings()
+
     /// Reads one line.
     ///
     /// - Parameter line: The line.
     internal mutating func read(_ line: Data) {
         lineNumber += 1
-        if let word = WiktionaryImporter.englishHeadword(in: line), !SpellingForm.hasCapital(word) {
-            ordinaryWords.insert(ExactText(SpellingKeys.mergeKey(word)))
+        if let word = WiktionaryImporter.englishHeadword(in: line) {
+            misspellings.read(word, line: line, decoder: decoder)
+            if !SpellingForm.hasCapital(word) {
+                ordinaryWords.insert(ExactText(SpellingKeys.mergeKey(word)))
+            }
         }
         guard WiktionaryImporter.mentionsEnglish(line),
             line.containsBytes(WiktionaryImporter.ipaMarker)
@@ -221,6 +227,7 @@ internal struct WiktionaryEnglishPass {
             flapsWithoutT: [],
             personalNames: personalNames,
             ordinaryWords: ordinaryWords,
+            misspellings: misspellings.spellings,
             headwords: HeadwordMeanings(readings: readings),
             nativeNames: native.records,
             nameOrigins: names.origins,

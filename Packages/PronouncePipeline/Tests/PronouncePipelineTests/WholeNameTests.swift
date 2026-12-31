@@ -63,6 +63,32 @@ internal struct WholeNameTests {
     }
 
     @Test
+    internal func `REQ-MRG-16 a whole name that the override list corrects is found alone too`()
+        throws
+    {
+        let result = try Self.merged(
+            ["Leo Tolstoy": ["ˌlɛv tɔlˈstɔɪ"]],
+            [
+                MergeFixture.specific(
+                    "wikipedia", "Tolstoy", .person, ["ˈtoʊlstɔɪ"], context: "Leo Tolstoy"),
+                MergeFixture.specific(
+                    "override",
+                    "Leo Tolstoy",
+                    .person,
+                    ["ˌlioʊ ˈtɑlstɔɪ"],
+                    context: "Leo Tolstoy"
+                ),
+            ],
+            titles: [:]
+        )
+        let whole = try #require(MergeFixture.entry(result, "Leo Tolstoy", .person))
+        // The list's sound stays as it is, and the AI's takes the source's surname.
+        #expect(whole.pronunciations.map(\.ipa) == ["ˌlioʊ ˈtɑlstɔɪ", "ˌlɛv ˈtoʊlstɔɪ"])
+        #expect(Self.found("leotolstoy", in: result) == ["Leo Tolstoy"])
+        #expect(Self.found("tolstoy", in: result) == ["Tolstoy"])
+    }
+
+    @Test
     internal func `REQ-MRG-16 another name of the person stays beside the one known`() throws {
         let result = try Self.merged(
             ["Lil Uzi Vert": ["ˌlɪl ˌuzi ˈvɝt"]],

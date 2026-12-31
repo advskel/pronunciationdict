@@ -15,6 +15,9 @@ public enum PronunciationLabel: Sendable, Hashable, CaseIterable {
     /// Built by rule from known words.
     case derived
 
+    /// Built by rule from a main sound of a word that has several (REQ-WF-11, D-541).
+    case derivedMain
+
     /// A guess from a model on the phone.
     case guess
 
@@ -32,6 +35,12 @@ public enum PronunciationLabel: Sendable, Hashable, CaseIterable {
 
     /// The code written in records and in the dictionary (P-ENT-2).
     public var code: String { KitConstants.labelCodes[self] ?? "" }
+
+    /// Whether the lookup built the pronunciation from known words.
+    public var isDerived: Bool { self == .derived || self == .derivedMain }
+
+    /// Whether it is one of the main sounds of an entry that has several (REQ-UI-34, D-541).
+    public var isMain: Bool { self == .common || self == .derivedMain }
 
     /// Whether a pronunciation with this label keeps the vowel its source gives before ɹ
     /// (REQ-IPA-10).

@@ -178,6 +178,8 @@ internal struct DropListTests {
                 "Qian ˈkiˌɑn cmudict",
                 "Qin kɪn cmudict", "Qi ki cmudict", "Ge dʒi moby", "Ru ˈɑɹˈju cmudict",
                 "Xian zjɑn cmudict", "Xudong ˈzuˈdɔŋ cmudict", "Xudong ˈʒweɪˈdɔŋ cmudict",
+                // D-540: the AI's Russian first name.
+                "Leo Tolstoy ˌlɛv tɔlˈstɔɪ generated",
             ])
         let american = list.rows.allSatisfy(\.language.isAmericanEnglish)
         #expect(american)

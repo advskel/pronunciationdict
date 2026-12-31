@@ -69,33 +69,41 @@ extension WordForms {
             return wanted.isEmpty ? !own.isEmpty : !wanted.isDisjoint(with: own)
         }
         let chosen = fit.isEmpty ? senses : fit
-        let sounds = chosen.map { sense in
+        // REQ-WF-11: only the first sense's main sounds are the form's, as on a card.
+        let main = chosen.first.map(mainSounds(of:)) ?? []
+        let sounds = chosen.enumerated().map { place, sense in
             sense.pronunciations.filter(\.language.isAmericanEnglish).map { pronunciation in
-                chosen.count > 1
-                    ? noted(pronunciation, PronunciationTag.text(of: sense.sense)) : pronunciation
+                relabeled(
+                    pronunciation,
+                    pronunciation.label == .common && place > 0 ? .also : pronunciation.label,
+                    note: chosen.count > 1
+                        ? PronunciationTag.text(of: sense.sense) : pronunciation.note)
             }
         }
-        var all: [Pronunciation] = []
-        for pronunciation in sounds.flatMap({ $0.prefix(1) }) + sounds.flatMap({ $0.dropFirst() })
-        where !all.contains(where: { $0.ipa == pronunciation.ipa }) {
-            all.append(pronunciation)
+        let leading = (sounds.first ?? []).filter { sound in
+            main.contains { $0.ipa == sound.ipa }
         }
+        let all = distinct(
+            leading + sounds.flatMap { $0.prefix(1) } + sounds.flatMap { $0.dropFirst() })
         // The pronunciations are a valid entry's own, so they always make one.
         return (try? Entry(spelling: entry.spelling, kind: entry.kind, pronunciations: all))
             ?? entry
     }
 
-    /// A pronunciation with another note.
+    /// A pronunciation with another label and note.
     ///
     /// - Parameters:
     ///   - pronunciation: The pronunciation.
+    ///   - label: The label.
     ///   - note: The note.
-    /// - Returns: The same with it.
-    private static func noted(_ pronunciation: Pronunciation, _ note: String?) -> Pronunciation {
+    /// - Returns: The same with them.
+    private static func relabeled(
+        _ pronunciation: Pronunciation, _ label: PronunciationLabel, note: String?
+    ) -> Pronunciation {
         let made = try? Pronunciation(
             ipa: pronunciation.ipa,
             language: pronunciation.language,
-            label: pronunciation.label,
+            label: label,
             sources: pronunciation.sources,
             confidence: pronunciation.confidence,
             note: note,

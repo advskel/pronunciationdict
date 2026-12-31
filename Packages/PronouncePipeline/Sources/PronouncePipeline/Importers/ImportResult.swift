@@ -28,6 +28,10 @@ internal struct ImportResult {
     /// (REQ-CAT-3); empty for every source but Wiktionary.
     internal var ordinaryWords: Set<ExactText> = []
 
+    /// The spellings that the source has only as a misspelling, each with the word it stands for
+    /// (REQ-MRG-17); empty for every source but Wiktionary.
+    internal var misspellings: [ExactText: String] = [:]
+
     /// What the source's pages say of its headwords' meanings (REQ-REV-1, REQ-REV-2); empty for
     /// every source but Wiktionary.
     internal var headwords = HeadwordMeanings()

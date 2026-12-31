@@ -69,6 +69,16 @@ extension DisplayTexts {
             comment: "REQ-UI-10: a name with its capitals, then what it is, on a small word's card")
     }
 
+    /// REQ-UI-34: under three or more main sounds of a card (D-541).
+    ///
+    /// - Parameter count: How many.
+    /// - Returns: The text, such as "All 3 are common in the US".
+    internal static func allCommonText(_ count: String) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "All \(count) are common in the US",
+            comment: "REQ-UI-34: under three or more sounds that are about as common")
+    }
+
     /// REQ-UI-10, REQ-UI-11: two meanings of a line, or two notes, with a semicolon between them.
     ///
     /// - Parameters:

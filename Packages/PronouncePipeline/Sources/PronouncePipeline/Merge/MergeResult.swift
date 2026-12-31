@@ -4,10 +4,10 @@ import PronounceStore
 /// the dictionary writer takes them (`04` §3, `05` §4, §5), and what the report says of it.
 internal struct MergeResult: Sendable, Hashable {
     /// The entries, in `sort` order (REQ-IDX-3).
-    internal let entries: [IndexedEntry]
+    internal var entries: [IndexedEntry]
 
     /// One row for each distinct key, in key order (REQ-DB-5).
-    internal let searchKeys: [SearchKeyRow]
+    internal var searchKeys: [SearchKeyRow]
 
     /// What was merged in batches and is in a file of rare names instead of the entries
     /// (REQ-DB-11).
@@ -45,6 +45,9 @@ internal struct MergeResult: Sendable, Hashable {
 
     /// How many possessives were left out because the lookup answers them (REQ-MRG-11, D-400).
     internal var possessivesLeftOut = 0
+
+    /// The spellings of the entries left out because they are only misspellings (REQ-MRG-17).
+    internal var misspellings: [String] = []
 
     /// How many words that stand only inside longer names got an entry (REQ-MRG-12, D-401).
     internal var innerWords = 0

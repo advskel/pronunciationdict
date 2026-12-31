@@ -1,11 +1,12 @@
 {
   "date": "2026-12-30",
+  "revision": 3,
   "sources": [
     {
       "code": "override",
       "name": "Override list",
       "url": "https://github.com/advskel/pronunciationdict/blob/main/data/overrides.jsonl",
-      "version": "2026-12-23",
+      "version": "2026-12-30",
       "license": "CC-BY-SA-4.0",
       "credit": "Written and checked by hand for this dictionary",
       "files": []

@@ -34,9 +34,17 @@ public struct EntryCard: Sendable, Hashable {
     /// The card's own sound, which stands first and large (REQ-UI-11).
     public var ownPronunciation: CardPronunciation? { pronunciations.first }
 
+    /// The sounds that stand first and large: the card's own, and for a word that Americans say in
+    /// several ways about as often, each of them (REQ-UI-34, D-541).
+    public var mainSounds: [CardPronunciation] {
+        pronunciations.prefix(1) + pronunciations.dropFirst().filter(\.label.isMain)
+    }
+
     /// The other American English sounds, under "Also said" (REQ-UI-11).
     public var otherSounds: [CardPronunciation] {
-        pronunciations.dropFirst().filter(\.language.isAmericanEnglish)
+        pronunciations.dropFirst().filter { sound in
+            sound.language.isAmericanEnglish && !sound.label.isMain
+        }
     }
 
     /// The original-language pronunciations after the card's own, which always show (REQ-PROD-4).
@@ -48,9 +56,9 @@ public struct EntryCard: Sendable, Hashable {
     /// of, whose every sound is a guess, since no source gave it (D-529).
     public var hasSources: Bool { pronunciations.contains { $0.label != .guess } }
 
-    /// Whether the card has a sound besides its own, which "Also said" heads (REQ-UI-11): a native
-    /// line without one, "Slovak name", stands without the heading (D-473).
-    public var saysMore: Bool { pronunciations.dropFirst().contains { !$0.ipa.isEmpty } }
+    /// Whether the card has a sound besides its main ones, which "Also said" heads (REQ-UI-11): a
+    /// native line without one, "Slovak name", stands without the heading (D-473).
+    public var saysMore: Bool { (otherSounds + originals).contains { !$0.ipa.isEmpty } }
 
     /// The one meaning of a card that names one thing; nil for a card with more, and for a word's
     /// uses (REQ-UI-10).

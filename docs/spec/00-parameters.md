@@ -37,7 +37,7 @@ anything else (D-58, D-283).
 | ID | Parameter | Value |
 |---|---|---|
 | P-ENT-1 | Kinds, in display order, as code and text shown (D-394, D-440) | `word` "Word", `name` "Name", `place` "Place", `person` "Person", `brand` "Brand", `organization` "Organization", `fiction` "Fiction", `myth` "Myth / Religion", `title` "Title", `medicine` "Medicine", `science` "Science", `language` "Language / People"; and last `topic` "Topic", which only a record before the category step (REQ-CAT-1) or an old favorite may have |
-| P-ENT-2 | Labels, as code and text shown | `common` "Common US"; `also` "Also heard"; `local` "Local"; `self` "Own pronunciation"; `american` "American English"; `original` "<Language> (original)", with the language named in English without region or script (D-129); `derived` "From its parts"; `ai` "AI answer"; `guess` "On-phone guess". `common`, `also`, `american`, and `derived` are stored and not shown (D-431) |
+| P-ENT-2 | Labels, as code and text shown | `common` "Common US"; `also` "Also heard"; `local` "Local"; `self` "Own pronunciation"; `american` "American English"; `original` "<Language> (original)", with the language named in English without region or script (D-129); `derived` "From its parts"; `derived main` the same, of a word with several main sounds (REQ-WF-11); `ai` "AI answer"; `guess` "On-phone guess". `common`, `also`, `american`, `derived`, and `derived main` are stored and not shown (D-431) |
 | P-ENT-3 | Tags on a pronunciation | `noun`, `verb`, `adjective`, `adverb`, `past`, `past participle`, `present`, `determiner`, `pronoun`, `preposition`, `interjection`, `conjunction`, `numeral`, `stressed`, and `usage:<text>`. The five after `determiner` were added by D-98 |
 | P-ENT-4 | Language code for American English | `en-US` |
 | P-ENT-5 | Context | `place`: "Name, Region" as the source titles it. `person`: the full name, or from Wikipedia the article's title (D-157). `fiction`: the series it comes from (*Pokémon*). Any other kind: the title, or empty when the entry only says what the spelling is (D-395). `word`, `name`: empty |
@@ -129,11 +129,12 @@ rank, says where that sound stands (D-485, D-487).
 |---|---|---|
 | P-WF-1 | Shortest base word | 3 letters |
 | P-WF-2 | Shortest part of a compound | 3 letters |
-| P-WF-3 | Pronunciations carried over from a base | the first 2 |
+| P-WF-3 | Pronunciations carried over from a base | the first 2, or all of its main ones when they are more (REQ-WF-11) |
 | P-WF-4 | Little words of a name, which take no stress in one (REQ-WF-8, D-491) | of, the, and, a, an, de, du, da, di, del, della, des, la, le, el, al, von, van, der, den, ibn, bin, bint; never the last word, and al, van, del, des, den, and der not where they open the name (*Al Gore*, *Van Morrison*) |
 | P-WF-5 | Numerals after a name, said as its rank (REQ-WF-9, D-491) | I to XXIII, "the First" to "the Twenty-third"; the single letters I, V, and X only at the end or before "of", "the", or a comma; *Malcolm X*, *Lil Nas X*, and *Jamie xx* keep their letters. After any other word "one" to "twenty-three", for a numeral of at least two letters (D-511) |
 | P-WF-6 | Names of popes and kings that are mainly another word, after which a numeral is a rank (REQ-WF-9, D-511) | Basil, Carol, Christian, Clement, Innocent, Paschal, Rama, Seti, Severus, Urban |
 | P-WF-7 | Words that are no name beside a name (REQ-WF-5, D-517) | the function words of `KitConstants.functionWords`: the articles, pronouns, prepositions, conjunctions, auxiliaries, and the like, 105 of them; and a word whose key has a popularity (P-SRCH-7) of 110 or more, when only the AI answers give the name |
+| P-WF-8 | Most pronunciations of a built name, phrase, or compound (REQ-WF-11) | 4; when its words' main sounds go together in more ways, the first of each word alone |
 
 ## 8. Models (P-FB)
 
@@ -213,7 +214,7 @@ rank, says where that sound stands (D-485, D-487).
 | P-UI-2 | Other American English sounds a card lists before "N more" (REQ-UI-11) | 4 |
 | P-UI-3 | Usages written in plain words (REQ-MRG-6, D-437) | "strong form", "stressed form", "stressed": "when stressed"; "weak form", "unstressed form", "unstressed": "when unstressed"; "prevocalic", "weak form before vowels": "before vowels"; "weak form before consonants": "before consonants"; "rhotic": left out |
 | P-UI-4 | *Removed by D-440.* It was the strength of the accent color behind a tinted tag | |
-| P-UI-6 | Speaking speeds (REQ-UI-33, D-528), as rates of the system's speech from 0 to 1 | very slow 0.25; slow 0.38; normal 0.5, the system's default and the setting's; fast 0.55 |
+| P-UI-6 | Speaking speeds (REQ-UI-33), as rates of the system's speech from 0 to 1 | very slow 0; slow 0.1; normal 0.32, the setting's default; fast 0.5, the system's default (D-539) |
 | P-UI-5 | Text styles of a card, the system's own, which follow Dynamic Type (REQ-UI-27, D-441) | Its spelling: large title, or the first of title and title 2 that fits on one line, and title 2 on several lines when none does; its own pronunciation's respelling: title 2 in bold; its tags, what stands beside and under them, and the notes: footnote. A favorite's spelling: title 2 |
 
 ## 15. Merge and categories (P-MRG, P-CAT)

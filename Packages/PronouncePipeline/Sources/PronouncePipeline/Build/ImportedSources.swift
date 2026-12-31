@@ -12,6 +12,9 @@ internal struct ImportedSources {
     /// The merge keys of Wiktionary's small-letter headwords (REQ-CAT-3).
     internal let ordinaryWords: Set<ExactText>
 
+    /// The spellings that Wiktionary has only as a misspelling (REQ-MRG-17).
+    internal let misspellings: Misspellings
+
     /// Where the names come from, as Wiktionary's English entries say (D-475).
     internal let nameOrigins: NameOrigins
 

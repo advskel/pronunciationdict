@@ -159,6 +159,7 @@ internal struct BuildReport {
         return [
             "- Possessives left out, which the lookup answers (REQ-MRG-11, D-400): "
                 + "\(merged.possessivesLeftOut)",
+            "- Misspellings left out (REQ-MRG-17, D-538): \(merged.misspellings.count)",
             "- Words that stood only inside longer names (REQ-MRG-12, D-401): "
                 + "\(merged.innerWords)",
             "- Accepted answers of the category pass: \(counts.spellings) spellings and "

@@ -46,22 +46,31 @@ public enum NamePart: Sendable, Hashable {
         return false
     }
 
-    /// The pronunciation it takes, if its entry has one; none for a numeral.
-    internal var sound: Pronunciation? {
+    /// The pronunciations it takes: its entry's first, or each main one when it has several
+    /// (REQ-WF-11); none for a numeral, or an entry without one.
+    internal var sounds: [Pronunciation] {
         switch self {
         case .chinese(let entry):
-            entry.pinyinPronunciation
+            [entry.pinyinPronunciation].compactMap(\.self)
 
-        case .little(let entry), .word(let entry):
-            WordForms.firstAmerican(of: entry)
+        case .little(let entry):
+            [WordForms.firstAmerican(of: entry)].compactMap(\.self)
+
+        case .word(let entry):
+            WordForms.mainSounds(of: entry)
 
         case .numeral:
-            nil
+            []
         }
     }
 
-    /// The tokens of each of its words with their stress, or nil when it has no sound.
-    internal var words: [[IPAToken]]? {  // swiftlint:disable:this discouraged_optional_collection
+    /// The tokens of each of its words with their stress.
+    ///
+    /// - Parameter sound: The one of its sounds that is said; nil for a numeral.
+    /// - Returns: The tokens, or nil when there is no sound or it cannot be read.
+    internal func words(saying sound: Pronunciation?)
+        -> [[IPAToken]]?  // swiftlint:disable:this discouraged_optional_collection
+    {
         if case .numeral(let numeral) = self {
             return try? IPAReader.words(of: numeral.sound)
         }

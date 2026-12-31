@@ -1,7 +1,7 @@
 import PronounceFlow
 import SwiftUI
 
-/// Favorites: every starred card, newest first, each showing its first pronunciation, with a
+/// Favorites: every starred card, newest first, each showing its main pronunciations, with a
 /// swipe to remove it (REQ-UI-17, D-251).
 internal struct FavoritesScreen: View {
     /// The phone's own data.
@@ -52,8 +52,8 @@ internal struct FavoritesScreen: View {
         }
     }
 
-    /// A favorite's row: the spelling, the first line of what it names, and the first
-    /// pronunciation as a card shows it, without its source line or article links (D-251).
+    /// A favorite's row: the spelling, the first line of what it names, and the main
+    /// pronunciations as a card shows them, without source lines or article links (D-251, D-541).
     ///
     /// A favorite whose copy cannot be read shows its spelling and the line of its kind and
     /// context, which its key keeps (R3-7).
@@ -73,9 +73,11 @@ internal struct FavoritesScreen: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { open(item) }
-            if let card = item.card, let first = card.pronunciations.first {
-                // D-335: its Listen button is a target of its own; a tap elsewhere opens it.
-                PronunciationRow(pronunciation: first, spelling: card.spelling)
+            if let card = item.card {
+                // D-335: each Listen button is a target of its own; a tap elsewhere opens it.
+                ForEach(card.mainSounds, id: \.self) { sound in
+                    PronunciationRow(pronunciation: sound, spelling: card.spelling)
+                }
             }
         }
         .accessibilityElement(children: .contain)

@@ -9,6 +9,9 @@ import PronounceKit
 /// new tag through (REQ-IMP-2). A sound's `topics` are not read (D-218), and its free-text
 /// note is read by `WiktionarySelection`.
 internal enum WiktionaryTags {
+    /// The tag of a sense that only says what word a misspelling stands for (REQ-MRG-17).
+    internal static let misspelling = "misspelling"
+
     /// The language code of English entries.
     internal static let english = "en"
 

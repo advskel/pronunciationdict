@@ -214,7 +214,10 @@ internal struct ClearCardsTests {
     @Test
     internal func `P-UI-2 four other sounds show, and the original-language ones always`() throws {
         let sounds = ["kɹəˈsɑnt", "ˈkɹwæsɑn", "ˈkwæsɑn", "kwɑˈsɑn", "kɹwɑˈsɑn", "ˈkɹɔsənt"]
-        let pronunciations = try sounds.map { try TestEntries.american($0, ["wikipedia"]) }
+        let pronunciations = try sounds.map { sound in
+            let label: PronunciationLabel = sound == sounds[0] ? .common : .also
+            return try TestEntries.american(sound, ["wikipedia"], label: label, note: nil)
+        }
         let card = try #require(
             TestEntries.cards([
                 try TestEntries.entry(

@@ -86,6 +86,7 @@ given to each word (D-333, `docs/early-checks.md` §6).
 | REQ-UI-30 | **Sound.** Speech plays when the phone is set to silent: the app's audio session is the playback session. While a word is said, other apps' audio is lowered and spoken audio, such as a podcast, pauses; when it ends, the app gives the audio back, so that they return (D-337). |
 | REQ-UI-31 | **The Speech check.** In a Debug build only, Settings has a row "Speech check", beside "Run evaluation" (D-294), that lists the 20 words of table 6.1 and the examples of table 8.2, each with a Listen button that uses the same converter and player. A Release build never shows it (D-341). |
 | REQ-UI-33 | **The speaking speed** (D-528). Settings has a row "Speaking speed", with "Very slow", "Slow", "Normal", and "Fast" (P-UI-6); it is normal until the user chooses another. Every Listen button speaks at it from the next tap on, in every window, and it is kept (REQ-USR-5). |
+| REQ-UI-34 | **Several main sounds** (D-541). Where the card's first entry has more than one sound labeled `common`, or `derived main` in a form that the lookup built (REQ-WF-11), each of them stands as the card's own sound does (REQ-UI-11), large and with its own Listen button, in the entry's order, and none under "Also said". A line under them counts them: "Both are common in the US", or "All 3 are common in the US". A favorite's row shows them all, and Copy and Share give them all, joined by semicolons. The star still follows the first (REQ-USR-2). |
 
 **Table 6.1. The speech test's words** (D-64, D-69)
 

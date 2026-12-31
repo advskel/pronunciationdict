@@ -43,10 +43,9 @@ internal struct SpeechPlayerTests {
     }
 
     @Test
-    internal func `P-UI-6 the normal speed is the system's own, and each is faster than the last`()
-    {
-        #expect(SpeechSpeed.choices.map(\.rate) == [0.25, 0.38, 0.5, 0.55])
-        #expect(SpeechSpeed.normal.rate == AVSpeechUtteranceDefaultSpeechRate)
+    internal func `P-UI-6 the fast speed is the system's own, and each is faster than the last`() {
+        #expect(SpeechSpeed.choices.map(\.rate) == [0, 0.1, 0.32, 0.5])
+        #expect(SpeechSpeed.fast.rate == AVSpeechUtteranceDefaultSpeechRate)
     }
 
     @Test

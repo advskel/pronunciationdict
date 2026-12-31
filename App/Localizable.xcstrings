@@ -253,6 +253,18 @@
         }
       }
     },
+    "All %@ are common in the US" : {
+      "comment" : "REQ-UI-34: under three or more sounds that are about as common",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All %@ are common in the US"
+          }
+        }
+      }
+    },
     "Also said" : {
       "comment" : "REQ-UI-11: above a card's other sounds",
       "extractionState" : "manual",
@@ -309,6 +321,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asked %@ of %@"
+          }
+        }
+      }
+    },
+    "Both are common in the US" : {
+      "comment" : "REQ-UI-34: under two sounds that are about as common",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both are common in the US"
           }
         }
       }

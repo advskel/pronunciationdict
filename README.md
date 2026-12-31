@@ -30,8 +30,8 @@ thirteen sources:
 - AmEPD, CMUdict, and Moby Pronunciator II;
 - a hand-checked override list;
 - this project's own table of pinyin syllables, for Chinese names;
-- AI answers for the words, names (about five million from around the
-  world, and more to come), well-known people, and places the others lack, and in
+- AI answers for the words, names (about five and a half million from around the
+  world), well-known people, and places the others lack, and in
   place of a few thousand pronunciations that two AI reviews agreed are
   wrong in a source, made in bulk, checked against hidden known words,
   and marked "May be wrong".
@@ -108,7 +108,7 @@ Say Me, and its icon are not: they are reserved, all rights reserved
 
 - The dictionary (`App/Resources/dictionary.sqlite`), the fixture
   dictionary, the override list, the drop list, and the list of Chinese
-  names (`data/pinyin.tsv`) are under CC BY-SA
+  names (`data/pinyin.tsv`), and the list of main sounds (`data/main-sounds.tsv`) are under CC BY-SA
   4.0 (https://creativecommons.org/licenses/by-sa/4.0/), as one work
   built from the sources that `data/sources.json` credits.
 - The project's own data files are under CC BY-SA 4.0 too: the

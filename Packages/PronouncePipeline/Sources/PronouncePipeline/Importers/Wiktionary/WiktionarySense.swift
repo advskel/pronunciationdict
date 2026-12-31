@@ -9,6 +9,12 @@ internal struct WiktionarySense: Decodable, Sendable {
     /// Whether the sense is only a form or another way to write another word.
     internal let isForm: Bool
 
+    /// Whether the sense is only a misspelling of another word (REQ-MRG-17).
+    internal let isMisspelling: Bool
+
+    /// The first word that the sense is another way to write, if it names one.
+    internal let meant: String?
+
     /// Decodes the categories and the glosses, skipping any that is not text.
     ///
     /// - Parameter decoder: The decoder.
@@ -22,5 +28,9 @@ internal struct WiktionarySense: Decodable, Sendable {
             try container.decodeIfPresent([LossyText].self, forKey: .glosses)?
             .compactMap(\.text) ?? []
         isForm = container.contains(.formOf) || container.contains(.altOf)
+        isMisspelling =
+            try container.decodeIfPresent([LossyText].self, forKey: .tags)?
+            .contains { $0.text == WiktionaryTags.misspelling } == true
+        meant = try container.decodeIfPresent([WiktionaryMeant].self, forKey: .altOf)?.first?.word
     }
 }

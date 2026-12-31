@@ -72,7 +72,8 @@ public enum DisplayTexts {
         -> LocalizedStringResource
     {
         switch (flag, pronunciation.label) {
-        case (.mayBeWrong, .aiAnswer), (.mayBeWrong, .derived):
+        case (.mayBeWrong, .aiAnswer), (.mayBeWrong, .derived),
+            (.mayBeWrong, .derivedMain):
             LocalizedStringResource(
                 "AI answer, may be wrong", comment: "D-431: the warning on an AI answer")
 
@@ -113,7 +114,7 @@ public enum DisplayTexts {
             String(
                 localized: originalLabel(LanguageNames.englishName(of: pronunciation.language)))
 
-        case .common, .also, .american, .derived, .aiAnswer, .guess:
+        case .common, .also, .american, .derived, .derivedMain, .aiAnswer, .guess:
             nil
         }
     }

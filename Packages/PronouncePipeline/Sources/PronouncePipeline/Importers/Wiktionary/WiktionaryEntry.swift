@@ -69,6 +69,12 @@ internal struct WiktionaryEntry: Decodable, Sendable {
     /// Whether every sense is only a form or another way to write another word.
     internal let isOnlyForm: Bool
 
+    /// Whether every sense is only a misspelling of another word (REQ-MRG-17).
+    internal let isOnlyMisspelling: Bool
+
+    /// The first word that a sense is another way to write, if one names it.
+    internal let meant: String?
+
     /// The forms Wiktionary tags as romanizations.
     internal let romanizations: [String]
 
@@ -94,6 +100,8 @@ internal struct WiktionaryEntry: Decodable, Sendable {
         senseCategories = senses.flatMap(\.categories)
         glosses = senses.flatMap(\.glosses)
         isOnlyForm = !senses.isEmpty && senses.allSatisfy(\.isForm)
+        isOnlyMisspelling = !senses.isEmpty && senses.allSatisfy(\.isMisspelling)
+        meant = senses.lazy.compactMap(\.meant).first
         etymology = try container.decodeIfPresent(String.self, forKey: .etymologyText) ?? ""
         let forms = try container.decodeIfPresent([WiktionaryForm].self, forKey: .forms) ?? []
         romanizations = forms.filter { $0.tags.contains(WiktionaryTags.romanization) }.map(\.form)

@@ -3,6 +3,16 @@ import PronounceStore
 
 /// The places, keys, and search-key rows of the merged entries (`05` §5).
 extension Merger {
+    /// What the review asks of the lists.
+    internal var reviewFacts: ReviewFacts {
+        ReviewFacts(
+            names: names,
+            wordRanks: wordRanks,
+            placePopulations: placePopulations,
+            evaluation: evaluation
+        )
+    }
+
     /// What gave the entries, as far as the key list asks (REQ-IDX-5).
     ///
     /// The words cut out of an answer for the list `headwords` are as rare as it (REQ-MRG-12).

@@ -132,7 +132,7 @@ Store Connect with a new screen recording attached. It names neither Anthropic n
 **For the first update** (M32 to M34 and R8, and M35 when it is done) the notes above are no longer right, and are written
 again before it is submitted, against its build:
 
-- Item 2 says "about 780,000 entries"; the dictionary of 2026-12-30 has 6,535,616.
+- Item 2 says "about 780,000 entries"; the dictionary of 2026-12-30.3 has 7,074,121.
 - Item 4 says that the AI wrote "347,000 entries in all" and descriptions "none of a person". It gives the only sound of
   824,217 of today's entries, since most names from around the world are its, and M35 adds about 5.8 million. It
   wrote no description of a person still: those of well-known people are Wikidata's (D-495).
@@ -254,4 +254,5 @@ and Reduced Motion are supported (M21).
 | R8, the review of M32 to M34: dictionary rebuilt, data version 2026-12-29, 171,343,872 bytes; build 1.0 (21), made by `.claude/scripts/phone-build.sh` from `0e4ff00e`, installed on the owner's iPhone over build 20; its timing check and the searches of the report wait for the owner; nothing uploaded or pushed | agent | 2026-12-29 |
 | M35, parts 1 and 2: dictionary rebuilt, data version 2026-12-29.2, 497,184,768 bytes; build 1.0 (22), made by `.claude/scripts/phone-build.sh` from `88fca531`; installed on the owner's iPhone on December 30; its timing check and searches wait for the owner; nothing uploaded or pushed | agent | 2026-12-29 |
 | M35, part 3: dictionary rebuilt, data version 2026-12-30, 548,474,880 bytes; build 1.0 (23), made by `.claude/scripts/phone-build.sh` from the tree of this commit, installed on the owner's iPhone over build 22; its timing check and searches wait for the owner; nothing uploaded or pushed | agent | 2026-12-30 |
+| M35, part 4: the last rare names, misspellings out, several main sounds, slower speech; dictionary rebuilt, data version 2026-12-30.3, 576,479,232 bytes; build 1.0 (24) with the dictionary 2026-12-30.2 installed on the owner's iPhone on the way, then build 1.0 (25), made by `.claude/scripts/phone-build.sh` from the tree of this commit; its timing check, searches, and speaking speeds wait for the owner; nothing uploaded or pushed | agent | 2026-12-30 |
 | TestFlight check of build 12, new screenshots, a new screen recording, the notes and reply to App Review, build 12 chosen, and submission | owner and agent | |

@@ -3,6 +3,11 @@ import PronounceKit
 /// What the category step knows of the entries beyond the entries themselves (REQ-CAT-1,
 /// REQ-CAT-3, REQ-CAT-7).
 internal struct CategoryEvidence: Sendable {
+    /// What may say a well-known person of the direct calls.
+    private static let sourcesOfPeople: Set<SourceCode> = [
+        PipelineConstants.generated, PipelineConstants.override,
+    ]
+
     /// The merge keys of the words Wiktionary has in small letters, which are ordinary words
     /// (REQ-CAT-3).
     internal var ordinaryWords: Set<ExactText> = []
@@ -73,13 +78,14 @@ internal struct CategoryEvidence: Sendable {
         }
     }
 
-    /// Whether an entry is a well-known person of the direct calls whom only the AI answers say
-    /// (D-495).
+    /// Whether an entry is a well-known person of the direct calls whom only the AI answers say,
+    /// or the override list, which corrects them (D-495, D-540).
     ///
     /// - Parameter entry: The entry.
     /// - Returns: True when it is.
     internal func isKnownPerson(_ entry: Entry) -> Bool {
-        entry.kind == .person && entry.isGeneratedOnly
+        entry.kind == .person
+            && entry.pronunciations.allSatisfy { Self.sourcesOfPeople.isSuperset(of: $0.sources) }
             && knownPeople.contains(ExactText(SpellingKeys.mergeKey(entry.spelling)))
     }
 }

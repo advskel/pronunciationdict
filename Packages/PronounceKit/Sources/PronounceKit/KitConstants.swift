@@ -69,7 +69,8 @@ internal enum KitConstants {
     /// P-ENT-2: the code of each label.
     internal static let labelCodes: [PronunciationLabel: String] = [
         .common: "common", .also: "also", .local: "local", .own: "self", .american: "american",
-        .original: "original", .derived: "derived", .aiAnswer: "ai", .guess: "guess",
+        .original: "original", .derived: "derived", .derivedMain: "derived main",
+        .aiAnswer: "ai", .guess: "guess",
     ]
 
     /// P-ENT-3: the code of each tag that carries no text, with the five parts of speech of
@@ -255,8 +256,12 @@ internal enum KitConstants {
     /// P-WF-2: the fewest letters of a part of a compound, counted in its search key.
     internal static let shortestCompoundPart = 3
 
-    /// P-WF-3: how many of a base's pronunciations are carried over.
+    /// P-WF-3: how many of a base's pronunciations are carried over, unless more are main ones.
     internal static let carriedPronunciations = 2
+
+    /// P-WF-8: the most pronunciations of a name, phrase, or compound, one for each way its words'
+    /// main sounds go together.
+    internal static let mostCombinedPronunciations = 4
 
     /// P-WF-4: the little words of a name, which take no stress in one (REQ-WF-8, D-491).
     internal static let littleWords: Set<String> = [
