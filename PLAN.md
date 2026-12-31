@@ -343,7 +343,7 @@ files in git, and the documents.
 - [x] **M33** Chinese names, full names, and corrections — 2026-12-25, commit "M33: Chinese names, full names, and corrections"
 - [x] **M34** Every missing name: the code and a pilot — 2026-12-26, last code commit `017ae71b`
 - [x] **R8** Review: names from around the world, full names, and every missing name (M32 to M34) *(review)* — 2026-12-29, commit "R8: review fixes"
-- [ ] **M35** Every missing name: the run — in progress since December 29, 2026; all is in, the owner's check on the iPhone is left
+- [x] **M35** Every missing name: the run — 2026-12-30, last code commit `5a950f90`
 - [ ] **M23** Bring your own key for AI answers (after version 1)
 - [ ] **R5** Review: bring your own key (M23) *(review)*
 
@@ -3167,4 +3167,4 @@ against the code.
 | 2026-12-29 | M35, part 1, built beside the run: the search, the people, and the build in batches. 365 people of the guides and not 368 have one card, since three pairs were two people each. The run takes about twice the share of the week that planning said (a million names, 15%), so at the owner's 80% (D-527) about 1.4 million Western names will wait for the next week. |
 | 2026-12-29 | M35, part 2: the run stopped at 80% of the week's limit with all the people and 4.0 million names answered; the dictionary built with them, and its search on the Mac within every limit. Open: 1,477,140 names, nearly all Western (part 4, at the owner's word), the last asking, and the check on the owner's iPhone. D-530 and D-531 came with it. |
 | 2026-12-30 | M35, part 3: 932,000 more names and 9,200 people by the owner's API credits (D-532 to D-537). 573,385 names are left, at the owner's word; open too are the last asking and the check on the owner's iPhone. |
-| 2026-12-30 | M35, part 4: the last 541,885 names, on the plan, and the last asking. With it, at the owner's word: misspellings out (D-538), slower speech (D-539), Leo Tolstoy (D-540), and words with several main sounds (D-541). Open: the check on the owner's iPhone. |
+| 2026-12-30 | M35, part 4: the last 541,885 names, on the plan, and the last asking. With it, at the owner's word: misspellings out (D-538), slower speech (D-539), Leo Tolstoy (D-540), and words with several main sounds (D-541). The owner checked build 25 on the iPhone ("all good", without the Timing check's figures): M35 is done. |

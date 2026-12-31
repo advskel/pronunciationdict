@@ -8,7 +8,7 @@ Connect. The spec's rules are in `docs/spec/`; the decisions cited are in
 
 | | |
 |---|---|
-| App version | 1.0 (build 12), uploaded December 23, 2026, and not submitted for review. Uploaded before it: builds 1 and 2; App Review rejected build 2. Builds 3 to 11 were test builds on the iPhone only |
+| App version | 1.0 (build 25), uploaded December 30, 2026, and build 12, uploaded December 23, neither submitted for review; the rest of this table is build 12's. Uploaded before it: builds 1 and 2; App Review rejected build 2. Builds 3 to 11 were test builds on the iPhone only |
 | Bundle identifier | `io.github.advskel.pronunciationdict` (P-VER-10) |
 | Name on the home screen | Say Me (P-VER-13, D-327) |
 | Name in the App Store | Say Me: Pronunciation Guide (P-VER-13, D-382) |
@@ -129,17 +129,94 @@ Store Connect with a new screen recording attached. It names neither Anthropic n
 >
 > 7. In-App Purchase: none. The app is free, with no purchases, subscriptions, or ads.
 
-**For the first update** (M32 to M34 and R8, and M35 when it is done) the notes above are no longer right, and are written
-again before it is submitted, against its build:
+**For build 25** (December 30, 2026), which has M32 to M35, the description and the notes above are no longer right: they
+are build 12's. These take their place when build 25 is chosen. Every number was counted in the dictionary of 2026-12-30.3,
+and every example but the made-up word looked up in it. "About 11,000 that they get wrong" is left out, not counted again.
 
-- Item 2 says "about 780,000 entries"; the dictionary of 2026-12-30.3 has 7,074,121.
-- Item 4 says that the AI wrote "347,000 entries in all" and descriptions "none of a person". It gives the only sound of
-  824,217 of today's entries, since most names from around the world are its, and M35 adds about 5.8 million. It
-  wrote no description of a person still: those of well-known people are Wikidata's (D-495).
-- Item 6 says that an entry for a public figure holds "at most the short description from their Wikipedia article";
-  3,000 people of M34's pilot, and 278,000 with M35, have Wikidata's. It lacks JMnedict (CC BY-SA 4.0), whose characters
-  Japanese names show, and OpenAlex (CC0), whose authors' names were only counted.
-- Item 3 can name what is new: *Erdős* with its Hungarian form, "henry viii", and a full name built from its words.
+Description:
+
+> Type a word or a name and see how to say it, in IPA and in a plain-letter respelling: gnocchi is NYOH-kee. American English.
+>
+> Say Me knows more than 7 million words, names, and places. Most are names from around the world, many of them too rare for most dictionaries, along with more than 300,000 well-known people. It is merged from Wikipedia, Wiktionary, the Library of Congress's Say How?, the VOA Pronunciation Guide, CMUdict, and other open sources. An AI model filled in what they lack, which is most of the rare names, and those answers are marked "AI answer, may be wrong".
+>
+> • Suggestions while you type, forgiving typos.
+> • One card for each way to say a word, with what it names: a noun or a verb, a place, a person, a brand, or a character from a book, film, or game.
+> • Words that Americans say in more than one way, such as caramel, pecan, and garage, show every common one.
+> • Many names also show how they are written and said in their own language.
+> • Full names, plurals, past tenses, and compounds built from their parts.
+> • Listen to any American pronunciation in your device's voice, at the speed you choose.
+> • Where a pronunciation comes from, with a link to its Wikipedia article: tap the book on its card.
+> • For a word the dictionary lacks, a guess from a model that runs on your device, clearly marked as a guess.
+> • Favorites and recent searches, kept on your device.
+>
+> Works offline. No account, no ads, no tracking: nothing you type leaves your device. The app is open source, and its dictionary is free to download under CC BY-SA 4.0.
+
+Notes for App Review, which need a new screen recording:
+
+> 1. Screen recording: attached. Made on an iPhone 16 Pro Max running the latest iOS, with this build from TestFlight, starting at the Home Screen.
+>
+> 2. Purpose and audience: Say Me shows how to say a word or a name in American English. You type it and see the pronunciation in IPA and in a plain-letter respelling (gnocchi is NYOH-kee), and can hear it in the device's voice. It is for anyone who has to say a name or word they have only seen written: teachers reading class lists, students, people meeting colleagues, readers, travelers, and English learners. General dictionaries lack most names. This one has about 7 million entries, mostly names from around the world, and works fully offline.
+>
+> 3. How to use it: no account, sign-in, setup, or sample files.
+> - Type in the search field; suggestions forgive typos. Tap one, or tap Search.
+> - Each card is one way to say it: what it names (type "affect": the verb, then the noun), the respelling, the IPA, a speaker button, and under "Also said" other ways.
+> - Words said in several equally common ways show each one large: try "caramel" or "pecan".
+> - Names can show their own language: try "Takahashi".
+> - Full names are built from their parts: try "henry viii".
+> - The book at a card's top right shows each pronunciation's sources. Wikipedia links to its article in the browser.
+> - A misspelling is corrected: try "worcseter".
+> - A made-up word, such as "blorpington", gets a guess from a small model in the app, marked "Not in the dictionary. This pronunciation is an AI guess and may be wrong."
+> - Star a card to keep it in Favorites. Touch and hold a card to copy or share it.
+> - Settings (gear): Speaking speed, Data Sources, Licenses, About (with the privacy policy), Clear History.
+>
+> 4. External services: none. The app makes no network requests of its own and has no server, analytics, ads, or accounts. Everything runs on the device:
+> - The dictionary is a file in the app bundle, which is why the app is large.
+> - The guesser is a small bundled open-source model (swift-bart-g2p).
+> - Speech uses Apple's AVSpeechSynthesizer.
+> The dictionary was built before release. For what open sources lack, about 6.6 million entries, nearly all rare names, the developer had a cloud AI model write the pronunciations. They ship as fixed data, marked "AI answer, may be wrong". The model also sorted entries into kinds and wrote a few short descriptions, none of a person. No AI service is called while the app runs, and no user data is shared (privacy label: Data Not Collected).
+>
+> 5. Regions: the app works the same everywhere it is offered. It is not offered in China mainland, which needs an ICP filing, nor in the EU, as the developer has not made the Digital Services Act trader declaration.
+>
+> 6. Third-party material: openly licensed or public-domain sources, credited in Settings:
+> - Wikipedia, Wiktionary, wordfreq, JMnedict: CC BY-SA 4.0
+> - Say How?, VOA Pronunciation Guide, US Census lists, Moby: public domain; Wikidata, OpenAlex: CC0
+> - CMUdict, AmEPD: BSD; Misaki: Apache 2.0
+> Rare names are single given names and surnames, not linked to any person. Entries for public figures hold the name, its pronunciation, and at most a short description from Wikipedia or Wikidata, some with birth and death years. The dictionary (CC BY-SA 4.0) and code are at github.com/advskel/pronunciationdict.
+>
+> 7. In-App Purchase: none. The app is free, with no purchases, subscriptions, or ads.
+
+Notes for TestFlight's beta review:
+
+> 1. Purpose and audience: Say Me shows how to say a word or a name in American English. You type it and see the pronunciation in IPA and in a plain-letter respelling (gnocchi is NYOH-kee), and you can hear it in the device's voice. It is for anyone who has to say a name or word they have only seen written: teachers reading class lists, students, people meeting colleagues, readers, travelers in the US, and English learners. The dictionary has about 7 million entries, mostly names from around the world, and works fully offline.
+>
+> 2. How to use it: no account, sign-in, setup, or sample files.
+> - Type in the search field; suggestions show while you type, typos forgiven. Tap one, or tap Search.
+> - Each result card is one way to say it: what it names (type "affect": the verb, then the noun), the respelling, the IPA, a speaker button, and under "Also said" other ways.
+> - A word with several equally common ways shows each one large: try "caramel" or "pecan".
+> - Many names also show how they are written in their own language: try "Takahashi".
+> - The book at a card's top right shows where each pronunciation comes from. A Wikipedia source links to its article in the browser.
+> - A misspelling is corrected: try "worcseter".
+> - Full names, plurals, and compounds are built from their parts: try "henry viii".
+> - A made-up word, such as "blorpington", gets a guess from a small model bundled in the app, marked "Not in the dictionary. This pronunciation is an AI guess and may be wrong."
+> - Star a card to keep it in Favorites (star button at the top of the screen). Touch and hold a card to copy or share it.
+> - Recent searches show when the field is empty.
+> - Settings (gear): Speaking speed, Data Sources, Licenses, About (with the privacy policy), and Clear History.
+>
+> 3. What to test: search for names, places, and everyday words, play the speaker button at different speaking speeds, and add a favorite.
+>
+> 4. External services: none. The app makes no network requests of its own, has no server, analytics, ads, or accounts, and sends nothing the user types anywhere. Everything runs on the device:
+> - The dictionary is a file in the app bundle, which is why the app is large.
+> - The guesser is a small open-source model bundled in the app (swift-bart-g2p); it downloads nothing.
+> - Speech uses Apple's AVSpeechSynthesizer.
+> The dictionary was built before release from open sources. For names and words those sources lack, and for some that they get wrong, about 6.6 million entries in all, nearly all of them rare names, the developer had a cloud AI model write the pronunciations during development. They ship as fixed data, marked "AI answer, may be wrong". The model also sorted entries into kinds, chose which meaning comes first, and wrote short descriptions of some, none of a person; those that no open source confirmed are marked "(AI)". No AI service is called while the app runs. No user data is shared with anyone.
+>
+> 5. Third-party material: apart from the AI answers, the dictionary is built from openly licensed or public-domain sources, credited in the app (Settings > Data Sources and Licenses):
+> - Wikipedia, Wiktionary, wordfreq, and JMnedict: CC BY-SA 4.0
+> - Library of Congress "Say How?", VOA Pronunciation Guide, US Census lists, Moby Pronunciator: public domain; Wikidata and OpenAlex: CC0
+> - CMU Pronouncing Dictionary and AmEPD: BSD; Misaki: Apache 2.0
+> The dictionary is published under CC BY-SA 4.0 with the app's open-source code at github.com/advskel/pronunciationdict. Names from books, films, and games are listed as words to pronounce, with the title they come from.
+>
+> 6. In-App Purchase: none. The app is free, with no purchases, subscriptions, or ads.
 
 The notes of build 1 and 2 were five sentences: no sign-in, three example words, the corrected
 misspelling, the made-up word, and the links in Settings.
@@ -254,5 +331,6 @@ and Reduced Motion are supported (M21).
 | R8, the review of M32 to M34: dictionary rebuilt, data version 2026-12-29, 171,343,872 bytes; build 1.0 (21), made by `.claude/scripts/phone-build.sh` from `0e4ff00e`, installed on the owner's iPhone over build 20; its timing check and the searches of the report wait for the owner; nothing uploaded or pushed | agent | 2026-12-29 |
 | M35, parts 1 and 2: dictionary rebuilt, data version 2026-12-29.2, 497,184,768 bytes; build 1.0 (22), made by `.claude/scripts/phone-build.sh` from `88fca531`; installed on the owner's iPhone on December 30; its timing check and searches wait for the owner; nothing uploaded or pushed | agent | 2026-12-29 |
 | M35, part 3: dictionary rebuilt, data version 2026-12-30, 548,474,880 bytes; build 1.0 (23), made by `.claude/scripts/phone-build.sh` from the tree of this commit, installed on the owner's iPhone over build 22; its timing check and searches wait for the owner; nothing uploaded or pushed | agent | 2026-12-30 |
-| M35, part 4: the last rare names, misspellings out, several main sounds, slower speech; dictionary rebuilt, data version 2026-12-30.3, 576,479,232 bytes; build 1.0 (24) with the dictionary 2026-12-30.2 installed on the owner's iPhone on the way, then build 1.0 (25), made by `.claude/scripts/phone-build.sh` from the tree of this commit; its timing check, searches, and speaking speeds wait for the owner; nothing uploaded or pushed | agent | 2026-12-30 |
-| TestFlight check of build 12, new screenshots, a new screen recording, the notes and reply to App Review, build 12 chosen, and submission | owner and agent | |
+| M35, part 4: the last rare names, misspellings out, several main sounds, slower speech; dictionary rebuilt, data version 2026-12-30.3, 576,479,232 bytes; build 1.0 (24) with the dictionary 2026-12-30.2 installed on the owner's iPhone on the way, then build 1.0 (25), made by `.claude/scripts/phone-build.sh` from the tree of this commit; the owner tried it and found all good, without the timing check's figures; nothing uploaded or pushed | agent | 2026-12-30 |
+| At the owner's word: `main` pushed (`a06354a7..5a950f90`, 9 LFS objects, 2.8 GB); build 1.0 (25) uploaded to App Store Connect, archived from `5a950f90` with the build number set to 25, data version 2026-12-30.3; nothing submitted; release `v1.0` still has build 12's dictionary | agent | 2026-12-30 |
+| TestFlight check of build 12 or 25, new screenshots, a new screen recording, the notes and reply to App Review, build 12 chosen, and submission | owner and agent | |
